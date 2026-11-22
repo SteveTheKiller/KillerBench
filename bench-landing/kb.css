@@ -23,7 +23,7 @@ html[data-theme="delirium"] { --bg:#343344; --sidebar:linear-gradient(90deg,#641
 html[data-theme="mourning"] { --bg:#554c5d; --sidebar:#3b3642; }
 /* Card surfaces mirror the app context-menu background in every web theme. */
 html[data-theme="dark"] { --modal:#2b2b2b; }
-html[data-theme="light"] { --modal:#ffffff; }
+html[data-theme="light"] { --modal:#ffffff; --hero-smoke:rgba(255,255,255,0.55); }
 html[data-theme="hc"] { --panel:#000000; --modal:#050505; }
 html[data-theme="blood"] { --modal:#1e0a0b; }
 html[data-theme="greed"] { --modal:#001e13; }
@@ -379,7 +379,8 @@ html[data-theme="light"] .tb-mcp-accent { text-shadow: none; }
 .acc-pop .acc-pop-label { font-size: 11px; font-family: Consolas, monospace; color: var(--muted); margin-right: 1px; }
 
 /* ============ Landing hero info block (replaces the terminal) ============ */
-.hero-info { background: color-mix(in srgb, var(--modal) 80%, transparent) var(--grain-img) repeat; background-size: 256px 256px; -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); border: 1px solid var(--pane-border); border-left: 2px solid var(--tab-edge); border-right: 2px solid var(--tab-edge); border-radius: 8px; box-shadow: 0 14px 32px rgba(0,0,0,0.4); padding: 15px 14px; font-family: Consolas, monospace; font-size: 13px; line-height: 1.9; flex: 0 0 auto; width: max-content; max-width: 100%; transition: transform 0.12s, box-shadow 0.15s, border-color 0.12s; }
+/* Smoked glass, so the facts card stands off the grained pane instead of matching its gray. */
+.hero-info { background: var(--hero-smoke, rgba(8,8,8,0.42)); -webkit-backdrop-filter: none; backdrop-filter: none; border: 1px solid var(--pane-border); border-left: 2px solid var(--tab-edge); border-right: 2px solid var(--tab-edge); border-radius: 8px; box-shadow: 0 14px 32px rgba(0,0,0,0.4); padding: 15px 14px; font-family: Consolas, monospace; font-size: 13px; line-height: 1.9; flex: 0 0 auto; width: max-content; max-width: 100%; transition: transform 0.12s, box-shadow 0.15s, border-color 0.12s; }
 .hero-info:hover { border-left-color: var(--accent); border-right-color: var(--accent); }
 .hero-info:hover { transform: translateY(-3px); box-shadow: 0 20px 40px rgba(0,0,0,0.5); border-top-color: var(--dragline); border-bottom-color: var(--dragline); }
 .hero-info .row { display: flex; gap: 8px; }
@@ -389,7 +390,7 @@ html[data-theme="light"] .tb-mcp-accent { text-shadow: none; }
 .hero-info .note { width: 0; min-width: 100%; margin-top: 11px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; font-size: 13px; line-height: 1.55; color: var(--muted); }
 
 /* ============ About page ============ */
-.about-card { background: var(--modal) var(--grain-img) repeat; background-size: 256px 256px; border: 1px solid var(--pane-border); border-radius: 10px; padding: 22px 24px; margin-bottom: 18px; }
+.about-card { background: var(--hero-smoke, rgba(8,8,8,0.42)); border: 1px solid var(--pane-border); border-radius: 10px; padding: 22px 24px; margin-bottom: 18px; }
 .about-card h2 { font-size: 19px; font-weight: 700; margin-bottom: 12px; color: var(--text); }
 .about-card p { color: var(--muted); font-size: 14.5px; line-height: 1.7; margin-bottom: 11px; }
 .about-card p:last-child { margin-bottom: 0; }
@@ -428,7 +429,7 @@ html[data-theme="light"] .tech-sec h3 { text-shadow: none; }
 .feature-card a { color: var(--accent); font-weight: 600; }
 .diagram { margin: 20px 0 6px; padding: 14px 16px; border: 1px solid var(--pane-border); border-radius: 10px; background: var(--modal); }
 /* Technical cards match the app's textured context-menu surface. */
-.codeblock, .cli-demo, .diagram { background: var(--modal) var(--grain-img) repeat; background-size: 256px 256px; }
+.codeblock, .cli-demo, .diagram { background: var(--hero-smoke, rgba(8,8,8,0.42)); }
 html:not([data-theme="light"]) .codeblock { background-color: color-mix(in srgb, var(--modal) 65%, #000); border-color: color-mix(in srgb, var(--text) 28%, var(--modal)); border-left-color: var(--accent); }
 .diagram-zoom { display: block; width: 100%; padding: 0; border: 0; background: none; color: inherit; text-align: left; cursor: zoom-in; }
 .diagram-zoom:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
@@ -842,7 +843,7 @@ html[data-theme] body .content .metric,
 html[data-theme] body .content .provenance-group,
 html[data-theme] body .content .source-links a {
   border: 1px solid var(--pane-border);
-  box-shadow: 0 0 0 1px var(--tab-edge), 0 12px 26px rgba(0,0,0,.26);
+  box-shadow: 0 0 0 1px var(--card-edge, rgba(140,140,140,0.32)), 0 12px 26px rgba(0,0,0,.26);
   transition: transform .12s, box-shadow .15s;
 }
 html[data-theme] body .content .hero-info:hover,
@@ -860,4 +861,18 @@ html[data-theme] body .content .source-links a:hover {
   border-color: var(--pane-border);
   transform: translateY(-3px);
   box-shadow: 0 0 0 1px var(--accent), 0 20px 40px rgba(0,0,0,.5);
+}
+
+/* Every card is the same smoked glass with a gray edge; page-local rules used to carry their own grained fill and colored top edge. */
+html[data-theme] body .content .tech-sec,
+html[data-theme] body .content .acc-item,
+html[data-theme] body .content .engine-doc-hero,
+html[data-theme] body .content .engine-doc,
+html[data-theme] body .content .doc-pager a {
+  background: var(--hero-smoke, rgba(8,8,8,0.42));
+  border: 1px solid var(--card-edge, rgba(140,140,140,0.32));
+}
+html[data-theme] body .content .hero-info {
+  border-left-color: var(--pane-border);
+  border-right-color: var(--pane-border);
 }
