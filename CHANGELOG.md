@@ -4,6 +4,10 @@
 
 1.1.1 adds Swedish and Korean and makes the Trash Polka Yellow accent a real yellow.
 
+### Fixed
+
+- The keyboard shortcuts card fits its list and keyboard map, instead of stretching to its widest size and leaving them in empty space.
+
 ### Changed
 
 - The Trash Polka Yellow accent is a bright yellow with dark text on selected rows and turned-on tiles, instead of a brownish gold.

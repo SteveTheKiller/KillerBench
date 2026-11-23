@@ -1472,7 +1472,7 @@
       </Grid>
     </Grid>
     <Border x:Name="ShortcutsOverlay" Grid.RowSpan="3" Panel.ZIndex="9000" Background="#B0000000" Visibility="Collapsed" MouseLeftButtonDown="ShortcutsOverlay_Click">
-      <Grid x:Name="ShortcutCardGrid" HorizontalAlignment="Stretch" VerticalAlignment="Center" Margin="24" MaxWidth="640" MouseLeftButtonDown="ShortcutsCard_Click">
+      <Grid x:Name="ShortcutCardGrid" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="24" MaxWidth="640" MouseLeftButtonDown="ShortcutsCard_Click">
         <Border Background="{DynamicResource OverlayWindowBrush}" CornerRadius="{DynamicResource PanelCornerRadius}" IsHitTestVisible="False">
           <Border.Effect><DropShadowEffect Color="Black" BlurRadius="26" ShadowDepth="5" Direction="270" Opacity="{DynamicResource FlyoutShadowOpacity}"/></Border.Effect>
         </Border>
