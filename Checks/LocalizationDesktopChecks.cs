@@ -40,7 +40,7 @@ internal static class LocalizationDesktopChecks
             var languages = OpenLanguageMenu(languageButton);
             var localeNames = LanguageChoices(languages).Select(item => item.Tag.ToString()).ToArray();
             languages.IsOpen = false;
-            Require(localeNames.Length == 20 && localeNames.Distinct().Count() == 20, "The language menu offers twenty distinct locales");
+            Require(localeNames.Length == 22 && localeNames.Distinct().Count() == 22, "The language menu offers twenty-two distinct locales");
 
             navigation.SelectedItem = tools;
             var loadSample = KillerBench.Shell.MainWindow.FindCardTile(window.BuildSessionSourcesCard(), "Str_Session_LoadSample");
@@ -114,8 +114,8 @@ internal static class LocalizationDesktopChecks
                 Require(Descendants(window).OfType<Button>().Where(button => button.IsVisible).All(button => button.Content is not string text || !text.StartsWith("Str_", StringComparison.Ordinal)), "Visible buttons resolve keys in " + locale);
                 checkedLocales++;
             }
-            Require(checkedLocales == 20, "All twenty application locales were exercised");
-            Console.WriteLine("PASS: twenty locales through the language menu, localized workspace tabs, Home area evidence and symptom chips, session history and Tools validation. No provider or repair ran.");
+            Require(checkedLocales == 22, "All twenty-two application locales were exercised");
+            Console.WriteLine("PASS: twenty-two locales through the language menu, localized workspace tabs, Home area evidence and symptom chips, session history and Tools validation. No provider or repair ran.");
             return 0;
         }
         finally { window.Close(); application.Shutdown(); }

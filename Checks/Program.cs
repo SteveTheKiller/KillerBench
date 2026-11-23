@@ -978,6 +978,7 @@ internal static class Program
             GoalUncertaintyChecks.RunAsync().GetAwaiter().GetResult();
             CliCapabilitiesChecks.RunAsync().GetAwaiter().GetResult();
             CliDocumentationChecks.Run();
+            LocaleWiringChecks.Run();
             KeyboardFocusRingStyleChecks.Run();
             OutlineButtonCaptionChecks.Run();
             CliDebloatRecoveryChecks.RunAsync(scratch).GetAwaiter().GetResult();

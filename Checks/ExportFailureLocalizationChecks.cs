@@ -17,7 +17,7 @@ internal static class ExportFailureLocalizationChecks
                 throw new InvalidOperationException("Structured export failures must use German presentation without parsing English messages.");
         }
         finally { application.Resources.MergedDictionaries.Remove(german); }
-        string[] locales = ["en-US", "bn", "cs-CZ", "de-DE", "es", "fr-FR", "hu-HU", "it-IT", "ja-JP", "kk-KZ", "nb-NO", "pl-PL", "pt-BR", "ru-RU", "tr-TR", "uk-UA", "vi-VN", "zh-CN", "zh-TW", "sl-SI"];
+        string[] locales = ["en-US", "bn", "cs-CZ", "de-DE", "es", "fr-FR", "hu-HU", "it-IT", "ja-JP", "kk-KZ", "nb-NO", "pl-PL", "pt-BR", "ru-RU", "tr-TR", "uk-UA", "vi-VN", "zh-CN", "zh-TW", "sl-SI", "sv-SE", "ko-KR"];
         (ReportPublicationFailure Reason, string Key)[] cases =
         [
             (ReportPublicationFailure.ChooseDestinationAgain, "Str_ExportFailure_ChooseAgain"),
@@ -82,7 +82,7 @@ internal static class ExportFailureLocalizationChecks
             finally { application.Resources.MergedDictionaries.Remove(german); }
         }
         finally { File.Delete(large); }
-        Console.WriteLine("PASS: 100 export error presentations across 20 locales, German/French meanings, path/token parity, 3 actual structured destination failures and localized picker rejection.");
+        Console.WriteLine("PASS: 110 export error presentations across 22 locales, German/French meanings, path/token parity, 3 actual structured destination failures and localized picker rejection.");
     }
 
     private static void Require(bool condition, string message)

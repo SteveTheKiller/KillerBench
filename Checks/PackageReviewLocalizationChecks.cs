@@ -51,9 +51,9 @@ internal static class PackageReviewLocalizationChecks
             }
             checkedLocales++;
         }
-        Require(checkedLocales == 20, "All twenty package-review locales were selected");
+        Require(checkedLocales == 22, "All twenty-two package-review locales were selected");
         setup.Invoke(window, [null]);
-        Console.WriteLine("PASS: package action and retained report rerender through 20 real language-menu choices; English-heading negative control rejected; package identifiers and raw evidence retained.");
+        Console.WriteLine("PASS: package action and retained report rerender through 22 real language-menu choices; English-heading negative control rejected; package identifiers and raw evidence retained.");
     }
 
     private static void Verify(KillerBench.Shell.MainWindow window, string title)
