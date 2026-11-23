@@ -77,9 +77,9 @@ def resources():
 def store():
     with (ROOT / 'store/KillerBench-Store-listing.csv').open(encoding='utf-8-sig', newline='') as stream:
         rows = list(csv.reader(stream))
-    assert all(len(row) == 22 for row in rows), 'CSV field count'
+    assert all(len(row) == 24 for row in rows), 'CSV field count'
     fields = {row[0]: row[2:] for row in rows[1:]}
-    locales = ['en-US', 'bn', 'cs-CZ', 'de-DE', 'es', 'fr-FR', 'hu-HU', 'it-IT', 'ja-JP', 'kk-KZ', 'nb-NO', 'pl-PL', 'pt-BR', 'ru-RU', 'tr-TR', 'uk-UA', 'vi-VN', 'zh-CN', 'zh-TW', 'sl-SI']
+    locales = ['en-US', 'bn', 'cs-CZ', 'de-DE', 'es', 'fr-FR', 'hu-HU', 'it-IT', 'ja-JP', 'kk-KZ', 'nb-NO', 'pl-PL', 'pt-BR', 'ru-RU', 'tr-TR', 'uk-UA', 'vi-VN', 'zh-CN', 'zh-TW', 'sl-SI', 'sv-SE', 'ko-KR']
     strings = resources()
     for index, locale in enumerate(locales):
         for field in ('Description', 'ShortDescription'):
@@ -94,7 +94,7 @@ def store():
         for cell in row[2:]:
             if re.search(r'\.(png|jpg|jpeg)$', cell, re.I):
                 assert (ROOT / 'store' / cell).exists(), cell
-    print(f'PASS store: {len(rows)-1} rows, 22 fields, 20 localized actions and runtime requirements')
+    print(f'PASS store: {len(rows)-1} rows, 24 fields, 22 localized actions and runtime requirements')
 
 
 def package():
