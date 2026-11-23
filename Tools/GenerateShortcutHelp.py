@@ -53,7 +53,7 @@ def expected(items):
             continue
         generated = ['  ' + json.dumps('shortcut_' + label) + ': ' + json.dumps(values[label], ensure_ascii=False) + ',' for _, label, *_ in items]
         # Insert after the exact locale opening without changing its existing content.
-        site_locale = {'cs-CZ': 'cs', 'de-DE': 'de', 'fr-FR': 'fr', 'hu-HU': 'hu', 'it-IT': 'it', 'ja-JP': 'ja', 'kk-KZ': 'kk', 'nb-NO': 'nb', 'pl-PL': 'pl', 'pt-BR': 'pt', 'ru-RU': 'ru', 'tr-TR': 'tr', 'uk-UA': 'uk', 'vi-VN': 'vi', 'sl-SI': 'sl', 'zh-CN': 'zh-cn', 'zh-TW': 'zh'}.get(locale, locale)
+        site_locale = {'cs-CZ': 'cs', 'de-DE': 'de', 'fr-FR': 'fr', 'hu-HU': 'hu', 'it-IT': 'it', 'ja-JP': 'ja', 'kk-KZ': 'kk', 'nb-NO': 'nb', 'pl-PL': 'pl', 'pt-BR': 'pt', 'ru-RU': 'ru', 'tr-TR': 'tr', 'uk-UA': 'uk', 'vi-VN': 'vi', 'sl-SI': 'sl', 'sv-SE': 'sv', 'ko-KR': 'ko', 'zh-CN': 'zh-cn', 'zh-TW': 'zh'}.get(locale, locale)
         opening = ' "' + site_locale + '": {'
         assert opening in changed, locale
         changed = changed.replace(opening, opening + '\n' + '\n'.join(dict.fromkeys(generated)), 1)
@@ -85,7 +85,7 @@ def main():
     else:
         for file, before, after in files:
             assert before == after, str(file.relative_to(ROOT)) + ': generated shortcuts are stale'
-        print(f'PASS shortcuts: {len(items)} authoritative app bindings, 20 translated Help tables, map-layer negative control rejected')
+        print(f'PASS shortcuts: {len(items)} authoritative app bindings, 22 translated Help tables, map-layer negative control rejected')
 
 
 if __name__ == '__main__':
