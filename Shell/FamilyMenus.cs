@@ -160,8 +160,9 @@ public partial class MainWindow
         // KillerUI's language menu: each hover row sits 8px from the card's outer edge, and the
         // divider sits 8px from the hover boxes on both sides.
         var panel = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(15, 7, 5, 7) };
-        var left = new StackPanel { Width = 200 };
-        var right = new StackPanel { Width = 200 };
+        // 226 = the old 200 plus the 18px flag and its 8px gap, so long names keep their room.
+        var left = new StackPanel { Width = 226 };
+        var right = new StackPanel { Width = 226 };
         var divider = new Border
         {
             Width = 1,
@@ -190,12 +191,18 @@ public partial class MainWindow
         {
             var grid = new Grid();
             grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            var flag = KillerBench.Controls.LanguageFlags.Badge(locale);
+            flag.Margin = new Thickness(0, 0, 8, 0);
+            grid.Children.Add(flag);
             // The row's own font (UiFont already falls back for other scripts), so the ring centers on the capitals.
-            grid.Children.Add(new TextBlock { Text = name, VerticalAlignment = VerticalAlignment.Center });
+            var nameBlock = new TextBlock { Text = name, VerticalAlignment = VerticalAlignment.Center };
+            Grid.SetColumn(nameBlock, 1);
+            grid.Children.Add(nameBlock);
             var codeBlock = new TextBlock { Text = code, Margin = new Thickness(12,0,0,0), HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Center };
             codeBlock.SetResourceReference(TextBlock.ForegroundProperty, "MutedTextBrush");
-            Grid.SetColumn(codeBlock, 1);
+            Grid.SetColumn(codeBlock, 2);
             grid.Children.Add(codeBlock);
             var radio = new RadioButton { Style = (Style)FindResource("ThemeRadio"), GroupName = "LangGroup", Content = grid, Tag = locale, IsChecked = LocaleManager.Current == locale };
             radio.Checked += (_, _) =>
