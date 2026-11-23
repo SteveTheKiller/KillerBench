@@ -53,6 +53,9 @@ foreach ($file in Get-ChildItem -LiteralPath $PSScriptRoot -Filter '*.cs') {
         if ($line.Contains('Console.Error.WriteLine') -or $line.Contains('Console.WriteLine')) { continue }
         # Argument guards name the parameter for developers. Their text never reaches the window.
         if ($line -match 'new Argument[A-Za-z]*Exception\(.*nameof\(') { continue }
+        # The overlay's UI Automation provider refuses minimize and maximize by throwing, as the provider contract
+        # requires. That text goes back to the assistive tool that asked, never into a window.
+        if ($file.Name -eq 'ModalOverlayPanel.cs' -and $line -match 'throw new InvalidOperationException\(') { continue }
         if ($line -match '(?:\.Text|\.Content|Description)\s*=\s*"[A-Za-z]' -or
             $line -match '(?:ShowNotice|MessageBox\.Show|new [A-Za-z]+Exception)\(\s*"[A-Za-z]') {
             throw "Unlocalized UI assignment in $($file.Name): $($line.Trim())"

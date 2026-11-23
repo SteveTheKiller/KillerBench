@@ -395,7 +395,7 @@ namespace KillerLauncher
         private static IReadOnlyCollection<string> TrustedPriorManifestHashes()
         {
             using var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream("KillerLauncher.PayloadHistory.txt")
-                ?? throw new InvalidDataException("The trusted payload history is unavailable.");
+                ?? throw new InvalidDataException(LauncherStrings.Get("PayloadHistoryMissing"));
             using var reader = new StreamReader(stream, Encoding.UTF8, true);
             var hashes = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             string? line;
@@ -404,7 +404,7 @@ namespace KillerLauncher
                 if (string.IsNullOrWhiteSpace(line) || line.StartsWith("#", StringComparison.Ordinal)) continue;
                 string[] fields = line.Split('\t');
                 if (fields.Length != 3 || fields[0].Length != 64 || !fields[0].All(Uri.IsHexDigit) || string.IsNullOrWhiteSpace(fields[1]) || string.IsNullOrWhiteSpace(fields[2]))
-                    throw new InvalidDataException("The trusted payload history is invalid.");
+                    throw new InvalidDataException(LauncherStrings.Get("PayloadHistoryInvalid"));
                 hashes.Add(fields[0]);
             }
             return hashes;

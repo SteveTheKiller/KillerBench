@@ -126,7 +126,7 @@ def distribution():
     assert '`KillerBench-Portable.exe`' in text, 'Portable artifact missing from distribution guidance'
     assert '`KillerBench.exe`' in text and 'installer' in text
     assert '.NET 10 Runtime' in text and 'Desktop Runtime' in text, 'CLI/runtime distinction missing'
-    assert 'v1.0.0/KillerBench-1.0.0-src.zip' in text, 'Public source release changed'
+    assert 'v1.1.0/KillerBench-1.1.0-src.zip' in text, 'Public source release changed'
     print('PASS distribution: installer, portable and CLI guidance; public source link retained')
 
 

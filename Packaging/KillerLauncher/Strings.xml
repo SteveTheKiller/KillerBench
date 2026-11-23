@@ -67,6 +67,8 @@ Let's get you set up.</string>
     <string key="VerificationFailed">Payload verification failed for {0}.</string>
     <string key="ExecutableMissing">The payload does not contain {0}.</string>
     <string key="ManifestInvalid">The payload manifest is invalid.</string>
+    <string key="PayloadHistoryMissing">The installer's list of trusted earlier versions is missing.</string>
+    <string key="PayloadHistoryInvalid">The installer's list of trusted earlier versions is invalid.</string>
     <string key="DuplicatePath">The payload manifest contains a duplicate path.</string>
     <string key="UnsafePathDetail">The payload contains an unsafe path: {0}</string>
   </locale>
@@ -137,6 +139,8 @@ Let's get you set up.</string>
     <string key="VerificationFailed">{0} ইনস্টলেশন ফাইল যাচাই ব্যর্থ হয়েছে।</string>
     <string key="ExecutableMissing">ইনস্টলেশনের ফাইলগুলোতে {0} নেই।</string>
     <string key="ManifestInvalid">ইনস্টলেশনের ফাইলগুলোর ম্যানিফেস্ট অবৈধ।</string>
+    <string key="PayloadHistoryMissing">ইনস্টলারের বিশ্বস্ত পূর্ববর্তী সংস্করণের তালিকা পাওয়া যাচ্ছে না।</string>
+    <string key="PayloadHistoryInvalid">ইনস্টলারের বিশ্বস্ত পূর্ববর্তী সংস্করণের তালিকা অবৈধ।</string>
     <string key="DuplicatePath">ইনস্টলেশনের ফাইলগুলোর ম্যানিফেস্টে একটি সদৃশ পাথ রয়েছে।</string>
     <string key="UnsafePathDetail">ইনস্টলেশনের ফাইলগুলোতে একটি অনিরাপদ পাথ রয়েছে: {0}</string>
   </locale>
@@ -207,6 +211,8 @@ Pojďme vše nastavit.</string>
     <string key="VerificationFailed">Ověření instalačního souboru {0} selhalo.</string>
     <string key="ExecutableMissing">Instalační soubory neobsahují {0}.</string>
     <string key="ManifestInvalid">Manifest instalačních souborů je neplatný.</string>
+    <string key="PayloadHistoryMissing">Seznam důvěryhodných dřívějších verzí v instalačním programu chybí.</string>
+    <string key="PayloadHistoryInvalid">Seznam důvěryhodných dřívějších verzí v instalačním programu je neplatný.</string>
     <string key="DuplicatePath">Manifest instalačních souborů obsahuje duplicitní cestu.</string>
     <string key="UnsafePathDetail">Instalační soubory obsahují nebezpečnou cestu: {0}</string>
   </locale>
@@ -277,6 +283,8 @@ Richten wir alles ein.</string>
     <string key="VerificationFailed">Die Überprüfung der Installationsdatei {0} ist fehlgeschlagen.</string>
     <string key="ExecutableMissing">Die Installationsdateien enthalten {0} nicht.</string>
     <string key="ManifestInvalid">Das Manifest der Installationsdateien ist ungültig.</string>
+    <string key="PayloadHistoryMissing">Die Liste vertrauenswürdiger früherer Versionen im Installationsprogramm fehlt.</string>
+    <string key="PayloadHistoryInvalid">Die Liste vertrauenswürdiger früherer Versionen im Installationsprogramm ist ungültig.</string>
     <string key="DuplicatePath">Das Manifest der Installationsdateien enthält einen doppelten Pfad.</string>
     <string key="UnsafePathDetail">Die Installationsdateien enthalten einen unsicheren Pfad: {0}</string>
   </locale>
@@ -347,6 +355,8 @@ Vamos a configurarlo.</string>
     <string key="VerificationFailed">Error al verificar el archivo de instalación {0}.</string>
     <string key="ExecutableMissing">Los archivos de instalación no contienen {0}.</string>
     <string key="ManifestInvalid">El manifiesto de los archivos de instalación no es válido.</string>
+    <string key="PayloadHistoryMissing">Falta la lista de versiones anteriores de confianza del instalador.</string>
+    <string key="PayloadHistoryInvalid">La lista de versiones anteriores de confianza del instalador no es válida.</string>
     <string key="DuplicatePath">El manifiesto de los archivos de instalación contiene una ruta duplicada.</string>
     <string key="UnsafePathDetail">Los archivos de instalación contienen una ruta no segura: {0}</string>
   </locale>
@@ -417,6 +427,8 @@ Commençons l'installation.</string>
     <string key="VerificationFailed">Échec de la vérification du fichier d'installation {0}.</string>
     <string key="ExecutableMissing">Les fichiers d'installation ne contiennent pas {0}.</string>
     <string key="ManifestInvalid">Le manifeste des fichiers d'installation n'est pas valide.</string>
+    <string key="PayloadHistoryMissing">La liste des versions antérieures approuvées du programme d'installation est manquante.</string>
+    <string key="PayloadHistoryInvalid">La liste des versions antérieures approuvées du programme d'installation n'est pas valide.</string>
     <string key="DuplicatePath">Le manifeste des fichiers d'installation contient un chemin en double.</string>
     <string key="UnsafePathDetail">Les fichiers d'installation contiennent un chemin non sécurisé : {0}</string>
   </locale>
@@ -487,6 +499,8 @@ Kezdjük a beállítást.</string>
     <string key="VerificationFailed">A(z) {0} telepítési fájl ellenőrzése sikertelen.</string>
     <string key="ExecutableMissing">A telepítési fájlok között nem található: {0}.</string>
     <string key="ManifestInvalid">A telepítési fájlok jegyzéke érvénytelen.</string>
+    <string key="PayloadHistoryMissing">Hiányzik a telepítő megbízható korábbi verzióinak listája.</string>
+    <string key="PayloadHistoryInvalid">A telepítő megbízható korábbi verzióinak listája érvénytelen.</string>
     <string key="DuplicatePath">A telepítési fájlok jegyzéke ismétlődő elérési utat tartalmaz.</string>
     <string key="UnsafePathDetail">A telepítési fájlok nem biztonságos elérési utat tartalmaznak: {0}</string>
   </locale>
@@ -557,6 +571,8 @@ Procediamo con la configurazione.</string>
     <string key="VerificationFailed">Verifica file di installazione '{0}' non riuscita.</string>
     <string key="ExecutableMissing">I file di installazione non contengono '{0}'.</string>
     <string key="ManifestInvalid">Il file manifest dei file di installazione non è valido.</string>
+    <string key="PayloadHistoryMissing">Manca l'elenco delle versioni precedenti attendibili del programma di installazione.</string>
+    <string key="PayloadHistoryInvalid">L'elenco delle versioni precedenti attendibili del programma di installazione non è valido.</string>
     <string key="DuplicatePath">Il file manifest dei file di installazione contiene un percorso duplicato.</string>
     <string key="UnsafePathDetail">I file di installazione contengono un percorso non sicuro: '{0}'</string>
   </locale>
@@ -627,6 +643,8 @@ Procediamo con la configurazione.</string>
     <string key="VerificationFailed">インストールファイル {0} の検証に失敗しました。</string>
     <string key="ExecutableMissing">インストールファイルに {0} が含まれていません。</string>
     <string key="ManifestInvalid">インストールファイルのマニフェストが無効です。</string>
+    <string key="PayloadHistoryMissing">インストーラーの信頼済み旧バージョン一覧がありません。</string>
+    <string key="PayloadHistoryInvalid">インストーラーの信頼済み旧バージョン一覧が無効です。</string>
     <string key="DuplicatePath">インストールファイルのマニフェストに重複するパスが含まれています。</string>
     <string key="UnsafePathDetail">インストールファイルに安全でないパスが含まれています: {0}</string>
   </locale>
@@ -697,6 +715,8 @@ Procediamo con la configurazione.</string>
     <string key="VerificationFailed">{0} орнату файлын тексеру сәтсіз аяқталды.</string>
     <string key="ExecutableMissing">Орнату файлдарында {0} жоқ.</string>
     <string key="ManifestInvalid">Орнату файлдарының манифесі жарамсыз.</string>
+    <string key="PayloadHistoryMissing">Орнатқыштың сенімді бұрынғы нұсқалар тізімі жоқ.</string>
+    <string key="PayloadHistoryInvalid">Орнатқыштың сенімді бұрынғы нұсқалар тізімі жарамсыз.</string>
     <string key="DuplicatePath">Орнату файлдарының манифесінде қайталанатын жол бар.</string>
     <string key="UnsafePathDetail">Орнату файлдарында қауіпсіз емес жол бар: {0}</string>
   </locale>
@@ -767,6 +787,8 @@ La oss få deg i gang.</string>
     <string key="VerificationFailed">Verifiseringen av innholdet mislyktes for {0}.</string>
     <string key="ExecutableMissing">Innholdet inneholder ikke {0}.</string>
     <string key="ManifestInvalid">Innholdsmanifestet er ugyldig.</string>
+    <string key="PayloadHistoryMissing">Installasjonsprogrammets liste over klarerte tidligere versjoner mangler.</string>
+    <string key="PayloadHistoryInvalid">Installasjonsprogrammets liste over klarerte tidligere versjoner er ugyldig.</string>
     <string key="DuplicatePath">Innholdsmanifestet inneholder en duplisert sti.</string>
     <string key="UnsafePathDetail">Innholdet inneholder en usikker sti: {0}</string>
   </locale>
@@ -837,6 +859,8 @@ Rozpocznijmy konfigurację.</string>
     <string key="VerificationFailed">Weryfikacja pliku instalacyjnego {0} nie powiodła się.</string>
     <string key="ExecutableMissing">Pliki instalacyjne nie zawierają {0}.</string>
     <string key="ManifestInvalid">Manifest plików instalacyjnych jest nieprawidłowy.</string>
+    <string key="PayloadHistoryMissing">Brak listy zaufanych wcześniejszych wersji instalatora.</string>
+    <string key="PayloadHistoryInvalid">Lista zaufanych wcześniejszych wersji instalatora jest nieprawidłowa.</string>
     <string key="DuplicatePath">Manifest plików instalacyjnych zawiera powtórzoną ścieżkę.</string>
     <string key="UnsafePathDetail">Pliki instalacyjne zawierają niebezpieczną ścieżkę: {0}</string>
   </locale>
@@ -907,6 +931,8 @@ Vamos configurar tudo.</string>
     <string key="VerificationFailed">Falha na verificação do conteúdo de {0}.</string>
     <string key="ExecutableMissing">O conteúdo não inclui {0}.</string>
     <string key="ManifestInvalid">O manifesto do conteúdo é inválido.</string>
+    <string key="PayloadHistoryMissing">A lista de versões anteriores confiáveis do instalador está ausente.</string>
+    <string key="PayloadHistoryInvalid">A lista de versões anteriores confiáveis do instalador é inválida.</string>
     <string key="DuplicatePath">O manifesto do conteúdo contém um caminho duplicado.</string>
     <string key="UnsafePathDetail">O conteúdo contém um caminho inseguro: {0}</string>
   </locale>
@@ -977,6 +1003,8 @@ Vamos configurar tudo.</string>
     <string key="VerificationFailed">Не удалось проверить установочный файл {0}.</string>
     <string key="ExecutableMissing">Установочные файлы не содержат {0}.</string>
     <string key="ManifestInvalid">Манифест установочных файлов недействителен.</string>
+    <string key="PayloadHistoryMissing">Отсутствует список доверенных предыдущих версий установщика.</string>
+    <string key="PayloadHistoryInvalid">Список доверенных предыдущих версий установщика недействителен.</string>
     <string key="DuplicatePath">Манифест установочных файлов содержит повторяющийся путь.</string>
     <string key="UnsafePathDetail">Установочные файлы содержат небезопасный путь: {0}</string>
   </locale>
@@ -1047,6 +1075,8 @@ Kuruluma başlayalım.</string>
     <string key="VerificationFailed">{0} kurulum dosyasının doğrulanması başarısız oldu.</string>
     <string key="ExecutableMissing">Kurulum dosyaları {0} içermiyor.</string>
     <string key="ManifestInvalid">Kurulum dosyalarının bildirimi geçersiz.</string>
+    <string key="PayloadHistoryMissing">Yükleyicinin güvenilen önceki sürümler listesi eksik.</string>
+    <string key="PayloadHistoryInvalid">Yükleyicinin güvenilen önceki sürümler listesi geçersiz.</string>
     <string key="DuplicatePath">Kurulum dosyalarının bildirimi yinelenen bir yol içeriyor.</string>
     <string key="UnsafePathDetail">Kurulum dosyaları güvenli olmayan bir yol içeriyor: {0}</string>
   </locale>
@@ -1117,6 +1147,8 @@ Hãy bắt đầu thiết lập.</string>
     <string key="VerificationFailed">Xác minh gói ứng dụng thất bại đối với {0}.</string>
     <string key="ExecutableMissing">Gói ứng dụng không chứa {0}.</string>
     <string key="ManifestInvalid">Manifest của gói ứng dụng không hợp lệ.</string>
+    <string key="PayloadHistoryMissing">Thiếu danh sách các phiên bản trước đáng tin cậy của trình cài đặt.</string>
+    <string key="PayloadHistoryInvalid">Danh sách các phiên bản trước đáng tin cậy của trình cài đặt không hợp lệ.</string>
     <string key="DuplicatePath">Manifest của gói ứng dụng chứa đường dẫn trùng lặp.</string>
     <string key="UnsafePathDetail">Gói ứng dụng chứa đường dẫn không an toàn: {0}</string>
   </locale>
@@ -1187,6 +1219,8 @@ Hãy bắt đầu thiết lập.</string>
     <string key="VerificationFailed">Не вдалося перевірити пакет для {0}.</string>
     <string key="ExecutableMissing">Пакет не містить {0}.</string>
     <string key="ManifestInvalid">Маніфест пакета неправильний.</string>
+    <string key="PayloadHistoryMissing">Відсутній список довірених попередніх версій інсталятора.</string>
+    <string key="PayloadHistoryInvalid">Список довірених попередніх версій інсталятора неправильний.</string>
     <string key="DuplicatePath">Маніфест пакета містить дубльований шлях.</string>
     <string key="UnsafePathDetail">Пакет містить небезпечний шлях: {0}</string>
   </locale>
@@ -1257,6 +1291,8 @@ Hãy bắt đầu thiết lập.</string>
     <string key="VerificationFailed">安装文件 {0} 验证失败。</string>
     <string key="ExecutableMissing">安装文件中不包含 {0}。</string>
     <string key="ManifestInvalid">安装文件清单无效。</string>
+    <string key="PayloadHistoryMissing">缺少安装程序的受信任早期版本列表。</string>
+    <string key="PayloadHistoryInvalid">安装程序的受信任早期版本列表无效。</string>
     <string key="DuplicatePath">安装文件清单包含重复路径。</string>
     <string key="UnsafePathDetail">安装文件包含不安全的路径：{0}</string>
   </locale>
@@ -1327,6 +1363,8 @@ Hãy bắt đầu thiết lập.</string>
     <string key="VerificationFailed">安裝檔案 {0} 驗證失敗。</string>
     <string key="ExecutableMissing">安裝檔案中不包含 {0}。</string>
     <string key="ManifestInvalid">安裝檔案資訊清單無效。</string>
+    <string key="PayloadHistoryMissing">缺少安裝程式的受信任舊版清單。</string>
+    <string key="PayloadHistoryInvalid">安裝程式的受信任舊版清單無效。</string>
     <string key="DuplicatePath">安裝檔案資訊清單包含重複路徑。</string>
     <string key="UnsafePathDetail">安裝檔案包含不安全的路徑：{0}</string>
   </locale>
@@ -1394,6 +1432,8 @@ Hãy bắt đầu thiết lập.</string>
     <string key="VerificationFailed">Preverjanje datotek aplikacije ni uspelo za {0}.</string>
     <string key="ExecutableMissing">Datoteke aplikacije ne vsebujejo {0}.</string>
     <string key="ManifestInvalid">Manifest datotek aplikacije ni veljaven.</string>
+    <string key="PayloadHistoryMissing">Seznam zaupanja vrednih prejšnjih različic namestitvenega programa manjka.</string>
+    <string key="PayloadHistoryInvalid">Seznam zaupanja vrednih prejšnjih različic namestitvenega programa ni veljaven.</string>
     <string key="DuplicatePath">Manifest datotek aplikacije vsebuje podvojeno pot.</string>
     <string key="UnsafePathDetail">Datoteke aplikacije vsebujejo nevarno pot: {0}</string>
   </locale>
@@ -1464,6 +1504,8 @@ Nu sätter vi igång.</string>
     <string key="VerificationFailed">Verifieringen av nyttolasten misslyckades för {0}.</string>
     <string key="ExecutableMissing">Nyttolasten innehåller inte {0}.</string>
     <string key="ManifestInvalid">Nyttolastens manifest är ogiltigt.</string>
+    <string key="PayloadHistoryMissing">Installationsprogrammets lista över betrodda tidigare versioner saknas.</string>
+    <string key="PayloadHistoryInvalid">Installationsprogrammets lista över betrodda tidigare versioner är ogiltig.</string>
     <string key="DuplicatePath">Nyttolastens manifest innehåller en dubblerad sökväg.</string>
     <string key="UnsafePathDetail">Nyttolasten innehåller en osäker sökväg: {0}</string>
   </locale>
@@ -1534,6 +1576,8 @@ Nu sätter vi igång.</string>
     <string key="VerificationFailed">{0}의 페이로드를 확인하지 못했습니다.</string>
     <string key="ExecutableMissing">페이로드에 {0}이(가) 없습니다.</string>
     <string key="ManifestInvalid">페이로드 매니페스트가 잘못되었습니다.</string>
+    <string key="PayloadHistoryMissing">설치 프로그램의 신뢰할 수 있는 이전 버전 목록이 없습니다.</string>
+    <string key="PayloadHistoryInvalid">설치 프로그램의 신뢰할 수 있는 이전 버전 목록이 잘못되었습니다.</string>
     <string key="DuplicatePath">페이로드 매니페스트에 중복된 경로가 있습니다.</string>
     <string key="UnsafePathDetail">페이로드에 안전하지 않은 경로가 있습니다: {0}</string>
   </locale>
