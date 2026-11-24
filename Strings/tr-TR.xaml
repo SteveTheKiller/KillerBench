@@ -1408,4 +1408,13 @@
   <sys:String x:Key="Str_Workspace_SessionEmpty">Bu oturumda sonuç yok.</sys:String>
   <sys:String x:Key="Str_Workspace_ReadOnly">Salt okunur tanılama</sys:String>
   <sys:String x:Key="Str_Workspace_Evidence">Kanıtlar ve sonraki adımlar</sys:String>
+    <sys:String x:Key="Str_WhatsNew_Title">{0} sürümündeki yenilikler</sys:String>
+    <sys:String x:Key="Str_WhatsNew_GotIt">Anladım</sys:String>
+    <sys:String x:Key="Str_WhatsNew_Security">Güvenlik</sys:String>
+    <sys:String x:Key="Str_WhatsNew_Fixed">Düzeltildi</sys:String>
+    <sys:String x:Key="Str_WhatsNew_Changed">Değiştirildi</sys:String>
+    <sys:String x:Key="Str_WhatsNew_Added">Eklendi</sys:String>
+    <sys:String x:Key="Str_WhatsNew_Removed">Kaldırıldı</sys:String>
+    <sys:String x:Key="Str_WhatsNew_Deprecated">Kullanımdan kalkıyor</sys:String>
+    <sys:String x:Key="Str_WhatsNew_ShowAfterUpdates">Güncellemelerden sonra değişiklikleri göster</sys:String>
 </ResourceDictionary>

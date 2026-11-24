@@ -37,6 +37,8 @@
     <Resource Include="Assets\AppIcon.ico" />
     <!-- Grab cursors for the family drag handles (Controls/DragCursors.cs). -->
     <Resource Include="Resources\*.cur" />
+    <!-- The What's new card reads this version's notes from it (Services/ReleaseNotes.cs). -->
+    <EmbeddedResource Include="CHANGELOG.md" LogicalName="CHANGELOG.md" />
     <Content Include="Samples\*.log" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="Never" />
     <Compile Remove="Engine\**\*.cs;Engine.Core\**\*.cs;Engine.Windows\**\*.cs;Checks\**\*.cs;Cli\**\*.cs;Tools\**\*.cs" />
     <ProjectReference Include="Engine\KillerBench.Engine.csproj" />

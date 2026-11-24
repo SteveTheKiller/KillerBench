@@ -1408,4 +1408,13 @@
   <sys:String x:Key="Str_Workspace_SessionEmpty">এই সেশনে কোনো ফলাফল নেই।</sys:String>
   <sys:String x:Key="Str_Workspace_ReadOnly">শুধু পঠনযোগ্য ডায়াগনসিস</sys:String>
   <sys:String x:Key="Str_Workspace_Evidence">প্রমাণ এবং পরবর্তী পদক্ষেপ</sys:String>
+    <sys:String x:Key="Str_WhatsNew_Title">{0}-এ নতুন কী</sys:String>
+    <sys:String x:Key="Str_WhatsNew_GotIt">বুঝেছি</sys:String>
+    <sys:String x:Key="Str_WhatsNew_Security">নিরাপত্তা</sys:String>
+    <sys:String x:Key="Str_WhatsNew_Fixed">সমাধান</sys:String>
+    <sys:String x:Key="Str_WhatsNew_Changed">পরিবর্তন</sys:String>
+    <sys:String x:Key="Str_WhatsNew_Added">যোগ হয়েছে</sys:String>
+    <sys:String x:Key="Str_WhatsNew_Removed">সরানো হয়েছে</sys:String>
+    <sys:String x:Key="Str_WhatsNew_Deprecated">বাতিলের পথে</sys:String>
+    <sys:String x:Key="Str_WhatsNew_ShowAfterUpdates">আপডেটের পরে পরিবর্তনের তালিকা দেখান</sys:String>
 </ResourceDictionary>

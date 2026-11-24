@@ -1408,4 +1408,13 @@
   <sys:String x:Key="Str_Workspace_SessionEmpty">本次会话没有结果。</sys:String>
   <sys:String x:Key="Str_Workspace_ReadOnly">只读诊断</sys:String>
   <sys:String x:Key="Str_Workspace_Evidence">证据和后续步骤</sys:String>
+    <sys:String x:Key="Str_WhatsNew_Title">{0} 新功能</sys:String>
+    <sys:String x:Key="Str_WhatsNew_GotIt">知道了</sys:String>
+    <sys:String x:Key="Str_WhatsNew_Security">安全</sys:String>
+    <sys:String x:Key="Str_WhatsNew_Fixed">修复</sys:String>
+    <sys:String x:Key="Str_WhatsNew_Changed">更改</sys:String>
+    <sys:String x:Key="Str_WhatsNew_Added">新增</sys:String>
+    <sys:String x:Key="Str_WhatsNew_Removed">移除</sys:String>
+    <sys:String x:Key="Str_WhatsNew_Deprecated">弃用</sys:String>
+    <sys:String x:Key="Str_WhatsNew_ShowAfterUpdates">更新后显示更新日志</sys:String>
 </ResourceDictionary>

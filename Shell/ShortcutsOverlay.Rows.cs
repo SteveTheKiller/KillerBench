@@ -76,7 +76,8 @@ public partial class MainWindow
         var gesture = (KeyGesture)new KeyGestureConverter().ConvertFromInvariantString(ShortcutKeys(labelKey))!;
         InputBindings.Add(new KeyBinding(command, gesture));
         bool Available() => !App.ScreenshotMode && canExecute() &&
-            AboutOverlay.Visibility != Visibility.Visible && ShortcutsOverlay.Visibility != Visibility.Visible;
+            AboutOverlay.Visibility != Visibility.Visible && ShortcutsOverlay.Visibility != Visibility.Visible &&
+            WhatsNewOverlay.Visibility != Visibility.Visible;
         CommandBindings.Add(new CommandBinding(command, (_, e) => { if (Available()) execute(this, e); e.Handled = true; },
             (_, e) => { e.CanExecute = Available(); e.Handled = true; }));
     }

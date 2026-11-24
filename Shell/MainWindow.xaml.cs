@@ -23,7 +23,7 @@ public partial class MainWindow : Window
             UpdateThirdParty.Visibility = Visibility.Collapsed;
             ThirdPartyUpdateSection.Visibility = Visibility.Collapsed;
         }
-        new KillerFamily.Accessibility.OverlayFocus(this).Track(ShortcutsOverlay, AboutOverlay);
+        new KillerFamily.Accessibility.OverlayFocus(this).Track(ShortcutsOverlay, AboutOverlay, WhatsNewOverlay);
         _about = new Features.About.AboutController(this);   // Features\About
         var titleFrames = System.Windows.Media.Imaging.BitmapDecoder.Create(
             new Uri("pack://application:,,,/KillerBench;component/Assets/AppIcon.ico"),
@@ -57,8 +57,14 @@ public partial class MainWindow : Window
             Report(Controls.LocalizedText.Get("Str_Ui_CloseWaiting"));
         };
         // After the first paint, so an update offer never lands before the window (Shell\Updates.cs).
-        Loaded += (_, _) => Dispatcher.BeginInvoke(new Action(CheckForUpdatesOnStartup),
-            System.Windows.Threading.DispatcherPriority.Background);
+        // Once after an update, the new version's changelog comes first (Shell\WhatsNew.cs).
+        Loaded += (_, _) =>
+        {
+            Dispatcher.BeginInvoke(new Action(ShowWhatsNewAfterUpdate),
+                System.Windows.Threading.DispatcherPriority.Background);
+            Dispatcher.BeginInvoke(new Action(CheckForUpdatesOnStartup),
+                System.Windows.Threading.DispatcherPriority.Background);
+        };
         if (App.ScreenshotMode)
             Loaded += async (_, _) =>
             {
@@ -303,6 +309,8 @@ public partial class MainWindow : Window
     private async void OnKeyDown(object sender, KeyEventArgs e)
     {
         if (App.ScreenshotMode) { e.Handled = true; return; }
+        // The What's new card is modal: Esc closes it and the app's shortcuts wait behind it.
+        if (WhatsNewOwnsKey(e)) return;
         if (e.Key == Key.Escape && TitleSearchPopup.IsOpen) { CloseTitleSearch(); OverviewButton.Focus(); e.Handled = true; return; }
         if (HandleShellKey(e)) return;
         if (HandleZoomKey(e.Key, Keyboard.Modifiers)) { e.Handled = true; return; }   // Shell/Workbench.cs

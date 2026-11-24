@@ -8,7 +8,8 @@ public partial class MainWindow
     private void OnWorkspaceToolbarClick(object sender, RoutedEventArgs e)
     {
         if (App.ScreenshotMode || !WorkspaceNavigation.IsEnabled ||
-            AboutOverlay.Visibility == Visibility.Visible || ShortcutsOverlay.Visibility == Visibility.Visible) return;
+            AboutOverlay.Visibility == Visibility.Visible || ShortcutsOverlay.Visibility == Visibility.Visible ||
+            WhatsNewOverlay.Visibility == Visibility.Visible) return;
         var item = WorkspaceNavigation.Items.OfType<ListBoxItem>().SingleOrDefault(candidate => ReferenceEquals(candidate.Content, sender));
         if (item is not null)
         {

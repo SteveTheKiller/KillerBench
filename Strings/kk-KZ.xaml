@@ -1408,4 +1408,13 @@
   <sys:String x:Key="Str_Workspace_SessionEmpty">Бұл сеанста нәтиже жоқ.</sys:String>
   <sys:String x:Key="Str_Workspace_ReadOnly">Тек оқуға арналған диагностика</sys:String>
   <sys:String x:Key="Str_Workspace_Evidence">Дәлелдер және келесі қадамдар</sys:String>
+    <sys:String x:Key="Str_WhatsNew_Title">{0} нұсқасындағы жаңалықтар</sys:String>
+    <sys:String x:Key="Str_WhatsNew_GotIt">Түсінікті</sys:String>
+    <sys:String x:Key="Str_WhatsNew_Security">Қауіпсіздік</sys:String>
+    <sys:String x:Key="Str_WhatsNew_Fixed">Түзетілді</sys:String>
+    <sys:String x:Key="Str_WhatsNew_Changed">Өзгертілді</sys:String>
+    <sys:String x:Key="Str_WhatsNew_Added">Қосылды</sys:String>
+    <sys:String x:Key="Str_WhatsNew_Removed">Алынып тасталды</sys:String>
+    <sys:String x:Key="Str_WhatsNew_Deprecated">Ескірген</sys:String>
+    <sys:String x:Key="Str_WhatsNew_ShowAfterUpdates">Жаңартудан кейін өзгерістер тізімін көрсету</sys:String>
 </ResourceDictionary>

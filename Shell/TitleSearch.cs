@@ -28,7 +28,8 @@ public partial class MainWindow
 
     private bool CanSearchWorkspace => !App.ScreenshotMode && WorkspaceNavigation.IsEnabled &&
         readCancellation is null && !workflowOutputActive &&
-        AboutOverlay.Visibility != Visibility.Visible && ShortcutsOverlay.Visibility != Visibility.Visible;
+        AboutOverlay.Visibility != Visibility.Visible && ShortcutsOverlay.Visibility != Visibility.Visible &&
+        WhatsNewOverlay.Visibility != Visibility.Visible;
 
     private void InitializeTitleSearch()
     {

@@ -1408,4 +1408,13 @@
   <sys:String x:Key="Str_Workspace_SessionEmpty">Nessun risultato in questa sessione.</sys:String>
   <sys:String x:Key="Str_Workspace_ReadOnly">Diagnostica in sola lettura</sys:String>
   <sys:String x:Key="Str_Workspace_Evidence">Prove e prossimi passi</sys:String>
+    <sys:String x:Key="Str_WhatsNew_Title">Novità della {0}</sys:String>
+    <sys:String x:Key="Str_WhatsNew_GotIt">Ho capito</sys:String>
+    <sys:String x:Key="Str_WhatsNew_Security">Sicurezza</sys:String>
+    <sys:String x:Key="Str_WhatsNew_Fixed">Corretto</sys:String>
+    <sys:String x:Key="Str_WhatsNew_Changed">Modificato</sys:String>
+    <sys:String x:Key="Str_WhatsNew_Added">Aggiunto</sys:String>
+    <sys:String x:Key="Str_WhatsNew_Removed">Rimosso</sys:String>
+    <sys:String x:Key="Str_WhatsNew_Deprecated">Deprecato</sys:String>
+    <sys:String x:Key="Str_WhatsNew_ShowAfterUpdates">Mostra le novità dopo gli aggiornamenti</sys:String>
 </ResourceDictionary>
