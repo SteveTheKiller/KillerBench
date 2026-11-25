@@ -121,8 +121,13 @@ internal static class UpdateTrustRegressionChecks
         {
             var calls = new List<(uint revocation, uint flags)>();
             Func<uint, uint, uint> native = (revocation, flags) => { calls.Add((revocation, flags)); return calls.Count == 1 ? first : retry; };
-            bool result = (bool)Call("CodeSignature", "VerifyTrust", native)!;
+            bool result = (bool)Call("CodeSignature", "VerifyTrust", native, true)!;
             Require(result == trusted, $"Trust result for {first:X} then {retry:X}");
+            // An elevated check never takes the cache-only retry, so an offline revocation server refuses it.
+            var elevatedCalls = 0;
+            bool elevated = (bool)Call("CodeSignature", "VerifyTrust", (Func<uint, uint, uint>)((_, _) => elevatedCalls++ == 0 ? first : retry), false)!;
+            Require(elevated == (first == 0), $"Elevated trust result for {first:X}");
+            Require(elevatedCalls == 1, "An elevated check makes no offline retry");
             // WTD_REVOKE_WHOLECHAIN first; the retry is WTD_REVOKE_NONE with cache-only retrieval.
             Require(calls[0] == (1u, 0x80u), "The first check asks for whole-chain revocation");
             Require(calls.Count == (first == 0x80092013u || first == 0x800B010Eu ? 2 : 1), "Only an unreachable revocation server retries");

@@ -11,7 +11,7 @@
 - Repair journals and the repair lock hold their folder open while they are written and refuse a folder that redirects elsewhere.
 - PowerShell started by an elevated KillerBench runs from System32 with Windows' own environment and PowerShell's own modules, so nothing in the user's module folders or variables runs as administrator.
 - Administrator actions are refused when the environment sets a variable that loads code into a process, such as DOTNET_STARTUP_HOOKS, and the app ignores startup hooks entirely.
-- Updates refuse a signature whose revocation cannot be checked online and require the release signing key, not only the publisher name.
+- Updates require the release signing key, not only the publisher name. An update applied as administrator also refuses a signature whose revocation cannot be checked online.
 - The portable app run as administrator unpacks into a ProgramData folder only administrators can change, instead of the user's profile, and every portable run keeps its files locked against changes until the app exits.
 
 ### Fixed
