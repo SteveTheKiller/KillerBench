@@ -25,9 +25,14 @@ internal static class LandingCspChecks
         foreach (string page in Directory.EnumerateFiles(site, "*.html", SearchOption.AllDirectories))
             foreach (Match match in inline.Matches(File.ReadAllText(page)))
             {
-                string hash = "'sha256-" + Convert.ToBase64String(SHA256.HashData(Encoding.UTF8.GetBytes(match.Groups[1].Value))) + "'";
-                if (!scriptSource.Contains(hash, StringComparison.Ordinal))
-                    throw new Exception("An inline script in " + Path.GetRelativePath(site, page) + " is not allowed by the landing policy. Add " + hash + " to script-src in bench-landing/_headers.");
+                // The site is deployed from a working copy whose line endings depend on the checkout, so both forms are allowed.
+                string lf = match.Groups[1].Value.Replace("\r\n", "\n");
+                foreach (string body in new[] { lf, lf.Replace("\n", "\r\n") })
+                {
+                    string hash = "'sha256-" + Convert.ToBase64String(SHA256.HashData(Encoding.UTF8.GetBytes(body))) + "'";
+                    if (!scriptSource.Contains(hash, StringComparison.Ordinal))
+                        throw new Exception("An inline script in " + Path.GetRelativePath(site, page) + " is not allowed by the landing policy. Add " + hash + " to script-src in bench-landing/_headers.");
+                }
             }
         Console.WriteLine("PASS: landing inline scripts are allowed by hash only.");
     }
