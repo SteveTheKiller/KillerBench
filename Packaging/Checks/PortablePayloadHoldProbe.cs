@@ -51,10 +51,15 @@ internal static class PortablePayloadHoldProbe
 
             if (KillerFamily.Deployment.InstallerExitCodes.IsElevated())
             {
-                // The real ProgramData ancestry: this caught the install validator refusing ProgramData itself.
+                // The real ProgramData ancestry, which the install validator would refuse because Users can add folders there.
                 string product = Path.Combine(programData, "KillerBench-hold-probe-" + Guid.NewGuid().ToString("N"));
                 try { KillerLauncher.Program.PrepareElevatedPortableDirectory(Path.Combine(product, "Portable"), Path.Combine(product, "Portable", "run")); }
                 finally { try { Directory.Delete(product, true); } catch (Exception) { } }
+                // A root a user made first inherits ProgramData's create access and must be refused before any sweep.
+                string planted = Path.Combine(programData, "KillerBench-planted-probe-" + Guid.NewGuid().ToString("N"));
+                Directory.CreateDirectory(Path.Combine(planted, "Portable"));
+                try { Refused(() => KillerLauncher.Program.PrepareElevatedPortableRoot(Path.Combine(planted, "Portable")), "An elevated run accepted a portable root with inherited user access."); }
+                finally { try { Directory.Delete(planted, true); } catch (Exception) { } }
                 Console.WriteLine("PASS elevated portable folders validate under the real ProgramData.");
             }
             else Console.WriteLine("SKIP the ProgramData ancestry check needs an elevated run.");
@@ -87,7 +92,7 @@ internal static class PortablePayloadHoldProbe
     private static void Refused(Action action, string failure)
     {
         try { action(); }
-        catch (Exception e) when (e is IOException || e is UnauthorizedAccessException) { return; }
+        catch (Exception e) when (e is IOException || e is UnauthorizedAccessException || e is InvalidOperationException) { return; }
         throw new Exception(failure);
     }
 }

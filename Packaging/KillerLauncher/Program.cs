@@ -112,7 +112,8 @@ namespace KillerLauncher
             bool smoke = args.Any(a => string.Equals(a, "--startup-smoke", StringComparison.OrdinalIgnoreCase));
             bool elevated = !smoke && KillerFamily.Deployment.InstallerExitCodes.IsElevated();
             string root = smoke ? Path.GetTempPath() : elevated ? ElevatedPortableRoot : PortableRoot;
-            if (!elevated) Directory.CreateDirectory(root);
+            if (elevated) PrepareElevatedPortableRoot(root);
+            else Directory.CreateDirectory(root);
             if (!smoke) SweepAbandonedPortableDirectories(root);
 
             string version = Assembly.GetExecutingAssembly().GetName().Version?.ToString(3) ?? "unknown";
@@ -161,16 +162,27 @@ namespace KillerLauncher
         /// would refuse it; Users still cannot rename or delete its children, so only the levels below it are checked.</remarks>
         internal static void PrepareElevatedPortableDirectory(string root, string leaf)
         {
+            PrepareElevatedPortableRoot(root);
+            CreateProtectedDirectory(leaf);
+            ValidatePortableLevel(leaf);
+        }
+
+        /// <summary>Creates or validates the elevated portable root. Runs before the abandoned-run sweep, because
+        /// Users can create folders in ProgramData and a root they made could hold planted folders or junctions.</summary>
+        internal static void PrepareElevatedPortableRoot(string root)
+        {
             string product = Path.GetDirectoryName(root) ?? throw new InvalidOperationException(LauncherStrings.Get("InvalidDirectory"));
             if (!Directory.Exists(product)) CreateProtectedDirectory(product);
+            ValidatePortableLevel(product);
             if (!Directory.Exists(root)) CreateProtectedDirectory(root);
-            CreateProtectedDirectory(leaf);
-            foreach (string level in new[] { product, root, leaf })
-            {
-                if ((File.GetAttributes(level) & FileAttributes.ReparsePoint) != 0)
-                    throw new InvalidOperationException("Elevated setup refused a redirected payload entry.");
-                KillerBench.Services.InstallationOwnership.ValidateElevatedAccess(new DirectoryInfo(level).GetAccessControl(), true);
-            }
+            ValidatePortableLevel(root);
+        }
+
+        private static void ValidatePortableLevel(string level)
+        {
+            if ((File.GetAttributes(level) & FileAttributes.ReparsePoint) != 0)
+                throw new InvalidOperationException("Elevated setup refused a redirected payload entry.");
+            KillerBench.Services.InstallationOwnership.ValidateElevatedAccess(new DirectoryInfo(level).GetAccessControl(), true);
         }
 
         /// <summary>Creates a new folder that only SYSTEM and Administrators can change. An existing folder is
