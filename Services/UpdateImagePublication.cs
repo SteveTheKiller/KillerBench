@@ -568,7 +568,8 @@ $ops.Releases = { param($url)
         }
 
         /// <summary>The guard script for this app: the template with its per-app task prefix filled in.</summary>
-        internal static string Guard => _guard ??= GuardTemplate.Replace("__KILLER_TASK_PREFIX__", TaskPrefix(AppInfo.DisplayName));
+        internal static string Guard => _guard ??= GuardTemplate.Replace("__KILLER_TASK_PREFIX__", TaskPrefix(AppInfo.DisplayName))
+            .Replace("__KILLER_PUBLISHER_KEYS__", string.Join(",", ReleaseIdentity.PublisherPublicKeys));
         private static string? _guard;
 
         // Compiled by Windows PowerShell 5.1, so it stays within C# 5. TrustedUpdate.Publication emits
@@ -694,10 +695,16 @@ public static class KillerUpdateGuard {
         }
     }
     public static bool VerifyTrust(Func<uint, uint, uint> nativeVerify) {
+        bool elevated = true;
+        try { elevated = new WindowsPrincipal(WindowsIdentity.GetCurrent()).IsInRole(WindowsBuiltInRole.Administrator); } catch { }
+        return VerifyTrust(nativeVerify, !elevated);
+    }
+    // An elevated helper never accepts a signature whose revocation check could not finish.
+    public static bool VerifyTrust(Func<uint, uint, uint> nativeVerify, bool allowOfflineRetry) {
         uint status = nativeVerify(1, 0x80);
         if (status == 0) return true;
         // CRYPT_E_REVOCATION_OFFLINE or CERT_E_REVOCATION_FAILURE: the revocation server could not be reached.
-        return (status == 0x80092013 || status == 0x800B010E) && nativeVerify(0, 0x1010) == 0;
+        return allowOfflineRetry && (status == 0x80092013 || status == 0x800B010E) && nativeVerify(0, 0x1010) == 0;
     }
     // The signer certificate held in the provider data of the WinVerifyTrust call whose state the
     // data block points at (WTD_STATEACTION_VERIFY). False when the file has no signer.
@@ -715,10 +722,22 @@ public static class KillerUpdateGuard {
         IntPtr context = Marshal.ReadIntPtr(entry, IntPtr.Size);
         if (context == IntPtr.Zero) return false;
         using (var certificate = new X509Certificate2(context)) {
+            // A certificate that only carries the publisher's name is no signer of this app.
+            string key;
+            using (var sha = System.Security.Cryptography.SHA256.Create())
+                key = BitConverter.ToString(sha.ComputeHash(certificate.GetPublicKey())).Replace("-", "");
+            if (!PublisherKey(key)) return false;
             thumbprint = certificate.Thumbprint ?? "";
             subject = certificate.GetNameInfo(X509NameType.SimpleName, false);
         }
         return true;
+    }
+    // ReleaseIdentity.PublisherPublicKeys, filled in when the guard is emitted.
+    public static bool PublisherKey(string keySha256) {
+        if (string.IsNullOrEmpty(keySha256)) return false;
+        foreach (string pinned in "__KILLER_PUBLISHER_KEYS__".Split(','))
+            if (string.Equals(pinned, keySha256.Trim(), StringComparison.OrdinalIgnoreCase)) return true;
+        return false;
     }
     private static void CloseVerification(IntPtr dataPtr, ref Guid action) {
         var data = (TrustData)Marshal.PtrToStructure(dataPtr, typeof(TrustData));

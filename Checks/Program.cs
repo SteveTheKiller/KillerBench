@@ -22,7 +22,7 @@ internal static class Program
         {
             string boundaryScratch = Path.Combine(Path.GetTempPath(), "KillerBench-boundary-checks-" + Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(boundaryScratch);
-            try { ElevatedTargetAccessChecks.Run(boundaryScratch); JournalDirectoryGuardChecks.Run(boundaryScratch); WinGetClientModuleChecks.RunAsync(boundaryScratch).GetAwaiter().GetResult(); LandingCspChecks.Run(); }
+            try { ElevatedTargetAccessChecks.Run(boundaryScratch); JournalDirectoryGuardChecks.Run(boundaryScratch); WinGetClientModuleChecks.RunAsync(boundaryScratch).GetAwaiter().GetResult(); LandingCspChecks.Run(); ElevatedPowerShellChecks.RunAsync(boundaryScratch).GetAwaiter().GetResult(); }
             finally { try { Directory.Delete(boundaryScratch, true); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
             return 0;
         }
@@ -1010,6 +1010,7 @@ internal static class Program
             JournalDirectoryGuardChecks.Run(scratch);
             WinGetClientModuleChecks.RunAsync(scratch).GetAwaiter().GetResult();
             LandingCspChecks.Run();
+            ElevatedPowerShellChecks.RunAsync(scratch).GetAwaiter().GetResult();
             NativeScenarioRestorationChecks.RunAsync().GetAwaiter().GetResult();
             RecipePackChecks.RunAsync().GetAwaiter().GetResult();
             MalformedInputChecks.RunAsync(scratch).GetAwaiter().GetResult();

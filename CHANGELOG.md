@@ -9,6 +9,9 @@
 - A Local System scheduled task refuses a program, script, argument path or working folder that a non-administrator can change, including a program in a folder where other files can be added beside it.
 - Third-party update checks load Microsoft.WinGet.Client only from the all-users PowerShell 7 module folder, only when Microsoft signed it, and by its full path. A copy installed only for the current user is no longer used.
 - Repair journals and the repair lock hold their folder open while they are written and refuse a folder that redirects elsewhere.
+- PowerShell started by an elevated KillerBench runs from System32 with Windows' own environment and PowerShell's own modules, so nothing in the user's module folders or variables runs as administrator.
+- Administrator actions are refused when the environment sets a variable that loads code into a process, such as DOTNET_STARTUP_HOOKS, and the app ignores startup hooks entirely.
+- Updates refuse a signature whose revocation cannot be checked online and require the release signing key, not only the publisher name.
 
 ### Fixed
 

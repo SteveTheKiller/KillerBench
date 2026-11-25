@@ -18,6 +18,7 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>Assets\AppIcon.ico</ApplicationIcon>
     <DefaultItemExcludes>$(DefaultItemExcludes);**\bin\**;**\obj\**;Packaging\**</DefaultItemExcludes>
+    <StartupHookSupport>false</StartupHookSupport>
   </PropertyGroup>
   <!-- Bake ReleaseDate into the assembly so About can show it. A file timestamp would not
        survive being copied, and the PE linker stamp is a build date, not a release date. -->
@@ -40,7 +41,7 @@
     <!-- The What's new card reads this version's notes from it (Services/ReleaseNotes.cs). -->
     <EmbeddedResource Include="CHANGELOG.md" LogicalName="CHANGELOG.md" />
     <Content Include="Samples\*.log" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="Never" />
-    <Compile Remove="Engine\**\*.cs;Engine.Core\**\*.cs;Engine.Windows\**\*.cs;Checks\**\*.cs;Cli\**\*.cs;Tools\**\*.cs" />
+    <Compile Remove="Engine\**\*.cs;Engine.Core\**\*.cs;Engine.Windows\**\*.cs;Checks\**\*.cs;Cli\**\*.cs;Tools\**\*.cs;Services\ElevatedStart.cs;Services\ImmutablePowerShell.cs" />
     <ProjectReference Include="Engine\KillerBench.Engine.csproj" />
     <ProjectReference Include="Engine.Windows\KillerBench.Engine.Windows.csproj" />
     <ProjectReference Include="Cli\KillerBench.Cli.csproj" />

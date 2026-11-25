@@ -8,6 +8,7 @@
     <Version>1.1.1</Version>
     <Authors>Steve the Killer</Authors>
     <Copyright>Copyright (c) 2026 Steve the Killer</Copyright>
+    <StartupHookSupport>false</StartupHookSupport>
   </PropertyGroup>
   <ItemGroup>
     <None Include="../LICENSE.txt" Link="LICENSE.txt" CopyToPublishDirectory="PreserveNewest" />

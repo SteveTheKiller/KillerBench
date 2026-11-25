@@ -39,6 +39,7 @@ public partial class App
         {
             try
             {
+                if (HasArgument(e, "/register-machine")) KillerBench.Services.ElevatedStart.Enter();
                 RegisterInstalledCopy(HasArgument(e, "/register-machine"), HasArgument(e, "/desktop"));
                 Shutdown(0);
             }
@@ -229,6 +230,7 @@ public partial class App
         if (new System.Security.Principal.WindowsPrincipal(identity)
                 .IsInRole(System.Security.Principal.WindowsBuiltInRole.Administrator))
             return null;
+        KillerBench.Services.ElevatedStart.RefuseInjectedEnvironment();
         try
         {
             using var child = Process.Start(new ProcessStartInfo(exePath, silent ? "/uninstall-silent" : "/uninstall")

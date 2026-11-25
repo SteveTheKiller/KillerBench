@@ -9,6 +9,26 @@ public sealed record ToolResult(int ExitCode, string Output, string Error, bool 
 }
 internal static class NativeTool
 {
+    private static readonly AsyncLocal<bool> AssumedElevated = new();
+
+    /// <summary>Checks only: treat this flow as elevated so the elevated child environment can be observed unelevated.</summary>
+    internal static IDisposable AssumeElevatedForChecks()
+    {
+        bool previous = AssumedElevated.Value;
+        AssumedElevated.Value = true;
+        return new Restore(() => AssumedElevated.Value = previous);
+    }
+
+    private sealed class Restore(Action undo) : IDisposable
+    {
+        public void Dispose() => undo();
+    }
+
+    private static bool Elevated() => AssumedElevated.Value || OperatingSystem.IsWindows() && WindowsState.IsAdministrator();
+
+    private static bool IsPowerShell(string path) =>
+        Path.GetFileName(path) is { } name && (name.Equals("powershell.exe", StringComparison.OrdinalIgnoreCase) || name.Equals("pwsh.exe", StringComparison.OrdinalIgnoreCase));
+
     internal static async Task<ToolResult> RunAsync(string name, string[] arguments, bool unicode = false,
         IProgress<string>? progress = null, CancellationToken token = default) =>
         await RunCoreAsync(name, arguments, unicode, progress, null, token: token).ConfigureAwait(false);
@@ -38,6 +58,13 @@ internal static class NativeTool
             RedirectStandardInput = standardInput is not null };
         if (unicode) { start.StandardOutputEncoding = Encoding.Unicode; start.StandardErrorEncoding = Encoding.Unicode; }
         foreach (string argument in arguments) start.ArgumentList.Add(argument);
+        if (IsPowerShell(path) && Elevated())
+        {
+            // An elevated PowerShell child must not read the user's module folders or variables; a module
+            // planted in Documents would otherwise win autoload and run as administrator.
+            KillerBench.Services.ElevatedStart.CleanEnvironment(start);
+            start.WorkingDirectory = Environment.GetFolderPath(Environment.SpecialFolder.System);
+        }
         if (token.IsCancellationRequested) throw new ToolStartCanceledException(token);
         beforeStart?.Invoke();
         Process started;
