@@ -11,7 +11,7 @@ internal static class LandingCspChecks
 {
     internal static void Run()
     {
-        string site = Path.Combine(RepositoryRoot(), "bench-landing");
+        string site = Path.GetDirectoryName(CheckSource.Find(Path.Combine("bench-landing", "_headers")))!;
         string? policy = File.ReadAllLines(Path.Combine(site, "_headers"))
             .Select(line => line.Trim())
             .FirstOrDefault(line => line.StartsWith("Content-Security-Policy:", StringComparison.Ordinal));
@@ -30,12 +30,5 @@ internal static class LandingCspChecks
                     throw new Exception("An inline script in " + Path.GetRelativePath(site, page) + " is not allowed by the landing policy. Add " + hash + " to script-src in bench-landing/_headers.");
             }
         Console.WriteLine("PASS: landing inline scripts are allowed by hash only.");
-    }
-
-    private static string RepositoryRoot()
-    {
-        for (var folder = new DirectoryInfo(AppContext.BaseDirectory); folder is not null; folder = folder.Parent)
-            if (File.Exists(Path.Combine(folder.FullName, "KillerBench.slnx"))) return folder.FullName;
-        throw new Exception("The KillerBench repository root was not found above the checks.");
     }
 }
