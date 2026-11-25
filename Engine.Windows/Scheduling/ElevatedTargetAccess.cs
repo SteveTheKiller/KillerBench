@@ -17,6 +17,85 @@ public static class ElevatedTargetAccess
     // FILE_WRITE_DATA / FILE_ADD_FILE and FILE_APPEND_DATA / FILE_ADD_SUBDIRECTORY.
     private const uint Content = 0x2u | 0x4u;
 
+    /// <summary>
+    /// Checks the program, the working directory and every existing absolute path in the arguments, so a signed
+    /// interpreter such as cmd.exe or powershell.exe cannot run a script a non-administrator can change.
+    /// </summary>
+    public static string? FindNonAdminWriter(ScheduledTaskAction action)
+    {
+        ArgumentNullException.ThrowIfNull(action);
+        string? reason = FindNonAdminWriter(action.Executable);
+        if (reason is not null) return reason;
+        if (action.WorkingDirectory is not null)
+        {
+            reason = FindNonAdminFolderWriter(action.WorkingDirectory, "The working directory");
+            if (reason is not null) return reason;
+        }
+        foreach (string candidate in ArgumentPaths(action.Arguments ?? ""))
+        {
+            reason = File.Exists(candidate) ? FindNonAdminWriter(candidate)
+                : Directory.Exists(candidate) ? FindNonAdminFolderWriter(candidate, "A folder named in the arguments") : null;
+            if (reason is not null) return "An argument path is unsafe. " + reason;
+        }
+        return null;
+    }
+
+    /// <summary>Absolute drive paths in a command line, taken from whole tokens and from name=value or name:value tokens.</summary>
+    internal static IEnumerable<string> ArgumentPaths(string arguments)
+    {
+        foreach (string token in Tokens(arguments))
+            for (int start = 0; start + 2 < token.Length; start++)
+                if (char.IsAsciiLetter(token[start]) && token[start + 1] == ':' && token[start + 2] == '\\' &&
+                    (start == 0 || token[start - 1] is '=' or ':' or '\'' or '"'))
+                {
+                    yield return token[start..].TrimEnd('\'', '"', ';', ',');
+                    break;
+                }
+    }
+
+    private static IEnumerable<string> Tokens(string arguments)
+    {
+        var current = new System.Text.StringBuilder();
+        bool quoted = false;
+        foreach (char c in arguments)
+        {
+            if (c == '"') { quoted = !quoted; continue; }
+            if (char.IsWhiteSpace(c) && !quoted)
+            {
+                if (current.Length > 0) { yield return current.ToString(); current.Clear(); }
+                continue;
+            }
+            current.Append(c);
+        }
+        if (current.Length > 0) yield return current.ToString();
+    }
+
+    private static string? FindNonAdminFolderWriter(string folderPath, string subject)
+    {
+        try
+        {
+            var folder = new DirectoryInfo(Path.GetFullPath(folderPath));
+            if (!folder.Exists) return subject + " does not exist.";
+            if (folder.Parent is not null && (folder.Attributes & FileAttributes.ReparsePoint) != 0) return subject + " is redirected.";
+            string? reason = Describe(folder.GetAccessControl(), true, subject);
+            return reason ?? Ancestors(folder.Parent);
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidOperationException or SystemException)
+        { return subject + "'s access permissions could not be read: " + error.Message; }
+    }
+
+    private static string? Ancestors(DirectoryInfo? start)
+    {
+        for (var folder = start; folder is not null; folder = folder.Parent)
+        {
+            if (folder.Parent is not null && (folder.Attributes & FileAttributes.ReparsePoint) != 0)
+                return "A folder on the path is redirected.";
+            string? reason = Describe(folder.GetAccessControl(), false, "A parent folder");
+            if (reason is not null) return reason;
+        }
+        return null;
+    }
+
     /// <summary>Returns null when only SYSTEM, Administrators or TrustedInstaller can change the file, its folder or its ancestors; otherwise a reason.</summary>
     public static string? FindNonAdminWriter(string executable)
     {
@@ -31,16 +110,7 @@ public static class ElevatedTargetAccess
             if ((file.Attributes & FileAttributes.ReparsePoint) != 0) return "The executable is a redirected path.";
             string? reason = Describe(file.GetAccessControl(), true, "The executable");
             if (reason is not null) return reason;
-            bool parent = true;
-            for (var folder = file.Directory; folder is not null; folder = folder.Parent)
-            {
-                if (folder.Parent is not null && (folder.Attributes & FileAttributes.ReparsePoint) != 0)
-                    return "A folder on the executable path is redirected.";
-                reason = Describe(folder.GetAccessControl(), parent, parent ? "The executable's folder" : "A parent folder of the executable");
-                if (reason is not null) return reason;
-                parent = false;
-            }
-            return null;
+            return FindNonAdminFolderWriter(file.DirectoryName ?? throw new IOException("The executable has no folder."), "The executable's folder");
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidOperationException or SystemException)
         { return "The executable's access permissions could not be read: " + error.Message; }
@@ -59,9 +129,12 @@ public static class ElevatedTargetAccess
         foreach (FileSystemAccessRule rule in security.GetAccessRules(true, true, typeof(SecurityIdentifier)))
         {
             if (rule.AccessControlType != AccessControlType.Allow) continue;
-            // Inherit-only entries do not apply to this object itself.
-            if ((rule.PropagationFlags & PropagationFlags.InheritOnly) != 0) continue;
-            if (Trusted(rule.IdentityReference.Value)) continue;
+            // On an ancestor, inherit-only entries do not apply to the ancestor itself. On the program's own folder
+            // they reach the files beside the program, so they count; CREATOR OWNER only reaches files its creator owns.
+            bool inheritOnly = (rule.PropagationFlags & PropagationFlags.InheritOnly) != 0;
+            if (inheritOnly && !protectContent) continue;
+            string sid = rule.IdentityReference.Value;
+            if (Trusted(sid) || inheritOnly && sid == "S-1-3-0") continue;
             if ((unchecked((uint)rule.FileSystemRights) & mutation) != 0)
                 return subject + " can be changed by " + rule.IdentityReference.Value + ".";
         }

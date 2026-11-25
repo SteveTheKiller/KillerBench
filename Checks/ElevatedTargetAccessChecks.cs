@@ -56,6 +56,20 @@ internal static class ElevatedTargetAccessChecks
             throw new Exception("A program in a user-writable scratch folder was accepted for a Local System task.");
         if (ElevatedTargetAccess.FindNonAdminWriter(Path.Combine(writable, "missing.exe")) is null)
             throw new Exception("A missing program was accepted.");
+        if (ElevatedTargetAccess.Describe(Folder(FileSystemRights.Modify, PropagationFlags.InheritOnly), true, "Fixture") is null)
+            throw new Exception("A program folder whose inherited grants let users change the files beside the program was accepted.");
+
+        string script = Path.Combine(writable, "run.bat");
+        File.WriteAllText(script, "@echo off");
+        string windows = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
+        if (ElevatedTargetAccess.FindNonAdminWriter(new ScheduledTaskAction(system, "/c \"" + script + "\"")) is null)
+            throw new Exception("A signed interpreter running a user-writable script was accepted for a Local System task.");
+        if (ElevatedTargetAccess.FindNonAdminWriter(new ScheduledTaskAction(system, "-File=" + script)) is null)
+            throw new Exception("A user-writable script passed as name=value was accepted.");
+        if (ElevatedTargetAccess.FindNonAdminWriter(new ScheduledTaskAction(system, "/c echo ready", writable)) is null)
+            throw new Exception("A user-writable working directory was accepted for a Local System task.");
+        string? clean = ElevatedTargetAccess.FindNonAdminWriter(new ScheduledTaskAction(system, "/c dir \"" + windows + "\"", windows));
+        if (clean is not null) throw new Exception("An admin-only program, argument and working directory were refused: " + clean);
         Console.WriteLine("PASS: Local System task programs must be admin-only, including their folder and ancestors.");
     }
 }

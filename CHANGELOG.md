@@ -6,7 +6,7 @@
 
 ### Security
 
-- A Local System scheduled task refuses a program that a non-administrator can change, including one in a folder where other files can be added beside it.
+- A Local System scheduled task refuses a program, script, argument path or working folder that a non-administrator can change, including a program in a folder where other files can be added beside it.
 - Repair journals and the repair lock hold their folder open while they are written and refuse a folder that redirects elsewhere.
 
 ### Fixed
