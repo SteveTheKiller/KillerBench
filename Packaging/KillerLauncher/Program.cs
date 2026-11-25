@@ -30,6 +30,10 @@ namespace KillerLauncher
             Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), ProductName);
         private static readonly string PortableRoot = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), ProductName, "Portable");
+        /// <summary>An elevated portable run extracts here instead of the user's own profile, which the
+        /// unelevated user could change while the administrator child loads from it.</summary>
+        internal static readonly string ElevatedPortableRoot = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), ProductName, "Portable");
 
         [STAThread]
         private static int Main(string[] args)
@@ -106,17 +110,22 @@ namespace KillerLauncher
         private static int RunPortable(string[] args)
         {
             bool smoke = args.Any(a => string.Equals(a, "--startup-smoke", StringComparison.OrdinalIgnoreCase));
-            if (!smoke) SweepAbandonedPortableDirectories();
-            string root = smoke ? Path.GetTempPath() : PortableRoot;
-            Directory.CreateDirectory(root);
+            bool elevated = !smoke && KillerFamily.Deployment.InstallerExitCodes.IsElevated();
+            string root = smoke ? Path.GetTempPath() : elevated ? ElevatedPortableRoot : PortableRoot;
+            if (!elevated) Directory.CreateDirectory(root);
+            if (!smoke) SweepAbandonedPortableDirectories(root);
 
             string version = Assembly.GetExecutingAssembly().GetName().Version?.ToString(3) ?? "unknown";
             string directory = Path.Combine(root,
                 version + "-" + Process.GetCurrentProcess().Id.ToString(CultureInfo.InvariantCulture) + "-" + Guid.NewGuid().ToString("N"));
 
+            var hold = new PortablePayloadHold();
             try
             {
-                ExtractAndVerify(directory);
+                if (elevated) PrepareElevatedPortableDirectory(root, directory);
+                else Directory.CreateDirectory(directory);
+                hold.HoldDirectory(directory);
+                ExtractAndVerify(directory, hold);
                 WritePortableMarker(directory, version, null);
 
                 var start = new ProcessStartInfo(Path.Combine(directory, InnerExeName), QuoteArguments(args))
@@ -141,8 +150,49 @@ namespace KillerLauncher
                 // A scanner or another late reader can briefly retain a payload file after the
                 // child exits. Leave that directory for the next launcher's abandoned-run sweep
                 // instead of replacing the child's real exit result with a startup error.
+                hold.Dispose();
                 PortableDirectoryCleanup.TryDelete(directory);
             }
+        }
+
+        /// <summary>Creates each missing level of the elevated portable root with an admin-only access list and
+        /// refuses a level that already exists with weaker protection or another owner.</summary>
+        /// <remarks>ProgramData itself lets Users add folders and write attributes, so the install ancestry check
+        /// would refuse it; Users still cannot rename or delete its children, so only the levels below it are checked.</remarks>
+        internal static void PrepareElevatedPortableDirectory(string root, string leaf)
+        {
+            string product = Path.GetDirectoryName(root) ?? throw new InvalidOperationException(LauncherStrings.Get("InvalidDirectory"));
+            if (!Directory.Exists(product)) CreateProtectedDirectory(product);
+            if (!Directory.Exists(root)) CreateProtectedDirectory(root);
+            CreateProtectedDirectory(leaf);
+            foreach (string level in new[] { product, root, leaf })
+            {
+                if ((File.GetAttributes(level) & FileAttributes.ReparsePoint) != 0)
+                    throw new InvalidOperationException("Elevated setup refused a redirected payload entry.");
+                KillerBench.Services.InstallationOwnership.ValidateElevatedAccess(new DirectoryInfo(level).GetAccessControl(), true);
+            }
+        }
+
+        /// <summary>Creates a new folder that only SYSTEM and Administrators can change. An existing folder is
+        /// refused, so the protection is always the one set here.</summary>
+        internal static void CreateProtectedDirectory(string path)
+        {
+            if (Directory.Exists(path) || File.Exists(path))
+                throw new IOException(LauncherStrings.Get("InvalidDirectory") + " " + path);
+            var security = new System.Security.AccessControl.DirectorySecurity();
+            security.SetAccessRuleProtection(true, false);
+            foreach (var sid in new[] { System.Security.Principal.WellKnownSidType.LocalSystemSid, System.Security.Principal.WellKnownSidType.BuiltinAdministratorsSid })
+                security.AddAccessRule(new System.Security.AccessControl.FileSystemAccessRule(
+                    new System.Security.Principal.SecurityIdentifier(sid, null),
+                    System.Security.AccessControl.FileSystemRights.FullControl,
+                    System.Security.AccessControl.InheritanceFlags.ContainerInherit | System.Security.AccessControl.InheritanceFlags.ObjectInherit,
+                    System.Security.AccessControl.PropagationFlags.None,
+                    System.Security.AccessControl.AccessControlType.Allow));
+            // An elevated token may be set to make the user the owner of what it creates; the owner can always
+            // rewrite the access list, so an elevated run names Administrators explicitly.
+            if (KillerFamily.Deployment.InstallerExitCodes.IsElevated())
+                security.SetOwner(new System.Security.Principal.SecurityIdentifier(System.Security.Principal.WellKnownSidType.BuiltinAdministratorsSid, null));
+            Directory.CreateDirectory(path, security);
         }
 
         internal static int Install(bool machine, bool desktop, string? destinationOverride = null)
@@ -505,10 +555,12 @@ namespace KillerLauncher
             }
         }
 
-        private static void ExtractAndVerify(string destination)
+        /// <summary>Extracts and verifies the payload. With <paramref name="hold"/>, each file is verified through
+        /// the handle that then stays open, so the bytes checked are the bytes the child loads.</summary>
+        internal static void ExtractAndVerify(string destination, PortablePayloadHold? hold = null, Stream? payloadForChecks = null)
         {
             Directory.CreateDirectory(destination);
-            using (var payload = Assembly.GetExecutingAssembly().GetManifestResourceStream(PayloadResourceName))
+            using (var payload = payloadForChecks ?? Assembly.GetExecutingAssembly().GetManifestResourceStream(PayloadResourceName))
             {
                 if (payload == null) throw new InvalidOperationException(LauncherStrings.Get("PayloadMissing"));
                 using (var archive = new ZipArchive(payload, ZipArchiveMode.Read, leaveOpen: false))
@@ -538,8 +590,22 @@ namespace KillerLauncher
                         using (var output = new FileStream(outputPath, FileMode.CreateNew, FileAccess.Write, FileShare.None))
                             input.CopyTo(output);
 
-                        var info = new FileInfo(outputPath);
-                        if (info.Length != item.Value.Size || !string.Equals(HashFile(outputPath), item.Value.Sha256, StringComparison.OrdinalIgnoreCase))
+                        long length;
+                        string hash;
+                        if (hold != null)
+                        {
+                            var held = hold.HoldFile(outputPath);
+                            length = held.Length;
+                            using (var sha = SHA256.Create())
+                                hash = BitConverter.ToString(sha.ComputeHash(held)).Replace("-", string.Empty);
+                            held.Position = 0;
+                        }
+                        else
+                        {
+                            length = new FileInfo(outputPath).Length;
+                            hash = HashFile(outputPath);
+                        }
+                        if (length != item.Value.Size || !string.Equals(hash, item.Value.Sha256, StringComparison.OrdinalIgnoreCase))
                             throw new InvalidDataException(LauncherStrings.Format("VerificationFailed", item.Key));
                     }
 
@@ -583,10 +649,10 @@ namespace KillerLauncher
             return normalized;
         }
 
-        private static void SweepAbandonedPortableDirectories()
+        private static void SweepAbandonedPortableDirectories(string root)
         {
-            if (!Directory.Exists(PortableRoot)) return;
-            foreach (string directory in Directory.GetDirectories(PortableRoot))
+            if (!Directory.Exists(root)) return;
+            foreach (string directory in Directory.GetDirectories(root))
             {
                 string marker = Path.Combine(directory, PortableMarkerName);
                 if (!File.Exists(marker)) continue;

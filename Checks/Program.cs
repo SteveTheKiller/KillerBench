@@ -22,7 +22,7 @@ internal static class Program
         {
             string boundaryScratch = Path.Combine(Path.GetTempPath(), "KillerBench-boundary-checks-" + Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(boundaryScratch);
-            try { ElevatedTargetAccessChecks.Run(boundaryScratch); JournalDirectoryGuardChecks.Run(boundaryScratch); WinGetClientModuleChecks.RunAsync(boundaryScratch).GetAwaiter().GetResult(); LandingCspChecks.Run(); ElevatedPowerShellChecks.RunAsync(boundaryScratch).GetAwaiter().GetResult(); }
+            try { ElevatedTargetAccessChecks.Run(boundaryScratch); JournalDirectoryGuardChecks.Run(boundaryScratch); WinGetClientModuleChecks.RunAsync(boundaryScratch).GetAwaiter().GetResult(); LandingCspChecks.Run(); ElevatedPowerShellChecks.RunAsync(boundaryScratch).GetAwaiter().GetResult(); InstallationProtectionChecks.Run(boundaryScratch); }
             finally { try { Directory.Delete(boundaryScratch, true); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
             return 0;
         }

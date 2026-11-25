@@ -7,7 +7,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../KillerLauncher/**/*.cs" Exclude="../KillerLauncher/**/obj/**/*.cs;../KillerLauncher/**/bin/**/*.cs" />
-    <Compile Include="../../Services/InstallationOwnership.cs;InstallerDiscoveryChecks.cs;LauncherPreparationProbe.cs" />
+    <Compile Include="../../Services/InstallationOwnership.cs;InstallerDiscoveryChecks.cs;LauncherPreparationProbe.cs;PortablePayloadHoldProbe.cs" />
     <Page Include="../KillerLauncher/*.xaml" Link="%(Filename)%(Extension)" />
     <EmbeddedResource Include="$(IntermediateOutputPath)payload.zip" LogicalName="KillerLauncher.payload.zip" />
     <EmbeddedResource Include="../KillerLauncher/Strings.xml" LogicalName="KillerLauncher.Strings.xml" />
