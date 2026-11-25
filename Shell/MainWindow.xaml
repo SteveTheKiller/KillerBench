@@ -1527,7 +1527,7 @@
             <Border Grid.RowSpan="2" IsHitTestVisible="False" CornerRadius="{DynamicResource PanelCornerRadius}" Background="{DynamicResource GrainTileBrush}" Opacity="{DynamicResource GrainOpacity}"/>
             <Button Grid.RowSpan="2" Content="{DynamicResource AboutCloseGlyph}" Style="{StaticResource OverlayCloseButton}" Click="WhatsNewClose_Click" ToolTip="{DynamicResource Str_Content_Close}" AutomationProperties.Name="{DynamicResource Str_Content_Close}" HorizontalAlignment="Right" VerticalAlignment="Top" Panel.ZIndex="2" Width="{DynamicResource AboutCloseWidth}" Height="{DynamicResource AboutCloseHeight}" Margin="{DynamicResource AboutCloseMargin}"/>
             <!-- Header: icon, wordmark and title on the left, the choice and Got it on the right, clear of the close button. -->
-            <Grid Grid.Row="0" Margin="12,10,40,10">
+            <Grid Grid.Row="0" Margin="12,8,40,8">
               <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto"/>
                 <ColumnDefinition Width="*"/>
@@ -1541,10 +1541,9 @@
                   <TextBlock Margin="1,2,0,0" IsHitTestVisible="False" Opacity="{DynamicResource WordmarkAccentShadowOpacity}" FontFamily="{DynamicResource WordmarkFont}"><TextBlock.Effect><BlurEffect Radius="3"/></TextBlock.Effect><Run Text="Killer" FontSize="17.21" Foreground="Transparent"/><Run FontFamily="{DynamicResource WordmarkAccentFont}" Text="Bench" FontSize="25.85" Foreground="#D8000000"/></TextBlock>
                   <TextBlock theme:Bevel.Enabled="True" FontFamily="{DynamicResource WordmarkFont}" Cursor="Hand" MouseLeftButtonUp="OnAboutWebsite" ToolTip="killerbench.net"><Run Text="Killer" FontSize="17.21" Foreground="{DynamicResource TextBrush}"/><Run FontFamily="{DynamicResource WordmarkAccentFont}" Text="Bench" FontSize="25.85" Foreground="{DynamicResource AccentLogo}"/></TextBlock>
                 </Grid>
-                <TextBlock x:Name="WhatsNewTitle" FontFamily="{DynamicResource UiFont}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}" Margin="1,2,0,0" TextTrimming="CharacterEllipsis"/>
               </StackPanel>
               <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-                <CheckBox x:Name="WhatsNewShowCheck" VerticalAlignment="Center" Margin="0,0,12,0" MaxWidth="170" FontSize="11" Click="WhatsNewShowCheck_Click"><TextBlock Text="{DynamicResource Str_WhatsNew_ShowAfterUpdates}" TextWrapping="Wrap"/></CheckBox>
+                <CheckBox x:Name="WhatsNewShowCheck" VerticalAlignment="Center" Margin="0,0,12,0" FontSize="11" Click="WhatsNewShowCheck_Click"><TextBlock Text="{DynamicResource Str_WhatsNew_ShowAfterUpdates}"/></CheckBox>
                 <Button x:Name="WhatsNewGotIt" Style="{StaticResource OutlineButton}" Padding="14,7" VerticalAlignment="Center" Click="WhatsNewClose_Click">
                   <TextBlock Text="{DynamicResource Str_WhatsNew_GotIt}" FontSize="12" FontWeight="SemiBold" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
                 </Button>
@@ -1562,7 +1561,11 @@
               <Border IsHitTestVisible="False" CornerRadius="{DynamicResource ControlCornerRadius}" Background="{DynamicResource GrainTileBrush}" Opacity="{DynamicResource GrainOpacity}"/>
               <Border Background="Transparent" BorderBrush="{DynamicResource PaneBorderBrush}" BorderThickness="1" CornerRadius="{DynamicResource ControlCornerRadius}">
                 <ScrollViewer x:Name="WhatsNewScroller" Style="{StaticResource OverlayScrollViewer}" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" PanningMode="VerticalOnly" MaxHeight="520" Focusable="False">
-                  <StackPanel x:Name="WhatsNewList" Margin="14,12,14,8"/>
+                  <!-- "What's new in 1.1.1" is the first line of the notes and scrolls with them. -->
+                  <StackPanel Margin="14,8,14,8">
+                    <TextBlock x:Name="WhatsNewTitle" HorizontalAlignment="Center" TextAlignment="Center" FontFamily="{DynamicResource UiFont}" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}" Margin="0,0,0,2" TextWrapping="Wrap"/>
+                    <StackPanel x:Name="WhatsNewList"/>
+                  </StackPanel>
                 </ScrollViewer>
               </Border>
             </Grid>
