@@ -35,9 +35,13 @@ internal static class ElevatedPowerShellChecks
                 if (!output.Contains("CWD=" + system, StringComparison.OrdinalIgnoreCase))
                     throw new Exception("Elevated PowerShell did not start in System32: " + output);
             }
-            var normal = await NativeTool.RunExecutableAsync(windowsPowerShell, ["-NoLogo", "-NoProfile", "-NonInteractive", "-Command", Script]).ConfigureAwait(false);
-            if (!normal.Output.Contains("SENTINEL=planted", StringComparison.Ordinal))
-                throw new Exception("A normal, unelevated PowerShell child lost the user's environment: " + normal.Output);
+            // On an elevated run every PowerShell child is built clean, so only an unelevated run can show the normal path.
+            if (!KillerBench.Engine.SystemHealth.WindowsState.IsAdministrator())
+            {
+                var normal = await NativeTool.RunExecutableAsync(windowsPowerShell, ["-NoLogo", "-NoProfile", "-NonInteractive", "-Command", Script]).ConfigureAwait(false);
+                if (!normal.Output.Contains("SENTINEL=planted", StringComparison.Ordinal))
+                    throw new Exception("A normal, unelevated PowerShell child lost the user's environment: " + normal.Output);
+            }
         }
         finally
         {
