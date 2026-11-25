@@ -4,6 +4,10 @@
 
 1.1.1 adds Swedish and Korean and makes the Trash Polka Yellow accent a real yellow.
 
+### Security
+
+- A Local System scheduled task refuses a program that a non-administrator can change, including one in a folder where other files can be added beside it.
+
 ### Fixed
 
 - The keyboard shortcuts card fits its list and keyboard map, instead of stretching to its widest size and leaving them in empty space.

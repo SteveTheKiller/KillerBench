@@ -26,6 +26,9 @@ public sealed class WindowsTaskRegistrationHost(DateOnly startDate) : ITaskRegis
             return Blocked(plan, "The executable did not produce a complete executable PE content identity.");
         var signature = await FileSignature.InspectAsync(plan.Action, token).ConfigureAwait(false);
         if (signature.Status != "Valid") return Blocked(plan, "The executable does not have a currently valid Authenticode signature.");
+        // A Local System task runs this file forever; a non-admin who can change it or plant DLLs beside it gains SYSTEM.
+        string? writer = ElevatedTargetAccess.FindNonAdminWriter(plan.Action.Executable);
+        if (writer is not null) return Blocked(plan, writer + " A Local System task needs a program only administrators can change.");
 
         ToolResult targetEvidence = await ProbeTargetAsync(plan.Identity, token).ConfigureAwait(false);
         if (!TaskRegistration.Complete(targetEvidence) || !TryReadTargetProbe(targetEvidence, out bool folderExists, out bool targetExists))

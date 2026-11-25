@@ -18,6 +18,14 @@ internal static class Program
             SystemRestoreCommandParsingChecks.RunAsync().GetAwaiter().GetResult();
             return 0;
         }
+        if (args is ["--only", "elevation-boundaries"])
+        {
+            string boundaryScratch = Path.Combine(Path.GetTempPath(), "KillerBench-boundary-checks-" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(boundaryScratch);
+            try { ElevatedTargetAccessChecks.Run(boundaryScratch); }
+            finally { try { Directory.Delete(boundaryScratch, true); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
+            return 0;
+        }
         if (args is ["--only", "storage-dispatch"])
         {
             StorageDispatchChecks.RunAsync().GetAwaiter().GetResult();
@@ -998,6 +1006,7 @@ internal static class Program
             PortablePublicationChecks.Run(scratch);
             InstallationOwnershipChecks.Run(scratch);
             InstallationProtectionChecks.Run(scratch);
+            ElevatedTargetAccessChecks.Run(scratch);
             NativeScenarioRestorationChecks.RunAsync().GetAwaiter().GetResult();
             RecipePackChecks.RunAsync().GetAwaiter().GetResult();
             MalformedInputChecks.RunAsync(scratch).GetAwaiter().GetResult();
