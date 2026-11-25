@@ -14,6 +14,7 @@ public static class WindowsEngine
         PlatformProviders.Register<IServicingRepairCommandHost>(() => new WindowsServicingRepairCommandHost());
         PlatformProviders.Register<ITaskRegistrationRecoveryHost>(() => new WindowsTaskRegistrationRecoveryHost());
         PlatformProviders.Register<IRepairHostFactory>(() => new WindowsRepairHostFactory());
+        PlatformProviders.Register<IJournalDirectoryGuard>(() => new Primitives.WindowsJournalDirectoryGuard());
     }
 
     private sealed class WindowsRepairHostFactory : IRepairHostFactory

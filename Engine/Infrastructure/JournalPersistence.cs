@@ -1,7 +1,24 @@
 namespace KillerBench.Engine.Infrastructure;
 
+/// <summary>Holds a journal folder so it cannot be renamed or replaced with a redirection while a write runs.</summary>
+public interface IJournalDirectoryGuard
+{
+    /// <summary>Returns the held folder, or null when the folder is outside the guarded anchor.
+    /// Throws an IOException when the folder is redirected and a DirectoryNotFoundException when it is missing.</summary>
+    IDisposable? Pin(string directory);
+}
+
 public static class JournalPersistence
 {
+    /// <summary>Pins the folder through the registered platform guard. Returns null when no guard applies.</summary>
+    public static IDisposable? PinDirectory(string directory)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(directory);
+        return PlatformProviders.IsAvailable<IJournalDirectoryGuard>()
+            ? PlatformProviders.Create<IJournalDirectoryGuard>().Pin(Path.GetFullPath(directory))
+            : null;
+    }
+
     public static async Task WriteAsync(string path, string contents, TimeSpan? timeout = null,
         Func<string, string, CancellationToken, Task>? writeTemporary = null,
         CancellationToken token = default)
@@ -16,6 +33,7 @@ public static class JournalPersistence
         string temporary = destination + "." + Guid.NewGuid().ToString("N") + ".tmp";
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token);
         deadline.CancelAfter(limit);
+        using var pinned = PinDirectory(Path.GetDirectoryName(destination) ?? throw new IOException("The journal path has no folder."));
         try
         {
             var pending = (writeTemporary ?? File.WriteAllTextAsync)(temporary, contents, deadline.Token)

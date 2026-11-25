@@ -376,6 +376,7 @@ public static class Repairs
     {
         string folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "KillerBench", "Repairs");
         Directory.CreateDirectory(folder);
+        using var pinned = JournalPersistence.PinDirectory(folder);
         return new FileStream(Path.Combine(folder, "execution.lock"), FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
     }
 
