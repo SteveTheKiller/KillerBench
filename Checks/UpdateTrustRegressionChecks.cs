@@ -70,8 +70,13 @@ internal static class UpdateTrustRegressionChecks
     private static void PublisherChecksUseTheFullName()
     {
         var incoming = new AssemblyName("KillerBench") { Version = new Version(9, 0, 0, 0) };
-        object?[] Verify((bool, string) installed, (bool, string) signed, bool requireInstalled, string? thumb = null) =>
-            [incoming, "9.0.0", new Version(1, 0, 0), installed, signed, requireInstalled, thumb];
+        string key = ((string[])AppType("ReleaseIdentity").GetField("PublisherPublicKeys", Statics)!.GetValue(null)!)[0];
+        object?[] Verify((bool, string) installed, (bool, string) signed, bool requireInstalled, string? thumb = null, string? signedKey = null) =>
+            [incoming, "9.0.0", new Version(1, 0, 0), installed, signed, requireInstalled, thumb, signedKey ?? key];
+
+        // The publisher's name on a certificate with another key is refused.
+        try { Call("ReleaseIdentity", "Verify", Verify((true, ReleasePublisher), (true, ReleasePublisher), true, null, new string('0', 64))); throw new Exception("A release signed with an unpinned key was accepted"); }
+        catch (SecurityException e) { Require(e.Message == "The update is not signed with the publisher's key.", "An unpinned key is refused: " + e.Message); }
 
         try { Call("ReleaseIdentity", "Verify", Verify((false, "(not signed)"), (true, "Stephen Rileyson"), false)); }
         catch (SecurityException e) { Require(e.Message == "The update is not signed by the publisher.", "A name that only contains the publisher is refused: " + e.Message); goto accepted; }
