@@ -11,6 +11,12 @@ internal static class WinGetClientModuleChecks
 {
     internal static async Task RunAsync(string scratch)
     {
+        // The attack needs PowerShell 7; without it the app's own pwsh path reports a missing tool instead.
+        if (!File.Exists(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "PowerShell", "7", "pwsh.exe")))
+        {
+            Console.WriteLine("SKIP: Microsoft.WinGet.Client module checks need PowerShell 7, which is not installed.");
+            return;
+        }
         string planted = Path.Combine(scratch, "planted-modules-" + Guid.NewGuid().ToString("N"));
         string marker = Path.Combine(scratch, "planted-ran-" + Guid.NewGuid().ToString("N") + ".txt");
         Plant(Path.Combine(planted, "Microsoft.WinGet.Client", "99.0.0"), marker);
