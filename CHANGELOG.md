@@ -7,6 +7,7 @@
 ### Security
 
 - A Local System scheduled task refuses a program, script, argument path or working folder that a non-administrator can change, including a program in a folder where other files can be added beside it.
+- Third-party update checks load Microsoft.WinGet.Client only from the all-users PowerShell 7 module folder, only when Microsoft signed it, and by its full path. A copy installed only for the current user is no longer used.
 - Repair journals and the repair lock hold their folder open while they are written and refuse a folder that redirects elsewhere.
 
 ### Fixed

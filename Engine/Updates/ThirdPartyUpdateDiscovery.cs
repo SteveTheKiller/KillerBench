@@ -23,10 +23,10 @@ public static class ThirdPartyUpdateDiscovery
     private const int MaximumCandidates = 256;
     private const int MaximumVersions = 64;
     private const string Scope = " The Microsoft.WinGet.Client provider is read only in this workflow. It can omit uncorrelated packages and currently has known provider-specific detection limits. No source, agreement, application or policy changed.";
-    private const string Script = "$ErrorActionPreference='Stop';$ProgressPreference='SilentlyContinue';" +
-        "$module=@(Get-Module -ListAvailable -Name Microsoft.WinGet.Client|Sort-Object Version -Descending|Select-Object -First 1);" +
-        "if($module.Count-ne 1){[pscustomobject]@{providerAvailable=$false;providerVersion='';complete=$false;scanned=0;detail='Microsoft.WinGet.Client is not installed for PowerShell 7.';candidates=@()}|ConvertTo-Json -Depth 5 -Compress;exit 0};" +
-        "Import-Module $module[0].Path -ErrorAction Stop;" +
+    private static readonly string Script = "$ErrorActionPreference='Stop';$ProgressPreference='SilentlyContinue';" +
+        WinGetClientModule.Locate() +
+        "if($null -eq $wingetModule){[pscustomobject]@{providerAvailable=$false;providerVersion='';complete=$false;scanned=0;detail=$wingetDetail;candidates=@()}|ConvertTo-Json -Depth 5 -Compress;exit 0};" +
+        "$module=@(Import-Module -Name $wingetModule -PassThru -ErrorAction Stop);" +
         "$all=@(Get-WinGetPackage -Count 4097 -ErrorAction Stop);$complete=($all.Count-le 4096);$rows=@();" +
         "foreach($package in @($all|Select-Object -First 4096)){try{$available=[bool]$package.IsUpdateAvailable}catch{$complete=$false;continue};if(!$available){continue};" +
         "try{$versions=@($package.AvailableVersions|ForEach-Object{[string]$_}|Select-Object -First 65)}catch{$complete=$false;continue};" +
