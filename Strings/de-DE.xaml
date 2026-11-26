@@ -93,6 +93,8 @@
   <sys:String x:Key="Str_Shortcuts_OpenEvidence">Nachweis öffnen</sys:String>
   <sys:String x:Key="Str_KS_About">Über KillerBench</sys:String>
   <sys:String x:Key="Str_Shortcuts_AppZoom">Die ganze App zoomen (Barrierefreiheit)</sys:String>
+  <sys:String x:Key="Str_Shortcuts_MoveWindow">Das Fenster verschieben</sys:String>
+  <sys:String x:Key="Str_Shortcuts_ResizeWindow">Die Fenstergröße vom nächsten Rand oder der nächsten Ecke aus ändern</sys:String>
   <sys:String x:Key="Str_KS_Close">Overlay schließen oder Lesen stoppen</sys:String>
   <sys:String x:Key="Str_Theme_Ectoplasm">Ektoplasma</sys:String>
   <sys:String x:Key="Str_Theme_Decay">Verfall</sys:String>

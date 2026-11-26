@@ -93,6 +93,8 @@
   <sys:String x:Key="Str_Shortcuts_OpenEvidence">Abrir evidencia</sys:String>
   <sys:String x:Key="Str_KS_About">Acerca de KillerBench</sys:String>
   <sys:String x:Key="Str_Shortcuts_AppZoom">Zoom de toda la aplicación (accesibilidad)</sys:String>
+  <sys:String x:Key="Str_Shortcuts_MoveWindow">Mover la ventana</sys:String>
+  <sys:String x:Key="Str_Shortcuts_ResizeWindow">Cambiar el tamaño de la ventana desde el borde o la esquina más cercanos</sys:String>
   <sys:String x:Key="Str_KS_Close">Cerrar superposición o detener lectura</sys:String>
   <sys:String x:Key="Str_Theme_Ectoplasm">Ectoplasma</sys:String>
   <sys:String x:Key="Str_Theme_Decay">Descomposición</sys:String>

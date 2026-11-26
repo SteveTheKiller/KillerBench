@@ -22,6 +22,9 @@ public partial class MainWindow
         new("F2", "Str_Shortcuts_ToggleSources", KsCat.View, "F2"),
         new("F3", "Str_Shortcuts_ToggleActivity", KsCat.View, "F3"),
         new("Ctrl+Shift+Plus / Minus / 0", "Str_Shortcuts_AppZoom", KsCat.View, "Equals", "Minus", "D0"),
+        // Mouse gestures from Controls/AltDrag.cs: list-only rows with no keycap of their own.
+        new("Alt+drag", "Str_Shortcuts_MoveWindow", KsCat.View),
+        new("Alt+right-drag", "Str_Shortcuts_ResizeWindow", KsCat.View),
         new("Ctrl+O", "Str_Shortcuts_OpenEvidence", KsCat.File, "O"),
         new("Ctrl+Shift+O", "Str_OpenCapture", KsCat.File, "O"),
         new("Ctrl+S", "Str_SaveCapture", KsCat.File, "S"),

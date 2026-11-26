@@ -68,6 +68,8 @@
   <sys:String x:Key="Str_KS_ThisList">Пернетақта тіркесімдері</sys:String>
   <sys:String x:Key="Str_KS_About">KillerBench туралы</sys:String>
   <sys:String x:Key="Str_Shortcuts_AppZoom">Бүкіл қолданбаны үлкейту (қолжетімділік)</sys:String>
+  <sys:String x:Key="Str_Shortcuts_MoveWindow">Терезені жылжыту</sys:String>
+  <sys:String x:Key="Str_Shortcuts_ResizeWindow">Терезе өлшемін ең жақын жиектен немесе бұрыштан өзгерту</sys:String>
   <sys:String x:Key="Str_KS_Close">Қабаттасуды жабу немесе оқуды тоқтату</sys:String>
   <sys:String x:Key="Str_Content_Close">Жабу</sys:String>
   <sys:String x:Key="Str_Theme_Dark">Қараңғы</sys:String>

@@ -89,6 +89,8 @@
   <sys:String x:Key="Str_Shortcuts_OpenEvidence">প্রমাণ খুলুন</sys:String>
   <sys:String x:Key="Str_KS_About">KillerBench সম্পর্কে</sys:String>
   <sys:String x:Key="Str_Shortcuts_AppZoom">পুরো অ্যাপ জুম করুন (অ্যাক্সেসযোগ্যতা)</sys:String>
+  <sys:String x:Key="Str_Shortcuts_MoveWindow">উইন্ডো সরান</sys:String>
+  <sys:String x:Key="Str_Shortcuts_ResizeWindow">নিকটতম প্রান্ত বা কোণ থেকে উইন্ডোর আকার বদলান</sys:String>
   <sys:String x:Key="Str_KS_Close">ওভারলে বন্ধ করুন বা পড়া বন্ধ করুন</sys:String>
   <sys:String x:Key="Str_Content_Close">বন্ধ</sys:String>
   <sys:String x:Key="Str_Theme_Dark">গাঢ়</sys:String>

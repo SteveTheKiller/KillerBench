@@ -67,6 +67,8 @@
   <sys:String x:Key="Str_KS_ThisList">Atalhos de teclado</sys:String>
   <sys:String x:Key="Str_KS_About">Sobre o KillerBench</sys:String>
   <sys:String x:Key="Str_Shortcuts_AppZoom">Ampliar todo o aplicativo (acessibilidade)</sys:String>
+  <sys:String x:Key="Str_Shortcuts_MoveWindow">Mover a janela</sys:String>
+  <sys:String x:Key="Str_Shortcuts_ResizeWindow">Redimensionar a janela pela borda ou pelo canto mais próximo</sys:String>
   <sys:String x:Key="Str_KS_Close">Fechar a sobreposição ou parar a leitura</sys:String>
   <sys:String x:Key="Str_Content_Close">Fechar</sys:String>
   <sys:String x:Key="Str_Theme_Dark">Escuro</sys:String>

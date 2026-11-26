@@ -68,6 +68,8 @@
   <sys:String x:Key="Str_KS_ThisList">Billentyűparancsok</sys:String>
   <sys:String x:Key="Str_KS_About">A KillerBench névjegye</sys:String>
   <sys:String x:Key="Str_Shortcuts_AppZoom">Az egész alkalmazás nagyítása (kisegítő lehetőségek)</sys:String>
+  <sys:String x:Key="Str_Shortcuts_MoveWindow">Az ablak áthelyezése</sys:String>
+  <sys:String x:Key="Str_Shortcuts_ResizeWindow">Az ablak átméretezése a legközelebbi széltől vagy saroktól</sys:String>
   <sys:String x:Key="Str_KS_Close">Átfedés bezárása vagy olvasás leállítása</sys:String>
   <sys:String x:Key="Str_Content_Close">Bezárás</sys:String>
   <sys:String x:Key="Str_Theme_Dark">Sötét</sys:String>

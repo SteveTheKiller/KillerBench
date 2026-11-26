@@ -93,6 +93,8 @@
   <sys:String x:Key="Str_KS_ThisList">キーボードショートカット</sys:String>
   <sys:String x:Key="Str_KS_About">KillerBenchについて</sys:String>
   <sys:String x:Key="Str_Shortcuts_AppZoom">アプリ全体をズーム (アクセシビリティ)</sys:String>
+  <sys:String x:Key="Str_Shortcuts_MoveWindow">ウィンドウを移動</sys:String>
+  <sys:String x:Key="Str_Shortcuts_ResizeWindow">最も近い端または角からウィンドウのサイズを変更</sys:String>
   <sys:String x:Key="Str_KS_Close">オーバーレイを閉じるか、読み取りを停止する</sys:String>
   <sys:String x:Key="Str_Theme_Ectoplasm">エクトプラズム</sys:String>
   <sys:String x:Key="Str_Theme_Decay">ディケイ</sys:String>

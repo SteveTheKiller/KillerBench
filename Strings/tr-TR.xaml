@@ -91,6 +91,8 @@
   <sys:String x:Key="Str_Shortcuts_OpenEvidence">Kanıt aç</sys:String>
   <sys:String x:Key="Str_KS_About">KillerBench hakkında</sys:String>
   <sys:String x:Key="Str_Shortcuts_AppZoom">Tüm uygulamayı yakınlaştır (erişilebilirlik)</sys:String>
+  <sys:String x:Key="Str_Shortcuts_MoveWindow">Pencereyi taşı</sys:String>
+  <sys:String x:Key="Str_Shortcuts_ResizeWindow">Pencereyi en yakın kenardan veya köşeden yeniden boyutlandır</sys:String>
   <sys:String x:Key="Str_KS_Close">Katmanı kapat veya okumayı durdur</sys:String>
   <sys:String x:Key="Str_Theme_Blood">Kan</sys:String>
   <sys:String x:Key="Str_Theme_Greed">Hırs</sys:String>

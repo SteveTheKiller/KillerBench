@@ -67,6 +67,8 @@
   <sys:String x:Key="Str_KS_ThisList">바로 가기 키</sys:String>
   <sys:String x:Key="Str_KS_About">KillerBench 정보</sys:String>
   <sys:String x:Key="Str_Shortcuts_AppZoom">앱 전체 확대/축소 (접근성)</sys:String>
+  <sys:String x:Key="Str_Shortcuts_MoveWindow">창 이동</sys:String>
+  <sys:String x:Key="Str_Shortcuts_ResizeWindow">가장 가까운 가장자리나 모서리에서 창 크기 조정</sys:String>
   <sys:String x:Key="Str_KS_Close">오버레이 닫기 또는 읽기 중지</sys:String>
   <sys:String x:Key="Str_Content_Close">닫기</sys:String>
   <sys:String x:Key="Str_Theme_Dark">어둡게</sys:String>
