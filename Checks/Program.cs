@@ -105,6 +105,11 @@ internal static class Program
                 DialogCaptionCloseChecks.Run();
                 return 0;
             }
+            if (args is ["--only", "title-block"])
+            {
+                TitleBlockChecks.Run();
+                return 0;
+            }
             if (args is ["--only", "outline-caption"])
             {
                 OutlineButtonCaptionChecks.Run();

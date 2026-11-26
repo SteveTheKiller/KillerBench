@@ -28,6 +28,8 @@
 
 - The Trash Polka Yellow accent is a bright yellow with dark text on selected rows and turned-on tiles, instead of a brownish gold.
 - Dialog buttons, card toggles and segment buttons carry less padding at their sides.
+- The title bar is 29px, as in KillerPDF, with the wordmark in KillerPDF's place. The About card and the What's new notes sit 4px in from the edge instead of 8.
+- Confirm dialogs have 16px around their text and buttons instead of 24.
 
 ### Added
 

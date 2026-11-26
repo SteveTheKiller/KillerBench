@@ -71,7 +71,7 @@
       <Border Grid.ColumnSpan="5" Background="{DynamicResource TitleBarBrush}" IsHitTestVisible="False"
               icons:ThemeMotif.Part="Chrome" icons:ThemeMotif.BaseBrush="TitleBarBrush"/>
       <Border Grid.ColumnSpan="5" Background="{DynamicResource GrainTileBrush}" Opacity="{DynamicResource GrainOpacity}" IsHitTestVisible="False"/>
-      <StackPanel x:Name="LogoBar" Orientation="Horizontal" Margin="{DynamicResource TitleLogoMargin}" VerticalAlignment="Center" PreviewMouseWheel="OnAppScale" ToolTip="{DynamicResource Str_ToolTip_Scroll_here_to_resize_the_interface}">
+      <StackPanel x:Name="LogoBar" Orientation="Horizontal" Margin="{DynamicResource TitleLogoMargin}" RenderTransform="{DynamicResource TitleLogoTransform}" VerticalAlignment="Center" PreviewMouseWheel="OnAppScale" ToolTip="{DynamicResource Str_ToolTip_Scroll_here_to_resize_the_interface}">
         <icons:AppIcon x:Name="TitlebarIcon" Width="{DynamicResource TitleIconSize}" Height="{DynamicResource TitleIconSize}" Margin="{DynamicResource TitleIconMargin}" RenderOptions.BitmapScalingMode="NearestNeighbor" AutomationProperties.Name="{DynamicResource Str_ToolTip_Scroll_here_to_resize_the_interface}"/>
         <Grid Margin="0,-18,0,-22" VerticalAlignment="Center"><Grid.RenderTransform><TranslateTransform Y="-5"/></Grid.RenderTransform>
           <TextBlock Margin="1,2,0,0" IsHitTestVisible="False" Opacity="{DynamicResource WordmarkShadowOpacity}" FontFamily="{DynamicResource WordmarkFont}" FontSize="{DynamicResource TitleWordmarkSize}" Visibility="{DynamicResource WordmarkVisibility}"><TextBlock.Effect><BlurEffect Radius="3"/></TextBlock.Effect><Run Text="Killer" Foreground="#D8000000"/><Run FontFamily="{DynamicResource WordmarkAccentFont}" Text="Bench" FontSize="{DynamicResource TitleWordmarkBoldSize}" Foreground="#D8000000"/></TextBlock>
@@ -1404,7 +1404,8 @@
           <Grid>
             <Border IsHitTestVisible="False" CornerRadius="{DynamicResource PanelCornerRadius}" Background="{DynamicResource GrainTileBrush}" Opacity="{DynamicResource GrainOpacity}"/>
             <Button Content="{DynamicResource AboutCloseGlyph}" Style="{StaticResource OverlayCloseButton}" Click="AboutClose_Click" HorizontalAlignment="Right" VerticalAlignment="Top" Panel.ZIndex="2" Width="{DynamicResource AboutCloseWidth}" Height="{DynamicResource AboutCloseHeight}" Margin="{DynamicResource AboutCloseMargin}"/>
-            <StackPanel Margin="8,10,8,18">
+            <!-- 4 in from the card's sides, the family gutter (8 until KillerPDF 1.9.7). -->
+            <StackPanel Margin="4,10,4,18">
               <Grid Margin="0,4,0,14" Width="{Binding ActualWidth, ElementName=AboutInfoGrid}">
                 <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                 <icons:AppIcon Source="pack://application:,,,/Assets/AppIcon.ico" Width="58" Height="58" Margin="0,0,15,0" RenderOptions.BitmapScalingMode="NearestNeighbor">
@@ -1549,8 +1550,8 @@
                 </Button>
               </StackPanel>
             </Grid>
-            <!-- The notes pane: 8px in from the card, with the About info panel's bevels, shadow and grain. -->
-            <Grid Grid.Row="1" Margin="8,0,8,8">
+            <!-- The notes pane: 4px in from the card, with the About info panel's bevels, shadow and grain. -->
+            <Grid Grid.Row="1" Margin="4,0,4,4">
               <Border Panel.ZIndex="20" IsHitTestVisible="False" BorderBrush="{DynamicResource PaneBevelDarkBrush}" BorderThickness="{DynamicResource PaneBevelLightThickness}"/>
               <Border Panel.ZIndex="20" IsHitTestVisible="False" BorderBrush="{DynamicResource PaneBevelLightBrush}" BorderThickness="{DynamicResource PaneBevelDarkThickness}"/>
               <Border Panel.ZIndex="20" IsHitTestVisible="False" Margin="{DynamicResource PaneBevelInnerMargin}" BorderBrush="{DynamicResource PaneBevelDark2Brush}" BorderThickness="{DynamicResource PaneBevel2LightThickness}"/>

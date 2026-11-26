@@ -1,0 +1,50 @@
+using System.IO;
+using System.Text.RegularExpressions;
+using System.Xml.Linq;
+
+// KillerPDF 1.9.7's title block on its 29px bar: logo margin 4,0 with a 3px logo shift, file name
+// margin 16,3 and a 1px drop. The logo row takes TitleLogoMargin and TitleLogoTransform, the wordmark
+// keeps KillerPDF's 5px lift, and every theme but 98SE draws the 29px bar. The About body and the
+// What's new notes sit 4px in, the family gutter. Source-level; opens no window.
+internal static class TitleBlockChecks
+{
+    private static readonly XNamespace X = "http://schemas.microsoft.com/winfx/2006/xaml";
+
+    internal static void Run()
+    {
+        string manager = File.ReadAllText(CheckSource.Find("Services/ThemeManager.cs"));
+        foreach (string line in new[]
+        {
+            "SetIfAbsent(\"TitleBarHeight\", 29.0);",
+            "? combined[\"TitleBarPadding\"] : new Thickness(4, 0, 0, 0));",
+            "new TranslateTransform(0, captionLogo ? 0 : 3);",
+            "new TranslateTransform(0, flatTitle ? 0 : 1);",
+            "SetIfAbsent(\"FileNameMargin\", new Thickness(16, flatTitle ? 0 : 3, 12, 0));",
+        })
+            if (!manager.Contains(line)) throw new InvalidDataException("ThemeManager.cs is missing: " + line);
+
+        var window = XDocument.Load(CheckSource.Find("Shell/MainWindow.xaml"));
+        var logo = window.Descendants().Single(e => (string?)e.Attribute(X + "Name") == "LogoBar");
+        if ((string?)logo.Attribute("Margin") != "{DynamicResource TitleLogoMargin}"
+            || (string?)logo.Attribute("RenderTransform") != "{DynamicResource TitleLogoTransform}")
+            throw new InvalidDataException("LogoBar does not take TitleLogoMargin and TitleLogoTransform.");
+        var lift = logo.Descendants().First(e => e.Name.LocalName == "TranslateTransform");
+        if ((string?)lift.Attribute("Y") != "-5") throw new InvalidDataException("The wordmark lift is not KillerPDF's -5.");
+        var bar = window.Descendants().Single(e => (string?)e.Attribute(X + "Name") == "CaptionBar");
+        if ((string?)bar.Attribute("Height") != "{DynamicResource TitleBarHeight}")
+            throw new InvalidDataException("CaptionBar does not take TitleBarHeight.");
+
+        string markup = File.ReadAllText(CheckSource.Find("Shell/MainWindow.xaml"));
+        foreach (string margin in new[] { "<StackPanel Margin=\"4,10,4,18\">", "<Grid Grid.Row=\"1\" Margin=\"4,0,4,4\">" })
+            if (!markup.Contains(margin)) throw new InvalidDataException("MainWindow.xaml is missing the 4px gutter: " + margin);
+
+        string themes = Path.GetDirectoryName(CheckSource.Find("Themes/Black.xaml"))!;
+        foreach (string theme in Directory.GetFiles(themes, "*.xaml"))
+        {
+            var height = Regex.Match(File.ReadAllText(theme), "x:Key=\"TitleBarHeight\"[^>]*>([0-9.]+)<");
+            if (height.Success && Path.GetFileName(theme) != "98SE.xaml" && height.Groups[1].Value != "29")
+                throw new InvalidDataException(Path.GetFileName(theme) + " sets TitleBarHeight " + height.Groups[1].Value);
+        }
+        Console.WriteLine("PASS: the title block is KillerPDF's on its 29px bar.");
+    }
+}
