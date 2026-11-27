@@ -30,7 +30,7 @@
 - Dialog buttons, card toggles and segment buttons carry less padding at their sides.
 - The title bar is 29px, as in KillerPDF, with the wordmark in KillerPDF's place. The About card and the What's new notes sit 4px in from the edge instead of 8.
 - Confirm dialogs have 16px around their text and buttons instead of 24.
-- In Blood, Greed and Cyanotic, panes are a shade lighter and their borders brighter, so they stand out from the window background.
+- In Blood, Greed and Cyanotic, panes are a shade lighter and their borders brighter, so they stand out from the window background. Exported reports use the same colors.
 
 ### Added
 
