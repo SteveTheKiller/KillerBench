@@ -4,7 +4,7 @@ using System.Windows;
 
 namespace KillerBench.Shell;
 
-// The KillerMCP section of the About card. KillerBench owns the user's choice of which repairs an AI agent
+// The KillerMCP Options group in App Settings (Shell/AppSettings.cs). KillerBench owns the user's choice of which repairs an AI agent
 // connected through KillerMCP may request. KillerMCP only reads the level and writes the lock after an
 // uncertain result, so only a person at this PC can turn agent repairs on or clear the lock.
 public partial class MainWindow

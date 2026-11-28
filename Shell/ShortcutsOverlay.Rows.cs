@@ -32,6 +32,8 @@ public partial class MainWindow
         new("Ctrl+Shift+E", "Str_ExportActivityHint", KsCat.File, "E"),
         new("Ctrl+F", "Str_AutomationProperties_Name_Filter_evidence", KsCat.Nav, "F"),
         new("Ctrl+K", "Str_Search_All", KsCat.Nav, "K"),
+        // App Settings (Shell/AppSettings.cs) joins the kit's F1 and F12 rows in the Help group.
+        new("Ctrl+,", "Str_Settings_Title", KsCat.Help, "Comma"),
     ];
 
     // KillerBench's toolbar has four of the six looks, so it keeps its own Ctrl+Shift rows above
@@ -44,6 +46,7 @@ public partial class MainWindow
     private void InitializeShortcuts()
     {
         ShortcutButton.ToolTip = KillerFamily.Layout.ShortcutHints.WithHint(Resource("Str_KS_ThisList"), "F1");
+        SettingsButton.ToolTip = KillerFamily.Layout.ShortcutHints.WithHint(Resource("Str_Settings_Title"), "Ctrl+,");
         RoutedUICommand[] destinations = [WorkbenchCommands.Overview, WorkbenchCommands.Tools, WorkbenchCommands.History];
         for (int index = 0; index < destinations.Length; index++)
         {

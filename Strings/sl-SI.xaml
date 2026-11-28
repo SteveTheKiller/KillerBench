@@ -562,6 +562,9 @@
   <sys:String x:Key="Str_About_KillerMcpClearLock">Odstrani zaklep</sys:String>
   <sys:String x:Key="Str_About_StartupUpdateCheck">Ob zagonu preveri posodobitve</sys:String>
     <sys:String x:Key="Str_About_ShowShortcutsInMenus">Prikaži bližnjice v menijih</sys:String>
+    <sys:String x:Key="Str_Settings_Title">Nastavitve aplikacije</sys:String>
+    <sys:String x:Key="Str_Settings_Startup">Zagon</sys:String>
+    <sys:String x:Key="Str_Settings_Behavior">Vedenje</sys:String>
   <sys:String x:Key="Str_About_StartupUpdateHeading">Na voljo je {0} {1}</sys:String>
   <sys:String x:Key="Str_About_StartupUpdateDetail">Želite posodobitev prenesti in namestiti zdaj? Aplikacija se bo samodejno zaprla in znova odprla.</sys:String>
   <sys:String x:Key="Str_About_UpdateNow">Posodobi</sys:String>

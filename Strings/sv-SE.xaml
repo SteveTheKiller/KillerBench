@@ -570,6 +570,9 @@
   <sys:String x:Key="Str_About_KillerMcpClearLock">Ta bort lås</sys:String>
   <sys:String x:Key="Str_About_StartupUpdateCheck">Sök efter uppdateringar vid start</sys:String>
   <sys:String x:Key="Str_About_ShowShortcutsInMenus">Visa kortkommandon i menyer</sys:String>
+  <sys:String x:Key="Str_Settings_Title">Appinställningar</sys:String>
+  <sys:String x:Key="Str_Settings_Startup">Start</sys:String>
+  <sys:String x:Key="Str_Settings_Behavior">Beteende</sys:String>
   <sys:String x:Key="Str_About_StartupUpdateHeading">{0} {1} är tillgänglig</sys:String>
   <sys:String x:Key="Str_About_StartupUpdateDetail">Vill du ladda ned och installera den nu? Appen stängs och öppnas igen automatiskt.</sys:String>
   <sys:String x:Key="Str_About_UpdateNow">Uppdatera</sys:String>

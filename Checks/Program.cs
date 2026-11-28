@@ -110,6 +110,11 @@ internal static class Program
                 TitleBlockChecks.Run();
                 return 0;
             }
+            if (args is ["--only", "app-settings"])
+            {
+                AppSettingsChecks.Run();
+                return 0;
+            }
             if (args is ["--only", "outline-caption"])
             {
                 OutlineButtonCaptionChecks.Run();
@@ -654,10 +659,11 @@ internal static class Program
                 "Advanced selection, knowledge, session and repair controls resolve their localizable English resources");
             Require(window.FindName("CategoryTitle") is TextBlock { Text: "Diagnostics" } &&
                 window.FindName("ScanLight") is Border { ToolTip: "Ready. No scan performed." } &&
-                window.FindName("AgentSafeRepairsCheck") is CheckBox && window.FindName("AgentDisruptiveRepairsCheck") is CheckBox &&
-                window.FindName("AboutStartupUpdateCheck") is CheckBox { Content: TextBlock { Text: "Check for updates on startup" } } &&
+                window.FindName("SettingsButton") is Button { Content: "" } &&
+                window.TryFindResource("Str_Settings_Title") as string == "App Settings" &&
+                window.TryFindResource("Str_About_StartupUpdateCheck") as string == "Check for updates on startup" &&
                 window.FindName("AboutUpdateButton") is Button { Visibility: Visibility.Collapsed },
-                "Shell status and About controls resolve their localizable English resources");
+                "Shell status, About and App Settings controls resolve their localizable English resources");
             var scopedCategories = (ListBox)window.FindName("CategoryList");
             for (int category = 0; category < scopedCategories.Items.Count; category++)
             {
@@ -994,6 +1000,7 @@ internal static class Program
             LocaleWiringChecks.Run();
             KeyboardFocusRingStyleChecks.Run();
             OutlineButtonCaptionChecks.Run();
+            AppSettingsChecks.Run();
             CliDebloatRecoveryChecks.RunAsync(scratch).GetAwaiter().GetResult();
             WindowsMtuDispatchChecks.RunAsync().GetAwaiter().GetResult();
             MutationDispatchChecks.RunAsync().GetAwaiter().GetResult();

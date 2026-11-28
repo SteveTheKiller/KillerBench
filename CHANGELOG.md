@@ -35,7 +35,8 @@
 ### Added
 
 - Swedish and Korean interface languages. Both start as machine translations for native speakers to refine.
-- After an update, a What's new card shows that version's changelog once. Its box, also on the About card, turns it off.
+- After an update, a What's new card shows that version's changelog once. Its box, also in App Settings, turns it off.
+- App Settings opens with Ctrl+, or the new gear at the bottom of the sidebar rail, after Theme. It holds the startup update check, What's new, shortcuts in menus and the KillerMCP repair options, and About now shows only the version and signature. The sidebar is 10px wider to fit the gear.
 - Alt+right-drag anywhere in a window resizes it from the nearest edge or corner, as on Linux. Alt+left-drag still moves it.
 - The keyboard shortcuts card and the website list Alt+drag and Alt+right-drag.
 

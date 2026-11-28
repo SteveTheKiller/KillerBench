@@ -562,6 +562,9 @@
   <sys:String x:Key="Str_About_KillerMcpClearLock">Gỡ khóa</sys:String>
   <sys:String x:Key="Str_About_StartupUpdateCheck">Kiểm tra cập nhật khi khởi động</sys:String>
     <sys:String x:Key="Str_About_ShowShortcutsInMenus">Hiển thị phím tắt trong menu</sys:String>
+    <sys:String x:Key="Str_Settings_Title">Cài đặt ứng dụng</sys:String>
+    <sys:String x:Key="Str_Settings_Startup">Khởi động</sys:String>
+    <sys:String x:Key="Str_Settings_Behavior">Hành vi</sys:String>
   <sys:String x:Key="Str_About_StartupUpdateHeading">Phiên bản {0} {1} đã có sẵn</sys:String>
   <sys:String x:Key="Str_About_StartupUpdateDetail">Bạn có muốn tải xuống và cài đặt ngay bây giờ không? Ứng dụng sẽ tự động đóng và mở lại.</sys:String>
   <sys:String x:Key="Str_About_UpdateNow">Cập nhật</sys:String>

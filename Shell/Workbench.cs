@@ -233,6 +233,13 @@ public partial class MainWindow
     {
         // F1, F12, Esc on an open card, and the held-modifier layer preview are the kit's.
         if (HandleShortcutsKey(e) || HandleFamilyKey(e)) return true;
+        // Ctrl+, opens App Settings (Shell/AppSettings.cs), wherever focus is, a text box included.
+        if (e.Key == Key.OemComma && Keyboard.Modifiers == ModifierKeys.Control)
+        {
+            e.Handled = true;
+            ShowAppSettings();
+            return true;
+        }
         if (Keyboard.Modifiers != ModifierKeys.None) return false;
         switch (e.Key)
         {

@@ -565,6 +565,9 @@
   <sys:String x:Key="Str_About_KillerMcpClearLock">ロックを解除</sys:String>
   <sys:String x:Key="Str_About_StartupUpdateCheck">起動時に更新を確認する</sys:String>
     <sys:String x:Key="Str_About_ShowShortcutsInMenus">メニューにショートカットを表示</sys:String>
+    <sys:String x:Key="Str_Settings_Title">アプリの設定</sys:String>
+    <sys:String x:Key="Str_Settings_Startup">スタートアップ</sys:String>
+    <sys:String x:Key="Str_Settings_Behavior">動作</sys:String>
   <sys:String x:Key="Str_About_StartupUpdateHeading">{0} {1} が利用可能です</sys:String>
   <sys:String x:Key="Str_About_StartupUpdateDetail">今すぐダウンロードしてインストールしますか？アプリは終了し、自動的に再起動します。</sys:String>
   <sys:String x:Key="Str_About_UpdateNow">更新</sys:String>

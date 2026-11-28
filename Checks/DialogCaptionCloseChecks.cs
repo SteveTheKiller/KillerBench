@@ -9,7 +9,7 @@ internal static class DialogCaptionCloseChecks
 
     internal static void Run()
     {
-        foreach (string file in new[] { "Controls/ConfirmDialog.xaml", "Controls/FileDialog.xaml" })
+        foreach (string file in new[] { "Controls/ConfirmDialog.xaml", "Controls/FileDialog.xaml", "Controls/AppSettingsDialog.xaml" })
         {
             var closes = XDocument.Load(CheckSource.Find(file)).Descendants()
                 .Where(e => e.Name.LocalName == "Button"

@@ -96,7 +96,7 @@ namespace KillerBench.Features.About
             _host.StartupUpdateCheck = enabled;
         }
 
-        /// <summary>Adds or removes the app's Run value from the About checkbox, then shows what the
+        /// <summary>Adds or removes the app's Run value from the settings checkbox, then shows what the
         /// registry actually holds, so a refused write unchecks the box again.</summary>
         internal void SetStartWithWindows(bool enabled)
         {
@@ -109,7 +109,7 @@ namespace KillerBench.Features.About
         /// CloseToTray each time the window closes, so the checkbox takes effect at once.</summary>
         internal static bool CloseToTrayEnabled => ThemeManager.GetSetting(KillerFamily.Shell.CloseToTray.SettingName) == "1";
 
-        /// <summary>Saves the Close to system tray choice from the About checkbox.</summary>
+        /// <summary>Saves the Close to system tray choice from the settings checkbox.</summary>
         internal void SetCloseToTray(bool enabled)
         {
             ThemeManager.SetSetting(KillerFamily.Shell.CloseToTray.SettingName, enabled ? "1" : "0");
@@ -118,7 +118,7 @@ namespace KillerBench.Features.About
 
         /// <summary>Once per run, after the main window is showing: when a newer release exists, offers
         /// it in the same dialog as the About card's update, with an "Always check on startup" box so the
-        /// check can be turned off right there. The About card's checkbox turns it back on.</summary>
+        /// check can be turned off right there. The checkbox in App Settings turns it back on.</summary>
         internal async void CheckOnStartup()
         {
             bool skip = false;

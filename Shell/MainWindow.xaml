@@ -129,8 +129,8 @@
         <!-- 0 sidebar, 1 gap, 2 page, 3 unused, 4 output. The output swaps in over the page; nothing sits side by side. -->
         <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="8"/><ColumnDefinition Width="3*" MinWidth="300"/><ColumnDefinition Width="0"/><ColumnDefinition Width="0"/></Grid.ColumnDefinitions>
         <Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-        <!-- One left column: Home, every area, History, and the four app buttons pinned underneath. -->
-        <Border x:Name="LeftPanel" Grid.Column="0" Grid.RowSpan="2" Width="156" Background="{DynamicResource SidebarPaneBrush}">
+        <!-- One left column: Home, every area, History, and the five app buttons pinned underneath. -->
+        <Border x:Name="LeftPanel" Grid.Column="0" Grid.RowSpan="2" Width="166" Background="{DynamicResource SidebarPaneBrush}">
           <DockPanel>
             <Border DockPanel.Dock="Bottom" Height="34"/>
             <Button x:Name="SidebarHistory" DockPanel.Dock="Bottom" Style="{StaticResource SideNavButton}" Click="OnSidebarHistory" AutomationProperties.Name="{DynamicResource Str_Workspace_History}" ToolTip="{DynamicResource Str_Workspace_History}" Margin="0,0,0,4">
@@ -1132,7 +1132,7 @@
           <Button x:Name="ActivityButton" Style="{StaticResource RailButton}" Content="&#xE756;" Click="OnToggleActivity" ToolTip="{DynamicResource Str_ToolTip_Toggle_activity_log_F3}" Margin="0,0,16,0"/>
           <Button x:Name="ShortcutButton" Style="{StaticResource RailButton}" Content="?" FontFamily="Consolas" FontSize="18" Click="OnShortcuts" ToolTip="{DynamicResource Str_ToolTip_Keyboard_shortcuts_F1}" Margin="0,0,16,0"><Button.Template><ControlTemplate TargetType="Button"><Border Background="Transparent"><TextBlock Text="?" FontFamily="Segoe UI" FontWeight="SemiBold" FontSize="16" Foreground="{DynamicResource TextBrush}" TextOptions.TextFormattingMode="Display" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border></ControlTemplate></Button.Template></Button>
           <Button x:Name="LangButton" Style="{StaticResource RailButton}" Content="&#xF2B7;" Click="OnLanguages" ContextMenuOpening="RailMenu_Opening" ToolTip="{DynamicResource Str_ToolTip_Language}" Margin="0,0,16,0"><Button.ContextMenu><ContextMenu/></Button.ContextMenu></Button>
-<Button x:Name="ThemeButton" Style="{StaticResource RailButton}" Content="&#xE790;" Click="OnThemes" ContextMenuOpening="RailMenu_Opening" ToolTip="{DynamicResource Str_ToolTip_Choose_app_theme}" Margin="0"><Button.ContextMenu><ContextMenu x:Name="ThemeFlyout">
+<Button x:Name="ThemeButton" Style="{StaticResource RailButton}" Content="&#xE790;" Click="OnThemes" ContextMenuOpening="RailMenu_Opening" ToolTip="{DynamicResource Str_ToolTip_Choose_app_theme}" Margin="0,0,16,0"><Button.ContextMenu><ContextMenu x:Name="ThemeFlyout">
 
                                 <ContextMenu.Template>
                                     <ControlTemplate TargetType="ContextMenu">
@@ -1287,6 +1287,8 @@
                                     </StackPanel>
                                 </Grid>
                             </ContextMenu></Button.ContextMenu></Button>
+          <!-- App Settings, the last rail button. Its tooltip carries the Ctrl+, hint (Shell/ShortcutsOverlay.Rows.cs). -->
+          <Button x:Name="SettingsButton" Style="{StaticResource RailButton}" Content="&#xE713;" Click="SettingsButton_Click" ToolTip="{DynamicResource Str_Settings_Title}" Margin="0"/>
         </StackPanel>
       </Grid>
       <Thumb x:Name="SidebarGrip" Grid.Column="3" Visibility="Collapsed" IsHitTestVisible="False"/>
@@ -1437,39 +1439,12 @@
                   </StackPanel>
                 </Border>
               </Grid>
-              <!-- The startup update check is the first of the card's options; the update button appears only when a newer release exists. -->
+              <!-- The update button appears only when a newer release exists. The card's settings
+                   moved to App Settings (Controls/AppSettingsDialog.xaml, Ctrl+,). -->
               <Grid Margin="0,12,0,0" Width="{Binding ActualWidth, ElementName=AboutInfoGrid}">
-                <Grid.ColumnDefinitions>
-                  <ColumnDefinition Width="*"/>
-                  <ColumnDefinition Width="12"/>
-                  <ColumnDefinition Width="*"/>
-                </Grid.ColumnDefinitions>
-                <Grid.RowDefinitions>
-                  <RowDefinition Height="Auto"/>
-                  <RowDefinition Height="Auto"/>
-                  <RowDefinition Height="Auto"/>
-                  <RowDefinition Height="Auto"/>
-                  <RowDefinition Height="Auto"/>
-                  <RowDefinition Height="Auto"/>
-                </Grid.RowDefinitions>
-                <CheckBox x:Name="AboutStartupUpdateCheck" Grid.Column="0" FontSize="11" Click="AboutStartupUpdateCheck_Click"><TextBlock Text="{DynamicResource Str_About_StartupUpdateCheck}" TextWrapping="Wrap"/></CheckBox>
-                <CheckBox x:Name="AboutShowShortcutsInMenus" Grid.Column="2" FontSize="11"
-                          IsChecked="{Binding Source={x:Static kl:ShortcutHints.Current}, Path=Enabled, Mode=TwoWay}">
-                  <TextBlock Text="{DynamicResource Str_About_ShowShortcutsInMenus}" TextWrapping="Wrap"/>
-                </CheckBox>
-                <!-- The What's new card's own box, so a user who cleared it can turn it back on
-                     (Shell/WhatsNew.cs keeps the two in step). -->
-                <CheckBox x:Name="AboutWhatsNewCheck" Grid.Row="1" Grid.Column="0" FontSize="11" Margin="0,6,0,0" Click="AboutWhatsNewCheck_Click"><TextBlock Text="{DynamicResource Str_WhatsNew_ShowAfterUpdates}" TextWrapping="Wrap"/></CheckBox>
-                <Button x:Name="AboutUpdateButton" Grid.Row="2" Grid.ColumnSpan="3" Visibility="Collapsed" Margin="0,12,0,0" HorizontalAlignment="Left" Style="{StaticResource OutlineButton}" Padding="14,7" Click="AboutUpdateButton_Click">
+                <Button x:Name="AboutUpdateButton" Visibility="Collapsed" HorizontalAlignment="Left" Style="{StaticResource OutlineButton}" Padding="14,7" Click="AboutUpdateButton_Click">
                   <TextBlock x:Name="AboutUpdateText" FontSize="12" FontWeight="SemiBold" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
                 </Button>
-                <StackPanel Grid.Row="3" Grid.ColumnSpan="3">
-                  <TextBlock Text="{DynamicResource Str_About_KillerMcp}" Foreground="{DynamicResource TextBrush}" FontFamily="{DynamicResource UiFont}" FontSize="13" FontWeight="SemiBold" Margin="0,14,0,0" TextWrapping="Wrap"/>
-                  <TextBlock Text="{DynamicResource Str_About_KillerMcpNote}" Foreground="{DynamicResource MutedTextBrush}" FontSize="11" TextWrapping="Wrap" Margin="0,2,0,7"/>
-                </StackPanel>
-                <CheckBox x:Name="AgentSafeRepairsCheck" Grid.Row="4" Grid.Column="0" FontSize="11" Click="OnAgentRepairsChanged"><TextBlock Text="{DynamicResource Str_About_KillerMcpSafe}" TextWrapping="Wrap"/></CheckBox>
-                <CheckBox x:Name="AgentDisruptiveRepairsCheck" Grid.Row="4" Grid.Column="2" FontSize="11" Click="OnAgentRepairsChanged"><TextBlock Text="{DynamicResource Str_About_KillerMcpDisruptive}" TextWrapping="Wrap"/></CheckBox>
-                <TextBlock x:Name="AgentRepairLockBlock" Grid.Row="5" Grid.ColumnSpan="3" Visibility="Collapsed" FontSize="11" TextWrapping="Wrap" Margin="0,8,0,0" Foreground="{DynamicResource MutedTextBrush}"><Run x:Name="AgentRepairLockRun"/><Run Text=" "/><Hyperlink Click="OnAgentRepairClearLock" Foreground="{DynamicResource PrimaryBrush}" TextDecorations="None"><Run Text="{DynamicResource Str_About_KillerMcpClearLock}"/></Hyperlink></TextBlock>
               </Grid>
             </StackPanel>
           </Grid>

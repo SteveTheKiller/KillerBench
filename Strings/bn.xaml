@@ -565,6 +565,9 @@
   <sys:String x:Key="Str_About_KillerMcpClearLock">লক সরান</sys:String>
   <sys:String x:Key="Str_About_StartupUpdateCheck">অ্যাপ চালু হলে আপডেট পরীক্ষা করুন</sys:String>
     <sys:String x:Key="Str_About_ShowShortcutsInMenus">মেনুতে শর্টকাট দেখান</sys:String>
+    <sys:String x:Key="Str_Settings_Title">অ্যাপ সেটিংস</sys:String>
+    <sys:String x:Key="Str_Settings_Startup">স্টার্টআপ</sys:String>
+    <sys:String x:Key="Str_Settings_Behavior">আচরণ</sys:String>
   <sys:String x:Key="Str_About_StartupUpdateHeading">{0} {1} উপলব্ধ</sys:String>
   <sys:String x:Key="Str_About_StartupUpdateDetail">এখনই এটি ডাউনলোড করে ইনস্টল করবেন? অ্যাপটি বন্ধ হয়ে স্বয়ংক্রিয়ভাবে আবার খুলবে।</sys:String>
   <sys:String x:Key="Str_About_UpdateNow">আপডেট</sys:String>

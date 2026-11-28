@@ -1,0 +1,42 @@
+using System.Windows;
+using System.Windows.Input;
+
+namespace KillerBench.Controls
+{
+    // App Settings: the confirm dialog's frame around the app-wide settings. The window only
+    // lays the boxes out and closes; Shell/AppSettings.cs binds every box and handles every click,
+    // so the settings keep the same code paths they had on the About card.
+    public partial class AppSettingsDialog : Window
+    {
+        public AppSettingsDialog()
+        {
+            InitializeComponent();
+            TaskbarIdentity.Track(this);
+            if (!DialogChrome.SetTitleIcon(TitleIcon))
+                TitleIcon.Visibility = Visibility.Collapsed;
+            // "KillerBench - App Settings", a hyphen as in every family window title.
+            Title = Services.AppInfo.DisplayName + " - " + (TryFindResource("Str_Settings_Title") as string ?? "App Settings");
+            Loaded += (_, _) => Anim.FadeIn(RootBorder);
+            PreviewKeyDown += OnPreviewKeyDown;
+        }
+
+        // Esc closes through the Close button's IsCancel. Ctrl+, closes it as well, so the
+        // shortcut that opened the dialog also puts it away.
+        private void OnPreviewKeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Key == Key.OemComma && Keyboard.Modifiers == ModifierKeys.Control)
+            {
+                e.Handled = true;
+                Close();
+            }
+        }
+
+        private void Close_Click(object sender, RoutedEventArgs e) => Close();
+
+        private void TitleBar_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+        {
+            try { DragMove(); }
+            catch (System.InvalidOperationException) { }   // the button was already up
+        }
+    }
+}

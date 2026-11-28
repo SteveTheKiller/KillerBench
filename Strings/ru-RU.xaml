@@ -565,6 +565,9 @@
   <sys:String x:Key="Str_About_KillerMcpClearLock">Снять блокировку</sys:String>
   <sys:String x:Key="Str_About_StartupUpdateCheck">Проверять обновления при запуске</sys:String>
     <sys:String x:Key="Str_About_ShowShortcutsInMenus">Показывать сочетания клавиш в меню</sys:String>
+    <sys:String x:Key="Str_Settings_Title">Параметры приложения</sys:String>
+    <sys:String x:Key="Str_Settings_Startup">Запуск</sys:String>
+    <sys:String x:Key="Str_Settings_Behavior">Поведение</sys:String>
   <sys:String x:Key="Str_About_StartupUpdateHeading">Доступен {0} {1}</sys:String>
   <sys:String x:Key="Str_About_StartupUpdateDetail">Хотите скачать и установить его сейчас? Приложение закроется и снова откроется автоматически.</sys:String>
   <sys:String x:Key="Str_About_UpdateNow">Обновить</sys:String>

@@ -565,6 +565,9 @@
   <sys:String x:Key="Str_About_KillerMcpClearLock">Rimuovi blocco</sys:String>
   <sys:String x:Key="Str_About_StartupUpdateCheck">All'avvio cerca aggiornamenti</sys:String>
     <sys:String x:Key="Str_About_ShowShortcutsInMenus">Mostra le scorciatoie nei menu</sys:String>
+    <sys:String x:Key="Str_Settings_Title">Impostazioni app</sys:String>
+    <sys:String x:Key="Str_Settings_Startup">Avvio</sys:String>
+    <sys:String x:Key="Str_Settings_Behavior">Comportamento</sys:String>
   <sys:String x:Key="Str_About_StartupUpdateHeading">È disponibile {0} {1}</sys:String>
   <sys:String x:Key="Str_About_StartupUpdateDetail">Vuoi scaricarlo e installarlo ora? L'app si chiuderà e si riaprirà automaticamente.</sys:String>
   <sys:String x:Key="Str_About_UpdateNow">Aggiorna</sys:String>

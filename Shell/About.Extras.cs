@@ -7,17 +7,14 @@ namespace KillerBench.Shell
 {
     /// <summary>
     /// APP-OWNED: KillerBench's side of the shared About core (Shell/About.cs). It holds the shell
-    /// services the controller reports through, the wordmark link, the F12 toggle, and the agent
-    /// repair settings refresh that runs each time the card opens.
+    /// services the controller reports through, the wordmark link and the F12 toggle. The card's
+    /// settings, the agent repair options among them, are in App Settings (Shell/AppSettings.cs).
     /// </summary>
     public partial class MainWindow
     {
         Window IShellServices.Window => this;
         string IShellServices.Loc(string key) => TryFindResource(key) as string ?? key;
         void IShellServices.SetStatus(string text) => Report(text);
-
-        // The card shows the current agent repair settings, so they are read again before it fades in.
-        partial void ShowingCard(ref bool handled) => RefreshAgentRepairSettings();
 
         // The What's new card (Shell/WhatsNew.cs) stays out of demo and screenshot runs and out of the
         // checks, which host the window in their own Application, the same as the startup update check.
