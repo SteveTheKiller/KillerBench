@@ -64,8 +64,10 @@ internal static class AppSettingsChecks
             throw new InvalidDataException("The App Settings body is not 8px in from the window's sides.");
         var columns = dialog.Descendants().Single(e => Name(e) == "SettingsColumns")
             .Descendants().Where(e => e.Name.LocalName == "ColumnDefinition").Select(e => (string?)e.Attribute("Width")).ToArray();
-        if (!columns.SequenceEqual(new[] { "*", "4", "*" }))
-            throw new InvalidDataException("The side-by-side App Settings boxes are not 4px apart.");
+        if (!columns.SequenceEqual(new[] { "*", "16", "*" }))
+            throw new InvalidDataException("The side-by-side App Settings columns are not 16px apart.");
+        if (dialog.Descendants().Any(e => e.Name.LocalName == "Style" && e.Attributes().Any(a => a.Name.LocalName == "Key" && a.Value == "SettingsBox")))
+            throw new InvalidDataException("App Settings boxes its settings in again; it is a plain window.");
         var shortcuts = dialog.Descendants().Single(e => Name(e) == "ShowShortcutsBox");
         if ((string?)shortcuts.Attribute("IsChecked") != "{Binding Source={x:Static kl:ShortcutHints.Current}, Path=Enabled, Mode=TwoWay}")
             throw new InvalidDataException("The menu shortcuts box is not bound to ShortcutHints.");

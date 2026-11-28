@@ -12,21 +12,14 @@
     <!-- App Settings (Ctrl+, or the gear after Theme on the rail): every app-wide choice in one
          ordinary dialog. The window only lays the settings out; Shell/AppSettings.cs binds each box
          to the value it shows and acts on every click. Spacing follows the family dialog rule: the
-         body sits 8px in from the window's sides, headings go above their boxes, boxes side by side
-         are 4px apart, their content is inset 8px all round and rows are 6px apart. -->
+         body sits 8px in from the window's sides. It is a plain window: headings with their settings
+         under them and no boxes, the columns 16px apart and rows 6px apart. -->
     <Window.Resources>
         <Style x:Key="SettingsHeading" TargetType="TextBlock">
             <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
             <Setter Property="FontSize" Value="12"/>
             <Setter Property="TextWrapping" Value="Wrap"/>
-            <Setter Property="Margin" Value="0,0,0,4"/>
-        </Style>
-        <Style x:Key="SettingsBox" TargetType="Border">
-            <Setter Property="Background" Value="{DynamicResource TextFieldBrush}"/>
-            <Setter Property="BorderBrush" Value="{DynamicResource InputEdgeBrush}"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}"/>
-            <Setter Property="Padding" Value="8"/>
+            <Setter Property="Margin" Value="0,0,0,6"/>
         </Style>
     </Window.Resources>
     <!-- The confirm dialog's frame (Controls/ConfirmDialog.xaml): halo, shadow, grain, the 98SE
@@ -93,45 +86,39 @@
                     <TextBlock Text="{DynamicResource Str_Settings_Title}" Foreground="{DynamicResource TextBrush}" FontSize="15"
                                TextWrapping="Wrap" Margin="0,0,0,8"/>
 
-                    <!-- Startup and Behavior side by side. Headings share the first row and the boxes
-                         the second, so the two boxes are always the same height. Tab runs down the
-                         left box, then down the right. -->
+                    <!-- Startup and Behavior side by side in a plain window, no boxes. Tab runs down
+                         the left column, then the right. -->
                     <Grid x:Name="SettingsColumns">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="4"/>
+                            <ColumnDefinition Width="16"/>
                             <ColumnDefinition Width="*"/>
                         </Grid.ColumnDefinitions>
                         <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
                         <TextBlock Text="{DynamicResource Str_Settings_Startup}" Style="{StaticResource SettingsHeading}"/>
-                        <Border Grid.Row="1" Style="{StaticResource SettingsBox}">
-                            <StackPanel>
-                                <CheckBox x:Name="StartupUpdateCheckBox" FontSize="11">
-                                    <TextBlock Text="{DynamicResource Str_About_StartupUpdateCheck}" TextWrapping="Wrap"/>
-                                </CheckBox>
-                                <CheckBox x:Name="WhatsNewBox" FontSize="11" Margin="0,6,0,0">
-                                    <TextBlock Text="{DynamicResource Str_WhatsNew_ShowAfterUpdates}" TextWrapping="Wrap"/>
-                                </CheckBox>
-                            </StackPanel>
-                        </Border>
+                        <StackPanel Grid.Row="1">
+                            <CheckBox x:Name="StartupUpdateCheckBox" FontSize="11">
+                                <TextBlock Text="{DynamicResource Str_About_StartupUpdateCheck}" TextWrapping="Wrap"/>
+                            </CheckBox>
+                            <CheckBox x:Name="WhatsNewBox" FontSize="11" Margin="0,6,0,0">
+                                <TextBlock Text="{DynamicResource Str_WhatsNew_ShowAfterUpdates}" TextWrapping="Wrap"/>
+                            </CheckBox>
+                        </StackPanel>
 
                         <TextBlock Grid.Column="2" Text="{DynamicResource Str_Settings_Behavior}" Style="{StaticResource SettingsHeading}"/>
-                        <Border Grid.Column="2" Grid.Row="1" Style="{StaticResource SettingsBox}">
-                            <StackPanel>
-                                <CheckBox x:Name="ShowShortcutsBox" FontSize="11"
-                                          IsChecked="{Binding Source={x:Static kl:ShortcutHints.Current}, Path=Enabled, Mode=TwoWay}">
-                                    <TextBlock Text="{DynamicResource Str_About_ShowShortcutsInMenus}" TextWrapping="Wrap"/>
-                                </CheckBox>
-                            </StackPanel>
-                        </Border>
+                        <StackPanel Grid.Column="2" Grid.Row="1">
+                            <CheckBox x:Name="ShowShortcutsBox" FontSize="11"
+                                      IsChecked="{Binding Source={x:Static kl:ShortcutHints.Current}, Path=Enabled, Mode=TwoWay}">
+                                <TextBlock Text="{DynamicResource Str_About_ShowShortcutsInMenus}" TextWrapping="Wrap"/>
+                            </CheckBox>
+                        </StackPanel>
                     </Grid>
 
                     <!-- KillerMCP Options: which repairs an AI agent connected through KillerMCP may
                          request (Shell/AgentRepairs.cs). The note says they only matter with an agent
                          connected; the lock line shows only after an uncertain repair result. -->
-                    <TextBlock Text="{DynamicResource Str_About_KillerMcp}" Style="{StaticResource SettingsHeading}" Margin="0,8,0,4"/>
-                    <Border x:Name="AgentRepairsBox" Style="{StaticResource SettingsBox}">
-                        <StackPanel>
+                    <TextBlock Text="{DynamicResource Str_About_KillerMcp}" Style="{StaticResource SettingsHeading}" Margin="0,12,0,6"/>
+                        <StackPanel x:Name="AgentRepairsBox">
                             <TextBlock Text="{DynamicResource Str_About_KillerMcpNote}" Foreground="{DynamicResource MutedTextBrush}"
                                        FontSize="11" TextWrapping="Wrap"/>
                             <CheckBox x:Name="AgentSafeRepairsBox" FontSize="11" Margin="0,6,0,0">
@@ -143,7 +130,6 @@
                             <TextBlock x:Name="AgentRepairLockLine" Visibility="Collapsed" FontSize="11" TextWrapping="Wrap" Margin="0,6,0,0"
                                        Foreground="{DynamicResource MutedTextBrush}"><Run x:Name="AgentRepairLockText"/><Run Text=" "/><Hyperlink x:Name="AgentRepairClearLockLink" Foreground="{DynamicResource PrimaryBrush}" TextDecorations="None"><Run Text="{DynamicResource Str_About_KillerMcpClearLock}"/></Hyperlink></TextBlock>
                         </StackPanel>
-                    </Border>
 
                     <!-- KillerBench has no Clear all Data, so the footer is the one Close button on the right. -->
                     <Grid x:Name="SettingsFooter" Margin="0,8,0,0">
