@@ -62,12 +62,22 @@ internal static class AppSettingsChecks
         var body = dialog.Descendants().Single(e => Name(e) == "SettingsBody");
         if ((string?)body.Attribute("Margin") != "8,8,8,8")
             throw new InvalidDataException("The App Settings body is not 8px in from the window's sides.");
-        var columns = dialog.Descendants().Single(e => Name(e) == "SettingsColumns")
-            .Descendants().Where(e => e.Name.LocalName == "ColumnDefinition").Select(e => (string?)e.Attribute("Width")).ToArray();
-        if (!columns.SequenceEqual(new[] { "*", "16", "*" }))
-            throw new InvalidDataException("The side-by-side App Settings columns are not 16px apart.");
+        // Few options, so one column: no side-by-side grid.
+        if (body.Descendants().Any(e => e.Name.LocalName == "ColumnDefinition"))
+            throw new InvalidDataException("App Settings splits its few options into columns again.");
         if (dialog.Descendants().Any(e => e.Name.LocalName == "Style" && e.Attributes().Any(a => a.Name.LocalName == "Key" && a.Value == "SettingsBox")))
             throw new InvalidDataException("App Settings boxes its settings in again; it is a plain window.");
+        // Behavior comes first, and every option is a SettingsCheck row, the ThemeCheck row that lights
+        // up under the pointer.
+        var firstHeading = body.Elements().First(e => (string?)e.Attribute("Style") == "{StaticResource SettingsHeading}");
+        if ((string?)firstHeading.Attribute("Text") != "{DynamicResource Str_Settings_Behavior}")
+            throw new InvalidDataException("Behavior is not the first App Settings heading.");
+        var settingsCheck = dialog.Descendants().Single(e => e.Name.LocalName == "Style" && e.Attributes().Any(a => a.Name.LocalName == "Key" && a.Value == "SettingsCheck"));
+        if ((string?)settingsCheck.Attribute("BasedOn") != "{StaticResource ThemeCheck}")
+            throw new InvalidDataException("SettingsCheck is not the ThemeCheck row.");
+        foreach (var box in dialog.Descendants().Where(e => e.Name.LocalName == "CheckBox"))
+            if ((string?)box.Attribute("Style") != "{StaticResource SettingsCheck}")
+                throw new InvalidDataException(Name(box) + " is not a SettingsCheck row, so it does not light up under the pointer.");
         var shortcuts = dialog.Descendants().Single(e => Name(e) == "ShowShortcutsBox");
         if ((string?)shortcuts.Attribute("IsChecked") != "{Binding Source={x:Static kl:ShortcutHints.Current}, Path=Enabled, Mode=TwoWay}")
             throw new InvalidDataException("The menu shortcuts box is not bound to ShortcutHints.");

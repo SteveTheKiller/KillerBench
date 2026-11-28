@@ -4,7 +4,7 @@
         xmlns:theme="clr-namespace:KillerFamily.Theming"
         xmlns:kl="clr-namespace:KillerFamily.Layout"
         xmlns:local="clr-namespace:KillerBench.Controls"
-        Title="KillerBench - App Settings" Width="560" SizeToContent="Height" WindowStartupLocation="CenterOwner"
+        Title="KillerBench - App Settings" Width="360" SizeToContent="Height" WindowStartupLocation="CenterOwner"
         WindowStyle="None" AllowsTransparency="True" ResizeMode="NoResize" Background="Transparent" ShowInTaskbar="False"
         FontFamily="{DynamicResource UiFont}" FontSize="12"
         TextOptions.TextFormattingMode="Display" TextOptions.TextRenderingMode="ClearType"
@@ -13,13 +13,19 @@
          ordinary dialog. The window only lays the settings out; Shell/AppSettings.cs binds each box
          to the value it shows and acts on every click. Spacing follows the family dialog rule: the
          body sits 8px in from the window's sides. It is a plain window: headings with their settings
-         under them and no boxes, the columns 16px apart and rows 6px apart. -->
+         under them and no boxes, in one column. -->
     <Window.Resources>
         <Style x:Key="SettingsHeading" TargetType="TextBlock">
             <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
             <Setter Property="FontSize" Value="12"/>
             <Setter Property="TextWrapping" Value="Wrap"/>
             <Setter Property="Margin" Value="0,0,0,6"/>
+        </Style>
+        <!-- Each option is the theme flyout's on/off row, so it lights up under the pointer. Its hover
+             fill reaches 4px past the box on the left and its own padding spaces the rows. Each box
+             sets Foreground itself so the label keeps the text color when ticked. -->
+        <Style x:Key="SettingsCheck" TargetType="CheckBox" BasedOn="{StaticResource ThemeCheck}">
+            <Setter Property="Margin" Value="4,0,0,0"/>
         </Style>
     </Window.Resources>
     <!-- The confirm dialog's frame (Controls/ConfirmDialog.xaml): halo, shadow, grain, the 98SE
@@ -86,45 +92,32 @@
                     <TextBlock Text="{DynamicResource Str_Settings_Title}" Foreground="{DynamicResource TextBrush}" FontSize="15"
                                TextWrapping="Wrap" Margin="0,0,0,8"/>
 
-                    <!-- Startup and Behavior side by side in a plain window, no boxes. Tab runs down
-                         the left column, then the right. -->
-                    <Grid x:Name="SettingsColumns">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="16"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
-                        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
-                        <TextBlock Text="{DynamicResource Str_Settings_Startup}" Style="{StaticResource SettingsHeading}"/>
-                        <StackPanel Grid.Row="1">
-                            <CheckBox x:Name="StartupUpdateCheckBox" FontSize="11">
-                                <TextBlock Text="{DynamicResource Str_About_StartupUpdateCheck}" TextWrapping="Wrap"/>
-                            </CheckBox>
-                            <CheckBox x:Name="WhatsNewBox" FontSize="11" Margin="0,6,0,0">
-                                <TextBlock Text="{DynamicResource Str_WhatsNew_ShowAfterUpdates}" TextWrapping="Wrap"/>
-                            </CheckBox>
-                        </StackPanel>
+                    <!-- Few options, so one narrow column: Behavior, Startup, then KillerMCP. -->
+                    <TextBlock Text="{DynamicResource Str_Settings_Behavior}" Style="{StaticResource SettingsHeading}"/>
+                    <CheckBox x:Name="ShowShortcutsBox" Style="{StaticResource SettingsCheck}" Foreground="{DynamicResource TextBrush}"
+                              IsChecked="{Binding Source={x:Static kl:ShortcutHints.Current}, Path=Enabled, Mode=TwoWay}">
+                        <TextBlock Text="{DynamicResource Str_About_ShowShortcutsInMenus}" TextWrapping="Wrap"/>
+                    </CheckBox>
 
-                        <TextBlock Grid.Column="2" Text="{DynamicResource Str_Settings_Behavior}" Style="{StaticResource SettingsHeading}"/>
-                        <StackPanel Grid.Column="2" Grid.Row="1">
-                            <CheckBox x:Name="ShowShortcutsBox" FontSize="11"
-                                      IsChecked="{Binding Source={x:Static kl:ShortcutHints.Current}, Path=Enabled, Mode=TwoWay}">
-                                <TextBlock Text="{DynamicResource Str_About_ShowShortcutsInMenus}" TextWrapping="Wrap"/>
-                            </CheckBox>
-                        </StackPanel>
-                    </Grid>
+                    <TextBlock Text="{DynamicResource Str_Settings_Startup}" Style="{StaticResource SettingsHeading}" Margin="0,8,0,6"/>
+                    <CheckBox x:Name="StartupUpdateCheckBox" Style="{StaticResource SettingsCheck}" Foreground="{DynamicResource TextBrush}">
+                        <TextBlock Text="{DynamicResource Str_About_StartupUpdateCheck}" TextWrapping="Wrap"/>
+                    </CheckBox>
+                    <CheckBox x:Name="WhatsNewBox" Style="{StaticResource SettingsCheck}" Foreground="{DynamicResource TextBrush}">
+                        <TextBlock Text="{DynamicResource Str_WhatsNew_ShowAfterUpdates}" TextWrapping="Wrap"/>
+                    </CheckBox>
 
                     <!-- KillerMCP Options: which repairs an AI agent connected through KillerMCP may
                          request (Shell/AgentRepairs.cs). The note says they only matter with an agent
                          connected; the lock line shows only after an uncertain repair result. -->
-                    <TextBlock Text="{DynamicResource Str_About_KillerMcp}" Style="{StaticResource SettingsHeading}" Margin="0,12,0,6"/>
+                    <TextBlock Text="{DynamicResource Str_About_KillerMcp}" Style="{StaticResource SettingsHeading}" Margin="0,8,0,6"/>
                         <StackPanel x:Name="AgentRepairsBox">
                             <TextBlock Text="{DynamicResource Str_About_KillerMcpNote}" Foreground="{DynamicResource MutedTextBrush}"
                                        FontSize="11" TextWrapping="Wrap"/>
-                            <CheckBox x:Name="AgentSafeRepairsBox" FontSize="11" Margin="0,6,0,0">
+                            <CheckBox x:Name="AgentSafeRepairsBox" Style="{StaticResource SettingsCheck}" Foreground="{DynamicResource TextBrush}" Margin="4,4,0,0">
                                 <TextBlock Text="{DynamicResource Str_About_KillerMcpSafe}" TextWrapping="Wrap"/>
                             </CheckBox>
-                            <CheckBox x:Name="AgentDisruptiveRepairsBox" FontSize="11" Margin="0,6,0,0">
+                            <CheckBox x:Name="AgentDisruptiveRepairsBox" Style="{StaticResource SettingsCheck}" Foreground="{DynamicResource TextBrush}">
                                 <TextBlock Text="{DynamicResource Str_About_KillerMcpDisruptive}" TextWrapping="Wrap"/>
                             </CheckBox>
                             <TextBlock x:Name="AgentRepairLockLine" Visibility="Collapsed" FontSize="11" TextWrapping="Wrap" Margin="0,6,0,0"
