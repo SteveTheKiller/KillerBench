@@ -25,6 +25,11 @@
 - Under the 98SE Yellow accent, a turned-on card tile shows dark text.
 - The installer's error box keeps 8px around its message and OK button, instead of up to 22px.
 - A blocked portable folder shows its error in your language, instead of always in English.
+- The file dialog's Open and Up buttons work as soon as the folder is read, instead of waiting for every row to be drawn.
+- The file dialog resizes from the edge you can see, not only from the shadow around it.
+- A dialog title's shadow covers the wordmark only, never the words after it, and on Light it is faint instead of a gray smudge.
+- A confirmation heading that names a file, or holds letters the heading font can't draw, uses the interface font at 14px instead of mixing two faces.
+- A card or menu opened from a sidebar at the top or bottom of the window sits at the pane's right corner, under the buttons that open it.
 
 ### Changed
 
@@ -35,6 +40,19 @@
 - In Blood, Greed and Cyanotic, panes are a shade lighter and their borders brighter, so they stand out from the window background. Exported reports use the same colors.
 - The About card's info panel sits 8px from the card's sides and foot, without the tall gap underneath.
 - The footer's version, PORTABLE and copyright links brighten under the pointer, without an underline, and dim while clicked. The copyright opens thekiller.net.
+- The file dialog carries the wordmark and app icon in its title bar, keeps 16px at its sides with its panes 8px apart, and puts File type on the File name row. Its recent locations list drops straight from the path box like a dropdown, and the arrow turns red under the pointer.
+- Dropdown lists come straight off their box with square corners where they meet, keep their full shadow and carry the film grain, and a dropdown near the window's foot opens upward.
+- A confirmation that defaults to Cancel shows its action button in red, so the risky choice stands out.
+- A divider separates every card's header from its tiles, and card dividers and menu separators fade out toward their ends.
+- A card header line too long to fit fades out at its end instead of ending in an ellipsis. It scrolls to show the rest once after the card opens and again when you point at it, as tab titles do.
+- A card tile's caption wraps in full instead of stopping after two lines, and a card widens its tiles when one word, such as a long Russian or German one, is wider than a tile.
+- A card tile can open a grid of further tiles beside the card.
+- Every button fills with the selection color while pressed, including card segments and toggles, check rows, column headings and the window's caption buttons.
+- The horizontal scrollbar floats over scrolling views, as the vertical one does, instead of taking its own strip along the bottom. 98SE keeps its Windows 98 bar row.
+- Checkbox and radio wells are dark on every theme, without grain under the pointer.
+- Under 98SE, secondary buttons such as Cancel stand raised like the main button beside them. The main button is Windows 98 gray with black text instead of the accent color, and every button sinks when pressed.
+- Under 98SE, the button Enter presses has Windows 98's black frame, and button bevels meet at their inner corners as Windows 98 draws them.
+- Under 98SE, the app icon in a dialog's title bar is 19px instead of 16, so it fills the bar.
 
 ### Added
 

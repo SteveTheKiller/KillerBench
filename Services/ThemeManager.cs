@@ -1074,6 +1074,11 @@ namespace KillerBench.Services
             bool flatTitle = combined.Contains("UseDialogCaption") && combined["UseDialogCaption"] is bool ft && ft;
             SetIfAbsent("FileNameFont", flatTitle ? combined["ChromeFontFamily"] : KillerSansTitleStack);
             SetIfAbsent("FileNameFontSize", flatTitle ? 11.0 : 18.0);
+            // The kit's toolbar captions read their sizes from these keys (Shell/ToolbarStyle.cs). KillerBench keeps
+            // the sizes and the 2px gap under a glyph it always had, in every language.
+            SetIfAbsent("ToolbarCaptionFontSize", 16.0);
+            SetIfAbsent("ToolbarCaptionUnderFontSize", 14.0);
+            SetIfAbsent("ToolbarCaptionUnderMargin", new Thickness(0, 2, 0, 0));
             if (!combined.Contains("FileNameTransform"))
             {
                 // 1 puts the name's baseline on the wordmark's in the running app. Screenshots of the real title bar
@@ -1432,6 +1437,14 @@ namespace KillerBench.Services
             // the accent overlay, for the same reason as TabActiveRingBrush above.
             if (!combined.Contains("GridSelectedTextBrush"))
                 combined["GridSelectedTextBrush"] = combined["PrimaryBrush"];
+
+            // PrimaryButton's face and caption: the accent fill and its on-accent text, as it always
+            // drew. A theme may state its own; 98SE states Win98's button gray and black, because a
+            // Windows 98 push button is never colored. HERE, after the accent overlay, like the above.
+            if (!combined.Contains("PrimaryButtonFaceBrush"))
+                combined["PrimaryButtonFaceBrush"] = combined["PrimaryFillBrush"];
+            if (!combined.Contains("PrimaryButtonTextBrush"))
+                combined["PrimaryButtonTextBrush"] = combined["OnPrimaryBrush"];
 
             // Highlighted ComboBox item text - same shape: the PrimaryBrush the trigger always
             // set, white on 98SE where the highlight bar is the solid navy MenuHoverBrush.
