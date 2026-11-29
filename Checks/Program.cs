@@ -115,6 +115,11 @@ internal static class Program
                 AppSettingsChecks.Run();
                 return 0;
             }
+            if (args is ["--only", "dialog-spacing"])
+            {
+                DialogSpacingChecks.Run();
+                return 0;
+            }
             if (args is ["--only", "outline-caption"])
             {
                 OutlineButtonCaptionChecks.Run();
@@ -1003,6 +1008,7 @@ internal static class Program
             KeyboardFocusRingStyleChecks.Run();
             OutlineButtonCaptionChecks.Run();
             AppSettingsChecks.Run();
+            DialogSpacingChecks.Run();
             CliDebloatRecoveryChecks.RunAsync(scratch).GetAwaiter().GetResult();
             WindowsMtuDispatchChecks.RunAsync().GetAwaiter().GetResult();
             MutationDispatchChecks.RunAsync().GetAwaiter().GetResult();
