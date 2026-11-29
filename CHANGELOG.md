@@ -16,6 +16,7 @@
 
 ### Fixed
 
+- In Light, text fields have a darker edge, so they stand out from the window.
 - The keyboard shortcuts card fits its list and keyboard map, instead of stretching to its widest size and leaving them in empty space.
 - Enter in the file dialog's list opens a highlighted folder, or accepts the highlighted files like the Open button.
 - One mouse wheel notch scrolls 120 pixels at the Windows default in the file dialog's folder tree and the card customize drawer, up from 60 and 40 pixels.
