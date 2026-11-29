@@ -4,8 +4,9 @@ using System.Xml.Linq;
 
 // KillerPDF 1.9.7's title block on its 29px bar: logo margin 4,0 with a 3px logo shift, file name
 // margin 16,3 and a 1px drop. The logo row takes TitleLogoMargin and TitleLogoTransform, the wordmark
-// keeps KillerPDF's 5px lift, and every theme but 98SE draws the 29px bar. The About body and the
-// What's new notes sit 4px in, the family gutter. Source-level; opens no window.
+// keeps KillerPDF's 5px lift, and every theme but 98SE draws the 29px bar. The About body sits 8px
+// from the card's sides and foot, and the What's new notes 4px in, the family gutter. Source-level;
+// opens no window.
 internal static class TitleBlockChecks
 {
     private static readonly XNamespace X = "http://schemas.microsoft.com/winfx/2006/xaml";
@@ -35,7 +36,7 @@ internal static class TitleBlockChecks
             throw new InvalidDataException("CaptionBar does not take TitleBarHeight.");
 
         string markup = File.ReadAllText(CheckSource.Find("Shell/MainWindow.xaml"));
-        foreach (string margin in new[] { "<StackPanel Margin=\"4,10,4,18\">", "<Grid Grid.Row=\"1\" Margin=\"4,0,4,4\">" })
+        foreach (string margin in new[] { "<StackPanel Margin=\"8,10,8,8\">", "<Grid x:Name=\"WhatsNewNotes\" Grid.Row=\"1\" Margin=\"4,0,4,4\">" })
             if (!markup.Contains(margin)) throw new InvalidDataException("MainWindow.xaml is missing the 4px gutter: " + margin);
 
         string themes = Path.GetDirectoryName(CheckSource.Find("Themes/Black.xaml"))!;
