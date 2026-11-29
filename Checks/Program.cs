@@ -214,6 +214,8 @@ internal static class Program
             if (args is ["--only", "import-reports"]) return IsolatedDesktop.Run("--isolated-import-reports");
             if (args is ["--isolated-content-scale"]) return ImportedReportUiChecks.Run(verifyScaling: true);
             if (args is ["--only", "content-scale"]) return IsolatedDesktop.Run("--isolated-content-scale");
+            if (args is ["--isolated-whats-new-card"]) return WhatsNewCardChecks.Run();
+            if (args is ["--only", "whats-new-card"]) return IsolatedDesktop.Run("--isolated-whats-new-card");
             if (args is ["--isolated-ui-controls"]) return RunChecks(includeUi: true, skipNonUi: true);
             if (args is ["--only", "ui-controls"]) return IsolatedDesktop.Run("--isolated-ui-controls");
             if (args is ["--only", "aggregate-cancellation"])

@@ -34,13 +34,31 @@ namespace KillerBench.Shell
             {
                 // The clip is a local value cut to one theme's corner, so a theme change cuts it again.
                 _whatsNewClipFollowsTheme = true;
-                Services.ThemeManager.ThemeChanged += () => Dispatcher.BeginInvoke(new System.Action(ClipWhatsNewNotes),
+                Services.ThemeManager.ThemeChanged += () => Dispatcher.BeginInvoke(new System.Action(() => { SpaceWhatsNewNotes(); ClipWhatsNewNotes(); }),
                     System.Windows.Threading.DispatcherPriority.Background);
             }
+            SpaceWhatsNewNotes();
             ClipWhatsNewNotes();
         }
 
         private bool _whatsNewClipFollowsTheme;
+
+        /// <summary>KillerPDF's header: it copies the title bar, whose 27px icon sits 4px down and hangs
+        /// past the 29px bar into the toolbar. The card has no toolbar, so the notes pane drops to leave
+        /// the same gap under the icon as over it. The card has no 98SE caption band, so 98SE keeps the
+        /// title bar's 16px icon and plain name, and its logo margin's 2px top counts in the gap.</summary>
+        private void SpaceWhatsNewNotes()
+        {
+            double bar = TryFindResource("TitleBarHeight") is double b ? b : 29;
+            double icon = TryFindResource("TitleIconSize") is double i ? i : 27;
+            double inset = TryFindResource("TitleLogoMargin") is Thickness m ? m.Top - m.Bottom : 0;
+            double shift = TryFindResource("TitleLogoTransform") is System.Windows.Media.TranslateTransform t ? t.Y : 0;
+            double above = (bar - icon) / 2 + inset / 2 + shift;
+            double top = System.Math.Max(0, System.Math.Round(above + icon + above - bar));
+            WhatsNewNotes.Margin = new Thickness(4, top, 4, 4);
+            // The choice and Got it center on the whole band down to the notes, not on the bar alone.
+            WhatsNewActions.Margin = new Thickness(0, 0, 0, -top);
+        }
 
         private void WhatsNewNotesClip_SizeChanged(object sender, SizeChangedEventArgs e) => ClipWhatsNewNotes();
 

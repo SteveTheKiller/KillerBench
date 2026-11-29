@@ -1485,8 +1485,8 @@
       </Grid>
     </Border>
     <!-- What's new overlay (Shell/WhatsNew.cs): once after an update, this version's changelog.
-         It wears the About card's frame. The header row carries the icon, wordmark, title and the
-         buttons, and the notes pane below sits 8px in from the card, lifted like the About info panel. -->
+         It wears the About card's frame. The header row is the title bar's logo with the choice and
+         Got it, and the notes pane below sits 4px in from the card, lifted like the About info panel. -->
     <Grid x:Name="WhatsNewOverlay" Grid.RowSpan="3" Panel.ZIndex="9001" Background="#88000000" Visibility="Collapsed"
           MouseLeftButtonDown="WhatsNewOverlay_Click" MouseRightButtonDown="WhatsNewOverlay_Click">
       <Grid HorizontalAlignment="Center" VerticalAlignment="Center" Width="560" Margin="40"
@@ -1502,31 +1502,35 @@
             </Grid.RowDefinitions>
             <Border Grid.RowSpan="2" IsHitTestVisible="False" CornerRadius="{DynamicResource PanelCornerRadius}" Background="{DynamicResource GrainTileBrush}" Opacity="{DynamicResource GrainOpacity}"/>
             <Button Grid.RowSpan="2" Content="{DynamicResource AboutCloseGlyph}" Style="{StaticResource OverlayCloseButton}" Click="WhatsNewClose_Click" ToolTip="{DynamicResource Str_Content_Close}" AutomationProperties.Name="{DynamicResource Str_Content_Close}" HorizontalAlignment="Right" VerticalAlignment="Top" Panel.ZIndex="2" Width="{DynamicResource AboutCloseWidth}" Height="{DynamicResource AboutCloseHeight}" Margin="{DynamicResource AboutCloseMargin}"/>
-            <!-- Header: icon, wordmark and title on the left, the choice and Got it on the right, clear of the close button. -->
-            <Grid Grid.Row="0" Margin="12,8,40,8">
+            <!-- Header: the app's title bar, as in KillerPDF. One row of its height with the title bar's icon and
+                 wordmark copied from LogoBar (98SE: its 16px icon and plain bold name, in TextBrush on the card's
+                 face), and the choice and Got it on the right, clear of the close button. The version title is the
+                 notes pane's heading. -->
+            <Grid x:Name="WhatsNewHeader" Grid.Row="0" Height="{DynamicResource TitleBarHeight}" Margin="0,0,40,0">
               <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto"/>
                 <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="Auto"/>
               </Grid.ColumnDefinitions>
-              <icons:AppIcon Grid.Column="0" Source="pack://application:,,,/Assets/AppIcon.ico" Width="40" Height="40" Margin="0,0,12,0" VerticalAlignment="Center" RenderOptions.BitmapScalingMode="NearestNeighbor">
-                <icons:AppIcon.Effect><DropShadowEffect Color="Black" BlurRadius="10" ShadowDepth="2" Direction="270" Opacity="{DynamicResource IconShadowOpacity}"/></icons:AppIcon.Effect>
-              </icons:AppIcon>
-              <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                <Grid HorizontalAlignment="Left">
-                  <TextBlock Margin="1,2,0,0" IsHitTestVisible="False" Opacity="{DynamicResource WordmarkAccentShadowOpacity}" FontFamily="{DynamicResource WordmarkFont}"><TextBlock.Effect><BlurEffect Radius="3"/></TextBlock.Effect><Run Text="Killer" FontSize="17.21" Foreground="Transparent"/><Run FontFamily="{DynamicResource WordmarkAccentFont}" Text="Bench" FontSize="25.85" Foreground="#D8000000"/></TextBlock>
-                  <TextBlock theme:Bevel.Enabled="True" FontFamily="{DynamicResource WordmarkFont}" Cursor="Hand" MouseLeftButtonUp="OnAboutWebsite" ToolTip="killerbench.net"><Run Text="Killer" FontSize="17.21" Foreground="{DynamicResource TextBrush}"/><Run FontFamily="{DynamicResource WordmarkAccentFont}" Text="Bench" FontSize="25.85" Foreground="{DynamicResource AccentLogo}"/></TextBlock>
+              <StackPanel x:Name="WhatsNewLogo" Grid.Column="0" Orientation="Horizontal" Margin="{DynamicResource TitleLogoMargin}" RenderTransform="{DynamicResource TitleLogoTransform}" VerticalAlignment="Center" IsHitTestVisible="False">
+                <icons:AppIcon Source="{Binding Source, ElementName=TitlebarIcon}" Width="{DynamicResource TitleIconSize}" Height="{DynamicResource TitleIconSize}" Margin="{DynamicResource TitleIconMargin}" RenderOptions.BitmapScalingMode="NearestNeighbor"/>
+                <Grid Margin="0,-18,0,-22" VerticalAlignment="Center"><Grid.RenderTransform><TranslateTransform Y="-5"/></Grid.RenderTransform>
+                  <TextBlock Margin="1,2,0,0" IsHitTestVisible="False" Opacity="{DynamicResource WordmarkShadowOpacity}" FontFamily="{DynamicResource WordmarkFont}" FontSize="{DynamicResource TitleWordmarkSize}" Visibility="{DynamicResource WordmarkVisibility}"><TextBlock.Effect><BlurEffect Radius="3"/></TextBlock.Effect><Run Text="Killer" Foreground="#D8000000"/><Run FontFamily="{DynamicResource WordmarkAccentFont}" Text="Bench" FontSize="{DynamicResource TitleWordmarkBoldSize}" Foreground="#D8000000"/></TextBlock>
+                  <TextBlock Margin="1,2,0,0" IsHitTestVisible="False" Opacity="{DynamicResource WordmarkAccentShadowOpacity}" FontFamily="{DynamicResource WordmarkFont}" FontSize="{DynamicResource TitleWordmarkSize}" Visibility="{DynamicResource WordmarkVisibility}"><TextBlock.Effect><BlurEffect Radius="3"/></TextBlock.Effect><Run Text="Killer" Foreground="Transparent"/><Run FontFamily="{DynamicResource WordmarkAccentFont}" Text="Bench" FontSize="{DynamicResource TitleWordmarkBoldSize}" Foreground="#D8000000"/></TextBlock>
+                  <TextBlock theme:Bevel.Enabled="True" FontFamily="{DynamicResource WordmarkFont}" FontSize="{DynamicResource TitleWordmarkSize}" Visibility="{DynamicResource WordmarkVisibility}"><Run Text="Killer" Foreground="{DynamicResource TextBrush}"/><Run FontFamily="{DynamicResource WordmarkAccentFont}" Text="Bench" FontSize="{DynamicResource TitleWordmarkBoldSize}" Foreground="{DynamicResource AccentLogo}"/></TextBlock>
                 </Grid>
+                <TextBlock Text="KillerBench" FontFamily="{DynamicResource ChromeFontFamily}" Foreground="{DynamicResource TextBrush}" FontWeight="Bold" Visibility="{DynamicResource PlainTitleVisibility}"/>
               </StackPanel>
-              <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-                <CheckBox x:Name="WhatsNewShowCheck" VerticalAlignment="Center" Margin="0,0,12,0" FontSize="11" Click="WhatsNewShowCheck_Click"><TextBlock Text="{DynamicResource Str_WhatsNew_ShowAfterUpdates}"/></CheckBox>
-                <Button x:Name="WhatsNewGotIt" Style="{StaticResource OutlineButton}" Padding="14,7" VerticalAlignment="Center" Click="WhatsNewClose_Click">
-                  <TextBlock Text="{DynamicResource Str_WhatsNew_GotIt}" FontSize="12" FontWeight="SemiBold" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+              <StackPanel x:Name="WhatsNewActions" Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                <CheckBox x:Name="WhatsNewShowCheck" VerticalAlignment="Center" Margin="0,0,12,0" Padding="8,0,0,0" Style="{StaticResource ThemeCheck}" FontSize="11" Click="WhatsNewShowCheck_Click"><TextBlock Text="{DynamicResource Str_WhatsNew_ShowAfterUpdates}"/></CheckBox>
+                <Button x:Name="WhatsNewGotIt" Style="{StaticResource OutlineButton}" Padding="12,3" FontSize="12" VerticalAlignment="Center" Click="WhatsNewClose_Click">
+                  <TextBlock Text="{DynamicResource Str_WhatsNew_GotIt}" FontFamily="{DynamicResource UiFont}" FontSize="12" FontWeight="SemiBold" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
                 </Button>
               </StackPanel>
             </Grid>
-            <!-- The notes pane: 4px in from the card, with the About info panel's bevels, shadow and grain. -->
-            <Grid Grid.Row="1" Margin="4,0,4,4">
+            <!-- The notes pane: 4px in from the card, with the About info panel's bevels, shadow and grain. Its top
+                 margin (About.Extras.cs) leaves the gap above the header's icon below it too. -->
+            <Grid x:Name="WhatsNewNotes" Grid.Row="1" Margin="4,0,4,4">
               <Border Panel.ZIndex="20" IsHitTestVisible="False" BorderBrush="{DynamicResource PaneBevelDarkBrush}" BorderThickness="{DynamicResource PaneBevelLightThickness}"/>
               <Border Panel.ZIndex="20" IsHitTestVisible="False" BorderBrush="{DynamicResource PaneBevelLightBrush}" BorderThickness="{DynamicResource PaneBevelDarkThickness}"/>
               <Border Panel.ZIndex="20" IsHitTestVisible="False" Margin="{DynamicResource PaneBevelInnerMargin}" BorderBrush="{DynamicResource PaneBevelDark2Brush}" BorderThickness="{DynamicResource PaneBevel2LightThickness}"/>
