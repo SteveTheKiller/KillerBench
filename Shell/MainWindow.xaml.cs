@@ -60,6 +60,7 @@ public partial class MainWindow : Window
         // Once after an update, the new version's changelog comes first (Shell\WhatsNew.cs).
         Loaded += (_, _) =>
         {
+            ShowPortableLink();
             Dispatcher.BeginInvoke(new Action(ShowWhatsNewAfterUpdate),
                 System.Windows.Threading.DispatcherPriority.Background);
             Dispatcher.BeginInvoke(new Action(CheckForUpdatesOnStartup),

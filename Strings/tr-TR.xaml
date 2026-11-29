@@ -1422,4 +1422,13 @@
     <sys:String x:Key="Str_WhatsNew_Removed">Kaldırıldı</sys:String>
     <sys:String x:Key="Str_WhatsNew_Deprecated">Kullanımdan kalkıyor</sys:String>
     <sys:String x:Key="Str_WhatsNew_ShowAfterUpdates">Güncellemelerden sonra değişiklikleri göster</sys:String>
+    <sys:String x:Key="Str_Portable">TAŞINABİLİR</sys:String>
+    <sys:String x:Key="Str_Portable_InstallTip">Taşınabilir mod: kurulu sürümü edinin</sys:String>
+    <sys:String x:Key="Str_Install_Heading">KillerBench kurulsun mu?</sys:String>
+    <sys:String x:Key="Str_Install_Detail">KillerBench bu sürümün imzalı kurulum dosyasını indirir, doğrular ve açar. Kurulum nereye ve kimin için kurulacağını sorar. Kurulum açılınca bu taşınabilir kopya kapanır.</sys:String>
+    <sys:String x:Key="Str_Btn_Install">Kur</sys:String>
+    <sys:String x:Key="Str_Install_Waits">Kurulum, devam eden onarım bitene kadar bekler.</sys:String>
+    <sys:String x:Key="Str_Install_Rejected">İndirilen kurulum doğrulanamadı ve silindi. Hiçbir şey kurulmadı. Yeniden deneyebilirsiniz.</sys:String>
+    <sys:String x:Key="Str_Install_Failed">Kurulum indirilemedi veya başlatılamadı, bu yüzden sürüm sayfası açıldı. KillerBench açık kalır.</sys:String>
+    <sys:String x:Key="Str_Install_ElevationCanceled">Kurulum, Windows izin isteminde iptal edildi. Hiçbir şey kurulmadı. Yeniden deneyebilirsiniz.</sys:String>
 </ResourceDictionary>

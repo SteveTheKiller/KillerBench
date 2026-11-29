@@ -32,6 +32,7 @@
 - Confirm dialogs have 16px around their text and buttons instead of 24.
 - In Blood, Greed and Cyanotic, panes are a shade lighter and their borders brighter, so they stand out from the window background. Exported reports use the same colors.
 - The About card's info panel sits 8px from the card's sides and foot, without the tall gap underneath.
+- The footer's version and copyright brighten and underline under the pointer and dim while clicked. The copyright opens thekiller.net.
 
 ### Added
 
@@ -40,6 +41,7 @@
 - App Settings opens with Ctrl+, or the new gear at the bottom of the sidebar rail, after Theme. It holds the startup update check, What's new, shortcuts in menus and the KillerMCP repair options, and About now shows only the version and signature. The sidebar is 10px wider to fit the gear. Its options sit in one narrow column, Behavior first, and each lights up under the pointer.
 - Alt+right-drag anywhere in a window resizes it from the nearest edge or corner, as on Linux. Alt+left-drag still moves it.
 - The keyboard shortcuts card and the website list Alt+drag and Alt+right-drag.
+- The portable app shows a PORTABLE link in the footer, between the version and the copyright. It downloads the signed setup for the same version, checks it and opens it, then the portable copy closes.
 
 ## [1.1.0] - 2026-11-22
 

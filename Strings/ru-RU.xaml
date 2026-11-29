@@ -1422,4 +1422,13 @@
     <sys:String x:Key="Str_WhatsNew_Removed">Удалено</sys:String>
     <sys:String x:Key="Str_WhatsNew_Deprecated">Устарело</sys:String>
     <sys:String x:Key="Str_WhatsNew_ShowAfterUpdates">Показывать список изменений после обновлений</sys:String>
+    <sys:String x:Key="Str_Portable">ПОРТАБЕЛЬНЫЙ</sys:String>
+    <sys:String x:Key="Str_Portable_InstallTip">Портативный режим: получить устанавливаемую версию</sys:String>
+    <sys:String x:Key="Str_Install_Heading">Установить KillerBench?</sys:String>
+    <sys:String x:Key="Str_Install_Detail">KillerBench скачивает подписанный установщик этой версии, проверяет его и открывает. Установщик спросит, куда и для кого устанавливать. Эта портативная копия закроется, когда откроется установщик.</sys:String>
+    <sys:String x:Key="Str_Btn_Install">Установить</sys:String>
+    <sys:String x:Key="Str_Install_Waits">Установка подождёт, пока не закончится текущее восстановление.</sys:String>
+    <sys:String x:Key="Str_Install_Rejected">Скачанный установщик не прошёл проверку и был удалён. Ничего не установлено. Можно попробовать ещё раз.</sys:String>
+    <sys:String x:Key="Str_Install_Failed">Установщик не удалось скачать или запустить, поэтому открылась страница выпуска. KillerBench остаётся открытым.</sys:String>
+    <sys:String x:Key="Str_Install_ElevationCanceled">Установка отменена в запросе разрешения Windows. Ничего не установлено. Можно попробовать ещё раз.</sys:String>
 </ResourceDictionary>

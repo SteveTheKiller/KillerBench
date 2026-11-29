@@ -1422,4 +1422,13 @@
     <sys:String x:Key="Str_WhatsNew_Removed">Usunięte</sys:String>
     <sys:String x:Key="Str_WhatsNew_Deprecated">Przestarzałe</sys:String>
     <sys:String x:Key="Str_WhatsNew_ShowAfterUpdates">Pokazuj listę zmian po aktualizacji</sys:String>
+    <sys:String x:Key="Str_Portable">PRZENOŚNA</sys:String>
+    <sys:String x:Key="Str_Portable_InstallTip">Tryb przenośny: pobierz wersję instalowaną</sys:String>
+    <sys:String x:Key="Str_Install_Heading">Zainstalować KillerBench?</sys:String>
+    <sys:String x:Key="Str_Install_Detail">KillerBench pobiera podpisany instalator tej wersji, sprawdza go i otwiera. Instalator pyta, gdzie i dla kogo zainstalować. Ta przenośna kopia zamyka się po otwarciu instalatora.</sys:String>
+    <sys:String x:Key="Str_Btn_Install">Zainstaluj</sys:String>
+    <sys:String x:Key="Str_Install_Waits">Instalacja poczeka, aż trwająca naprawa się zakończy.</sys:String>
+    <sys:String x:Key="Str_Install_Rejected">Nie udało się zweryfikować pobranego instalatora, więc został odrzucony. Nic nie zainstalowano. Możesz spróbować ponownie.</sys:String>
+    <sys:String x:Key="Str_Install_Failed">Nie udało się pobrać ani uruchomić instalatora, więc otwarto stronę wydania. KillerBench pozostaje otwarty.</sys:String>
+    <sys:String x:Key="Str_Install_ElevationCanceled">Instalację anulowano w monicie o uprawnienia systemu Windows. Nic nie zainstalowano. Możesz spróbować ponownie.</sys:String>
 </ResourceDictionary>

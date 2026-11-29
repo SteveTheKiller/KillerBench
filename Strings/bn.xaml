@@ -1422,4 +1422,13 @@
     <sys:String x:Key="Str_WhatsNew_Removed">সরানো হয়েছে</sys:String>
     <sys:String x:Key="Str_WhatsNew_Deprecated">বাতিলের পথে</sys:String>
     <sys:String x:Key="Str_WhatsNew_ShowAfterUpdates">আপডেটের পরে পরিবর্তনের তালিকা দেখান</sys:String>
+    <sys:String x:Key="Str_Portable">পোর্টেবল</sys:String>
+    <sys:String x:Key="Str_Portable_InstallTip">পোর্টেবল মোড: ইনস্টল করা সংস্করণ নিন</sys:String>
+    <sys:String x:Key="Str_Install_Heading">KillerBench ইনস্টল করবেন?</sys:String>
+    <sys:String x:Key="Str_Install_Detail">KillerBench এই সংস্করণের স্বাক্ষরিত সেটআপ ডাউনলোড করে, যাচাই করে এবং খোলে। সেটআপ জিজ্ঞাসা করবে কোথায় এবং কার জন্য ইনস্টল করবে। সেটআপ খুললে এই পোর্টেবল কপিটি বন্ধ হয়ে যায়।</sys:String>
+    <sys:String x:Key="Str_Btn_Install">ইনস্টল</sys:String>
+    <sys:String x:Key="Str_Install_Waits">চলমান মেরামত শেষ না হওয়া পর্যন্ত ইনস্টল অপেক্ষা করবে।</sys:String>
+    <sys:String x:Key="Str_Install_Rejected">ডাউনলোড করা সেটআপ যাচাই করা যায়নি, তাই সেটি বাতিল করা হয়েছে। কিছুই ইনস্টল হয়নি। আপনি আবার চেষ্টা করতে পারেন।</sys:String>
+    <sys:String x:Key="Str_Install_Failed">সেটআপ ডাউনলোড বা চালু করা যায়নি, তাই রিলিজ পেজ খোলা হয়েছে। KillerBench খোলা আছে।</sys:String>
+    <sys:String x:Key="Str_Install_ElevationCanceled">Windows অনুমতি প্রম্পটে সেটআপ বাতিল করা হয়েছে। কিছুই ইনস্টল হয়নি। আপনি আবার চেষ্টা করতে পারেন।</sys:String>
 </ResourceDictionary>

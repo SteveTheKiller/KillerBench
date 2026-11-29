@@ -37,6 +37,42 @@ namespace KillerBench.Services
             target.InstallerArguments = (installed.Value.Machine ? "/silent" : "/install-user")
                 + " /install-dir64:" + Convert.ToBase64String(Encoding.UTF8.GetBytes(installed.Value.Directory));
         }
+
+        /// <summary>True when this copy runs behind the portable launcher, the same test the update uses.
+        /// The footer's PORTABLE link shows only then.</summary>
+        internal static bool IsPortableCopy => PortableUpdateTarget.IsTrustedLauncher(
+            Environment.GetEnvironmentVariable("KILLERBENCH_LAUNCHER_PATH"),
+            Environment.GetEnvironmentVariable("KILLERBENCH_LAUNCHER_PID"),
+            AppContext.BaseDirectory, Environment.ProcessPath);
+
+        /// <summary>The portable copy's install (Shell/PortableInstall.cs). The portable copy runs out of a
+        /// folder its launcher unpacks and removes, so it cannot register itself the way KillerScan's copy
+        /// does. It starts the verified installer for its own version with no arguments instead, so the
+        /// setup wizard asks where to install, for whom, and about the desktop shortcut, and checks for the
+        /// .NET 10 Desktop Runtime the installed copy needs.</summary>
+        internal static UpdateTarget SetupTarget() =>
+            new() { Asset = SelfUpdate.InstallerAsset, InstallerArguments = "", DirectInstaller = true };
+
+        /// <summary>Downloads the installer for <paramref name="version"/> and verifies it against the
+        /// release's SHA256SUMS.txt and publisher signature, as the update does.</summary>
+        internal static async System.Threading.Tasks.Task<string> DownloadSetupAsync(string version)
+        {
+            var target = SetupTarget();
+            string tag = "v" + version;
+            using var http = NewClient(90);
+            var exeUrl = $"https://github.com/{AppInfo.GitHubRepo}/releases/download/{tag}/{target.Asset}";
+            var sumsUrl = $"https://github.com/{AppInfo.GitHubRepo}/releases/download/{tag}/SHA256SUMS.txt";
+            return await DownloadVerifiedAsync(http, new Uri(exeUrl), new Uri(sumsUrl), target.Asset, target.IsPackage,
+                tag, Path.GetTempPath(), MaximumDownloadBytes, DownloadDeadline).ConfigureAwait(false);
+        }
+
+        /// <summary>Starts the verified setup wizard. Its hash, version and signature are checked again under a
+        /// handle that holds the file until it has started.</summary>
+        internal static void StartSetup(string download, string version)
+        {
+            using var self = System.Diagnostics.Process.GetCurrentProcess();
+            StartInstaller(download, version, self.MainModule!.FileName, SetupTarget(), new Platform());
+        }
     }
 
     /// <summary>

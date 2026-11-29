@@ -1422,4 +1422,13 @@
     <sys:String x:Key="Str_WhatsNew_Removed">削除</sys:String>
     <sys:String x:Key="Str_WhatsNew_Deprecated">非推奨</sys:String>
     <sys:String x:Key="Str_WhatsNew_ShowAfterUpdates">更新後に変更履歴を表示する</sys:String>
+    <sys:String x:Key="Str_Portable">ポータブル</sys:String>
+    <sys:String x:Key="Str_Portable_InstallTip">ポータブルモード: インストール版を入手</sys:String>
+    <sys:String x:Key="Str_Install_Heading">KillerBench をインストールしますか?</sys:String>
+    <sys:String x:Key="Str_Install_Detail">KillerBench はこのバージョンの署名付きセットアップをダウンロードし、確認してから開きます。セットアップでインストール先と対象ユーザーを選びます。セットアップが開くと、このポータブル版は終了します。</sys:String>
+    <sys:String x:Key="Str_Btn_Install">インストール</sys:String>
+    <sys:String x:Key="Str_Install_Waits">実行中の修復が終わるまでインストールは待機します。</sys:String>
+    <sys:String x:Key="Str_Install_Rejected">ダウンロードしたセットアップを検証できなかったため、破棄しました。何もインストールされていません。もう一度お試しください。</sys:String>
+    <sys:String x:Key="Str_Install_Failed">セットアップをダウンロードまたは起動できなかったため、リリースページを開きました。KillerBench は開いたままです。</sys:String>
+    <sys:String x:Key="Str_Install_ElevationCanceled">Windows の許可の確認でセットアップがキャンセルされました。何もインストールされていません。もう一度お試しください。</sys:String>
 </ResourceDictionary>

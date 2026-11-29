@@ -1422,4 +1422,13 @@
     <sys:String x:Key="Str_WhatsNew_Removed">Entfernt</sys:String>
     <sys:String x:Key="Str_WhatsNew_Deprecated">Veraltet</sys:String>
     <sys:String x:Key="Str_WhatsNew_ShowAfterUpdates">Änderungen nach Updates anzeigen</sys:String>
+    <sys:String x:Key="Str_Portable">PORTABEL</sys:String>
+    <sys:String x:Key="Str_Portable_InstallTip">Portabler Modus: installierte Version holen</sys:String>
+    <sys:String x:Key="Str_Install_Heading">KillerBench installieren?</sys:String>
+    <sys:String x:Key="Str_Install_Detail">KillerBench lädt das signierte Setup für diese Version herunter, prüft es und öffnet es. Das Setup fragt, wohin und für wen installiert wird. Diese portable Kopie wird geschlossen, sobald das Setup startet.</sys:String>
+    <sys:String x:Key="Str_Btn_Install">Installieren</sys:String>
+    <sys:String x:Key="Str_Install_Waits">Die Installation wartet, bis die laufende Reparatur fertig ist.</sys:String>
+    <sys:String x:Key="Str_Install_Rejected">Der Setup-Download konnte nicht verifiziert werden und wurde verworfen. Es wurde nichts installiert. Sie können es erneut versuchen.</sys:String>
+    <sys:String x:Key="Str_Install_Failed">Das Setup konnte nicht heruntergeladen oder gestartet werden, deshalb wurde die Release-Seite geöffnet. KillerBench bleibt geöffnet.</sys:String>
+    <sys:String x:Key="Str_Install_ElevationCanceled">Das Setup wurde an der Windows-Berechtigungsabfrage abgebrochen. Es wurde nichts installiert. Sie können es erneut versuchen.</sys:String>
 </ResourceDictionary>

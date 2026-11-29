@@ -1421,4 +1421,13 @@
     <sys:String x:Key="Str_WhatsNew_Removed">제거됨</sys:String>
     <sys:String x:Key="Str_WhatsNew_Deprecated">사용 중단</sys:String>
     <sys:String x:Key="Str_WhatsNew_ShowAfterUpdates">업데이트 후 변경 내용 표시</sys:String>
+    <sys:String x:Key="Str_Portable">포터블</sys:String>
+    <sys:String x:Key="Str_Portable_InstallTip">포터블 모드: 설치 버전 받기</sys:String>
+    <sys:String x:Key="Str_Install_Heading">KillerBench를 설치할까요?</sys:String>
+    <sys:String x:Key="Str_Install_Detail">KillerBench가 이 버전의 서명된 설치 프로그램을 내려받아 확인한 뒤 엽니다. 설치 프로그램에서 설치 위치와 대상 사용자를 묻습니다. 설치 프로그램이 열리면 이 포터블 사본은 닫힙니다.</sys:String>
+    <sys:String x:Key="Str_Btn_Install">설치</sys:String>
+    <sys:String x:Key="Str_Install_Waits">진행 중인 복구가 끝날 때까지 설치가 기다립니다.</sys:String>
+    <sys:String x:Key="Str_Install_Rejected">내려받은 설치 프로그램을 확인할 수 없어 삭제했습니다. 아무것도 설치되지 않았습니다. 다시 시도할 수 있습니다.</sys:String>
+    <sys:String x:Key="Str_Install_Failed">설치 프로그램을 내려받거나 시작할 수 없어 릴리스 페이지를 열었습니다. KillerBench는 계속 열려 있습니다.</sys:String>
+    <sys:String x:Key="Str_Install_ElevationCanceled">Windows 권한 확인 창에서 설치가 취소되었습니다. 아무것도 설치되지 않았습니다. 다시 시도할 수 있습니다.</sys:String>
 </ResourceDictionary>

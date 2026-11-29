@@ -1421,4 +1421,13 @@
     <sys:String x:Key="Str_WhatsNew_Removed">Fjernet</sys:String>
     <sys:String x:Key="Str_WhatsNew_Deprecated">Foreldet</sys:String>
     <sys:String x:Key="Str_WhatsNew_ShowAfterUpdates">Vis endringslogg etter oppdateringer</sys:String>
+    <sys:String x:Key="Str_Portable">PORTABEL</sys:String>
+    <sys:String x:Key="Str_Portable_InstallTip">Portabel modus: hent den installerte versjonen</sys:String>
+    <sys:String x:Key="Str_Install_Heading">Installere KillerBench?</sys:String>
+    <sys:String x:Key="Str_Install_Detail">KillerBench laster ned det signerte installasjonsprogrammet for denne versjonen, kontrollerer det og åpner det. Installasjonen spør hvor og for hvem den skal installeres. Denne portable kopien lukkes når installasjonen åpnes.</sys:String>
+    <sys:String x:Key="Str_Btn_Install">Installer</sys:String>
+    <sys:String x:Key="Str_Install_Waits">Installasjonen venter til reparasjonen som kjører, er ferdig.</sys:String>
+    <sys:String x:Key="Str_Install_Rejected">Nedlastingen av installasjonsprogrammet kunne ikke bekreftes og ble forkastet. Ingenting ble installert. Du kan prøve igjen.</sys:String>
+    <sys:String x:Key="Str_Install_Failed">Installasjonsprogrammet kunne ikke lastes ned eller startes, så utgivelsessiden ble åpnet i stedet. KillerBench er fortsatt åpent.</sys:String>
+    <sys:String x:Key="Str_Install_ElevationCanceled">Installasjonen ble avbrutt ved Windows-tillatelsesspørsmålet. Ingenting ble installert. Du kan prøve igjen.</sys:String>
 </ResourceDictionary>

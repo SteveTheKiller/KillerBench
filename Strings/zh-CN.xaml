@@ -1422,4 +1422,13 @@
     <sys:String x:Key="Str_WhatsNew_Removed">移除</sys:String>
     <sys:String x:Key="Str_WhatsNew_Deprecated">弃用</sys:String>
     <sys:String x:Key="Str_WhatsNew_ShowAfterUpdates">更新后显示更新日志</sys:String>
+    <sys:String x:Key="Str_Portable">便携版</sys:String>
+    <sys:String x:Key="Str_Portable_InstallTip">便携模式：获取安装版</sys:String>
+    <sys:String x:Key="Str_Install_Heading">安装 KillerBench？</sys:String>
+    <sys:String x:Key="Str_Install_Detail">KillerBench 会下载此版本的已签名安装程序，验证后将其打开。安装程序会询问安装位置和安装对象。安装程序打开后，此便携副本会关闭。</sys:String>
+    <sys:String x:Key="Str_Btn_Install">安装</sys:String>
+    <sys:String x:Key="Str_Install_Waits">安装会等待正在进行的修复完成。</sys:String>
+    <sys:String x:Key="Str_Install_Rejected">下载的安装程序未通过验证，已被丢弃。没有安装任何内容。你可以重试。</sys:String>
+    <sys:String x:Key="Str_Install_Failed">无法下载或启动安装程序，因此已打开发布页面。KillerBench 仍保持打开。</sys:String>
+    <sys:String x:Key="Str_Install_ElevationCanceled">安装已在 Windows 权限提示处取消。没有安装任何内容。你可以重试。</sys:String>
 </ResourceDictionary>

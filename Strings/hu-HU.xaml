@@ -1422,4 +1422,13 @@
     <sys:String x:Key="Str_WhatsNew_Removed">Eltávolítva</sys:String>
     <sys:String x:Key="Str_WhatsNew_Deprecated">Elavult</sys:String>
     <sys:String x:Key="Str_WhatsNew_ShowAfterUpdates">Változások mutatása frissítés után</sys:String>
+    <sys:String x:Key="Str_Portable">HORDOZHATÓ</sys:String>
+    <sys:String x:Key="Str_Portable_InstallTip">Hordozható mód: a telepített verzió beszerzése</sys:String>
+    <sys:String x:Key="Str_Install_Heading">Telepíti a KillerBench-et?</sys:String>
+    <sys:String x:Key="Str_Install_Detail">A KillerBench letölti ennek a verziónak az aláírt telepítőjét, ellenőrzi és megnyitja. A telepítő megkérdezi, hová és kinek telepítsen. Ez a hordozható példány bezárul, amikor a telepítő megnyílik.</sys:String>
+    <sys:String x:Key="Str_Btn_Install">Telepítés</sys:String>
+    <sys:String x:Key="Str_Install_Waits">A telepítés megvárja a folyamatban lévő javítás végét.</sys:String>
+    <sys:String x:Key="Str_Install_Rejected">A letöltött telepítőt nem sikerült ellenőrizni, ezért el lett vetve. Semmi sem lett telepítve. Megpróbálhatja újra.</sys:String>
+    <sys:String x:Key="Str_Install_Failed">A telepítőt nem sikerült letölteni vagy elindítani, ezért a kiadás oldala nyílt meg. A KillerBench nyitva marad.</sys:String>
+    <sys:String x:Key="Str_Install_ElevationCanceled">A telepítés a Windows engedélykérésénél megszakadt. Semmi sem lett telepítve. Megpróbálhatja újra.</sys:String>
 </ResourceDictionary>

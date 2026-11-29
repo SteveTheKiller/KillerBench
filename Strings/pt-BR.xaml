@@ -1421,4 +1421,13 @@
     <sys:String x:Key="Str_WhatsNew_Removed">Removido</sys:String>
     <sys:String x:Key="Str_WhatsNew_Deprecated">Obsoleto</sys:String>
     <sys:String x:Key="Str_WhatsNew_ShowAfterUpdates">Mostrar as novidades após atualizações</sys:String>
+    <sys:String x:Key="Str_Portable">PORTÁTIL</sys:String>
+    <sys:String x:Key="Str_Portable_InstallTip">Modo portátil: obter a versão instalada</sys:String>
+    <sys:String x:Key="Str_Install_Heading">Instalar o KillerBench?</sys:String>
+    <sys:String x:Key="Str_Install_Detail">O KillerBench baixa o instalador assinado desta versão, verifica e abre. O instalador pergunta onde instalar e para quem. Esta cópia portátil fecha quando o instalador abre.</sys:String>
+    <sys:String x:Key="Str_Btn_Install">Instalar</sys:String>
+    <sys:String x:Key="Str_Install_Waits">A instalação aguarda o fim do reparo em andamento.</sys:String>
+    <sys:String x:Key="Str_Install_Rejected">Não foi possível verificar o download do instalador, e ele foi descartado. Nada foi instalado. Você pode tentar de novo.</sys:String>
+    <sys:String x:Key="Str_Install_Failed">Não foi possível baixar ou iniciar o instalador, então a página da versão foi aberta. O KillerBench continua aberto.</sys:String>
+    <sys:String x:Key="Str_Install_ElevationCanceled">O instalador foi cancelado no aviso de permissão do Windows. Nada foi instalado. Você pode tentar de novo.</sys:String>
 </ResourceDictionary>

@@ -1422,4 +1422,13 @@
     <sys:String x:Key="Str_WhatsNew_Removed">Алынып тасталды</sys:String>
     <sys:String x:Key="Str_WhatsNew_Deprecated">Ескірген</sys:String>
     <sys:String x:Key="Str_WhatsNew_ShowAfterUpdates">Жаңартудан кейін өзгерістер тізімін көрсету</sys:String>
+    <sys:String x:Key="Str_Portable">ТАСЫМАЛДЫ</sys:String>
+    <sys:String x:Key="Str_Portable_InstallTip">Тасымалды режим: орнатылатын нұсқаны алу</sys:String>
+    <sys:String x:Key="Str_Install_Heading">KillerBench орнатылсын ба?</sys:String>
+    <sys:String x:Key="Str_Install_Detail">KillerBench осы нұсқаның қолтаңбасы бар орнатқышын жүктеп алады, тексереді және ашады. Орнатқыш қайда және кім үшін орнату керегін сұрайды. Орнатқыш ашылғанда бұл тасымалды көшірме жабылады.</sys:String>
+    <sys:String x:Key="Str_Btn_Install">Орнату</sys:String>
+    <sys:String x:Key="Str_Install_Waits">Орнату жүріп жатқан жөндеу аяқталғанша күтеді.</sys:String>
+    <sys:String x:Key="Str_Install_Rejected">Жүктелген орнатқыш тексеруден өтпеді, сондықтан жойылды. Ештеңе орнатылмады. Қайталап көруге болады.</sys:String>
+    <sys:String x:Key="Str_Install_Failed">Орнатқышты жүктеу немесе іске қосу мүмкін болмады, сондықтан шығарылым беті ашылды. KillerBench ашық күйінде қалады.</sys:String>
+    <sys:String x:Key="Str_Install_ElevationCanceled">Орнату Windows рұқсат сұрауында тоқтатылды. Ештеңе орнатылмады. Қайталап көруге болады.</sys:String>
 </ResourceDictionary>
