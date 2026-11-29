@@ -181,7 +181,7 @@ namespace KillerLauncher
         private static void ValidatePortableLevel(string level)
         {
             if ((File.GetAttributes(level) & FileAttributes.ReparsePoint) != 0)
-                throw new InvalidOperationException("Elevated setup refused a redirected payload entry.");
+                throw new InvalidOperationException(LauncherStrings.Format("UnsafePathDetail", level));
             KillerBench.Services.InstallationOwnership.ValidateElevatedAccess(new DirectoryInfo(level).GetAccessControl(), true);
         }
 

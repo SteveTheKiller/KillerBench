@@ -23,6 +23,8 @@
 - A Trash Polka tab keeps its ink after it moves, instead of turning gray.
 - The arrow on a card tile is as bright as its label.
 - Under the 98SE Yellow accent, a turned-on card tile shows dark text.
+- The installer's error box keeps 8px around its message and OK button, instead of up to 22px.
+- A blocked portable folder shows its error in your language, instead of always in English.
 
 ### Changed
 
