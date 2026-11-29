@@ -34,7 +34,7 @@
 - Confirm dialogs have 16px around their text and buttons instead of 24.
 - In Blood, Greed and Cyanotic, panes are a shade lighter and their borders brighter, so they stand out from the window background. Exported reports use the same colors.
 - The About card's info panel sits 8px from the card's sides and foot, without the tall gap underneath.
-- The footer's version and copyright brighten and underline under the pointer and dim while clicked. The copyright opens thekiller.net.
+- The footer's version, PORTABLE and copyright links brighten under the pointer, without an underline, and dim while clicked. The copyright opens thekiller.net.
 
 ### Added
 

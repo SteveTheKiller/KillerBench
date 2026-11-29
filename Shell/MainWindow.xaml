@@ -1397,7 +1397,7 @@
         <!-- The version, PORTABLE and the copyright are three links with one hover and press look
              (Controls/FooterLink.cs). PORTABLE shows only behind the portable launcher (Shell/PortableInstall.cs). -->
         <TextBlock x:Name="ThemeStatus" Opacity="0.75" FontFamily="{DynamicResource BrandSansFont}" FontSize="16" TextOptions.TextFormattingMode="Ideal" Foreground="{DynamicResource TextFooter}" Text="v1.0.0" Margin="0,0,12,0" kfc:FooterLink.IsLink="True" MouseLeftButtonUp="VersionLabel_Click" ToolTip="{DynamicResource Str_Shortcuts_About}"/>
-        <TextBlock x:Name="PortableBadge" Visibility="Collapsed" Text="{DynamicResource Str_Portable}" ToolTip="{DynamicResource Str_Portable_InstallTip}" kfc:FooterLink.Click="Install_Click" Opacity="0.75" FontFamily="{DynamicResource BrandSansFont}" FontSize="16" TextOptions.TextFormattingMode="Ideal" Foreground="{DynamicResource TextFooter}" Margin="0,0,12,0"/>
+        <TextBlock x:Name="PortableBadge" Visibility="Collapsed" Text="{DynamicResource Str_Portable}" ToolTip="{DynamicResource Str_Portable_InstallTip}" kfc:FooterLink.IsLink="True" kfc:FooterLink.Click="Install_Click" Opacity="0.75" FontFamily="{DynamicResource BrandSansFont}" FontSize="16" TextOptions.TextFormattingMode="Ideal" Foreground="{DynamicResource TextFooter}" Margin="0,0,12,0"/>
         <TextBlock Opacity="0.75" Text="&#x00A9; 2026 Steve the Killer" kfc:FooterLink.NavigateUri="https://thekiller.net" FontFamily="{DynamicResource BrandSansFont}" FontSize="16" TextOptions.TextFormattingMode="Ideal" Foreground="{DynamicResource TextFooter}"/>
       </StackPanel>
       <Canvas Grid.ColumnSpan="3" Width="13" Height="13" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,4,4" IsHitTestVisible="False">
