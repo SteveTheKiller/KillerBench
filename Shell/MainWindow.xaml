@@ -1413,8 +1413,8 @@
           <Grid>
             <Border IsHitTestVisible="False" CornerRadius="{DynamicResource PanelCornerRadius}" Background="{DynamicResource GrainTileBrush}" Opacity="{DynamicResource GrainOpacity}"/>
             <Button Content="{DynamicResource AboutCloseGlyph}" Style="{StaticResource OverlayCloseButton}" Click="AboutClose_Click" HorizontalAlignment="Right" VerticalAlignment="Top" Panel.ZIndex="2" Width="{DynamicResource AboutCloseWidth}" Height="{DynamicResource AboutCloseHeight}" Margin="{DynamicResource AboutCloseMargin}"/>
-            <!-- 4 in from the card's sides, the family gutter (8 until KillerPDF 1.9.7). -->
-            <StackPanel Margin="8,10,8,8">
+            <!-- 8 in from the card's sides with an 18px chin, as KillerPDF's About (Steve 2026-11-29). -->
+            <StackPanel Margin="8,10,8,18">
               <Grid Margin="0,4,0,14" Width="{Binding ActualWidth, ElementName=AboutInfoGrid}">
                 <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                 <icons:AppIcon Source="pack://application:,,,/Assets/AppIcon.ico" Width="58" Height="58" Margin="0,0,15,0" RenderOptions.BitmapScalingMode="NearestNeighbor">

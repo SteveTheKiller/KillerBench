@@ -36,7 +36,7 @@ internal static class TitleBlockChecks
             throw new InvalidDataException("CaptionBar does not take TitleBarHeight.");
 
         string markup = File.ReadAllText(CheckSource.Find("Shell/MainWindow.xaml"));
-        foreach (string margin in new[] { "<StackPanel Margin=\"8,10,8,8\">", "<Grid x:Name=\"WhatsNewNotes\" Grid.Row=\"1\" Margin=\"4,0,4,4\">" })
+        foreach (string margin in new[] { "<StackPanel Margin=\"8,10,8,18\">", "<Grid x:Name=\"WhatsNewNotes\" Grid.Row=\"1\" Margin=\"4,0,4,4\">" })
             if (!markup.Contains(margin)) throw new InvalidDataException("MainWindow.xaml is missing the 4px gutter: " + margin);
 
         string themes = Path.GetDirectoryName(CheckSource.Find("Themes/Black.xaml"))!;
