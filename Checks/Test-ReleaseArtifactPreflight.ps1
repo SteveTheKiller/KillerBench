@@ -4,14 +4,17 @@ $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 $root = Join-Path $env:TEMP ('KillerBench-S008-' + [guid]::NewGuid().ToString('N'))
 [void][IO.Directory]::CreateDirectory($root)
+[xml]$metadata = Get-Content -LiteralPath (Join-Path $RepositoryRoot 'KillerBench.csproj') -Raw
+$expectedFileVersion = [string]$metadata.Project.PropertyGroup.FileVersion
 try {
     $fixture = Join-Path $root 'fixture.dll'
     $wrongVersion = Join-Path $root 'wrong-version.dll'
     $generator = @'
 $ErrorActionPreference = 'Stop'
-Add-Type -TypeDefinition '[assembly:System.Reflection.AssemblyFileVersion("1.0.0.0")] public sealed class ReleaseArtifactFixture {}' -OutputAssembly (Join-Path $env:KB_RELEASE_FIXTURE_ROOT 'fixture.dll')
+Add-Type -TypeDefinition '[assembly:System.Reflection.AssemblyFileVersion("EXPECTED_FILE_VERSION")] public sealed class ReleaseArtifactFixture {}' -OutputAssembly (Join-Path $env:KB_RELEASE_FIXTURE_ROOT 'fixture.dll')
 Add-Type -TypeDefinition '[assembly:System.Reflection.AssemblyFileVersion("0.0.0.0")] public sealed class WrongReleaseArtifactFixture {}' -OutputAssembly (Join-Path $env:KB_RELEASE_FIXTURE_ROOT 'wrong-version.dll')
 '@
+    $generator = $generator.Replace('EXPECTED_FILE_VERSION', $expectedFileVersion)
     $start = [Diagnostics.ProcessStartInfo]::new((Join-Path $env:WINDIR 'System32\WindowsPowerShell\v1.0\powershell.exe'))
     $start.UseShellExecute = $false
     $start.CreateNoWindow = $true

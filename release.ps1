@@ -581,7 +581,7 @@ try {
         }
         Write-Host "    Updating README source link to $Tag"
         [System.IO.File]::WriteAllText($readmePath, $readmeNew)
-        git commit README.md -m "v${Version}: point README source link at release" --quiet
+        git commit --only README.md -m "v${Version} - docs: point README source link at release" --quiet
         if ($LASTEXITCODE -ne 0) { throw "README source-link commit failed" }
         git push origin $defaultBranch --quiet
         if ($LASTEXITCODE -ne 0) { throw "README source-link commit failed to push" }
