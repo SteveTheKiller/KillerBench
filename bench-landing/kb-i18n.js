@@ -37408,3 +37408,35 @@ Object.assign(I18N["ko"] || (I18N["ko"] = {}), {
  "ui_egg": "웃으세요. 클립보드에 담겼습니다.",
  "ui_enlarge_album_diagram": "다이어그램 확대: 앨범의 키 지정 방식과 담긴 내용"
 });
+
+
+/* Landing feature tabs: the group labels over the front page's feature cards. */
+(function () {
+  var k = ["grp_diagnose", "grp_repair", "grp_secure"];
+  var t = {
+    "bn": ["ডায়াগনস্টিক্স &amp; রিপোর্ট", "সুরক্ষিত মেরামত", "এনক্রিপশন &amp; গোপনীয়তা"],
+    "cs": ["Diagnostika &amp; zprávy", "Chráněné opravy", "Šifrování &amp; soukromí"],
+    "de": ["Diagnose &amp; Berichte", "Abgesicherte Reparaturen", "Verschlüsselung &amp; Datenschutz"],
+    "es": ["Diagnóstico &amp; informes", "Reparaciones protegidas", "Cifrado &amp; privacidad"],
+    "fr": ["Diagnostics &amp; rapports", "Réparations protégées", "Chiffrement &amp; confidentialité"],
+    "hu": ["Diagnosztika &amp; jelentések", "Védett javítások", "Titkosítás &amp; adatvédelem"],
+    "it": ["Diagnostica &amp; rapporti", "Riparazioni protette", "Crittografia &amp; privacy"],
+    "ja": ["診断 &amp; レポート", "保護付きの修復", "暗号化 &amp; プライバシー"],
+    "kk": ["Диагностика &amp; есептер", "Қорғалған жөндеулер", "Шифрлау &amp; құпиялылық"],
+    "nb": ["Diagnostikk &amp; rapporter", "Beskyttede reparasjoner", "Kryptering &amp; personvern"],
+    "pl": ["Diagnostyka &amp; raporty", "Chronione naprawy", "Szyfrowanie &amp; prywatność"],
+    "pt": ["Diagnósticos &amp; relatórios", "Reparos protegidos", "Criptografia &amp; privacidade"],
+    "ru": ["Диагностика &amp; отчёты", "Защищённые исправления", "Шифрование &amp; конфиденциальность"],
+    "sl": ["Diagnostika &amp; poročila", "Varovana popravila", "Šifriranje &amp; zasebnost"],
+    "tr": ["Tanılama &amp; raporlar", "Korumalı onarımlar", "Şifreleme &amp; gizlilik"],
+    "uk": ["Діагностика &amp; звіти", "Захищені виправлення", "Шифрування &amp; конфіденційність"],
+    "vi": ["Chẩn đoán &amp; báo cáo", "Sửa chữa được bảo vệ", "Mã hóa &amp; quyền riêng tư"],
+    "zh-cn": ["诊断 &amp; 报告", "受保护的修复", "加密 &amp; 隐私"],
+    "zh": ["診斷 &amp; 報告", "受保護的修復", "加密 &amp; 隱私"],
+    "sv": ["Diagnostik &amp; rapporter", "Skyddade reparationer", "Kryptering &amp; integritet"],
+    "ko": ["진단 &amp; 보고서", "보호된 복구", "암호화 &amp; 개인 정보"]
+  };
+  Object.keys(t).forEach(function (l) {
+    if (I18N[l]) k.forEach(function (key, i) { I18N[l][key] = t[l][i]; });
+  });
+})();
