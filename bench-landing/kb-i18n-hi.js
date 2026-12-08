@@ -20,7 +20,7 @@ Object.assign(I18N["hi"] || (I18N["hi"] = {}), {
   "shortcut_Str_AutomationProperties_Name_Filter_evidence": "साक्ष्य फ़िल्टर करें",
   "shortcut_Str_Search_All": "टूल और साक्ष्य खोजें",
   "shortcut_Str_Settings_Title": "ऐप सेटिंग",
-  "shortcut_Str_Theme_FilmGrain": "Film Grain",
+  "shortcut_Str_Theme_FilmGrain": "फ़िल्म ग्रेन",
   "shortcut_Str_KS_ThisList": "कीबोर्ड शॉर्टकट",
   "shortcut_Str_KS_About": "KillerBench के बारे में",
   "shortcut_Str_KS_Close": "ओवरले बंद करें या पढ़ना रोकें",

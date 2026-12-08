@@ -20,7 +20,7 @@ Object.assign(I18N["fa"] || (I18N["fa"] = {}), {
   "shortcut_Str_AutomationProperties_Name_Filter_evidence": "فیلتر شواهد",
   "shortcut_Str_Search_All": "جست‌وجوی ابزارها و شواهد",
   "shortcut_Str_Settings_Title": "تنظیمات برنامه",
-  "shortcut_Str_Theme_FilmGrain": "Film Grain",
+  "shortcut_Str_Theme_FilmGrain": "دانه فیلم",
   "shortcut_Str_KS_ThisList": "میان‌برهای صفحه‌کلید",
   "shortcut_Str_KS_About": "درباره KillerBench",
   "shortcut_Str_KS_Close": "بستن پوشش یا توقف خواندن",
