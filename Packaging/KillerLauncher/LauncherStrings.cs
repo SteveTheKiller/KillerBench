@@ -21,6 +21,14 @@ namespace KillerLauncher
         internal static string Format(string key, params object[] values) =>
             string.Format(CultureInfo.CurrentCulture, Get(key), values);
 
+        /// <summary>Which way setup reads in the language it shows for <paramref name="culture"/>: right to left
+        /// for Arabic, Hebrew, Persian and Urdu, taken from the resolved table's culture, so English setup on an
+        /// Arabic Windows that has no table of its own would still read left to right.</summary>
+        internal static System.Windows.FlowDirection Direction(CultureInfo culture) =>
+            CultureInfo.GetCultureInfo(ResolveLocale(culture)).TextInfo.IsRightToLeft
+                ? System.Windows.FlowDirection.RightToLeft
+                : System.Windows.FlowDirection.LeftToRight;
+
         internal static string ResolveLocale(CultureInfo culture)
         {
             // Keep Chinese script selection before the general language fallback.

@@ -2,7 +2,7 @@
 
 ## [1.1.1] - Unreleased
 
-1.1.1 adds Swedish and Korean and makes the Trash Polka Yellow accent a real yellow.
+1.1.1 adds Swedish, Korean, Arabic, Hebrew, Persian and Urdu and makes the Trash Polka Yellow accent a real yellow.
 
 ### Security
 
@@ -58,6 +58,7 @@
 ### Added
 
 - Swedish and Korean interface languages. Both start as machine translations for native speakers to refine.
+- Arabic, Hebrew, Persian and Urdu interface languages, with the whole window, its menus and tooltips turned right to left. Paths, commands, host names, codes, logs and the version stay left to right. All four start as machine translations for native speakers to refine.
 - After an update, a What's new card shows that version's changelog once. Its box, also in App Settings, turns it off.
 - App Settings opens with Ctrl+, or the new gear at the bottom of the sidebar rail, after Theme. It holds the startup update check, What's new, shortcuts in menus and the KillerMCP repair options, and About now shows only the version and signature. The sidebar is 10px wider to fit the gear. Its options sit in one narrow column, Behavior first, and each lights up under the pointer.
 - Alt+right-drag anywhere in a window resizes it from the nearest edge or corner, as on Linux. Alt+left-drag still moves it.

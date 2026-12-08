@@ -122,7 +122,7 @@
                     </icons:AppIcon>
                     <StackPanel Grid.Row="1" Margin="0,8,0,0">
                         <Viewbox Stretch="Uniform" StretchDirection="DownOnly" HorizontalAlignment="Left"><Grid HorizontalAlignment="Left"><TextBlock Foreground="#D8000000" Opacity="0.45" Margin="1,2,-1,-2" IsHitTestVisible="False"><TextBlock.Effect><BlurEffect Radius="3"/></TextBlock.Effect><Run Text="Killer" FontFamily="{StaticResource Wordmark}" FontSize="19.56"/><Run Text="Bench" FontFamily="{StaticResource WordmarkAccent}" FontSize="29.37"/></TextBlock><TextBlock><Run Text="Killer" FontFamily="{StaticResource Wordmark}" FontSize="19.56"/><Run Text="Bench" FontFamily="{StaticResource WordmarkAccent}" FontSize="29.37" Foreground="{StaticResource Accent}"/></TextBlock></Grid></Viewbox>
-                        <TextBlock x:Name="SetupVersionLabel" FontFamily="{StaticResource UiFont}" FontSize="10.5" Foreground="#a0a0a0" Margin="1,2,0,0"/>
+                        <TextBlock x:Name="SetupVersionLabel" FlowDirection="LeftToRight" FontFamily="{StaticResource UiFont}" FontSize="10.5" Foreground="#a0a0a0" Margin="1,2,0,0"/>
                     </StackPanel>
                     <TextBlock Grid.Row="2" Margin="1,14,0,0" TextWrapping="Wrap" Foreground="#d0d0d0" LineHeight="17"
                                Text="{local:Loc Tagline}"/>
@@ -156,7 +156,7 @@
                                 <TextBlock Text="{local:Loc InstallFolder}" FontSize="11" Foreground="#bdbdbd" Margin="0,0,0,4"/>
                                 <Grid Margin="0,0,0,3">
                                     <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                                    <TextBox x:Name="InstallFolder" VerticalContentAlignment="Center"/>
+                                    <TextBox x:Name="InstallFolder" FlowDirection="LeftToRight" VerticalContentAlignment="Center"/>
                                     <Button Grid.Column="1" Content="{local:Loc Browse}" Style="{StaticResource WizardButton}" Height="27" MinWidth="72" Click="Browse_Click"/>
                                 </Grid>
                                 <CheckBox x:Name="DesktopShortcut" IsChecked="True"><TextBlock Text="{local:Loc DesktopShortcut}" TextWrapping="Wrap"/></CheckBox>

@@ -14,7 +14,9 @@ internal static class LocaleWiringChecks
         string root = FindRoot();
         string[] shipped = [.. Directory.GetFiles(Path.Combine(root, "Strings"), "*.xaml")
             .Select(file => Path.GetFileNameWithoutExtension(file)!).OrderBy(name => name, StringComparer.Ordinal)];
-        var locales = Enum.GetValues<Locale>();
+        // The kit's Hindi and Indonesian members arrive before their Strings files; until then they load English.
+        Locale[] notYetShipped = [Locale.HiIN, Locale.IdID];
+        var locales = Enum.GetValues<Locale>().Except(notYetShipped).ToArray();
         Require(locales.Length == shipped.Length, "Every Strings file has one Locale, and every Locale one file");
         foreach (string code in shipped.Where(code => code != "en-US"))
         {
@@ -34,6 +36,16 @@ internal static class LocaleWiringChecks
         foreach (string code in shipped)
             Require(installerLocales.Contains(code), code + " has installer strings");
 
+        // Arabic, Hebrew, Persian and Urdu ship and turn the interface around; the rest stay left to right.
+        string[] rightToLeft = ["ar", "fa-IR", "he-IL", "ur-PK"];
+        foreach (string code in rightToLeft)
+            Require(shipped.Contains(code), code + " ships a Strings file");
+        foreach (var locale in locales)
+        {
+            string code = LocaleManager.FileFor(locale) ?? "en-US";
+            var expected = rightToLeft.Contains(code) ? System.Windows.FlowDirection.RightToLeft : System.Windows.FlowDirection.LeftToRight;
+            Require(LayoutDirection.For(LocaleManager.CultureFor(locale)) == expected, code + " reads " + expected);
+        }
         Require(UiFontStack.For("ko-KR") == "./Fonts/#Killer Sans UI, Segoe UI, Malgun Gothic, Microsoft JhengHei UI, Nirmala UI", "Korean draws in Malgun Gothic");
         Require(UiFontStack.For("sv-SE") == UiFontStack.For("en-US"), "Swedish keeps the Latin stack");
         Console.WriteLine("PASS: " + shipped.Length + " locales wired through the loader, culture, first-run pick, language menu and installer strings; Korean falls back to Malgun Gothic.");

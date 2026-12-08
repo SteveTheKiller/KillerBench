@@ -95,6 +95,16 @@ internal static class Program
                 CliDocumentationChecks.Run();
                 return 0;
             }
+            if (args is ["--only", "locale-wiring"])
+            {
+                LocaleWiringChecks.Run();
+                return 0;
+            }
+            if (args is ["--only", "right-to-left-pins"])
+            {
+                RightToLeftPinChecks.Run();
+                return 0;
+            }
             if (args is ["--only", "focus-ring-styles"])
             {
                 KeyboardFocusRingStyleChecks.Run();
@@ -288,6 +298,7 @@ internal static class Program
             if (args is ["--isolated-workspace-navigation"]) return WorkspaceNavigationChecks.Run();
             if (args is ["--isolated-dialog-smoke"]) return RunDialogSmoke();
             if (args is ["--isolated-demo-screenshots"]) return DemoScreenshotChecks.Run();
+            if (args is ["--isolated-rtl-screenshots"]) return RightToLeftScreenshotChecks.Run();
             if (args is ["--only", "menu-separators"]) return RunMenuSeparatorChecks();
             if (args is ["--only", "theme-dump"]) return ThemeDumpChecks.Run();
             if (args is ["--only", "demo-workflow"])
@@ -344,6 +355,8 @@ internal static class Program
                 return IsolatedDesktop.Run("--isolated-dialog-smoke");
             if (args is ["--only", "demo-screenshots"])
                 return IsolatedDesktop.Run("--isolated-demo-screenshots");
+            if (args is ["--only", "rtl-screenshots"])
+                return IsolatedDesktop.Run("--isolated-rtl-screenshots");
             if (args is ["--only", "ui-full"])
                 return IsolatedDesktop.Run();
             if (args is ["--only", "workflow"])
@@ -1005,6 +1018,7 @@ internal static class Program
             CliCapabilitiesChecks.RunAsync().GetAwaiter().GetResult();
             CliDocumentationChecks.Run();
             LocaleWiringChecks.Run();
+            RightToLeftPinChecks.Run();
             KeyboardFocusRingStyleChecks.Run();
             OutlineButtonCaptionChecks.Run();
             AppSettingsChecks.Run();

@@ -22,11 +22,14 @@ public partial class MainWindow
     private static readonly (Locale Loc, string Name, string Code)[] Languages =
         [
             (Locale.EnUS, "English",     "en-US"),
+            (Locale.Ar,   "العربية",     "ar"),
             (Locale.Bn,   "বাংলা",        "bn"),
             (Locale.CsCZ,  "Čeština",     "cs-CZ"),
             (Locale.De,   "Deutsch",     "de-DE"),
             (Locale.Es,   "Español",     "es"),
+            (Locale.FaIR, "فارسی",       "fa-IR"),
             (Locale.Fr,   "Français",    "fr-FR"),
+            (Locale.HeIL, "עברית",       "he-IL"),
             (Locale.HuHU, "Magyar",       "hu-HU"),
             (Locale.ItIT,  "Italiano",     "it-IT"),
             (Locale.JaJP,  "日本語",       "ja-JP"),
@@ -40,6 +43,7 @@ public partial class MainWindow
             (Locale.SvSE, "Svenska",       "sv-SE"),
             (Locale.TrTR, "Türkçe",      "tr-TR"),
             (Locale.UkUA, "Українська",  "uk-UA"),
+            (Locale.UrPK, "اردو",        "ur-PK"),
             (Locale.ViVN, "Tiếng Việt",  "vi-VN"),
             (Locale.ZhCN, "中文 (简体)",  "zh-CN"),
             (Locale.ZhTW, "中文 (繁體)",  "zh-TW"),
@@ -198,6 +202,9 @@ public partial class MainWindow
             grid.Children.Add(flag);
             // The row's own font (UiFont already falls back for other scripts), so the ring centers on the capitals.
             var nameBlock = new TextBlock { Text = name, VerticalAlignment = VerticalAlignment.Center };
+            // Each name reads in its own language's direction, so the Brazilian Portuguese name keeps
+            // its parentheses in a right-to-left menu and the Arabic name keeps its order in a left-to-right one.
+            nameBlock.FlowDirection = LayoutDirection.For(new System.Globalization.CultureInfo(code));
             Grid.SetColumn(nameBlock, 1);
             grid.Children.Add(nameBlock);
             var codeBlock = new TextBlock { Text = code, Margin = new Thickness(12,0,0,0), HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Center };

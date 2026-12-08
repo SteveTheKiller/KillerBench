@@ -17,6 +17,10 @@ public partial class MainWindow : Window
     {
         Controls.TextInputMenu.Register();
         InitializeComponent();
+        // The evidence console reads like a console: raw lines, paths and commands stay left to right in
+        // every language. Only the welcome text, which is the interface talking, reads in the language's direction.
+        EvidenceBox.TextChanged += (_, _) => EvidenceBox.FlowDirection =
+            EvidenceBox.Text == welcomeText ? Services.LayoutDirection.Current : FlowDirection.LeftToRight;
         InitializeTaskDraftConsent();
         if (!Engine.ReleaseFeatures.ThirdPartyUpdates)
         {

@@ -19,6 +19,7 @@ internal static class LocalizationDesktopChecks
         ThemeManager.GetSetting = _ => null;
         ThemeManager.SetSetting = (_, _) => { };
         ThemeManager.Initialize();
+        LayoutDirection.Install();
         var window = new KillerBench.Shell.MainWindow
         {
             ShowActivated = false, ShowInTaskbar = false,
@@ -38,9 +39,25 @@ internal static class LocalizationDesktopChecks
             var history = (ListBox)window.FindName("SessionHistory");
             var languageButton = (Button)window.FindName("LangButton");
             var languages = OpenLanguageMenu(languageButton);
-            var localeNames = LanguageChoices(languages).Select(item => item.Tag.ToString()).ToArray();
+            var localeNames = LanguageChoices(languages).Select(item => item.Tag.ToString()!).ToArray();
             languages.IsOpen = false;
-            Require(localeNames.Length == 22 && localeNames.Distinct().Count() == 22, "The language menu offers twenty-two distinct locales");
+            Require(localeNames.Length == 26 && localeNames.Distinct().Count() == 26, "The language menu offers twenty-six distinct locales");
+
+            // Arabic turns the window around; the welcome text in the evidence console reads with it.
+            var evidenceBox = (TextBox)window.FindName("EvidenceBox");
+            languages = OpenLanguageMenu(languageButton);
+            LanguageChoices(languages).Single(item => item.Tag.ToString() == nameof(Locale.Ar)).IsChecked = true;
+            languages.IsOpen = false;
+            window.UpdateLayout();
+            Require(window.FlowDirection == FlowDirection.RightToLeft, "Arabic turns the open window right to left");
+            Require(evidenceBox.FlowDirection == FlowDirection.RightToLeft, "The Arabic welcome text in the evidence console reads right to left");
+            languages = OpenLanguageMenu(languageButton);
+            Require(languages.FlowDirection == FlowDirection.RightToLeft, "The language menu opens right to left in Arabic");
+            LanguageChoices(languages).Single(item => item.Tag.ToString() == nameof(Locale.EnUS)).IsChecked = true;
+            languages.IsOpen = false;
+            window.UpdateLayout();
+            Require(window.FlowDirection == FlowDirection.LeftToRight && evidenceBox.FlowDirection == FlowDirection.LeftToRight,
+                "English turns the window and the welcome text back left to right");
 
             navigation.SelectedItem = tools;
             var loadSample = KillerBench.Shell.MainWindow.FindCardTile(window.BuildSessionSourcesCard(), "Str_Session_LoadSample");
@@ -61,6 +78,9 @@ internal static class LocalizationDesktopChecks
                 languages.IsOpen = false;
                 window.UpdateLayout();
 
+                var direction = LayoutDirection.For(LocaleManager.CultureFor(Enum.Parse<Locale>(locale)));
+                Require(window.FlowDirection == direction, "The window reads " + direction + " in " + locale);
+                Require(evidenceBox.FlowDirection == FlowDirection.LeftToRight, "Loaded evidence stays left to right in " + locale);
                 foreach (var destination in destinations)
                     Require(destination.Content is Button button && Equals(AutomationProperties.GetName(button), window.FindResource("Str_Workspace_" + destination.Tag)),
                         $"The {destination.Tag} workspace tab follows {locale}");
@@ -76,9 +96,11 @@ internal static class LocalizationDesktopChecks
                 // The Home chips sit under the swapped-in details; Back brings them forward again.
                 ((Button)window.FindName("OutputBackButton")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
                 window.UpdateLayout();
-                var chip = symptomChips.ItemContainerGenerator.ContainerFromIndex(0);
-                Require(chip is not null && Descendants(chip).OfType<TextBlock>().Any(text => text.Text == (string)window.FindResource("Str_Guided_Slow")),
-                    "The Home symptom chip text follows " + locale);
+                // The problem list is collapsed on Home (the machine parts are the buttons) but still feeds search and
+                // shortcuts, so its first problem's title is read from the item the chip binds to.
+                var symptom = symptomChips.Items[0];
+                Require(symptom.GetType().GetProperty("Title")?.GetValue(symptom) as string == (string)window.FindResource("Str_Guided_Slow"),
+                    "The Home symptom title follows " + locale);
                 Require(((TextBlock)window.FindName("AreaSectionTitle")).Text == (string)window.FindResource("Str_Area_ChooseChecks") &&
                     Equals(((Button)window.FindName("ReviewAreaButton")).Content, window.FindResource("Str_Area_AllTools")),
                     "The rebuilt area-summary actions follow " + locale);
@@ -114,8 +136,8 @@ internal static class LocalizationDesktopChecks
                 Require(Descendants(window).OfType<Button>().Where(button => button.IsVisible).All(button => button.Content is not string text || !text.StartsWith("Str_", StringComparison.Ordinal)), "Visible buttons resolve keys in " + locale);
                 checkedLocales++;
             }
-            Require(checkedLocales == 22, "All twenty-two application locales were exercised");
-            Console.WriteLine("PASS: twenty-two locales through the language menu, localized workspace tabs, Home area evidence and symptom chips, session history and Tools validation. No provider or repair ran.");
+            Require(checkedLocales == 26, "All twenty-six application locales were exercised");
+            Console.WriteLine("PASS: twenty-six locales through the language menu, window direction and the evidence console's direction, localized workspace tabs, Home area evidence and symptom chips, session history and Tools validation. No provider or repair ran.");
             return 0;
         }
         finally { window.Close(); application.Shutdown(); }

@@ -646,7 +646,7 @@
               </StackPanel>
               <ComboBox x:Name="InstallerProductChoice" Margin="0,0,0,4" SelectionChanged="OnInstallerProductSelected" AutomationProperties.Name="{DynamicResource Str_Installer_OptionalApp}"/>
               <TextBlock Text="{DynamicResource Str_Installer_ProductCode}"/>
-              <TextBox x:Name="InstallerProductCode" Margin="0,4,0,4" MaxLength="38" AutomationProperties.Name="{DynamicResource Str_Installer_ProductCode}" ToolTip="{DynamicResource Str_Installer_ProductCodeTip}"/>
+              <TextBox x:Name="InstallerProductCode" FlowDirection="LeftToRight" Margin="0,4,0,4" MaxLength="38" AutomationProperties.Name="{DynamicResource Str_Installer_ProductCode}" ToolTip="{DynamicResource Str_Installer_ProductCodeTip}"/>
               <TextBlock Text="{DynamicResource Str_Installer_Boundary}" TextWrapping="Wrap" Foreground="{DynamicResource MutedTextBrush}"/>
             </StackPanel>
             <StackPanel x:Name="TimeSettings" Visibility="Collapsed" Margin="0,0,0,6">
@@ -655,7 +655,7 @@
                 <ComboBoxItem Content="{DynamicResource Str_Time_DomainHierarchy}"/>
                   <ComboBoxItem Content="{DynamicResource Str_Time_CustomPeers}"/>
               </ComboBox>
-                <TextBox x:Name="TimePeers" Width="340" HorizontalAlignment="Left" TextChanged="OnTimePeersChanged" AutomationProperties.Name="{DynamicResource Str_Time_PeersTip}" ToolTip="{DynamicResource Str_Time_PeersTip}"/>
+                <TextBox x:Name="TimePeers" FlowDirection="LeftToRight" Width="340" HorizontalAlignment="Left" TextChanged="OnTimePeersChanged" AutomationProperties.Name="{DynamicResource Str_Time_PeersTip}" ToolTip="{DynamicResource Str_Time_PeersTip}"/>
                 <CheckBox x:Name="TimeApply" Content="{DynamicResource Str_Time_Apply}" Margin="0,6,0,6"/>
                 <Button x:Name="TimeRecoverButton" Content="{DynamicResource Str_Time_CheckInterrupted}" Click="OnRecoverTime" HorizontalAlignment="Left" Margin="0,0,0,6" ToolTip="{DynamicResource Str_Time_CheckInterruptedTip}"/>
                 <TextBlock Text="{DynamicResource Str_Time_Boundary}" TextWrapping="Wrap" Foreground="{DynamicResource MutedTextBrush}"/>
@@ -676,7 +676,7 @@
                   <TextBlock Text="{DynamicResource Str_Profile_BackupDescription}" TextWrapping="Wrap" Foreground="{DynamicResource MutedTextBrush}"/>
                   <DockPanel Margin="0,5,0,4" LastChildFill="True">
                     <Button Content="{DynamicResource Str_Profile_Browse}" Click="OnBrowseProfileBackup" DockPanel.Dock="Right" Margin="5,0,0,0"/>
-                    <TextBox x:Name="ProfileBackupPath" AutomationProperties.Name="{DynamicResource Str_Profile_BackupPathTip}" ToolTip="{DynamicResource Str_Profile_BackupPathTip}"/>
+                    <TextBox x:Name="ProfileBackupPath" FlowDirection="LeftToRight" AutomationProperties.Name="{DynamicResource Str_Profile_BackupPathTip}" ToolTip="{DynamicResource Str_Profile_BackupPathTip}"/>
                   </DockPanel>
                   <WrapPanel>
                     <Button x:Name="CopyProfileBackupButton" Content="{DynamicResource Str_Profile_CopyVerify}" Click="OnCopyProfileBackup" Margin="0,0,5,4" ToolTip="{DynamicResource Str_Profile_CopyVerifyTip}"/>
@@ -852,7 +852,7 @@
             <StackPanel x:Name="BitLockerSettings" Visibility="Collapsed" Margin="0,0,0,6">
               <TextBlock Text="{DynamicResource Str_BitLocker_Description}" Foreground="{DynamicResource MutedTextBrush}" TextWrapping="Wrap" Margin="0,0,0,4"/>
               <WrapPanel>
-                <StackPanel Margin="0,0,8,4"><TextBlock Text="{DynamicResource Str_BitLocker_Volume}"/><TextBox x:Name="BitLockerVolume" Text="C:" TextChanged="OnBitLockerBackupChanged" Width="60" AutomationProperties.Name="{DynamicResource Str_BitLocker_Volume}"/></StackPanel>
+                <StackPanel Margin="0,0,8,4"><TextBlock Text="{DynamicResource Str_BitLocker_Volume}"/><TextBox x:Name="BitLockerVolume" FlowDirection="LeftToRight" Text="C:" TextChanged="OnBitLockerBackupChanged" Width="60" AutomationProperties.Name="{DynamicResource Str_BitLocker_Volume}"/></StackPanel>
                 <StackPanel Margin="0,0,8,4"><TextBlock Text="{DynamicResource Str_BitLocker_Operation}"/><ComboBox x:Name="BitLockerOperationChoice" ItemsSource="{x:Static bitlocker:BitLockerChoices.Operations}" SelectedIndex="0" SelectionChanged="OnBitLockerBackupChanged" Width="160" AutomationProperties.Name="{DynamicResource Str_BitLocker_Operation}"><ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Converter={x:Static icons:ChoiceLabelConverter.Instance}}"/></DataTemplate></ComboBox.ItemTemplate></ComboBox></StackPanel>
                 <StackPanel Margin="0,0,8,4"><TextBlock Text="{DynamicResource Str_BitLocker_Encryption}"/><ComboBox x:Name="BitLockerEncryptionChoice" ItemsSource="{x:Static bitlocker:BitLockerChoices.EncryptionMethods}" SelectedIndex="2" Width="140" AutomationProperties.Name="{DynamicResource Str_BitLocker_Encryption}"><ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Converter={x:Static icons:ChoiceLabelConverter.Instance}}"/></DataTemplate></ComboBox.ItemTemplate></ComboBox></StackPanel>
                 <StackPanel Margin="0,0,8,4"><TextBlock Text="{DynamicResource Str_BitLocker_RecoveryBackup}"/><ComboBox x:Name="BitLockerDestination" ItemsSource="{x:Static bitlocker:BitLockerChoices.Destinations}" SelectedIndex="0" SelectionChanged="OnBitLockerBackupChanged" Width="160" AutomationProperties.Name="{DynamicResource Str_BitLocker_RecoveryBackup}"><ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Converter={x:Static icons:ChoiceLabelConverter.Instance}}"/></DataTemplate></ComboBox.ItemTemplate></ComboBox></StackPanel>
@@ -861,7 +861,7 @@
               <TextBlock Text="{DynamicResource Str_BitLocker_BackupFile}"/>
               <DockPanel>
                 <Button DockPanel.Dock="Right" Content="{DynamicResource Str_BitLocker_Browse}" Click="OnChooseRecoveryBackup" Margin="4,0,0,0" AutomationProperties.Name="{DynamicResource Str_BitLocker_BackupFile}"/>
-                <TextBox x:Name="BitLockerBackupPath" TextChanged="OnBitLockerBackupChanged" ToolTip="{DynamicResource Str_BitLocker_BackupPathTip}" AutomationProperties.Name="{DynamicResource Str_BitLocker_BackupFile}"/>
+                <TextBox x:Name="BitLockerBackupPath" FlowDirection="LeftToRight" TextChanged="OnBitLockerBackupChanged" ToolTip="{DynamicResource Str_BitLocker_BackupPathTip}" AutomationProperties.Name="{DynamicResource Str_BitLocker_BackupFile}"/>
               </DockPanel>
               <Button Content="{DynamicResource Str_BitLocker_FindProtectors}" Click="OnFindRecoveryProtectors" Margin="0,4,0,4"/>
               <ComboBox x:Name="BitLockerProtectorChoice" SelectionChanged="OnBitLockerBackupChanged" AutomationProperties.Name="{DynamicResource Str_BitLocker_FindProtectors}"/>
@@ -894,28 +894,28 @@
             <StackPanel x:Name="TaskSettings" Visibility="Collapsed" Margin="0,0,0,6">
               <Expander x:Name="TaskDraftExpander" Header="{DynamicResource Str_Task_NewDraft}" Foreground="{DynamicResource TextBrush}" Loaded="OnTaskDraftLoaded">
                 <StackPanel Margin="0,6,0,6">
-                  <TextBlock Text="{DynamicResource Str_Task_Folder}"/><TextBox x:Name="TaskDraftFolder" Text="\KillerBench\"/>
+                  <TextBlock Text="{DynamicResource Str_Task_Folder}"/><TextBox x:Name="TaskDraftFolder" FlowDirection="LeftToRight" Text="\KillerBench\"/>
                   <TextBlock Text="{DynamicResource Str_Task_Name}"/><TextBox x:Name="TaskDraftName"/>
-                  <TextBlock Text="{DynamicResource Str_Task_Executable}"/><TextBox x:Name="TaskDraftExecutable"/>
-                  <TextBlock Text="{DynamicResource Str_Task_Arguments}"/><TextBox x:Name="TaskDraftArguments"/>
-                  <TextBlock Text="{DynamicResource Str_Task_WorkingDirectory}"/><TextBox x:Name="TaskDraftDirectory"/>
+                  <TextBlock Text="{DynamicResource Str_Task_Executable}"/><TextBox x:Name="TaskDraftExecutable" FlowDirection="LeftToRight"/>
+                  <TextBlock Text="{DynamicResource Str_Task_Arguments}"/><TextBox x:Name="TaskDraftArguments" FlowDirection="LeftToRight"/>
+                  <TextBlock Text="{DynamicResource Str_Task_WorkingDirectory}"/><TextBox x:Name="TaskDraftDirectory" FlowDirection="LeftToRight"/>
                   <TextBlock Text="{DynamicResource Str_Task_Schedule}"/>
                   <ComboBox x:Name="TaskDraftSchedule" SelectedIndex="0" SelectionChanged="OnTaskDraftScheduleChanged"><ComboBoxItem Content="{DynamicResource Str_Task_Daily}"/><ComboBoxItem Content="{DynamicResource Str_Task_Weekly}"/><ComboBoxItem Content="{DynamicResource Str_Task_Monthly}"/><ComboBoxItem Content="{DynamicResource Str_Task_Startup}"/></ComboBox>
-                  <TextBlock Text="{DynamicResource Str_Task_Time}"/><TextBox x:Name="TaskDraftTime" Text="09:00"/>
+                  <TextBlock Text="{DynamicResource Str_Task_Time}"/><TextBox x:Name="TaskDraftTime" FlowDirection="LeftToRight" Text="09:00"/>
                   <TextBlock Text="{DynamicResource Str_Task_TimeZone}"/><ComboBox x:Name="TaskDraftZone" DisplayMemberPath="DisplayName" SelectedValuePath="Id"/>
                   <StackPanel x:Name="TaskDraftWeekly" Visibility="Collapsed"><TextBlock Text="{DynamicResource Str_Task_SelectWeekdays}"/><ListBox x:Name="TaskDraftWeekdays" SelectionMode="Multiple" MaxHeight="110"/></StackPanel>
                   <StackPanel x:Name="TaskDraftMonthly" Visibility="Collapsed"><TextBlock Text="{DynamicResource Str_Task_SelectMonthDays}"/><ListBox x:Name="TaskDraftMonthDays" SelectionMode="Multiple" MaxHeight="110"/><CheckBox x:Name="TaskDraftLastDay" Content="{DynamicResource Str_Task_LastDay}"/></StackPanel>
                   <TextBlock Text="{DynamicResource Str_Task_AccountMode}"/>
                   <ComboBox x:Name="TaskDraftAccountMode" SelectedIndex="0"><ComboBoxItem Content="{DynamicResource Str_Task_InteractiveUser}"/><ComboBoxItem Content="{DynamicResource Str_Task_LocalSystem}"/></ComboBox>
-                  <TextBlock Text="{DynamicResource Str_Task_UserAccount}"/><TextBox x:Name="TaskDraftUser"/>
+                  <TextBlock Text="{DynamicResource Str_Task_UserAccount}"/><TextBox x:Name="TaskDraftUser" FlowDirection="LeftToRight"/>
                   <CheckBox x:Name="TaskDraftHighest" Content="{DynamicResource Str_Task_Highest}"/>
-                  <TextBlock Text="{DynamicResource Str_Task_ExecutionLimit}"/><TextBox x:Name="TaskDraftMinutes" Text="60"/>
+                  <TextBlock Text="{DynamicResource Str_Task_ExecutionLimit}"/><TextBox x:Name="TaskDraftMinutes" FlowDirection="LeftToRight" Text="60"/>
                   <TextBlock Text="{DynamicResource Str_Task_Overlap}"/><ComboBox x:Name="TaskDraftOverlap" SelectedIndex="0"><ComboBoxItem Content="{DynamicResource Str_Task_OverlapSkip}"/><ComboBoxItem Content="{DynamicResource Str_Task_OverlapQueue}"/><ComboBoxItem Content="{DynamicResource Str_Task_OverlapParallel}"/><ComboBoxItem Content="{DynamicResource Str_Task_OverlapStop}"/></ComboBox>
                   <Button Content="{DynamicResource Str_Task_ReviewDraft}" Click="OnReviewTaskDraft" HorizontalAlignment="Left" Margin="0,6,0,0"/>
                   <Button Content="{DynamicResource Str_Task_InspectDraft}" Click="OnInspectTaskDraft" HorizontalAlignment="Left" Margin="0,4,0,0" ToolTip="{DynamicResource Str_Task_InspectDraftTip}"/>
                   <Button Content="{DynamicResource Str_Task_SaveDraft}" Click="OnSaveTaskDraft" HorizontalAlignment="Left" Margin="0,4,0,0" ToolTip="{DynamicResource Str_Task_SaveDraftTip}"/>
                   <TextBlock Text="{DynamicResource Str_Task_StartDate}" Margin="0,6,0,0"/>
-                  <TextBox x:Name="TaskDraftStartDate" ToolTip="{DynamicResource Str_Task_StartDateTip}"/>
+                  <TextBox x:Name="TaskDraftStartDate" FlowDirection="LeftToRight" ToolTip="{DynamicResource Str_Task_StartDateTip}"/>
                   <Button Content="{DynamicResource Str_Task_ExportXml}" Click="OnExportTaskXml" HorizontalAlignment="Left" Margin="0,4,0,0" ToolTip="{DynamicResource Str_Task_ExportXmlTip}"/>
                   <CheckBox x:Name="TaskRegistrationConsent" Content="{DynamicResource Str_Task_RegisterConsent}" Margin="0,8,0,0" Checked="OnTaskRegistrationConsentChanged" Unchecked="OnTaskRegistrationConsentChanged" AutomationProperties.Name="{DynamicResource Str_Task_RegisterConsent}"/>
                   <Button x:Name="TaskRegistrationButton" Content="{DynamicResource Str_Task_PreviewRegistration}" Click="OnRegisterTaskDraft" HorizontalAlignment="Left" Margin="0,4,0,0" ToolTip="{DynamicResource Str_Task_PreviewRegistrationTip}"/>
@@ -939,12 +939,12 @@
             </StackPanel>
             <StackPanel x:Name="NetworkSettings" Visibility="Collapsed" Margin="0,0,0,6">
               <TextBlock Text="{DynamicResource Str_Network_Hostname}" Margin="0,0,0,4"/>
-              <TextBox x:Name="NetworkLookupHost" AutomationProperties.Name="{DynamicResource Str_Network_Hostname}"/>
+              <TextBox x:Name="NetworkLookupHost" FlowDirection="LeftToRight" AutomationProperties.Name="{DynamicResource Str_Network_Hostname}"/>
               <TextBlock Text="{DynamicResource Str_Network_DnsBoundary}" TextWrapping="Wrap" FontSize="11" Foreground="{DynamicResource MutedTextBrush}" Margin="0,4,0,0"/>
               <TextBlock Text="{DynamicResource Str_Network_Destination}" Margin="0,8,0,4"/>
-              <TextBox x:Name="NetworkTcpHost" AutomationProperties.Name="{DynamicResource Str_Network_Destination}"/>
+              <TextBox x:Name="NetworkTcpHost" FlowDirection="LeftToRight" AutomationProperties.Name="{DynamicResource Str_Network_Destination}"/>
               <TextBlock Text="{DynamicResource Str_Network_Port}" Margin="0,6,0,4"/>
-              <TextBox x:Name="NetworkTcpPort" AutomationProperties.Name="{DynamicResource Str_Network_Port}"/>
+              <TextBox x:Name="NetworkTcpPort" FlowDirection="LeftToRight" AutomationProperties.Name="{DynamicResource Str_Network_Port}"/>
               <TextBlock Text="{DynamicResource Str_Network_ConnectionBoundary}" TextWrapping="Wrap" FontSize="11" Foreground="{DynamicResource MutedTextBrush}" Margin="0,4,0,0"/>
               <TextBlock Text="{DynamicResource Str_Network_Timeout}" Margin="0,8,0,4"/>
               <DockPanel>
@@ -1003,7 +1003,7 @@
                   <TextBlock Text="{DynamicResource Str_FileReview_Description}" TextWrapping="Wrap" Foreground="{DynamicResource MutedTextBrush}"/>
                   <DockPanel Margin="0,5,0,4" LastChildFill="True">
                     <Button Content="{DynamicResource Str_FileReview_Browse}" Click="OnBrowseFileReviewFolder" DockPanel.Dock="Right" Margin="5,0,0,0"/>
-                    <TextBox x:Name="FileReviewFolder" AutomationProperties.Name="{DynamicResource Str_FileReview_FolderTip}" ToolTip="{DynamicResource Str_FileReview_FolderTip}"/>
+                    <TextBox x:Name="FileReviewFolder" FlowDirection="LeftToRight" AutomationProperties.Name="{DynamicResource Str_FileReview_FolderTip}" ToolTip="{DynamicResource Str_FileReview_FolderTip}"/>
                   </DockPanel>
                   <WrapPanel>
                     <Button x:Name="ReviewDuplicatesButton" Content="{DynamicResource Str_FileReview_Duplicates}" Click="OnReviewDuplicates" Margin="0,0,6,0" ToolTip="{DynamicResource Str_FileReview_DuplicatesTip}"/>
@@ -1014,7 +1014,7 @@
             </StackPanel>
             <StackPanel x:Name="ComputerNameSettings" Visibility="Collapsed" Margin="0,0,0,6">
               <TextBlock Text="{DynamicResource Str_ComputerName_Proposed}"/>
-              <TextBox x:Name="ProposedComputerName" MaxLength="63" TextChanged="OnProposedComputerNameChanged" AutomationProperties.Name="{DynamicResource Str_ComputerName_Proposed}"/>
+              <TextBox x:Name="ProposedComputerName" FlowDirection="LeftToRight" MaxLength="63" TextChanged="OnProposedComputerNameChanged" AutomationProperties.Name="{DynamicResource Str_ComputerName_Proposed}"/>
               <CheckBox x:Name="ComputerRenameConsent" Content="{DynamicResource Str_ComputerName_Rename}" Margin="0,4,0,0"/>
               <TextBlock Text="{DynamicResource Str_ComputerName_Boundary}" TextWrapping="Wrap" Foreground="{DynamicResource MutedTextBrush}" Margin="0,4,0,0"/>
             </StackPanel>
@@ -1075,7 +1075,7 @@
             </DockPanel>
             <DockPanel Grid.Row="1">
               <Button x:Name="OpenButton" DockPanel.Dock="Right" Content="{DynamicResource Str_Content_Open_log}" Style="{StaticResource OutlineButton}" Padding="10,3" Click="OnOpen" ToolTip="{DynamicResource Str_ToolTip_Open_text_log_Ctrl_O}" Margin="4,0,0,0"/>
-              <TextBox x:Name="PathBox" AutomationProperties.Name="{DynamicResource Str_AutomationProperties_Name_Text_log_path}" ToolTip="{DynamicResource Str_ToolTip_Paste_a_text_log_path_or_drop_a_file_into_the_window}" VerticalContentAlignment="Center"/>
+              <TextBox x:Name="PathBox" FlowDirection="LeftToRight" AutomationProperties.Name="{DynamicResource Str_AutomationProperties_Name_Text_log_path}" ToolTip="{DynamicResource Str_ToolTip_Paste_a_text_log_path_or_drop_a_file_into_the_window}" VerticalContentAlignment="Center"/>
             </DockPanel>
             <StackPanel Grid.Row="2" Margin="0,6,0,0">
               <WrapPanel Margin="0,6,0,6">
@@ -1087,7 +1087,7 @@
             <Expander x:Name="KnowledgeTools" Header="{DynamicResource Str_Knowledge_Header}" Foreground="{DynamicResource TextBrush}" Margin="0,12,0,0"><StackPanel Margin="0,8,0,0">
               <TextBlock Text="{DynamicResource Str_Knowledge_Description}" TextWrapping="Wrap" Margin="0,0,0,10" Foreground="{DynamicResource MutedTextBrush}"/>
               <TextBlock x:Name="CodeLookupLabel" Text="{DynamicResource Str_Knowledge_CodeLabel}" Margin="0,0,0,4"/>
-              <TextBox x:Name="KnowledgeCode" AutomationProperties.Name="{DynamicResource Str_Knowledge_CodeTip}" ToolTip="{DynamicResource Str_Knowledge_CodeTip}" Margin="0,0,0,8"/>
+              <TextBox x:Name="KnowledgeCode" FlowDirection="LeftToRight" AutomationProperties.Name="{DynamicResource Str_Knowledge_CodeTip}" ToolTip="{DynamicResource Str_Knowledge_CodeTip}" Margin="0,0,0,8"/>
               <Button x:Name="KnowledgeRunButton" Content="{DynamicResource Str_Knowledge_Run}" Click="OnLookupErrorCode" HorizontalAlignment="Left"/>
               <Expander Header="{DynamicResource Str_Knowledge_PackHeader}" Foreground="{DynamicResource TextBrush}" Margin="0,14,0,0"><StackPanel Margin="0,8,0,0">
               <TextBlock Text="{DynamicResource Str_Knowledge_PackDescription}" TextWrapping="Wrap" Foreground="{DynamicResource MutedTextBrush}" Margin="0,0,0,8"/>
@@ -1107,7 +1107,7 @@
                   <ComboBox x:Name="RepairChoice" SelectedIndex="0" SelectionChanged="OnRepairChoice" AutomationProperties.Name="{DynamicResource Str_Advanced_Repairs}">
                     <ComboBoxItem Content="{DynamicResource Str_Repair_ComponentStore}"/><ComboBoxItem Content="{DynamicResource Str_Repair_SystemFiles}"/>
                   </ComboBox>
-                  <TextBox x:Name="RepairPreview" IsReadOnly="True" TextWrapping="Wrap" MaxHeight="250" VerticalScrollBarVisibility="Auto" Margin="0,8,0,8"/>
+                  <TextBox x:Name="RepairPreview" FlowDirection="LeftToRight" IsReadOnly="True" TextWrapping="Wrap" MaxHeight="250" VerticalScrollBarVisibility="Auto" Margin="0,8,0,8"/>
                   <CheckBox x:Name="RepairConsent" Content="{DynamicResource Str_Repair_Consent}"/>
                   <Button x:Name="RepairRun" Content="{DynamicResource Str_Repair_Go}" IsEnabled="{Binding IsChecked, ElementName=RepairConsent}" Click="OnRunRepair" Margin="0,8,0,0" ToolTip="{DynamicResource Str_Repair_GoTip}"/>
                 </StackPanel>
@@ -1369,7 +1369,7 @@
 <Border Padding="14,10">
           <DockPanel>
             <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6"><Button DockPanel.Dock="Right" Content="{DynamicResource Str_Content_Hide}" Click="OnToggleActivity" Padding="6,2" ToolTip="{DynamicResource Str_ToolTip_Toggle_activity_log_F3}"/><Button x:Name="ExportActivityButton" DockPanel.Dock="Right" Content="{DynamicResource Str_ExportActivity}" Click="OnExportActivity" Padding="6,2" Margin="0,0,6,0" ToolTip="{DynamicResource Str_ExportActivityHint}" AutomationProperties.Name="{DynamicResource Str_ExportActivityHint}"/><TextBlock Text="{DynamicResource Str_Text_SESSION_ACTIVITY}" FontFamily="{DynamicResource UiFont}" FontSize="11" Foreground="{DynamicResource MutedTextBrush}"/></DockPanel>
-            <TextBox x:Name="ActivityLog" IsReadOnly="True" FontFamily="Consolas" FontSize="11" Background="Transparent" BorderThickness="0" VerticalScrollBarVisibility="Auto" AutomationProperties.Name="{DynamicResource Str_AutomationProperties_Name_Session_activity_log}"/>
+            <TextBox x:Name="ActivityLog" FlowDirection="LeftToRight" IsReadOnly="True" FontFamily="Consolas" FontSize="11" Background="Transparent" BorderThickness="0" VerticalScrollBarVisibility="Auto" AutomationProperties.Name="{DynamicResource Str_AutomationProperties_Name_Session_activity_log}"/>
           </DockPanel>
         </Border></Grid>
 </Border>
@@ -1396,9 +1396,9 @@
       <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,25,0" VerticalAlignment="Center">
         <!-- The version, PORTABLE and the copyright are three links with one hover and press look
              (Controls/FooterLink.cs). PORTABLE shows only behind the portable launcher (Shell/PortableInstall.cs). -->
-        <TextBlock x:Name="ThemeStatus" Opacity="0.75" FontFamily="{DynamicResource BrandSansFont}" FontSize="16" TextOptions.TextFormattingMode="Ideal" Foreground="{DynamicResource TextFooter}" Text="v1.0.0" Margin="0,0,12,0" kfc:FooterLink.IsLink="True" MouseLeftButtonUp="VersionLabel_Click" ToolTip="{DynamicResource Str_Shortcuts_About}"/>
+        <TextBlock x:Name="ThemeStatus" FlowDirection="LeftToRight" Opacity="0.75" FontFamily="{DynamicResource BrandSansFont}" FontSize="16" TextOptions.TextFormattingMode="Ideal" Foreground="{DynamicResource TextFooter}" Text="v1.0.0" Margin="0,0,12,0" kfc:FooterLink.IsLink="True" MouseLeftButtonUp="VersionLabel_Click" ToolTip="{DynamicResource Str_Shortcuts_About}"/>
         <TextBlock x:Name="PortableBadge" Visibility="Collapsed" Text="{DynamicResource Str_Portable}" ToolTip="{DynamicResource Str_Portable_InstallTip}" kfc:FooterLink.IsLink="True" kfc:FooterLink.Click="Install_Click" Opacity="0.75" FontFamily="{DynamicResource BrandSansFont}" FontSize="16" TextOptions.TextFormattingMode="Ideal" Foreground="{DynamicResource TextFooter}" Margin="0,0,12,0"/>
-        <TextBlock Opacity="0.75" Text="&#x00A9; 2026 Steve the Killer" kfc:FooterLink.NavigateUri="https://thekiller.net" FontFamily="{DynamicResource BrandSansFont}" FontSize="16" TextOptions.TextFormattingMode="Ideal" Foreground="{DynamicResource TextFooter}"/>
+        <TextBlock x:Name="FooterCopyright" FlowDirection="LeftToRight" Opacity="0.75" Text="&#x00A9; 2026 Steve the Killer" kfc:FooterLink.NavigateUri="https://thekiller.net" FontFamily="{DynamicResource BrandSansFont}" FontSize="16" TextOptions.TextFormattingMode="Ideal" Foreground="{DynamicResource TextFooter}"/>
       </StackPanel>
       <Canvas Grid.ColumnSpan="3" Width="13" Height="13" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,4,4" IsHitTestVisible="False">
         <Rectangle Width="2" Height="2" Fill="{DynamicResource DimTextBrush}" Canvas.Left="10" Canvas.Top="2"/><Rectangle Width="2" Height="2" Fill="{DynamicResource DimTextBrush}" Canvas.Left="6" Canvas.Top="6"/><Rectangle Width="2" Height="2" Fill="{DynamicResource DimTextBrush}" Canvas.Left="10" Canvas.Top="6"/><Rectangle Width="2" Height="2" Fill="{DynamicResource DimTextBrush}" Canvas.Left="2" Canvas.Top="10"/><Rectangle Width="2" Height="2" Fill="{DynamicResource DimTextBrush}" Canvas.Left="6" Canvas.Top="10"/><Rectangle Width="2" Height="2" Fill="{DynamicResource DimTextBrush}" Canvas.Left="10" Canvas.Top="10"/>
