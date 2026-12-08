@@ -393,8 +393,18 @@
   if (features) new MutationObserver(translateCarousel).observe(features, { childList: true, subtree: true });
   window.addEventListener('resize', fitDiagramLabels);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitDiagramLabels);
-  var LANGS = ['en','cs','es','de','fr','ja','kk','pl','ru','uk','nb','pt','tr','vi','zh','zh-cn','bn','hu','it', 'sl', 'sv', 'ko'];
+  var LANGS = ['en','cs','es','de','fr','ja','kk','pl','ru','uk','nb','pt','tr','vi','zh','zh-cn','bn','hu','it', 'sl', 'sv', 'ko', 'ar', 'he', 'fa', 'ur', 'hi', 'id'];
+  // These four read right to left; the page mirrors for them.
+  var RTL_LANGS = ['ar', 'he', 'fa', 'ur'];
   var FLAGS = {
+    // The app's flags (Controls/LanguageFlags.cs). Arabic is the language of more than twenty
+    // countries, so it gets no one country's flag: its letter ain on green.
+    ar: '<svg viewBox="0 0 24 24"><rect width="24" height="24" fill="#007a3d"/><text x="12" y="12.5" text-anchor="middle" dominant-baseline="central" font-family="Segoe UI,Tahoma,sans-serif" font-size="16" fill="#fff">&#x639;</text></svg>',
+    he: '<svg viewBox="0 0 24 24"><rect width="24" height="24" fill="#fff"/><rect y="3.5" width="24" height="3" fill="#0038b8"/><rect y="17.5" width="24" height="3" fill="#0038b8"/><path d="M12 8.2 15.3 13.9H8.7ZM12 15.8 8.7 10.1h6.6Z" fill="none" stroke="#0038b8" stroke-width="1"/></svg>',
+    fa: '<svg viewBox="0 0 24 24"><rect width="24" height="8" fill="#239f40"/><rect y="8" width="24" height="8" fill="#fff"/><rect y="16" width="24" height="8" fill="#da0000"/><path d="M12 9.2v5.6M10.4 9.8a2.4 2.4 0 0 0 0 4.4M13.6 9.8a2.4 2.4 0 0 1 0 4.4" fill="none" stroke="#da0000" stroke-width=".9"/></svg>',
+    ur: '<svg viewBox="0 0 24 24"><rect width="6" height="24" fill="#fff"/><rect x="6" width="18" height="24" fill="#01411c"/><circle cx="14.6" cy="12.4" r="5" fill="#fff"/><circle cx="16" cy="11.2" r="4.3" fill="#01411c"/><polygon points="18,7.9 18.38,8.97 19.52,9.01 18.62,9.7 18.94,10.79 18,10.15 17.06,10.79 17.38,9.7 16.48,9.01 17.62,8.97" fill="#fff"/></svg>',
+    hi: '<svg viewBox="0 0 24 24"><rect width="24" height="8" fill="#f93"/><rect y="8" width="24" height="8" fill="#fff"/><rect y="16" width="24" height="8" fill="#138808"/><g fill="none" stroke="#000080"><circle cx="12" cy="12" r="2.8" stroke-width=".7"/><path d="M12 9.2v5.6M9.2 12h5.6M10 10l4 4M14 10l-4 4" stroke-width=".4"/></g></svg>',
+    id: '<svg viewBox="0 0 24 24"><rect width="24" height="12" fill="#ce1126"/><rect y="12" width="24" height="12" fill="#fff"/></svg>',
     sv: '<svg viewBox="0 0 24 24"><rect width="24" height="24" fill="#006aa7"/><rect x="7" width="4" height="24" fill="#fecc00"/><rect y="10" width="24" height="4" fill="#fecc00"/></svg>',
     // Taegeuk in the middle, a trigram in each corner; solid bars are one rect, broken bars two.
     ko: '<svg viewBox="0 0 24 24"><rect width="24" height="24" fill="#fff"/><g transform="rotate(34 12 12)"><circle cx="12" cy="12" r="5.2" fill="#0047a0"/><path d="M6.8 12a5.2 5.2 0 0 1 10.4 0a2.6 2.6 0 0 0-5.2 0a2.6 2.6 0 0 1-5.2 0Z" fill="#cd2e3a"/></g><g fill="#000"><g transform="translate(4.3 4.3) rotate(-45)"><rect x="-1.8" y="-1.75" width="3.6" height=".7"/><rect x="-1.8" y="-.35" width="3.6" height=".7"/><rect x="-1.8" y="1.05" width="3.6" height=".7"/></g><g transform="translate(4.3 19.7) rotate(45)"><rect x="-1.8" y="-1.75" width="3.6" height=".7"/><rect x="-1.8" y="-.35" width="1.5" height=".7"/><rect x=".3" y="-.35" width="1.5" height=".7"/><rect x="-1.8" y="1.05" width="3.6" height=".7"/></g><g transform="translate(19.7 4.3) rotate(45)"><rect x="-1.8" y="-1.75" width="1.5" height=".7"/><rect x=".3" y="-1.75" width="1.5" height=".7"/><rect x="-1.8" y="-.35" width="3.6" height=".7"/><rect x="-1.8" y="1.05" width="1.5" height=".7"/><rect x=".3" y="1.05" width="1.5" height=".7"/></g><g transform="translate(19.7 19.7) rotate(-45)"><rect x="-1.8" y="-1.75" width="1.5" height=".7"/><rect x=".3" y="-1.75" width="1.5" height=".7"/><rect x="-1.8" y="-.35" width="1.5" height=".7"/><rect x=".3" y="-.35" width="1.5" height=".7"/><rect x="-1.8" y="1.05" width="1.5" height=".7"/><rect x=".3" y="1.05" width="1.5" height=".7"/></g></g></svg>',
@@ -421,7 +431,7 @@
   };
   // Each menu row leads with the same round flag the toggle shows and ends with the locale
   // tag, matching killertools.net. Keys are lowercase: zh is Traditional, zh-cn Simplified.
-  var LANG_CODES = { en: 'en-US', bn: 'bn-BD', cs: 'cs-CZ', de: 'de-DE', es: 'es-ES', fr: 'fr-FR', hu: 'hu-HU', it: 'it-IT', ja: 'ja-JP', kk: 'kk-KZ', ko: 'ko-KR', nb: 'nb-NO', pl: 'pl-PL', pt: 'pt-BR', ru: 'ru-RU', sl: 'sl-SI', sv: 'sv-SE', tr: 'tr-TR', uk: 'uk-UA', vi: 'vi-VN', zh: 'zh-TW', 'zh-tw': 'zh-TW', 'zh-cn': 'zh-CN' };
+  var LANG_CODES = { en: 'en-US', ar: 'ar', he: 'he-IL', fa: 'fa-IR', ur: 'ur-PK', hi: 'hi-IN', id: 'id-ID', bn: 'bn-BD', cs: 'cs-CZ', de: 'de-DE', es: 'es-ES', fr: 'fr-FR', hu: 'hu-HU', it: 'it-IT', ja: 'ja-JP', kk: 'kk-KZ', ko: 'ko-KR', nb: 'nb-NO', pl: 'pl-PL', pt: 'pt-BR', ru: 'ru-RU', sl: 'sl-SI', sv: 'sv-SE', tr: 'tr-TR', uk: 'uk-UA', vi: 'vi-VN', zh: 'zh-TW', 'zh-tw': 'zh-TW', 'zh-cn': 'zh-CN' };
   [].forEach.call(document.querySelectorAll('.lang-item[data-lang]'), function (b) {
     var f = FLAGS[b.dataset.lang];
     if (f && !b.querySelector('.lang-flag')) b.insertAdjacentHTML('afterbegin', '<span class="lang-flag" aria-hidden="true">' + f + '</span>');
@@ -430,8 +440,8 @@
   });
   // The language menu matches killertools.net row for row: the same native names in the
   // same order (English first, then by locale code). CSS adds the check on the active row.
-  var LANG_NAMES = { en: 'English', bn: 'বাংলা', cs: 'Čeština', de: 'Deutsch', es: 'Español', fr: 'Français', hu: 'Magyar', it: 'Italiano', ja: '日本語', kk: 'Қазақша', ko: '한국어', nb: 'Norsk', pl: 'Polski', pt: 'Português', ru: 'Русский', sl: 'Slovenščina', sv: 'Svenska', tr: 'Türkçe', uk: 'Українська', vi: 'Tiếng Việt', 'zh-cn': '简体中文', zh: '繁體中文', 'zh-tw': '繁體中文' };
-  var LANG_ORDER = ['en', 'bn', 'cs', 'de', 'es', 'fr', 'hu', 'it', 'ja', 'kk', 'ko', 'nb', 'pl', 'pt', 'ru', 'sl', 'sv', 'tr', 'uk', 'vi', 'zh-cn', 'zh', 'zh-tw'];
+  var LANG_NAMES = { en: 'English', ar: 'العربية', he: 'עברית', fa: 'فارسی', ur: 'اردو', hi: 'हिन्दी', id: 'Bahasa Indonesia', bn: 'বাংলা', cs: 'Čeština', de: 'Deutsch', es: 'Español', fr: 'Français', hu: 'Magyar', it: 'Italiano', ja: '日本語', kk: 'Қазақша', ko: '한국어', nb: 'Norsk', pl: 'Polski', pt: 'Português', ru: 'Русский', sl: 'Slovenščina', sv: 'Svenska', tr: 'Türkçe', uk: 'Українська', vi: 'Tiếng Việt', 'zh-cn': '简体中文', zh: '繁體中文', 'zh-tw': '繁體中文' };
+  var LANG_ORDER = ['en', 'ar', 'bn', 'cs', 'de', 'es', 'fa', 'fr', 'he', 'hi', 'hu', 'id', 'it', 'ja', 'kk', 'ko', 'nb', 'pl', 'pt', 'ru', 'sl', 'sv', 'tr', 'uk', 'ur', 'vi', 'zh-cn', 'zh', 'zh-tw'];
   (function () {
     var menu = document.getElementById('langMenu');
     if (!menu) return;
@@ -458,6 +468,7 @@
     if (LANGS.indexOf(lang) < 0) lang = 'en';
     currentLang = lang;
     root.setAttribute('lang', lang === 'zh' ? 'zh-Hant' : (lang === 'zh-cn' ? 'zh-Hans' : lang));
+    root.setAttribute('dir', RTL_LANGS.indexOf(lang) >= 0 ? 'rtl' : 'ltr');
     var dict = (lang === 'en') ? EN : (I18N[lang] || {});
     document.querySelectorAll('[data-i18n]').forEach(function (n) {
       var k = n.getAttribute('data-i18n');
@@ -568,7 +579,19 @@
   var all = links.concat(extras);
   var busy = false;
 
-  function over() { return bar.scrollWidth > bar.clientWidth + 1; }
+  function over() {
+    if (bar.scrollWidth > bar.clientWidth + 1) return true;
+    // Right to left, Chromium leaves overflow into the start padding out of scrollWidth, so check item edges too.
+    var cs = getComputedStyle(bar);
+    if (cs.direction !== 'rtl') return false;
+    var r = bar.getBoundingClientRect();
+    var lo = r.left + parseFloat(cs.paddingLeft) - 1, hi = r.right - parseFloat(cs.paddingRight) + 1;
+    for (var k = 0; k < bar.children.length; k++) {
+      var cr = bar.children[k].getBoundingClientRect();
+      if (cr.width > 0 && (cr.left < lo || cr.right > hi)) return true;
+    }
+    return false;
+  }
   function close() { menu.hidden = true; btn.setAttribute('aria-expanded', 'false'); }
   function fit() {
     busy = true;
@@ -676,4 +699,64 @@
       if (!e.repeat) set(root.getAttribute('data-grain') === 'off');
     }
   });
+})();
+
+/* Right to left, the shared landing-tabs.js (a family copy kept identical) reads the tab strips as
+   left to right: Chromium's scrollLeft runs from 0 down to negative, so its edge fades land on the
+   wrong side, a picked tab is scrolled back to the start, and the arrow keys move against the eye.
+   This fixes those after it, only while <html dir="rtl">. */
+(function () {
+  'use strict';
+  var root = document.documentElement;
+  function rtl() { return root.getAttribute('dir') === 'rtl'; }
+  var strips = [].slice.call(document.querySelectorAll('.features2 .tabs'));
+  if (!strips.length) return;
+  strips.forEach(function (s) {
+    var stage = s.parentNode.querySelector('.feature-stage');
+    // Own classes, not more-left / more-right / last-on: landing-tabs.js watches the strip's class and
+    // would set its own reading straight back, round and round.
+    function update() {
+      var on = rtl(), start = Math.abs(s.scrollLeft), end = s.scrollWidth - s.clientWidth - start;
+      s.classList.toggle('rtl-fade-right', on && start > 2);
+      s.classList.toggle('rtl-fade-left', on && end > 2);
+      if (!stage) return;
+      var all = s.querySelectorAll('.tab'), last = all[all.length - 1], edge = false;
+      if (on && last && last.classList.contains('on')) {
+        var t = last.getBoundingClientRect(), b = stage.getBoundingClientRect();
+        edge = t.width > 0 && t.left <= b.left + 1;
+      }
+      stage.classList.toggle('rtl-last-on', edge);
+    }
+    function reveal() {
+      if (!rtl()) return;
+      var on = s.querySelector('.tab.on');
+      if (!on) return;
+      var t = on.getBoundingClientRect(), b = s.getBoundingClientRect();
+      if (t.right > b.right - 40) s.scrollLeft += t.right - (b.right - 40);
+      else if (t.left < b.left) s.scrollLeft -= b.left - t.left + 40;
+      update();
+    }
+    s.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    window.addEventListener('load', reveal);
+    // A picked tab gets class "on"; landing-tabs.js has just reset the strip to its start, so bring the tab back.
+    new MutationObserver(function (records) {
+      var picked = records.some(function (r) {
+        return r.target !== s && r.target.classList.contains('on') && !/(^|\s)on(\s|$)/.test(r.oldValue || '');
+      });
+      if (picked) reveal();
+    }).observe(s, { subtree: true, attributes: true, attributeOldValue: true, attributeFilter: ['class'] });
+    new MutationObserver(function () { s.scrollLeft = 0; reveal(); }).observe(root, { attributes: true, attributeFilter: ['dir'] });
+    reveal();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (!rtl() || e.kbFlipped || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
+    var tab = e.target.closest && e.target.closest('.features2 .tab');
+    if (!tab) return;
+    e.stopImmediatePropagation();
+    e.preventDefault();
+    var flipped = new KeyboardEvent('keydown', { key: e.key === 'ArrowLeft' ? 'ArrowRight' : 'ArrowLeft', bubbles: true, cancelable: true });
+    flipped.kbFlipped = true;
+    tab.dispatchEvent(flipped);
+  }, true);
 })();

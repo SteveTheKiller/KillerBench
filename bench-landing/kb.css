@@ -971,3 +971,94 @@ html[data-theme="trashpolka"][data-theme] .accent-bar .pill {
   background-position: 0 0, 0 0;
   background-attachment: local, local;
 }
+
+/* Arabic script, Hebrew and Devanagari. The accent and wordmark fonts are Latin only, so their
+   fallback is a real text face for these scripts instead of Courier New. CSP allows no web
+   fonts, so these are system faces: Windows first, then the Noto faces phones carry. */
+html:lang(ar), html:lang(fa) {
+  --kt-script: 'Segoe UI', Tahoma, 'Noto Naskh Arabic', 'Noto Sans Arabic', sans-serif;
+}
+html:lang(ur) {
+  --kt-script: 'Segoe UI', Tahoma, 'Noto Nastaliq Urdu', 'Noto Naskh Arabic', sans-serif;
+}
+html:lang(he) {
+  --kt-script: 'Segoe UI', Arial, 'Noto Sans Hebrew', sans-serif;
+}
+html:lang(hi) {
+  --kt-script: 'Nirmala UI', 'Noto Sans Devanagari', Mangal, sans-serif;
+}
+html:lang(ar), html:lang(fa), html:lang(ur), html:lang(he), html:lang(hi) {
+  --kt-font-killer: 'KtKiller', var(--kt-script);
+  --kt-font-wordmark: 'KtPunk', 'KtKiller', var(--kt-script);
+  --kt-font-accent: 'KtAccent', 'KtKiller', var(--kt-script);
+}
+html:lang(ar) body, html:lang(fa) body, html:lang(ur) body, html:lang(he) body, html:lang(hi) body {
+  font-family: -apple-system, BlinkMacSystemFont, var(--kt-script);
+}
+/* Consolas has no Arabic, Hebrew or Devanagari, and the generic monospace fallback draws Arabic as
+   separate fixed-width letters. Translated words in these monospace spots take the script font;
+   Latin letters and digits stay in Consolas. */
+:is(html:lang(ar), html:lang(fa), html:lang(ur), html:lang(he), html:lang(hi)) :is(.b-facts, .statusbar, .sb-tabs, .tlabel, .tb-sub, .acc-pop .acc-pop-label, .contact-grid .sub, .accent-bar .pill .lbl) {
+  font-family: Consolas, var(--kt-script);
+}
+/* Commands, paths and code read left to right in every language. */
+html[dir="rtl"] pre, html[dir="rtl"] code, html[dir="rtl"] kbd, html[dir="rtl"] .cli-demo,
+html[dir="rtl"] .codeblock, html[dir="rtl"] .tb-sub, html[dir="rtl"] .tlabel, html[dir="rtl"] .b-facts .v {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+html[dir="rtl"] pre, html[dir="rtl"] .cli-demo, html[dir="rtl"] .codeblock { text-align: left; }
+/* Logos and wordmarks keep their own order: icon first, then Killer, then the product word. */
+html[dir="rtl"] .tb-home, html[dir="rtl"] .tb-mcp-link, html[dir="rtl"] .hero-lockup, html[dir="rtl"] .mcp-brand,
+html[dir="rtl"] .tb-mcp-wordmark, html[dir="rtl"] .killermcp-wordmark {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+/* Right to left mirror of landing-tabs.css (a family copy kept identical), kept here instead. The
+   strip runs from the right, so the first tab stands on the stage's right corner and the last on
+   its left, and each divider sits on a tab's left side. */
+html[dir="rtl"] .features2 .tab { text-align: right; }
+html[dir="rtl"] .features2 .tab:not(.on):not(.before-on):not(:last-child)::after { right: auto; left: 0; }
+html[dir="rtl"] .features2 .tab.on:first-child::before, html[dir="rtl"] .features2 .tab.on:last-child::after { content: ""; }
+html[dir="rtl"] .features2 .tab.on:first-child::after, html[dir="rtl"] .features2 .tab.on:last-child::before { content: none; }
+html[dir="rtl"] .features2 .feature-stage.first-on, html[dir="rtl"] .kp-tabbed .features2 .feature-stage.first-on { border-top-left-radius: 7px; border-top-right-radius: 0; }
+html[dir="rtl"] .features2 .feature-stage.last-on, html[dir="rtl"] .kp-tabbed .features2 .feature-stage.last-on { border-top-right-radius: 7px; }
+html[dir="rtl"] .features2 .feature-stage.first-on.last-on, html[dir="rtl"] .kp-tabbed .features2 .feature-stage.first-on.last-on { border-top-right-radius: 0; }
+/* kb.js sets rtl-last-on and rtl-fade-left / rtl-fade-right from the strip's right to left scroll. */
+html[dir="rtl"] .features2 .feature-stage.rtl-last-on, html[dir="rtl"] .kp-tabbed .features2 .feature-stage.rtl-last-on { border-top-left-radius: 0; }
+html[dir="rtl"] .features2 .tabs:not(.rtl-fade-left):not(.rtl-fade-right) { -webkit-mask-image: none; mask-image: none; }
+html[dir="rtl"] .features2 .tabs.rtl-fade-right { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 56px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 56px), transparent); }
+html[dir="rtl"] .features2 .tabs.rtl-fade-left { -webkit-mask-image: linear-gradient(90deg, transparent, #000 56px); mask-image: linear-gradient(90deg, transparent, #000 56px); }
+html[dir="rtl"] .features2 .tabs.rtl-fade-left.rtl-fade-right { -webkit-mask-image: linear-gradient(90deg, transparent, #000 56px, #000 calc(100% - 56px), transparent); mask-image: linear-gradient(90deg, transparent, #000 56px, #000 calc(100% - 56px), transparent); }
+html[dir="rtl"] .hero2, html[dir="rtl"] .hero2 .tagline, html[dir="rtl"] .hero2 .package-commands { text-align: right; }
+html[dir="rtl"] .hero2 .wm-logo { object-position: right center; }
+@media (min-width: 901px) {
+  html[dir="rtl"] .kp-tabbed .t-nav { padding-right: 0; padding-left: 14px; border-right: 0; border-left: 1px solid var(--card-line); }
+  html[dir="rtl"] .kp-tabbed .t-nav button { border-left: 0; border-right: 2px solid transparent; border-radius: 4px 0 0 4px; text-align: right; }
+  html[dir="rtl"] .kp-tabbed .t-nav button.on { border-right-color: var(--accent); }
+  html[dir="rtl"] .fx-shot { float: right; margin: 0 0 16px 30px; }
+}
+@media (min-width: 561px) {
+  html[dir="rtl"] .kp-tabbed #maker .about-portrait { float: left; margin: 4px 28px 14px 0; }
+}
+/* The language and accent buttons sit at the left end of the bar, so their menus open rightward
+   from it instead of running off the left edge. */
+html[dir="rtl"] .lang-menu, html[dir="rtl"] .acc-pop { right: auto; left: 0; }
+html[dir="rtl"] .lang-item { text-align: right; }
+html[dir="rtl"] .lang-code { padding-left: 0; padding-right: 12px; }
+html[dir="rtl"] .acc-pop .acc-pop-label { margin-right: 0; margin-left: 1px; }
+@media (max-height: 860px) {
+  html[dir="rtl"] #langMenu .lang-code { padding-left: 0; padding-right: 8px; }
+  html[dir="rtl"] #langMenu .lang-item:nth-child(odd)::after { right: auto; left: -9px; }
+}
+@media (max-height: 860px) and (max-width: 420px) {
+  html[dir="rtl"] #langMenu { left: auto; right: 0; }
+}
+/* Lists, quotes and outline levels indent from the right. */
+html[dir="rtl"] .mcp-limit-list { padding-left: 0; padding-right: 22px; }
+html[dir="rtl"] body .engine-doc ul, html[dir="rtl"] body .engine-doc ol { padding-left: 0; padding-right: 28px; }
+html[dir="rtl"] .blurb-list li { padding-left: 0; padding-right: 16px; }
+html[dir="rtl"] .blurb-list li::before { left: auto; right: 3px; content: "\2039"; }
+html[dir="rtl"] .about-quote { border-left: 0; border-right: 3px solid var(--accent); padding: 4px 16px 4px 0; }
+html[dir="rtl"] body.compact-sidebar .outline a.sub { padding-left: 0; padding-right: 14px; }
+html[dir="rtl"] .cli-feature { border-left: 0; border-right: 2px solid var(--accent); }
