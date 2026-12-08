@@ -50,6 +50,13 @@ internal static class PickerDialogChecks
             Require(!ScrollViewer.GetCanContentScroll(tree) && treeScroll?.CanContentScroll != true &&
                     !ScrollViewer.GetCanContentScroll(list),
                 "Picker folder tree and file list scroll smoothly by pixel");
+            Require(AutomationName(dialog, "PathBox") == (string)dialog.FindResource("Str_FD_Location") &&
+                    AutomationName(dialog, "RecentsBtn") == (string)dialog.FindResource("Str_TT_RecentLocations") &&
+                    AutomationName(dialog, "SortButton") == (string)dialog.FindResource("Str_FD_Sort") &&
+                    AutomationName(dialog, "FileList") == (string)dialog.FindResource("Str_FD_Files"),
+                "Picker path box, recent locations, sort button and file list have screen reader names");
+            Require(((FrameworkElement)((TextBox)dialog.FindName("PathBox")).Parent).FlowDirection == FlowDirection.LeftToRight,
+                "Picker path box reads left to right");
             Capture(dialog, Path.Combine(scratch, "open-dark.png"));
             ((Button)dialog.FindName("CaptionCloseButton")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         });
@@ -207,6 +214,9 @@ internal static class PickerDialogChecks
         using var file = File.Create(path);
         encoder.Save(file);
     }
+
+    private static string AutomationName(FileDialog dialog, string name) =>
+        System.Windows.Automation.Peers.UIElementAutomationPeer.CreatePeerForElement((UIElement)dialog.FindName(name))!.GetName();
 
     private static void Require(bool condition, string reason)
     {

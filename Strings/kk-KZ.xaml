@@ -657,6 +657,9 @@
   <sys:String x:Key="Str_FD_FolderTooLong">Атау тым ұзын. 255 таңбадан асырмаңыз.</sys:String>
   <sys:String x:Key="Str_FD_FolderExists">Мұнда осындай атауы бар қалта немесе файл бұрыннан бар.</sys:String>
   <sys:String x:Key="Str_FD_FolderFailed">Қалтаны жасау мүмкін болмады:</sys:String>
+  <sys:String x:Key="Str_FD_Sort">Сұрыптау</sys:String>
+  <sys:String x:Key="Str_FD_Location">Орны</sys:String>
+  <sys:String x:Key="Str_FD_Files">Файлдар</sys:String>
   <sys:String x:Key="Str_TT_Up">Бір қалта жоғары</sys:String>
   <sys:String x:Key="Str_TT_ViewDetails">Кесте</sys:String>
   <sys:String x:Key="Str_TT_ViewIcons">Белгішелер</sys:String>

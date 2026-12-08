@@ -657,6 +657,9 @@
   <sys:String x:Key="Str_FD_FolderTooLong">Nazwa jest za długa. Użyj maksymalnie 255 znaków.</sys:String>
   <sys:String x:Key="Str_FD_FolderExists">W tym miejscu istnieje już folder lub plik o tej nazwie.</sys:String>
   <sys:String x:Key="Str_FD_FolderFailed">Nie można utworzyć folderu:</sys:String>
+  <sys:String x:Key="Str_FD_Sort">Sortuj</sys:String>
+  <sys:String x:Key="Str_FD_Location">Lokalizacja</sys:String>
+  <sys:String x:Key="Str_FD_Files">Pliki</sys:String>
   <sys:String x:Key="Str_TT_Up">Folder wyżej</sys:String>
   <sys:String x:Key="Str_TT_ViewDetails">Widok szczegółów</sys:String>
   <sys:String x:Key="Str_TT_ViewIcons">Widok ikon</sys:String>

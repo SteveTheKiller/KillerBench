@@ -30,6 +30,11 @@
 - A blocked portable folder shows its error in your language, instead of always in English.
 - The file dialog's Open and Up buttons work as soon as the folder is read, instead of waiting for every row to be drawn.
 - The file dialog resizes from the edge you can see, not only from the shadow around it.
+- The file dialog's recent locations open with F4 or Alt+Down, and the arrow keys walk them. Screen readers now name its location box, sort button and file list.
+- In 98SE the file dialog's location row sits under the caption band instead of climbing into it.
+- In a right-to-left language the file dialog's location box still reads left to right.
+- The file dialog lists OneDrive below Pictures with Explorer's icon, only while Explorer shows the account.
+- New folder opens a folder that a slow share makes after the timeout, instead of reporting only the timeout.
 - A dialog title's shadow covers the wordmark only, never the words after it, and on Light it is faint instead of a gray smudge.
 - A confirmation heading that names a file, or holds letters the heading font can't draw, uses the interface font at 14px instead of mixing two faces.
 - A card or menu opened from a sidebar at the top or bottom of the window sits at the pane's right corner, under the buttons that open it.

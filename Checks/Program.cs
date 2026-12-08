@@ -120,6 +120,11 @@ internal static class Program
                 TitleBlockChecks.Run();
                 return 0;
             }
+            if (args is ["--only", "file-dialog-strings"])
+            {
+                FileDialogStringsChecks.Run();
+                return 0;
+            }
             if (args is ["--only", "app-settings"])
             {
                 AppSettingsChecks.Run();
@@ -1022,6 +1027,7 @@ internal static class Program
             KeyboardFocusRingStyleChecks.Run();
             OutlineButtonCaptionChecks.Run();
             AppSettingsChecks.Run();
+            FileDialogStringsChecks.Run();
             DialogSpacingChecks.Run();
             CliDebloatRecoveryChecks.RunAsync(scratch).GetAwaiter().GetResult();
             WindowsMtuDispatchChecks.RunAsync().GetAwaiter().GetResult();

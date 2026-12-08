@@ -656,6 +656,9 @@
   <sys:String x:Key="Str_FD_FolderTooLong">Navnet er for langt. Bruk maksimalt 255 tegn.</sys:String>
   <sys:String x:Key="Str_FD_FolderExists">Det finnes allerede en mappe eller fil med dette navnet her.</sys:String>
   <sys:String x:Key="Str_FD_FolderFailed">Kunne ikke opprette mappen:</sys:String>
+  <sys:String x:Key="Str_FD_Sort">Sorter</sys:String>
+  <sys:String x:Key="Str_FD_Location">Plassering</sys:String>
+  <sys:String x:Key="Str_FD_Files">Filer</sys:String>
   <sys:String x:Key="Str_TT_Up">Opp ett mappenivå</sys:String>
   <sys:String x:Key="Str_TT_ViewDetails">Detaljvisning</sys:String>
   <sys:String x:Key="Str_TT_ViewIcons">Ikonvisning</sys:String>
