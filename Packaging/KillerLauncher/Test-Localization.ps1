@@ -81,14 +81,14 @@ if ($AssemblyPath) {
                 if ($get.Invoke($null, @($key)) -cne $tables[$locale][$key]) { throw "Embedded value mismatch: $locale/$key" }
             }
         }
-        $variants = @{ 'en-GB'='en-US'; 'de-AT'='de-DE'; 'fr-CA'='fr-FR'; 'es-MX'='es'; 'bn-BD'='bn'; 'zh-HK'='zh-TW'; 'zh-Hant'='zh-TW'; 'zh-SG'='zh-CN'; 'zh-Hans'='zh-CN'; 'pt-PT'='pt-BR'; 'ar-SA'='ar'; 'ar-EG'='ar'; 'he'='he-IL'; 'fa'='fa-IR'; 'ur-IN'='ur-PK' }
+        $variants = @{ 'en-GB'='en-US'; 'de-AT'='de-DE'; 'fr-CA'='fr-FR'; 'es-MX'='es'; 'bn-BD'='bn'; 'zh-HK'='zh-TW'; 'zh-Hant'='zh-TW'; 'zh-SG'='zh-CN'; 'zh-Hans'='zh-CN'; 'pt-PT'='pt-BR'; 'ar-SA'='ar'; 'ar-EG'='ar'; 'he'='he-IL'; 'fa'='fa-IR'; 'ur-IN'='ur-PK'; 'hi'='hi-IN'; 'id'='id-ID' }
         foreach ($culture in $variants.Keys) {
             if ($resolve.Invoke($null, @([Globalization.CultureInfo]::GetCultureInfo($culture))) -cne $variants[$culture]) { throw "Culture fallback mismatch: $culture" }
         }
         # Setup reads right to left in Arabic, Hebrew, Persian and Urdu, and left to right otherwise.
         $direction = $type.GetMethod('Direction', $flags)
         if ($null -eq $direction) { throw 'LauncherStrings.Direction is missing' }
-        foreach ($culture in 'ar-SA', 'he-IL', 'fa-IR', 'ur-PK', 'en-US', 'de-AT', 'ja-JP') {
+        foreach ($culture in 'ar-SA', 'he-IL', 'fa-IR', 'ur-PK', 'en-US', 'de-AT', 'ja-JP', 'hi-IN', 'id-ID') {
             $expected = if ($culture -in 'ar-SA', 'he-IL', 'fa-IR', 'ur-PK') { 'RightToLeft' } else { 'LeftToRight' }
             $actual = [string]$direction.Invoke($null, @([Globalization.CultureInfo]::GetCultureInfo($culture)))
             if ($actual -cne $expected) { throw "Setup direction for ${culture}: $actual, expected $expected" }

@@ -71,7 +71,25 @@ internal static class RightToLeftScreenshotChecks
             Require(cardLeft >= windowLeft && cardRight <= windowRight, "The language menu stays inside the window");
             CaptureElement(card, Path.Combine(output, "ar-language-menu.png"));
             menu.IsOpen = false;
-            Console.WriteLine("PASS: Arabic overview, tools and language menu rendered right to left: " + output);
+
+            // Hindi and Indonesian read left to right; Hindi is drawn for a look at Devanagari's vowel marks.
+            foreach (var (locale, code) in new[] { (Locale.HiIN, "hi-IN"), (Locale.IdID, "id-ID") })
+            {
+                languageButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                menu = languageButton.ContextMenu;
+                menu.Items.OfType<StackPanel>().Single().Children.OfType<StackPanel>().SelectMany(column => column.Children.OfType<RadioButton>())
+                    .Single(item => Equals(item.Tag, locale)).IsChecked = true;
+                menu.IsOpen = false;
+                navigation.SelectedItem = destinations["Overview"];
+                Settle(window);
+                Require(window.FlowDirection == FlowDirection.LeftToRight, code + " keeps the window left to right");
+                Capture(window, Path.Combine(output, code + "-overview.png"));
+                navigation.SelectedItem = destinations["Tools"];
+                ((ListBox)window.FindName("CategoryList")).SelectedIndex = 0;
+                Settle(window);
+                Capture(window, Path.Combine(output, code + "-tools.png"));
+            }
+            Console.WriteLine("PASS: Arabic overview, tools and language menu rendered right to left; Hindi and Indonesian left to right: " + output);
             return 0;
         }
         finally { window.Close(); application.Shutdown(); }

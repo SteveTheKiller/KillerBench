@@ -123,6 +123,8 @@ public partial class MainWindow : Window
         }
         CategoryList.Items.Refresh();
         CategoryWorkflow.Items.Refresh();
+        // The check rows share the combo box's array but keep their own containers, whose titles are converted once.
+        CheckRows.Items.Refresh();
         BitLockerOperationChoice.Items.Refresh();
         BitLockerEncryptionChoice.Items.Refresh();
         BitLockerDestination.Items.Refresh();

@@ -41,7 +41,7 @@ internal static class LocalizationDesktopChecks
             var languages = OpenLanguageMenu(languageButton);
             var localeNames = LanguageChoices(languages).Select(item => item.Tag.ToString()!).ToArray();
             languages.IsOpen = false;
-            Require(localeNames.Length == 26 && localeNames.Distinct().Count() == 26, "The language menu offers twenty-six distinct locales");
+            Require(localeNames.Length == 28 && localeNames.Distinct().Count() == 28, "The language menu offers twenty-eight distinct locales");
 
             // Arabic turns the window around; the welcome text in the evidence console reads with it.
             var evidenceBox = (TextBox)window.FindName("EvidenceBox");
@@ -136,8 +136,28 @@ internal static class LocalizationDesktopChecks
                 Require(Descendants(window).OfType<Button>().Where(button => button.IsVisible).All(button => button.Content is not string text || !text.StartsWith("Str_", StringComparison.Ordinal)), "Visible buttons resolve keys in " + locale);
                 checkedLocales++;
             }
-            Require(checkedLocales == 26, "All twenty-six application locales were exercised");
-            Console.WriteLine("PASS: twenty-six locales through the language menu, window direction and the evidence console's direction, localized workspace tabs, Home area evidence and symptom chips, session history and Tools validation. No provider or repair ran.");
+            Require(checkedLocales == 28, "All twenty-eight application locales were exercised");
+
+            // A language change made on the Tools page retitles its check rows, also between two left-to-right languages.
+            navigation.SelectedItem = tools;
+            var checkRows = (ListBox)window.FindName("CheckRows");
+            ((ListBox)window.FindName("CategoryList")).SelectedIndex = 0;
+            window.UpdateLayout();
+            foreach (string locale in new[] { nameof(Locale.De), nameof(Locale.Fr) })
+            {
+                languages = OpenLanguageMenu(languageButton);
+                LanguageChoices(languages).Single(item => item.Tag.ToString() == locale).IsChecked = true;
+                languages.IsOpen = false;
+                for (int pass = 0; pass < 3; pass++) { window.Dispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle); window.UpdateLayout(); }
+                var first = checkRows.Items[0];
+                string expected = (string)KillerBench.Controls.WorkflowTitleConverter.Instance.Convert(first, typeof(string), null!, System.Globalization.CultureInfo.CurrentCulture);
+                var row = checkRows.ItemContainerGenerator.ContainerFromItem(first);
+                // The row's first words after its chevron glyph (a private-use character) are its title.
+                string shown = row is null ? "(no row)" : Descendants(row).OfType<TextBlock>().Select(text => text.Text)
+                    .FirstOrDefault(text => text.Length > 0 && text[0] < '') ?? "(no title)";
+                Require(shown == expected, $"The Tools check rows follow {locale} without leaving the page (shown '{shown}', expected '{expected}')");
+            }
+            Console.WriteLine("PASS: twenty-eight locales through the language menu, window direction and the evidence console's direction, localized workspace tabs, Home area evidence and symptom chips, session history and Tools validation. No provider or repair ran.");
             return 0;
         }
         finally { window.Close(); application.Shutdown(); }

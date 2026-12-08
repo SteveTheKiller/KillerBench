@@ -14,9 +14,7 @@ internal static class LocaleWiringChecks
         string root = FindRoot();
         string[] shipped = [.. Directory.GetFiles(Path.Combine(root, "Strings"), "*.xaml")
             .Select(file => Path.GetFileNameWithoutExtension(file)!).OrderBy(name => name, StringComparer.Ordinal)];
-        // The kit's Hindi and Indonesian members arrive before their Strings files; until then they load English.
-        Locale[] notYetShipped = [Locale.HiIN, Locale.IdID];
-        var locales = Enum.GetValues<Locale>().Except(notYetShipped).ToArray();
+        var locales = Enum.GetValues<Locale>();
         Require(locales.Length == shipped.Length, "Every Strings file has one Locale, and every Locale one file");
         foreach (string code in shipped.Where(code => code != "en-US"))
         {
