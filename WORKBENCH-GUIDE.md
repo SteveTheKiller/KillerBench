@@ -240,7 +240,7 @@ Paste a text-log path and click Open Text Log, or drop one file onto the window.
 
 The default is Dark/Amber, using the existing Orange accent. The paint-roller button at the bottom of the left rail opens the KillerShell-style theme picker with 14 themes and a vertical accent strip. Dark, Light, Black, 98SE, and Trash Polka support accents. The smoked-glass console follows the active theme, while reports provide a readable summary and specific next action after a workflow completes. App theme, accents and interface scale persist locally. Existing saved theme choices are preserved.
 
-The language button above the theme picker offers 19 languages. The choice persists and applies immediately, including section names, workflow names, the welcome text and the readable report. Any missing resource falls back to English. Engine findings and Raw output stay in English, the same as a log.
+The language button above the theme picker offers 28 languages. The choice persists and applies immediately, including section names, workflow names, the welcome text and the readable report. Any missing resource falls back to English. Engine findings and Raw output stay in English, the same as a log.
 
 The left sidebar keeps up to 12 evidence sources for the current session. F2 toggles the sidebar and F3 toggles the separate activity log. F1 opens the persistent List or Keyboard shortcut view, and F12 opens About. Scroll over the title wordmark to scale the interface.
 
