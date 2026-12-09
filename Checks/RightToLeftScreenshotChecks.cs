@@ -70,6 +70,23 @@ internal static class RightToLeftScreenshotChecks
             Require(menu.FlowDirection == FlowDirection.RightToLeft, "The language menu opens right to left");
             Require(cardLeft >= windowLeft && cardRight <= windowRight, "The language menu stays inside the window");
             CaptureElement(card, Path.Combine(output, "ar-language-menu.png"));
+
+            // The family rule (2026-12-08): a pick leaves the menu open, and a pick across reading directions turns
+            // the open menu with the window and moves it beside the rail's new side.
+            foreach (var (locale, code, direction) in new[]
+                { (Locale.FaIR, "fa-IR", FlowDirection.RightToLeft), (Locale.Fr, "fr-FR", FlowDirection.LeftToRight), (Locale.Ar, "ar", FlowDirection.RightToLeft) })
+            {
+                languageButton.ContextMenu.Items.OfType<StackPanel>().Single().Children.OfType<StackPanel>().SelectMany(column => column.Children.OfType<RadioButton>())
+                    .Single(item => Equals(item.Tag, locale)).IsChecked = true;
+                Settle(window);
+                menu = languageButton.ContextMenu;
+                Require(menu.IsOpen, code + ": the language menu stays open after the pick");
+                Require(window.FlowDirection == direction && menu.FlowDirection == direction, code + ": the open language menu turns with the window");
+                card = (FrameworkElement)menu.Items[0];
+                double middle = card.PointToScreen(new Point(card.ActualWidth / 2, 0)).X - window.PointToScreen(new Point()).X;
+                Require((middle < window.ActualWidth / 2) == (direction == FlowDirection.LeftToRight), code + ": the open language menu sits on the rail's side");
+                CaptureElement(card, Path.Combine(output, code + "-language-menu-after-pick.png"));
+            }
             menu.IsOpen = false;
 
             // Hindi and Indonesian read left to right; Hindi is drawn for a look at Devanagari's vowel marks.

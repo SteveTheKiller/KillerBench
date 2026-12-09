@@ -216,10 +216,24 @@ public partial class MainWindow
             var radio = new RadioButton { Style = (Style)FindResource("ThemeRadio"), GroupName = "LangGroup", Content = grid, Tag = locale, IsChecked = LocaleManager.Current == locale };
             radio.Checked += (_, _) =>
             {
+                var before = LayoutDirection.Current;
                 LocaleManager.Apply(locale);
                 RefreshLanguage();
                 Report(Controls.LocalizedText.Format("Str_Language_Changed", name));
-                languageMenu.IsOpen = false;
+                // The family rule: the menu stays open after a pick, so languages can be compared without reopening
+                // it. The window turns with the language, but the open menu is a popup of its own that keeps its old
+                // direction and corner, so a pick across reading directions reopens it on the rail's new side.
+                if (LayoutDirection.Current != before && languageMenu?.IsOpen == true)
+                    Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Input, () =>
+                    {
+                        if (languageMenu is not { IsOpen: true } old) return;   // closed meanwhile (Esc, a click away): leave it closed
+                        old.IsOpen = false;
+                        OnLanguages(LangButton, new RoutedEventArgs());
+                        languageMenu?.BeginAnimation(OpacityProperty, null);   // a turn, not a fresh open
+                        // Keyboard users keep their place on the language they just picked.
+                        Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Input, () =>
+                            (languageMenu is { } open ? CheckedLanguageRow(open) : null)?.Focus());
+                    });
             };
             (index++ < split ? left : right).Children.Add(radio);
         }
@@ -230,5 +244,16 @@ public partial class MainWindow
         languageMenu.Items.Add(panel);
         LangButton.ContextMenu = languageMenu;
         OpenFamilyMenu(languageMenu, LangButton);
+    }
+
+    private static RadioButton? CheckedLanguageRow(DependencyObject root)
+    {
+        for (int i = 0; i < VisualTreeHelper.GetChildrenCount(root); i++)
+        {
+            var child = VisualTreeHelper.GetChild(root, i);
+            if (child is RadioButton { IsChecked: true } hit) return hit;
+            if (CheckedLanguageRow(child) is { } deeper) return deeper;
+        }
+        return null;
     }
 }
