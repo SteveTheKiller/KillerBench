@@ -222,17 +222,19 @@ public partial class MainWindow
                 Report(Controls.LocalizedText.Format("Str_Language_Changed", name));
                 // The family rule: the menu stays open after a pick, so languages can be compared without reopening
                 // it. The window turns with the language, but the open menu is a popup of its own that keeps its old
-                // direction and corner, so a pick across reading directions reopens it on the rail's new side.
+                // direction and corner, so a pick across reading directions turns it and places it again on the
+                // rail's new side, still open. It is never closed and reopened for this: reopened under the click
+                // that picked, it came back on screen with IsOpen already false, so nothing could close it.
                 if (LayoutDirection.Current != before && languageMenu?.IsOpen == true)
-                    Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Input, () =>
+                    Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Loaded, () =>
                     {
-                        if (languageMenu is not { IsOpen: true } old) return;   // closed meanwhile (Esc, a click away): leave it closed
-                        old.IsOpen = false;
-                        OnLanguages(LangButton, new RoutedEventArgs());
-                        languageMenu?.BeginAnimation(OpacityProperty, null);   // a turn, not a fresh open
-                        // Keyboard users keep their place on the language they just picked.
-                        Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Input, () =>
-                            (languageMenu is { } open ? CheckedLanguageRow(open) : null)?.Focus());
+                        if (languageMenu is not { IsOpen: true } open) return;   // closed meanwhile (Esc, a click away): leave it closed
+                        open.FlowDirection = LayoutDirection.Current;
+                        Controls.FlyoutPlacement.UsePane(ContentPane);
+                        Controls.FlyoutPlacement.Attach(open, null);
+                        // A popup works out its place again whenever an offset changes.
+                        open.HorizontalOffset = 1;
+                        open.HorizontalOffset = 0;
                     });
             };
             (index++ < split ? left : right).Children.Add(radio);
@@ -244,16 +246,5 @@ public partial class MainWindow
         languageMenu.Items.Add(panel);
         LangButton.ContextMenu = languageMenu;
         OpenFamilyMenu(languageMenu, LangButton);
-    }
-
-    private static RadioButton? CheckedLanguageRow(DependencyObject root)
-    {
-        for (int i = 0; i < VisualTreeHelper.GetChildrenCount(root); i++)
-        {
-            var child = VisualTreeHelper.GetChild(root, i);
-            if (child is RadioButton { IsChecked: true } hit) return hit;
-            if (CheckedLanguageRow(child) is { } deeper) return deeper;
-        }
-        return null;
     }
 }
