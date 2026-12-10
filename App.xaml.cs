@@ -72,6 +72,7 @@ public partial class App : Application
         base.OnStartup(e);
         // Right-to-left languages turn every window, menu and tooltip around (Services/LayoutDirection.cs).
         Services.LayoutDirection.Install();
+        Controls.ContextMenuFlip.Register();   // a card that flips at a screen edge keeps the 5px gap
         // Every window (dialogs, pickers) takes the family UI face from the active theme unless it sets
         // its own, so no dialog falls back to the system Segoe UI.
         EventManager.RegisterClassHandler(typeof(Window), FrameworkElement.LoadedEvent, new RoutedEventHandler((s, _) =>
