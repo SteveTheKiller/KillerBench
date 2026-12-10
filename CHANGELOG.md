@@ -17,6 +17,7 @@
 ### Fixed
 
 - Changing the language while a Tools area is open now retitles its check rows too, instead of leaving them in the previous language.
+- A window snapped to half or a quarter of the screen has square corners and keeps its 1px edge, and one snapped to the whole screen drops it like a maximized one.
 - Running-image verification accepts 8.3 short paths while still rejecting a different file.
 - In Light, text fields have a darker edge, so they stand out from the window.
 - The keyboard shortcuts card fits its list and keyboard map, instead of stretching to its widest size and leaving them in empty space.
