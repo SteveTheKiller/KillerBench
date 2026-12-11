@@ -5,6 +5,10 @@ namespace KillerBench.Engine.Cleanup;
 public interface IComponentCleanupHost
 {
     Task<ToolResult> RunAsync(RepairStep step, IProgress<string>? progress, CancellationToken token);
+
+    /// <summary>Whether Windows servicing (DISM or TiWorker) is running now. Part of the host, so a fixture
+    /// decides it instead of the machine the checks happen to run on.</summary>
+    bool ServicingActive => ComponentCleanup.ServicingProcessRunning();
 }
 
 public static partial class ComponentCleanup
@@ -29,15 +33,23 @@ public static partial class ComponentCleanup
             recommended ? RepairKind.ComponentCleanup : null, result);
     }
 
+    private const string ServicingBusy = "Windows servicing is already running. Wait for it to finish before component-store maintenance.";
+
     public static void RequireIdleServicing()
+    {
+        if (ServicingProcessRunning()) throw new InvalidOperationException(ServicingBusy);
+    }
+
+    public static bool ServicingProcessRunning()
     {
         foreach (string name in new[] { "dism", "TiWorker" })
         {
             var processes = System.Diagnostics.Process.GetProcessesByName(name);
             bool active = processes.Length > 0;
             foreach (var process in processes) process.Dispose();
-            if (active) throw new InvalidOperationException("Windows servicing is already running. Wait for it to finish before component-store maintenance.");
+            if (active) return true;
         }
+        return false;
     }
 
     public static bool IsEligible(WorkflowCheck? check)
@@ -88,7 +100,7 @@ public static partial class ComponentCleanup
             throw new RepairDispatchDeferredException(
                 "Component-store cleanup was deferred because a fresh exact recommendation was not available. " + current.Detail);
 
-        RequireIdleServicing();
+        if (host.ServicingActive) throw new InvalidOperationException(ServicingBusy);
         progress?.Report("Fresh cleanup recommendation confirmed. Starting bounded component-store maintenance...");
         return await RunBounded(step, host, progress, token).ConfigureAwait(false);
     }

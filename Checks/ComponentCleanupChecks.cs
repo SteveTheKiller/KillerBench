@@ -22,6 +22,14 @@ internal static class ComponentCleanupChecks
         var eligibleResult = await ComponentCleanup.ExecuteAsync(ComponentCleanup.Step(false), eligibleGate);
         if (eligibleResult.ExitCode != 0 || eligibleGate.Analyses != 1 || eligibleGate.Cleanups != 1)
             throw new Exception("Fresh exact cleanup recommendation did not dispatch one bounded cleanup.");
+        var busyGate = new GateFixture(eligible, servicing: true);
+        try
+        {
+            await ComponentCleanup.ExecuteAsync(ComponentCleanup.Step(false), busyGate);
+            throw new Exception("Component cleanup started while Windows servicing was running.");
+        }
+        catch (InvalidOperationException error) when (error.Message.StartsWith("Windows servicing is already running", StringComparison.Ordinal)) { }
+        if (busyGate.Cleanups != 0) throw new Exception("Running servicing still dispatched a cleanup.");
         var changedGate = new GateFixture(clear);
         try
         {
@@ -78,10 +86,11 @@ internal static class ComponentCleanupChecks
         }
     }
 
-    private sealed class GateFixture(WorkflowCheck inspection, ToolResult? commandResult = null) : IComponentCleanupHost
+    private sealed class GateFixture(WorkflowCheck inspection, ToolResult? commandResult = null, bool servicing = false) : IComponentCleanupHost
     {
         internal int Analyses;
         internal int Cleanups;
+        public bool ServicingActive => servicing;
 
         public Task<ToolResult> RunAsync(RepairStep step, IProgress<string>? progress, CancellationToken token)
         {
