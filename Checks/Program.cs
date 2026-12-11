@@ -564,6 +564,7 @@ internal static class Program
                 Require(((TextBlock)window.FindName("ThemeStatus")).Text == expectedFooter,
                     "Footer retains the running version after theme changes");
             }
+            FooterLinkChecks(window);
             Require(!terminal.IsVisible && categoryPane.IsVisible && categoryPane.ActualWidth > 0,
                 "Tools opens on its category navigation and tool pane, with output swapped out until a run.");
             Action outputToggle = () => ToggleOutput(window);
@@ -2559,6 +2560,56 @@ internal static class Program
 
     private static bool WithinPixelRounding(double actual, double intended, double scale) =>
         Math.Abs(actual - intended) * scale <= 0.500001;
+
+    // The footer's links click through FooterLink's routed Click event. XAML can't attach it on a static class
+    // and drops it without an error, so this clicks them for real: the version opens About from a click, Enter
+    // and Space, and every link is a focusable hyperlink that UI Automation can Invoke. PORTABLE is checked
+    // only for its wiring, because clicking it downloads and runs setup.
+    private static void FooterLinkChecks(Window window)
+    {
+        foreach (string name in new[] { "ThemeStatus", "PortableBadge", "FooterCopyright" })
+        {
+            var link = (TextBlock)window.FindName(name);
+            var peer = System.Windows.Automation.Peers.UIElementAutomationPeer.CreatePeerForElement(link);
+            Require(link.Focusable && KillerFamily.Controls.FooterLink.GetIsLink(link)
+                && peer.GetAutomationControlType() == System.Windows.Automation.Peers.AutomationControlType.Hyperlink
+                && peer.GetPattern(System.Windows.Automation.Peers.PatternInterface.Invoke) is not null,
+                name + " is a focusable footer hyperlink that UI Automation can Invoke");
+        }
+        Require(HasClickHandler((TextBlock)window.FindName("PortableBadge")), "PORTABLE has a click handler");
+
+        var about = (FrameworkElement)window.FindName("AboutOverlay");
+        var version = (TextBlock)window.FindName("ThemeStatus");
+        void Close()
+        {
+            about.BeginAnimation(UIElement.OpacityProperty, null);
+            about.Visibility = Visibility.Collapsed;
+            Pump();
+        }
+        Close();
+        version.RaiseEvent(new RoutedEventArgs(KillerFamily.Controls.FooterLink.ClickEvent, version));
+        Pump();
+        Require(about.Visibility == Visibility.Visible, "A click on the footer version opens About");
+        Close();
+        var source = PresentationSource.FromVisual(version);
+        foreach (var key in new[] { Key.Enter, Key.Space })
+        {
+            version.RaiseEvent(new KeyEventArgs(Keyboard.PrimaryDevice, source, 0, key) { RoutedEvent = Keyboard.KeyDownEvent });
+            Pump();
+            Require(about.Visibility == Visibility.Visible, key + " on the footer version opens About");
+            Close();
+        }
+    }
+
+    // True when FooterLink's Click event has a handler on the element: the wiring a XAML attribute can't make.
+    private static bool HasClickHandler(UIElement element)
+    {
+        var store = typeof(UIElement).GetProperty("EventHandlersStore",
+            System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)?.GetValue(element);
+        var handlers = store?.GetType().GetMethod("GetRoutedEventHandlers")
+            ?.Invoke(store, new object[] { KillerFamily.Controls.FooterLink.ClickEvent }) as RoutedEventHandlerInfo[];
+        return handlers is { Length: > 0 };
+    }
 
     private static void Require(bool condition, string message)
     { if (!condition) throw new Exception(message); }

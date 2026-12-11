@@ -49,7 +49,7 @@
 - The title bar is 29px, as in KillerPDF, with the wordmark in KillerPDF's place. The About card and the What's new notes sit 4px in from the edge instead of 8.
 - Confirm dialogs have 16px around their text and buttons instead of 24.
 - In Blood, Greed and Cyanotic, panes are a shade lighter and their borders brighter, so they stand out from the window background. Exported reports use the same colors.
-- The footer's version, PORTABLE and copyright links brighten to the theme's text color under the pointer, without an underline, and dim while clicked. Enter and Space open them, and screen readers announce them as links. The copyright opens thekiller.net.
+- The footer's version, PORTABLE and copyright links brighten to the theme's text color under the pointer, without an underline, and turn red while clicked. Enter and Space open them, and screen readers announce them as links. The copyright opens thekiller.net.
 - The file dialog carries the wordmark and app icon in its title bar, keeps 16px at its sides with its panes 8px apart, and puts File type on the File name row. Its recent locations list drops straight from the path box like a dropdown, and the arrow turns red under the pointer.
 - Dropdown lists come straight off their box with square corners where they meet, keep their full shadow and carry the film grain, and a dropdown near the window's foot opens upward.
 - A confirmation that defaults to Cancel shows its action button in red, so the risky choice stands out.
@@ -63,7 +63,7 @@
 - Under 98SE, secondary buttons such as Cancel stand raised like the main button beside them. The main button is Windows 98 gray with black text instead of the accent color, and every button sinks when pressed.
 - Under 98SE, the button Enter presses has Windows 98's black frame, and button bevels meet at their inner corners as Windows 98 draws them.
 - Under 98SE, the app icon in a dialog's title bar is 19px instead of 16, so it fills the bar.
-- Under 98SE, the theme menu's rows have 4px of padding with a 4px gap between them, so they read less cramped.
+- Under 98SE, the theme menu's rows have 4px of padding with a 4px gap between them.
 
 ### Added
 
