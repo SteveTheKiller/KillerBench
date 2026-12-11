@@ -1840,6 +1840,8 @@ internal static class Program
                         ((TextBlock)window.FindName("CheckDetailTitle")).Text == KillerBench.Controls.LocalizedText.Workflow(tool.Kind) &&
                         Grid.GetColumn(listPane) == 0 && Grid.GetColumn(detailPane) == 2 &&
                         listPane.TranslatePoint(new Point(0, 0), detailPane).X < 0 &&
+                        new[] { listPane, detailPane }.All(pane => pane is Border { Child: Grid layers } &&
+                            layers.Children.OfType<Border>().Any(grain => grain.Style == window.FindResource("FlyoutGrain"))) &&
                         !((FrameworkElement)window.FindName("CategoryWorkflow")).IsVisible &&
                         ((FrameworkElement)window.FindName("MainGo")).Parent is StackPanel { Parent: Grid header } && Grid.GetColumn((UIElement)((FrameworkElement)window.FindName("MainGo")).Parent) == 2 &&
                         header.Children.Contains((UIElement)window.FindName("ToolArt")),

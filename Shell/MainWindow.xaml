@@ -421,6 +421,7 @@
               <Grid.ColumnDefinitions><ColumnDefinition Width="230"/><ColumnDefinition Width="8"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
               <!-- The area's checks, one line each. The highlighted one is the check Start check runs. -->
               <Border x:Name="CheckListPane" Grid.Column="0" Background="{DynamicResource PaneBrush}" BorderBrush="{DynamicResource PaneBorderBrush}" BorderThickness="1" CornerRadius="{DynamicResource ControlCornerRadius}">
+                <Grid>
                 <ScrollViewer Style="{StaticResource OverlayScrollViewer}" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                   <ListBox x:Name="CheckRows" ItemsSource="{Binding ItemsSource, ElementName=CategoryWorkflow}" SelectedItem="{Binding SelectedItem, ElementName=CategoryWorkflow, Mode=TwoWay}"
                            Background="Transparent" BorderThickness="0" Margin="4" SelectionChanged="OnCheckRowSelected" AutomationProperties.Name="{DynamicResource Str_Advanced_Workflows}"
@@ -447,9 +448,14 @@
                     </Style></ListBox.ItemContainerStyle>
                   </ListBox>
                 </ScrollViewer>
+                <!-- The same film grain the check rows carried before they became a list. -->
+                <Border Style="{StaticResource FlyoutGrain}"/>
+                </Grid>
               </Border>
               <!-- The highlighted check's name, then its options, consent and the area's extra tools. -->
               <Border x:Name="CheckDetailPane" Grid.Column="2" Background="{DynamicResource PaneBrush}" BorderBrush="{DynamicResource PaneBorderBrush}" BorderThickness="1" CornerRadius="{DynamicResource ControlCornerRadius}">
+              <Grid>
+              <Border Style="{StaticResource FlyoutGrain}"/>
               <ScrollViewer x:Name="ToolScroll" Style="{StaticResource OverlayScrollViewer}" Padding="12"
                             VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="{Binding Text, ElementName=CheckDetailTitle}">
               <StackPanel x:Name="CheckDetailBody">
@@ -1100,6 +1106,7 @@
               <TextBox x:Name="KnowledgeContext" AutomationProperties.Name="{DynamicResource Str_Knowledge_ContextLabel}" ToolTip="{DynamicResource Str_Knowledge_ContextTip}" Margin="0,0,0,8"/>
               <Button x:Name="KnowledgeActionsButton" Content="{DynamicResource Str_Knowledge_PackActions}" Click="OnKnowledgeMenu" HorizontalAlignment="Left"/>
             </StackPanel></Expander></StackPanel></Expander></StackPanel></ScrollViewer>
+              </Grid>
               </Border>
             </Grid>
           </Grid>
