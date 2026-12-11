@@ -89,10 +89,10 @@
                 </Border>
 
                 <StackPanel x:Name="SettingsBody" Grid.Row="1" Margin="8,8,8,8">
-                    <!-- -4 on top takes back the 15px line box's leading above the capitals, as the confirm
-                         dialog's heading does, so the title sits 8px under the caption like the body's sides. -->
+                    <!-- -6 on top takes back the 15px line box's leading above the capitals, so the
+                         heading's capitals sit 8px under the caption row, the same as the body's sides. -->
                     <TextBlock Text="{DynamicResource Str_Settings_Title}" Foreground="{DynamicResource TextBrush}" FontSize="15"
-                               TextWrapping="Wrap" Margin="0,-4,0,8"/>
+                               TextWrapping="Wrap" Margin="0,-6,0,8"/>
 
                     <!-- Few options, so one narrow column: Behavior, Startup, then KillerMCP. -->
                     <TextBlock Text="{DynamicResource Str_Settings_Behavior}" Style="{StaticResource SettingsHeading}"/>

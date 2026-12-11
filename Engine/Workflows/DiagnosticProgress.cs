@@ -13,4 +13,10 @@ internal sealed class DiagnosticProgress(IProgress<string> observer) : IProgress
         try { StepProgress.Step(observer, done, total); }
         catch (Exception error) when (error is not OutOfMemoryException and not StackOverflowException) { }
     }
+
+    public void ReportPlan(IReadOnlyList<int> phaseTotals)
+    {
+        try { if (observer is IStepProgress steps) steps.ReportPlan(phaseTotals); }
+        catch (Exception error) when (error is not OutOfMemoryException and not StackOverflowException) { }
+    }
 }

@@ -185,6 +185,22 @@ internal static class CommonDiagnosticChecks
         Require(steps.Count == areaCount + 1 && steps.Select(step => step.Done).SequenceEqual(Enumerable.Range(0, areaCount + 1)) &&
             steps.All(step => step.Total == areaCount),
             "Diagnostic areas report their position as steps, from 0 of 49 to 49 of 49");
+        // A run in phases (areas, then repair checks) fills one bar once, never refilling from empty.
+        var plan = new StepPlan();
+        plan.SetPlan([49, 10]);
+        Require(plan.Fraction(0, 49) == 0 && plan.Fraction(49, 49) == 49d / 59 && plan.Fraction(0, 10) == 49d / 59 &&
+            plan.Fraction(5, 10) == 54d / 59 && plan.Fraction(10, 10) == 1, "A two-phase plan fills one bar in order");
+        plan.SetPlan([5, 5]);
+        Require(plan.Fraction(5, 5) == 0.5 && plan.Fraction(0, 5) == 0.5 && plan.Fraction(5, 5) == 1,
+            "Phases of equal size still advance when the count starts over");
+        Require(new StepPlan().Fraction(3, 4) == 0.75, "Without a plan a step fills its own fraction");
+        var planned = new List<IReadOnlyList<int>>();
+        var recipeSteps = new List<(int Done, int Total)>();
+        int recipeCount = FullSystemScan.RepairRecipes.Count;
+        await Workflows.RunAsync(WorkflowKind.CommonProblems, false, folder, progress: new StepRecorder(recipeSteps, planned), host: new PhaseHost());
+        Require(planned.Count == 1 && planned[0].SequenceEqual([FullSystemScan.DiagnosticAreas.Count, recipeCount]) &&
+            recipeSteps.Count == recipeCount + 1 && recipeSteps.Last() == (recipeCount, recipeCount),
+            "A full scan announces its areas and repair checks as two phases, then reports every repair check");
         var historyMessages = new List<string>();
         var history = await CommonDiagnostics.CheckAsync(progress: new InlineProgress(historyMessages.Add), collect: (scope, _) =>
             Task.FromResult<IReadOnlyList<WorkflowCheck>>([scope switch
@@ -287,9 +303,21 @@ internal static class CommonDiagnosticChecks
         public void Report(string value) => report(value);
     }
 
-    private sealed class StepRecorder(List<(int Done, int Total)> steps) : IProgress<string>, IStepProgress
+    private sealed class StepRecorder(List<(int Done, int Total)> steps, List<IReadOnlyList<int>>? plans = null) : IProgress<string>, IStepProgress
     {
         public void Report(string value) { }
         public void ReportStep(int done, int total) => steps.Add((done, total));
+        public void ReportPlan(IReadOnlyList<int> phaseTotals) => plans?.Add(phaseTotals);
+    }
+
+    // Every area and repair check reads clear, so the full scan walks both phases without repairing anything.
+    private sealed class PhaseHost : IWorkflowHost
+    {
+        public Task<IReadOnlyList<WorkflowCheck>> InspectAsync(WorkflowKind kind, CancellationToken token) =>
+            Task.FromResult<IReadOnlyList<WorkflowCheck>>([new("Fixture area", CheckState.Clear, "fixture")]);
+        public Task<WorkflowCheck> CheckIntegrityAsync(RepairKind kind, IProgress<string>? progress, CancellationToken token) =>
+            Task.FromResult(new WorkflowCheck(kind.ToString(), CheckState.Clear, "fixture"));
+        public Task<RepairResult> RepairAsync(RepairKind kind, string folder, IProgress<string>? progress, CancellationToken token) =>
+            throw new Exception("No repair in a clear scan");
     }
 }

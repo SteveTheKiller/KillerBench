@@ -302,6 +302,9 @@ public static class Workflows
         await Save();
         try
         {
+            // A full scan walks its diagnostic areas, then its repair checks: one bar covers both.
+            if (kind == WorkflowKind.CommonProblems)
+                StepProgress.Plan(progress, diagnosticScopes?.Count ?? FullSystemScan.DiagnosticAreas.Count, plannedRecipes.Count);
             progress?.Report("Checking this PC's current state...");
             checks.AddRange(await Inspect().ConfigureAwait(false));
             bool missingInspection = checks.Count == 0;

@@ -51,11 +51,12 @@ public partial class MainWindow
         ScanProgressSlide.BeginAnimation(System.Windows.Media.TranslateTransform.XProperty, scanProgressSweep);
     }
 
-    /// <summary>The engine's position in the run: the bar stops sweeping and fills to done of total. A run with
-    /// phases (areas, then repair checks) fills once per phase.</summary>
-    private void SetScanFraction(int done, int total)
+    /// <summary>The engine's position in the whole run, 0 to 1: the bar stops sweeping and fills to it.
+    /// ShellProgress folds a run's phases (a full scan's areas, then its repair checks) into one fraction.</summary>
+    private void SetScanFraction(double fraction)
     {
-        if (ScanProgress is null || !workflowOutputActive || total <= 0) return;
+        if (ScanProgress is null || !workflowOutputActive) return;
+        fraction = Math.Clamp(fraction, 0, 1);
         if (!scanFractionShown)
         {
             scanFractionShown = true;
@@ -64,9 +65,9 @@ public partial class MainWindow
         }
         double track = ((System.Windows.FrameworkElement)ScanProgressFill.Parent).ActualWidth;
         if (track <= 0) track = 160;
-        ScanProgressFill.Width = track * Math.Clamp(done, 0, total) / total;
+        ScanProgressFill.Width = track * fraction;
         System.Windows.Automation.AutomationProperties.SetHelpText(ScanProgress,
-            done.ToString(System.Globalization.CultureInfo.CurrentCulture) + " / " + total.ToString(System.Globalization.CultureInfo.CurrentCulture));
+            fraction.ToString("P0", System.Globalization.CultureInfo.CurrentCulture));
     }
 
     // The footer bar takes you back to the run: Home for a part scan, the live output for anything else.
