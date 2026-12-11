@@ -311,9 +311,10 @@ public partial class MainWindow
         return null;
     }
 
+    // Only a maintenance tool's own report offers it. A full scan's findings are device faults, event
+    // history and the like; sending them to Cleanup only looked like the scan had picked a next step.
     private static bool HasMaintenanceOptions(WorkflowResult result) =>
-        result.Summary.ReviewItems > 0 && (result.Kind == WorkflowKind.CommonProblems ||
-            MaintenanceWorkflows.Contains(result.Kind));
+        result.Summary.ReviewItems > 0 && MaintenanceWorkflows.Contains(result.Kind);
 
     private static bool HasSecurityOptions(WorkflowResult result) =>
         result.Summary.ReviewItems > 0 && SecurityWorkflows.Contains(result.Kind);
@@ -383,6 +384,8 @@ public partial class MainWindow
         ("Restart when convenient, then run this workflow again to verify and continue.", "Str_Guidance_Restart"),
         ("Review the saved journal before starting another repair; the previous operation may be incomplete.", "Str_Guidance_Interrupted"),
         ("Open an administrator terminal and rerun this workflow to complete its checks.", "Str_Guidance_AdminCli"),
+        ("Run KillerBench as administrator, then open this check and select Start check again.", "Str_Guidance_Admin"),
+        // Journals saved before the button was renamed still carry the old words.
         ("Run KillerBench as administrator, then select this check and select Run diagnosis again.", "Str_Guidance_Admin"),
         ("Review the new results before enabling repairs.", "Str_Guidance_ReviewBeforeRepairs"),
         ("This workflow performs checks only; no repair or deletion is selected.", "Str_Guidance_ChecksOnly"),

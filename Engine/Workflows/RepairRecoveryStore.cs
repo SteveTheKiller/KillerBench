@@ -25,7 +25,7 @@ public sealed class RepairRecoveryStore(string folder, Func<CancellationToken, T
         var boot = await readBoot(token).ConfigureAwait(false);
         if (previous?.Pending == true && (previous.Machine != Environment.MachineName || previous.Boot is null || boot is null ||
             boot.RecordId == previous.Boot.RecordId || boot.StartedUtc <= previous.Boot.StartedUtc))
-            throw new InvalidOperationException("A previous repair may still be completing inside Windows. Restart Windows and run diagnosis again before repairing. If startup evidence is unavailable, review the recovery record. Recovery journal: " + previous.JournalPath);
+            throw new InvalidOperationException("A previous repair may still be completing inside Windows. Restart Windows and check again before repairing. If startup evidence is unavailable, review the recovery record. Recovery journal: " + previous.JournalPath);
         active = new(1, Environment.MachineName, journalPath, true, boot);
         await SaveAsync(active, token).ConfigureAwait(false);
     }

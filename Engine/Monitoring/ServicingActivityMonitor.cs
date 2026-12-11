@@ -126,6 +126,7 @@ public static class ServicingActivityMonitor
         for (int sequence = 1; sequence <= options.Samples; sequence++)
         {
             token.ThrowIfCancellationRequested();
+            KillerBench.Engine.Workflows.StepProgress.Step(progress, sequence - 1, options.Samples);
             progress?.Report($"Collecting servicing activity snapshot {sequence} of {options.Samples}.");
             progress?.Report("Reading bounded servicing process activity...");
             var checks = new List<WorkflowCheck> { await provider.ReadProcessesAsync(token).ConfigureAwait(false) };
@@ -153,6 +154,7 @@ public static class ServicingActivityMonitor
             if (sequence < options.Samples)
                 await Task.Delay(TimeSpan.FromSeconds(options.RefreshSeconds), token).ConfigureAwait(false);
         }
+        KillerBench.Engine.Workflows.StepProgress.Step(progress, options.Samples, options.Samples);
         return snapshots.AsReadOnly();
     }
 }

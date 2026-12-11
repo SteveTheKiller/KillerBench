@@ -54,7 +54,8 @@ public partial class MainWindow
         var capabilities = CapabilitiesForWorkflow(workflow.Kind);
         string[] labels = capabilities.Where(capability => capability.Status != Engine.Validation.NativeCapabilityStatus.DiagnosticOnly)
             .Select(capability => Controls.LocalizedText.Get("Str_NativeLab_" + capability.Status)).Distinct(StringComparer.Ordinal).ToArray();
-        NativeCapabilityStatus.Text = labels.Length == 0
+        // The risk line belongs to the repair box; a check that only reads says so instead.
+        NativeCapabilityStatus.Text = labels.Length == 0 || !repairOffered
             ? Controls.LocalizedText.Get("Str_NativeLab_DiagnosticOnly") : string.Join("; ", labels);
         NativeCapabilityStatus.ToolTip = NativeCapabilityDetails(workflow.Kind);
         NativeCapabilityStatus.Visibility = Visibility.Visible;

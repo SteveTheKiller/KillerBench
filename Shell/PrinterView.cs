@@ -114,7 +114,7 @@ public partial class MainWindow
             PrintJobCancelConsent.IsEnabled = false;
             string rawStatus = items.Length == 0
                 ? "No visible print job is currently reported as Error or Blocked. No job changed."
-                : items.Length + " cancellation candidate(s) found. Select one, confirm the exact cancellation, then select Run diagnosis.";
+                : items.Length + " cancellation candidate(s) found. Select one, confirm the exact cancellation, then select Start check.";
             AppendWorkflowOutput("PRINT JOB REVIEW\n" + rawStatus + "\nCandidates: " +
                 (items.Length == 0 ? "None" : string.Join("; ", items.Select(item =>
                 {

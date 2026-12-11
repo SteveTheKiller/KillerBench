@@ -270,7 +270,7 @@ public static class Workflows
             WorkflowKind.ScheduledTasks => "Inventory visible scheduled tasks, states and reported principals. No tasks are started, registered or changed. Actions, triggers and execution success are not verified.",
             WorkflowKind.ComponentCleanup => "Analyze whether Windows recommends component-store cleanup. Optional maintenance removes superseded components immediately, then analyzes again. No ResetBase or manual WinSxS deletion. No automatic undo; reclaimed disk space is not measured.",
             _ => throw new ArgumentOutOfRangeException(nameof(kind))
-        }) + "\n\nReview the selected tool's options before selecting Run diagnosis. Only supported actions described above are available. No automatic restart. Workflow results and any repair outcomes are saved locally.";
+        }) + "\n\nReview the selected tool's options before selecting Start check. Only supported actions described above are available. No automatic restart. Workflow results and any repair outcomes are saved locally.";
 
     public static async Task<WorkflowResult> RunAsync(WorkflowKind kind, bool autoRepair, string folder,
         IProgress<string>? progress = null, IWorkflowHost? host = null, IReadOnlyCollection<string>? selectedRecipes = null,

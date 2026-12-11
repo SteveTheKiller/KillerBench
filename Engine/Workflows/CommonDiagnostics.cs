@@ -40,6 +40,7 @@ public static class CommonDiagnostics
             token.ThrowIfCancellationRequested();
             string label = CommonDiagnosticCatalog.Get(scope).Title;
             int firstFinding = findings.Count;
+            StepProgress.Step(progress, scopeIndex, scopes.Count);
             progress?.Report($"Diagnostic area {scopeIndex + 1} of {scopes.Count}: {label}...");
             using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token);
             deadline.CancelAfter(limit);
@@ -88,6 +89,7 @@ public static class CommonDiagnostics
             }
             if (collected.Length > 20) progress?.Report("Additional findings are retained in the workflow journal and final report.");
         }
+        StepProgress.Step(progress, scopes.Count, scopes.Count);
         return findings.AsReadOnly();
     }
 

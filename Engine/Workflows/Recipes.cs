@@ -237,6 +237,7 @@ public static class RecipeEngine
         for (int recipeIndex = 0; recipeIndex < recipes.Count; recipeIndex++)
         {
             var recipe = recipes[recipeIndex];
+            StepProgress.Step(progress, recipeIndex, recipes.Count);
             progress?.Report($"Repair check {recipeIndex + 1} of {recipes.Count}: {recipe.Title}...");
             if (token.IsCancellationRequested)
                 results.Add(new(recipe.Id, recipe.Version, RecipeOutcome.Canceled, null, null, "Stopped before this recipe."));
@@ -342,6 +343,7 @@ public static class RecipeEngine
             progress?.Report(recipe.Title + ": " + results[^1].Outcome + ". " + results[^1].Detail);
             if (checkpoint is not null) await SaveAsync([.. results]).ConfigureAwait(false);
         }
+        StepProgress.Step(progress, recipes.Count, recipes.Count);
         return [.. results];
     }
 

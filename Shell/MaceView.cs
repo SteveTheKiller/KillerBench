@@ -70,7 +70,7 @@ public partial class MainWindow
         MacePackageRemovalEligibility eligibility = MacePackageRemoval.Evaluate(maceReview, selected.Identity);
         string text = "APP REMOVAL PACKAGE PLAN / " + (eligibility.Eligible ? "ELIGIBLE" : "BLOCKED") +
             "\n" + selected.Label + "\nPackage: " + selected.Identity + "\n\n" + eligibility.Detail +
-            "\n\nRun diagnosis stays review-only. The separate red removal control requires its own confirmation and repeats fresh exact evidence before one request.";
+            "\n\nStart check stays review-only. The separate red removal control requires its own confirmation and repeats fresh exact evidence before one request.";
         BeginWorkflowOutput(WorkflowKind.Mace);
         AppendWorkflowOutput(text);
         string status = eligibility.Eligible
@@ -80,7 +80,7 @@ public partial class MainWindow
         {
             new WorkflowCheck("Selected package safeguards", eligibility.Eligible ? CheckState.Information : CheckState.Unknown, eligibility.Detail),
             new WorkflowCheck("Removal boundary", CheckState.Information,
-                "Run diagnosis remains review-only. Any removal requires the separate red control, its own consent and a second confirmation after fresh safeguards pass.")
+                "Start check remains review-only. Any removal requires the separate red control, its own consent and a second confirmation after fresh safeguards pass.")
         };
         RegisterWorkflowResult(new WorkflowResult(WorkflowKind.Mace, Environment.MachineName, DateTimeOffset.UtcNow,
             status, checks, [], "Read-only app removal package plan. No journal was written."), "App removal package plan");

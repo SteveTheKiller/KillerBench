@@ -105,7 +105,7 @@ public static class WorkflowReport
             result.Actions.Count > 0 ? result.Actions[^1].NextAction :
             result.Status.StartsWith("Stopped", StringComparison.Ordinal) ? "Review the saved journal before starting another repair; the previous operation may be incomplete." :
             Enum.IsDefined(result.Kind) && Workflows.Scopes(result.Kind).Length > 0 && result.Checks.Any(c => c.Name == "Administrator" && c.State == CheckState.Attention) ?
-                (commandLine ? "Open an administrator terminal and rerun this workflow to complete its checks. " : "Run KillerBench as administrator, then select this check and select Run diagnosis again. ") +
+                (commandLine ? "Open an administrator terminal and rerun this workflow to complete its checks. " : "Run KillerBench as administrator, then open this check and select Start check again. ") +
                 (Workflows.SupportsRepair(result.Kind) ? "Review the new results before enabling repairs." : "This workflow performs checks only; no repair or deletion is selected.") :
             result.RecoveryPlan.Action == RecoveryNextAction.ConfigureRepairOptions ? "Choose the exact repair target and required options, review its effects, then confirm that specific repair. The generic automatic-repair switch will not run it." :
             result.RecoveryPlan.Action == RecoveryNextAction.ReviewAvailableRepairs ? (commandLine ? "Rerun this workflow with --auto-repair to run eligible repairs." : result.Kind == WorkflowKind.ComponentCleanup ? "Select Run recommended cleanup, then select Run repair to perform the recommended maintenance." : "Select Auto-repair confirmed issues, then select Run repair to run eligible repairs.") :

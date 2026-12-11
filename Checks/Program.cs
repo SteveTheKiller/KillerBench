@@ -645,8 +645,8 @@ internal static class Program
             Require(window.FindName("TimeRecoverButton") is Button { Content: "Check interrupted time change" } &&
                 window.FindName("CopyProfileBackupButton") is Button { Content: "Copy and verify" },
                 "Time and Profiles controls resolve their localizable English resources");
-            Require(window.FindName("PrivacyBooleanApply") is CheckBox { Content: "Apply when I select Run diagnosis" } &&
-                window.FindName("BitLockerEncryptConsent") is CheckBox { Content: "Back up the selected recovery key, then start encryption when I select Run diagnosis" },
+            Require(window.FindName("PrivacyBooleanApply") is CheckBox { Content: "Apply when I select Start check" } &&
+                window.FindName("BitLockerEncryptConsent") is CheckBox { Content: "Back up the selected recovery key, then start encryption when I select Start check" },
                 "Privacy and BitLocker safety controls resolve their localizable English resources");
             Require(window.FindName("EventChannelEnableConsent") is CheckBox { Content: "Enable this channel after fresh checks" } &&
                 window.FindName("AudioDirectionChoice") is ComboBox { Items.Count: 3 } audioDirections &&
@@ -657,7 +657,7 @@ internal static class Program
             Require(window.FindName("ComponentCleanupSettings") is TextBlock { Text: "The Run button checks whether Windows recommends cleanup. Optional cleanup removes superseded components immediately; no automatic undo or restart. Reclaimed space is not measured." } &&
                 window.FindName("ReviewDuplicatesButton") is Button { Content: "Find duplicates" } &&
                 window.FindName("ComputerRenameConsent") is CheckBox { Content: "Rename this workgroup PC after fresh checks" } &&
-                window.FindName("MainGo") is Button { Content: "Run diagnosis" },
+                window.FindName("MainGo") is Button { Content: "Start check" },
                 "Cleanup, file review, computer name and primary action controls resolve their localizable English resources");
             Require(window.FindName("TaskDraftExpander") is Expander { Header: "New task draft" } &&
                 window.FindName("TaskRegistrationConsent") is CheckBox { Content: "Create this disabled Local System task after fresh checks" } &&
@@ -674,7 +674,7 @@ internal static class Program
                 window.FindName("ThirdPartyUpdateAgreements") is CheckBox { Content: "Accept the selected package and source agreements" },
                 "Windows and third-party update controls resolve their localizable English resources");
             Require(window.FindName("SecurityVirtualization") is CheckBox { Content: "VBS, memory integrity and Credential Guard" } &&
-                window.FindName("DefenderScanConsent") is CheckBox { Content: "Start the selected scan when I select Run diagnosis" } &&
+                window.FindName("DefenderScanConsent") is CheckBox { Content: "Start the selected scan when I select Start check" } &&
                 window.FindName("FirewallProfileApply") is CheckBox { Content: "Apply selected local profiles after fresh policy checks" },
                 "Security scan and Firewall profile controls resolve their localizable English resources");
             Require(window.FindName("RecipeSelectionPanel") is Expander { Header: "Choose checks (advanced)" } &&
@@ -807,7 +807,8 @@ internal static class Program
                 FindTextBlocks(window).Any(block => block.Text == "KillerBench can fix this for you." && ShownInReport(block)),
                 "The results page leads with a plain verdict that says KillerBench can fix it");
             var fixButton = FindButtons(window).Single(button => Equals(button.Content, "Fix it"));
-            var maintenanceNavigation = FindButtons(window).Single(button => Equals(button.Content, "Review maintenance options"));
+            Require(!FindButtons(window).Any(button => Equals(button.Content, "Review maintenance options")),
+                "A full scan report offers no jump to Maintenance > Cleanup");
             Require(ShownInReport(fixButton) && !FindButtons(window).Any(button => Equals(button.Content, "Fix now") && ShownInReport(button)) &&
                 !FindButtons(window).Any(button => Equals(button.Content, "Review System files repair")),
                 "A fixable result shows one Fix button and no second repair handoff, and nothing runs before Fix now");
@@ -821,12 +822,6 @@ internal static class Program
             window.UpdateLayout();
             Require(ShownInReport(fixButton) && !FindButtons(window).Any(button => Equals(button.Content, "Fix now") && ShownInReport(button)),
                 "Cancel puts the Fix button back without running anything");
-            maintenanceNavigation.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-            window.UpdateLayout();
-            Require(window.FindName("CategoryList") is ListBox { SelectedItem: not null } maintenanceCategories && maintenanceCategories.SelectedItem.ToString() == "Maintenance" &&
-                window.FindName("MainWorkflow") is ComboBox { SelectedItem: WorkflowDefinition { Kind: WorkflowKind.Cleanup } } &&
-                window.FindName("MainAutoRepair") is CheckBox { IsChecked: not true, IsEnabled: false },
-                "Full-scan reports lead to unapproved Maintenance options");
             var mixed = new WorkflowResult(WorkflowKind.CommonProblems, "smoke", DateTimeOffset.UtcNow, "Needs attention",
                 [new("File repair", CheckState.Repairable, "Fixture repair option", RepairKind.SystemFiles),
                  new("Print repair", CheckState.Repairable, "Fixture repair option", RepairKind.PrintSpooler)], [], "smoke-journal.json");
@@ -868,7 +863,7 @@ internal static class Program
             window.UpdateLayout();
             Require(window.FindName("MainWorkflow") is ComboBox { SelectedItem: WorkflowDefinition { Kind: WorkflowKind.BrowserExtensions } } &&
                 window.FindName("MainAutoRepair") is CheckBox { IsChecked: not true, IsEnabled: false },
-                "Installed-applications handoff routes browser review through Run diagnosis without repair consent");
+                "Installed-applications handoff routes browser review through Start check without repair consent");
             var browserReport = new WorkflowResult(WorkflowKind.BrowserExtensions, "smoke", DateTimeOffset.UtcNow,
                 "Browser extension identities reviewed; no browser or extension changed",
                 [new("Browser extension inventory", CheckState.Information, "1 extension identity collected."),
@@ -926,7 +921,7 @@ internal static class Program
                 FindTextBlocks(window).Any(block => block.Text.Contains("No transfer was resumed", StringComparison.Ordinal)),
                 "Background transfer reviews have a readable report that preserves the no-change boundary");
             var printJobReport = new WorkflowResult(WorkflowKind.Printing, "smoke", DateTimeOffset.UtcNow,
-                "1 cancellation candidate found. Select one, confirm the exact cancellation, then select Run diagnosis.",
+                "1 cancellation candidate found. Select one, confirm the exact cancellation, then select Start check.",
                 [new("Print-job evidence", CheckState.Clear, "A complete bounded snapshot of current print jobs was collected."),
                  new("Cancellation candidates", CheckState.Attention, "1 exact Error or Blocked print job candidate was retained for review."),
                  new("Change boundary", CheckState.Information, "No print job was canceled, restarted, paused, resumed, or otherwise changed.")], [], "read-only");
@@ -1629,7 +1624,7 @@ internal static class Program
             var mainAction = (Button)window.FindName("MainGo");
             var automaticRepair = (CheckBox)window.FindName("MainAutoRepair");
             Require(categories.SelectedItem?.ToString() == "Diagnostics" && allTools.SelectedItem is WorkflowDefinition { Kind: WorkflowKind.CommonProblems } &&
-                mainAction.Content is "Run diagnosis" && mainAction.ToolTip is string { Length: > 0 },
+                mainAction.Content is "Start check" && mainAction.ToolTip is string { Length: > 0 },
                 "KillerBench opens on Diagnostics with the diagnosis-first Full system scan action");
             categories.SelectedItem = categories.Items.Cast<object>().Single(category => category.ToString() == "Repair");
             Pump();
@@ -1755,7 +1750,7 @@ internal static class Program
                             "One supported exact package is presented as one selected plan choice with separate removal recovery");
                         ((Button)window.FindName("MaceReviewPackage")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
                         Require(text.Text.Contains("APP REMOVAL PACKAGE PLAN / ELIGIBLE") &&
-                            text.Text.Contains("Run diagnosis stays review-only"),
+                            text.Text.Contains("Start check stays review-only"),
                             "App removal package plan remains separate from the destructive action");
                         removalConsent.IsChecked = true;
                         Require(removePackage.IsEnabled, "The red app removal package action needs explicit consent after an eligible review");
@@ -2087,9 +2082,9 @@ internal static class Program
                 while (!((Button)window.FindName("MainGo")).IsEnabled && DateTime.UtcNow < deadline) Pump();
                 string nameOutput = ((TextBox)window.FindName("EvidenceBox")).Text;
                 Require(((Button)window.FindName("MainGo")).IsEnabled && nameOutput.Contains("Name review completed; no rename performed") &&
-                    nameOutput.Contains("Current name: " + Environment.MachineName), "Live desktop name review completes and restores Run diagnosis");
+                    nameOutput.Contains("Current name: " + Environment.MachineName), "Live desktop name review completes and restores Start check");
                 Capture(window, Path.Combine(scratch, "computer-name-result.png"));
-                Console.WriteLine("PASS: opt-in native read-only computer name review through desktop Run diagnosis.");
+                Console.WriteLine("PASS: opt-in native read-only computer name review through desktop Start check.");
                 typeof(KillerBench.Shell.MainWindow).GetMethod("OnSample", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.Invoke(window, [window, new RoutedEventArgs()]);
             }
             var mainWorkflowForTime = (ComboBox)window.FindName("MainWorkflow");
@@ -2486,6 +2481,21 @@ internal static class Program
             Require(categories.SelectedItem?.ToString() == "Updates" && allTools.SelectedItem is WorkflowDefinition { Kind: WorkflowKind.AvailableUpdates } &&
                 automaticRepair.IsChecked != true,
                 "Update reports open the exact Maintenance tool without selecting installation");
+            // A full scan never knew which maintenance tool its findings meant, so it offers no blind jump to Cleanup.
+            var scanWorkflow = new WorkflowResult(WorkflowKind.CommonProblems, "fixture", DateTimeOffset.UtcNow, "Needs attention",
+                [new("Device faults", CheckState.Attention, "Device review required.")], [], "fixture-journal.json");
+            typeof(KillerBench.Shell.MainWindow).GetMethod("RenderWorkflowReport", flags)!.Invoke(window, [scanWorkflow]);
+            Require(!FindButtons(window).Any(button => Equals(button.Content, "Review maintenance options")),
+                "A full scan report does not send attention findings to Maintenance > Cleanup");
+            // A check with no repair hides the auto-repair box instead of graying it out.
+            typeof(KillerBench.Shell.MainWindow).GetMethod("OpenAreaTool", flags)!.Invoke(window, [WorkflowKind.Cleanup]);
+            Pump();
+            Require(window.FindName("MainAutoRepair") is CheckBox { Visibility: Visibility.Collapsed },
+                "Cleanup, which has no repair, shows no auto-repair box");
+            typeof(KillerBench.Shell.MainWindow).GetMethod("OpenAreaTool", flags)!.Invoke(window, [WorkflowKind.Wmi]);
+            Pump();
+            Require(window.FindName("MainAutoRepair") is CheckBox { Visibility: Visibility.Visible, IsEnabled: true },
+                "WMI repository, which has a repair, shows an enabled auto-repair box");
             Capture(window, Path.Combine(scratch, "workflow-outcome.png"));
             window.Close();
             Console.WriteLine("PASS: UI construction, sample labeling, console and report output, all 14 themes, panels, and theme menu.");

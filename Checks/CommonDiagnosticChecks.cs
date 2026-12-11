@@ -177,6 +177,14 @@ internal static class CommonDiagnosticChecks
             messages.Any(message => message.Contains("Device faults: 1 findings; 1 require review")) &&
             messages.Any(message => message.Contains("Vitals: Unknown")) && messages.Any(message => message.Contains("TimeConfiguration: Attention")),
             "Live progress shows overall position, completed findings and collection failures before the final report");
+        // The footer bar fills from the engine's own count, so a step-aware observer sees every area start and the last one finish.
+        var steps = new List<(int Done, int Total)>();
+        await CommonDiagnostics.CheckAsync(progress: new StepRecorder(steps), collect: (scope, _) =>
+            Task.FromResult<IReadOnlyList<WorkflowCheck>>([new(scope.ToString(), CheckState.Clear, "fixture", null, raw)]));
+        int areaCount = Enum.GetValues<CommonDiagnosticScope>().Length;
+        Require(steps.Count == areaCount + 1 && steps.Select(step => step.Done).SequenceEqual(Enumerable.Range(0, areaCount + 1)) &&
+            steps.All(step => step.Total == areaCount),
+            "Diagnostic areas report their position as steps, from 0 of 49 to 49 of 49");
         var historyMessages = new List<string>();
         var history = await CommonDiagnostics.CheckAsync(progress: new InlineProgress(historyMessages.Add), collect: (scope, _) =>
             Task.FromResult<IReadOnlyList<WorkflowCheck>>([scope switch
@@ -277,5 +285,11 @@ internal static class CommonDiagnosticChecks
     private sealed class InlineProgress(Action<string> report) : IProgress<string>
     {
         public void Report(string value) => report(value);
+    }
+
+    private sealed class StepRecorder(List<(int Done, int Total)> steps) : IProgress<string>, IStepProgress
+    {
+        public void Report(string value) { }
+        public void ReportStep(int done, int total) => steps.Add((done, total));
     }
 }

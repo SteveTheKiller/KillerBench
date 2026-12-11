@@ -25,6 +25,8 @@ public partial class MainWindow
         {
             ScanProgress.Visibility = System.Windows.Visibility.Collapsed;
             ScanProgressSlide.BeginAnimation(System.Windows.Media.TranslateTransform.XProperty, null);
+            scanFractionShown = false;
+            ScanProgressFill.Width = ScanSweepWidth;
             return;
         }
         ScanProgressLabel.Text = name;
@@ -32,10 +34,39 @@ public partial class MainWindow
         ScanProgress.ToolTip = EvidenceTitle.Text;
         if (ScanProgress.Visibility == System.Windows.Visibility.Visible) return;
         ScanProgress.Visibility = System.Windows.Visibility.Visible;
+        StartScanSweep();
+    }
+
+    private const double ScanSweepWidth = 48;
+    private bool scanFractionShown;
+
+    // Until the engine reports a count the bar sweeps, since there is nothing true to fill it with.
+    private void StartScanSweep()
+    {
+        scanFractionShown = false;
+        ScanProgressFill.Width = ScanSweepWidth;
         // With Windows animations off the bar holds still in the middle instead of sweeping.
         if (!System.Windows.SystemParameters.ClientAreaAnimation) { ScanProgressSlide.X = 56; return; }
         scanProgressSweep ??= new(-48, 160, TimeSpan.FromSeconds(1.4)) { RepeatBehavior = System.Windows.Media.Animation.RepeatBehavior.Forever };
         ScanProgressSlide.BeginAnimation(System.Windows.Media.TranslateTransform.XProperty, scanProgressSweep);
+    }
+
+    /// <summary>The engine's position in the run: the bar stops sweeping and fills to done of total. A run with
+    /// phases (areas, then repair checks) fills once per phase.</summary>
+    private void SetScanFraction(int done, int total)
+    {
+        if (ScanProgress is null || !workflowOutputActive || total <= 0) return;
+        if (!scanFractionShown)
+        {
+            scanFractionShown = true;
+            ScanProgressSlide.BeginAnimation(System.Windows.Media.TranslateTransform.XProperty, null);
+            ScanProgressSlide.X = 0;
+        }
+        double track = ((System.Windows.FrameworkElement)ScanProgressFill.Parent).ActualWidth;
+        if (track <= 0) track = 160;
+        ScanProgressFill.Width = track * Math.Clamp(done, 0, total) / total;
+        System.Windows.Automation.AutomationProperties.SetHelpText(ScanProgress,
+            done.ToString(System.Globalization.CultureInfo.CurrentCulture) + " / " + total.ToString(System.Globalization.CultureInfo.CurrentCulture));
     }
 
     // The footer bar takes you back to the run: Home for a part scan, the live output for anything else.
@@ -291,8 +322,13 @@ public partial class MainWindow
         { MainAutoRepair.IsEnabled = false; MainAutoRepair.IsChecked = false; }
         if (servicingMonitor || packages || tasks || computerName || (storage && !storageRepair && !storageOptimization) || (systemRestore && !systemRestoreCreate) || cleanup || updates || privacy || bitlocker || profiles || timePreview || searchRebuild || eventChannelEnable || selectedPrinter || selectedPrintJob || mace || depot || debloat) MainAutoRepair.IsChecked = false;
         else CleanupRemove?.IsChecked = false;
+        // A check with no repair shows no repair box: a grayed box that can never be ticked only reads as broken.
+        repairOffered = MainAutoRepair.IsEnabled;
+        MainAutoRepair.Visibility = repairOffered ? System.Windows.Visibility.Visible : System.Windows.Visibility.Collapsed;
         UpdateMainActionLabel();
     }
+
+    private bool repairOffered;
 
     private void OnMainAutoRepairChanged(object sender, System.Windows.RoutedEventArgs e) => UpdateMainActionLabel();
 
@@ -695,7 +731,7 @@ public partial class MainWindow
         try
         {
             string folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "KillerBench", "Workflows");
-            var progress = new Progress<string>(AppendWorkflowOutput);
+            var progress = new ShellProgress(AppendWorkflowOutput, SetScanFraction);
             if (macePackageReconciliationRequested)
             {
                 string maceFolder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),

@@ -689,21 +689,23 @@
               </Expander>
             </StackPanel>
             <StackPanel x:Name="CleanupSettings" Visibility="Collapsed" Margin="0,0,0,6">
-              <WrapPanel>
-                <CheckBox x:Name="CleanupUserTemp" Content="{DynamicResource Str_Cleanup_UserTemp}" IsChecked="True" Margin="0,0,14,0"/>
-                <CheckBox x:Name="CleanupWindowsTemp" Content="{DynamicResource Str_Cleanup_WindowsTemp}" Margin="0,0,14,0"/>
-                <CheckBox x:Name="CleanupSystemTemp" Content="{DynamicResource Str_Cleanup_SystemTemp}" Margin="0,0,14,0" ToolTip="{DynamicResource Str_Cleanup_SystemTempTip}"/>
+              <!-- The targets sit in a three-column table, temp files first, then caches, then crash data,
+                   so every box lines up with the one above it. A long translation wraps inside its cell. -->
+              <UniformGrid Columns="3">
+                <CheckBox x:Name="CleanupUserTemp" Content="{DynamicResource Str_Cleanup_UserTemp}" IsChecked="True"/>
+                <CheckBox x:Name="CleanupWindowsTemp" Content="{DynamicResource Str_Cleanup_WindowsTemp}"/>
+                <CheckBox x:Name="CleanupSystemTemp" Content="{DynamicResource Str_Cleanup_SystemTemp}" ToolTip="{DynamicResource Str_Cleanup_SystemTempTip}"/>
                 <CheckBox x:Name="CleanupShaderCaches" Content="{DynamicResource Str_Cleanup_ShaderCaches}" ToolTip="{DynamicResource Str_Cleanup_ShaderCachesTip}"/>
-                <CheckBox x:Name="CleanupBrowserCaches" Content="{DynamicResource Str_Cleanup_BrowserCaches}" Margin="14,0,0,0" ToolTip="{DynamicResource Str_Cleanup_BrowserCachesTip}"/>
-                <CheckBox x:Name="CleanupOfficeCaches" Content="{DynamicResource Str_Cleanup_OfficeCaches}" Margin="14,0,0,0" ToolTip="{DynamicResource Str_Cleanup_OfficeCachesTip}"/>
-                <CheckBox x:Name="CleanupThumbnailCache" Content="{DynamicResource Str_Cleanup_ThumbnailCache}" Margin="14,0,0,0" ToolTip="{DynamicResource Str_Cleanup_ThumbnailCacheTip}"/>
-                <CheckBox x:Name="CleanupIconCache" Content="{DynamicResource Str_Cleanup_IconCache}" Margin="14,0,0,0" ToolTip="{DynamicResource Str_Cleanup_IconCacheTip}"/>
-                <CheckBox x:Name="CleanupErrorReports" Content="{DynamicResource Str_Cleanup_ErrorReports}" Margin="14,0,0,0" ToolTip="{DynamicResource Str_Cleanup_ErrorReportsTip}"/>
-                <CheckBox x:Name="CleanupCrashDumps" Content="{DynamicResource Str_Cleanup_CrashDumps}" Margin="14,0,0,0" ToolTip="{DynamicResource Str_Cleanup_CrashDumpsTip}"/>
-                <CheckBox x:Name="CleanupWindowsMinidumps" Content="{DynamicResource Str_Cleanup_WindowsMinidumps}" Margin="14,0,0,0" ToolTip="{DynamicResource Str_Cleanup_WindowsMinidumpsTip}"/>
-                <CheckBox x:Name="CleanupDeliveryOptimization" Content="{DynamicResource Str_Cleanup_DeliveryOptimization}" Margin="14,0,0,0" ToolTip="{DynamicResource Str_Cleanup_DeliveryOptimizationTip}"/>
-                <CheckBox x:Name="CleanupRecycleBin" Content="{DynamicResource Str_Cleanup_RecycleBin}" Margin="14,0,0,0" ToolTip="{DynamicResource Str_Cleanup_RecycleBinTip}"/>
-              </WrapPanel>
+                <CheckBox x:Name="CleanupBrowserCaches" Content="{DynamicResource Str_Cleanup_BrowserCaches}" ToolTip="{DynamicResource Str_Cleanup_BrowserCachesTip}"/>
+                <CheckBox x:Name="CleanupOfficeCaches" Content="{DynamicResource Str_Cleanup_OfficeCaches}" ToolTip="{DynamicResource Str_Cleanup_OfficeCachesTip}"/>
+                <CheckBox x:Name="CleanupThumbnailCache" Content="{DynamicResource Str_Cleanup_ThumbnailCache}" ToolTip="{DynamicResource Str_Cleanup_ThumbnailCacheTip}"/>
+                <CheckBox x:Name="CleanupIconCache" Content="{DynamicResource Str_Cleanup_IconCache}" ToolTip="{DynamicResource Str_Cleanup_IconCacheTip}"/>
+                <CheckBox x:Name="CleanupDeliveryOptimization" Content="{DynamicResource Str_Cleanup_DeliveryOptimization}" ToolTip="{DynamicResource Str_Cleanup_DeliveryOptimizationTip}"/>
+                <CheckBox x:Name="CleanupErrorReports" Content="{DynamicResource Str_Cleanup_ErrorReports}" ToolTip="{DynamicResource Str_Cleanup_ErrorReportsTip}"/>
+                <CheckBox x:Name="CleanupCrashDumps" Content="{DynamicResource Str_Cleanup_CrashDumps}" ToolTip="{DynamicResource Str_Cleanup_CrashDumpsTip}"/>
+                <CheckBox x:Name="CleanupWindowsMinidumps" Content="{DynamicResource Str_Cleanup_WindowsMinidumps}" ToolTip="{DynamicResource Str_Cleanup_WindowsMinidumpsTip}"/>
+                <CheckBox x:Name="CleanupRecycleBin" Content="{DynamicResource Str_Cleanup_RecycleBin}" ToolTip="{DynamicResource Str_Cleanup_RecycleBinTip}"/>
+              </UniformGrid>
               <WrapPanel Margin="0,6,0,0">
                 <TextBlock Text="{DynamicResource Str_Cleanup_MinimumAge}" VerticalAlignment="Center" Margin="0,0,8,0"/>
                 <Slider x:Name="CleanupAge" Minimum="1" Maximum="365" Value="7" TickFrequency="1" IsSnapToTickEnabled="True" Width="180" AutomationProperties.Name="{DynamicResource Str_Cleanup_MinimumAge}"/>

@@ -40,8 +40,15 @@
 - A confirmation heading that names a file, or holds letters the heading font can't draw, uses the interface font at 14px instead of mixing two faces.
 - A card or menu opened from a sidebar at the top or bottom of the window sits at the pane's right corner, under the buttons that open it.
 - Under 98SE, the theme menu's names sit level with their rings.
+- The footer bar fills as a full system scan, its repair checks or a servicing monitor work through their steps, instead of sliding back and forth, or standing still with Windows animations off.
+- A full system scan's report no longer offers Review maintenance options, which opened Cleanup whatever the scan had found.
+- A check with no repair hides the Auto-repair box instead of showing it grayed out.
+- In App Settings, the heading sits 8px under the title bar, like the body's sides.
 
 ### Changed
+
+- The main button reads Start check instead of Run diagnosis, everywhere it is named.
+- Cleanup's targets sit in a three-column table, so every box lines up with the one above it.
 
 - The Trash Polka Yellow accent is a bright yellow with dark text on selected rows and turned-on tiles, instead of a brownish gold.
 - The language menu stays open after you pick a language, and a pick that changes the reading direction turns the menu and moves it beside the rail.
