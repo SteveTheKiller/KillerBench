@@ -1601,7 +1601,7 @@ internal static class Program
             Pump();
             var listColumns = ((StackPanel)window.FindName("KsListHost")).Children.OfType<Grid>().Single();
             Require(shortcuts.Visibility == Visibility.Visible &&
-                listColumns.Children.OfType<StackPanel>().Sum(column => column.Children.OfType<Grid>().Count()) == 23 &&
+                listColumns.Children.OfType<StackPanel>().Sum(column => column.Children.OfType<Grid>().Count()) == 24 &&
                 ((Button)window.FindName("ShortcutButton")).ToolTip?.ToString() == KillerFamily.Layout.ShortcutHints.WithHint("Keyboard shortcuts", "F1"),
                 "Shortcut list and rail tooltip come from the shared binding table");
             ((Button)window.FindName("KsViewKeyboard")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
