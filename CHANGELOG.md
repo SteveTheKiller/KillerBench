@@ -49,6 +49,7 @@
 
 - The main button reads Start check instead of Run diagnosis, everywhere it is named.
 - Cleanup's targets sit in a three-column table, so every box lines up with the one above it.
+- Area pages list their checks on the left and show the highlighted check's options on the right, instead of a stack of folding boxes, so it's always clear which check Start check runs.
 
 - The Trash Polka Yellow accent is a bright yellow with dark text on selected rows and turned-on tiles, instead of a brownish gold.
 - The language menu stays open after you pick a language, and a pick that changes the reading direction turns the menu and moves it beside the rail.

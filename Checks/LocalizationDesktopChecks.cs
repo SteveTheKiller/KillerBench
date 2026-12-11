@@ -152,10 +152,15 @@ internal static class LocalizationDesktopChecks
                 var first = checkRows.Items[0];
                 string expected = (string)KillerBench.Controls.WorkflowTitleConverter.Instance.Convert(first, typeof(string), null!, System.Globalization.CultureInfo.CurrentCulture);
                 var row = checkRows.ItemContainerGenerator.ContainerFromItem(first);
-                // The row's first words after its chevron glyph (a private-use character) are its title.
+                // The row's first text that is not a private-use glyph is its title.
                 string shown = row is null ? "(no row)" : Descendants(row).OfType<TextBlock>().Select(text => text.Text)
                     .FirstOrDefault(text => text.Length > 0 && text[0] < '') ?? "(no title)";
                 Require(shown == expected, $"The Tools check rows follow {locale} without leaving the page (shown '{shown}', expected '{expected}')");
+                // The options pane names the highlighted check, and that name follows the language too.
+                string selectedExpected = (string)KillerBench.Controls.WorkflowTitleConverter.Instance.Convert(checkRows.SelectedItem, typeof(string), null!, System.Globalization.CultureInfo.CurrentCulture);
+                string selectedShown = ((TextBlock)window.FindName("CheckDetailTitle")).Text;
+                Require(checkRows.SelectedItem is not null && selectedShown == selectedExpected,
+                    $"The options pane title follows {locale} without leaving the page (shown '{selectedShown}', expected '{selectedExpected}')");
             }
             Console.WriteLine("PASS: twenty-eight locales through the language menu, window direction and the evidence console's direction, localized workspace tabs, Home area evidence and symptom chips, session history and Tools validation. No provider or repair ran.");
             return 0;

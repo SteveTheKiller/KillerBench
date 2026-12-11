@@ -75,7 +75,7 @@ public partial class MainWindow
             IEnumerable<WorkflowKind> choices = area.Tools.Take(3);
             foreach (var kind in choices)
             {
-                // Same 38px shape as the check rows on the area page, with a chevron that points where it goes.
+                // A 38px button per check, with a chevron that points to the check on the area page.
                 var button = new Button
                 {
                     HorizontalContentAlignment = HorizontalAlignment.Stretch,

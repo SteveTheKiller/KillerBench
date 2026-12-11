@@ -1832,12 +1832,18 @@ internal static class Program
                     }
                     window.UpdateLayout();
                     var checkRows = (ListBox)window.FindName("CheckRows");
-                    Require(((FrameworkElement)window.FindName("CheckDetail")).Parent is Border { TemplatedParent: ListBoxItem { IsSelected: true } detailRow } &&
-                        Equals(checkRows.ItemContainerGenerator.ItemFromContainer(detailRow), tool) &&
+                    // The area's checks are a list on the left; the selected one's title and options fill the pane on the right.
+                    var detailPane = (FrameworkElement)window.FindName("CheckDetailPane");
+                    var listPane = (FrameworkElement)window.FindName("CheckListPane");
+                    Require(((FrameworkElement)window.FindName("CheckDetail")).Parent is StackPanel { Name: "CheckDetailBody" } &&
+                        Equals(checkRows.SelectedItem, tool) && checkRows.IsVisible && detailPane.IsVisible &&
+                        ((TextBlock)window.FindName("CheckDetailTitle")).Text == KillerBench.Controls.LocalizedText.Workflow(tool.Kind) &&
+                        Grid.GetColumn(listPane) == 0 && Grid.GetColumn(detailPane) == 2 &&
+                        listPane.TranslatePoint(new Point(0, 0), detailPane).X < 0 &&
                         !((FrameworkElement)window.FindName("CategoryWorkflow")).IsVisible &&
                         ((FrameworkElement)window.FindName("MainGo")).Parent is StackPanel { Parent: Grid header } && Grid.GetColumn((UIElement)((FrameworkElement)window.FindName("MainGo")).Parent) == 2 &&
                         header.Children.Contains((UIElement)window.FindName("ToolArt")),
-                        "The selected check row opens in place with its options, and Run sits in the page header: " + tool.Kind);
+                        "The selected check is highlighted in the list, its options fill the right pane, and Start check sits in the page header: " + tool.Kind);
                     Require(new Size(window.ActualWidth, window.ActualHeight) == stableWindowSize &&
                         new Size(stableWorkspace.ActualWidth, stableWorkspace.ActualHeight) == stableWorkspaceSize,
                         "Switching tools preserves window and workspace dimensions: " + tool.Kind);

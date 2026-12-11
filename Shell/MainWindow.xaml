@@ -389,16 +389,17 @@
                 icons:ThemeMotif.Part="Window" icons:ThemeMotif.BaseBrush="ContentPaneBrush">
 <Grid><Border IsHitTestVisible="False" CornerRadius="{DynamicResource PanelCornerRadius}" Background="{DynamicResource GrainTileBrush}" Opacity="{DynamicResource GrainOpacity}"/>
 <Border>
-          <ScrollViewer x:Name="ToolScroll" Style="{StaticResource OverlayScrollViewer}" Padding="14"
-                        VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="{Binding Text, ElementName=CategoryTitle}">
-            <ScrollViewer.Resources>
+          <!-- An area page: the header across the top, the area's checks as a list on the left, and the
+               selected check's title and options on the right. Start check runs the highlighted check. -->
+          <Grid x:Name="ToolLayout" Margin="14">
+            <Grid.Resources>
               <Style TargetType="CheckBox" BasedOn="{StaticResource {x:Type CheckBox}}">
                 <Setter Property="MinHeight" Value="26"/>
                 <Setter Property="Margin" Value="0,2,12,2"/>
                 <Setter Property="ContentTemplate"><Setter.Value><DataTemplate><TextBlock Text="{Binding}" TextWrapping="Wrap"/></DataTemplate></Setter.Value></Setter>
               </Style>
-            </ScrollViewer.Resources>
-          <StackPanel>
+            </Grid.Resources>
+            <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
             <!-- Same area art as the Overview pane, so a tool page reads as the area it belongs to. -->
             <!-- Page header, the same on every page: icon, title, one muted line, actions on the right. -->
             <Grid Margin="0,0,0,12" MinHeight="48">
@@ -416,42 +417,44 @@
             <ComboBox x:Name="MainWorkflow" ItemsSource="{x:Static workflows:WorkflowCatalog.All}" DisplayMemberPath="Title" SelectedIndex="0" Visibility="Collapsed" SelectionChanged="OnWorkflowOptionsChanged"/>
             <!-- The page model for the area's checks; the rows below show and drive it. -->
             <ComboBox x:Name="CategoryWorkflow" Visibility="Collapsed" AutomationProperties.Name="{DynamicResource Str_Advanced_Workflows}" SelectionChanged="OnCategoryWorkflowSelected"/>
-            <!-- One row per check. The selected row opens in place and carries the check's options and consent. -->
-            <ListBox x:Name="CheckRows" ItemsSource="{Binding ItemsSource, ElementName=CategoryWorkflow}" SelectedItem="{Binding SelectedItem, ElementName=CategoryWorkflow, Mode=TwoWay}"
-                     Background="Transparent" BorderThickness="0" Margin="0,0,0,12" SelectionChanged="OnCheckRowSelected" AutomationProperties.Name="{DynamicResource Str_Advanced_Workflows}"
-                     ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Disabled">
-              <ListBox.Template><ControlTemplate TargetType="ListBox"><ItemsPresenter/></ControlTemplate></ListBox.Template>
-              <ListBox.ItemsPanel><ItemsPanelTemplate><StackPanel/></ItemsPanelTemplate></ListBox.ItemsPanel>
-              <ListBox.ItemContainerStyle><Style TargetType="ListBoxItem">
-                <Setter Property="Margin" Value="0,0,0,4"/><Setter Property="Cursor" Value="Hand"/><Setter Property="HorizontalContentAlignment" Value="Stretch"/>
-                <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
-                <Setter Property="AutomationProperties.Name" Value="{Binding Converter={x:Static icons:WorkflowTitleConverter.Instance}}"/>
-                <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBoxItem">
-                  <Border x:Name="RowFace" Background="{DynamicResource PaneBrush}" BorderBrush="{DynamicResource PaneBorderBrush}" BorderThickness="1" CornerRadius="{DynamicResource ControlCornerRadius}">
-                    <Grid>
-                      <StackPanel>
-                        <DockPanel Height="38" Margin="12,0">
-                          <a11y:Glyph x:Name="RowChevron" DockPanel.Dock="Right" Text="&#xE70D;" FontFamily="Segoe MDL2 Assets" FontSize="11" VerticalAlignment="Center" Foreground="{DynamicResource MutedTextBrush}" IsHitTestVisible="False"/>
-                          <TextBlock Text="{Binding Converter={x:Static icons:WorkflowTitleConverter.Instance}}" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
-                        </DockPanel>
-                        <Border x:Name="RowDetailHost" Padding="12,0,12,10" Visibility="Collapsed" Cursor="Arrow"/>
-                      </StackPanel>
-                      <Border Style="{StaticResource FlyoutGrain}"/>
-                    </Grid>
-                  </Border>
-                  <ControlTemplate.Triggers>
-                    <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="RowFace" Property="Background" Value="{DynamicResource RowHoverBrush}"/></Trigger>
-                    <Trigger Property="IsSelected" Value="True">
-                      <Setter TargetName="RowFace" Property="BorderBrush" Value="{DynamicResource PrimaryBrush}"/>
-                      <Setter TargetName="RowFace" Property="Background" Value="{DynamicResource PaneBrush}"/>
-                      <Setter TargetName="RowDetailHost" Property="Visibility" Value="Visible"/>
-                      <Setter TargetName="RowChevron" Property="Text" Value="&#xE70E;"/>
-                    </Trigger>
-                    <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="RowFace" Property="BorderBrush" Value="{DynamicResource PrimaryBrush}"/></Trigger>
-                  </ControlTemplate.Triggers>
-                </ControlTemplate></Setter.Value></Setter>
-              </Style></ListBox.ItemContainerStyle>
-            </ListBox>
+            <Grid Grid.Row="1">
+              <Grid.ColumnDefinitions><ColumnDefinition Width="230"/><ColumnDefinition Width="8"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+              <!-- The area's checks, one line each. The highlighted one is the check Start check runs. -->
+              <Border x:Name="CheckListPane" Grid.Column="0" Background="{DynamicResource PaneBrush}" BorderBrush="{DynamicResource PaneBorderBrush}" BorderThickness="1" CornerRadius="{DynamicResource ControlCornerRadius}">
+                <ScrollViewer Style="{StaticResource OverlayScrollViewer}" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                  <ListBox x:Name="CheckRows" ItemsSource="{Binding ItemsSource, ElementName=CategoryWorkflow}" SelectedItem="{Binding SelectedItem, ElementName=CategoryWorkflow, Mode=TwoWay}"
+                           Background="Transparent" BorderThickness="0" Margin="4" SelectionChanged="OnCheckRowSelected" AutomationProperties.Name="{DynamicResource Str_Advanced_Workflows}"
+                           ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Disabled">
+                    <ListBox.Template><ControlTemplate TargetType="ListBox"><ItemsPresenter/></ControlTemplate></ListBox.Template>
+                    <ListBox.ItemsPanel><ItemsPanelTemplate><StackPanel/></ItemsPanelTemplate></ListBox.ItemsPanel>
+                    <ListBox.ItemContainerStyle><Style TargetType="ListBoxItem">
+                      <Setter Property="Margin" Value="0,0,0,2"/><Setter Property="Cursor" Value="Hand"/><Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                      <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+                      <Setter Property="AutomationProperties.Name" Value="{Binding Converter={x:Static icons:WorkflowTitleConverter.Instance}}"/>
+                      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="RowFace" Background="Transparent" BorderBrush="Transparent" BorderThickness="1" CornerRadius="{DynamicResource ControlCornerRadius}" Padding="10,6" MinHeight="32">
+                          <TextBlock Text="{Binding Converter={x:Static icons:WorkflowTitleConverter.Instance}}" FontSize="13" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                          <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="RowFace" Property="Background" Value="{DynamicResource RowHoverBrush}"/></Trigger>
+                          <Trigger Property="IsSelected" Value="True">
+                            <Setter TargetName="RowFace" Property="Background" Value="{DynamicResource SelectionBg}"/>
+                            <Setter Property="Foreground" Value="{DynamicResource SelectionFg}"/>
+                          </Trigger>
+                          <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="RowFace" Property="BorderBrush" Value="{DynamicResource PrimaryBrush}"/></Trigger>
+                        </ControlTemplate.Triggers>
+                      </ControlTemplate></Setter.Value></Setter>
+                    </Style></ListBox.ItemContainerStyle>
+                  </ListBox>
+                </ScrollViewer>
+              </Border>
+              <!-- The highlighted check's name, then its options, consent and the area's extra tools. -->
+              <Border x:Name="CheckDetailPane" Grid.Column="2" Background="{DynamicResource PaneBrush}" BorderBrush="{DynamicResource PaneBorderBrush}" BorderThickness="1" CornerRadius="{DynamicResource ControlCornerRadius}">
+              <ScrollViewer x:Name="ToolScroll" Style="{StaticResource OverlayScrollViewer}" Padding="12"
+                            VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="{Binding Text, ElementName=CheckDetailTitle}">
+              <StackPanel x:Name="CheckDetailBody">
+            <TextBlock x:Name="CheckDetailTitle" Text="{Binding SelectedItem, ElementName=CheckRows, Converter={x:Static icons:WorkflowTitleConverter.Instance}}"
+                       FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap" Margin="0,-4,0,8"/>
             <StackPanel x:Name="CheckDetail">
             <StackPanel x:Name="ServicingMonitorSettings" Visibility="Collapsed" Margin="0,0,0,8">
               <StackPanel.Resources><Style TargetType="CheckBox" BasedOn="{StaticResource {x:Type CheckBox}}"><Setter Property="Margin" Value="0,3,0,3"/></Style></StackPanel.Resources>
@@ -1097,6 +1100,9 @@
               <TextBox x:Name="KnowledgeContext" AutomationProperties.Name="{DynamicResource Str_Knowledge_ContextLabel}" ToolTip="{DynamicResource Str_Knowledge_ContextTip}" Margin="0,0,0,8"/>
               <Button x:Name="KnowledgeActionsButton" Content="{DynamicResource Str_Knowledge_PackActions}" Click="OnKnowledgeMenu" HorizontalAlignment="Left"/>
             </StackPanel></Expander></StackPanel></Expander></StackPanel></ScrollViewer>
+              </Border>
+            </Grid>
+          </Grid>
         </Border></Grid>
 </Border>
           <Border x:Name="DetailsPanel" Grid.Column="1" Grid.RowSpan="2" Width="270" Style="{StaticResource Panel}" Background="{DynamicResource ContentPaneBrush}" Margin="4,0,0,0" ClipToBounds="True" Visibility="Collapsed">
