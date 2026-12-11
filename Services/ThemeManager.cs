@@ -551,6 +551,8 @@ namespace KillerBench.Services
             SetIfAbsent("ConfirmButtonGap", new Thickness(0, 0, 8, 0));
             SetIfAbsent("DialogButtonHeight", 28.0);
             SetIfAbsent("DialogContentMargin", new Thickness(0));
+            // A dialog body's inset inside the card: the family 8, and 1 on 98SE (98SE.xaml).
+            SetIfAbsent("DialogBodyMargin", new Thickness(8));
             SetIfAbsent("DialogOuterBorderThickness", new Thickness(1));
             // Right 2: the card themes' close X has no visible face, so it reads against the card's
             // corner and sits as far in from the right edge as down from the top (16 px).
@@ -834,6 +836,12 @@ namespace KillerBench.Services
             SetIfAbsent("PaneBevelLight2Brush", Transparent);
             SetIfAbsent("PaneBevelLightBrush", Transparent);
             SetIfAbsent("PaneBevelLightThickness", new Thickness(0));
+            // The text field's sunken bevel (Controls.xaml TextBox) follows the theme's pane bevel but
+            // has its own keys, so a host that zeroes PaneBevel* to stand its wells down keeps its fields sunken.
+            SetIfAbsent("InputBevelLightThickness", combined["PaneBevelLightThickness"]);
+            SetIfAbsent("InputBevelDarkThickness", combined["PaneBevelDarkThickness"]);
+            SetIfAbsent("InputBevel2LightThickness", combined["PaneBevel2LightThickness"]);
+            SetIfAbsent("InputBevel2DarkThickness", combined["PaneBevel2DarkThickness"]);
             Mirror("PaneEdgeBrush", "PaneBorderBrush");
             SetIfAbsent("PaneShadowOpacity", 0.6);
             // TRANSPARENT: a theme radio row has no fill of its own on any ordinary theme.
@@ -1010,6 +1018,11 @@ namespace KillerBench.Services
             // The toolbar buttons' hovered face (Controls.xaml ViewToggleBtn). Mirrors the wash
             // above so it reads its source AFTER it exists; 98SE states the flat button face.
             Mirror("ToolHoverFaceBrush", "SurfaceHoverBrush");
+            // An icon-only SurfaceButton's faces (Controls.xaml): the chip face, hover and pressed fills
+            // every SurfaceButton already had. 98SE states them transparent, a Win98 toolbar button.
+            Mirror("IconButtonFaceBrush", "ChipFaceBrush");
+            Mirror("IconButtonHoverFaceBrush", "ToolHoverFaceBrush");
+            Mirror("IconButtonPressedFaceBrush", "SurfaceBrush");
             // The selection's EXISTING values, moved into the contract rather than replaced by
             // it: DarkTextBox drew a PrimaryBrush selection at 0.3. TextFieldBrush itself is
             // computed further up (before SearchFieldBrush mirrors it), where the gradient
