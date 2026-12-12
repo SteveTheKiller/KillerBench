@@ -168,7 +168,7 @@ public partial class MainWindow
         else if (selected.Tool is { } tool)
         {
             ShowToolsWorkspace();
-            MainWorkflow.SelectedItem = tool;
+            OpenCheck(tool.Kind);
             SynchronizeNavigation();
             CategoryWorkflow.Focus();
         }

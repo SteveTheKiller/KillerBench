@@ -52,6 +52,7 @@ public partial class MainWindow
         SaveCaptureEnabled = !busy && capture is not null;
         OpenButton.IsEnabled = !busy;
         CancelButton.IsEnabled = busy;
+        RefreshCheckActions();
         ExportReportButton.IsEnabled = true;
         // Raw output slides out on its own while work runs and slides back when it ends.
         // Raw output streams in the right sidebar while work runs; the report takes over when it lands.

@@ -234,6 +234,9 @@
             <Setter Property="AutomationProperties.Name" Value="{Binding Title}"/>
             <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBoxItem">
               <Grid MinHeight="32">
+                <!-- The active tab's fill. Under Trash Polka it paints its own stretch of the page's ink. -->
+                <Border x:Name="TabPage" IsHitTestVisible="False" Visibility="Collapsed" CornerRadius="{DynamicResource CheckTabCornerRadius}" Background="{DynamicResource ContentPaneBrush}"
+                        icons:ThemeMotif.Part="Window" icons:ThemeMotif.BaseBrush="ContentPaneBrush"/>
                 <Border x:Name="TabFace" Background="Transparent" BorderBrush="Transparent" BorderThickness="1,1,1,0" CornerRadius="{DynamicResource CheckTabCornerRadius}"/>
                 <!-- Grain on the hover fill, and on the active tab so it matches the grained page it joins. -->
                 <Border x:Name="TabGrain" IsHitTestVisible="False" Visibility="Collapsed" CornerRadius="{DynamicResource CheckTabCornerRadius}" Background="{DynamicResource GrainTileBrush}" Opacity="{DynamicResource GrainOpacity}"/>
@@ -256,7 +259,8 @@
                   <Setter TargetName="TabGrain" Property="Visibility" Value="Visible"/>
                 </Trigger>
                 <Trigger Property="IsSelected" Value="True">
-                  <Setter TargetName="TabFace" Property="Background" Value="{DynamicResource ContentPaneBrush}"/>
+                  <Setter TargetName="TabPage" Property="Visibility" Value="Visible"/>
+                  <Setter TargetName="TabFace" Property="Background" Value="Transparent"/>
                   <Setter TargetName="TabFace" Property="BorderBrush" Value="{DynamicResource PaneBorderBrush}"/>
                   <Setter TargetName="TabGrain" Property="Visibility" Value="Visible"/>
                   <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>

@@ -2637,6 +2637,35 @@ internal static class Program
         tabs.SelectedItem = open[3];
         Settle(window);
         Require(!results.IsVisible, "A check that has not run has no report button");
+
+        // An area's first check is already the hidden picker's choice after browsing there, so opening it changes
+        // nothing in the picker; it still has to get its tab.
+        const System.Reflection.BindingFlags Private = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+        void Call(string method, params object?[] arguments)
+        {
+            typeof(KillerBench.Shell.MainWindow).GetMethod(method, Private)!.Invoke(window, arguments);
+            Settle(window);
+        }
+        areas.SelectedItem = areas.Items.Cast<object>().Single(item => item.ToString() == "Maintenance");
+        Settle(window);
+        Require(tabs.SelectedIndex == 0, "Browsing to an area lands on its own tab");
+        Call("OpenAreaTool", WorkflowKind.Cleanup);
+        Require(tabs.SelectedItem is KillerBench.Shell.CheckTab { Workflow.Kind: WorkflowKind.Cleanup } && options.IsVisible,
+            "An area summary's button opens the area's first check in its tab");
+        areas.SelectedItem = areas.Items.Cast<object>().Single(item => item.ToString() == "Network");
+        Settle(window);
+        Call("OnReviewRepairOptions", WorkflowKind.Network);
+        Require(tabs.SelectedItem is KillerBench.Shell.CheckTab { Workflow.Kind: WorkflowKind.Network } && options.IsVisible,
+            "A report's handoff opens the area's first check in its tab");
+
+        // Browsing while a check runs keeps Stop on screen, and a run that ends leaves the area tab alone.
+        var stop = (Button)window.FindName("CancelButton");
+        Call("SetCaptureBusy", true);
+        areas.SelectedItem = areas.Items.Cast<object>().Single(item => item.ToString() == "Security");
+        Call("ShowToolsWorkspace");
+        Require(tabs.SelectedIndex == 0 && stop.IsVisible && stop.IsEnabled, "Stop stays on screen when another area is opened during a run");
+        Call("SetCaptureBusy", false);
+        Require(tabs.SelectedIndex == 0 && !stop.IsVisible, "The end of a run opens no tab, and the area tab has nothing to stop");
     }
 
     internal static StackPanel TechnicalReport(FrameworkElement window) =>

@@ -242,7 +242,7 @@ public partial class MainWindow
         if (!CanSearchWorkspace) return;
         MainAutoRepair.IsChecked = false;
         ShowToolsWorkspace();
-        MainWorkflow.SelectedItem = WorkflowCatalog.All.Single(tool => tool.Kind == kind);
+        OpenCheck(kind);
         SynchronizeNavigation();
         CategoryWorkflow.Focus();
     }

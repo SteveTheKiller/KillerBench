@@ -13,6 +13,8 @@ public partial class MainWindow
         if (readCancellation is not null) return;
         if (MainWorkflow.SelectedItem is not WorkflowDefinition selected) return;
         var kind = selected.Kind;
+        // A check started from Home, a report or search runs in its own tab, like one started there.
+        OpenCheckTab(selected);
         OnWorkflows(sender, e);
         RepairChoice.SelectedItem = RepairChoice.Items.OfType<System.Windows.Controls.ComboBoxItem>()
             .Single(item => item.Tag is WorkflowKind workflow && workflow == kind);

@@ -214,7 +214,7 @@ public partial class MainWindow
         MainAutoRepair.IsChecked = false;
         CategoryList.SelectedItem = target is { } kind ? CategoryOf(kind) : ToolCategories.Single(category => category.Id == "Repair");
         if (target is { } selected)
-            MainWorkflow.SelectedItem = WorkflowCatalog.All.Single(workflow => workflow.Kind == selected);
+            OpenCheck(selected);
         ShowToolsWorkspace();
     }
 
@@ -233,7 +233,7 @@ public partial class MainWindow
             MainAutoRepair.IsChecked = false;
             WorkflowKind target = MaintenanceWorkflows.Contains(workflow) ? workflow : WorkflowKind.Cleanup;
             CategoryList.SelectedItem = CategoryOf(target);
-            MainWorkflow.SelectedItem = WorkflowCatalog.All.Single(item => item.Kind == target);
+            OpenCheck(target);
             ShowToolsWorkspace();
         };
         return button;
@@ -253,7 +253,7 @@ public partial class MainWindow
         {
             MainAutoRepair.IsChecked = false;
             CategoryList.SelectedItem = CategoryOf(workflow);
-            MainWorkflow.SelectedItem = WorkflowCatalog.All.Single(item => item.Kind == workflow);
+            OpenCheck(workflow);
             ShowToolsWorkspace();
         };
         return button;
@@ -273,7 +273,7 @@ public partial class MainWindow
         {
             MainAutoRepair.IsChecked = false;
             CategoryList.SelectedItem = CategoryOf(WorkflowKind.Network);
-            MainWorkflow.SelectedItem = WorkflowCatalog.All.Single(item => item.Kind == WorkflowKind.Network);
+            OpenCheck(WorkflowKind.Network);
             ShowToolsWorkspace();
         };
         return button;

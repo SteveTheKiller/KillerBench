@@ -83,8 +83,9 @@ public partial class MainWindow
     private void ReturnToRun()
     {
         if (!workflowOutputActive) return;
-        if (homeScanPart is not null) ShowHome();
-        else SetOutputView();
+        if (homeScanPart is not null) { ShowHome(); return; }
+        if (runningCheckTab is not null) CheckTabs.SelectedItem = runningCheckTab;
+        SetOutputView();
     }
     private readonly System.Runtime.CompilerServices.ConditionalWeakTable<TextEvidence, WorkflowResult> workflowSummaries = [];
     private readonly System.Runtime.CompilerServices.ConditionalWeakTable<TextEvidence, string> workflowReportTitles = [];
@@ -107,6 +108,8 @@ public partial class MainWindow
         CompleteWorkflowOutput();
         RegisterSource(text);
         RepairPreview.Text = summary;
+        // The report lands under its own check's tab, even when another area was opened while the check ran.
+        if (OnToolsPage) OpenCheck(result.Kind);
         RenderNamedWorkflowReport(result, reportTitle);
         SetOutputView();
     }
@@ -216,7 +219,8 @@ public partial class MainWindow
     {
         if (CleanupSettings is null || MainAutoRepair is null) return;
         SynchronizeNavigation();
-        SyncCheckTabToWorkflow();
+        // Option changes and the end of a run come through here too; only a change of check moves the tabs.
+        if (ReferenceEquals(sender, MainWorkflow)) SyncCheckTabToWorkflow();
         RefreshRecipeSelection();
         bool servicingMonitor = MainWorkflow.SelectedItem is WorkflowDefinition { Kind: WorkflowKind.ServicingActivity };
         ServicingMonitorSettings?.Visibility =servicingMonitor ? System.Windows.Visibility.Visible : System.Windows.Visibility.Collapsed;

@@ -103,6 +103,15 @@ public partial class MainWindow
         CheckTabs.SelectedItem = tab;
     }
 
+    /// <summary>Opens a check on purpose. The tab is opened directly, since an area's first check can already be the
+    /// one MainWorkflow holds, and then no change is raised to open it.</summary>
+    private void OpenCheck(WorkflowKind kind)
+    {
+        var workflow = WorkflowCatalog.All.Single(item => item.Kind == kind);
+        MainWorkflow.SelectedItem = workflow;
+        OpenCheckTab(workflow);
+    }
+
     private void OnAreaCheckOpen(object sender, RoutedEventArgs e)
     {
         if (sender is not FrameworkElement { DataContext: WorkflowDefinition workflow }) return;
@@ -121,8 +130,7 @@ public partial class MainWindow
         {
             AreaCheckScroll.Visibility = tab.IsArea ? Visibility.Visible : Visibility.Collapsed;
             ToolScroll.Visibility = tab.IsArea ? Visibility.Collapsed : Visibility.Visible;
-            // Nothing to start until a check is open; the area tab only lists them.
-            MainGo.Visibility = CancelButton.Visibility = tab.IsArea ? Visibility.Collapsed : Visibility.Visible;
+            RefreshCheckActions();
             if (tab.Workflow is { } workflow && !Equals(MainWorkflow.SelectedItem, workflow))
             {
                 MainAutoRepair.IsChecked = false;
@@ -135,6 +143,14 @@ public partial class MainWindow
         RefreshCheckResultsButton();
         FitCheckTabJoin();
         CheckTabs.ScrollIntoView(tab);
+    }
+
+    /// <summary>The area tab only lists checks, so it has nothing to start, but Stop stays up there while a run is on.</summary>
+    private void RefreshCheckActions()
+    {
+        bool area = CheckTabs.SelectedItem is CheckTab { IsArea: true };
+        MainGo.Visibility = area ? Visibility.Collapsed : Visibility.Visible;
+        CancelButton.Visibility = area && !CancelButton.IsEnabled ? Visibility.Collapsed : Visibility.Visible;
     }
 
     private void OnCheckTabClose(object sender, RoutedEventArgs e)
