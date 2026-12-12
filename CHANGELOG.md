@@ -16,7 +16,7 @@
 
 ### Fixed
 
-- Changing the language while a Tools area is open now retitles its check rows too, instead of leaving them in the previous language.
+- Changing the language while a Tools area is open now retitles its checks and tabs too, instead of leaving them in the previous language.
 - A window snapped to half or a quarter of the screen has square corners and keeps its 1px edge, and one snapped to the whole screen drops it like a maximized one.
 - Running-image verification accepts 8.3 short paths while still rejecting a different file.
 - In Light, text fields have a darker edge, so they stand out from the window.
@@ -49,7 +49,7 @@
 
 - The main button reads Start check instead of Run diagnosis, everywhere it is named.
 - Cleanup's targets sit in a three-column table, so every box lines up with the one above it.
-- Area pages list their checks on the left and show the highlighted check's options on the right, instead of a stack of folding boxes, so it's always clear which check Start check runs.
+- Each check opens in its own tab, with its options and its latest report, instead of a stack of folding boxes. The first tab lists the area's checks, and open tabs stay put when you move to another area.
 
 - The Trash Polka Yellow accent is a bright yellow with dark text on selected rows and turned-on tiles, instead of a brownish gold.
 - The language menu stays open after you pick a language, and a pick that changes the reading direction turns the menu and moves it beside the rail.

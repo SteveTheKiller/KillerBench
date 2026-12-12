@@ -1656,8 +1656,7 @@ internal static class Program
                 foreach (WorkflowDefinition tool in categoryTools.Items.Cast<WorkflowDefinition>().ToArray())
                 {
                     reachableTools.Add(tool.Kind);
-                    categoryTools.SelectedItem = tool;
-                    window.UpdateLayout();
+                    OpenCheckFromAreaTab(window, tool);
                     if (tool.Kind == WorkflowKind.BackgroundTransfers)
                     {
                         Require(((StackPanel)window.FindName("BitsSettings")).IsVisible && !((CheckBox)window.FindName("MainAutoRepair")).IsEnabled, "BITS review options appear without automatic transfer changes");
@@ -1831,21 +1830,22 @@ internal static class Program
                         window.UpdateLayout();
                     }
                     window.UpdateLayout();
-                    var checkRows = (ListBox)window.FindName("CheckRows");
-                    // The area's checks are a list on the left; the selected one's title and options fill the pane on the right.
-                    var detailPane = (FrameworkElement)window.FindName("CheckDetailPane");
-                    var listPane = (FrameworkElement)window.FindName("CheckListPane");
-                    Require(((FrameworkElement)window.FindName("CheckDetail")).Parent is StackPanel { Name: "CheckDetailBody" } &&
-                        Equals(checkRows.SelectedItem, tool) && checkRows.IsVisible && detailPane.IsVisible &&
-                        ((TextBlock)window.FindName("CheckDetailTitle")).Text == KillerBench.Controls.LocalizedText.Workflow(tool.Kind) &&
-                        Grid.GetColumn(listPane) == 0 && Grid.GetColumn(detailPane) == 2 &&
-                        listPane.TranslatePoint(new Point(0, 0), detailPane).X < 0 &&
-                        new[] { listPane, detailPane }.All(pane => pane is Border { Child: Grid layers } &&
-                            layers.Children.OfType<Border>().Any(grain => grain.Style == window.FindResource("FlyoutGrain"))) &&
-                        !((FrameworkElement)window.FindName("CategoryWorkflow")).IsVisible &&
+                    // Each opened check has its own tab, joined to the page below it; the first tab lists the area's checks.
+                    var checkTabs = (ListBox)window.FindName("CheckTabs");
+                    var toolPage = (FrameworkElement)window.FindName("ToolCard");
+                    var openTabs = checkTabs.Items.Cast<KillerBench.Shell.CheckTab>().ToArray();
+                    var activeTab = checkTabs.ItemContainerGenerator.ContainerFromItem(checkTabs.SelectedItem) as FrameworkElement;
+                    double tabFoot = activeTab is null ? double.NaN : activeTab.TranslatePoint(new Point(0, activeTab.ActualHeight), toolPage).Y;
+                    Require(checkTabs.SelectedItem is KillerBench.Shell.CheckTab { Workflow: var shownTool } && Equals(shownTool, tool) &&
+                        openTabs[0].Workflow is null && openTabs.Count(tab => Equals(tab.Workflow, tool)) == 1 &&
+                        checkTabs.IsVisible && tabFoot >= 0 && tabFoot <= 2 &&
+                        System.Windows.Automation.AutomationProperties.GetName(activeTab!) == KillerBench.Controls.LocalizedText.Workflow(tool.Kind) &&
+                        ((FrameworkElement)window.FindName("ToolScroll")).IsVisible && !((FrameworkElement)window.FindName("AreaCheckList")).IsVisible &&
+                        window.FindName("CheckListPane") is null && window.FindName("CheckRows") is null &&
+                        !((FrameworkElement)window.FindName("CategoryWorkflow")).IsVisible && ((FrameworkElement)window.FindName("MainGo")).IsVisible &&
                         ((FrameworkElement)window.FindName("MainGo")).Parent is StackPanel { Parent: Grid header } && Grid.GetColumn((UIElement)((FrameworkElement)window.FindName("MainGo")).Parent) == 2 &&
                         header.Children.Contains((UIElement)window.FindName("ToolArt")),
-                        "The selected check is highlighted in the list, its options fill the right pane, and Start check sits in the page header: " + tool.Kind);
+                        "The opened check has its own tab joined to the page, its options fill the page, and Start check sits in the page header: " + tool.Kind + " foot " + tabFoot);
                     Require(new Size(window.ActualWidth, window.ActualHeight) == stableWindowSize &&
                         new Size(stableWorkspace.ActualWidth, stableWorkspace.ActualHeight) == stableWorkspaceSize,
                         "Switching tools preserves window and workspace dimensions: " + tool.Kind);
@@ -1855,6 +1855,7 @@ internal static class Program
                 Require(Equals(categoryTools.SelectedItem, allTools.SelectedItem), "Category selection preserves workflow identity");
             }
             Require(reachableTools.Count == WorkflowCatalog.All.Count, "Every workflow is reachable through a category");
+            CheckTabBehavior(window);
             categories.SelectedItem = categories.Items.Cast<object>().Single(category => category.ToString() == "Network");
             Require(categoryTools.Items.Cast<WorkflowDefinition>().First().Kind == WorkflowKind.Network &&
                 categoryTools.Items.Cast<WorkflowDefinition>().Any(tool => tool.Kind == WorkflowKind.Wireless),
@@ -2547,6 +2548,95 @@ internal static class Program
             if (child is Button button) yield return button;
             foreach (var nested in FindButtons(child)) yield return nested;
         }
+    }
+
+    private static void Settle(Window window)
+    {
+        for (int pass = 0; pass < 2; pass++)
+        {
+            window.Dispatcher.Invoke(() => { }, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+            window.UpdateLayout();
+        }
+    }
+
+    // Opens a check the way a person does: the area's tab, then that check's button on it.
+    private static void OpenCheckFromAreaTab(Window window, WorkflowDefinition tool)
+    {
+        var tabs = (ListBox)window.FindName("CheckTabs");
+        tabs.SelectedIndex = 0;
+        Settle(window);
+        var list = (ItemsControl)window.FindName("AreaCheckList");
+        Require(list.IsVisible, "The area tab shows the area's checks before one is opened: " + tool.Kind);
+        FindButtons(list).Single(button => Equals(button.DataContext, tool)).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Settle(window);
+    }
+
+    private static FrameworkElement TabContainer(ListBox tabs, object tab) =>
+        (FrameworkElement)tabs.ItemContainerGenerator.ContainerFromItem(tab);
+
+    // The strip after every check was opened: an earlier tab brings its check back, closing the active tab lands
+    // on its neighbor, the area tab lists the area's checks, and a finished run's report stays with its tab.
+    private static void CheckTabBehavior(Window window)
+    {
+        var tabs = (ListBox)window.FindName("CheckTabs");
+        var allTools = (ComboBox)window.FindName("MainWorkflow");
+        var areas = (ListBox)window.FindName("CategoryList");
+        var options = (FrameworkElement)window.FindName("ToolScroll");
+        var areaChecks = (ItemsControl)window.FindName("AreaCheckList");
+        var output = (FrameworkElement)window.FindName("TerminalPanel");
+        var open = tabs.Items.Cast<KillerBench.Shell.CheckTab>().ToArray();
+        Require(open.Length == WorkflowCatalog.All.Count + 1 && open.Skip(1).Select(tab => tab.Workflow!.Kind).Distinct().Count() == WorkflowCatalog.All.Count,
+            "Every opened check keeps one tab of its own after the area tab: " + open.Length);
+
+        tabs.SelectedItem = open[1];
+        Settle(window);
+        Require(Equals(allTools.SelectedItem, open[1].Workflow) && areas.SelectedItem?.ToString() == "Diagnostics" && options.IsVisible,
+            "Going back to an earlier tab brings its check, its area and its options back");
+
+        var close = FindButtons(TabContainer(tabs, open[1])).Single(button => button.Name == "CheckTabClose");
+        close.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Settle(window);
+        Require(!tabs.Items.Contains(open[1]) && Equals(tabs.SelectedItem, open[2]) && Equals(allTools.SelectedItem, open[2].Workflow),
+            "Closing the active tab opens the tab beside it");
+        Require(FindButtons(TabContainer(tabs, open[0])).All(button => button.Name != "CheckTabClose" || !button.IsVisible), "The area tab cannot be closed");
+
+        tabs.SelectedIndex = 0;
+        Settle(window);
+        var area = areas.SelectedItem!;
+        int areaToolCount = ((System.Collections.IEnumerable)area.GetType().GetProperty("Tools")!.GetValue(area)!).Cast<object>().Count();
+        Require(areaChecks.IsVisible && !options.IsVisible && !((FrameworkElement)window.FindName("MainGo")).IsVisible &&
+            FindButtons(areaChecks).Count(button => button.DataContext is WorkflowDefinition) == areaToolCount &&
+            System.Windows.Automation.AutomationProperties.GetName(TabContainer(tabs, open[0])) == area.ToString(),
+            "The area tab is named for the area and lists every check in it, with nothing to start until a check is open");
+
+        // A finished run's report swaps in under its own tab, and the tab brings it back after a visit elsewhere.
+        tabs.SelectedItem = open[2];
+        Settle(window);
+        var kind = open[2].Workflow!.Kind;
+        var result = new WorkflowResult(kind, "TAB-FIXTURE", DateTimeOffset.UtcNow, "No issues detected in checked scopes",
+            [new("Fixture", CheckState.Clear, "Read-only fixture")], [], "read-only");
+        typeof(KillerBench.Shell.MainWindow).GetMethod("RegisterWorkflowResult", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!
+            .Invoke(window, [result, null, true]);
+        Settle(window);
+        Require(output.IsVisible && tabs.IsVisible && Equals(tabs.SelectedItem, open[2]),
+            "A finished check's report opens under its own tab, with the tabs still showing");
+        tabs.SelectedItem = open[3];
+        Settle(window);
+        Require(!output.IsVisible && options.IsVisible && Equals(allTools.SelectedItem, open[3].Workflow), "Another tab shows its own options");
+        tabs.SelectedItem = open[2];
+        Settle(window);
+        Require(output.IsVisible && Equals(allTools.SelectedItem, open[2].Workflow), "Coming back to a tab shows the report it was showing");
+        ((Button)window.FindName("OutputBackButton")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Settle(window);
+        var results = (Button)window.FindName("CheckResultsButton");
+        Require(!output.IsVisible && options.IsVisible && results.IsVisible, "Back returns to the check's options, with its report one click away");
+        results.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Settle(window);
+        Require(output.IsVisible && Equals(tabs.SelectedItem, open[2]), "The check's report button opens its last report");
+        ((Button)window.FindName("OutputBackButton")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        tabs.SelectedItem = open[3];
+        Settle(window);
+        Require(!results.IsVisible, "A check that has not run has no report button");
     }
 
     internal static StackPanel TechnicalReport(FrameworkElement window) =>

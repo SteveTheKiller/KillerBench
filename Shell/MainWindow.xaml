@@ -58,6 +58,23 @@
       <Style x:Key="AreaChoiceButton" TargetType="Button" BasedOn="{StaticResource ViewToolbarButton}">
         <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button"><Border Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}" CornerRadius="{DynamicResource ControlCornerRadius}"><ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center"/></Border></ControlTemplate></Setter.Value></Setter>
       </Style>
+      <!-- A check tab's close mark: a small square glyph button, flat until hovered. -->
+      <Style x:Key="CheckTabCloseButton" TargetType="Button">
+        <Setter Property="Width" Value="20"/><Setter Property="Height" Value="20"/><Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Foreground" Value="{DynamicResource MutedTextBrush}"/><Setter Property="Content" Value="&#xE711;"/>
+        <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+          <Border x:Name="CloseFace" Background="Transparent" CornerRadius="{DynamicResource ControlCornerRadius}">
+            <TextBlock Text="{TemplateBinding Content}" FontFamily="Segoe MDL2 Assets" FontSize="9" Foreground="{TemplateBinding Foreground}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="CloseFace" Property="Background" Value="{DynamicResource RowHoverBrush}"/>
+              <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+            </Trigger>
+            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="CloseFace" Property="Background" Value="{DynamicResource RowHoverBrush}"/></Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate></Setter.Value></Setter>
+      </Style>
     </ResourceDictionary>
   </Window.Resources>
   <!-- Trash Polka: the window root carries the background ink (Controls/ThemeMotif.cs). It has no background of its
@@ -129,9 +146,10 @@
       <kl:UnclippedGrid Grid.Row="1" Grid.ColumnSpan="3" x:Name="ContentPane" UseLayoutRounding="True">
         <!-- 0 sidebar, 1 gap, 2 page, 3 unused, 4 output. The output swaps in over the page; nothing sits side by side. -->
         <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="8"/><ColumnDefinition Width="3*" MinWidth="300"/><ColumnDefinition Width="0"/><ColumnDefinition Width="0"/></Grid.ColumnDefinitions>
-        <Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+        <!-- 0 the Tools page's tabs (collapsed on Home and History), 1 the page, 2 the activity log. -->
+        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
         <!-- One left column: Home, every area, History, and the five app buttons pinned underneath. -->
-        <Border x:Name="LeftPanel" Grid.Column="0" Grid.RowSpan="2" Width="166" Background="{DynamicResource SidebarPaneBrush}">
+        <Border x:Name="LeftPanel" Grid.Column="0" Grid.RowSpan="3" Width="166" Background="{DynamicResource SidebarPaneBrush}">
           <DockPanel>
             <Border DockPanel.Dock="Bottom" Height="34"/>
             <Button x:Name="SidebarHistory" DockPanel.Dock="Bottom" Style="{StaticResource SideNavButton}" Click="OnSidebarHistory" AutomationProperties.Name="{DynamicResource Str_Workspace_History}" ToolTip="{DynamicResource Str_Workspace_History}" Margin="0,0,0,4">
@@ -198,7 +216,57 @@
             </ListBox>
           </DockPanel>
         </Border>
-        <Border x:Name="OverviewPage" Grid.Column="2" Style="{StaticResource Panel}" Background="{DynamicResource ContentPaneBrush}" icons:ThemeMotif.Part="Window" icons:ThemeMotif.BaseBrush="ContentPaneBrush">
+        <!-- The Tools page's tabs: the area's own tab first, then every check opened from it, from search or from a
+             report. The active tab wears the page's fill and edge and runs 1px into the page's top edge, so the tab
+             and the page below it read as one sheet, as KillerScan's tabs do. A run's report swaps in under the same
+             tab. Locked while a run is busy, as the check picker is. -->
+        <ListBox x:Name="CheckTabs" Grid.Column="2" Grid.ColumnSpan="3" Grid.Row="0" Panel.ZIndex="2" Margin="0,0,0,-1" Visibility="Collapsed"
+                 Background="Transparent" BorderThickness="0" Padding="0" SelectionChanged="OnCheckTabSelected" PreviewMouseWheel="OnCheckTabsWheel"
+                 IsEnabled="{Binding IsEnabled, ElementName=MainWorkflow}" AutomationProperties.Name="{DynamicResource Str_Advanced_Workflows}"
+                 ScrollViewer.HorizontalScrollBarVisibility="Hidden" ScrollViewer.VerticalScrollBarVisibility="Disabled">
+          <ListBox.Template><ControlTemplate TargetType="ListBox">
+            <ScrollViewer x:Name="CheckTabScroll" Focusable="False" CanContentScroll="False" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled"><ItemsPresenter/></ScrollViewer>
+          </ControlTemplate></ListBox.Template>
+          <ListBox.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate></ListBox.ItemsPanel>
+          <ListBox.ItemContainerStyle><Style TargetType="ListBoxItem">
+            <Setter Property="Margin" Value="0,0,2,0"/><Setter Property="Cursor" Value="Hand"/><Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Foreground" Value="{DynamicResource MutedTextBrush}"/>
+            <Setter Property="AutomationProperties.Name" Value="{Binding Title}"/>
+            <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBoxItem">
+              <Grid MinHeight="32">
+                <Border x:Name="TabFace" Background="Transparent" BorderBrush="Transparent" BorderThickness="1,1,1,0" CornerRadius="{DynamicResource CheckTabCornerRadius}"/>
+                <!-- Grain on the hover fill, and on the active tab so it matches the grained page it joins. -->
+                <Border x:Name="TabGrain" IsHitTestVisible="False" Visibility="Collapsed" CornerRadius="{DynamicResource CheckTabCornerRadius}" Background="{DynamicResource GrainTileBrush}" Opacity="{DynamicResource GrainOpacity}"/>
+                <DockPanel Margin="12,0,6,1" VerticalAlignment="Center">
+                  <Button x:Name="CheckTabClose" DockPanel.Dock="Right" Style="{StaticResource CheckTabCloseButton}" Click="OnCheckTabClose"
+                          ToolTip="{DynamicResource Str_Content_Close}" AutomationProperties.Name="{Binding CloseName}"/>
+                  <a11y:Glyph x:Name="TabIcon" DockPanel.Dock="Left" Text="{Binding Icon}" FontFamily="Segoe MDL2 Assets" FontSize="13" Foreground="{TemplateBinding Foreground}" Margin="0,0,7,0" VerticalAlignment="Center" Visibility="Collapsed" IsHitTestVisible="False"/>
+                  <TextBlock x:Name="TabTitle" Text="{Binding Title}" FontSize="12.5" Foreground="{TemplateBinding Foreground}" VerticalAlignment="Center" Margin="0,0,6,0" TextWrapping="NoWrap"/>
+                </DockPanel>
+              </Grid>
+              <ControlTemplate.Triggers>
+                <DataTrigger Binding="{Binding IsArea}" Value="True">
+                  <Setter TargetName="CheckTabClose" Property="Visibility" Value="Collapsed"/>
+                  <Setter TargetName="TabIcon" Property="Visibility" Value="Visible"/>
+                  <Setter TargetName="TabTitle" Property="Margin" Value="0,0,8,0"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsRunning}" Value="True"><Setter TargetName="TabTitle" Property="Foreground" Value="{DynamicResource PrimaryBrush}"/></DataTrigger>
+                <Trigger Property="IsMouseOver" Value="True">
+                  <Setter TargetName="TabFace" Property="Background" Value="{DynamicResource RowHoverBrush}"/>
+                  <Setter TargetName="TabGrain" Property="Visibility" Value="Visible"/>
+                </Trigger>
+                <Trigger Property="IsSelected" Value="True">
+                  <Setter TargetName="TabFace" Property="Background" Value="{DynamicResource ContentPaneBrush}"/>
+                  <Setter TargetName="TabFace" Property="BorderBrush" Value="{DynamicResource PaneBorderBrush}"/>
+                  <Setter TargetName="TabGrain" Property="Visibility" Value="Visible"/>
+                  <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+                </Trigger>
+                <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="TabFace" Property="BorderBrush" Value="{DynamicResource PrimaryBrush}"/></Trigger>
+              </ControlTemplate.Triggers>
+            </ControlTemplate></Setter.Value></Setter>
+          </Style></ListBox.ItemContainerStyle>
+        </ListBox>
+        <Border x:Name="OverviewPage" Grid.Column="2" Grid.Row="1" Style="{StaticResource Panel}" Background="{DynamicResource ContentPaneBrush}" icons:ThemeMotif.Part="Window" icons:ThemeMotif.BaseBrush="ContentPaneBrush">
           <Grid><Border IsHitTestVisible="False" CornerRadius="{DynamicResource PanelCornerRadius}" Background="{DynamicResource GrainTileBrush}" Opacity="{DynamicResource GrainOpacity}"/><Border>
           <ScrollViewer x:Name="OverviewScroll" Style="{StaticResource ShadowScrollViewer}" Padding="16" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
             <!-- Home: a header row across the whole pane (ring, question and status, actions), then the machine below it,
@@ -307,7 +375,7 @@
           </ScrollViewer>
           </Border></Grid>
         </Border>
-        <Border x:Name="HistoryPage" Grid.Column="2" Style="{StaticResource Panel}" Background="{DynamicResource ContentPaneBrush}" Visibility="Collapsed" icons:ThemeMotif.Part="Window" icons:ThemeMotif.BaseBrush="ContentPaneBrush">
+        <Border x:Name="HistoryPage" Grid.Column="2" Grid.Row="1" Style="{StaticResource Panel}" Background="{DynamicResource ContentPaneBrush}" Visibility="Collapsed" icons:ThemeMotif.Part="Window" icons:ThemeMotif.BaseBrush="ContentPaneBrush">
           <Grid><Border IsHitTestVisible="False" CornerRadius="{DynamicResource PanelCornerRadius}" Background="{DynamicResource GrainTileBrush}" Opacity="{DynamicResource GrainOpacity}"/><Border>
           <ScrollViewer Style="{StaticResource ShadowScrollViewer}" Padding="18" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"><StackPanel>
             <StackPanel>
@@ -380,7 +448,7 @@
           </StackPanel></ScrollViewer>
           </Border></Grid>
         </Border>
-        <kl:UnclippedGrid x:Name="ConsoleBank" Grid.Column="2">
+        <kl:UnclippedGrid x:Name="ConsoleBank" Grid.Column="2" Grid.Row="1">
           <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
           <Grid.RowDefinitions><RowDefinition Height="*"/></Grid.RowDefinitions>
         <!-- Trash Polka: the tool and evidence cards carry the pane ink; their lists and report cards paint opaque
@@ -389,8 +457,8 @@
                 icons:ThemeMotif.Part="Window" icons:ThemeMotif.BaseBrush="ContentPaneBrush">
 <Grid><Border IsHitTestVisible="False" CornerRadius="{DynamicResource PanelCornerRadius}" Background="{DynamicResource GrainTileBrush}" Opacity="{DynamicResource GrainOpacity}"/>
 <Border>
-          <!-- An area page: the header across the top, the area's checks as a list on the left, and the
-               selected check's title and options on the right. Start check runs the highlighted check. -->
+          <!-- The active tab's page (CheckTabs above): the area header across the top, then the area's check buttons
+               on the area tab or the check's options on its own tab. Start check runs the active tab's check. -->
           <Grid x:Name="ToolLayout" Margin="14">
             <Grid.Resources>
               <Style TargetType="CheckBox" BasedOn="{StaticResource {x:Type CheckBox}}">
@@ -410,57 +478,41 @@
                 <TextBlock x:Name="CategoryDescription" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource MutedTextBrush}"/>
               </StackPanel>
               <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
+                <!-- Shown on a check's tab once that check has a report this session. -->
+                <Button x:Name="CheckResultsButton" Content="{DynamicResource Str_Area_FullReport}" Click="OnCheckResults" Visibility="Collapsed" MinWidth="64" Margin="0,0,8,0"/>
                 <Button x:Name="MainGo" Content="{DynamicResource Str_Main_RunDiagnosis}" Style="{StaticResource OutlineButton}" Click="OnMainGo" MinWidth="110" Margin="0,0,8,0" ToolTip="{DynamicResource Str_Main_RunDiagnosisTip}"/>
                 <Button x:Name="CancelButton" Content="{DynamicResource Str_Main_Stop}" Click="OnCancel" IsEnabled="False" ToolTip="{DynamicResource Str_Main_StopTip}" MinWidth="64"/>
               </StackPanel>
             </Grid>
             <ComboBox x:Name="MainWorkflow" ItemsSource="{x:Static workflows:WorkflowCatalog.All}" DisplayMemberPath="Title" SelectedIndex="0" Visibility="Collapsed" SelectionChanged="OnWorkflowOptionsChanged"/>
-            <!-- The page model for the area's checks; the rows below show and drive it. -->
+            <!-- The page model for the area's checks; the area tab's buttons show them. -->
             <ComboBox x:Name="CategoryWorkflow" Visibility="Collapsed" AutomationProperties.Name="{DynamicResource Str_Advanced_Workflows}" SelectionChanged="OnCategoryWorkflowSelected"/>
             <Grid Grid.Row="1">
-              <Grid.ColumnDefinitions><ColumnDefinition Width="230"/><ColumnDefinition Width="8"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-              <!-- The area's checks, one line each. The highlighted one is the check Start check runs. -->
-              <Border x:Name="CheckListPane" Grid.Column="0" Background="{DynamicResource PaneBrush}" BorderBrush="{DynamicResource PaneBorderBrush}" BorderThickness="1" CornerRadius="{DynamicResource ControlCornerRadius}">
-                <Grid>
-                <ScrollViewer Style="{StaticResource OverlayScrollViewer}" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                  <ListBox x:Name="CheckRows" ItemsSource="{Binding ItemsSource, ElementName=CategoryWorkflow}" SelectedItem="{Binding SelectedItem, ElementName=CategoryWorkflow, Mode=TwoWay}"
-                           Background="Transparent" BorderThickness="0" Margin="4" SelectionChanged="OnCheckRowSelected" AutomationProperties.Name="{DynamicResource Str_Advanced_Workflows}"
-                           ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Disabled">
-                    <ListBox.Template><ControlTemplate TargetType="ListBox"><ItemsPresenter/></ControlTemplate></ListBox.Template>
-                    <ListBox.ItemsPanel><ItemsPanelTemplate><StackPanel/></ItemsPanelTemplate></ListBox.ItemsPanel>
-                    <ListBox.ItemContainerStyle><Style TargetType="ListBoxItem">
-                      <Setter Property="Margin" Value="0,0,0,2"/><Setter Property="Cursor" Value="Hand"/><Setter Property="HorizontalContentAlignment" Value="Stretch"/>
-                      <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
-                      <Setter Property="AutomationProperties.Name" Value="{Binding Converter={x:Static icons:WorkflowTitleConverter.Instance}}"/>
-                      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBoxItem">
-                        <Border x:Name="RowFace" Background="Transparent" BorderBrush="Transparent" BorderThickness="1" CornerRadius="{DynamicResource ControlCornerRadius}" Padding="10,6" MinHeight="32">
-                          <TextBlock Text="{Binding Converter={x:Static icons:WorkflowTitleConverter.Instance}}" FontSize="13" VerticalAlignment="Center" TextWrapping="Wrap"/>
-                        </Border>
-                        <ControlTemplate.Triggers>
-                          <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="RowFace" Property="Background" Value="{DynamicResource RowHoverBrush}"/></Trigger>
-                          <Trigger Property="IsSelected" Value="True">
-                            <Setter TargetName="RowFace" Property="Background" Value="{DynamicResource SelectionBg}"/>
-                            <Setter Property="Foreground" Value="{DynamicResource SelectionFg}"/>
-                          </Trigger>
-                          <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="RowFace" Property="BorderBrush" Value="{DynamicResource PrimaryBrush}"/></Trigger>
-                        </ControlTemplate.Triggers>
-                      </ControlTemplate></Setter.Value></Setter>
-                    </Style></ListBox.ItemContainerStyle>
-                  </ListBox>
-                </ScrollViewer>
-                <!-- The same film grain the check rows carried before they became a list. -->
-                <Border Style="{StaticResource FlyoutGrain}"/>
-                </Grid>
-              </Border>
-              <!-- The highlighted check's name, then its options, consent and the area's extra tools. -->
-              <Border x:Name="CheckDetailPane" Grid.Column="2" Background="{DynamicResource PaneBrush}" BorderBrush="{DynamicResource PaneBorderBrush}" BorderThickness="1" CornerRadius="{DynamicResource ControlCornerRadius}">
-              <Grid>
-              <Border Style="{StaticResource FlyoutGrain}"/>
-              <ScrollViewer x:Name="ToolScroll" Style="{StaticResource OverlayScrollViewer}" Padding="12"
-                            VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="{Binding Text, ElementName=CheckDetailTitle}">
+              <!-- The area tab: one button per check in the area. A button opens its check in a tab of its own. -->
+              <ScrollViewer x:Name="AreaCheckScroll" Style="{StaticResource OverlayScrollViewer}" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Visibility="Collapsed">
+                <ItemsControl x:Name="AreaCheckList" ItemsSource="{Binding ItemsSource, ElementName=CategoryWorkflow}" Focusable="False" Margin="0,0,-6,0"
+                              AutomationProperties.Name="{Binding Text, ElementName=CategoryTitle}">
+                  <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="2" VerticalAlignment="Top"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate><DataTemplate>
+                    <Border Margin="0,0,6,6" BorderThickness="1" Background="{DynamicResource ReportCardBrush}" BorderBrush="{DynamicResource PaneBorderBrush}" CornerRadius="{DynamicResource ControlCornerRadius}">
+                      <Grid>
+                        <Button Style="{StaticResource AreaChoiceButton}" FontFamily="{DynamicResource UiFont}" HorizontalContentAlignment="Stretch" Padding="12,0" MinHeight="40" Click="OnAreaCheckOpen"
+                                AutomationProperties.Name="{Binding Converter={x:Static icons:WorkflowTitleConverter.Instance}}">
+                          <DockPanel>
+                            <TextBlock DockPanel.Dock="Right" Text="&#xE76C;" FontFamily="Segoe MDL2 Assets" FontSize="11" VerticalAlignment="Center" Foreground="{DynamicResource MutedTextBrush}" IsHitTestVisible="False"/>
+                            <TextBlock Text="{Binding Converter={x:Static icons:WorkflowTitleConverter.Instance}}" FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,8,8,8"/>
+                          </DockPanel>
+                        </Button>
+                        <Border Style="{StaticResource FlyoutGrain}"/>
+                      </Grid>
+                    </Border>
+                  </DataTemplate></ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </ScrollViewer>
+              <!-- A check's tab: its options, consent and the area's extra tools. Start check runs this check. -->
+              <ScrollViewer x:Name="ToolScroll" Style="{StaticResource OverlayScrollViewer}" Padding="0,0,10,0"
+                            VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="{Binding SelectedItem.Title, ElementName=CheckTabs}">
               <StackPanel x:Name="CheckDetailBody">
-            <TextBlock x:Name="CheckDetailTitle" Text="{Binding SelectedItem, ElementName=CheckRows, Converter={x:Static icons:WorkflowTitleConverter.Instance}}"
-                       FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap" Margin="0,-4,0,8"/>
             <StackPanel x:Name="CheckDetail">
             <StackPanel x:Name="ServicingMonitorSettings" Visibility="Collapsed" Margin="0,0,0,8">
               <StackPanel.Resources><Style TargetType="CheckBox" BasedOn="{StaticResource {x:Type CheckBox}}"><Setter Property="Margin" Value="0,3,0,3"/></Style></StackPanel.Resources>
@@ -1106,8 +1158,6 @@
               <TextBox x:Name="KnowledgeContext" AutomationProperties.Name="{DynamicResource Str_Knowledge_ContextLabel}" ToolTip="{DynamicResource Str_Knowledge_ContextTip}" Margin="0,0,0,8"/>
               <Button x:Name="KnowledgeActionsButton" Content="{DynamicResource Str_Knowledge_PackActions}" Click="OnKnowledgeMenu" HorizontalAlignment="Left"/>
             </StackPanel></Expander></StackPanel></Expander></StackPanel></ScrollViewer>
-              </Grid>
-              </Border>
             </Grid>
           </Grid>
         </Border></Grid>
@@ -1140,10 +1190,10 @@
           </Border></Grid>
 </Border>
         </kl:UnclippedGrid>
-      <GridSplitter x:Name="OutputDivider" Grid.Column="3" Grid.RowSpan="2" Width="8" HorizontalAlignment="Center" VerticalAlignment="Stretch" Background="Transparent" ResizeDirection="Columns" ResizeBehavior="PreviousAndNext" KeyboardIncrement="10" Cursor="SizeWE" Visibility="Collapsed">
+      <GridSplitter x:Name="OutputDivider" Grid.Column="3" Grid.Row="1" Grid.RowSpan="2" Width="8" HorizontalAlignment="Center" VerticalAlignment="Stretch" Background="Transparent" ResizeDirection="Columns" ResizeBehavior="PreviousAndNext" KeyboardIncrement="10" Cursor="SizeWE" Visibility="Collapsed">
         <GridSplitter.Template><ControlTemplate TargetType="GridSplitter"><Border Background="{TemplateBinding Background}"/></ControlTemplate></GridSplitter.Template>
       </GridSplitter>
-      <Grid x:Name="SidebarRail" Grid.Column="0" Grid.RowSpan="2" Panel.ZIndex="1" VerticalAlignment="Bottom" HorizontalAlignment="Left" Margin="10,0,0,10">
+      <Grid x:Name="SidebarRail" Grid.Column="0" Grid.RowSpan="3" Panel.ZIndex="1" VerticalAlignment="Bottom" HorizontalAlignment="Left" Margin="10,0,0,10">
         <StackPanel Orientation="Horizontal">
           <Button x:Name="ActivityButton" Style="{StaticResource RailButton}" Content="&#xE756;" Click="OnToggleActivity" ToolTip="{DynamicResource Str_ToolTip_Toggle_activity_log_F3}" Margin="0,0,16,0"/>
           <Button x:Name="ShortcutButton" Style="{StaticResource RailButton}" Content="?" FontFamily="Consolas" FontSize="18" Click="OnShortcuts" ToolTip="{DynamicResource Str_ToolTip_Keyboard_shortcuts_F1}" Margin="0,0,16,0"><Button.Template><ControlTemplate TargetType="Button"><Border Background="Transparent"><TextBlock Text="?" FontFamily="Segoe UI" FontWeight="SemiBold" FontSize="16" Foreground="{DynamicResource TextBrush}" TextOptions.TextFormattingMode="Display" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border></ControlTemplate></Button.Template></Button>
@@ -1307,8 +1357,8 @@
           <Button x:Name="SettingsButton" Style="{StaticResource RailButton}" Content="&#xE713;" Click="SettingsButton_Click" ToolTip="{DynamicResource Str_Settings_Title}" Margin="0"/>
         </StackPanel>
       </Grid>
-      <Thumb x:Name="SidebarGrip" Grid.Column="3" Visibility="Collapsed" IsHitTestVisible="False"/>
-        <Border x:Name="TerminalPanel" Grid.Column="4" Style="{StaticResource Panel}" Background="{DynamicResource ContentPaneBrush}" Margin="0" ClipToBounds="True"
+      <Thumb x:Name="SidebarGrip" Grid.Column="3" Grid.Row="1" Visibility="Collapsed" IsHitTestVisible="False"/>
+        <Border x:Name="TerminalPanel" Grid.Column="4" Grid.Row="1" Style="{StaticResource Panel}" Background="{DynamicResource ContentPaneBrush}" Margin="0" ClipToBounds="True"
                 icons:ThemeMotif.Part="Window" icons:ThemeMotif.BaseBrush="ContentPaneBrush">
 <Grid><Border IsHitTestVisible="False" CornerRadius="{DynamicResource PanelCornerRadius}" Background="{DynamicResource GrainTileBrush}" Opacity="{DynamicResource GrainOpacity}"/>
 <Border Padding="14">
@@ -1379,7 +1429,7 @@
         </Border>
         </Grid>
 </Border>
-        <Border x:Name="ActivityPanel" Grid.Column="2" Grid.ColumnSpan="3" Grid.Row="1" Style="{StaticResource Panel}" Background="{DynamicResource ContentPaneBrush}" Height="124" Margin="0,4,0,0">
+        <Border x:Name="ActivityPanel" Grid.Column="2" Grid.ColumnSpan="3" Grid.Row="2" Style="{StaticResource Panel}" Background="{DynamicResource ContentPaneBrush}" Height="124" Margin="0,4,0,0">
 <Grid><Border IsHitTestVisible="False" CornerRadius="{DynamicResource PanelCornerRadius}" Background="{DynamicResource GrainTileBrush}" Opacity="{DynamicResource GrainOpacity}"/>
 <Border Padding="14,10">
           <DockPanel>

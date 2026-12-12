@@ -126,6 +126,9 @@ public partial class MainWindow
         OverviewPage.Visibility = Show("Overview");
         HistoryPage.Visibility = Show("History");
         ConsoleBank.Visibility = Show("Tools");
+        // The tabs belong to the Tools page and stay over a report that swaps in on it.
+        CheckTabs.Visibility = page == "Tools" ? Visibility.Visible : Visibility.Collapsed;
+        FitCheckTabJoin();
         RefreshSidebarSelection();
     }
 

@@ -13,7 +13,7 @@ public partial class MainWindow
     private bool workflowOutputActive
     {
         get => workflowOutputActiveValue;
-        set { workflowOutputActiveValue = value; SetScanProgress(value ? runningWorkflowName : null); }
+        set { workflowOutputActiveValue = value; SetScanProgress(value ? runningWorkflowName : null); MarkRunningCheckTab(value); }
     }
     private string? runningWorkflowName;
     private System.Windows.Media.Animation.DoubleAnimation? scanProgressSweep;
@@ -216,6 +216,7 @@ public partial class MainWindow
     {
         if (CleanupSettings is null || MainAutoRepair is null) return;
         SynchronizeNavigation();
+        SyncCheckTabToWorkflow();
         RefreshRecipeSelection();
         bool servicingMonitor = MainWorkflow.SelectedItem is WorkflowDefinition { Kind: WorkflowKind.ServicingActivity };
         ServicingMonitorSettings?.Visibility =servicingMonitor ? System.Windows.Visibility.Visible : System.Windows.Visibility.Collapsed;

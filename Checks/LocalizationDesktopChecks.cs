@@ -138,10 +138,16 @@ internal static class LocalizationDesktopChecks
             }
             Require(checkedLocales == 28, "All twenty-eight application locales were exercised");
 
-            // A language change made on the Tools page retitles its check rows, also between two left-to-right languages.
+            // A language change made on the Tools page retitles the area's check buttons and every tab, also between two
+            // left-to-right languages.
             navigation.SelectedItem = tools;
-            var checkRows = (ListBox)window.FindName("CheckRows");
+            var areaChecks = (ItemsControl)window.FindName("AreaCheckList");
+            var checkTabs = (ListBox)window.FindName("CheckTabs");
             ((ListBox)window.FindName("CategoryList")).SelectedIndex = 0;
+            checkTabs.SelectedIndex = 0;
+            window.UpdateLayout();
+            // Open one check so the row holds a check tab beside the area tab.
+            Descendants(areaChecks).OfType<Button>().First().RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             window.UpdateLayout();
             foreach (string locale in new[] { nameof(Locale.De), nameof(Locale.Fr) })
             {
@@ -149,19 +155,29 @@ internal static class LocalizationDesktopChecks
                 LanguageChoices(languages).Single(item => item.Tag.ToString() == locale).IsChecked = true;
                 languages.IsOpen = false;
                 for (int pass = 0; pass < 3; pass++) { window.Dispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle); window.UpdateLayout(); }
-                var first = checkRows.Items[0];
+                // Each tab's label follows the language: the area's name, then the opened check's.
+                var tabs = checkTabs.Items.Cast<KillerBench.Shell.CheckTab>().ToArray();
+                Require(tabs.Length == 2, $"The Tools page shows the area tab and one check tab in {locale}");
+                foreach (var tab in tabs)
+                {
+                    string tabExpected = tab.Workflow is null ? (string)window.FindResource("Str_Category_Diagnostics")
+                        : KillerBench.Controls.LocalizedText.Workflow(tab.Workflow.Kind);
+                    string tabShown = checkTabs.ItemContainerGenerator.ContainerFromItem(tab) is DependencyObject container
+                        ? Descendants(container).OfType<TextBlock>().SingleOrDefault(text => text.Name == "TabTitle")?.Text ?? "(no title)" : "(no tab)";
+                    Require(tabShown == tabExpected, $"The Tools tabs follow {locale} without leaving the page (shown '{tabShown}', expected '{tabExpected}')");
+                }
+                // The area tab's check buttons follow it too.
+                checkTabs.SelectedIndex = 0;
+                window.UpdateLayout();
+                var first = areaChecks.Items[0];
                 string expected = (string)KillerBench.Controls.WorkflowTitleConverter.Instance.Convert(first, typeof(string), null!, System.Globalization.CultureInfo.CurrentCulture);
-                var row = checkRows.ItemContainerGenerator.ContainerFromItem(first);
-                // The row's first text that is not a private-use glyph is its title.
+                var row = areaChecks.ItemContainerGenerator.ContainerFromItem(first);
+                // The button's first text that is not a private-use glyph is its title.
                 string shown = row is null ? "(no row)" : Descendants(row).OfType<TextBlock>().Select(text => text.Text)
                     .FirstOrDefault(text => text.Length > 0 && text[0] < '') ?? "(no title)";
-                Require(shown == expected, $"The Tools check rows follow {locale} without leaving the page (shown '{shown}', expected '{expected}')");
-                // The options pane names the highlighted check, and that name follows the language too.
-                Require(checkRows.SelectedItem is not null, $"A check is highlighted on the Tools page in {locale}");
-                string selectedExpected = (string)KillerBench.Controls.WorkflowTitleConverter.Instance.Convert(checkRows.SelectedItem!, typeof(string), null!, System.Globalization.CultureInfo.CurrentCulture);
-                string selectedShown = ((TextBlock)window.FindName("CheckDetailTitle")).Text;
-                Require(selectedShown == selectedExpected,
-                    $"The options pane title follows {locale} without leaving the page (shown '{selectedShown}', expected '{selectedExpected}')");
+                Require(shown == expected, $"The area tab's check buttons follow {locale} without leaving the page (shown '{shown}', expected '{expected}')");
+                checkTabs.SelectedIndex = 1;
+                window.UpdateLayout();
             }
             Console.WriteLine("PASS: twenty-eight locales through the language menu, window direction and the evidence console's direction, localized workspace tabs, Home area evidence and symptom chips, session history and Tools validation. No provider or repair ran.");
             return 0;

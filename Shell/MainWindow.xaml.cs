@@ -41,6 +41,7 @@ public partial class MainWindow : Window
         ApplyWorkflowOptionCatalog();
         InitializeShell();
         InitializeNavigation();
+        InitializeCheckTabs();
         ShowWelcome();
         InitializeWorkspace();
         InitializeWorkspaceToolbar();
@@ -127,8 +128,9 @@ public partial class MainWindow : Window
         }
         CategoryList.Items.Refresh();
         CategoryWorkflow.Items.Refresh();
-        // The check rows share the combo box's array but keep their own containers, whose titles are converted once.
-        CheckRows.Items.Refresh();
+        // The area tab's buttons share the combo box's array but keep their own containers, whose titles are converted once.
+        AreaCheckList.Items.Refresh();
+        RefreshCheckTabTitles();
         BitLockerOperationChoice.Items.Refresh();
         BitLockerEncryptionChoice.Items.Refresh();
         BitLockerDestination.Items.Refresh();

@@ -16,7 +16,11 @@ public partial class MainWindow
         areaSummarySource = source;
         // The sidebar marks the area whose summary is open, so the Tools page behind it follows too.
         if (!workflowOutputActive && readCancellation is null)
-            MainWorkflow.SelectedItem = WorkflowCatalog.All.Single(w => w.Kind == area.Tools[0]);
+        {
+            browsingArea = true;
+            try { MainWorkflow.SelectedItem = WorkflowCatalog.All.Single(w => w.Kind == area.Tools[0]); }
+            finally { browsingArea = false; }
+        }
         AreaTitle.Text = area.Title;
         SelectedAreaArt.Id = area.Id;
         AreaDescription.Text = area.Description;

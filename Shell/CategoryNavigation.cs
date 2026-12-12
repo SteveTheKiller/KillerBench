@@ -80,7 +80,10 @@ public partial class MainWindow
     {
         if (synchronizingNavigation || CategoryList.SelectedItem is not ToolCategory category) return;
         MainAutoRepair.IsChecked = false;
-        MainWorkflow.SelectedItem = WorkflowCatalog.All.Single(w => w.Kind == category.Tools[0]);
+        // Browsing to an area lands on its own tab; it opens no check tab.
+        browsingArea = true;
+        try { MainWorkflow.SelectedItem = WorkflowCatalog.All.Single(w => w.Kind == category.Tools[0]); }
+        finally { browsingArea = false; }
         SynchronizeNavigation();
         if (!workflowOutputActive && readCancellation is null) SetOutputOpen(false);
         OpenSelectedAreaFromSidebar();

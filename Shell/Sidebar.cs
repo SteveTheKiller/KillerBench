@@ -40,6 +40,8 @@ public partial class MainWindow
             ItemsControl.ContainerFromElement(CategoryList, source) is not ListBoxItem) return;
         if (!CategoryList.IsEnabled) return;
         ShowToolsWorkspace();
+        // Clicking an area always shows its own tab, also when that area was already the current one.
+        SelectAreaTab();
     }
 
     // Keyboard selection in the area list opens the area too; programmatic syncs do not move the page.
