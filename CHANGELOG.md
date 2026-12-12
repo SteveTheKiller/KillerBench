@@ -64,7 +64,7 @@
 - A divider separates every card's header from its tiles, and card dividers and menu separators fade out toward their ends.
 - A card header line too long to fit fades out at its end instead of ending in an ellipsis. It scrolls to show the rest once after the card opens, unless Windows animation effects are off, and again when you point at it, as tab titles do.
 - A card tile's caption wraps in full instead of stopping after two lines, and a card widens its tiles when one word, such as a long Russian or German one, is wider than a tile.
-- A card tile can open a grid of further tiles beside the card. A grid of one or two tiles is only as wide as its tiles, and four tiles sit two by two.
+- A card tile can open a grid of further tiles beside the card. A grid of one or two tiles is only as wide as its tiles, and four tiles sit two by two. On a card with five tiles, the last two spread across it instead of leaving a blank spot.
 - Every button fills with the selection color while pressed, including card segments and toggles, check rows, column headings and the window's caption buttons.
 - The horizontal scrollbar floats over scrolling views, as the vertical one does, instead of taking its own strip along the bottom. 98SE keeps its Windows 98 bar row.
 - Checkbox and radio wells are dark on every theme, without grain under the pointer.
