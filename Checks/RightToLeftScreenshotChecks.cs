@@ -56,6 +56,8 @@ internal static class RightToLeftScreenshotChecks
             ((ListBox)window.FindName("CategoryList")).SelectedIndex = 0;
             Settle(window);
             Capture(window, Path.Combine(output, "ar-tools.png"));
+            CheckArrows(window, mirrored: true);
+            Capture(window, Path.Combine(output, "ar-area.png"));
 
             // The language menu must open on the window's reading side, not hang off its right edge.
             languageButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
@@ -105,11 +107,50 @@ internal static class RightToLeftScreenshotChecks
                 ((ListBox)window.FindName("CategoryList")).SelectedIndex = 0;
                 Settle(window);
                 Capture(window, Path.Combine(output, code + "-tools.png"));
+                CheckArrows(window, mirrored: false);
             }
             Console.WriteLine("PASS: Arabic overview, tools and language menu rendered right to left; Hindi and Indonesian left to right: " + output);
             return 0;
         }
         finally { window.Close(); application.Shutdown(); }
+    }
+
+    // The arrow on a button that opens a check sits at the reading end of its button and points out of it, Back points
+    // the other way, and a submenu's arrow points to the side it opens on.
+    private static void CheckArrows(Window window, bool mirrored)
+    {
+        string onward = mirrored ? "" : "", language = mirrored ? "right to left" : "left to right";
+        // Back leaves an open report, and the area's own tab lists its checks.
+        ((Button)window.FindName("OutputBackButton")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        ((ListBox)window.FindName("CheckTabs")).SelectedIndex = 0;
+        Settle(window);
+        foreach (string list in new[] { "AreaCheckList", "AreaReviewCards" })
+        {
+            var arrows = Descendants<TextBlock>((DependencyObject)window.FindName(list)).Where(text => text.Text is "" or "").ToArray();
+            Require(arrows.Length > 0, list + " shows no check arrows");
+            Require(arrows.All(arrow => arrow.Text == onward), $"{list}: a check's arrow points back at its name ({language})");
+        }
+        Require(Equals(((Button)window.FindName("OutputBackButton")).Content, mirrored ? "" : ""), $"The report's Back arrow points back ({language})");
+
+        var submenu = new MenuItem { Header = "Submenu" };
+        submenu.Items.Add(new MenuItem { Header = "Item" });
+        var menu = new ContextMenu { PlacementTarget = window };
+        menu.Items.Add(submenu);
+        menu.IsOpen = true;
+        Settle(window);
+        Require(((TextBlock)submenu.Template.FindName("SubArrow", submenu)).Text == onward, $"A submenu's arrow points to where it opens ({language})");
+        menu.IsOpen = false;
+        Settle(window);
+    }
+
+    private static IEnumerable<T> Descendants<T>(DependencyObject root) where T : DependencyObject
+    {
+        for (int i = 0; i < VisualTreeHelper.GetChildrenCount(root); i++)
+        {
+            var child = VisualTreeHelper.GetChild(root, i);
+            if (child is T match) yield return match;
+            foreach (var deeper in Descendants<T>(child)) yield return deeper;
+        }
     }
 
     private static void Settle(Window window)

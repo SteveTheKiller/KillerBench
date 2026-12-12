@@ -89,6 +89,7 @@ public partial class MainWindow
                 };
                 var row = new DockPanel();
                 var chevron = new TextBlock { Text = "", FontFamily = new FontFamily("Segoe MDL2 Assets"), FontSize = 11, VerticalAlignment = VerticalAlignment.Center, IsHitTestVisible = false };
+                SideArrow.SetGlyph(chevron, chevron.Text);
                 chevron.SetResourceReference(TextBlock.ForegroundProperty, "MutedTextBrush");
                 DockPanel.SetDock(chevron, Dock.Right);
                 row.Children.Add(chevron);
