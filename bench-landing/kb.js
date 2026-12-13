@@ -701,10 +701,9 @@
   });
 })();
 
-/* Right to left, the shared landing-tabs.js (a family copy kept identical) reads the tab strips as
-   left to right: Chromium's scrollLeft runs from 0 down to negative, so its edge fades land on the
-   wrong side, a picked tab is scrolled back to the start, and the arrow keys move against the eye.
-   This fixes those after it, only while <html dir="rtl">. */
+/* Right to left, the shared landing-tabs.js (a family copy kept identical) squares the corner under the
+   last tab on the wrong side, and its arrow keys move against the eye. This fixes those after it,
+   only while <html dir="rtl">. */
 (function () {
   'use strict';
   var root = document.documentElement;
@@ -713,41 +712,22 @@
   if (!strips.length) return;
   strips.forEach(function (s) {
     var stage = s.parentNode.querySelector('.feature-stage');
-    // Own classes, not more-left / more-right / last-on: landing-tabs.js watches the strip's class and
-    // would set its own reading straight back, round and round.
+    if (!stage) return;
+    // Its own class, not last-on: landing-tabs.js sets that one itself.
     function update() {
-      var on = rtl(), start = Math.abs(s.scrollLeft), end = s.scrollWidth - s.clientWidth - start;
-      s.classList.toggle('rtl-fade-right', on && start > 2);
-      s.classList.toggle('rtl-fade-left', on && end > 2);
-      if (!stage) return;
       var all = s.querySelectorAll('.tab'), last = all[all.length - 1], edge = false;
-      if (on && last && last.classList.contains('on')) {
+      if (rtl() && last && last.classList.contains('on')) {
         var t = last.getBoundingClientRect(), b = stage.getBoundingClientRect();
         edge = t.width > 0 && t.left <= b.left + 1;
       }
       stage.classList.toggle('rtl-last-on', edge);
     }
-    function reveal() {
-      if (!rtl()) return;
-      var on = s.querySelector('.tab.on');
-      if (!on) return;
-      var t = on.getBoundingClientRect(), b = s.getBoundingClientRect();
-      if (t.right > b.right - 40) s.scrollLeft += t.right - (b.right - 40);
-      else if (t.left < b.left) s.scrollLeft -= b.left - t.left + 40;
-      update();
-    }
     s.addEventListener('scroll', update, { passive: true });
     window.addEventListener('resize', update);
-    window.addEventListener('load', reveal);
-    // A picked tab gets class "on"; landing-tabs.js has just reset the strip to its start, so bring the tab back.
-    new MutationObserver(function (records) {
-      var picked = records.some(function (r) {
-        return r.target !== s && r.target.classList.contains('on') && !/(^|\s)on(\s|$)/.test(r.oldValue || '');
-      });
-      if (picked) reveal();
-    }).observe(s, { subtree: true, attributes: true, attributeOldValue: true, attributeFilter: ['class'] });
-    new MutationObserver(function () { s.scrollLeft = 0; reveal(); }).observe(root, { attributes: true, attributeFilter: ['dir'] });
-    reveal();
+    window.addEventListener('load', update);
+    new MutationObserver(update).observe(s, { subtree: true, attributes: true, attributeFilter: ['class'] });
+    new MutationObserver(update).observe(root, { attributes: true, attributeFilter: ['dir'] });
+    update();
   });
   document.addEventListener('keydown', function (e) {
     if (!rtl() || e.kbFlipped || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;

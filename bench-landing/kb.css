@@ -1024,12 +1024,8 @@ html[dir="rtl"] .features2 .tab.on:first-child::after, html[dir="rtl"] .features
 html[dir="rtl"] .features2 .feature-stage.first-on, html[dir="rtl"] .kp-tabbed .features2 .feature-stage.first-on { border-top-left-radius: 7px; border-top-right-radius: 0; }
 html[dir="rtl"] .features2 .feature-stage.last-on, html[dir="rtl"] .kp-tabbed .features2 .feature-stage.last-on { border-top-right-radius: 7px; }
 html[dir="rtl"] .features2 .feature-stage.first-on.last-on, html[dir="rtl"] .kp-tabbed .features2 .feature-stage.first-on.last-on { border-top-right-radius: 0; }
-/* kb.js sets rtl-last-on and rtl-fade-left / rtl-fade-right from the strip's right to left scroll. */
+/* kb.js sets rtl-last-on while the open last tab reaches the stage's left edge. */
 html[dir="rtl"] .features2 .feature-stage.rtl-last-on, html[dir="rtl"] .kp-tabbed .features2 .feature-stage.rtl-last-on { border-top-left-radius: 0; }
-html[dir="rtl"] .features2 .tabs:not(.rtl-fade-left):not(.rtl-fade-right) { -webkit-mask-image: none; mask-image: none; }
-html[dir="rtl"] .features2 .tabs.rtl-fade-right { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 56px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 56px), transparent); }
-html[dir="rtl"] .features2 .tabs.rtl-fade-left { -webkit-mask-image: linear-gradient(90deg, transparent, #000 56px); mask-image: linear-gradient(90deg, transparent, #000 56px); }
-html[dir="rtl"] .features2 .tabs.rtl-fade-left.rtl-fade-right { -webkit-mask-image: linear-gradient(90deg, transparent, #000 56px, #000 calc(100% - 56px), transparent); mask-image: linear-gradient(90deg, transparent, #000 56px, #000 calc(100% - 56px), transparent); }
 html[dir="rtl"] .hero2, html[dir="rtl"] .hero2 .tagline, html[dir="rtl"] .hero2 .package-commands { text-align: right; }
 html[dir="rtl"] .hero2 .wm-logo { object-position: right center; }
 @media (min-width: 901px) {
