@@ -57,6 +57,7 @@
 - The title bar is 29px, as in KillerPDF, with the wordmark in KillerPDF's place. The About card and the What's new notes sit 4px in from the edge instead of 8.
 - Confirm dialogs have 16px around their text and buttons instead of 24.
 - In Blood, Greed and Cyanotic, panes are a shade lighter and their borders brighter, so they stand out from the window background. Exported reports use the same colors.
+- In the Black theme, panes are lighter than the window behind them and menus are lighter than the panes, so each one stands out.
 - The footer's version, PORTABLE and copyright links brighten to the theme's text color under the pointer, without an underline, and turn red while clicked. Enter and Space open them, and screen readers announce them as links. The copyright opens thekiller.net.
 - The file dialog carries the wordmark and app icon in its title bar, keeps 16px at its sides with its panes 8px apart, and puts File type on the File name row. Its recent locations list drops straight from the path box like a dropdown, and the arrow turns red under the pointer.
 - Dropdown lists come straight off their box with square corners where they meet, keep their full shadow and carry the film grain, and a dropdown near the window's foot opens upward.
