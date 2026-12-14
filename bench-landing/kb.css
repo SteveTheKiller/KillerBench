@@ -1008,6 +1008,11 @@ html[dir="rtl"] .codeblock, html[dir="rtl"] .tb-sub, html[dir="rtl"] .tlabel, ht
   unicode-bidi: isolate;
 }
 html[dir="rtl"] pre, html[dir="rtl"] .cli-demo, html[dir="rtl"] .codeblock { text-align: left; }
+/* The corner dots stay at the right, where the left-hand text now starts. */
+@media (min-width: 761px) {
+  html[dir="rtl"] .statusbar .left { padding-right: 10px; }
+  html[dir="rtl"] .statusbar .right { padding-right: 0; text-align: left; }
+}
 /* Logos and wordmarks keep their own order: icon first, then Killer, then the product word. */
 html[dir="rtl"] .tb-home, html[dir="rtl"] .tb-mcp-link, html[dir="rtl"] .hero-lockup, html[dir="rtl"] .mcp-brand,
 html[dir="rtl"] .tb-mcp-wordmark, html[dir="rtl"] .killermcp-wordmark {
