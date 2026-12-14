@@ -37460,4 +37460,7 @@ if (I18N["vi"]) Object.assign(I18N["vi"], {"legend_topics":"Chọn một chủ �
 if (I18N["zh-cn"]) Object.assign(I18N["zh-cn"], {"legend_topics":"选择一个主题即可阅读。若要了解 KillerBench 的内部工作原理，请参阅 <a href=\"technical.html\">技术</a> 页面。"});
 if (I18N["zh"]) Object.assign(I18N["zh"], {"legend_topics":"選擇一個主題即可閱讀。若要了解 KillerBench 的內部工作原理，請參閱 <a href=\"technical.html\">技術</a> 頁面。"});
 if (I18N["sv"]) Object.assign(I18N["sv"], {"legend_topics":"Välj ett ämne för att läsa det. Hur KillerBench fungerar under ytan beskrivs på sidan <a href=\"technical.html\">Teknik</a>."});
+// The keyboard map's first layer button, in every language.
+Object.entries({ ar: "الأساس", bn: "মূল", cs: "ZÁKLAD", de: "BASIS", es: "BASE", fa: "پایه", fr: "BASE", he: "בסיס", hi: "आधार", hu: "ALAP", id: "DASAR", it: "BASE", ja: "基本", kk: "НЕГІЗГІ", ko: "기본", nb: "GRUNNLAG", pl: "PODSTAWOWA", pt: "BASE", ru: "ОСНОВНОЙ", sl: "OSNOVA", sv: "BAS", tr: "TEMEL", uk: "ОСНОВНИЙ", ur: "بنیادی", vi: "CƠ BẢN", "zh-cn": "基本", zh: "基本" })
+  .forEach(([lang, text]) => { (I18N[lang] || (I18N[lang] = {})).kbm_base = text; });
 if (I18N["ko"]) Object.assign(I18N["ko"], {"legend_topics":"주제를 고르면 내용을 읽을 수 있습니다. KillerBench가 내부에서 동작하는 방식은 <a href=\"technical.html\">기술 정보</a> 페이지를 참조하십시오."});
