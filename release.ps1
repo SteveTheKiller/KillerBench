@@ -638,6 +638,34 @@ if ($PublishOnly -and (Test-Path $sumsPath)) {
     [System.IO.File]::WriteAllLines($sumsPath, $lines, [System.Text.UTF8Encoding]::new($false))
 }
 
+# The landing page's checksums dialog lists every download. The block between its two markers is
+# rewritten whole, so a file added or dropped here never leaves a stale row behind. This only builds
+# the new page text, so a missing marker stops the release before it is tagged; the file itself is
+# written after publishing, because the tree must stay clean until then.
+function Format-SumRow([string]$File, [string]$Meta, [string]$Hash) {
+    $h = $Hash.ToLower()
+    return '<div class="sum"><span class="sum-file">' + $File + '</span><span class="sum-meta">' + $Meta +
+        '</span><span class="v hash">' + $h.Substring(0, 32) + '<br>' + $h.Substring(32, 32) + '</span></div>'
+}
+function Format-SumMB([string]$Path) {
+    return [string]::Format([cultureinfo]::InvariantCulture, '{0:N2} MB', ((Get-Item -LiteralPath $Path).Length / 1MB))
+}
+$sumRows = @(
+    (Format-SumRow ([IO.Path]::GetFileName($desktopExe))  "Windows 10/11 x64, $(Format-SumMB $desktopExe)" $desktopHash),
+    (Format-SumRow ([IO.Path]::GetFileName($portableExe)) "Windows 10/11 x64, portable, $(Format-SumMB $portableExe)" $portableHash),
+    (Format-SumRow ([IO.Path]::GetFileName($storeExe))    "Windows 10/11 x64, Store installer, $(Format-SumMB $storeExe)" $storeHash),
+    (Format-SumRow ([IO.Path]::GetFileName($cliExe))      "Windows x64, command line, $(Format-SumMB $cliExe)" $cliHash),
+    (Format-SumRow $srcZip.Name "Source code, $(Format-SumMB $srcZip.FullName)" $srcHash)
+) -join "`n"
+$landingIndexPath = Join-Path $PSScriptRoot 'bench-landing\index.html'
+$landingRaw = [System.IO.File]::ReadAllText($landingIndexPath)
+$sumsListPattern = '(?s)(<!-- sums: release\.ps1 writes this list -->\r?\n).*?(\r?\n<!-- /sums -->)'
+$sumsVerPattern = '(<p class="sums-ver">)KillerBench v[0-9]+\.[0-9]+\.[0-9]+'
+if ($landingRaw -notmatch $sumsListPattern) { throw "bench-landing\index.html has no checksums list markers to rewrite." }
+if ($landingRaw -notmatch $sumsVerPattern) { throw "bench-landing\index.html has no checksums version line to rewrite." }
+$landingNew = $landingRaw -replace $sumsListPattern, ('${1}' + $sumRows.Replace('$', '$$') + '${2}')
+$landingNew = $landingNew -replace $sumsVerPattern, ('${1}' + "KillerBench v$Version")
+
 Write-Host "`n==============================================================" -ForegroundColor Cyan
 Write-Host   "  KillerBench $Tag release artifacts" -ForegroundColor White
 Write-Host   "  APP    : $desktopExe"
@@ -707,6 +735,7 @@ try {
         Write-Host "`n==> DryRun: stopping before tag and release." -ForegroundColor Yellow
         $executableNames = @($releaseExecutablePaths | ForEach-Object { [IO.Path]::GetFileName($_) }) -join ', '
         Write-Host "    Would tag $Tag and publish $executableNames, LICENSE.txt, $($srcZip.Name) and SHA256SUMS.txt."
+        Write-Host "    Would list $(@($sumRows -split "`n").Count) checksums in bench-landing\index.html (checksums dialog) after publishing."
         exit 0
     }
 
@@ -729,6 +758,10 @@ try {
     Write-Host '    WinGet and Chocolatey submissions run in GitHub Actions. Check both workflows for their submission results.'
     Write-Host '    Retry only a failed channel: gh workflow run winget-release.yml -f tag=vVERSION or gh workflow run chocolatey-release.yml -f tag=vVERSION'
     Write-Host '    Microsoft Store submission is pending its Store product ID.'
+    if ($landingNew -ne $landingRaw) {
+        [System.IO.File]::WriteAllText($landingIndexPath, $landingNew, [System.Text.UTF8Encoding]::new($false))
+        Write-Host "    bench-landing\index.html now lists the $Tag checksums. Review and commit it before deploying the site." -ForegroundColor Yellow
+    }
     Write-Host "    killerbench.net does NOT auto-deploy. Drag bench-landing/ into Cloudflare Pages." -ForegroundColor Yellow
 } finally {
     Pop-Location
