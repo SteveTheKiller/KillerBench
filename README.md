@@ -26,7 +26,15 @@ Full how-tos live in the [Help guide](https://killerbench.net/help.html), and th
 - Windows x64
 - Administrator rights for repairs and for the protected evidence some checks need; diagnostics also run as a standard user
 
-Choose the distribution that fits the computer:
+## Download
+
+Chocolatey:
+
+```powershell
+choco install killerbench
+```
+
+Or choose the distribution that fits the computer:
 
 - `KillerBench.exe` is the installer. Its framework-dependent payload requires the [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/en-us/download/dotnet/10.0) for Windows x64; the setup wizard checks this prerequisite.
 - `KillerBench-Portable.exe` bundles the runtime and runs without a separately installed .NET runtime.
