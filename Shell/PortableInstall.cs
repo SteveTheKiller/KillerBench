@@ -14,10 +14,21 @@ public partial class MainWindow
 {
     private bool portableInstallRunning;
 
-    /// <summary>Called once the window has loaded (MainWindow.xaml.cs).</summary>
-    private void ShowPortableLink() =>
-        PortableBadge.Visibility = !App.DemoMode && !App.ScreenshotMode && UpdateService.IsPortableCopy
-            ? Visibility.Visible : Visibility.Collapsed;
+    /// <summary>Reads whether this is a portable copy. It checks two signatures, and their revocation check can
+    /// wait many seconds on a network that drops the traffic. Checks replace it.</summary>
+    internal static Func<bool> ReadPortableCopy { get; set; } = () => UpdateService.IsPortableCopy;
+
+    /// <summary>Called once the window has loaded (MainWindow.xaml.cs). The signatures are read off the window's
+    /// thread, so the link appears when they answer and the window never waits for them.</summary>
+    private async void ShowPortableLink()
+    {
+        PortableBadge.Visibility = Visibility.Collapsed;
+        if (App.DemoMode || App.ScreenshotMode) return;
+        bool portable;
+        try { portable = await Task.Run(ReadPortableCopy); }
+        catch { return; }   // a copy that cannot be read is not offered for install
+        if (portable) PortableBadge.Visibility = Visibility.Visible;
+    }
 
     private async void Install_Click(object sender, RoutedEventArgs e)
     {

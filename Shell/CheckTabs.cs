@@ -64,6 +64,10 @@ public partial class MainWindow
         CheckTabs.ItemsSource = checkTabs;
         CheckTabs.SelectedItem = areaTab;
         ApplyCheckTabCorners();
+        // Every run turns Stop on and off itself, so the area tab follows the button rather than each run.
+        CancelButton.IsEnabledChanged += (_, _) => RefreshCheckActions();
+        // The row's offset changes at the next layout, so the page's corner is fitted once it has.
+        CheckTabs.AddHandler(ScrollViewer.ScrollChangedEvent, new ScrollChangedEventHandler((_, _) => FitCheckTabJoin()));
         ThemeManager.ThemeChanged += OnCheckTabThemeChanged;
         Closed += (_, _) => ThemeManager.ThemeChanged -= OnCheckTabThemeChanged;
     }
@@ -123,7 +127,12 @@ public partial class MainWindow
         // A tab left while its report was showing gets the report back when it is chosen again.
         if (e.RemovedItems.Count > 0 && e.RemovedItems[0] is CheckTab { IsArea: false } left && checkTabs.Contains(left))
             left.ShowingReport = OnToolsPage && TerminalPanel.Visibility == Visibility.Visible && !workflowOutputActive;
-        if (CheckTabs.SelectedItem is not CheckTab tab) return;
+        if (CheckTabs.SelectedItem is not CheckTab tab)
+        {
+            // Ctrl+click clears a list's selection. The row always has an active tab, so it goes back.
+            CheckTabs.SelectedItem = e.RemovedItems.Count > 0 && e.RemovedItems[0] is CheckTab was && checkTabs.Contains(was) ? was : areaTab;
+            return;
+        }
         bool idle = OnToolsPage && !workflowOutputActive && readCancellation is null;
         switchingCheckTab = true;
         try
@@ -172,7 +181,6 @@ public partial class MainWindow
         if (CheckTabs.Template.FindName("CheckTabScroll", CheckTabs) is not ScrollViewer scroll || scroll.ScrollableWidth <= 0) return;
         scroll.ScrollToHorizontalOffset(scroll.HorizontalOffset - e.Delta / 2.0);
         e.Handled = true;
-        FitCheckTabJoin();
     }
 
     private void MarkRunningCheckTab(bool running)

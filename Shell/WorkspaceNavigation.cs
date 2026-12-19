@@ -359,6 +359,8 @@ public partial class MainWindow
         if (SystemAreas.SelectedItem is not ToolCategory area) return;
         MainAutoRepair.IsChecked = false;
         CategoryList.SelectedItem = area;
+        // An area that is already the current one raises no change, so its tab is chosen here.
+        SelectAreaTab();
         ShowToolsWorkspace();
     }
 

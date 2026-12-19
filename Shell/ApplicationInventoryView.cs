@@ -38,6 +38,7 @@ public partial class MainWindow
         using var stop = new CancellationTokenSource(TimeSpan.FromSeconds(30));
         readCancellation = stop;
         ReviewApplicationFoldersButton.IsEnabled = false;
+        MainWorkflow.IsEnabled = false;   // locks the check tabs with it
         CancelButton.IsEnabled = true;
         BeginWorkflowOutput(WorkflowKind.InstalledApps);
         AppendWorkflowOutput("Reviewing five exact application-folder locations. No folder contents will be read or changed.");
@@ -66,6 +67,7 @@ public partial class MainWindow
             SourcesList.IsEnabled = true;
             SearchBox.IsEnabled = true;
             ReviewApplicationFoldersButton.IsEnabled = true;
+            MainWorkflow.IsEnabled = true;
             CancelButton.IsEnabled = false;
         }
     }
@@ -117,6 +119,7 @@ public partial class MainWindow
         using var cancellation = new CancellationTokenSource(TimeSpan.FromSeconds(30));
         readCancellation = cancellation;
         CompareApplicationInventories.IsEnabled = false;
+        MainWorkflow.IsEnabled = false;   // locks the check tabs with it
         CancelButton.IsEnabled = true;
         string previousTitle = EvidenceTitle.Text;
         string previousEvidence = EvidenceBox.Text;
@@ -171,6 +174,7 @@ public partial class MainWindow
             SourcesList.IsEnabled = true;
             SearchBox.IsEnabled = true;
             CompareApplicationInventories.IsEnabled = true;
+            MainWorkflow.IsEnabled = true;
             CancelButton.IsEnabled = false;
         }
     }

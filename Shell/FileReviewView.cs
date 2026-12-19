@@ -28,6 +28,7 @@ public partial class MainWindow
         readCancellation = stop;
         ReviewDuplicatesButton.IsEnabled = false;
         ReviewLargeFilesButton.IsEnabled = false;
+        MainWorkflow.IsEnabled = false;   // locks the check tabs with it
         CancelButton.IsEnabled = true;
         BeginWorkflowOutput(WorkflowKind.Storage);
         SetScanLight("running", Controls.LocalizedText.Format("Str_Ui_Reading", Controls.LocalizedText.Get("Str_FileReview_Header")));
@@ -70,6 +71,7 @@ public partial class MainWindow
             CompleteWorkflowOutput();
             ReviewDuplicatesButton.IsEnabled = true;
             ReviewLargeFilesButton.IsEnabled = true;
+            MainWorkflow.IsEnabled = true;
             CancelButton.IsEnabled = false;
         }
     }
