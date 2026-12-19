@@ -98,8 +98,8 @@ namespace KillerBench.Services
         /// <summary>
         /// Opens the exe this process was started from, read-only, denying writers, renames and
         /// deletion while the stream is held. The file is found through the mapped image's own
-        /// section (GetMappedFileName follows a rename), and after the open the held handle's final
-        /// path must still be the mapped image's, so a file swapped in at the start path is never
+        /// section (GetMappedFileName follows a rename), and after the open the held file must still
+        /// have the mapped image's file ID, so a file swapped in at the start path is never
         /// read in its place.
         /// </summary>
         internal static FileStream OpenRunningImage()
@@ -167,10 +167,6 @@ namespace KillerBench.Services
         [DllImport("kernel32.dll", SetLastError = true, CharSet = CharSet.Unicode)]
         private static extern SafeFileHandle CreateFileW(string name, uint access, uint share, IntPtr security,
             uint disposition, uint flags, IntPtr template);
-
-        [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
-        [DllImport("kernel32.dll", SetLastError = true, CharSet = CharSet.Unicode)]
-        private static extern uint GetFinalPathNameByHandleW(SafeFileHandle file, [Out] char[] path, uint size, uint flags);
 
         /// <summary>
         /// Deletes the backups earlier publications left beside <paramref name="destination"/>. Replacing

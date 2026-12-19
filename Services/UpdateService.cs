@@ -44,6 +44,9 @@ namespace KillerBench.Services
             /// under a handle that keeps the file from changing until it has started. The installer
             /// closes this process itself (KillerPDF).</summary>
             internal bool DirectInstaller { get; set; }
+            /// <summary>Opt-in for a portable copy installing the version it runs: the package must carry
+            /// exactly that version, where an update must carry a newer one.</summary>
+            internal bool SameVersion { get; set; }
 
             internal bool IsPackage => InstallerArguments is not null || Replace is not null;
         }
@@ -271,7 +274,7 @@ namespace KillerBench.Services
         /// a refused download (<see cref="UpdateVerificationException"/>) is told apart from a
         /// network failure, which surfaces as the transport's own exception.</summary>
         internal static async Task<string> DownloadVerifiedAsync(HttpClient http, Uri exeUrl, Uri sumsUrl, string asset,
-            bool isPackage, string tag, string directory, long maximumBytes, TimeSpan deadline)
+            bool isPackage, string tag, string directory, long maximumBytes, TimeSpan deadline, bool sameVersion = false)
         {
             var sumsTxt = await DownloadMetadataAsync(http, sumsUrl, deadline).ConfigureAwait(false);
             string? expected = ChecksumFor(sumsTxt, asset);
@@ -292,7 +295,7 @@ namespace KillerBench.Services
             {
                 // An installer or launcher package is not this app's assembly, so it is held to the
                 // publisher's signature alone; the app's own exe also has to be a newer release of it.
-                signer = isPackage ? ReleaseIdentity.VerifyPackage(path, tag)
+                signer = isPackage ? ReleaseIdentity.VerifyPackage(path, tag, sameVersion)
                     : ReleaseIdentity.Verify(path, tag, requireInstalledSignature: false);
             }
             catch (System.Security.SecurityException ex)
@@ -484,7 +487,7 @@ namespace KillerBench.Services
                 actual = BitConverter.ToString(sha.ComputeHash(held)).Replace("-", "");
             if (!actual.Equals(UpdateImagePublication.VerifiedHash(path), StringComparison.OrdinalIgnoreCase))
                 throw new System.Security.SecurityException("The update installer changed after it was verified.");
-            ReleaseIdentity.VerifyPackage(path, version!);
+            ReleaseIdentity.VerifyPackage(path, version!, target.SameVersion);
             var start = new ProcessStartInfo(path, target.InstallerArguments!)
             {
                 UseShellExecute = true,

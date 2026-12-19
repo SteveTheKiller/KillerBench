@@ -6,11 +6,11 @@
 
 ### Security
 
-- A Local System scheduled task refuses a program, script, argument path or working folder that a non-administrator can change, including a program in a folder where other files can be added beside it.
+- A Local System scheduled task refuses a program, working folder, or existing file or folder named by its full path in the arguments, when a non-administrator can change it, including a program in a folder where other files can be added beside it.
 - Third-party update checks load Microsoft.WinGet.Client only from the all-users PowerShell 7 module folder, only when Microsoft signed it, and by its full path. A copy installed only for the current user is no longer used.
-- Repair journals and the repair lock hold their folder open while they are written and refuse a folder that redirects elsewhere.
+- The shared repair journal holds its folder open while it is written, and it and the shared repair lock refuse a folder that redirects elsewhere.
 - PowerShell started by an elevated KillerBench runs from System32 with Windows' own environment and PowerShell's own modules, so nothing in the user's module folders or variables runs as administrator.
-- Administrator actions are refused when the environment sets a variable that loads code into a process, such as DOTNET_STARTUP_HOOKS, and the app ignores startup hooks entirely.
+- Updates that need administrator rights are refused when the environment sets a variable that loads code into a process, such as DOTNET_STARTUP_HOOKS, and the app ignores startup hooks entirely.
 - Updates require the release signing key, not only the publisher name. An update applied as administrator also refuses a signature whose revocation cannot be checked online.
 - The portable app run as administrator unpacks into a ProgramData folder only administrators can change, instead of the user's profile, and every portable run keeps its files locked against changes until the app exits.
 
@@ -19,7 +19,6 @@
 - Setup updates a copy installed from the Store package, with either the Store package or the regular installer, instead of stopping at "The existing inventory claims an unknown or duplicate payload path."
 - Changing the language while a Tools area is open now retitles its checks and tabs too, instead of leaving them in the previous language.
 - A window snapped to half or a quarter of the screen has square corners and keeps its 1px edge, and one snapped to the whole screen drops it like a maximized one.
-- Running-image verification accepts 8.3 short paths while still rejecting a different file.
 - In Light, text fields have a darker edge, so they stand out from the window.
 - The keyboard shortcuts card fits its list and keyboard map, instead of stretching to its widest size and leaving them in empty space.
 - Enter in the file dialog's list opens a highlighted folder, or accepts the highlighted files like the Open button.

@@ -45,10 +45,20 @@ internal static class InstallationProtectionChecks
         File.WriteAllText(sentinel, "Preserved ACL fixture");
         Refuses(() => InstallationOwnership.ValidateElevatedPath(custom, true), "a user-owned custom destination");
         if (File.ReadAllText(sentinel) != "Preserved ACL fixture") throw new Exception("ACL refusal changed unrelated data.");
+        SetupNeverRefusesTheEnvironment();
         TestHooksCompiledOut();
         UserCleanupResultChecked();
         RetainedDirectoriesSurfaced(scratch);
         ShortcutFailureFailsRegistration();
+    }
+
+    /// <summary>Silent setup and uninstall run on machines that set DOTNET_ROOT or a profiler on purpose, such as a
+    /// build server, so they must not stop on the environment. Elevated updates keep that check.</summary>
+    private static void SetupNeverRefusesTheEnvironment()
+    {
+        if (File.ReadAllText(CheckSource.Find("App.Installation.cs")).Contains("ElevatedStart", StringComparison.Ordinal))
+            throw new Exception("Setup registration or uninstall refuses to run over an environment variable.");
+        Console.WriteLine("PASS: setup registration and uninstall run whatever the environment sets.");
     }
 
     /// <summary>/register-user and /register-machine must not report success when the Start Menu or requested

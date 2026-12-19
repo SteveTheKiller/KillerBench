@@ -28,12 +28,6 @@ public partial class App
     private static string DesktopShortcut(bool machine) => Path.Combine(Environment.GetFolderPath(machine
         ? Environment.SpecialFolder.CommonDesktopDirectory : Environment.SpecialFolder.DesktopDirectory), AppName + ".lnk");
 
-    private static bool IsElevated()
-    {
-        using var identity = System.Security.Principal.WindowsIdentity.GetCurrent();
-        return new System.Security.Principal.WindowsPrincipal(identity).IsInRole(System.Security.Principal.WindowsBuiltInRole.Administrator);
-    }
-
     private static bool HasArgument(StartupEventArgs e, string name) =>
         e.Args.Any(a => string.Equals(a, name, StringComparison.OrdinalIgnoreCase));
 
@@ -45,7 +39,6 @@ public partial class App
         {
             try
             {
-                if (HasArgument(e, "/register-machine")) KillerBench.Services.ElevatedStart.Enter();
                 RegisterInstalledCopy(HasArgument(e, "/register-machine"), HasArgument(e, "/desktop"));
                 Shutdown(0);
             }
@@ -58,17 +51,6 @@ public partial class App
         }
         if (HasArgument(e, "/remove-user-install"))
         {
-            // The elevated launcher runs this after a machine install.
-            if (IsElevated())
-            {
-                try { KillerBench.Services.ElevatedStart.Enter(); }
-                catch (Exception refused) when (refused is System.Security.SecurityException or System.ComponentModel.Win32Exception)
-                {
-                    Console.Error.WriteLine(refused.Message);
-                    Shutdown(KillerFamily.Deployment.InstallerExitCodes.Failure);
-                    return true;
-                }
-            }
             string? registered = null;
             try { using var key = Registry.CurrentUser.OpenSubKey(RegistryKeyPath); registered = key?.GetValue("InstallPath") as string; }
             catch (Exception error) when (error is IOException or UnauthorizedAccessException or System.Security.SecurityException) { registered = UserInstallDir; }
@@ -85,17 +67,6 @@ public partial class App
     {
         bool silent = HasArgument(e, "/uninstall-silent");
         if (!silent && !HasArgument(e, "/uninstall")) return false;
-        // Enter() would also limit DLL loads to System32, which this WPF confirmation has not been run under.
-        if (IsElevated())
-        {
-            try { KillerBench.Services.ElevatedStart.RefuseInjectedEnvironment(); }
-            catch (System.Security.SecurityException refused)
-            {
-                Console.Error.WriteLine(refused.Message);
-                Shutdown(KillerFamily.Deployment.InstallerExitCodes.Failure);
-                return true;
-            }
-        }
         // The confirmation closes before the result notice opens, so closing the last window must
         // not end the app in between.
         ShutdownMode = ShutdownMode.OnExplicitShutdown;
@@ -260,7 +231,6 @@ public partial class App
             return null;
         try
         {
-            KillerBench.Services.ElevatedStart.RefuseInjectedEnvironment();
             using var child = Process.Start(new ProcessStartInfo(exePath, silent ? "/uninstall-silent" : "/uninstall")
             {
                 UseShellExecute = true,

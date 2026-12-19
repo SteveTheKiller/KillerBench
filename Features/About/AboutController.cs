@@ -85,7 +85,7 @@ namespace KillerBench.Features.About
 
         /// <summary>Reads the running exe's signature. WinVerifyTrust checks revocation over the network,
         /// which a firewall that drops that traffic can stall for many seconds. Tests replace it.</summary>
-        internal static Func<(bool valid, string subject, string thumb)> ReadSigner { get; set; } = () => CodeSignature.GetSignerInfo();
+        internal static Func<(bool valid, string subject, string thumb)> ReadSigner { get; set; } = () => CodeSignature.GetDisplaySignerInfo();
 
         internal static bool StartupCheckEnabled => ThemeManager.GetSetting(StartupCheckSetting) != "0";
 

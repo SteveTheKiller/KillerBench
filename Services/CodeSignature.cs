@@ -62,6 +62,19 @@ namespace KillerBench.Services
             catch { return (false, "(unavailable)", "(none)"); }
         }
 
+        /// <summary>The running exe's signature for the About card only. It decides nothing, so an elevated
+        /// copy on an offline PC shows its real signer instead of "not verified". Updates and installs read
+        /// <see cref="GetSignerInfo()"/>, which never accepts an unfinished revocation check when elevated.</summary>
+        internal static (bool valid, string subject, string thumb) GetDisplaySignerInfo()
+        {
+            try
+            {
+                var (valid, subject, thumb, _, _) = Inspect(Process.GetCurrentProcess().MainModule?.FileName ?? string.Empty, allowOfflineRetry: true);
+                return (valid, subject, thumb);
+            }
+            catch { return (false, "(unavailable)", "(none)"); }
+        }
+
         internal static (bool valid, string subject, string thumb) GetSignerInfo(string exePath)
         {
             var (valid, subject, thumb, _, _) = Inspect(exePath);
@@ -189,8 +202,10 @@ namespace KillerBench.Services
         }
 
         /// <summary><paramref name="afterVerify"/> is a test seam: it runs right after each
-        /// WinVerifyTrust call, before the signer is read from that call's state.</summary>
-        internal static (bool valid, string subject, string thumb, string publisher, string key) Inspect(string exePath, Action? afterVerify = null)
+        /// WinVerifyTrust call, before the signer is read from that call's state.
+        /// <paramref name="allowOfflineRetry"/> is for display only; left out, an elevated process never retries.</summary>
+        internal static (bool valid, string subject, string thumb, string publisher, string key) Inspect(string exePath, Action? afterVerify = null,
+            bool? allowOfflineRetry = null)
         {
             if (exePath.Length == 0) return (false, "(unavailable)", "(none)", string.Empty, string.Empty);
             X509Certificate2? signer = null;
@@ -228,7 +243,7 @@ namespace KillerBench.Services
                     }
                     finally { CloseVerification(dataPtr); }
                     return status;
-                }, allowOfflineRetry: !IsElevated());
+                }, allowOfflineRetry ?? !IsElevated());
                 return Describe(valid, signer);
             }
             catch { return Describe(false, signer); }

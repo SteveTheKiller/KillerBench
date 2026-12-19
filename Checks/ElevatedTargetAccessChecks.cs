@@ -66,6 +66,12 @@ internal static class ElevatedTargetAccessChecks
             throw new Exception("A signed interpreter running a user-writable script was accepted for a Local System task.");
         if (ElevatedTargetAccess.FindNonAdminWriter(new ScheduledTaskAction(system, "-File=" + script)) is null)
             throw new Exception("A user-writable script passed as name=value was accepted.");
+        foreach (string quoted in new[] { "/c \"" + script + " /quiet\"", "-Command \"& " + script + "\"", "-Command \"& '" + script + "' -Force\"" })
+            if (ElevatedTargetAccess.FindNonAdminWriter(new ScheduledTaskAction(system, quoted)) is null)
+                throw new Exception("A user-writable script with more text in the same quotes was accepted: " + quoted);
+        foreach (string ordinary in new[] { "/c dir /S /B", "/c start https://killerbench.net/help", "/log:C:\\KillerBench-absent\\run.log", "\"/c echo C:\\KillerBench absent folder\\a.txt done\"" })
+            if (ElevatedTargetAccess.FindNonAdminWriter(new ScheduledTaskAction(system, ordinary)) is { } wrong)
+                throw new Exception("Ordinary task arguments were refused: " + ordinary + " " + wrong);
         if (ElevatedTargetAccess.FindNonAdminWriter(new ScheduledTaskAction(system, "/c echo ready", writable)) is null)
             throw new Exception("A user-writable working directory was accepted for a Local System task.");
         string? clean = ElevatedTargetAccess.FindNonAdminWriter(new ScheduledTaskAction(system, "/c dir \"" + windows + "\"", windows));

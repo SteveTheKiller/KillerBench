@@ -40,18 +40,32 @@ public static class ElevatedTargetAccess
         return null;
     }
 
-    /// <summary>Absolute drive paths in a command line, taken from whole tokens and from name=value or name:value tokens.</summary>
+    /// <summary>
+    /// Absolute drive paths in a command line, taken from whole tokens, from name=value or name:value tokens, and
+    /// from inside a quoted command such as "run.bat /quiet". A quoted path can hold spaces, so the longest reading
+    /// that exists is the path; one that does not exist at any length is returned whole and refuses nothing.
+    /// </summary>
     internal static IEnumerable<string> ArgumentPaths(string arguments)
     {
         foreach (string token in Tokens(arguments))
             for (int start = 0; start + 2 < token.Length; start++)
                 if (char.IsAsciiLetter(token[start]) && token[start + 1] == ':' && token[start + 2] == '\\' &&
-                    (start == 0 || token[start - 1] is '=' or ':' or '\'' or '"'))
-                {
-                    yield return token[start..].TrimEnd('\'', '"', ';', ',');
-                    break;
-                }
+                    (start == 0 || EndsPath(token[start - 1]) || token[start - 1] is '=' or ':' or '('))
+                    yield return LongestExisting(token[start..]);
     }
+
+    private static string LongestExisting(string text)
+    {
+        string whole = Trimmed(text);
+        if (Path.Exists(whole)) return whole;
+        for (int end = text.Length - 1; end > 2; end--)
+            if (EndsPath(text[end]) && Trimmed(text[..end]) is { Length: > 3 } shorter && Path.Exists(shorter)) return shorter;
+        return whole;
+    }
+
+    private static string Trimmed(string text) => text.TrimEnd('\'', '"', ';', ',', ')', ' ', '\t');
+
+    private static bool EndsPath(char c) => char.IsWhiteSpace(c) || c is '\'' or '"' or ';' or ',' or '&' or '|' or '<' or '>' or ')';
 
     private static IEnumerable<string> Tokens(string arguments)
     {

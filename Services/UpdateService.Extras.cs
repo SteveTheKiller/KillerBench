@@ -51,7 +51,7 @@ namespace KillerBench.Services
         /// setup wizard asks where to install, for whom, and about the desktop shortcut, and checks for the
         /// .NET 10 Desktop Runtime the installed copy needs.</summary>
         internal static UpdateTarget SetupTarget() =>
-            new() { Asset = SelfUpdate.InstallerAsset, InstallerArguments = "", DirectInstaller = true };
+            new() { Asset = SelfUpdate.InstallerAsset, InstallerArguments = "", DirectInstaller = true, SameVersion = true };
 
         /// <summary>Downloads the installer for <paramref name="version"/> and verifies it against the
         /// release's SHA256SUMS.txt and publisher signature, as the update does.</summary>
@@ -63,7 +63,7 @@ namespace KillerBench.Services
             var exeUrl = $"https://github.com/{AppInfo.GitHubRepo}/releases/download/{tag}/{target.Asset}";
             var sumsUrl = $"https://github.com/{AppInfo.GitHubRepo}/releases/download/{tag}/SHA256SUMS.txt";
             return await DownloadVerifiedAsync(http, new Uri(exeUrl), new Uri(sumsUrl), target.Asset, target.IsPackage,
-                tag, Path.GetTempPath(), MaximumDownloadBytes, DownloadDeadline).ConfigureAwait(false);
+                tag, Path.GetTempPath(), MaximumDownloadBytes, DownloadDeadline, target.SameVersion).ConfigureAwait(false);
         }
 
         /// <summary>Starts the verified setup wizard. Its hash, version and signature are checked again under a

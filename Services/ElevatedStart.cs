@@ -11,8 +11,9 @@ using System.Security;
 namespace KillerBench.Services
 {
     /// <summary>
-    /// The one way into an elevated mode (install, silent install, update helper, machine
-    /// uninstall, any runas relaunch) and the one way to start PowerShell from one.
+    /// The one way into an elevated update and the one way to start PowerShell from an elevated copy.
+    /// Setup and uninstall never use it: a build server or a monitored PC sets these variables on
+    /// purpose, and refusing them there would stop silent installs and removals.
     ///
     /// A process running as the user can set variables in HKCU\Environment that make the .NET
     /// runtime load its code: startup hooks, a profiler, another runtime root or extra deps. An
@@ -31,6 +32,9 @@ namespace KillerBench.Services
         {
             "DOTNET_STARTUP_HOOKS", "DOTNET_ADDITIONAL_DEPS", "DOTNET_SHARED_STORE", "DOTNET_ADDITIONAL_PROBING_PATHS",
             "COR_ENABLE_PROFILING", "CORECLR_ENABLE_PROFILING",
+            // A garbage collector library loaded from any path. Exact names only: other DOTNET_ and
+            // COMPlus_ variables tune or trace the runtime and load nothing.
+            "DOTNET_GCPath", "COMPlus_GCPath",
         };
         private static readonly string[] Prefixes =
         {
