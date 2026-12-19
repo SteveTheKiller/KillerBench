@@ -3,10 +3,9 @@
 .SYNOPSIS
     KillerBench release script: check, build, sign, verify, bundle source, and publish.
 .DESCRIPTION
-    1. Preflight: version sources, CHANGELOG date, ReleaseDate, translations, license copies,
-       package vulnerabilities, and a clean default branch that matches origin.
-    2. Builds the solution in Release and runs the non-UI checks, or reuses an exact matching
-       -ChecksOnly receipt with -UseVerifiedChecks.
+    1. Preflight: version sources, CHANGELOG date, ReleaseDate, a clean default branch that
+       matches origin, and the Microsoft Store sign-in.
+    2. Confirms that test.ps1 passed for this exact source. This script runs no tests itself.
     3. Builds the installer (KillerBench.exe) and portable (KillerBench-Portable.exe) packages with
        Packaging\build-packages.ps1, and publishes the CLI as a framework-dependent win-x64
        single-file executable. The installer checks for the .NET 10 Desktop Runtime; the portable
@@ -21,7 +20,7 @@
 
     Publishing the GitHub release triggers the WinGet Release and Chocolatey Release workflows.
     Each channel has one submission path and can be retried independently by release tag.
-    Microsoft Store submission remains separate until the Store product ID is available.
+    The script then submits the same version to the Microsoft Store.
 
 .PARAMETER CertThumbprint
     Preferred. SHA1 thumbprint of the code-signing certificate (40 hex chars, no spaces).
@@ -42,14 +41,6 @@
     Skip build and sign and publish the artifacts already in the release folder
     (use after a completed normal run, so the signed executables are not rebuilt).
     Requires the existing source archive to match the commit being tagged.
-
-.PARAMETER ChecksOnly
-    Run translation, license, vulnerability, Release build and non-UI checks, then save a
-    24-hour verification receipt outside the repository. Does not sign, package or publish.
-
-.PARAMETER UseVerifiedChecks
-    Reuse a successful -ChecksOnly receipt for the exact source and test binaries. Works with
-    -DryRun and the real release. Missing, expired or mismatched evidence stops the release.
 
 .PARAMETER ArtifactPreflightOnly
     Read existing executable versions, signatures, and SHA256 hashes, then return without
@@ -75,8 +66,6 @@ param(
     [switch]$SkipSign,
     [switch]$DryRun,
     [switch]$PublishOnly,
-    [switch]$ChecksOnly,
-    [switch]$UseVerifiedChecks,
     [switch]$ArtifactPreflightOnly,
     [string]$ArtifactDirectory = "",
     [switch]$SourceDeltaOnly,
@@ -90,9 +79,6 @@ Set-StrictMode -Version Latest
 
 if ($SkipSign -and -not $DryRun) {
     throw "-SkipSign is only allowed with -DryRun. Unsigned artifacts cannot be published."
-}
-if ($ChecksOnly -and ($UseVerifiedChecks -or $PublishOnly -or $ArtifactPreflightOnly -or $SourceDeltaOnly -or $DryRun)) {
-    throw '-ChecksOnly cannot be combined with another release mode.'
 }
 
 $proj        = Join-Path $PSScriptRoot "KillerBench.csproj"
@@ -221,14 +207,6 @@ function Assert-ReleaseChecksums([string]$Path, [string[]]$Lines) {
     }
 }
 
-function Find-Python {
-    foreach ($candidate in @('py', 'python', 'python3')) {
-        $cmd = Get-Command $candidate -ErrorAction SilentlyContinue
-        if ($cmd) { return $cmd.Source }
-    }
-    throw "Python 3 was not found. It is needed for check-license.py."
-}
-
 # The binaries are built from one commit. The tagged source archive may differ from it only by the
 # README source-link commit this script makes; anything else means the archive is not the built source.
 function Assert-ReleaseSourceDelta([string]$Repository, [string]$Built, [string]$Released) {
@@ -308,8 +286,12 @@ if ($releaseDate -ne $Matches[1]) {
 }
 Write-Host "    Release date: $releaseDate"
 
+# The Microsoft Store listing installs the versioned installer the Cloudflare Worker serves from
+# the GitHub release. The shared updater sends the package URL and the listings, then submits.
+$storeScript = Join-Path (Split-Path $PSScriptRoot -Parent) 'KillerHarness\scripts\StoreUpdate.ps1'
+$storeProductId = 'dd3621db-24f6-4891-884c-f32f3d9582e0'
+
 # --- 2. Git preflight ---
-if (-not $ChecksOnly) {
 Write-Host "`n==> Git preflight..." -ForegroundColor Cyan
 Push-Location $PSScriptRoot
 try {
@@ -321,12 +303,23 @@ try {
 } finally {
     Pop-Location
 }
+
+# Check the Store sign-in and product now, so a problem stops the release before anything is built.
+if (-not $SkipSign) {
+    Write-Host "`n==> Microsoft Store preflight..." -ForegroundColor Cyan
+    if (-not (Test-Path -LiteralPath $storeScript)) { throw "Store updater is missing: $storeScript" }
+    & powershell -NoProfile -ExecutionPolicy Bypass -File $storeScript -App KillerBench -Status -StoreProductId $storeProductId
+    if ($LASTEXITCODE -ne 0) { throw 'Microsoft Store preflight failed. Nothing was built or published.' }
 }
 
 if (-not $PublishOnly) {
 
+# The tests live in test.ps1. This only confirms that they passed for this exact source.
+Assert-ReleaseCheckReceipt $PSScriptRoot $checkOutput $checkReceipt
+Write-Host "`n==> test.ps1 passed for this source." -ForegroundColor Green
+
 # --- 3. SimplySign preflight ---
-if (-not $SkipSign -and -not $ChecksOnly) {
+if (-not $SkipSign) {
     $ssProc = Get-Process -Name "SimplySignDesktop" -ErrorAction SilentlyContinue
     if (-not $ssProc) {
         Write-Host ""
@@ -339,96 +332,7 @@ if (-not $SkipSign -and -not $ChecksOnly) {
     }
 }
 
-# --- 4. Translation parity ---
-if ($UseVerifiedChecks) {
-    Assert-ReleaseCheckReceipt $PSScriptRoot $checkOutput $checkReceipt
-    Write-Host "`n==> Reusing successful verification. Source and test binaries match; no test rerun." -ForegroundColor Green
-} else {
-    if ([IO.File]::Exists($checkReceipt)) { [IO.File]::Delete($checkReceipt) }
-    $sourceBeforeChecks = Get-ReleaseCheckSnapshot $PSScriptRoot $checkOutput
-# Every localization must carry the complete English key set with matching placeholders, or a
-# translation loads fine and then throws when string.Format is handed a value it dropped.
-Write-Host "`n==> Checking translations..." -ForegroundColor Cyan
-
-function Read-StringMap([string]$Path) {
-    [xml]$document = Get-Content -Path $Path -Raw -Encoding UTF8
-    $map = @{}
-    foreach ($node in $document.ResourceDictionary.ChildNodes) {
-        if ($node.NodeType -ne [System.Xml.XmlNodeType]::Element) { continue }
-        $key = $node.GetAttribute('Key', 'http://schemas.microsoft.com/winfx/2006/xaml')
-        if ($key) { $map[$key] = [string]$node.InnerText }
-    }
-    return $map
-}
-
-$stringsDir = Join-Path $PSScriptRoot 'Strings'
-$englishStrings = Read-StringMap (Join-Path $stringsDir 'en-US.xaml')
-if ($englishStrings.Count -eq 0) { throw "English translation file contains no resource keys." }
-$localeFiles = @(Get-ChildItem $stringsDir -Filter '*.xaml')
-foreach ($localeFile in $localeFiles) {
-    if ($localeFile.Name -eq 'en-US.xaml') { continue }
-    $localized = Read-StringMap $localeFile.FullName
-    $missing = @($englishStrings.Keys | Where-Object { -not $localized.ContainsKey($_) })
-    $extra   = @($localized.Keys | Where-Object { -not $englishStrings.ContainsKey($_) })
-    $empty   = @($localized.Keys | Where-Object { [string]::IsNullOrWhiteSpace($localized[$_]) })
-    $placeholderMismatch = @()
-    foreach ($key in $englishStrings.Keys) {
-        if (-not $localized.ContainsKey($key)) { continue }
-        $englishPlaceholders = @([regex]::Matches($englishStrings[$key], '\{\d+(?::[^}]*)?\}') |
-            ForEach-Object Value | Sort-Object)
-        $localizedPlaceholders = @([regex]::Matches($localized[$key], '\{\d+(?::[^}]*)?\}') |
-            ForEach-Object Value | Sort-Object)
-        if ([string]::Join('|', $englishPlaceholders) -ne [string]::Join('|', $localizedPlaceholders)) {
-            $placeholderMismatch += $key
-        }
-    }
-    if ($missing.Count -or $extra.Count -or $empty.Count -or $placeholderMismatch.Count) {
-        if ($missing.Count)             { Write-Host "    missing: $($missing -join ', ')" -ForegroundColor Yellow }
-        if ($extra.Count)               { Write-Host "    extra:   $($extra -join ', ')" -ForegroundColor Yellow }
-        if ($empty.Count)               { Write-Host "    empty:   $($empty -join ', ')" -ForegroundColor Yellow }
-        if ($placeholderMismatch.Count) { Write-Host "    placeholders: $($placeholderMismatch -join ', ')" -ForegroundColor Yellow }
-        throw "$($localeFile.Name) is incomplete: missing=$($missing.Count), extra=$($extra.Count), empty=$($empty.Count), placeholder mismatches=$($placeholderMismatch.Count)"
-    }
-}
-Write-Host "    Translations OK: $($englishStrings.Count) keys across $($localeFiles.Count) languages" -ForegroundColor Green
-
-# --- 5. License copies and publish declarations ---
-Write-Host "`n==> Checking license copies..." -ForegroundColor Cyan
-$python = Find-Python
-& $python (Join-Path $PSScriptRoot 'check-license.py')
-if ($LASTEXITCODE -ne 0) { throw "check-license.py failed." }
-
-# --- 6. Vulnerability audit ---
-Write-Host "`n==> Auditing package vulnerabilities..." -ForegroundColor Cyan
-$auditOutput = @(dotnet list $solution package --vulnerable --include-transitive 2>&1)
-$auditExitCode = $LASTEXITCODE
-$auditText = ($auditOutput | Out-String).TrimEnd()
-if ($auditText) { Write-Host $auditText }
-if ($auditExitCode -ne 0) { throw "Package vulnerability audit failed to run." }
-if ($auditText -match '(?i)has the following vulnerable packages') {
-    throw "Vulnerable packages were found. Update them before releasing."
-}
-
-# --- 7. Build and non-UI checks ---
-# A red check cannot ship. The UI suites need an isolated desktop and stay a manual step.
-Write-Host "`n==> Building the solution..." -ForegroundColor Cyan
-dotnet build $solution -c Release --nologo -v quiet
-if ($LASTEXITCODE -ne 0) { throw "Release build failed." }
-Write-Host "`n==> Running non-UI checks..." -ForegroundColor Cyan
-$beforeChecks = Get-ReleaseCheckSnapshot $PSScriptRoot $checkOutput
-if ($sourceBeforeChecks.SourceHash -ne $beforeChecks.SourceHash) { throw 'Release source changed during validation. Run checks again.' }
-Push-Location $PSScriptRoot
-try {
-dotnet run --project $checksProj -c Release --no-build
-if ($LASTEXITCODE -ne 0) { throw "Non-UI checks failed. Fix them before releasing." }
-} finally { Pop-Location }
-Save-ReleaseCheckReceipt $PSScriptRoot $checkOutput $checkReceipt $beforeChecks
-Write-Host "    Non-UI checks passed" -ForegroundColor Green
-Write-Host "    Verification receipt: $checkReceipt"
-}
-if ($ChecksOnly) { return }
-
-# --- 8. Build the installer and portable packages, and publish the CLI ---
+# --- 4. Build the installer and portable packages, and publish the CLI ---
 Write-Host "`n==> Building the installer and portable packages..." -ForegroundColor Cyan
 & powershell -NoProfile -ExecutionPolicy Bypass -File $packageBuild
 if ($LASTEXITCODE -ne 0) { throw "Package build failed." }
@@ -757,10 +661,19 @@ try {
     gh release view $Tag --json url --jq '.url'
     Write-Host '    WinGet and Chocolatey submissions run in GitHub Actions. Check both workflows for their submission results.'
     Write-Host '    Retry only a failed channel: gh workflow run winget-release.yml -f tag=vVERSION or gh workflow run chocolatey-release.yml -f tag=vVERSION'
-    Write-Host '    Microsoft Store submission is pending its Store product ID.'
     if ($landingNew -ne $landingRaw) {
         [System.IO.File]::WriteAllText($landingIndexPath, $landingNew, [System.Text.UTF8Encoding]::new($false))
         Write-Host "    bench-landing\index.html now lists the $Tag checksums. Review and commit it before deploying the site." -ForegroundColor Yellow
+    }
+
+    # The GitHub release is already published, so a Store failure is reported with the exact retry
+    # command rather than failing the release.
+    Write-Host "`n==> Submitting $Tag to the Microsoft Store..." -ForegroundColor Cyan
+    & powershell -NoProfile -ExecutionPolicy Bypass -File $storeScript -App KillerBench -Version $Version -StoreProductId $storeProductId -Submit
+    if ($LASTEXITCODE -ne 0) {
+        Write-Host "WARNING: The Microsoft Store submission did not finish." -ForegroundColor Yellow
+        Write-Host "Retry only the Store step with:" -ForegroundColor Yellow
+        Write-Host "  & '$storeScript' KillerBench -Version $Version -StoreProductId $storeProductId -Submit" -ForegroundColor Yellow
     }
     Write-Host "    killerbench.net does NOT auto-deploy. Drag bench-landing/ into Cloudflare Pages." -ForegroundColor Yellow
 } finally {

@@ -37,7 +37,7 @@ function Get-ReleaseCheckSnapshot([string]$RepositoryRoot, [string]$BuildOutput)
 function Save-ReleaseCheckReceipt([string]$RepositoryRoot, [string]$BuildOutput, [string]$ReceiptPath, $Before) {
     $current = Get-ReleaseCheckSnapshot $RepositoryRoot $BuildOutput
     if ($current.BinaryCount -eq 0 -or $Before.SourceHash -ne $current.SourceHash -or $Before.BinaryHash -ne $current.BinaryHash) {
-        throw 'Source or test binaries changed during verification. Run .\release.ps1 -ChecksOnly again.'
+        throw 'Source or test binaries changed during verification. Run .\test.ps1 again.'
     }
     $receipt = [ordered]@{
         SchemaVersion = 1
@@ -56,7 +56,7 @@ function Save-ReleaseCheckReceipt([string]$RepositoryRoot, [string]$BuildOutput,
 }
 
 function Assert-ReleaseCheckReceipt([string]$RepositoryRoot, [string]$BuildOutput, [string]$ReceiptPath) {
-    if (-not [IO.File]::Exists($ReceiptPath)) { throw 'No successful verification receipt. Run .\release.ps1 -ChecksOnly first.' }
+    if (-not [IO.File]::Exists($ReceiptPath)) { throw 'No passing test results. Run .\test.ps1 first.' }
     try {
         $receipt = Get-Content -LiteralPath $ReceiptPath -Raw -Encoding UTF8 | ConvertFrom-Json
         $current = Get-ReleaseCheckSnapshot $RepositoryRoot $BuildOutput
@@ -66,5 +66,5 @@ function Assert-ReleaseCheckReceipt([string]$RepositoryRoot, [string]$BuildOutpu
             $receipt.RepositoryRoot -ne $current.RepositoryRoot -or $receipt.SourceHash -ne $current.SourceHash -or
             $receipt.BinaryHash -ne $current.BinaryHash -or $completed -gt [DateTime]::UtcNow -or
             $completed -lt [DateTime]::UtcNow.AddHours(-24)) { throw 'Verification receipt is stale or does not match.' }
-    } catch { throw 'Verification receipt is invalid, expired or does not match source and binaries. Run .\release.ps1 -ChecksOnly again.' }
+    } catch { throw 'The test results are older than 24 hours or the source changed since. Run .\test.ps1 again.' }
 }
