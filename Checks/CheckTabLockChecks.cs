@@ -156,6 +156,19 @@ internal static class CheckTabLockChecks
 
     private static void DialogEdges()
     {
+        var current = ThemeManager.Current;
+        try
+        {
+            foreach (var (theme, strength) in new[] { (Theme.Dark, 1.0), (Theme.Light, 0.4), (Theme.SE98, 0.0) })
+            {
+                ThemeManager.Apply(theme);
+                var cue = new Border { Style = (Style)Application.Current.FindResource("ScrollBottomCue") };
+                var host = new Grid { Children = { cue } };
+                host.Measure(new Size(50, 50));
+                Expect(cue.Opacity == strength, $"The scroll shadow's strength on {theme} is {strength}.");
+            }
+        }
+        finally { ThemeManager.Apply(current); }
         var dialog = new FileDialog(FileDialogMode.Open)
         {
             ShowActivated = false, ShowInTaskbar = false, WindowStartupLocation = WindowStartupLocation.Manual,
@@ -171,18 +184,31 @@ internal static class CheckTabLockChecks
             Expect(Equals(Invoke(dialog, "HitTestEdge", new Point(dialog.ActualWidth - 3, dialog.ActualHeight / 2)), 11), "Its right edge resizes the right side.");
         }
         finally { dialog.Close(); }
-        if (Environment.GetEnvironmentVariable("KB_WHATSNEW_SHOTS") is { Length: > 0 } shots) SaveDialog(shots);
+        if (Environment.GetEnvironmentVariable("KB_WHATSNEW_SHOTS") is { Length: > 0 } shots)
+        {
+            SaveDialog(shots, "file-dialog-right-to-left", rightToLeft: true, height: 0);
+            var theme = ThemeManager.Current;
+            ThemeManager.Apply(Theme.Light);
+            try { SaveDialog(shots, "file-dialog-light", rightToLeft: false, height: 330); }
+            finally { ThemeManager.Apply(theme); }
+        }
     }
 
-    // The file dialog in Arabic with its places and a few files listed, flipped as Windows flips the window on screen.
-    private static void SaveDialog(string shots)
+    // The file dialog with its places and files listed: in Arabic, flipped as Windows flips the window on
+    // screen, or in English at a height that makes the lists scroll.
+    private static void SaveDialog(string shots, string name, bool rightToLeft, double height)
     {
         string folder = Directory.CreateTempSubdirectory("kb-dialog-").FullName;
         File.WriteAllText(Path.Combine(folder, "report (1).txt"), "one");
         File.WriteAllText(Path.Combine(folder, "تقرير (2).txt"), "two");
+        for (int i = 1; i <= 40 && !rightToLeft; i++) File.WriteAllText(Path.Combine(folder, $"gypsy_jiggle_{i}.txt"), "three");
         var arabic = new ResourceDictionary { Source = new Uri("/KillerBench;component/Strings/ar.xaml", UriKind.Relative) };
-        Application.Current.Resources.MergedDictionaries.Add(arabic);
-        var dialog = new FileDialog(FileDialogMode.Open) { ShowInTaskbar = false, InitialDirectory = folder, FlowDirection = FlowDirection.RightToLeft };
+        if (rightToLeft) Application.Current.Resources.MergedDictionaries.Add(arabic);
+        var dialog = new FileDialog(FileDialogMode.Open)
+        {
+            ShowInTaskbar = false, InitialDirectory = folder, FlowDirection = rightToLeft ? FlowDirection.RightToLeft : FlowDirection.LeftToRight
+        };
+        if (height > 0) { dialog.MinHeight = 0; dialog.Height = height; }
         var timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(3) };
         timer.Tick += (_, _) =>
         {
@@ -191,8 +217,8 @@ internal static class CheckTabLockChecks
             var bitmap = new System.Windows.Media.Imaging.RenderTargetBitmap((int)root.ActualWidth, (int)root.ActualHeight, 96, 96, PixelFormats.Pbgra32);
             bitmap.Render(root);
             var png = new System.Windows.Media.Imaging.PngBitmapEncoder();
-            png.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(new System.Windows.Media.Imaging.TransformedBitmap(bitmap, new ScaleTransform(-1, 1))));
-            using (var file = File.Create(Path.Combine(shots, "file-dialog-right-to-left.png"))) png.Save(file);
+            png.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(new System.Windows.Media.Imaging.TransformedBitmap(bitmap, new ScaleTransform(rightToLeft ? -1 : 1, 1))));
+            using (var file = File.Create(Path.Combine(shots, name + ".png"))) png.Save(file);
             dialog.Close();
         };
         try { timer.Start(); dialog.ShowDialog(null); }

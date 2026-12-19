@@ -62,6 +62,9 @@ namespace KillerBench.Services
             // Report cards and metric tiles. 98SE draws them as white client areas inside its gray pane.
             ThemeManager.Mirror(d, "ReportCardBrush", "SurfaceBrush");
             ThemeManager.Mirror(d, "ReportMetricBrush", "PaneBrush");
+            // The scroll shadow's strength, as KillerUI's current ThemeManager.cs sets it: a theme with no edge fade
+            // has no shadow. Remove this line when that file is next synced.
+            if (!d.Contains("EdgeShadowOpacity")) d["EdgeShadowOpacity"] = d["EdgeFadeOpacity"];
             ApplyConsoleTokens(d);
         }
 

@@ -35,7 +35,8 @@
 - In 98SE the file dialog's location row sits under the caption band instead of climbing into it.
 - In a right-to-left language the file dialog's location box still reads left to right.
 - The file dialog lists OneDrive below Pictures with Explorer's icon, only while Explorer shows the account.
-- The file dialog names Music, Videos and hard drives without a label in your language.
+- The file dialog names Music, Videos and hard drives without a label in your language, no longer cuts off the bottoms of letters in its list, and keeps sizes and dates in order in right-to-left languages.
+- The shadow at a scrolling edge is lighter in the Light theme.
 - New folder opens a folder that a slow share makes after the timeout, instead of reporting only the timeout, and a folder listing that finishes in time is never reported as timed out.
 - A dialog title's shadow covers the wordmark only, never the words after it, and on Light it is faint instead of a gray smudge.
 - A confirmation heading that names a file, or holds letters the heading font can't draw, uses the interface font at 14px instead of mixing two faces.
