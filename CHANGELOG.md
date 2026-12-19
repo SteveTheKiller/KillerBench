@@ -46,6 +46,7 @@
 - A full system scan's report no longer offers Review maintenance options, which opened Cleanup whatever the scan had found.
 - A check with no repair hides the Auto-repair box instead of showing it grayed out.
 - In App Settings, the heading sits 8px under the title bar, like the body's sides.
+- Ctrl+Shift+0 puts the app back to 100% size. Windows kept the key for switching keyboard languages, so it did nothing.
 
 ### Changed
 

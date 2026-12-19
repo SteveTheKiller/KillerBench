@@ -9,6 +9,26 @@ internal static class ShellHandoffUiChecks
 {
     private const BindingFlags Flags = BindingFlags.Instance | BindingFlags.NonPublic;
 
+    [System.Runtime.InteropServices.DllImport("user32.dll")] private static extern bool GetKeyboardState(byte[] state);
+    [System.Runtime.InteropServices.DllImport("user32.dll")] private static extern bool SetKeyboardState(byte[] state);
+
+    private static void RaiseZeroKeyUp(Window window, bool shift)
+    {
+        var original = new byte[256];
+        GetKeyboardState(original);
+        var held = new byte[256];
+        held[0x11] = held[0xA2] = 0x80;   // Ctrl and left Ctrl: WPF reads the sided key
+        if (shift) held[0x10] = held[0xA0] = 0x80;
+        try
+        {
+            SetKeyboardState(held);
+            window.RaiseEvent(new System.Windows.Input.KeyEventArgs(System.Windows.Input.Keyboard.PrimaryDevice,
+                PresentationSource.FromVisual(window)!, 0, System.Windows.Input.Key.D0)
+                { RoutedEvent = System.Windows.Input.Keyboard.PreviewKeyUpEvent });
+        }
+        finally { SetKeyboardState(original); }
+    }
+
     internal static void Run(KillerBench.Shell.MainWindow window)
     {
         T Get<T>(string name) => (T)window.FindName(name);
@@ -68,6 +88,14 @@ internal static class ShellHandoffUiChecks
         Require(!(bool)zoomKey.Invoke(window, [System.Windows.Input.Key.OemPlus, System.Windows.Input.ModifierKeys.Control])!,
             "Ctrl alone does not change the interface zoom");
         Console.WriteLine("PASS: interface zoom is keyboard-operable with Ctrl+Shift+Plus, Minus and 0, and persists.");
+
+        // Windows takes the key-down of Ctrl+Shift+0 for its input language switch, so only the key-up arrives.
+        Zoom(System.Windows.Input.Key.OemPlus);
+        RaiseZeroKeyUp(window, shift: false);
+        Require((double)scaleField.GetValue(window)! == 1.05, "The key-up of Ctrl+0 leaves the interface zoom alone");
+        RaiseZeroKeyUp(window, shift: true);
+        Require((double)scaleField.GetValue(window)! == 1, "The key-up of Ctrl+Shift+0 resets the interface zoom");
+        Console.WriteLine("PASS: Ctrl+Shift+0 resets the interface zoom when Windows delivers only its key-up.");
 
         var hold = typeof(KillerBench.Shell.MainWindow).GetMethods(Flags).Single(method => method.Name.EndsWith("HoldUpdateForRepair", StringComparison.Ordinal));
         var defender = new DelayedDefenderHost();

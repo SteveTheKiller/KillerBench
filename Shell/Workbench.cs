@@ -211,6 +211,23 @@ public partial class MainWindow
         return true;
     }
 
+    private bool zeroKeyDown;
+
+    /// <summary>Windows keeps Ctrl+Shift+0 for switching the input language and takes its key-down,
+    /// so only the key-up arrives. The missing press is raised then, and goes where a press would.</summary>
+    private void InitializeSizeResetKey()
+    {
+        AddHandler(Keyboard.PreviewKeyDownEvent, new KeyEventHandler((_, e) => zeroKeyDown |= e.Key == Key.D0), handledEventsToo: true);
+        AddHandler(Keyboard.PreviewKeyUpEvent, new KeyEventHandler((_, e) =>
+        {
+            if (e.Key != Key.D0) return;
+            if (!zeroKeyDown && Keyboard.Modifiers == (ModifierKeys.Control | ModifierKeys.Shift))
+                (e.OriginalSource as IInputElement ?? this).RaiseEvent(
+                    new KeyEventArgs(e.KeyboardDevice, e.InputSource, e.Timestamp, Key.D0) { RoutedEvent = Keyboard.PreviewKeyDownEvent });
+            zeroKeyDown = false;
+        }), handledEventsToo: true);
+    }
+
     private void SetAppScale(double scale)
     {
         ApplyAppScale(scale);
