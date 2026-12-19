@@ -844,8 +844,6 @@
   <sys:String x:Key="Str_Results_StateFix">Risolvibile</sys:String>
   <sys:String x:Key="Str_Results_StateLook">Da controllare</sys:String>
   <sys:String x:Key="Str_Results_StateUnknown">Controllo non riuscito</sys:String>
-  <sys:String x:Key="Str_Results_Passed">Altri {0} controlli superati.</sys:String>
-  <sys:String x:Key="Str_Results_PassedOne">Un altro controllo superato.</sys:String>
   <sys:String x:Key="Str_Results_ShowDetails">Dettagli tecnici</sys:String>
   <sys:String x:Key="Str_Results_HideDetails">Nascondi dettagli tecnici</sys:String>
   <sys:String x:Key="Str_Report_NoProblem">I controlli completati non hanno accertato alcun problema. Esamina la copertura incompleta prima di considerare il computer in buono stato.</sys:String>
@@ -934,7 +932,6 @@
   <sys:String x:Key="Str_Mode_DemoDiagnosis">DEMO / DIAGNOSI SINTETICA</sys:String>
   <sys:String x:Key="Str_Demo_Finished">{0}. Nessun dato del computer è stato letto e nessun journal è stato scritto.</sys:String>
   <sys:String x:Key="Str_Output_DemoSource">Demo: {0}</sys:String>
-  <sys:String x:Key="Str_Output_WorkflowSource">Flusso di lavoro {0}</sys:String>
   <sys:String x:Key="Str_Output_DemoRunning">{0} / Demo</sys:String>
   <sys:String x:Key="Str_Output_LiveRunning">{0} / Dal vivo</sys:String>
   <sys:String x:Key="Str_Output_DemoCoverage">Output sintetico. Non vengono mostrate prove attuali del computer né risultati di riparazione.</sys:String>

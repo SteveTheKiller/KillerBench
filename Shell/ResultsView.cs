@@ -31,31 +31,31 @@ public partial class MainWindow
             explain = canFix
                 ? fixableCount >= problems.Length ? LocalizedText.Get(problems.Length == 1 ? "Str_Results_CanFixAll" : "Str_Results_CanFixAllMany") : LocalizedText.Format("Str_Results_CanFixSome", fixableCount)
                 : LocalizedText.Get("Str_Results_CantFix");
-            tone = fixableCount > 0 ? "DangerRed" : "WarnBrush";
+            tone = fixableCount > 0 ? "StatusFixTextBrush" : "StatusLookTextBrush";
         }
         else if (repaired)
         {
             headline = LocalizedText.Get("Str_Results_Fixed");
             explain = LocalizedText.Get("Str_Results_FixedDetail");
-            tone = "OkBrush";
+            tone = "StatusClearTextBrush";
         }
         else if (unknown.Length > 0)
         {
             headline = LocalizedText.Get("Str_Results_Incomplete");
             explain = unknown.Length == 1 ? LocalizedText.Get("Str_Results_IncompleteDetailOne") : LocalizedText.Format("Str_Results_IncompleteDetail", unknown.Length);
-            tone = "MutedTextBrush";
+            tone = "TextBrush";
         }
         else
         {
             headline = LocalizedText.Get("Str_Results_AllGood");
             explain = LocalizedText.Format("Str_Results_AllGoodDetail", passed);
-            tone = "OkBrush";
+            tone = "StatusClearTextBrush";
         }
 
         // The verdict is a line of type on the pane, not a box. Its tone is in the words.
         var big = Body(headline, 17, new Thickness(0, 0, 0, 2));
         big.FontWeight = FontWeights.SemiBold;
-        big.SetResourceReference(TextBlock.ForegroundProperty, tone == "MutedTextBrush" ? "TextBrush" : tone);
+        big.SetResourceReference(TextBlock.ForegroundProperty, StatusBrush(tone));
         host.Children.Add(big);
         host.Children.Add(Body(explain, 13, new Thickness(0, 0, 0, 2)));
         host.Children.Add(Body(LocalizedText.Format("Str_Results_Checked", reportTitle,
@@ -165,13 +165,13 @@ public partial class MainWindow
             RowFace(table, row, index % 2 == 0 ? "TableRowBrush" : "GridRowAltBrush");
             (string state, string brush) = check.EffectiveState switch
             {
-                CheckState.Repairable => (LocalizedText.Get("Str_Results_StateFix"), "DangerRed"),
-                CheckState.Attention => (LocalizedText.Get("Str_Results_StateLook"), "WarnBrush"),
-                CheckState.Unknown => (LocalizedText.Get("Str_Results_StateUnknown"), "MutedTextBrush"),
-                CheckState.Clear => (LocalizedText.Choice(CheckState.Clear), "OkBrush"),
-                _ => (LocalizedText.Choice(check.EffectiveState), "MutedTextBrush")
+                CheckState.Repairable => (LocalizedText.Get("Str_Results_StateFix"), "StatusFixTextBrush"),
+                CheckState.Attention => (LocalizedText.Get("Str_Results_StateLook"), "StatusLookTextBrush"),
+                CheckState.Unknown => (LocalizedText.Get("Str_Results_StateUnknown"), "StatusQuietTextBrush"),
+                CheckState.Clear => (LocalizedText.Choice(CheckState.Clear), "StatusClearTextBrush"),
+                _ => (LocalizedText.Choice(check.EffectiveState), "StatusQuietTextBrush")
             };
-            var status = Cell(table, row, 0, state, 12, brush);
+            var status = Cell(table, row, 0, state, 12, StatusBrush(brush));
             status.TextWrapping = TextWrapping.NoWrap;
             status.FontWeight = FontWeights.SemiBold;
             Cell(table, row, 1, DisplayReportCheckName(check.Name), 12.5, "TextBrush").FontWeight = FontWeights.SemiBold;
@@ -187,6 +187,10 @@ public partial class MainWindow
         }
         return table;
     }
+
+    // The status colors are worked out against the theme's pane. Windows' high contrast replaces that pane, so there
+    // the words take its text color.
+    private static string StatusBrush(string brush) => SystemParameters.HighContrast ? "TextBrush" : brush;
 
     private static Border RowFace(Grid table, int row, string brush)
     {

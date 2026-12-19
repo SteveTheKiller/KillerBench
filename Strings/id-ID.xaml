@@ -851,8 +851,6 @@
   <sys:String x:Key="Str_Results_StateFix">Dapat diperbaiki</sys:String>
   <sys:String x:Key="Str_Results_StateLook">Perlu diperiksa</sys:String>
   <sys:String x:Key="Str_Results_StateUnknown">Tidak dapat diperiksa</sys:String>
-  <sys:String x:Key="Str_Results_Passed">{0} pemeriksaan lain lolos.</sys:String>
-  <sys:String x:Key="Str_Results_PassedOne">1 pemeriksaan lain lolos.</sys:String>
   <sys:String x:Key="Str_Results_ShowDetails">Detail teknis</sys:String>
   <sys:String x:Key="Str_Results_HideDetails">Sembunyikan detail teknis</sys:String>
   <sys:String x:Key="Str_Report_NoProblem">Tidak ada masalah yang ditetapkan dalam pemeriksaan yang telah selesai. Tinjau cakupan yang tidak lengkap sebelum menganggap komputer sehat.</sys:String>
@@ -941,7 +939,6 @@
   <sys:String x:Key="Str_Mode_DemoDiagnosis">Demo / diagnosis sintetis</sys:String>
   <sys:String x:Key="Str_Demo_Finished">{0}. Tidak ada data mesin yang dibaca dan tidak ada jurnal yang ditulis.</sys:String>
   <sys:String x:Key="Str_Output_DemoSource">Demo {0}</sys:String>
-  <sys:String x:Key="Str_Output_WorkflowSource">Alur kerja {0}</sys:String>
   <sys:String x:Key="Str_Output_DemoRunning">{0} / Demo</sys:String>
   <sys:String x:Key="Str_Output_LiveRunning">{0} / Langsung</sys:String>
   <sys:String x:Key="Str_Output_DemoCoverage">Keluaran sintetis. Tidak ada bukti mesin terkini atau hasil perbaikan yang ditampilkan.</sys:String>

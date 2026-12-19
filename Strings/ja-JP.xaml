@@ -844,8 +844,6 @@
   <sys:String x:Key="Str_Results_StateFix">修正可能</sys:String>
   <sys:String x:Key="Str_Results_StateLook">確認が必要</sys:String>
   <sys:String x:Key="Str_Results_StateUnknown">チェックできませんでした</sys:String>
-  <sys:String x:Key="Str_Results_Passed">ほかに {0} 件のチェックに合格しました。</sys:String>
-  <sys:String x:Key="Str_Results_PassedOne">ほかに 1 件のチェックに合格しました。</sys:String>
   <sys:String x:Key="Str_Results_ShowDetails">技術的な詳細</sys:String>
   <sys:String x:Key="Str_Results_HideDetails">技術的な詳細を隠す</sys:String>
   <sys:String x:Key="Str_Report_NoProblem">完了したチェックでは問題は確認されませんでした。コンピューターが正常であるとみなす前に、不完全な範囲を確認してください。</sys:String>
@@ -934,7 +932,6 @@
   <sys:String x:Key="Str_Mode_DemoDiagnosis">デモ / 合成された診断</sys:String>
   <sys:String x:Key="Str_Demo_Finished">{0}。マシンのデータは読み取られず、ジャーナルも書き込まれていません。</sys:String>
   <sys:String x:Key="Str_Output_DemoSource">デモ: {0}</sys:String>
-  <sys:String x:Key="Str_Output_WorkflowSource">{0} ワークフロー</sys:String>
   <sys:String x:Key="Str_Output_DemoRunning">{0} / デモ</sys:String>
   <sys:String x:Key="Str_Output_LiveRunning">{0} / ライブ</sys:String>
   <sys:String x:Key="Str_Output_DemoCoverage">合成された出力です。マシンの現在の証拠や修復結果は表示されません。</sys:String>

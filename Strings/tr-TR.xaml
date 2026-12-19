@@ -844,8 +844,6 @@
   <sys:String x:Key="Str_Results_StateFix">Düzeltilebilir</sys:String>
   <sys:String x:Key="Str_Results_StateLook">Göz atın</sys:String>
   <sys:String x:Key="Str_Results_StateUnknown">Kontrol edilemedi</sys:String>
-  <sys:String x:Key="Str_Results_Passed">Diğer {0} kontrol başarılı.</sys:String>
-  <sys:String x:Key="Str_Results_PassedOne">Diğer 1 kontrol başarılı.</sys:String>
   <sys:String x:Key="Str_Results_ShowDetails">Teknik ayrıntılar</sys:String>
   <sys:String x:Key="Str_Results_HideDetails">Teknik ayrıntıları gizle</sys:String>
   <sys:String x:Key="Str_Report_NoProblem">Tamamlanan denetimler bir sorun saptamadı. Bilgisayarı sağlıklı kabul etmeden önce eksik kapsamı inceleyin.</sys:String>
@@ -934,7 +932,6 @@
   <sys:String x:Key="Str_Mode_DemoDiagnosis">TANITIM / YAPAY TANILAMA</sys:String>
   <sys:String x:Key="Str_Demo_Finished">{0}. Makine verisi okunmadı ve günlük yazılmadı.</sys:String>
   <sys:String x:Key="Str_Output_DemoSource">Tanıtım: {0}</sys:String>
-  <sys:String x:Key="Str_Output_WorkflowSource">İş akışı {0}</sys:String>
   <sys:String x:Key="Str_Output_DemoRunning">{0} / Tanıtım</sys:String>
   <sys:String x:Key="Str_Output_LiveRunning">{0} / Canlı</sys:String>
   <sys:String x:Key="Str_Output_DemoCoverage">Yapay çıktı. Güncel makine kanıtı veya onarım sonucu gösterilmez.</sys:String>

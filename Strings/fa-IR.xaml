@@ -851,8 +851,6 @@
   <sys:String x:Key="Str_Results_StateFix">قابل رفع</sys:String>
   <sys:String x:Key="Str_Results_StateLook">نیاز به یک نگاه</sys:String>
   <sys:String x:Key="Str_Results_StateUnknown">نتوانست بررسی شود</sys:String>
-  <sys:String x:Key="Str_Results_Passed">{0} بررسی دیگر موفق بود.</sys:String>
-  <sys:String x:Key="Str_Results_PassedOne">1 بررسی دیگر موفق بود.</sys:String>
   <sys:String x:Key="Str_Results_ShowDetails">جزئیات فنی</sys:String>
   <sys:String x:Key="Str_Results_HideDetails">پنهان کردن جزئیات فنی</sys:String>
   <sys:String x:Key="Str_Report_NoProblem">در بررسی‌های کامل‌شده مشکلی ثابت نشد. پیش از سالم دانستن رایانه، پوشش ناقص را مرور کنید.</sys:String>
@@ -941,7 +939,6 @@
   <sys:String x:Key="Str_Mode_DemoDiagnosis">نمایشی / تشخیص مصنوعی</sys:String>
   <sys:String x:Key="Str_Demo_Finished">{0}. هیچ داده‌ای از دستگاه خوانده نشد و هیچ ژورنالی نوشته نشد.</sys:String>
   <sys:String x:Key="Str_Output_DemoSource">نمایشی {0}</sys:String>
-  <sys:String x:Key="Str_Output_WorkflowSource">گردش کار {0}</sys:String>
   <sys:String x:Key="Str_Output_DemoRunning">{0} / نمایشی</sys:String>
   <sys:String x:Key="Str_Output_LiveRunning">{0} / زنده</sys:String>
   <sys:String x:Key="Str_Output_DemoCoverage">خروجی مصنوعی. هیچ شاهد فعلی دستگاه یا نتیجه تعمیری نمایش داده نمی‌شود.</sys:String>

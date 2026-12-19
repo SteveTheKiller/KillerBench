@@ -851,8 +851,6 @@
   <sys:String x:Key="Str_Results_StateFix">يمكن إصلاحه</sys:String>
   <sys:String x:Key="Str_Results_StateLook">يحتاج إلى نظرة</sys:String>
   <sys:String x:Key="Str_Results_StateUnknown">تعذّر الفحص</sys:String>
-  <sys:String x:Key="Str_Results_Passed">نجح {0} من الفحوصات الأخرى.</sys:String>
-  <sys:String x:Key="Str_Results_PassedOne">نجح فحص واحد آخر.</sys:String>
   <sys:String x:Key="Str_Results_ShowDetails">التفاصيل التقنية</sys:String>
   <sys:String x:Key="Str_Results_HideDetails">إخفاء التفاصيل التقنية</sys:String>
   <sys:String x:Key="Str_Report_NoProblem">لم تثبت أي مشكلة في الفحوصات المكتملة. راجع التغطية غير المكتملة قبل اعتبار الكمبيوتر سليمًا.</sys:String>
@@ -941,7 +939,6 @@
   <sys:String x:Key="Str_Mode_DemoDiagnosis">عرض تجريبي / تشخيص اصطناعي</sys:String>
   <sys:String x:Key="Str_Demo_Finished">{0}. لم تُقرأ أي بيانات من الجهاز ولم يُكتب أي سجل.</sys:String>
   <sys:String x:Key="Str_Output_DemoSource">العرض التجريبي {0}</sys:String>
-  <sys:String x:Key="Str_Output_WorkflowSource">سير العمل {0}</sys:String>
   <sys:String x:Key="Str_Output_DemoRunning">{0} / تجريبي</sys:String>
   <sys:String x:Key="Str_Output_LiveRunning">{0} / حي</sys:String>
   <sys:String x:Key="Str_Output_DemoCoverage">مخرجات اصطناعية. لا تُعرض أي أدلة حالية من الجهاز ولا نتيجة إصلاح.</sys:String>

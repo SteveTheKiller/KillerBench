@@ -844,8 +844,6 @@
   <sys:String x:Key="Str_Results_StateFix">Түзетуге болады</sys:String>
   <sys:String x:Key="Str_Results_StateLook">Қарап шығу керек</sys:String>
   <sys:String x:Key="Str_Results_StateUnknown">Тексеру мүмкін болмады</sys:String>
-  <sys:String x:Key="Str_Results_Passed">Басқа {0} тексеру сәтті өтті.</sys:String>
-  <sys:String x:Key="Str_Results_PassedOne">Басқа 1 тексеру сәтті өтті.</sys:String>
   <sys:String x:Key="Str_Results_ShowDetails">Техникалық мәліметтер</sys:String>
   <sys:String x:Key="Str_Results_HideDetails">Техникалық мәліметтерді жасыру</sys:String>
   <sys:String x:Key="Str_Report_NoProblem">Аяқталған тексерулер мәселе анықтамады. Компьютерді жарамды деп санамас бұрын толық емес қамтуды қарап шығыңыз.</sys:String>
@@ -934,7 +932,6 @@
   <sys:String x:Key="Str_Mode_DemoDiagnosis">ДЕМО / СИНТЕТИКАЛЫҚ ДИАГНОСТИКА</sys:String>
   <sys:String x:Key="Str_Demo_Finished">{0}. Компьютер деректері оқылмады және журнал жазылмады.</sys:String>
   <sys:String x:Key="Str_Output_DemoSource">Демо: {0}</sys:String>
-  <sys:String x:Key="Str_Output_WorkflowSource">Жұмыс ағыны {0}</sys:String>
   <sys:String x:Key="Str_Output_DemoRunning">{0} / Демо</sys:String>
   <sys:String x:Key="Str_Output_LiveRunning">{0} / Нақты</sys:String>
   <sys:String x:Key="Str_Output_DemoCoverage">Синтетикалық шығыс. Ағымдағы компьютер дәлелі немесе жөндеу нәтижесі көрсетілмейді.</sys:String>

@@ -851,8 +851,6 @@
   <sys:String x:Key="Str_Results_StateFix">해결 가능</sys:String>
   <sys:String x:Key="Str_Results_StateLook">확인 필요</sys:String>
   <sys:String x:Key="Str_Results_StateUnknown">검사할 수 없음</sys:String>
-  <sys:String x:Key="Str_Results_Passed">다른 검사 {0}개를 통과했습니다.</sys:String>
-  <sys:String x:Key="Str_Results_PassedOne">다른 검사 1개를 통과했습니다.</sys:String>
   <sys:String x:Key="Str_Results_ShowDetails">기술 세부 정보</sys:String>
   <sys:String x:Key="Str_Results_HideDetails">기술 세부 정보 숨기기</sys:String>
   <sys:String x:Key="Str_Report_NoProblem">완료된 검사에서는 문제가 확인되지 않았습니다. 컴퓨터를 정상으로 간주하기 전에 완료되지 않은 범위를 검토하세요.</sys:String>
@@ -941,7 +939,6 @@
   <sys:String x:Key="Str_Mode_DemoDiagnosis">데모 / 합성 진단</sys:String>
   <sys:String x:Key="Str_Demo_Finished">{0}. 컴퓨터 데이터를 읽지 않았으며 기록을 작성하지 않았습니다.</sys:String>
   <sys:String x:Key="Str_Output_DemoSource">데모 {0}</sys:String>
-  <sys:String x:Key="Str_Output_WorkflowSource">워크플로 {0}</sys:String>
   <sys:String x:Key="Str_Output_DemoRunning">{0} / 데모</sys:String>
   <sys:String x:Key="Str_Output_LiveRunning">{0} / 실시간</sys:String>
   <sys:String x:Key="Str_Output_DemoCoverage">합성 출력입니다. 현재 컴퓨터 증거나 복구 결과는 표시되지 않습니다.</sys:String>

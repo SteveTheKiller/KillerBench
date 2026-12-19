@@ -851,8 +851,6 @@
   <sys:String x:Key="Str_Results_StateFix">Can fix</sys:String>
   <sys:String x:Key="Str_Results_StateLook">Needs a look</sys:String>
   <sys:String x:Key="Str_Results_StateUnknown">Couldn't check</sys:String>
-  <sys:String x:Key="Str_Results_Passed">{0} other checks passed.</sys:String>
-  <sys:String x:Key="Str_Results_PassedOne">1 other check passed.</sys:String>
   <sys:String x:Key="Str_Results_ShowDetails">Technical details</sys:String>
   <sys:String x:Key="Str_Results_HideDetails">Hide technical details</sys:String>
   <sys:String x:Key="Str_Report_NoProblem">No problem was established in the completed checks. Review incomplete coverage before treating the computer as healthy.</sys:String>
@@ -941,7 +939,6 @@
   <sys:String x:Key="Str_Mode_DemoDiagnosis">DEMO / SYNTHETIC DIAGNOSIS</sys:String>
   <sys:String x:Key="Str_Demo_Finished">{0}. No machine data was read and no journal was written.</sys:String>
   <sys:String x:Key="Str_Output_DemoSource">Demo {0}</sys:String>
-  <sys:String x:Key="Str_Output_WorkflowSource">Workflow {0}</sys:String>
   <sys:String x:Key="Str_Output_DemoRunning">{0} / Demo</sys:String>
   <sys:String x:Key="Str_Output_LiveRunning">{0} / Live</sys:String>
   <sys:String x:Key="Str_Output_DemoCoverage">Synthetic output. No current machine evidence or repair result is shown.</sys:String>

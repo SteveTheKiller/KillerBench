@@ -851,8 +851,6 @@
   <sys:String x:Key="Str_Results_StateFix">Kan åtgärdas</sys:String>
   <sys:String x:Key="Str_Results_StateLook">Behöver ses över</sys:String>
   <sys:String x:Key="Str_Results_StateUnknown">Kunde inte kontrolleras</sys:String>
-  <sys:String x:Key="Str_Results_Passed">{0} andra kontroller godkändes.</sys:String>
-  <sys:String x:Key="Str_Results_PassedOne">1 annan kontroll godkändes.</sys:String>
   <sys:String x:Key="Str_Results_ShowDetails">Tekniska detaljer</sys:String>
   <sys:String x:Key="Str_Results_HideDetails">Dölj tekniska detaljer</sys:String>
   <sys:String x:Key="Str_Report_NoProblem">Inget problem fastställdes i de slutförda kontrollerna. Granska ofullständig täckning innan du betraktar datorn som felfri.</sys:String>
@@ -941,7 +939,6 @@
   <sys:String x:Key="Str_Mode_DemoDiagnosis">DEMO / SYNTETISK DIAGNOS</sys:String>
   <sys:String x:Key="Str_Demo_Finished">{0}. Inga data från datorn lästes och ingen journal skrevs.</sys:String>
   <sys:String x:Key="Str_Output_DemoSource">Demo {0}</sys:String>
-  <sys:String x:Key="Str_Output_WorkflowSource">Arbetsflöde {0}</sys:String>
   <sys:String x:Key="Str_Output_DemoRunning">{0} / Demo</sys:String>
   <sys:String x:Key="Str_Output_LiveRunning">{0} / Live</sys:String>
   <sys:String x:Key="Str_Output_DemoCoverage">Syntetisk utdata. Inga aktuella bevis från datorn eller reparationsresultat visas.</sys:String>

@@ -844,8 +844,6 @@
   <sys:String x:Key="Str_Results_StateFix">ঠিক করা যাবে</sys:String>
   <sys:String x:Key="Str_Results_StateLook">একবার দেখুন</sys:String>
   <sys:String x:Key="Str_Results_StateUnknown">পরীক্ষা করা যায়নি</sys:String>
-  <sys:String x:Key="Str_Results_Passed">অন্য {0}টি পরীক্ষা পাস করেছে।</sys:String>
-  <sys:String x:Key="Str_Results_PassedOne">অন্য ১টি পরীক্ষা পাস করেছে।</sys:String>
   <sys:String x:Key="Str_Results_ShowDetails">প্রযুক্তিগত বিবরণ</sys:String>
   <sys:String x:Key="Str_Results_HideDetails">প্রযুক্তিগত বিবরণ লুকান</sys:String>
   <sys:String x:Key="Str_Report_NoProblem">সম্পন্ন পরীক্ষাগুলো কোনো সমস্যা প্রতিষ্ঠা করেনি। কম্পিউটারটিকে সুস্থ ধরে নেওয়ার আগে অসম্পূর্ণ কভারেজ পর্যালোচনা করুন।</sys:String>
@@ -934,7 +932,6 @@
   <sys:String x:Key="Str_Mode_DemoDiagnosis">ডেমো / কৃত্রিম ডায়াগনসিস</sys:String>
   <sys:String x:Key="Str_Demo_Finished">{0}। কোনো মেশিন ডেটা পড়া হয়নি এবং কোনো জার্নাল লেখা হয়নি।</sys:String>
   <sys:String x:Key="Str_Output_DemoSource">ডেমো: {0}</sys:String>
-  <sys:String x:Key="Str_Output_WorkflowSource">{0} ওয়ার্কফ্লো</sys:String>
   <sys:String x:Key="Str_Output_DemoRunning">{0} / ডেমো</sys:String>
   <sys:String x:Key="Str_Output_LiveRunning">{0} / লাইভ</sys:String>
   <sys:String x:Key="Str_Output_DemoCoverage">কৃত্রিম আউটপুট। মেশিনের বর্তমান প্রমাণ বা মেরামতের ফলাফল দেখানো হয় না।</sys:String>

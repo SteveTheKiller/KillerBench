@@ -843,8 +843,6 @@
   <sys:String x:Key="Str_Results_StateFix">Có thể sửa</sys:String>
   <sys:String x:Key="Str_Results_StateLook">Cần xem qua</sys:String>
   <sys:String x:Key="Str_Results_StateUnknown">Không kiểm tra được</sys:String>
-  <sys:String x:Key="Str_Results_Passed">{0} mục kiểm tra khác đạt.</sys:String>
-  <sys:String x:Key="Str_Results_PassedOne">1 mục kiểm tra khác đạt.</sys:String>
   <sys:String x:Key="Str_Results_ShowDetails">Chi tiết kỹ thuật</sys:String>
   <sys:String x:Key="Str_Results_HideDetails">Ẩn chi tiết kỹ thuật</sys:String>
   <sys:String x:Key="Str_Report_NoProblem">Các kiểm tra đã hoàn tất không xác lập được vấn đề nào. Hãy xem lại phần phạm vi chưa đầy đủ trước khi coi máy tính là ổn.</sys:String>
@@ -933,7 +931,6 @@
   <sys:String x:Key="Str_Mode_DemoDiagnosis">MINH HỌA / CHẨN ĐOÁN TỔNG HỢP</sys:String>
   <sys:String x:Key="Str_Demo_Finished">{0}. Không có dữ liệu máy nào được đọc và không có nhật ký nào được ghi.</sys:String>
   <sys:String x:Key="Str_Output_DemoSource">Minh họa: {0}</sys:String>
-  <sys:String x:Key="Str_Output_WorkflowSource">Quy trình làm việc {0}</sys:String>
   <sys:String x:Key="Str_Output_DemoRunning">{0} / Minh họa</sys:String>
   <sys:String x:Key="Str_Output_LiveRunning">{0} / Trực tiếp</sys:String>
   <sys:String x:Key="Str_Output_DemoCoverage">Đầu ra tổng hợp. Không hiển thị bằng chứng hiện tại của máy hay kết quả sửa chữa.</sys:String>

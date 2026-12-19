@@ -851,8 +851,6 @@
   <sys:String x:Key="Str_Results_StateFix">ठीक किया जा सकता है</sys:String>
   <sys:String x:Key="Str_Results_StateLook">देखना आवश्यक</sys:String>
   <sys:String x:Key="Str_Results_StateUnknown">जाँच नहीं हो सकी</sys:String>
-  <sys:String x:Key="Str_Results_Passed">{0} अन्य जाँचें सफल रहीं।</sys:String>
-  <sys:String x:Key="Str_Results_PassedOne">1 अन्य जाँच सफल रही।</sys:String>
   <sys:String x:Key="Str_Results_ShowDetails">तकनीकी विवरण</sys:String>
   <sys:String x:Key="Str_Results_HideDetails">तकनीकी विवरण छिपाएँ</sys:String>
   <sys:String x:Key="Str_Report_NoProblem">पूर्ण की गई जाँचों में कोई समस्या स्थापित नहीं हुई। कंप्यूटर को स्वस्थ मानने से पहले अपूर्ण कवरेज की समीक्षा करें।</sys:String>
@@ -941,7 +939,6 @@
   <sys:String x:Key="Str_Mode_DemoDiagnosis">डेमो / कृत्रिम निदान</sys:String>
   <sys:String x:Key="Str_Demo_Finished">{0}। कोई मशीन डेटा नहीं पढ़ा गया और कोई जर्नल नहीं लिखा गया।</sys:String>
   <sys:String x:Key="Str_Output_DemoSource">डेमो {0}</sys:String>
-  <sys:String x:Key="Str_Output_WorkflowSource">वर्कफ़्लो {0}</sys:String>
   <sys:String x:Key="Str_Output_DemoRunning">{0} / डेमो</sys:String>
   <sys:String x:Key="Str_Output_LiveRunning">{0} / लाइव</sys:String>
   <sys:String x:Key="Str_Output_DemoCoverage">कृत्रिम आउटपुट। कोई वर्तमान मशीन साक्ष्य या मरम्मत परिणाम नहीं दिखाया गया है।</sys:String>

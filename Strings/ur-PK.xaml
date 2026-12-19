@@ -851,8 +851,6 @@
   <sys:String x:Key="Str_Results_StateFix">درست ہو سکتا ہے</sys:String>
   <sys:String x:Key="Str_Results_StateLook">جائزہ درکار ہے</sys:String>
   <sys:String x:Key="Str_Results_StateUnknown">جانچا نہیں جا سکا</sys:String>
-  <sys:String x:Key="Str_Results_Passed">{0} دیگر جانچیں کامیاب رہیں۔</sys:String>
-  <sys:String x:Key="Str_Results_PassedOne">1 دوسری جانچ کامیاب رہی۔</sys:String>
   <sys:String x:Key="Str_Results_ShowDetails">تکنیکی تفصیلات</sys:String>
   <sys:String x:Key="Str_Results_HideDetails">تکنیکی تفصیلات چھپائیں</sys:String>
   <sys:String x:Key="Str_Report_NoProblem">مکمل کی گئی جانچوں میں کوئی مسئلہ ثابت نہیں ہوا۔ کمپیوٹر کو صحت مند سمجھنے سے پہلے نامکمل کوریج کا جائزہ لیں۔</sys:String>
@@ -941,7 +939,6 @@
   <sys:String x:Key="Str_Mode_DemoDiagnosis">ڈیمو / مصنوعی تشخیص</sys:String>
   <sys:String x:Key="Str_Demo_Finished">{0}۔ مشین کا کوئی ڈیٹا نہیں پڑھا گیا اور کوئی جرنل نہیں لکھا گیا۔</sys:String>
   <sys:String x:Key="Str_Output_DemoSource">ڈیمو {0}</sys:String>
-  <sys:String x:Key="Str_Output_WorkflowSource">ورک فلو {0}</sys:String>
   <sys:String x:Key="Str_Output_DemoRunning">{0} / ڈیمو</sys:String>
   <sys:String x:Key="Str_Output_LiveRunning">{0} / براہ راست</sys:String>
   <sys:String x:Key="Str_Output_DemoCoverage">مصنوعی آؤٹ پٹ۔ مشین کے موجودہ شواہد یا مرمت کا کوئی نتیجہ نہیں دکھایا گیا۔</sys:String>

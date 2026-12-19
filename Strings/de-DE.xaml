@@ -844,8 +844,6 @@
   <sys:String x:Key="Str_Results_StateFix">Behebbar</sys:String>
   <sys:String x:Key="Str_Results_StateLook">Bitte ansehen</sys:String>
   <sys:String x:Key="Str_Results_StateUnknown">Nicht prüfbar</sys:String>
-  <sys:String x:Key="Str_Results_Passed">{0} weitere Prüfungen bestanden.</sys:String>
-  <sys:String x:Key="Str_Results_PassedOne">1 weitere Prüfung bestanden.</sys:String>
   <sys:String x:Key="Str_Results_ShowDetails">Technische Details</sys:String>
   <sys:String x:Key="Str_Results_HideDetails">Technische Details ausblenden</sys:String>
   <sys:String x:Key="Str_Report_NoProblem">In den abgeschlossenen Prüfungen wurde kein Problem festgestellt. Unvollständige Abdeckung prüfen, bevor der Computer als fehlerfrei gilt.</sys:String>
@@ -934,7 +932,6 @@
   <sys:String x:Key="Str_Mode_DemoDiagnosis">DEMO / SYNTHETISCHE DIAGNOSE</sys:String>
   <sys:String x:Key="Str_Demo_Finished">{0}. Es wurden keine Computerdaten gelesen und kein Journal geschrieben.</sys:String>
   <sys:String x:Key="Str_Output_DemoSource">Demo: {0}</sys:String>
-  <sys:String x:Key="Str_Output_WorkflowSource">Workflow {0}</sys:String>
   <sys:String x:Key="Str_Output_DemoRunning">{0} / Demo</sys:String>
   <sys:String x:Key="Str_Output_LiveRunning">{0} / Live</sys:String>
   <sys:String x:Key="Str_Output_DemoCoverage">Synthetische Ausgabe. Es werden keine aktuellen Computernachweise oder Reparaturergebnisse angezeigt.</sys:String>

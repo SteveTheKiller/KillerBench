@@ -844,8 +844,6 @@
   <sys:String x:Key="Str_Results_StateFix">Do naprawy</sys:String>
   <sys:String x:Key="Str_Results_StateLook">Do sprawdzenia</sys:String>
   <sys:String x:Key="Str_Results_StateUnknown">Nie udało się sprawdzić</sys:String>
-  <sys:String x:Key="Str_Results_Passed">Pozostałe udane sprawdzenia: {0}.</sys:String>
-  <sys:String x:Key="Str_Results_PassedOne">Jeszcze jedno sprawdzenie zakończyło się powodzeniem.</sys:String>
   <sys:String x:Key="Str_Results_ShowDetails">Szczegóły techniczne</sys:String>
   <sys:String x:Key="Str_Results_HideDetails">Ukryj szczegóły techniczne</sys:String>
   <sys:String x:Key="Str_Report_NoProblem">Zakończone kontrole nie wykazały żadnego problemu. Przejrzyj niepełne pokrycie, zanim uznasz komputer za sprawny.</sys:String>
@@ -934,7 +932,6 @@
   <sys:String x:Key="Str_Mode_DemoDiagnosis">DEMO / SYNTETYCZNA DIAGNOZA</sys:String>
   <sys:String x:Key="Str_Demo_Finished">{0}. Nie odczytano danych komputera i nie zapisano dziennika.</sys:String>
   <sys:String x:Key="Str_Output_DemoSource">Demo: {0}</sys:String>
-  <sys:String x:Key="Str_Output_WorkflowSource">Przepływ pracy {0}</sys:String>
   <sys:String x:Key="Str_Output_DemoRunning">{0} / Demo</sys:String>
   <sys:String x:Key="Str_Output_LiveRunning">{0} / Na żywo</sys:String>
   <sys:String x:Key="Str_Output_DemoCoverage">Syntetyczne wyjście. Nie są pokazywane bieżące dowody z komputera ani wyniki napraw.</sys:String>

@@ -843,8 +843,6 @@
   <sys:String x:Key="Str_Results_StateFix">Pode corrigir</sys:String>
   <sys:String x:Key="Str_Results_StateLook">Precisa de uma olhada</sys:String>
   <sys:String x:Key="Str_Results_StateUnknown">Não foi possível verificar</sys:String>
-  <sys:String x:Key="Str_Results_Passed">Outras {0} verificações aprovadas.</sys:String>
-  <sys:String x:Key="Str_Results_PassedOne">Outra verificação aprovada.</sys:String>
   <sys:String x:Key="Str_Results_ShowDetails">Detalhes técnicos</sys:String>
   <sys:String x:Key="Str_Results_HideDetails">Ocultar detalhes técnicos</sys:String>
   <sys:String x:Key="Str_Report_NoProblem">As verificações concluídas não estabeleceram nenhum problema. Revise a cobertura incompleta antes de considerar o computador saudável.</sys:String>
@@ -933,7 +931,6 @@
   <sys:String x:Key="Str_Mode_DemoDiagnosis">DEMONSTRAÇÃO / DIAGNÓSTICO SINTÉTICO</sys:String>
   <sys:String x:Key="Str_Demo_Finished">{0}. Nenhum dado do computador foi lido e nenhum diário foi gravado.</sys:String>
   <sys:String x:Key="Str_Output_DemoSource">Demonstração: {0}</sys:String>
-  <sys:String x:Key="Str_Output_WorkflowSource">Fluxo de trabalho {0}</sys:String>
   <sys:String x:Key="Str_Output_DemoRunning">{0} / Demonstração</sys:String>
   <sys:String x:Key="Str_Output_LiveRunning">{0} / Ao vivo</sys:String>
   <sys:String x:Key="Str_Output_DemoCoverage">Saída sintética. Nenhuma evidência atual do computador ou resultado de reparo é exibido.</sys:String>

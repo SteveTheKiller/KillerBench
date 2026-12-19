@@ -844,8 +844,6 @@
   <sys:String x:Key="Str_Results_StateFix">Corrigeable</sys:String>
   <sys:String x:Key="Str_Results_StateLook">À regarder</sys:String>
   <sys:String x:Key="Str_Results_StateUnknown">Vérification impossible</sys:String>
-  <sys:String x:Key="Str_Results_Passed">{0} autres vérifications réussies.</sys:String>
-  <sys:String x:Key="Str_Results_PassedOne">1 autre vérification réussie.</sys:String>
   <sys:String x:Key="Str_Results_ShowDetails">Détails techniques</sys:String>
   <sys:String x:Key="Str_Results_HideDetails">Masquer les détails techniques</sys:String>
   <sys:String x:Key="Str_Report_NoProblem">Aucun problème n'a été établi par les vérifications terminées. Examinez la couverture incomplète avant de considérer l'ordinateur comme sain.</sys:String>
@@ -934,7 +932,6 @@
   <sys:String x:Key="Str_Mode_DemoDiagnosis">DÉMONSTRATION / DIAGNOSTIC SYNTHÉTIQUE</sys:String>
   <sys:String x:Key="Str_Demo_Finished">{0}. Aucune donnée de la machine n'a été lue et aucun journal n'a été écrit.</sys:String>
   <sys:String x:Key="Str_Output_DemoSource">Démonstration : {0}</sys:String>
-  <sys:String x:Key="Str_Output_WorkflowSource">Flux de travail {0}</sys:String>
   <sys:String x:Key="Str_Output_DemoRunning">{0} / Démonstration</sys:String>
   <sys:String x:Key="Str_Output_LiveRunning">{0} / En direct</sys:String>
   <sys:String x:Key="Str_Output_DemoCoverage">Sortie synthétique. Aucune preuve actuelle de la machine ni aucun résultat de réparation n'est affiché.</sys:String>

@@ -844,8 +844,6 @@
   <sys:String x:Key="Str_Results_StateFix">Можно исправить</sys:String>
   <sys:String x:Key="Str_Results_StateLook">Стоит посмотреть</sys:String>
   <sys:String x:Key="Str_Results_StateUnknown">Не удалось проверить</sys:String>
-  <sys:String x:Key="Str_Results_Passed">Других пройденных проверок: {0}.</sys:String>
-  <sys:String x:Key="Str_Results_PassedOne">Ещё одна проверка пройдена.</sys:String>
   <sys:String x:Key="Str_Results_ShowDetails">Технические подробности</sys:String>
   <sys:String x:Key="Str_Results_HideDetails">Скрыть технические подробности</sys:String>
   <sys:String x:Key="Str_Report_NoProblem">Завершённые проверки не выявили проблем. Прежде чем считать компьютер исправным, проверьте неполное покрытие.</sys:String>
@@ -934,7 +932,6 @@
   <sys:String x:Key="Str_Mode_DemoDiagnosis">ДЕМО / СИНТЕТИЧЕСКАЯ ДИАГНОСТИКА</sys:String>
   <sys:String x:Key="Str_Demo_Finished">{0}. Данные компьютера не считывались, журнал не записывался.</sys:String>
   <sys:String x:Key="Str_Output_DemoSource">Демо: {0}</sys:String>
-  <sys:String x:Key="Str_Output_WorkflowSource">Рабочий процесс {0}</sys:String>
   <sys:String x:Key="Str_Output_DemoRunning">{0} / Демо</sys:String>
   <sys:String x:Key="Str_Output_LiveRunning">{0} / В реальном времени</sys:String>
   <sys:String x:Key="Str_Output_DemoCoverage">Синтетический вывод. Текущие доказательства компьютера и результаты исправлений не показываются.</sys:String>

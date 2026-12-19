@@ -844,8 +844,6 @@
   <sys:String x:Key="Str_Results_StateFix">可修正</sys:String>
   <sys:String x:Key="Str_Results_StateLook">需要查看</sys:String>
   <sys:String x:Key="Str_Results_StateUnknown">無法檢查</sys:String>
-  <sys:String x:Key="Str_Results_Passed">其他 {0} 項檢查通過。</sys:String>
-  <sys:String x:Key="Str_Results_PassedOne">其他 1 項檢查通過。</sys:String>
   <sys:String x:Key="Str_Results_ShowDetails">技術細節</sys:String>
   <sys:String x:Key="Str_Results_HideDetails">隱藏技術細節</sys:String>
   <sys:String x:Key="Str_Report_NoProblem">已完成的檢查未確定任何問題。在認為這臺電腦執行正常之前，請先檢閱未完整覆蓋的部分。</sys:String>
@@ -934,7 +932,6 @@
   <sys:String x:Key="Str_Mode_DemoDiagnosis">示範 / 合成診斷</sys:String>
   <sys:String x:Key="Str_Demo_Finished">{0}。未讀取任何機器資料，也未寫入任何記錄。</sys:String>
   <sys:String x:Key="Str_Output_DemoSource">示範：{0}</sys:String>
-  <sys:String x:Key="Str_Output_WorkflowSource">{0} 工作流程</sys:String>
   <sys:String x:Key="Str_Output_DemoRunning">{0} / 示範</sys:String>
   <sys:String x:Key="Str_Output_LiveRunning">{0} / 即時</sys:String>
   <sys:String x:Key="Str_Output_DemoCoverage">合成輸出。不顯示機器的目前證據或修復結果。</sys:String>

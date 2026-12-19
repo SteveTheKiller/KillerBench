@@ -851,8 +851,6 @@
   <sys:String x:Key="Str_Results_StateFix">ניתן לתיקון</sys:String>
   <sys:String x:Key="Str_Results_StateLook">דורש בדיקה</sys:String>
   <sys:String x:Key="Str_Results_StateUnknown">לא ניתן היה לבדוק</sys:String>
-  <sys:String x:Key="Str_Results_Passed">{0} בדיקות נוספות עברו בהצלחה.</sys:String>
-  <sys:String x:Key="Str_Results_PassedOne">בדיקה נוספת אחת עברה בהצלחה.</sys:String>
   <sys:String x:Key="Str_Results_ShowDetails">פרטים טכניים</sys:String>
   <sys:String x:Key="Str_Results_HideDetails">הסתרת פרטים טכניים</sys:String>
   <sys:String x:Key="Str_Report_NoProblem">לא נקבעה בעיה בבדיקות שהושלמו. יש לסקור כיסוי חלקי לפני שמתייחסים למחשב כתקין.</sys:String>
@@ -941,7 +939,6 @@
   <sys:String x:Key="Str_Mode_DemoDiagnosis">הדגמה / אבחון סינתטי</sys:String>
   <sys:String x:Key="Str_Demo_Finished">{0}. לא נקראו נתוני מחשב ולא נכתב יומן.</sys:String>
   <sys:String x:Key="Str_Output_DemoSource">הדגמה {0}</sys:String>
-  <sys:String x:Key="Str_Output_WorkflowSource">תהליך עבודה {0}</sys:String>
   <sys:String x:Key="Str_Output_DemoRunning">{0} / הדגמה</sys:String>
   <sys:String x:Key="Str_Output_LiveRunning">{0} / בפועל</sys:String>
   <sys:String x:Key="Str_Output_DemoCoverage">פלט סינתטי. לא מוצגות ראיות עדכניות מהמחשב או תוצאת תיקון.</sys:String>

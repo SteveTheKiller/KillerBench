@@ -843,8 +843,6 @@
   <sys:String x:Key="Str_Results_StateFix">Kan fikses</sys:String>
   <sys:String x:Key="Str_Results_StateLook">Bør sees på</sys:String>
   <sys:String x:Key="Str_Results_StateUnknown">Kunne ikke sjekke</sys:String>
-  <sys:String x:Key="Str_Results_Passed">{0} andre sjekker bestått.</sys:String>
-  <sys:String x:Key="Str_Results_PassedOne">1 annen sjekk bestått.</sys:String>
   <sys:String x:Key="Str_Results_ShowDetails">Tekniske detaljer</sys:String>
   <sys:String x:Key="Str_Results_HideDetails">Skjul tekniske detaljer</sys:String>
   <sys:String x:Key="Str_Report_NoProblem">De fullførte kontrollene fastslo ingen problemer. Gjennomgå ufullstendig dekning før du regner datamaskinen som frisk.</sys:String>
@@ -933,7 +931,6 @@
   <sys:String x:Key="Str_Mode_DemoDiagnosis">DEMO / SYNTETISK DIAGNOSE</sys:String>
   <sys:String x:Key="Str_Demo_Finished">{0}. Ingen maskindata ble lest, og ingen journal ble skrevet.</sys:String>
   <sys:String x:Key="Str_Output_DemoSource">Demo: {0}</sys:String>
-  <sys:String x:Key="Str_Output_WorkflowSource">Arbeidsflyt {0}</sys:String>
   <sys:String x:Key="Str_Output_DemoRunning">{0} / Demo</sys:String>
   <sys:String x:Key="Str_Output_LiveRunning">{0} / Live</sys:String>
   <sys:String x:Key="Str_Output_DemoCoverage">Syntetisk utdata. Ingen gjeldende maskinbevis eller reparasjonsresultater vises.</sys:String>

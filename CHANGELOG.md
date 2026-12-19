@@ -7,6 +7,7 @@
 ### Fixed
 
 - In Arabic, Hebrew, Hindi, Indonesian, Persian and Urdu, a check that passed says so, instead of using the word for erase or clean.
+- The status words in a report are easy to read in every theme.
 
 ### Changed
 

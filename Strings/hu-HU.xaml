@@ -844,8 +844,6 @@
   <sys:String x:Key="Str_Results_StateFix">Javítható</sys:String>
   <sys:String x:Key="Str_Results_StateLook">Nézze meg</sys:String>
   <sys:String x:Key="Str_Results_StateUnknown">Nem ellenőrizhető</sys:String>
-  <sys:String x:Key="Str_Results_Passed">További {0} ellenőrzés sikeres.</sys:String>
-  <sys:String x:Key="Str_Results_PassedOne">További 1 ellenőrzés sikeres.</sys:String>
   <sys:String x:Key="Str_Results_ShowDetails">Technikai részletek</sys:String>
   <sys:String x:Key="Str_Results_HideDetails">Technikai részletek elrejtése</sys:String>
   <sys:String x:Key="Str_Report_NoProblem">A befejezett ellenőrzések nem állapítottak meg problémát. Mielőtt egészségesnek tekintené a gépet, tekintse át a hiányos lefedettséget.</sys:String>
@@ -934,7 +932,6 @@
   <sys:String x:Key="Str_Mode_DemoDiagnosis">BEMUTATÓ / SZINTETIKUS DIAGNÓZIS</sys:String>
   <sys:String x:Key="Str_Demo_Finished">{0}. A gépről nem történt adatolvasás, és napló sem készült.</sys:String>
   <sys:String x:Key="Str_Output_DemoSource">Bemutató: {0}</sys:String>
-  <sys:String x:Key="Str_Output_WorkflowSource">Munkafolyamat {0}</sys:String>
   <sys:String x:Key="Str_Output_DemoRunning">{0} / Bemutató</sys:String>
   <sys:String x:Key="Str_Output_LiveRunning">{0} / Élő</sys:String>
   <sys:String x:Key="Str_Output_DemoCoverage">Szintetikus kimenet. Nem látható aktuális gépi bizonyíték vagy javítási eredmény.</sys:String>

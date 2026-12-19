@@ -844,8 +844,6 @@
   <sys:String x:Key="Str_Results_StateFix">Se puede arreglar</sys:String>
   <sys:String x:Key="Str_Results_StateLook">Revísalo</sys:String>
   <sys:String x:Key="Str_Results_StateUnknown">No se pudo comprobar</sys:String>
-  <sys:String x:Key="Str_Results_Passed">Otras {0} comprobaciones superadas.</sys:String>
-  <sys:String x:Key="Str_Results_PassedOne">Otra comprobación superada.</sys:String>
   <sys:String x:Key="Str_Results_ShowDetails">Detalles técnicos</sys:String>
   <sys:String x:Key="Str_Results_HideDetails">Ocultar detalles técnicos</sys:String>
   <sys:String x:Key="Str_Report_NoProblem">Las comprobaciones completadas no establecieron ningún problema. Revisa la cobertura incompleta antes de considerar que el equipo está en buen estado.</sys:String>
@@ -934,7 +932,6 @@
   <sys:String x:Key="Str_Mode_DemoDiagnosis">DEMOSTRACIÓN / DIAGNÓSTICO SINTÉTICO</sys:String>
   <sys:String x:Key="Str_Demo_Finished">{0}. No se leyeron datos del equipo ni se escribió ningún registro.</sys:String>
   <sys:String x:Key="Str_Output_DemoSource">Demostración: {0}</sys:String>
-  <sys:String x:Key="Str_Output_WorkflowSource">Flujo de trabajo {0}</sys:String>
   <sys:String x:Key="Str_Output_DemoRunning">{0} / Demostración</sys:String>
   <sys:String x:Key="Str_Output_LiveRunning">{0} / En vivo</sys:String>
   <sys:String x:Key="Str_Output_DemoCoverage">Salida sintética. No se muestra evidencia actual del equipo ni resultados de reparación.</sys:String>

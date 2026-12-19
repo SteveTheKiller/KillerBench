@@ -843,8 +843,6 @@
   <sys:String x:Key="Str_Results_StateFix">Можна виправити</sys:String>
   <sys:String x:Key="Str_Results_StateLook">Варто переглянути</sys:String>
   <sys:String x:Key="Str_Results_StateUnknown">Не вдалося перевірити</sys:String>
-  <sys:String x:Key="Str_Results_Passed">Інших пройдених перевірок: {0}.</sys:String>
-  <sys:String x:Key="Str_Results_PassedOne">Ще одну перевірку пройдено.</sys:String>
   <sys:String x:Key="Str_Results_ShowDetails">Технічні подробиці</sys:String>
   <sys:String x:Key="Str_Results_HideDetails">Сховати технічні подробиці</sys:String>
   <sys:String x:Key="Str_Report_NoProblem">Завершені перевірки не виявили проблем. Перш ніж вважати комп'ютер справним, перегляньте неповне охоплення.</sys:String>
@@ -933,7 +931,6 @@
   <sys:String x:Key="Str_Mode_DemoDiagnosis">ДЕМО / СИНТЕТИЧНА ДІАГНОСТИКА</sys:String>
   <sys:String x:Key="Str_Demo_Finished">{0}. Дані комп'ютера не зчитувалися, журнал не записувався.</sys:String>
   <sys:String x:Key="Str_Output_DemoSource">Демо: {0}</sys:String>
-  <sys:String x:Key="Str_Output_WorkflowSource">Робочий процес {0}</sys:String>
   <sys:String x:Key="Str_Output_DemoRunning">{0} / Демо</sys:String>
   <sys:String x:Key="Str_Output_LiveRunning">{0} / Наживо</sys:String>
   <sys:String x:Key="Str_Output_DemoCoverage">Синтетичний вивід. Поточні дані комп'ютера та результати виправлень не показуються.</sys:String>

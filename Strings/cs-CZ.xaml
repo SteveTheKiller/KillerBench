@@ -844,8 +844,6 @@
   <sys:String x:Key="Str_Results_StateFix">Lze opravit</sys:String>
   <sys:String x:Key="Str_Results_StateLook">Potřebuje pohled</sys:String>
   <sys:String x:Key="Str_Results_StateUnknown">Nelze zkontrolovat</sys:String>
-  <sys:String x:Key="Str_Results_Passed">Další úspěšné kontroly: {0}.</sys:String>
-  <sys:String x:Key="Str_Results_PassedOne">Další úspěšná kontrola: 1.</sys:String>
   <sys:String x:Key="Str_Results_ShowDetails">Technické podrobnosti</sys:String>
   <sys:String x:Key="Str_Results_HideDetails">Skrýt technické podrobnosti</sys:String>
   <sys:String x:Key="Str_Report_NoProblem">Dokončené kontroly nezjistily žádný problém. Než budete počítač považovat za v pořádku, zkontrolujte neúplné pokrytí.</sys:String>
@@ -934,7 +932,6 @@
   <sys:String x:Key="Str_Mode_DemoDiagnosis">UKÁZKA / SYNTETICKÁ DIAGNOSTIKA</sys:String>
   <sys:String x:Key="Str_Demo_Finished">{0}. Nebyla načtena žádná data počítače a nebyl zapsán žádný deník.</sys:String>
   <sys:String x:Key="Str_Output_DemoSource">Ukázka: {0}</sys:String>
-  <sys:String x:Key="Str_Output_WorkflowSource">Pracovní postup {0}</sys:String>
   <sys:String x:Key="Str_Output_DemoRunning">{0} / Ukázka</sys:String>
   <sys:String x:Key="Str_Output_LiveRunning">{0} / Živě</sys:String>
   <sys:String x:Key="Str_Output_DemoCoverage">Syntetický výstup. Nezobrazují se žádné aktuální důkazy z počítače ani výsledky oprav.</sys:String>

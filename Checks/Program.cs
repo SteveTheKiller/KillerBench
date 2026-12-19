@@ -2468,6 +2468,37 @@ internal static class Program
                 .Select(card => ((StackPanel)card.Child).Children.OfType<TextBlock>().First().Text)];
             Require(cardTitles.Take(4).SequenceEqual(["Recommended next step", "Repairable item", "Attention item", "Unknown item"]),
                 "Report orders actionable findings before attention and incomplete evidence");
+            // The report stays open while the theme changes under it, so the words have to follow.
+            typeof(KillerBench.Shell.MainWindow).GetMethod("RenderWorkflowReport", flags)!.Invoke(window, [prioritizedWorkflow with
+            {
+                Checks = [.. prioritizedWorkflow.Checks, new("Clear item", CheckState.Clear, "Fixture clear item"),
+                    new("Information item", CheckState.Information, "Fixture information item")]
+            }]);
+            var statusTable = LogicalDescendants((StackPanel)window.FindName("ReportContent")).OfType<Grid>().Single(table => Equals(table.Tag, "ResultsTable"));
+            var statusWords = statusTable.Children.OfType<TextBlock>().Where(cell => Grid.GetColumn(cell) == 0 && Grid.GetRow(cell) > 0).ToArray();
+            var themeBeforeStatus = KillerBench.Services.ThemeManager.Current;
+            var faintWords = new List<string>();
+            foreach (var theme in Enum.GetValues<KillerBench.Services.Theme>())
+            {
+                KillerBench.Services.ThemeManager.Apply(theme);
+                System.Windows.Media.Color pane = ((System.Windows.Media.SolidColorBrush)window.FindResource("ContentPaneBrush")).Color;
+                System.Windows.Media.Color Row(string key)
+                {
+                    var face = ((System.Windows.Media.SolidColorBrush)window.FindResource(key)).Color;
+                    byte Blend(byte top, byte under) => (byte)Math.Round(under + (top - under) * face.A / 255.0);
+                    return System.Windows.Media.Color.FromRgb(Blend(face.R, pane.R), Blend(face.G, pane.G), Blend(face.B, pane.B));
+                }
+                foreach (var word in statusWords)
+                    foreach (string row in new[] { "TableRowBrush", "GridRowAltBrush" })
+                    {
+                        double contrast = KillerBench.Services.ColorContrast.Contrast(((System.Windows.Media.SolidColorBrush)word.Foreground).Color, Row(row));
+                        if (contrast < 4.5) faintWords.Add($"{theme} '{word.Text}' on {row} {contrast:0.00}");
+                    }
+            }
+            KillerBench.Services.ThemeManager.Apply(themeBeforeStatus);
+            Require(statusWords.Length == 5 && faintWords.Count == 0,
+                "Every status word in the results table reads at 4.5:1 on both row colors in every theme: " + string.Join("; ", faintWords));
+            typeof(KillerBench.Shell.MainWindow).GetMethod("RenderWorkflowReport", flags)!.Invoke(window, [prioritizedWorkflow]);
             var prioritizedCards = TechnicalReport(window).Children.OfType<Border>().ToArray();
             var reportStateChart = TechnicalReport(window).Children.OfType<StackPanel>()
                 .SelectMany(panel => panel.Children.OfType<Grid>()).FirstOrDefault();

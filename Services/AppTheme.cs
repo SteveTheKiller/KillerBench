@@ -66,6 +66,23 @@ namespace KillerBench.Services
             // has no shadow. Remove this line when that file is next synced.
             if (!d.Contains("EdgeShadowOpacity")) d["EdgeShadowOpacity"] = d["EdgeFadeOpacity"];
             ApplyConsoleTokens(d);
+            // The state words in a report. A dot or a stripe can be fainter than a word, so these start from the same
+            // colors and move only as far as 4.5:1 needs on both row faces of the results table.
+            d["StatusFixTextBrush"] = StatusText(d, Color.FromRgb(0xE0, 0x44, 0x44));   // DangerRed, which is not a theme key
+            d["StatusLookTextBrush"] = StatusText(d, BrushColor(d, "WarnBrush", Colors.Goldenrod));
+            d["StatusClearTextBrush"] = StatusText(d, BrushColor(d, "OkBrush", Colors.Green));
+            d["StatusQuietTextBrush"] = StatusText(d, BrushColor(d, "MutedTextBrush", Colors.Gray));
+        }
+
+        private static SolidColorBrush StatusText(ResourceDictionary d, Color color)
+        {
+            var pane = BrushColor(d, "ContentPaneBrush", Colors.Black);
+            foreach (string row in new[] { "TableRowBrush", "GridRowAltBrush" })
+            {
+                var face = BrushColor(d, row, Colors.Transparent);
+                color = ColorContrast.ReadableOn(color, Mix(pane, face, face.A / 255.0), 4.5);
+            }
+            return Frozen(color);
         }
 
         // The raw output console: a smoked, nearly opaque surface under accent text that is lifted

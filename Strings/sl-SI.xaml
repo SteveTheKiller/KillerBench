@@ -843,8 +843,6 @@
   <sys:String x:Key="Str_Results_StateFix">Lahko popravi</sys:String>
   <sys:String x:Key="Str_Results_StateLook">Za ogled</sys:String>
   <sys:String x:Key="Str_Results_StateUnknown">Ni bilo mogoče preveriti</sys:String>
-  <sys:String x:Key="Str_Results_Passed">Druga uspešna preverjanja: {0}.</sys:String>
-  <sys:String x:Key="Str_Results_PassedOne">Še eno preverjanje je uspešno.</sys:String>
   <sys:String x:Key="Str_Results_ShowDetails">Tehnične podrobnosti</sys:String>
   <sys:String x:Key="Str_Results_HideDetails">Skrij tehnične podrobnosti</sys:String>
   <sys:String x:Key="Str_Report_NoProblem">Dokončana preverjanja niso potrdila težave. Preden računalnik označite kot brezhiben, preglejte nepopolno pokritost.</sys:String>
@@ -933,7 +931,6 @@
   <sys:String x:Key="Str_Mode_DemoDiagnosis">PREDSTAVITEV / IZMIŠLJENA DIAGNOSTIKA</sys:String>
   <sys:String x:Key="Str_Demo_Finished">{0}. Podatki računalnika niso bili prebrani in dnevnik ni bil zapisan.</sys:String>
   <sys:String x:Key="Str_Output_DemoSource">Predstavitev {0}</sys:String>
-  <sys:String x:Key="Str_Output_WorkflowSource">Potek dela {0}</sys:String>
   <sys:String x:Key="Str_Output_DemoRunning">{0} / Predstavitev</sys:String>
   <sys:String x:Key="Str_Output_LiveRunning">{0} / V živo</sys:String>
   <sys:String x:Key="Str_Output_DemoCoverage">Izmišljen izpis. Trenutni dokazi računalnika ali rezultati popravila niso prikazani.</sys:String>
