@@ -161,6 +161,7 @@ public partial class MainWindow : Window
         RefreshThirdPartyUpdateActions();
         RefreshNativeCapabilityStatus();
         RefreshPrivacyLanguage();
+        if (evidence is not null && !workflowOutputActive) EvidenceTitle.Text = SourceTitle(evidence);
         RefreshWorkflowReportLanguage();
         LabelMachineParts();
         RefreshWorkspaceToolbarLanguage();
@@ -249,14 +250,18 @@ public partial class MainWindow : Window
         }
     }
 
+    // A result is titled with what it is about, anything else with its file name.
+    private string SourceTitle(TextEvidence source) =>
+        workflowSummaries.TryGetValue(source, out var result)
+            ? ResultTitle(result, workflowReportTitles.TryGetValue(source, out string? title) ? title : null)
+            : source.Source == "Synthetic demonstration" ? Controls.LocalizedText.Get("Str_Text_Evidence") : Path.GetFileName(source.Source);
+
     private void ShowEvidence()
     {
         if (workflowOutputActive) return;
         if (evidence is null) return;
         SetOutputOpen(true);
-        EvidenceTitle.Text = workflowSummaries.TryGetValue(evidence, out var shownResult)
-            ? ResultTitle(shownResult, workflowReportTitles.TryGetValue(evidence, out string? shownTitle) ? shownTitle : null)
-            : evidence.Source == "Synthetic demonstration" ? Controls.LocalizedText.Get("Str_Text_Evidence") : Path.GetFileName(evidence.Source);
+        EvidenceTitle.Text = SourceTitle(evidence);
         if (historicalWorkflows.TryGetValue(evidence, out var historical))
         {
             ModeLabel.Text = Controls.LocalizedText.Get("Str_Mode_Historical");

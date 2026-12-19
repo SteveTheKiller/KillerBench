@@ -894,7 +894,7 @@
   <sys:String x:Key="Str_Status_NoIssues">لم يتم اكتشاف أي مشكلات في النطاقات المفحوصة</sys:String>
   <sys:String x:Key="Str_Status_RepairsVerified">تم التحقق من الإصلاحات في النطاقات المفحوصة</sys:String>
   <sys:String x:Key="Str_Status_RestartRequired">إعادة التشغيل مطلوبة. شغّل سير العمل هذا مرة أخرى بعد إعادة التشغيل للتحقق</sys:String>
-  <sys:String x:Key="Str_Choice_CheckState_Clear">مسح</sys:String>
+  <sys:String x:Key="Str_Choice_CheckState_Clear">لا مشكلات</sys:String>
   <sys:String x:Key="Str_Choice_CheckState_Repairable">قابل للإصلاح</sys:String>
   <sys:String x:Key="Str_Choice_CheckState_Attention">يحتاج إلى اهتمام</sys:String>
   <sys:String x:Key="Str_Choice_CheckState_Unknown">غير معروف</sys:String>

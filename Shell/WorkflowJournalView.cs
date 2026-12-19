@@ -24,6 +24,24 @@ public partial class MainWindow
             ], [], review.Source);
     }
 
+    private void ShowSavedWorkflow(WorkflowJournalSnapshot review)
+    {
+        string text = "SAVED WORKFLOW / HISTORICAL EVIDENCE\n" + WorkflowJournalSnapshot.Scope +
+            "\nRecorded machine: " + review.Machine + "\nWorkflow: " + review.Kind +
+            "\nRecorded status: " + review.RecordedStatus + "\nStarted: " + review.StartedUtc.ToString("O") +
+            "\nRecorded checks: " + review.CheckCount + " | Recorded repairs: " + review.RepairCount +
+            "\nSource: " + review.Source + "\n\n" + JsonSerializer.Serialize(review.Record, Capture.JsonOptions);
+        var source = new TextEvidence(review.Source, text.Split('\n'), false);
+        var report = BuildHistoricalWorkflowReport(review);
+        historicalWorkflows.Add(source, review);
+        workflowSummaries.Add(source, report);
+        RegisterSource(source);
+        ShowEvidence();
+        ModeLabel.Text = Controls.LocalizedText.Get("Str_Mode_Historical");
+        RenderNamedWorkflowReport(report, null);
+        SetOutputView();
+    }
+
     private async void OnOpenWorkflowJournal(object sender, RoutedEventArgs e)
     {
         if (readCancellation is not null) return;
@@ -37,21 +55,7 @@ public partial class MainWindow
         {
             var review = await Task.Run(() => WorkflowJournalReview.ReadAsync(picker.FileName, stop.Token), stop.Token);
             stop.Token.ThrowIfCancellationRequested();
-            string text = "SAVED WORKFLOW / HISTORICAL EVIDENCE\n" + WorkflowJournalSnapshot.Scope +
-                "\nRecorded machine: " + review.Machine + "\nWorkflow: " + review.Kind +
-                "\nRecorded status: " + review.RecordedStatus + "\nStarted: " + review.StartedUtc.ToString("O") +
-                "\nRecorded checks: " + review.CheckCount + " | Recorded repairs: " + review.RepairCount +
-                "\nSource: " + review.Source + "\n\n" + JsonSerializer.Serialize(review.Record, Capture.JsonOptions);
-            var source = new TextEvidence(review.Source, text.Split('\n'), false);
-            var report = BuildHistoricalWorkflowReport(review);
-            historicalWorkflows.Add(source, review);
-            workflowSummaries.Add(source, report);
-            workflowReportTitles.Add(source, "Saved workflow");
-            RegisterSource(source);
-            ShowEvidence();
-            ModeLabel.Text = Controls.LocalizedText.Get("Str_Mode_Historical");
-            RenderNamedWorkflowReport(report, "Saved workflow");
-            SetOutputView();
+            ShowSavedWorkflow(review);
             Report(Controls.LocalizedText.Get("Str_Ui_SavedWorkflow"));
         }
         catch (Exception error) when (error is OperationCanceledException or IOException or InvalidDataException or

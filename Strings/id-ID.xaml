@@ -894,7 +894,7 @@
   <sys:String x:Key="Str_Status_NoIssues">Tidak ada masalah yang terdeteksi dalam cakupan yang diperiksa</sys:String>
   <sys:String x:Key="Str_Status_RepairsVerified">Perbaikan terverifikasi dalam cakupan yang diperiksa</sys:String>
   <sys:String x:Key="Str_Status_RestartRequired">Perlu mulai ulang; jalankan kembali alur kerja ini setelah mulai ulang untuk memverifikasi</sys:String>
-  <sys:String x:Key="Str_Choice_CheckState_Clear">Hapus</sys:String>
+  <sys:String x:Key="Str_Choice_CheckState_Clear">Tidak ada masalah</sys:String>
   <sys:String x:Key="Str_Choice_CheckState_Repairable">Dapat diperbaiki</sys:String>
   <sys:String x:Key="Str_Choice_CheckState_Attention">Perhatian</sys:String>
   <sys:String x:Key="Str_Choice_CheckState_Unknown">Tidak diketahui</sys:String>

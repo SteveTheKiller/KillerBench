@@ -894,7 +894,7 @@
   <sys:String x:Key="Str_Status_NoIssues">जाँचे गए दायरों में कोई समस्या नहीं मिली</sys:String>
   <sys:String x:Key="Str_Status_RepairsVerified">जाँचे गए दायरों में मरम्मतें सत्यापित</sys:String>
   <sys:String x:Key="Str_Status_RestartRequired">पुनः आरंभ आवश्यक; सत्यापन के लिए पुनः आरंभ के बाद यह वर्कफ़्लो दोबारा चलाएँ</sys:String>
-  <sys:String x:Key="Str_Choice_CheckState_Clear">साफ़ करें</sys:String>
+  <sys:String x:Key="Str_Choice_CheckState_Clear">कोई समस्या नहीं</sys:String>
   <sys:String x:Key="Str_Choice_CheckState_Repairable">मरम्मत योग्य</sys:String>
   <sys:String x:Key="Str_Choice_CheckState_Attention">ध्यान दें</sys:String>
   <sys:String x:Key="Str_Choice_CheckState_Unknown">अज्ञात</sys:String>

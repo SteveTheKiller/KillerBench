@@ -894,7 +894,7 @@
   <sys:String x:Key="Str_Status_NoIssues">جانچے گئے دائروں میں کوئی مسئلہ نہیں ملا</sys:String>
   <sys:String x:Key="Str_Status_RepairsVerified">جانچے گئے دائروں میں مرمتوں کی تصدیق ہو گئی</sys:String>
   <sys:String x:Key="Str_Status_RestartRequired">ری اسٹارٹ درکار ہے؛ تصدیق کے لیے ری اسٹارٹ کے بعد یہ ورک فلو دوبارہ چلائیں</sys:String>
-  <sys:String x:Key="Str_Choice_CheckState_Clear">صاف کریں</sys:String>
+  <sys:String x:Key="Str_Choice_CheckState_Clear">کوئی مسئلہ نہیں</sys:String>
   <sys:String x:Key="Str_Choice_CheckState_Repairable">قابل مرمت</sys:String>
   <sys:String x:Key="Str_Choice_CheckState_Attention">توجہ</sys:String>
   <sys:String x:Key="Str_Choice_CheckState_Unknown">نامعلوم</sys:String>

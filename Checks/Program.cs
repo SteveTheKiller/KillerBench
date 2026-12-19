@@ -2431,6 +2431,17 @@ internal static class Program
                 LogicalDescendants((StackPanel)window.FindName("ReportContent")).OfType<Border>().Any(card => card.Child is StackPanel panel &&
                     panel.Children.OfType<TextBlock>().Any(block => block.Text == "Current health")),
                 "Historical workflow evidence opens the readable report instead of raw JSON only");
+            var evidenceTitle = (TextBlock)window.FindName("EvidenceTitle");
+            typeof(KillerBench.Shell.MainWindow).GetMethod("ShowSavedWorkflow", flags)!.Invoke(window, [historicalSnapshot]);
+            Require(evidenceTitle.Text == "Windows services", "A saved workflow is titled with the check it recorded: " + evidenceTitle.Text);
+            var german = new ResourceDictionary { Source = new Uri("/KillerBench;component/Strings/de-DE.xaml", UriKind.Relative) };
+            Application.Current.Resources.MergedDictionaries.Add(german);
+            typeof(KillerBench.Shell.MainWindow).GetMethod("RefreshLanguage", flags)!.Invoke(window, null);
+            string germanTitle = evidenceTitle.Text;
+            Application.Current.Resources.MergedDictionaries.Remove(german);
+            typeof(KillerBench.Shell.MainWindow).GetMethod("RefreshLanguage", flags)!.Invoke(window, null);
+            Require(germanTitle == "Windows-Dienste" && evidenceTitle.Text == "Windows services",
+                "An open report's title follows a language change: " + germanTitle + " / " + evidenceTitle.Text);
             var largeWorkflow = completedWorkflow with
             {
                 Checks = [.. Enumerable.Range(1, 16).Select(index => new WorkflowCheck("Review item " + index,
@@ -2441,6 +2452,8 @@ internal static class Program
             Require(reportContent.Children.OfType<Border>().Count() == 13 &&
                 reportContent.Children.OfType<TextBlock>().Any(block => block.Text.Contains("4 additional review items")),
                 "Report caps the visible triage list while retaining the remaining review items");
+            Require(LogicalDescendants((StackPanel)window.FindName("ReportContent")).OfType<Grid>().Single(table => Equals(table.Tag, "ResultsTable"))
+                .RowDefinitions.Count == 17, "The results table has one row for every check, however many there are");
             var prioritizedWorkflow = completedWorkflow with
             {
                 Checks =

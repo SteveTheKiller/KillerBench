@@ -93,16 +93,11 @@ public partial class MainWindow
         if (actions.Children.Count > 0) host.Children.Add(actions);
         host.Children.Add(confirm);
 
-        var review = problems.Concat(unknown).ToArray();
         var clear = result.Checks.Where(check => check.EffectiveState == CheckState.Clear).OrderBy(check => check.Name, StringComparer.Ordinal);
         var information = result.Checks.Where(check => check.EffectiveState == CheckState.Information && check.Name != NativeCapabilityCheckName)
-            .OrderBy(check => check.Name, StringComparer.Ordinal).ToArray();
-        var rows = review.Take(MaximumTableRows).Concat(clear).Concat(information.Take(MaximumTableRows)).ToArray();
+            .OrderBy(check => check.Name, StringComparer.Ordinal);
+        WorkflowCheck[] rows = [.. problems, .. unknown, .. clear, .. information];
         if (rows.Length > 0) host.Children.Add(ResultsTable(result, rows));
-        if (review.Length > MaximumTableRows)
-            host.Children.Add(Body(LocalizedText.Format("Str_Report_MoreReviewItems", review.Length - MaximumTableRows), 12, new Thickness(0, 0, 0, 4), "MutedTextBrush"));
-        if (information.Length > MaximumTableRows)
-            host.Children.Add(Body(LocalizedText.Format("Str_Report_MoreInformation", information.Length - MaximumTableRows), 12, new Thickness(0, 0, 0, 4), "MutedTextBrush"));
     }
 
     // Fix asks once, in place: what will change, then Fix now or Cancel. Nothing runs until Fix now.
@@ -143,8 +138,6 @@ public partial class MainWindow
         confirm.Children.Add(AreaCard(body));
     }
 
-    private const int MaximumTableRows = 12;
-
     // Every check the run made, one row each, in the family table look: a header strip and striped rows.
     // The state word carries the tone. The last column appears only when a row has a repair to name.
     private Grid ResultsTable(WorkflowResult result, IReadOnlyList<WorkflowCheck> checks)
@@ -178,7 +171,9 @@ public partial class MainWindow
                 CheckState.Clear => (LocalizedText.Choice(CheckState.Clear), "OkBrush"),
                 _ => (LocalizedText.Choice(check.EffectiveState), "MutedTextBrush")
             };
-            Cell(table, row, 0, state, 12, brush).TextWrapping = TextWrapping.NoWrap;
+            var status = Cell(table, row, 0, state, 12, brush);
+            status.TextWrapping = TextWrapping.NoWrap;
+            status.FontWeight = FontWeights.SemiBold;
             Cell(table, row, 1, DisplayReportCheckName(check.Name), 12.5, "TextBrush").FontWeight = FontWeights.SemiBold;
             string detail = result.Kind is WorkflowKind.Profiles or WorkflowKind.BitLocker
                 ? LocalizeBitLockerResultText(LocalizeProfileResultText(check.Detail))

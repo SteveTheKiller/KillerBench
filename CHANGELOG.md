@@ -1,8 +1,12 @@
 # KillerBench Changelog
 
-## [1.2.1] - Unreleased
+## [1.2.1] - 2026-12-19
 
 1.2.1 replaces the result cards with a table.
+
+### Fixed
+
+- In Arabic, Hebrew, Hindi, Indonesian, Persian and Urdu, a check that passed says so, instead of using the word for erase or clean.
 
 ### Changed
 

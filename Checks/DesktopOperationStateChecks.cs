@@ -34,12 +34,15 @@ internal static class DesktopOperationStateChecks
             Require(Get<ListBox>("SourcesList").IsEnabled && Get<TextBox>("SearchBox").IsEnabled,
                 "S005: an invalid draft after a valid review must leave navigation and search usable.");
             Get<TextBox>("TaskDraftMinutes").Text = "60";
-            application.Resources["Str_Output_WorkflowSource"] = "Fixed display source";
+            // A source's label is its title and the time to the second, so both reviews run early in one second.
+            PumpUntil(() => DateTime.Now.Millisecond < 100);
             review.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             int firstCount = Get<ListBox>("SourcesList").Items.Count;
             Get<TextBox>("TaskDraftName").Text = "Second fixture";
             review.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             var sources = Get<ListBox>("SourcesList");
+            string Label(int index) => ((TextBlock)((ListBoxItem)sources.Items[index]).Content).Text;
+            Require(Label(firstCount - 1) == Label(firstCount), "S006: the two runs must share a display label for this check to mean anything.");
             Require(sources.Items.Count == firstCount + 1,
                 "S006: distinct completed runs must remain selectable even with identical display labels and clock values.");
             sources.SelectedIndex = firstCount - 1;

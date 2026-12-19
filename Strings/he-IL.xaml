@@ -894,7 +894,7 @@
   <sys:String x:Key="Str_Status_NoIssues">לא זוהו בעיות בהיקפים שנבדקו</sys:String>
   <sys:String x:Key="Str_Status_RepairsVerified">תיקונים אומתו בהיקפים שנבדקו</sys:String>
   <sys:String x:Key="Str_Status_RestartRequired">נדרשת הפעלה מחדש; יש להפעיל שוב את תהליך העבודה הזה לאחר ההפעלה מחדש כדי לאמת</sys:String>
-  <sys:String x:Key="Str_Choice_CheckState_Clear">ניקוי</sys:String>
+  <sys:String x:Key="Str_Choice_CheckState_Clear">תקין</sys:String>
   <sys:String x:Key="Str_Choice_CheckState_Repairable">ניתן לתיקון</sys:String>
   <sys:String x:Key="Str_Choice_CheckState_Attention">תשומת לב</sys:String>
   <sys:String x:Key="Str_Choice_CheckState_Unknown">לא ידוע</sys:String>

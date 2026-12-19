@@ -894,7 +894,7 @@
   <sys:String x:Key="Str_Status_NoIssues">در حوزه‌های بررسی‌شده مشکلی شناسایی نشد</sys:String>
   <sys:String x:Key="Str_Status_RepairsVerified">تعمیرها در حوزه‌های بررسی‌شده تأیید شدند</sys:String>
   <sys:String x:Key="Str_Status_RestartRequired">نیاز به راه‌اندازی مجدد؛ برای تأیید، پس از راه‌اندازی مجدد این گردش کار را دوباره اجرا کنید</sys:String>
-  <sys:String x:Key="Str_Choice_CheckState_Clear">پاک کردن</sys:String>
+  <sys:String x:Key="Str_Choice_CheckState_Clear">بدون مشکل</sys:String>
   <sys:String x:Key="Str_Choice_CheckState_Repairable">قابل تعمیر</sys:String>
   <sys:String x:Key="Str_Choice_CheckState_Attention">نیاز به توجه</sys:String>
   <sys:String x:Key="Str_Choice_CheckState_Unknown">نامشخص</sys:String>
