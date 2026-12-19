@@ -412,7 +412,7 @@ internal static class Program
         {
             KillerBench.Services.Theme.Dark => Color.FromRgb(0x2E, 0x2E, 0x2E),
             KillerBench.Services.Theme.Light => Color.FromRgb(0xC0, 0xC0, 0xC0),
-            KillerBench.Services.Theme.Black => Color.FromRgb(0x2A, 0x2A, 0x2A),
+            KillerBench.Services.Theme.Black => Color.FromRgb(0x38, 0x38, 0x38),
             KillerBench.Services.Theme.SE98 => Color.FromRgb(0x80, 0x80, 0x80),
             KillerBench.Services.Theme.Blood => Color.FromRgb(0x40, 0x1D, 0x1D),
             KillerBench.Services.Theme.Greed => Color.FromRgb(0x0F, 0x4A, 0x30),
