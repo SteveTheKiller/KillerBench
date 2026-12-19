@@ -7,7 +7,7 @@ using KillerBench.Engine;
 namespace KillerBench.Shell;
 
 // The top of every report: a plain verdict, one Fix button that repairs and checks again,
-// and the problems in plain words. The full technical report sits under a toggle below it.
+// and a table with one row for every check. The full technical report sits under a toggle below it.
 public partial class MainWindow
 {
     private void BuildResultsVerdict(StackPanel host, WorkflowResult result, string reportTitle, bool demo)
@@ -52,15 +52,14 @@ public partial class MainWindow
             tone = "OkBrush";
         }
 
-        var verdict = new StackPanel();
-        var big = Body(headline, 22, new Thickness(0, 0, 0, 2));
+        // The verdict is a line of type on the pane, not a box. Its tone is in the words.
+        var big = Body(headline, 17, new Thickness(0, 0, 0, 2));
         big.FontWeight = FontWeights.SemiBold;
         big.SetResourceReference(TextBlock.ForegroundProperty, tone == "MutedTextBrush" ? "TextBrush" : tone);
-        verdict.Children.Add(big);
-        verdict.Children.Add(Body(LocalizedText.Format("Str_Results_Checked", reportTitle,
-            result.StartedUtc.ToLocalTime().ToString("t", CultureInfo.CurrentCulture)), 12, new Thickness(0, 0, 0, 8), "MutedTextBrush"));
-        verdict.Children.Add(Body(explain, 13, new Thickness(0)));
-        host.Children.Add(Card(verdict, tone));
+        host.Children.Add(big);
+        host.Children.Add(Body(explain, 13, new Thickness(0, 0, 0, 2)));
+        host.Children.Add(Body(LocalizedText.Format("Str_Results_Checked", reportTitle,
+            result.StartedUtc.ToLocalTime().ToString("t", CultureInfo.CurrentCulture)), 12, new Thickness(0, 0, 0, 6), "MutedTextBrush"));
 
         // One row of actions. Fix is the loud one; everything else is a quiet way to the right tool.
         var actions = new WrapPanel { Margin = new Thickness(0, 4, 0, 12) };
@@ -94,12 +93,16 @@ public partial class MainWindow
         if (actions.Children.Count > 0) host.Children.Add(actions);
         host.Children.Add(confirm);
 
-        foreach (var check in problems.Concat(unknown).Take(12))
-            host.Children.Add(ProblemCard(result, check));
-        if (problems.Length + unknown.Length > 12)
-            host.Children.Add(Body(LocalizedText.Format("Str_Report_MoreReviewItems", problems.Length + unknown.Length - 12), 12, new Thickness(0, 0, 0, 8), "MutedTextBrush"));
-        if (passed > 0 && problems.Length + unknown.Length > 0)
-            host.Children.Add(Body(passed == 1 ? LocalizedText.Get("Str_Results_PassedOne") : LocalizedText.Format("Str_Results_Passed", passed), 12, new Thickness(0, 2, 0, 4), "MutedTextBrush"));
+        var review = problems.Concat(unknown).ToArray();
+        var clear = result.Checks.Where(check => check.EffectiveState == CheckState.Clear).OrderBy(check => check.Name, StringComparer.Ordinal);
+        var information = result.Checks.Where(check => check.EffectiveState == CheckState.Information && check.Name != NativeCapabilityCheckName)
+            .OrderBy(check => check.Name, StringComparer.Ordinal).ToArray();
+        var rows = review.Take(MaximumTableRows).Concat(clear).Concat(information.Take(MaximumTableRows)).ToArray();
+        if (rows.Length > 0) host.Children.Add(ResultsTable(result, rows));
+        if (review.Length > MaximumTableRows)
+            host.Children.Add(Body(LocalizedText.Format("Str_Report_MoreReviewItems", review.Length - MaximumTableRows), 12, new Thickness(0, 0, 0, 4), "MutedTextBrush"));
+        if (information.Length > MaximumTableRows)
+            host.Children.Add(Body(LocalizedText.Format("Str_Report_MoreInformation", information.Length - MaximumTableRows), 12, new Thickness(0, 0, 0, 4), "MutedTextBrush"));
     }
 
     // Fix asks once, in place: what will change, then Fix now or Cancel. Nothing runs until Fix now.
@@ -111,7 +114,7 @@ public partial class MainWindow
         body.Children.Add(title);
         foreach (var kind in fixes)
         {
-            // Name the problem the way its card does; the engine's step title stays in the tooltip.
+            // Name the problem the way its row does; the engine's step title stays in the tooltip.
             var plan = Repairs.Plan(kind);
             var owner = result.Checks.FirstOrDefault(check => check.EffectiveState == CheckState.Repairable && check.Repair == kind);
             var line = Body("•  " + LocalizedText.Format("Str_Results_FixLine", owner is null ? plan.Title : DisplayReportCheckName(owner.Name)), 13, new Thickness(0, 0, 0, 4));
@@ -137,48 +140,76 @@ public partial class MainWindow
         row.Children.Add(now);
         row.Children.Add(cancel);
         body.Children.Add(row);
-        confirm.Children.Add(Card(body, "PrimaryBrush"));
+        confirm.Children.Add(AreaCard(body));
     }
 
-    private Border ProblemCard(WorkflowResult result, WorkflowCheck check)
+    private const int MaximumTableRows = 12;
+
+    // Every check the run made, one row each, in the family table look: a header strip and striped rows.
+    // The state word carries the tone. The last column appears only when a row has a repair to name.
+    private Grid ResultsTable(WorkflowResult result, IReadOnlyList<WorkflowCheck> checks)
     {
-        (string key, string brush) = check.EffectiveState switch
+        bool repairs = checks.Any(check => check.EffectiveState == CheckState.Repairable && check.Repair is not null);
+        var table = new Grid { Tag = "ResultsTable", Margin = new Thickness(0, 0, 0, 8) };
+        table.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto, MinWidth = 96 });
+        table.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1.2, GridUnitType.Star) });
+        table.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(2.6, GridUnitType.Star) });
+        if (repairs) table.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1.3, GridUnitType.Star) });
+
+        table.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        var header = RowFace(table, 0, "TableHeaderBrush");
+        header.BorderThickness = new Thickness(0, 0, 0, 1);
+        header.SetResourceReference(Border.BorderBrushProperty, "HeaderLineBrush");
+        string[] titles = ["Str_Results_ColumnStatus", "Str_Results_ColumnCheck", "Str_Results_ColumnResult", "Str_Report_NextStep"];
+        for (int column = 0; column < table.ColumnDefinitions.Count; column++)
+            Cell(table, 0, column, LocalizedText.Get(titles[column]), 11, "MutedTextBrush");
+
+        for (int index = 0; index < checks.Count; index++)
         {
-            CheckState.Repairable => ("Str_Results_StateFix", "DangerRed"),
-            CheckState.Attention => ("Str_Results_StateLook", "WarnBrush"),
-            _ => ("Str_Results_StateUnknown", "MutedTextBrush")
-        };
-        var grid = new Grid();
-        grid.ColumnDefinitions.Add(new ColumnDefinition());
-        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        var text = new StackPanel();
-        var name = Body(DisplayReportCheckName(check.Name), 14, new Thickness(0, 0, 0, 3));
-        name.FontWeight = FontWeights.SemiBold;
-        text.Children.Add(name);
-        string detail = result.Kind is WorkflowKind.Profiles or WorkflowKind.BitLocker
-            ? LocalizeBitLockerResultText(LocalizeProfileResultText(check.Detail))
-            : result.Kind == WorkflowKind.AppPackages ? LocalizePackageReviewText(check.Detail) : check.Detail;
-        text.Children.Add(Body(detail, 12, new Thickness(0)));
-        grid.Children.Add(text);
-        var chip = Body(LocalizedText.Get(key), 11, new Thickness(12, 2, 0, 0), brush);
-        chip.FontWeight = FontWeights.SemiBold;
-        chip.VerticalAlignment = VerticalAlignment.Top;
-        Grid.SetColumn(chip, 1);
-        grid.Children.Add(chip);
-        return Card(grid, brush);
+            var check = checks[index];
+            int row = index + 1;
+            table.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+            RowFace(table, row, index % 2 == 0 ? "TableRowBrush" : "GridRowAltBrush");
+            (string state, string brush) = check.EffectiveState switch
+            {
+                CheckState.Repairable => (LocalizedText.Get("Str_Results_StateFix"), "DangerRed"),
+                CheckState.Attention => (LocalizedText.Get("Str_Results_StateLook"), "WarnBrush"),
+                CheckState.Unknown => (LocalizedText.Get("Str_Results_StateUnknown"), "MutedTextBrush"),
+                CheckState.Clear => (LocalizedText.Choice(CheckState.Clear), "OkBrush"),
+                _ => (LocalizedText.Choice(check.EffectiveState), "MutedTextBrush")
+            };
+            Cell(table, row, 0, state, 12, brush).TextWrapping = TextWrapping.NoWrap;
+            Cell(table, row, 1, DisplayReportCheckName(check.Name), 12.5, "TextBrush").FontWeight = FontWeights.SemiBold;
+            string detail = result.Kind is WorkflowKind.Profiles or WorkflowKind.BitLocker
+                ? LocalizeBitLockerResultText(LocalizeProfileResultText(check.Detail))
+                : result.Kind == WorkflowKind.AppPackages ? LocalizePackageReviewText(check.Detail) : check.Detail;
+            Cell(table, row, 2, detail, 12.5, "TextBrush");
+            if (repairs && check is { EffectiveState: CheckState.Repairable, Repair: { } repair })
+            {
+                var plan = Repairs.Plan(repair);
+                Cell(table, row, 3, plan.Title, 12.5, "TextBrush").ToolTip = plan.Effects;
+            }
+        }
+        return table;
     }
 
-    private static Border Card(UIElement content, string tone)
+    private static Border RowFace(Grid table, int row, string brush)
     {
-        var face = new Grid();
-        face.Children.Add(new Border { Child = content, Padding = new Thickness(14, 12, 14, 12) });
-        var grain = new Border();
-        grain.SetResourceReference(StyleProperty, "FlyoutGrain");
-        face.Children.Add(grain);
-        var card = new Border { Child = face, Margin = new Thickness(0, 0, 0, 8), CornerRadius = new CornerRadius(4), BorderThickness = new Thickness(4, 0, 0, 0) };
-        card.SetResourceReference(Border.BackgroundProperty, "ReportCardBrush");
-        card.SetResourceReference(Border.BorderBrushProperty, tone);
-        return card;
+        var face = new Border();
+        face.SetResourceReference(Border.BackgroundProperty, brush);
+        Grid.SetRow(face, row);
+        Grid.SetColumnSpan(face, table.ColumnDefinitions.Count);
+        table.Children.Add(face);
+        return face;
+    }
+
+    private static TextBlock Cell(Grid table, int row, int column, string text, double size, string brush)
+    {
+        var cell = Body(text, size, new Thickness(8, 6, 8, 6), brush);
+        Grid.SetRow(cell, row);
+        Grid.SetColumn(cell, column);
+        table.Children.Add(cell);
+        return cell;
     }
 
     private static Button ResultsButton(string text, string style)

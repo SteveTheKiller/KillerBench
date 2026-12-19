@@ -821,7 +821,10 @@
   <sys:String x:Key="Str_Results_CanFixAll">KillerBench 可以幫你修正這個問題。</sys:String>
   <sys:String x:Key="Str_Results_CanFixAllMany">KillerBench 可以幫你全部修正。</sys:String>
   <sys:String x:Key="Str_Results_CanFixSome">KillerBench 可以修正其中 {0} 個。其餘的需要你看一下。</sys:String>
-  <sys:String x:Key="Str_Results_CantFix">KillerBench 無法自行修正。下方每張卡片都說明了發現的內容。</sys:String>
+  <sys:String x:Key="Str_Results_CantFix">KillerBench 無法自行修正。</sys:String>
+  <sys:String x:Key="Str_Results_ColumnStatus">狀態</sys:String>
+  <sys:String x:Key="Str_Results_ColumnCheck">檢查</sys:String>
+  <sys:String x:Key="Str_Results_ColumnResult">結果</sys:String>
   <sys:String x:Key="Str_Results_Fixed">已修正</sys:String>
   <sys:String x:Key="Str_Results_FixedDetail">修正已執行，之後的檢查一切正常。</sys:String>
   <sys:String x:Key="Str_Results_Incomplete">目前沒有發現問題</sys:String>

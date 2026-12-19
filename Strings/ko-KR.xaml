@@ -828,7 +828,10 @@
   <sys:String x:Key="Str_Results_CanFixAll">KillerBench에서 이 문제를 해결할 수 있습니다.</sys:String>
   <sys:String x:Key="Str_Results_CanFixAllMany">KillerBench에서 모든 문제를 해결할 수 있습니다.</sys:String>
   <sys:String x:Key="Str_Results_CanFixSome">KillerBench에서 {0}개를 해결할 수 있습니다. 나머지는 직접 확인해야 합니다.</sys:String>
-  <sys:String x:Key="Str_Results_CantFix">KillerBench가 이 문제를 자체적으로 해결할 수 없습니다. 아래 각 카드에 발견된 내용이 나와 있습니다.</sys:String>
+  <sys:String x:Key="Str_Results_CantFix">KillerBench가 이 문제를 자체적으로 해결할 수 없습니다.</sys:String>
+  <sys:String x:Key="Str_Results_ColumnStatus">상태</sys:String>
+  <sys:String x:Key="Str_Results_ColumnCheck">검사</sys:String>
+  <sys:String x:Key="Str_Results_ColumnResult">결과</sys:String>
   <sys:String x:Key="Str_Results_Fixed">해결됨</sys:String>
   <sys:String x:Key="Str_Results_FixedDetail">해결 작업이 실행되었고 이후 검사에서 이상이 없었습니다.</sys:String>
   <sys:String x:Key="Str_Results_Incomplete">지금까지 발견된 문제 없음</sys:String>

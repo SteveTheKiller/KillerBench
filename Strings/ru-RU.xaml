@@ -821,7 +821,10 @@
   <sys:String x:Key="Str_Results_CanFixAll">KillerBench может исправить это за вас.</sys:String>
   <sys:String x:Key="Str_Results_CanFixAllMany">KillerBench может исправить их все за вас.</sys:String>
   <sys:String x:Key="Str_Results_CanFixSome">KillerBench может исправить {0} из них. Остальное стоит посмотреть вам.</sys:String>
-  <sys:String x:Key="Str_Results_CantFix">KillerBench не может исправить это сам. На каждой карточке ниже написано, что найдено.</sys:String>
+  <sys:String x:Key="Str_Results_CantFix">KillerBench не может исправить это сам.</sys:String>
+  <sys:String x:Key="Str_Results_ColumnStatus">Состояние</sys:String>
+  <sys:String x:Key="Str_Results_ColumnCheck">Проверка</sys:String>
+  <sys:String x:Key="Str_Results_ColumnResult">Результат</sys:String>
   <sys:String x:Key="Str_Results_Fixed">Исправлено</sys:String>
   <sys:String x:Key="Str_Results_FixedDetail">Исправление выполнено, и повторная проверка прошла успешно.</sys:String>
   <sys:String x:Key="Str_Results_Incomplete">Пока ничего плохого не найдено</sys:String>

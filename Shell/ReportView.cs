@@ -57,13 +57,17 @@ public partial class MainWindow
         if (reportAvailable && lastReport is { } report) BuildWorkflowReport(report.Result, report.Title);
     }
 
+    // What the report is about, in the current language: the check it ran, or the title a focused review gave it.
+    private string ResultTitle(WorkflowResult result, string? title) =>
+        title is null ? LocalizedText.Workflow(result.Kind) : LocalizePackageReviewText(LocalizeBitLockerResultText(LocalizeProfileResultText(title)));
+
     private void BuildWorkflowReport(WorkflowResult result, string? title)
     {
         bool demo = result.Machine == DemoWorkflow.MachineName;
         reportAvailable = true;
         lastReport = (result, title);
         ReportContent.Children.Clear();
-        string reportTitle = title is null ? LocalizedText.Workflow(result.Kind) : LocalizePackageReviewText(LocalizeBitLockerResultText(LocalizeProfileResultText(title)));
+        string reportTitle = ResultTitle(result, title);
 
         // The plain answer first: what was found, one button that fixes it, then the problems in plain words.
         // Everything technical folds away under one toggle at the bottom.
@@ -159,8 +163,8 @@ public partial class MainWindow
         ReportContent.Children.Add(Body(LocalizedText.Get(title is null ? "Str_Report_ScopeWorkflow" : "Str_Report_ScopeFocused"), 12, new Thickness(0, 0, 0, 4)));
     }
 
-    // A finding card: the left stripe and state word carry the finding's tone, and the next line appears
-    // only when it says something specific, never the same stock sentence on every card.
+    // One entry in the technical report, ruled off by a hairline. The state word carries the tone, and the next line
+    // appears only when it says something specific, never the same stock sentence on every entry.
     private static Border Card(string title, string state, string detail, string? action, string tone = "PaneBorderBrush")
     {
         var content = new StackPanel();
@@ -170,16 +174,9 @@ public partial class MainWindow
         content.Children.Add(Body(detail, 12, new Thickness(0, 0, 0, string.IsNullOrWhiteSpace(action) ? 0 : 9)));
         if (!string.IsNullOrWhiteSpace(action))
             content.Children.Add(Body(LocalizedText.Format("Str_Report_NextPrefix", action), 12, new Thickness(0), "MutedTextBrush"));
-        // Grain goes over the card face like every other surface (KillerUI card rule).
-        var face = new Grid();
-        face.Children.Add(new Border { Child = content, Padding = new Thickness(12, 10, 12, 10) });
-        var grain = new Border();
-        grain.SetResourceReference(StyleProperty, "FlyoutGrain");
-        face.Children.Add(grain);
-        var card = new Border { Child = face, Margin = new Thickness(0, 0, 0, 8), CornerRadius = new CornerRadius(4), BorderThickness = new Thickness(4, 0, 0, 0) };
-        card.SetResourceReference(Border.BackgroundProperty, "ReportCardBrush");
-        card.SetResourceReference(Border.BorderBrushProperty, tone);
-        return card;
+        var entry = new Border { Child = content, Padding = new Thickness(0, 6, 0, 8), Margin = new Thickness(0, 0, 0, 6), BorderThickness = new Thickness(0, 0, 0, 1) };
+        entry.SetResourceReference(Border.BorderBrushProperty, "PaneBorderBrush");
+        return entry;
     }
 
     private static string ToneBrush(CheckState state) => state switch

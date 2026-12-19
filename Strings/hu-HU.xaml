@@ -821,7 +821,10 @@
   <sys:String x:Key="Str_Results_CanFixAll">A KillerBench ezt kijavíthatja Ön helyett.</sys:String>
   <sys:String x:Key="Str_Results_CanFixAllMany">A KillerBench mindet kijavíthatja Ön helyett.</sys:String>
   <sys:String x:Key="Str_Results_CanFixSome">A KillerBench ezek közül {0} problémát ki tud javítani. A többit Önnek kell megnéznie.</sys:String>
-  <sys:String x:Key="Str_Results_CantFix">A KillerBench ezt nem tudja magától kijavítani. Az alábbi kártyák leírják, mit talált.</sys:String>
+  <sys:String x:Key="Str_Results_CantFix">A KillerBench ezt nem tudja magától kijavítani.</sys:String>
+  <sys:String x:Key="Str_Results_ColumnStatus">Állapot</sys:String>
+  <sys:String x:Key="Str_Results_ColumnCheck">Ellenőrzés</sys:String>
+  <sys:String x:Key="Str_Results_ColumnResult">Eredmény</sys:String>
   <sys:String x:Key="Str_Results_Fixed">Kijavítva</sys:String>
   <sys:String x:Key="Str_Results_FixedDetail">A javítás lefutott, és az ellenőrzés utána rendben volt.</sys:String>
   <sys:String x:Key="Str_Results_Incomplete">Eddig nem található hiba</sys:String>

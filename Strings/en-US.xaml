@@ -828,7 +828,10 @@
   <sys:String x:Key="Str_Results_CanFixAll">KillerBench can fix this for you.</sys:String>
   <sys:String x:Key="Str_Results_CanFixAllMany">KillerBench can fix all of them for you.</sys:String>
   <sys:String x:Key="Str_Results_CanFixSome">KillerBench can fix {0} of them. The rest need a look from you.</sys:String>
-  <sys:String x:Key="Str_Results_CantFix">KillerBench can't fix this on its own. Each card below says what it found.</sys:String>
+  <sys:String x:Key="Str_Results_CantFix">KillerBench can't fix this on its own.</sys:String>
+  <sys:String x:Key="Str_Results_ColumnStatus">Status</sys:String>
+  <sys:String x:Key="Str_Results_ColumnCheck">Check</sys:String>
+  <sys:String x:Key="Str_Results_ColumnResult">Result</sys:String>
   <sys:String x:Key="Str_Results_Fixed">Fixed</sys:String>
   <sys:String x:Key="Str_Results_FixedDetail">The fix ran, and the check came back clean afterward.</sys:String>
   <sys:String x:Key="Str_Results_Incomplete">Nothing wrong found so far</sys:String>

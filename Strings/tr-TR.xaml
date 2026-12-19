@@ -821,7 +821,10 @@
   <sys:String x:Key="Str_Results_CanFixAll">KillerBench bunu sizin için düzeltebilir.</sys:String>
   <sys:String x:Key="Str_Results_CanFixAllMany">KillerBench bunların hepsini sizin için düzeltebilir.</sys:String>
   <sys:String x:Key="Str_Results_CanFixSome">KillerBench bunlardan {0} tanesini düzeltebilir. Geri kalanına sizin bakmanız gerekiyor.</sys:String>
-  <sys:String x:Key="Str_Results_CantFix">KillerBench bunu kendi başına düzeltemez. Aşağıdaki her kart ne bulunduğunu gösteriyor.</sys:String>
+  <sys:String x:Key="Str_Results_CantFix">KillerBench bunu kendi başına düzeltemez.</sys:String>
+  <sys:String x:Key="Str_Results_ColumnStatus">Durum</sys:String>
+  <sys:String x:Key="Str_Results_ColumnCheck">Denetim</sys:String>
+  <sys:String x:Key="Str_Results_ColumnResult">Sonuç</sys:String>
   <sys:String x:Key="Str_Results_Fixed">Düzeltildi</sys:String>
   <sys:String x:Key="Str_Results_FixedDetail">Düzeltme uygulandı ve sonrasında kontrol sorunsuz geçti.</sys:String>
   <sys:String x:Key="Str_Results_Incomplete">Şimdiye kadar sorun bulunmadı</sys:String>

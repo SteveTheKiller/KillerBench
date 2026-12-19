@@ -821,7 +821,10 @@
   <sys:String x:Key="Str_Results_CanFixAll">KillerBench мұны сіз үшін түзете алады.</sys:String>
   <sys:String x:Key="Str_Results_CanFixAllMany">KillerBench олардың барлығын сіз үшін түзете алады.</sys:String>
   <sys:String x:Key="Str_Results_CanFixSome">KillerBench олардың {0} түзете алады. Қалғанын өзіңіз қарап шығыңыз.</sys:String>
-  <sys:String x:Key="Str_Results_CantFix">KillerBench мұны өздігінен түзете алмайды. Төмендегі әр карточкада не табылғаны жазылған.</sys:String>
+  <sys:String x:Key="Str_Results_CantFix">KillerBench мұны өздігінен түзете алмайды.</sys:String>
+  <sys:String x:Key="Str_Results_ColumnStatus">Күйі</sys:String>
+  <sys:String x:Key="Str_Results_ColumnCheck">Тексеру</sys:String>
+  <sys:String x:Key="Str_Results_ColumnResult">Нәтиже</sys:String>
   <sys:String x:Key="Str_Results_Fixed">Түзетілді</sys:String>
   <sys:String x:Key="Str_Results_FixedDetail">Түзету орындалды, кейінгі тексеру де сәтті өтті.</sys:String>
   <sys:String x:Key="Str_Results_Incomplete">Әзірге ақау табылған жоқ</sys:String>

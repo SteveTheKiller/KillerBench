@@ -820,7 +820,10 @@
   <sys:String x:Key="Str_Results_CanFixAll">KillerBench kan fikse dette for deg.</sys:String>
   <sys:String x:Key="Str_Results_CanFixAllMany">KillerBench kan fikse alle sammen for deg.</sys:String>
   <sys:String x:Key="Str_Results_CanFixSome">KillerBench kan fikse {0} av dem. Resten må du se på selv.</sys:String>
-  <sys:String x:Key="Str_Results_CantFix">KillerBench kan ikke fikse dette på egen hånd. Hvert kort nedenfor viser hva som ble funnet.</sys:String>
+  <sys:String x:Key="Str_Results_CantFix">KillerBench kan ikke fikse dette på egen hånd.</sys:String>
+  <sys:String x:Key="Str_Results_ColumnStatus">Status</sys:String>
+  <sys:String x:Key="Str_Results_ColumnCheck">Kontroll</sys:String>
+  <sys:String x:Key="Str_Results_ColumnResult">Resultat</sys:String>
   <sys:String x:Key="Str_Results_Fixed">Fikset</sys:String>
   <sys:String x:Key="Str_Results_FixedDetail">Rettingen ble kjørt, og sjekken var i orden etterpå.</sys:String>
   <sys:String x:Key="Str_Results_Incomplete">Ingenting galt funnet så langt</sys:String>

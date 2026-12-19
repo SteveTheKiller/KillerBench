@@ -828,7 +828,10 @@
   <sys:String x:Key="Str_Results_CanFixAll">KillerBench dapat memperbaikinya untuk Anda.</sys:String>
   <sys:String x:Key="Str_Results_CanFixAllMany">KillerBench dapat memperbaiki semuanya untuk Anda.</sys:String>
   <sys:String x:Key="Str_Results_CanFixSome">KillerBench dapat memperbaiki {0} di antaranya. Sisanya perlu Anda periksa.</sys:String>
-  <sys:String x:Key="Str_Results_CantFix">KillerBench tidak dapat memperbaikinya sendiri. Setiap kartu di bawah menjelaskan apa yang ditemukan.</sys:String>
+  <sys:String x:Key="Str_Results_CantFix">KillerBench tidak dapat memperbaikinya sendiri.</sys:String>
+  <sys:String x:Key="Str_Results_ColumnStatus">Status</sys:String>
+  <sys:String x:Key="Str_Results_ColumnCheck">Pemeriksaan</sys:String>
+  <sys:String x:Key="Str_Results_ColumnResult">Hasil</sys:String>
   <sys:String x:Key="Str_Results_Fixed">Diperbaiki</sys:String>
   <sys:String x:Key="Str_Results_FixedDetail">Perbaikan telah dijalankan, dan pemeriksaan sesudahnya menunjukkan hasil yang bersih.</sys:String>
   <sys:String x:Key="Str_Results_Incomplete">Belum ada masalah yang ditemukan</sys:String>

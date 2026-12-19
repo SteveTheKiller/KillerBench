@@ -821,7 +821,10 @@
   <sys:String x:Key="Str_Results_CanFixAll">KillerBench がこの問題を修正できます。</sys:String>
   <sys:String x:Key="Str_Results_CanFixAllMany">KillerBench がすべて修正できます。</sys:String>
   <sys:String x:Key="Str_Results_CanFixSome">KillerBench はそのうち {0} 件を修正できます。残りはご自身で確認してください。</sys:String>
-  <sys:String x:Key="Str_Results_CantFix">KillerBench だけでは修正できません。下の各カードに見つかった内容が表示されています。</sys:String>
+  <sys:String x:Key="Str_Results_CantFix">KillerBench だけでは修正できません。</sys:String>
+  <sys:String x:Key="Str_Results_ColumnStatus">状態</sys:String>
+  <sys:String x:Key="Str_Results_ColumnCheck">チェック</sys:String>
+  <sys:String x:Key="Str_Results_ColumnResult">結果</sys:String>
   <sys:String x:Key="Str_Results_Fixed">修正済み</sys:String>
   <sys:String x:Key="Str_Results_FixedDetail">修正を実行し、その後のチェックで問題はありませんでした。</sys:String>
   <sys:String x:Key="Str_Results_Incomplete">今のところ問題は見つかっていません</sys:String>

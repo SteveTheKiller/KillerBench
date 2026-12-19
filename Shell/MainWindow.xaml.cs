@@ -254,7 +254,9 @@ public partial class MainWindow : Window
         if (workflowOutputActive) return;
         if (evidence is null) return;
         SetOutputOpen(true);
-        EvidenceTitle.Text = evidence.Source == "Synthetic demonstration" ? Controls.LocalizedText.Get("Str_Text_Evidence") : Path.GetFileName(evidence.Source);
+        EvidenceTitle.Text = workflowSummaries.TryGetValue(evidence, out var shownResult)
+            ? ResultTitle(shownResult, workflowReportTitles.TryGetValue(evidence, out string? shownTitle) ? shownTitle : null)
+            : evidence.Source == "Synthetic demonstration" ? Controls.LocalizedText.Get("Str_Text_Evidence") : Path.GetFileName(evidence.Source);
         if (historicalWorkflows.TryGetValue(evidence, out var historical))
         {
             ModeLabel.Text = Controls.LocalizedText.Get("Str_Mode_Historical");

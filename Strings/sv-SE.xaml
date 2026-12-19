@@ -828,7 +828,10 @@
   <sys:String x:Key="Str_Results_CanFixAll">KillerBench kan åtgärda det här åt dig.</sys:String>
   <sys:String x:Key="Str_Results_CanFixAllMany">KillerBench kan åtgärda alla åt dig.</sys:String>
   <sys:String x:Key="Str_Results_CanFixSome">KillerBench kan åtgärda {0} av dem. Resten behöver du titta på.</sys:String>
-  <sys:String x:Key="Str_Results_CantFix">KillerBench kan inte åtgärda det här på egen hand. Varje kort nedan beskriver vad som hittades.</sys:String>
+  <sys:String x:Key="Str_Results_CantFix">KillerBench kan inte åtgärda det här på egen hand.</sys:String>
+  <sys:String x:Key="Str_Results_ColumnStatus">Status</sys:String>
+  <sys:String x:Key="Str_Results_ColumnCheck">Kontroll</sys:String>
+  <sys:String x:Key="Str_Results_ColumnResult">Resultat</sys:String>
   <sys:String x:Key="Str_Results_Fixed">Åtgärdat</sys:String>
   <sys:String x:Key="Str_Results_FixedDetail">Åtgärden kördes och kontrollen var felfri efteråt.</sys:String>
   <sys:String x:Key="Str_Results_Incomplete">Inga fel har hittats hittills</sys:String>

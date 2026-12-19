@@ -96,7 +96,8 @@ public partial class MainWindow
             result = result with { Checks = [.. result.Checks, new WorkflowCheck(NativeCapabilityCheckName,CheckState.Information, NativeCapabilityDetails(result.Kind))] };
         string summary = WorkflowReport.Format(result);
         AppendWorkflowOutput("Workflow completed: " + result.Status + ". Read the Report view for findings and next actions.");
-        string source = Controls.LocalizedText.Format("Str_Output_WorkflowSource", result.StartedUtc.ToLocalTime().ToString("HHmmss"));
+        // The list shows only the last path segment, so a title never carries a separator.
+        string source = string.Join(' ', ResultTitle(result, reportTitle).Split('/', '\\', ':')) + " " + result.StartedUtc.ToLocalTime().ToString("HH.mm.ss");
         var text = new TextEvidence(source, EvidenceBox.Text.Replace("\r\n", "\n").Split('\n'), false);
         reports.Add(text, Investigation.Analyze(text) with { Limitation = demo
             ? (result.Status == "Demo repair simulated"

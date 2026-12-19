@@ -828,7 +828,10 @@
   <sys:String x:Key="Str_Results_CanFixAll">KillerBench آپ کے لیے اسے درست کر سکتا ہے۔</sys:String>
   <sys:String x:Key="Str_Results_CanFixAllMany">KillerBench آپ کے لیے ان سب کو درست کر سکتا ہے۔</sys:String>
   <sys:String x:Key="Str_Results_CanFixSome">KillerBench ان میں سے {0} کو درست کر سکتا ہے۔ باقی کو آپ کی توجہ درکار ہے۔</sys:String>
-  <sys:String x:Key="Str_Results_CantFix">KillerBench اسے خود درست نہیں کر سکتا۔ نیچے ہر کارڈ بتاتا ہے کہ اسے کیا ملا۔</sys:String>
+  <sys:String x:Key="Str_Results_CantFix">KillerBench اسے خود درست نہیں کر سکتا۔</sys:String>
+  <sys:String x:Key="Str_Results_ColumnStatus">حالت</sys:String>
+  <sys:String x:Key="Str_Results_ColumnCheck">جانچ</sys:String>
+  <sys:String x:Key="Str_Results_ColumnResult">نتیجہ</sys:String>
   <sys:String x:Key="Str_Results_Fixed">درست کیا گیا</sys:String>
   <sys:String x:Key="Str_Results_FixedDetail">درستی چلی، اور اس کے بعد جانچ صاف آئی۔</sys:String>
   <sys:String x:Key="Str_Results_Incomplete">اب تک کوئی خرابی نہیں ملی</sys:String>

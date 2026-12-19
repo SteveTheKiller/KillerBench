@@ -828,7 +828,10 @@
   <sys:String x:Key="Str_Results_CanFixAll">يمكن لـ KillerBench إصلاح هذا من أجلك.</sys:String>
   <sys:String x:Key="Str_Results_CanFixAllMany">يمكن لـ KillerBench إصلاحها كلها من أجلك.</sys:String>
   <sys:String x:Key="Str_Results_CanFixSome">يمكن لـ KillerBench إصلاح {0} منها. أما الباقي فيحتاج إلى نظرة منك.</sys:String>
-  <sys:String x:Key="Str_Results_CantFix">لا يستطيع KillerBench إصلاح هذا بمفرده. توضح كل بطاقة أدناه ما عثر عليه.</sys:String>
+  <sys:String x:Key="Str_Results_CantFix">لا يستطيع KillerBench إصلاح هذا بمفرده.</sys:String>
+  <sys:String x:Key="Str_Results_ColumnStatus">الحالة</sys:String>
+  <sys:String x:Key="Str_Results_ColumnCheck">الفحص</sys:String>
+  <sys:String x:Key="Str_Results_ColumnResult">النتيجة</sys:String>
   <sys:String x:Key="Str_Results_Fixed">تم الإصلاح</sys:String>
   <sys:String x:Key="Str_Results_FixedDetail">تم تشغيل الإصلاح، وجاء الفحص نظيفًا بعد ذلك.</sys:String>
   <sys:String x:Key="Str_Results_Incomplete">لم يُعثر على أي خلل حتى الآن</sys:String>

@@ -828,7 +828,10 @@
   <sys:String x:Key="Str_Results_CanFixAll">KillerBench می‌تواند این را برای شما رفع کند.</sys:String>
   <sys:String x:Key="Str_Results_CanFixAllMany">KillerBench می‌تواند همه آن‌ها را برای شما رفع کند.</sys:String>
   <sys:String x:Key="Str_Results_CanFixSome">KillerBench می‌تواند {0} مورد از آن‌ها را رفع کند. بقیه به بررسی شما نیاز دارند.</sys:String>
-  <sys:String x:Key="Str_Results_CantFix">KillerBench نمی‌تواند این را به‌تنهایی رفع کند. هر کارت در زیر می‌گوید چه چیزی پیدا کرده است.</sys:String>
+  <sys:String x:Key="Str_Results_CantFix">KillerBench نمی‌تواند این را به‌تنهایی رفع کند.</sys:String>
+  <sys:String x:Key="Str_Results_ColumnStatus">وضعیت</sys:String>
+  <sys:String x:Key="Str_Results_ColumnCheck">بررسی</sys:String>
+  <sys:String x:Key="Str_Results_ColumnResult">نتیجه</sys:String>
   <sys:String x:Key="Str_Results_Fixed">رفع‌شده</sys:String>
   <sys:String x:Key="Str_Results_FixedDetail">رفع اجرا شد و بررسی پس از آن نتیجه سالم داد.</sys:String>
   <sys:String x:Key="Str_Results_Incomplete">تاکنون مشکلی یافت نشد</sys:String>

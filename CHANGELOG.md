@@ -1,5 +1,14 @@
 # KillerBench Changelog
 
+## [1.2.1] - Unreleased
+
+1.2.1 replaces the result cards with a table.
+
+### Changed
+
+- Results open as a table with one row for every check: its status, what it found, and the repair when there is one. Checks that passed are listed too.
+- A report is titled with the check it ran instead of a workflow number.
+
 ## [1.2.0] - 2026-12-19
 
 1.2.0 adds Swedish, Korean, Arabic, Hebrew, Persian, Urdu, Hindi and Indonesian and makes the Trash Polka Yellow accent a real yellow.
