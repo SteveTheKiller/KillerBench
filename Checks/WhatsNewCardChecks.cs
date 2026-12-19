@@ -119,7 +119,7 @@ internal static class WhatsNewCardChecks
     private static Rect Bounds(FrameworkElement element, Visual root) =>
         element.TransformToAncestor(root).TransformBounds(new Rect(element.RenderSize));
 
-    private static void Save(MainWindow window, string? folder, string name)
+    internal static void Save(MainWindow window, string? folder, string name)
     {
         if (folder == null) return;
         // The card's own frame: the header's grid sits in the card Border, inside the card Grid.
@@ -130,7 +130,9 @@ internal static class WhatsNewCardChecks
         bitmap.Render(root);
         int left = (int)Math.Max(0, r.Left - 12), top = (int)Math.Max(0, r.Top - 12);
         int width = (int)Math.Min(r.Width + 24, root.ActualWidth - left), height = (int)Math.Min(r.Height + 24, root.ActualHeight - top);
-        var crop = new CroppedBitmap(bitmap, new Int32Rect(left, top, width, height));
+        BitmapSource crop = new CroppedBitmap(bitmap, new Int32Rect(left, top, width, height));
+        // A right-to-left window flips its content as it draws it, and a capture of the content alone misses that.
+        if (window.FlowDirection == FlowDirection.RightToLeft) crop = new TransformedBitmap(crop, new ScaleTransform(-1, 1));
         var png = new PngBitmapEncoder();
         png.Frames.Add(BitmapFrame.Create(crop));
         using var file = File.Create(Path.Combine(folder, name + ".png"));
