@@ -1,8 +1,8 @@
 # KillerBench Changelog
 
-## [1.1.1] - 2026-12-19
+## [1.2.0] - 2026-12-19
 
-1.1.1 adds Swedish, Korean, Arabic, Hebrew, Persian, Urdu, Hindi and Indonesian and makes the Trash Polka Yellow accent a real yellow.
+1.2.0 adds Swedish, Korean, Arabic, Hebrew, Persian, Urdu, Hindi and Indonesian and makes the Trash Polka Yellow accent a real yellow.
 
 ### Security
 
