@@ -16,6 +16,7 @@
 
 ### Fixed
 
+- Setup updates a copy installed from the Store package, with either the Store package or the regular installer, instead of stopping at "The existing inventory claims an unknown or duplicate payload path."
 - Changing the language while a Tools area is open now retitles its checks and tabs too, instead of leaving them in the previous language.
 - A window snapped to half or a quarter of the screen has square corners and keeps its 1px edge, and one snapped to the whole screen drops it like a maximized one.
 - Running-image verification accepts 8.3 short paths while still rejecting a different file.

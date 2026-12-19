@@ -26,6 +26,14 @@ internal static class Program
             finally { try { Directory.Delete(boundaryScratch, true); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
             return 0;
         }
+        if (args is ["--only", "installation-ownership"])
+        {
+            string ownershipScratch = Path.Combine(Path.GetTempPath(), "KillerBench-ownership-checks-" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(ownershipScratch);
+            try { InstallationOwnershipChecks.Run(ownershipScratch); }
+            finally { try { Directory.Delete(ownershipScratch, true); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
+            return 0;
+        }
         if (args is ["--only", "storage-dispatch"])
         {
             StorageDispatchChecks.RunAsync().GetAwaiter().GetResult();

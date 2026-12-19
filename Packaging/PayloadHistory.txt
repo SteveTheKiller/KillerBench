@@ -4,4 +4,8 @@
 # SHA-256, version and package kind as three tab-separated fields. Preserve exact
 # manifest bytes. Never import a manifest from an installed writable directory.
 # Keep historical entries so renamed or removed payload files remain recognizable.
-# 1.0.0 has no previous public release inventories yet. No synthetic digest belongs here.
+# The installation ownership check fails while an earlier release is missing here.
+13EC990B540B095773EFBF3BA3B212F4D8E5F2FB632688B5D4150CC65255D7BD	1.0.0	Installer
+A3D807949C258EC8755A5237F1C719C6B761150C18BC937B0878420B9275F664	1.0.0	Store
+D2C404086BB5D78FFA8B39EBBE1960255212190D47FCCAB76CD6AA0BE7B1E646	1.1.0	Installer
+AA5F49221C98193E10F33A638956F6E0FD73BFD15F4191A6C1CFBD95349FF635	1.1.0	Store

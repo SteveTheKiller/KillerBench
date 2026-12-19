@@ -5,9 +5,34 @@ using KillerBench.Services;
 
 internal static class InstallationOwnershipChecks
 {
+    /// <summary>The Store package carries runtime files that change between versions, so setup accepts an earlier
+    /// install only when its inventory digest is embedded. Every released version needs both package kinds listed.</summary>
+    private static void EveryReleaseHasTrustedInventories()
+    {
+        string current = System.Xml.Linq.XDocument.Load(CheckSource.Find("KillerBench.csproj")).Descendants("Version").First().Value;
+        var listed = File.ReadAllLines(CheckSource.Find(Path.Combine("Packaging", "PayloadHistory.txt")))
+            .Where(line => !string.IsNullOrWhiteSpace(line) && !line.StartsWith('#'))
+            .Select(line => line.Split('\t')).ToArray();
+        if (listed.Any(fields => fields.Length != 3 || fields[0].Length != 64 || !fields[0].All(Uri.IsHexDigit)))
+            throw new Exception("PayloadHistory.txt holds a line the launcher would reject.");
+        if (listed.Select(fields => fields[0]).Distinct(StringComparer.OrdinalIgnoreCase).Count() != listed.Length)
+            throw new Exception("PayloadHistory.txt lists one inventory for two packages.");
+        string[] released = File.ReadAllLines(CheckSource.Find("CHANGELOG.md"))
+            .Select(line => System.Text.RegularExpressions.Regex.Match(line, @"^## \[(\d+\.\d+\.\d+)\] - \d{4}-\d{2}-\d{2}"))
+            .Where(match => match.Success).Select(match => match.Groups[1].Value).Where(version => version != current).ToArray();
+        if (released.Length == 0) throw new Exception("No released versions were read from the changelog.");
+        string[] missing = released.SelectMany(version => new[] { "Installer", "Store" }.Select(kind => (version, kind)))
+            .Where(package => listed.Count(fields => fields[1] == package.version && fields[2] == package.kind) != 1)
+            .Select(package => package.version + " " + package.kind).ToArray();
+        if (missing.Length != 0)
+            throw new Exception("Setup would refuse to update these released packages, because PayloadHistory.txt does not list them: " + string.Join(", ", missing));
+        Console.WriteLine("PASS: setup recognizes the installer and Store package of every earlier release.");
+    }
+
     internal static void Run(string scratch)
     {
-        string directory = Path.Combine(scratch, "unowned-" + Guid.NewGuid().ToString("N"));
+        EveryReleaseHasTrustedInventories();
+        string directory =Path.Combine(scratch, "unowned-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(Path.Combine(directory, "Documents"));
         string sentinel = Path.Combine(directory, "Documents", "keep.txt");
         File.WriteAllText(sentinel, "Unrelated sentinel must remain intact.");
