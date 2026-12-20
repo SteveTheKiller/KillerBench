@@ -63,7 +63,7 @@ internal static class FilePickerListingChecks
             Pump(() => hung.IsCompleted);
             if (hung.Exception?.InnerException is not TimeoutException) throw new Exception("A hung picker probe was not abandoned at its timeout.");
             Console.WriteLine("PASS S008: real picker public navigation stays responsive, rejects stale and closed publications, and completes 513 rows without showing a window.");
-            var failures = new[] { PictureShowsThumbnail(root), LongNamesFitTheirRows(app, root), IconNamesFitTheirTiles(root), CutOffNamesEndInTheirDots(app, root), CutOffTitleReadsItsOwnWay() }.OfType<string>().ToArray();
+            var failures = new[] { PictureShowsThumbnail(root), LongNamesFitTheirRows(app, root), IconNamesFitTheirTiles(root), FilePickerNameChecks.Run(), CutOffTitleReadsItsOwnWay() }.OfType<string>().ToArray();
             if (failures.Length > 0) throw new Exception(string.Join(Environment.NewLine, failures));
             Console.WriteLine("PASS: a picture shows its thumbnail, long names fit their rows and icon tiles in both directions, and a cut-off title reads its own way.");
         }
@@ -159,57 +159,6 @@ internal static class FilePickerListingChecks
         finally { picker.Close(); }
 
         static TextBlock Caption(ListBoxItem tile) => Descendants(tile).OfType<TextBlock>().Single();
-    }
-
-    // A cut-off name ends in its dots on the side its own text ends, whatever way the window reads, and it starts
-    // at the same edge of its row as the names around it.
-    private static string? CutOffNamesEndInTheirDots(Application app, string root)
-    {
-        const string english = "Quarterly diagnostic evidence from the second attempt of the second machine in the lab",
-            arabic = "\u062A\u0642\u0631\u064A\u0631 \u0627\u0644\u062A\u0634\u062E\u064A\u0635 \u0627\u0644\u0637\u0648\u064A\u0644 \u062C\u062F\u0627 \u0644\u0644\u062C\u0647\u0627\u0632 \u0627\u0644\u062B\u0627\u0646\u064A \u0641\u064A \u0627\u0644\u0645\u062E\u062A\u0628\u0631";
-        var faults = new List<string>();
-        foreach (string key in new[] { "RowTemplate", "IconTemplate", "DetailsTemplate" })
-            foreach (string name in new[] { english, arabic, "Report " + arabic, arabic + ".pdf" })
-            foreach (var window in new[] { FlowDirection.LeftToRight, FlowDirection.RightToLeft })
-            {
-                var row = (FrameworkElement)((DataTemplate)app.FindResource(key)).LoadContent();
-                row.DataContext = new PickerEntry(name, Path.Combine(root, "name"), false, 1, DateTime.MinValue);
-                double width = key == "DetailsTemplate" ? 400 : key == "IconTemplate" ? 76 : 210;
-                // The outer border reads left to right, so its coordinates are the ones on the screen.
-                var screen = new Border { FlowDirection = FlowDirection.LeftToRight, Child = new Border { FlowDirection = window, Child = row } };
-                Arrange(screen, width, 90);
-                var text = Descendants(row).OfType<TextBlock>().First(block => block.Text.Contains(name, StringComparison.Ordinal));
-                var runs = new List<(Rect Place, string Text)>();
-                Collect(VisualTreeHelper.GetDrawing(text), Matrix.Identity);
-                var toScreen = text.TransformToAncestor(screen);
-                var last = runs.Select(run => (Place: toScreen.TransformBounds(run.Place), run.Text)).ToArray();
-                double bottom = last.Max(run => run.Place.Bottom);
-                last = last.Where(run => run.Place.Bottom > bottom - 6).ToArray();
-                string what = $"{key}, {window} window, {(name == english ? "English" : name == arabic ? "Arabic" : "mixed")} name";
-                var dots = last.Where(run => run.Text.Trim().Length > 0 && run.Text.Trim().All(c => c is '.' or '\u2026')).ToArray();
-                var words = last.Where(run => run.Text.Any(char.IsLetter)).ToArray();
-                if (dots.Length != 1 || words.Length == 0) { faults.Add($"{what}: expected a cut-off line with its dots, found {string.Join(" | ", last.Select(run => run.Text))}."); continue; }
-                bool dotsRight = dots[0].Place.Left > words.Max(run => run.Place.Left);
-                // A name that mixes both ways ends where its window does, because its parts would change places.
-                if (dotsRight != (name == english || (name != arabic && window == FlowDirection.LeftToRight))) faults.Add($"{what}: the dots are on the {(dotsRight ? "right" : "left")}.");
-                if (key != "IconTemplate")
-                {
-                    double start = window == FlowDirection.LeftToRight ? last.Min(run => run.Place.Left) - 24 : width - 24 - last.Max(run => run.Place.Right);
-                    if (Math.Abs(start) > 3) faults.Add($"{what}: the name starts {start:0.#} from its edge.");
-                }
-
-                void Collect(Drawing? drawing, Matrix matrix)
-                {
-                    if (drawing is DrawingGroup group)
-                    {
-                        if (group.Transform is { } transform) matrix = transform.Value * matrix;
-                        foreach (var child in group.Children) Collect(child, matrix);
-                    }
-                    else if (drawing is GlyphRunDrawing glyphs)
-                        runs.Add((Rect.Transform(glyphs.Bounds, matrix), string.Concat(glyphs.GlyphRun.Characters ?? [])));
-                }
-            }
-        return faults.Count == 0 ? null : "Cut-off names:\n" + string.Join("\n", faults);
     }
 
     private static string? CutOffTitleReadsItsOwnWay()
