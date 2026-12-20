@@ -785,7 +785,7 @@
               <TextBlock Text="{DynamicResource Str_Update_Boundary}" Foreground="{DynamicResource MutedTextBrush}" TextWrapping="Wrap" Margin="0,4,0,0"/>
               <Border x:Name="UpdateStoreRecoveryPanel" Visibility="Collapsed" BorderBrush="{DynamicResource PaneBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="7" Margin="0,7,0,2">
                 <StackPanel>
-                  <TextBlock Text="{DynamicResource Str_Update_DatabaseRecovery}" Foreground="{DynamicResource AccentBrush}" FontFamily="{DynamicResource UiFont}" FontSize="10"/>
+                  <TextBlock Text="{DynamicResource Str_Update_DatabaseRecovery}" Foreground="{DynamicResource PrimaryBrush}" FontFamily="{DynamicResource UiFont}" FontSize="10"/>
                   <TextBlock x:Name="UpdateStoreRecoveryStatus" TextWrapping="Wrap" Margin="0,3,0,4"/>
                   <CheckBox x:Name="UpdateStoreRecoveryConsent" Content="{DynamicResource Str_Update_DatabaseRecoveryConsent}" Checked="OnUpdateStoreRecoveryConsentChanged" Unchecked="OnUpdateStoreRecoveryConsentChanged"/>
                   <WrapPanel Margin="0,4,0,0">
