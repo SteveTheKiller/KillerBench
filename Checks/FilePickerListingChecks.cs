@@ -63,9 +63,9 @@ internal static class FilePickerListingChecks
             Pump(() => hung.IsCompleted);
             if (hung.Exception?.InnerException is not TimeoutException) throw new Exception("A hung picker probe was not abandoned at its timeout.");
             Console.WriteLine("PASS S008: real picker public navigation stays responsive, rejects stale and closed publications, and completes 513 rows without showing a window.");
-            var failures = new[] { PictureShowsThumbnail(root), LongNamesFitTheirRows(app, root), CutOffTitleReadsItsOwnWay() }.OfType<string>().ToArray();
+            var failures = new[] { PictureShowsThumbnail(root), LongNamesFitTheirRows(app, root), IconNamesFitTheirTiles(root), CutOffTitleReadsItsOwnWay() }.OfType<string>().ToArray();
             if (failures.Length > 0) throw new Exception(string.Join(Environment.NewLine, failures));
-            Console.WriteLine("PASS: a picture shows its thumbnail, long names fit their rows in both directions, and a cut-off title reads its own way.");
+            Console.WriteLine("PASS: a picture shows its thumbnail, long names fit their rows and icon tiles in both directions, and a cut-off title reads its own way.");
         }
         finally { timer.Stop(); release.Set(); if (!picker.IsDirectoryListingBusy) picker.Close(); Directory.Delete(root, true); }
         return 0;
@@ -114,6 +114,51 @@ internal static class FilePickerListingChecks
                     return $"{key}, {direction}: a long name must fit the {room:0} its row gives it, not draw {text.ActualWidth:0} wide and be cut off.";
             }
         return null;
+    }
+
+    // The real dialog's icon view, laid out without a window. A tile's name may use the room inside its row's
+    // padding and no more, a name that needs two lines gets two, and a tile ends under its own name.
+    private static string? IconNamesFitTheirTiles(string root)
+    {
+        const double inset = 10;   // PickerRow's padding and margin at each side
+        string[] names = ["CBS.log", "Error code.png", "Quarterly diagnostic evidence from the second attempt.txt", "Quarterlydiagnosticevidencefromthesecondattempt.txt"];
+        var faults = new List<string>();
+        var picker = new FileDialog();
+        try
+        {
+            picker.DirectoryListingReader = (_, _, _) => new PickerListingResult(
+                names.Select(name => new PickerEntry(name, Path.Combine(root, name), false, 1, DateTime.MinValue)).ToArray(), true, true);
+            var listing = picker.NavigateDirectoryAsync(root);
+            Pump(() => listing.IsCompleted);
+            ((Button)picker.FindName("ViewIconsBtn")).RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+            var list = (ListBox)picker.FindName("FileList");
+            list.ItemsSource = picker.Entries;   // the dialog does this as it opens
+            var content = (FrameworkElement)picker.Content;
+            foreach (var direction in new[] { FlowDirection.LeftToRight, FlowDirection.RightToLeft })
+            {
+                content.FlowDirection = direction;
+                Arrange(content, 720, 520);
+                var tiles = Descendants(list).OfType<ListBoxItem>().ToArray();
+                if (tiles.Length != names.Length) return $"The icon view laid out {tiles.Length} of {names.Length} tiles.";
+                double line = Caption(tiles.Single(tile => ((PickerEntry)tile.DataContext).Name == "CBS.log")).ActualHeight;
+                foreach (var tile in tiles)
+                {
+                    string name = ((PickerEntry)tile.DataContext).Name;
+                    var text = Caption(tile);
+                    Rect drawn = text.TransformToAncestor(tile).TransformBounds(new Rect(text.RenderSize));
+                    if (drawn.Left < inset - 0.5 || drawn.Right > tile.ActualWidth - inset + 0.5)
+                        faults.Add($"{direction}: \"{name}\" draws from {drawn.Left:0.#} to {drawn.Right:0.#} in a {tile.ActualWidth:0} wide tile and is cut off.");
+                    if (name != "CBS.log" && text.ActualHeight < line * 1.9)
+                        faults.Add($"{direction}: \"{name}\" must use two lines, not {text.ActualHeight / line:0.#}.");
+                    if (Math.Abs(tile.ActualHeight - drawn.Bottom - 6) > 1)
+                        faults.Add($"{direction}: the tile of \"{name}\" must end under its name, not {tile.ActualHeight - drawn.Bottom:0.#} below it.");
+                }
+            }
+            return faults.Count == 0 ? null : "Icon view:\n" + string.Join("\n", faults);
+        }
+        finally { picker.Close(); }
+
+        static TextBlock Caption(ListBoxItem tile) => Descendants(tile).OfType<TextBlock>().Single();
     }
 
     private static string? CutOffTitleReadsItsOwnWay()

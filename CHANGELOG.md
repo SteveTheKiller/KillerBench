@@ -7,7 +7,7 @@
 ### Fixed
 
 - Pictures show their thumbnails in the file dialog's icon view again, instead of a plain icon.
-- A long name in the file dialog's list and details views ends in "..." instead of being cut off, and keeps its beginning in right-to-left languages.
+- A long name in the file dialog ends in "..." instead of being cut off, and keeps its beginning in right-to-left languages. In icon view it gets two lines.
 - A line too long for the top of a card starts at its beginning in right-to-left languages.
 
 ### Changed
