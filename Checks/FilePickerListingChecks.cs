@@ -176,6 +176,13 @@ internal static class FilePickerListingChecks
             var window = new Grid { FlowDirection = FlowDirection.RightToLeft, Children = { clip } };
             Arrange(window, 200, 30);
             if (clip.FlowDirection != expected) return $"\"{title}\" must read {expected} in a right-to-left window, not {clip.FlowDirection}.";
+            // A new title in the same place follows its own text: the space stays as wide, only the title changes.
+            text.Text = "A renamed English title that cannot fit in this space";
+            Arrange(window, 200, 30);
+            if (clip.FlowDirection != FlowDirection.LeftToRight) return $"\"{title}\", renamed to a long English title, must read LeftToRight, not {clip.FlowDirection}.";
+            text.Text = "Short";
+            Arrange(window, 200, 30);
+            if (clip.FlowDirection != FlowDirection.RightToLeft) return $"\"{title}\", renamed to a short title, must follow its window, not read {clip.FlowDirection}.";
         }
         return null;
     }
