@@ -2,6 +2,9 @@ using System.Diagnostics;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using KillerBench.Controls;
 using KillerBench.Services;
@@ -60,9 +63,90 @@ internal static class FilePickerListingChecks
             Pump(() => hung.IsCompleted);
             if (hung.Exception?.InnerException is not TimeoutException) throw new Exception("A hung picker probe was not abandoned at its timeout.");
             Console.WriteLine("PASS S008: real picker public navigation stays responsive, rejects stale and closed publications, and completes 513 rows without showing a window.");
+            var failures = new[] { PictureShowsThumbnail(root), LongNamesFitTheirRows(app, root), CutOffTitleReadsItsOwnWay() }.OfType<string>().ToArray();
+            if (failures.Length > 0) throw new Exception(string.Join(Environment.NewLine, failures));
+            Console.WriteLine("PASS: a picture shows its thumbnail, long names fit their rows in both directions, and a cut-off title reads its own way.");
         }
         finally { timer.Stop(); release.Set(); if (!picker.IsDirectoryListingBusy) picker.Close(); Directory.Delete(root, true); }
         return 0;
+    }
+
+    private static string? PictureShowsThumbnail(string root)
+    {
+        string file = Path.Combine(root, "red.png");
+        var red = Enumerable.Repeat(new byte[] { 0, 0, 255, 255 }, 64 * 64).SelectMany(pixel => pixel).ToArray();
+        var encoder = new PngBitmapEncoder();
+        encoder.Frames.Add(BitmapFrame.Create(BitmapSource.Create(64, 64, 96, 96, PixelFormats.Bgra32, null, red, 64 * 4)));
+        using (var output = File.Create(file)) encoder.Save(output);
+        bool prior = PickerEntry.ShowThumbnails;
+        try
+        {
+            PickerEntry.ShowThumbnails = true;
+            bool settled = false;
+            var entry = new PickerEntry("red.png", file, false, new FileInfo(file).Length, File.GetLastWriteTime(file));
+            entry.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(PickerEntry.IconLarge)) settled = true; };
+            _ = entry.IconLarge;
+            Pump(() => settled);
+            if (entry.IconLarge is not BitmapSource icon) return "The picture has no icon.";
+            var center = new byte[4];
+            new FormatConvertedBitmap(icon, PixelFormats.Bgra32, null, 0)
+                .CopyPixels(new Int32Rect(icon.PixelWidth / 2, icon.PixelHeight / 2, 1, 1), center, 4, 0);
+            return center is [0, 0, 255, 255] ? null : "A picture must show its own thumbnail, not the file type's icon.";
+        }
+        finally { PickerEntry.ShowThumbnails = prior; }
+    }
+
+    private static string? LongNamesFitTheirRows(Application app, string root)
+    {
+        string name = string.Concat(Enumerable.Repeat("Quarterly diagnostic evidence ", 8)) + ".txt";
+        foreach (string key in new[] { "RowTemplate", "DetailsTemplate" })
+            foreach (var direction in new[] { FlowDirection.LeftToRight, FlowDirection.RightToLeft })
+            {
+                var row = (FrameworkElement)((DataTemplate)app.FindResource(key)).LoadContent();
+                row.DataContext = new PickerEntry(name, Path.Combine(root, name), false, 1, DateTime.MinValue);
+                var host = new Border { Width = 640, Height = 40, FlowDirection = direction, Child = row };
+                Arrange(host, 640, 40);
+                var text = Descendants(row).OfType<TextBlock>().First(block => block.Text.Contains("Quarterly", StringComparison.Ordinal));
+                var area = (FrameworkElement)VisualTreeHelper.GetParent(text);
+                // A panel that overflows reports its overflowing size, so the room is the width it was given.
+                double room = double.IsNaN(area.Width) ? LayoutInformation.GetLayoutSlot(area).Width : area.Width;
+                if (text.ActualWidth > room)
+                    return $"{key}, {direction}: a long name must fit the {room:0} its row gives it, not draw {text.ActualWidth:0} wide and be cut off.";
+            }
+        return null;
+    }
+
+    private static string? CutOffTitleReadsItsOwnWay()
+    {
+        foreach (var (title, expected) in new[]
+        {
+            ("A long English title that cannot fit in this space", FlowDirection.LeftToRight),
+            ("\u0639\u0646\u0648\u0627\u0646 \u0637\u0648\u064A\u0644 \u0644\u0627 \u064A\u062A\u0633\u0639 \u0644\u0647 \u0647\u0630\u0627 \u0627\u0644\u0645\u0643\u0627\u0646", FlowDirection.RightToLeft),
+            ("Short", FlowDirection.RightToLeft)
+        })
+        {
+            var text = new TextBlock { Text = title, HorizontalAlignment = HorizontalAlignment.Left };
+            var clip = new Border { Width = 80, ClipToBounds = true, Child = new Canvas { Children = { text } } };
+            TabTitleScroll.SetHoverSource(clip, clip);
+            var window = new Grid { FlowDirection = FlowDirection.RightToLeft, Children = { clip } };
+            Arrange(window, 200, 30);
+            if (clip.FlowDirection != expected) return $"\"{title}\" must read {expected} in a right-to-left window, not {clip.FlowDirection}.";
+        }
+        return null;
+    }
+
+    private static void Arrange(UIElement element, double width, double height)
+    {
+        element.Measure(new Size(width, height));
+        element.Arrange(new Rect(0, 0, width, height));
+        element.UpdateLayout();
+    }
+
+    private static IEnumerable<DependencyObject> Descendants(DependencyObject parent)
+    {
+        yield return parent;
+        for (int index = 0; index < VisualTreeHelper.GetChildrenCount(parent); index++)
+            foreach (var child in Descendants(VisualTreeHelper.GetChild(parent, index))) yield return child;
     }
 
     private static void NoPresentation(Window window)

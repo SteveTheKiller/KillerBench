@@ -144,7 +144,7 @@ namespace KillerBench.Controls
             Publish();
             if (BindingOperations.IsDataBound(brush, ImageBrush.ImageSourceProperty)) return;
             BindingOperations.SetBinding(brush, ImageBrush.ImageSourceProperty,
-                new Binding(nameof(ImageBrush.ImageSource)) { Source = TileSource, Mode = BindingMode.OneWay });
+                new Binding("ImageSource") { Source = TileSource, Mode = BindingMode.OneWay });
         }
 
         /// <summary>
@@ -180,7 +180,7 @@ namespace KillerBench.Controls
                 TileMode = TileMode.Tile,
                 ViewportUnits = BrushMappingMode.Absolute,
                 Viewport = new Rect(0, 0, Size, Size),
-                Stretch = Stretch.None
+                Stretch = Stretch.Fill   // the same size in WPF; Avalonia leaves gaps above 100% with None
             };
             tile.Freeze();
             if (Application.Current != null) Application.Current.Resources["GrainTileBrush"] = tile;

@@ -4,6 +4,12 @@
 
 1.2.2 turns the sidebar into tabs that join the page.
 
+### Fixed
+
+- Pictures show their thumbnails in the file dialog's icon view again, instead of a plain icon.
+- A long name in the file dialog's list and details views ends in "..." instead of being cut off, and keeps its beginning in right-to-left languages.
+- A line too long for the top of a card starts at its beginning in right-to-left languages.
+
 ### Changed
 
 - Home, the areas and History are tabs down the left, and the open one runs into its page like the tabs along the top, instead of a filled button. The activity log opens beside the app buttons, under the tabs.

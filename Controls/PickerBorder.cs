@@ -2,6 +2,11 @@ using System;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+#if NET48 || WINDOWS
+using BorderBase = System.Windows.Controls.Border;
+#else
+using BorderBase = KillerFamily.Compat.DrawnBorder;   // Avalonia seals its own Border's drawing
+#endif
 
 namespace KillerBench.Controls
 {
@@ -13,7 +18,7 @@ namespace KillerBench.Controls
     // stroke filled only row 140, which left the pane's line one row above the tab feet. Every edge
     // now rounds to the nearest device row, a half row rounding down the page, as the tab feet do.
     // Under Windows scaling alone layout rounding already does this, so Border draws as it always has.
-    public sealed class PickerBorder : Border
+    public sealed class PickerBorder : BorderBase
     {
         private UIElement? _clippedChild;
         private Geometry? _originalClip;
@@ -28,7 +33,12 @@ namespace KillerBench.Controls
         {
             Matrix back = toDevice;
             if (!back.HasInverse) return local;
+            // WPF inverts in place; Avalonia returns the inverse, and a bare call there would do nothing.
+#if NET48 || WINDOWS
             back.Invert();
+#else
+            back = back.Invert();
+#endif
             static Point Snap(Point p) => new(Math.Floor(p.X + 0.5), Math.Floor(p.Y + 0.5));
             return new Rect(back.Transform(Snap(toDevice.Transform(local.TopLeft))),
                 back.Transform(Snap(toDevice.Transform(local.BottomRight))));
@@ -46,11 +56,12 @@ namespace KillerBench.Controls
         private Matrix? ZoomToDevice()
         {
             if (PresentationSource.FromVisual(this) is not { RootVisual: Visual root, CompositionTarget: { } target }
-                || root == this || !IsDescendantOf(root) || TransformToAncestor(root) is not MatrixTransform zoom)
+                || root == this || !this.IsDescendantOf(root) || this.TransformToAncestor(root) is not MatrixTransform zoom)
                 return null;
             Matrix m = zoom.Matrix;
             if (m.M12 != 0 || m.M21 != 0 || (Math.Abs(m.M11) == 1 && Math.Abs(m.M22) == 1)) return null;
-            m.Append(target.TransformToDevice);
+            // WPF's Append, written so Avalonia, whose Append returns its answer, gets it too.
+            m = m * target.TransformToDevice;
             return m;
         }
 
@@ -114,8 +125,8 @@ namespace KillerBench.Controls
             Thickness stroke = BorderThickness;
             DpiScale dpi = VisualTreeHelper.GetDpi(this);
             double scaleX = dpi.DpiScaleX, scaleY = dpi.DpiScaleY;
-            if (PresentationSource.FromVisual(this)?.RootVisual is Visual root && root != this && IsDescendantOf(root)
-                && TransformToAncestor(root) is MatrixTransform scaled)
+            if (PresentationSource.FromVisual(this)?.RootVisual is Visual root && root != this && this.IsDescendantOf(root)
+                && this.TransformToAncestor(root) is MatrixTransform scaled)
             {
                 scaleX *= Math.Abs(scaled.Matrix.M11);
                 scaleY *= Math.Abs(scaled.Matrix.M22);
@@ -180,8 +191,8 @@ namespace KillerBench.Controls
             double b = horizontal ? second.Width : second.Height;
             if (a + b <= length) return;
             double ratio = length / (a + b);
-            if (horizontal) { first.Width = a * ratio; second.Width = b * ratio; }
-            else { first.Height = a * ratio; second.Height = b * ratio; }
+            if (horizontal) { first = new Size(a * ratio, first.Height); second = new Size(b * ratio, second.Height); }
+            else { first = new Size(first.Width, a * ratio); second = new Size(second.Width, b * ratio); }
         }
 
         private static void Corner(StreamGeometryContext context, Point end, Size radius)
