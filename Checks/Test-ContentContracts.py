@@ -77,10 +77,11 @@ def resources():
 def store():
     with (ROOT / 'store/KillerBench-Store-listing.csv').open(encoding='utf-8-sig', newline='') as stream:
         rows = list(csv.reader(stream))
-    assert all(len(row) == 24 for row in rows), 'CSV field count'
-    fields = {row[0]: row[2:] for row in rows[1:]}
-    locales = ['en-US', 'bn', 'cs-CZ', 'de-DE', 'es', 'fr-FR', 'hu-HU', 'it-IT', 'ja-JP', 'kk-KZ', 'nb-NO', 'pl-PL', 'pt-BR', 'ru-RU', 'tr-TR', 'uk-UA', 'vi-VN', 'zh-CN', 'zh-TW', 'sl-SI', 'sv-SE', 'ko-KR']
+    locales = ['en-US', 'bn', 'cs-CZ', 'de-DE', 'es', 'fr-FR', 'hu-HU', 'it-IT', 'ja-JP', 'kk-KZ', 'nb-NO', 'pl-PL', 'pt-BR', 'ru-RU', 'tr-TR', 'uk-UA', 'vi-VN', 'zh-CN', 'zh-TW', 'sl-SI', 'sv-SE', 'ko-KR', 'ar', 'he-IL', 'fa-IR', 'ur-PK', 'hi-IN', 'id-ID']
     strings = resources()
+    assert sorted(locales) == sorted(strings), 'Store listing languages differ from the app languages'
+    assert all(len(row) == len(locales) + 2 for row in rows), 'CSV field count'
+    fields = {row[0]: row[2:] for row in rows[1:]}
     for index, locale in enumerate(locales):
         for field in ('Description', 'ShortDescription'):
             text = fields[field][index]
@@ -94,7 +95,7 @@ def store():
         for cell in row[2:]:
             if re.search(r'\.(png|jpg|jpeg)$', cell, re.I):
                 assert (ROOT / 'store' / cell).exists(), cell
-    print(f'PASS store: {len(rows)-1} rows, 24 fields, 22 localized actions and runtime requirements')
+    print(f'PASS store: {len(rows)-1} rows, {len(locales) + 2} fields, {len(locales)} localized actions and runtime requirements')
 
 
 def package():
@@ -126,7 +127,10 @@ def distribution():
     assert '`KillerBench-Portable.exe`' in text, 'Portable artifact missing from distribution guidance'
     assert '`KillerBench.exe`' in text and 'installer' in text
     assert '.NET 10 Runtime' in text and 'Desktop Runtime' in text, 'CLI/runtime distinction missing'
-    assert 'v1.1.0/KillerBench-1.1.0-src.zip' in text, 'Public source release changed'
+    source = re.search(r'\[([^\]]*)\]\(https://github\.com/SteveTheKiller/KillerBench/releases/download/v([\d.]+)/KillerBench-([\d.]+)-src\.zip\)', text)
+    assert source and source[2] == source[3], 'Public source link missing or pointing at two versions'
+    # The release script moves the address and not the words, so a version in the words goes stale.
+    assert not re.search(r'\d+\.\d+', source[1]), 'Public source link names a version in its text'
     print('PASS distribution: installer, portable and CLI guidance; public source link retained')
 
 
