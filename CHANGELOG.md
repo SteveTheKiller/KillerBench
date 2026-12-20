@@ -11,6 +11,7 @@
 - A line too long for the top of a card starts at its beginning in right-to-left languages. Shortcuts on a card's tiles, drive names in the file dialog's folders and the author's name in About keep their brackets, colons and quotes in place.
 - Chinese, Japanese and Korean characters in titles and headings match the size of the Latin letters beside them.
 - The heading over the Windows Update database recovery options is in the accent color, instead of black that can't be read on a dark theme.
+- A screen reader says which page is open in the sidebar, instead of calling Diagnostics selected on Home and History.
 
 ### Changed
 

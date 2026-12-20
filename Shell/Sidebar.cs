@@ -12,6 +12,7 @@ public partial class MainWindow
     private const double SidebarFullWidth = 175;
     private const double SidebarIconWidth = 53;
     private bool sidebarCompact;
+    private bool tabRepaintQueued;
 
     private void InitializeSidebar()
     {
@@ -22,8 +23,25 @@ public partial class MainWindow
         CategoryList.SelectionChanged += (_, _) => RefreshSidebarSelection();
         // A language change rebuilds the area tabs, and the new ones have to be told which is open.
         CategoryList.ItemContainerGenerator.StatusChanged += (_, _) => RefreshSidebarSelection();
+        CategoryList.AreaChosen += () => { ShowToolsWorkspace(); SelectAreaTab(); };
+        // A theme's picture runs from the page into its open tab, and is repainted for a new size but not for a new
+        // place. The tabs move without changing size when the sidebar's height changes or the areas scroll.
+        LeftPanel.SizeChanged += (_, _) => RepaintMovedTabs();
+        CategoryList.AddHandler(ScrollViewer.ScrollChangedEvent, new ScrollChangedEventHandler((_, e) => { if (e.VerticalChange != 0) RepaintMovedTabs(); }));
         RefreshSidebarWidth();
         RefreshSidebarSelection();
+    }
+
+    // Once for any number of moves, after layout has placed the tabs. A part that did not move keeps its picture.
+    private void RepaintMovedTabs()
+    {
+        if (tabRepaintQueued || TryFindResource("ThemeMotif") is not true) return;
+        tabRepaintQueued = true;
+        Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Loaded, () =>
+        {
+            tabRepaintQueued = false;
+            ThemeMotif.Retune();
+        });
     }
 
     private void OnSidebarHome(object sender, RoutedEventArgs e) => SelectPage("Overview");
@@ -70,6 +88,8 @@ public partial class MainWindow
             .Select(index => CategoryList.ItemContainerGenerator.ContainerFromIndex(index)).OfType<UIElement>().ToList();
         var open = area && CategoryList.SelectedItem is { } current ? CategoryList.ItemContainerGenerator.ContainerFromItem(current) as UIElement : null;
         SideTabFace.Mark(areas, open, atTop: false);
+        SidebarHome.ReportOpen();
+        SidebarHistory.ReportOpen();
         FitPageCorner();
     }
 

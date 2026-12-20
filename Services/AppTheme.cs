@@ -56,6 +56,8 @@ namespace KillerBench.Services
             Merge(d, "Themes/App/Defaults.xaml", overwrite: false);
             // The family gap under a toolbar icon grows in Chinese, Japanese and Korean. Here it is 2 in every language.
             if (!d.Contains("ToolbarCaptionUnderMargin")) d["ToolbarCaptionUnderMargin"] = new Thickness(0, 2, 0, 0);
+            // 98SE heads its pages in Killer Sans, with the Chinese, Japanese and Korean faces every other theme has.
+            if (theme == Theme.SE98) d["HeadingFont"] = ThemeManager.KillerSansTitleStack;
             // The title bar centers its icon. The family TitleIconMargin pins a dialog's icon 2 down, and only a
             // theme that sets that margin itself, as 98SE does, means it for both.
             if (!d.Contains("MainTitleIconMargin"))

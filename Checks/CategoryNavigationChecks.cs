@@ -88,7 +88,6 @@ internal static class CategoryNavigationChecks
                 "Keyboard focus gives the tab the family accent");
             Require(Enumerable.Range(0, list.Items.Count).Count(index => SideTabFace.GetIsOpen(Item(list, index))) == 1 && SideTabFace.GetIsOpen(first),
                 "The current area's tab is the only open one");
-            VerifyTitles(window);
             var hover = Item(list, 1);
             var mouseOverKey = (DependencyPropertyKey)typeof(UIElement).GetField("IsMouseOverPropertyKey", BindingFlags.NonPublic | BindingFlags.Static)!.GetValue(null)!;
             hover.SetValue(mouseOverKey, true);
@@ -99,6 +98,7 @@ internal static class CategoryNavigationChecks
                 Capture(strip, Path.Combine(output, "short-selected-hover-focus.png"));
             }
             finally { hover.SetValue(mouseOverKey, false); }
+            SideTabChecks.Run(window);
 
             var zoom = typeof(KillerBench.Shell.MainWindow).GetMethod("ApplyAppScale", BindingFlags.Instance | BindingFlags.NonPublic)!;
             var scaleHost = (FrameworkElement)window.FindName("ScaleHost");
@@ -205,26 +205,6 @@ internal static class CategoryNavigationChecks
         Require(list.SelectedIndex == 0 && UIElementAutomationPeer.CreatePeerForElement(first)!.GetName() == "Diagnostics" &&
                 IsFullyVisible(first, viewport) && scroll.VerticalOffset <= .5,
             "Home selects Diagnostics and reveals the entire first button at the top");
-    }
-
-    // A closed tab's title is quieter than the open one's, and still has to read on whatever is behind it.
-    private static void VerifyTitles(Window window)
-    {
-        var faint = new List<string>();
-        int measured = 0;
-        foreach (var theme in Enum.GetValues<Theme>())
-        {
-            ThemeManager.Apply(theme);
-            var title = (SolidColorBrush)window.FindResource("SideTabTextBrush");
-            string behind = theme == Theme.SE98 ? "TabInactiveBrush" : "BackgroundBrush";
-            if (window.FindResource(behind) is not SolidColorBrush face) continue;
-            measured++;
-            double contrast = ColorContrast.Contrast(title.Color, face.Color);
-            if (contrast < 4.5) faint.Add($"{theme} {contrast:0.00}");
-        }
-        ThemeManager.Apply(Theme.Dark);
-        Settle(window);
-        Require(measured > 0 && faint.Count == 0, $"Every closed tab's title reads at 4.5:1. {measured} themes measured, too faint: " + string.Join("; ", faint));
     }
 
     private static void SendKey(ListBoxItem item, Key key)

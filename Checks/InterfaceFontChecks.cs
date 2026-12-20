@@ -33,6 +33,10 @@ internal static class InterfaceFontChecks
             Faces(locale + " heading", (FontFamily)app.Resources["HeadingFont"], text, "Lacquer", face, 90, failures);
             if (!Equals(app.Resources["ToolbarCaptionUnderMargin"], new Thickness(0, 2, 0, 0)))
                 failures.Add(locale + ": a caption under its toolbar icon sits 2 pixels below it, as in every other language");
+            // 98SE heads its pages in Killer Sans instead of Lacquer, at the same size beside the Latin letters.
+            ThemeManager.Apply(Theme.SE98);
+            Faces(locale + " 98SE heading", (FontFamily)app.Resources["HeadingFont"], text, "Killer Sans", face, 90, failures);
+            ThemeManager.Apply(Theme.Dark);
         }
         LocaleManager.Apply(Locale.EnUS);
 

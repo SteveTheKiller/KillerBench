@@ -1,6 +1,7 @@
 ﻿<Window x:Class="KillerBench.Shell.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:theme="clr-namespace:KillerFamily.Theming" xmlns:a11y="clr-namespace:KillerFamily.Accessibility"
         xmlns:icons="clr-namespace:KillerBench.Controls"
+        xmlns:bench="clr-namespace:KillerBench.Shell"
         xmlns:kl="clr-namespace:KillerFamily.Layout"
         xmlns:kfc="clr-namespace:KillerFamily.Controls"
         xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
@@ -48,6 +49,8 @@
             </Border>
           </Grid>
           <ControlTemplate.Triggers>
+            <!-- A Windows contrast theme replaces TextBrush and not the quieter title color. -->
+            <Trigger Property="a11y:HighContrastResources.IsActive" Value="True"><Setter Property="Foreground" Value="{DynamicResource TextBrush}"/></Trigger>
             <Trigger Property="icons:SideTabFace.IsOpen" Value="True"><Setter Property="Foreground" Value="{DynamicResource TextBrush}"/></Trigger>
             <Trigger Property="IsKeyboardFocused" Value="True"><Setter Property="Foreground" Value="{DynamicResource PrimaryBrush}"/></Trigger>
           </ControlTemplate.Triggers>
@@ -152,16 +155,16 @@
         <Border x:Name="LeftPanel" Grid.Column="0" Grid.ColumnSpan="2" Grid.RowSpan="2" Panel.ZIndex="3" Width="175" Margin="0,0,-1,0" HorizontalAlignment="Left" Background="Transparent">
           <DockPanel>
             <Border DockPanel.Dock="Bottom" Height="34"/>
-            <Button x:Name="SidebarHistory" DockPanel.Dock="Bottom" Style="{StaticResource SideNavButton}" Click="OnSidebarHistory" AutomationProperties.Name="{DynamicResource Str_Workspace_History}" ToolTip="{DynamicResource Str_Workspace_History}" Margin="0,0,0,4">
+            <bench:SidebarTabButton x:Name="SidebarHistory" DockPanel.Dock="Bottom" Style="{StaticResource SideNavButton}" Click="OnSidebarHistory" AutomationProperties.Name="{DynamicResource Str_Workspace_History}" ToolTip="{DynamicResource Str_Workspace_History}" Margin="0,0,0,4">
               <DockPanel><a11y:Glyph Text="&#xE81C;" FontFamily="Segoe MDL2 Assets" FontSize="16" Width="18" Margin="{DynamicResource SidebarIconGap}" VerticalAlignment="Center" TextAlignment="Center" IsHitTestVisible="False"/><TextBlock x:Name="SidebarHistoryText" Text="{DynamicResource Str_Workspace_History}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/></DockPanel>
-            </Button>
+            </bench:SidebarTabButton>
             <Border DockPanel.Dock="Bottom" Height="9"/>
-            <Button x:Name="SidebarHome" DockPanel.Dock="Top" Style="{StaticResource SideNavButton}" Click="OnSidebarHome" AutomationProperties.Name="{DynamicResource Str_Workspace_Home}" ToolTip="{DynamicResource Str_Workspace_Home}">
+            <bench:SidebarTabButton x:Name="SidebarHome" DockPanel.Dock="Top" Style="{StaticResource SideNavButton}" Click="OnSidebarHome" AutomationProperties.Name="{DynamicResource Str_Workspace_Home}" ToolTip="{DynamicResource Str_Workspace_Home}">
               <DockPanel><a11y:Glyph Text="&#xE80F;" FontFamily="Segoe MDL2 Assets" FontSize="16" Width="18" Margin="{DynamicResource SidebarIconGap}" VerticalAlignment="Center" TextAlignment="Center" IsHitTestVisible="False"/><TextBlock x:Name="SidebarHomeText" Text="{DynamicResource Str_Workspace_Home}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/></DockPanel>
-            </Button>
+            </bench:SidebarTabButton>
             <!-- Room for the first area's upper curve, clear of the page's rounded corner. -->
             <Border DockPanel.Dock="Top" Height="9"/>
-            <ListBox x:Name="CategoryList" Margin="0" Background="Transparent" BorderThickness="0" SelectionChanged="OnCategorySelected" PreviewMouseLeftButtonUp="OnSidebarAreaClick" AutomationProperties.Name="{DynamicResource Str_Shell_Tools}" ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Auto" ScrollViewer.CanContentScroll="False">
+            <bench:SidebarAreaList x:Name="CategoryList" Margin="0" Background="Transparent" BorderThickness="0" SelectionChanged="OnCategorySelected" PreviewMouseLeftButtonUp="OnSidebarAreaClick" AutomationProperties.Name="{DynamicResource Str_Shell_Tools}" ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Auto" ScrollViewer.CanContentScroll="False">
               <ListBox.Template><ControlTemplate TargetType="ListBox"><ScrollViewer Style="{StaticResource OverlayScrollViewer}" Focusable="False" CanContentScroll="False" VerticalScrollBarVisibility="{TemplateBinding ScrollViewer.VerticalScrollBarVisibility}" HorizontalScrollBarVisibility="Disabled"><ItemsPresenter Margin="0,8"/></ScrollViewer></ControlTemplate></ListBox.Template>
               <ListBox.ItemTemplate><DataTemplate>
                 <!-- The status dot sits at the row's right edge; in the icon-only sidebar that edge is the icon's corner, so it reads as a badge. -->
@@ -193,12 +196,13 @@
                     </Border>
                   </Grid>
                   <ControlTemplate.Triggers>
+                    <Trigger Property="a11y:HighContrastResources.IsActive" Value="True"><Setter Property="Foreground" Value="{DynamicResource TextBrush}"/></Trigger>
                     <Trigger Property="icons:SideTabFace.IsOpen" Value="True"><Setter Property="Foreground" Value="{DynamicResource TextBrush}"/></Trigger>
                     <Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter Property="Foreground" Value="{DynamicResource PrimaryBrush}"/></Trigger>
                   </ControlTemplate.Triggers>
                 </ControlTemplate></Setter.Value></Setter>
               </Style></ListBox.ItemContainerStyle>
-            </ListBox>
+            </bench:SidebarAreaList>
           </DockPanel>
         </Border>
         <!-- The Tools page's tabs: the area's own tab first, then every check opened from it, from search or from a
