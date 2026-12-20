@@ -164,6 +164,7 @@ public partial class MainWindow
     {
         ActivityPanel.Visibility = ActivityPanel.Visibility == Visibility.Visible ? Visibility.Collapsed : Visibility.Visible;
         ActivityButton.Tag = ActivityPanel.Visibility == Visibility.Visible ? "on" : null;
+        RefreshSidebarWidth();
     }
     private void OnSourceTab(object sender, RoutedEventArgs e)
     { RepairPanel.Visibility = Visibility.Collapsed; SourceDetails.Visibility = Visibility.Visible; DisplaySettings.Visibility = Visibility.Collapsed; FindingsPanel.Visibility = Visibility.Collapsed; }

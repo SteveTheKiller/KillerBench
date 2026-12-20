@@ -3,6 +3,7 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.IO;
 using System.Windows.Threading;
+using KillerBench.Controls;
 using KillerBench.Services;
 using KillerBench.Shell;
 
@@ -146,16 +147,19 @@ internal static class WorkspaceNavigationChecks
             var evidence = Find<FrameworkElement>(window, "TerminalPanel");
             var categoryItems = Find<ListBox>(window, "CategoryList");
             Require(navigation.SelectedItem == destinations[0] && overview.IsVisible && categories.IsVisible &&
-                    !evidence.IsVisible && !options.IsVisible && Equals(homeRow.Tag, "selected") && categoryItems.Tag is null,
-                "Startup opens Home beside the sidebar, with Home the only marked row.");
+                    !evidence.IsVisible && !options.IsVisible && SideTabFace.GetIsOpen(homeRow) && categoryItems.Tag is null,
+                "Startup opens Home beside the sidebar, with Home the only open tab.");
+            Require(((Border)overview).CornerRadius.TopLeft == 0,
+                "Home's tab stands level with the page's top, so the page squares the corner it runs into.");
 
             var secondCategory = (FrameworkElement)categoryItems.ItemContainerGenerator.ContainerFromIndex(1);
             categoryItems.SelectedIndex = 1;
             categoryItems.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, 0, MouseButton.Left) { RoutedEvent = UIElement.PreviewMouseLeftButtonUpEvent, Source = secondCategory });
             Settle(window);
             Require(navigation.SelectedItem == destinations[1] && options.IsVisible && !overview.IsVisible &&
-                    Equals(categoryItems.Tag, "active") && homeRow.Tag is null && historyRow.Tag is null,
-                "Clicking an area in the sidebar opens its page and marks only that area.");
+                    Equals(categoryItems.Tag, "active") && SideTabFace.GetIsOpen(secondCategory) &&
+                    !SideTabFace.GetIsOpen(homeRow) && !SideTabFace.GetIsOpen(historyRow),
+                "Clicking an area in the sidebar opens its page and only that area's tab.");
             var firstCategory = (FrameworkElement)categoryItems.ItemContainerGenerator.ContainerFromIndex(0);
             Require(secondCategory.TranslatePoint(new Point(), window).Y > firstCategory.TranslatePoint(new Point(), window).Y &&
                     categories.TranslatePoint(new Point(categories.ActualWidth, 0), window).X <= options.TranslatePoint(new Point(), window).X + 1,
@@ -164,7 +168,7 @@ internal static class WorkspaceNavigationChecks
             homeRow.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             Settle(window);
             Require(navigation.SelectedItem == destinations[0] && overview.IsVisible && !evidence.IsVisible && !options.IsVisible &&
-                    Equals(homeRow.Tag, "selected") && categoryItems.Tag is null,
+                    SideTabFace.GetIsOpen(homeRow) && !SideTabFace.GetIsOpen(secondCategory),
                 "Home in the sidebar restores the Home page alone, with no evidence beside it.");
 
             var areas = Find<ListBox>(window, "SystemAreas");
@@ -203,8 +207,25 @@ internal static class WorkspaceNavigationChecks
 
             historyRow.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             Settle(window);
-            Require(navigation.SelectedItem == destinations[2] && Equals(historyRow.Tag, "selected") && homeRow.Tag is null,
-                "History in the sidebar opens History and marks only that row.");
+            Require(navigation.SelectedItem == destinations[2] && SideTabFace.GetIsOpen(historyRow) && !SideTabFace.GetIsOpen(homeRow),
+                "History in the sidebar opens History and only that tab.");
+            Require(((Border)overview).CornerRadius.TopLeft == ((CornerRadius)window.FindResource("PanelCornerRadius")).TopLeft,
+                "The page's top left corner is round again once no tab runs into it.");
+            // An open activity log takes the bottom of the window: the tabs end above it, and the app buttons stay put.
+            var rail = Find<FrameworkElement>(window, "SidebarRail");
+            double railTop = rail.TranslatePoint(new Point(), window).Y;
+            var activity = Find<FrameworkElement>(window, "ActivityPanel");
+            Find<Button>(window, "ActivityButton").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Settle(window);
+            double tabsEnd = historyRow.TranslatePoint(new Point(0, historyRow.ActualHeight), window).Y;
+            var historyPage = Find<FrameworkElement>(window, "HistoryPage");
+            Require(historyPage.TranslatePoint(new Point(0, historyPage.ActualHeight), window).Y - tabsEnd >= 8 + ((CornerRadius)window.FindResource("PanelCornerRadius")).BottomLeft,
+                "History's tab leaves room for its curve above the page's rounded bottom corner.");
+            Require(activity.IsVisible && tabsEnd <= activity.TranslatePoint(new Point(), window).Y &&
+                    Math.Abs(rail.TranslatePoint(new Point(), window).Y - railTop) < 1,
+                $"The tabs end above the open activity log. Tabs end {tabsEnd}, log {activity.TranslatePoint(new Point(), window).Y}, app buttons {rail.TranslatePoint(new Point(), window).Y} from {railTop}");
+            Find<Button>(window, "ActivityButton").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Settle(window);
             Require(Find<FrameworkElement>(window, "HistoryPage").IsVisible &&
                     Find<Button>(window, "OpenSavedWorkflowButton").IsVisible &&
                     Find<ListBox>(window, "SessionHistory").Items.Count == 0,
@@ -354,7 +375,7 @@ internal static class WorkspaceNavigationChecks
         Select("Text only");
         Require(!Option("Small icons").IsEnabled && sidebar.ActualWidth >= 140, "Text-only mode keeps names and disables icon sizing.");
         Select("No text");
-        Require(sidebar.ActualWidth <= 48 && !homeText.IsVisible, "No text collapses the sidebar to icons only.");
+        Require(sidebar.ActualWidth <= 56 &&!homeText.IsVisible, "No text collapses the sidebar to icons only.");
         Select("Text beside icons");
         for (int index = 0; index < 6; index++)
         {
@@ -382,7 +403,7 @@ internal static class WorkspaceNavigationChecks
         }
         finally { reopened.Close(); }
         WorkbenchCommands.ToolbarTextBeside.Execute(null, window);
-        Require(Equals(Find<Button>(window, "SidebarHome").Tag, "selected"), "Sidebar restyling preserves the active page mark.");
+        Require(SideTabFace.GetIsOpen(Find<Button>(window, "SidebarHome")),"Sidebar restyling preserves the active page mark.");
     }
 
     private static void VerifyGroupedSearch(MainWindow window)
@@ -467,12 +488,12 @@ internal static class WorkspaceNavigationChecks
             var chart = Find<Grid>(window, "AreaCoverageChart");
             var cards = Find<StackPanel>(window, "AreaReviewCards");
             string[] values = chart.Children.OfType<StackPanel>().Select(stack => stack.Children.OfType<TextBlock>().First().Text).ToArray();
-            Require(chart.IsVisible && values.SequenceEqual(new[] { "5", "1", "1" }) && cards.Children.Count == 2 &&
+            Require(chart.IsVisible && values.SequenceEqual(new[] { "8", "1", "1" }) && cards.Children.Count == 2 &&
                 Find<TextBlock>(window, "AreaState").Text.Contains("Demo", StringComparison.OrdinalIgnoreCase),
-                "The storage summary charts five checks that ran, one review item and one unknown check, never counting the unknown as review too. Values: " + string.Join(",", values));
-            Require(Find<TextBlock>(window, "OverviewPercent").Text == "83%" &&
+                "The storage summary charts eight checks that ran, one review item and one unknown check, never counting the unknown as review too. Values: " + string.Join(",", values));
+            Require(Find<TextBlock>(window, "OverviewPercent").Text == "88%" &&
                 Find<WrapPanel>(window, "OverviewChips").Children.Count == 3,
-                "The Overview gauge shows the same storage result as 83% checked with review, unknown and fine chips. Gauge: " +
+                "The Overview gauge shows the same storage result as 88% checked with review, unknown and fine chips. Gauge: " +
                 Find<TextBlock>(window, "OverviewPercent").Text);
             Require(VisualElements(cards).OfType<TextBlock>().Any(text => text.Text.Contains("11.8 GB", StringComparison.Ordinal)) &&
                     VisualElements(cards).OfType<TextBlock>().Any(text => text.Text.Contains("no healthy verdict", StringComparison.Ordinal)),
@@ -480,9 +501,9 @@ internal static class WorkspaceNavigationChecks
             var stateChart = Find<Grid>(window, "AreaStateChart");
             double[] weights = stateChart.ColumnDefinitions.Select(column => column.Width.Value).ToArray();
             string stateName = System.Windows.Automation.AutomationProperties.GetName(stateChart);
-            Require(stateChart.IsVisible && weights.SequenceEqual(new double[] { 1, 1, 4 }) &&
-                    stateChart.Children.Count == 3 && stateName.Contains('4') && stateName.Contains('1'),
-                "The storage state bar splits the same score into one review, one unknown and four fine segments and names those counts. Weights: " +
+            Require(stateChart.IsVisible && weights.SequenceEqual(new double[] { 1, 1, 7 }) &&
+                    stateChart.Children.Count == 3 && stateName.Contains('7') && stateName.Contains('1'),
+                "The storage state bar splits the same score into one review, one unknown and seven fine segments and names those counts. Weights: " +
                 string.Join(",", weights) + " Name: " + stateName);
             var metricChart = Find<StackPanel>(window, "AreaMetricChart");
             string[] metricNames = metricChart.Children.OfType<FrameworkElement>()

@@ -60,7 +60,8 @@ public partial class MainWindow
         RefreshPageVisibility();
         if (open != wasOpen && IsVisible && System.Windows.SystemParameters.ClientAreaAnimation)
         {
-            var shown = open ? (FrameworkElement)TerminalPanel : ContentPane;
+            // Opening slides what is on the page and not the page, which is joined to its sidebar tab.
+            var shown = open ? TerminalPanel.Child : ContentPane;
             var slide = new System.Windows.Media.TranslateTransform();
             shown.RenderTransform = slide;
             slide.BeginAnimation(System.Windows.Media.TranslateTransform.XProperty,

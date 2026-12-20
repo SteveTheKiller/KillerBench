@@ -67,7 +67,7 @@ public partial class MainWindow
         // Every run turns Stop on and off itself, so the area tab follows the button rather than each run.
         CancelButton.IsEnabledChanged += (_, _) => RefreshCheckActions();
         // The row's offset changes at the next layout, so the page's corner is fitted once it has.
-        CheckTabs.AddHandler(ScrollViewer.ScrollChangedEvent, new ScrollChangedEventHandler((_, _) => FitCheckTabJoin()));
+        CheckTabs.AddHandler(ScrollViewer.ScrollChangedEvent, new ScrollChangedEventHandler((_, _) => FitPageCorner()));
         ThemeManager.ThemeChanged += OnCheckTabThemeChanged;
         Closed += (_, _) => ThemeManager.ThemeChanged -= OnCheckTabThemeChanged;
     }
@@ -150,7 +150,7 @@ public partial class MainWindow
         }
         finally { switchingCheckTab = false; }
         RefreshCheckResultsButton();
-        FitCheckTabJoin();
+        FitPageCorner();
         CheckTabs.ScrollIntoView(tab);
     }
 
@@ -240,18 +240,19 @@ public partial class MainWindow
         double panel = TryFindResource("PanelCornerRadius") is CornerRadius corner ? corner.TopLeft : 6;
         double top = panel > 0 ? Math.Max(panel, 8) : 0;
         Resources["CheckTabCornerRadius"] = new CornerRadius(top, top, 0, 0);
-        FitCheckTabJoin();
+        FitPageCorner();
     }
 
-    /// <summary>When the first tab is active and sits at the page's left edge, the page squares its top-left corner so
-    /// the tab's side runs straight down into the page's side.</summary>
-    private void FitCheckTabJoin()
+    /// <summary>The page squares its top-left corner while a tab runs straight into it there: the first check tab
+    /// above it, at the page's left edge, or the sidebar's Home tab beside it.</summary>
+    private void FitPageCorner()
     {
-        if (ToolCard is null || TerminalPanel is null || CheckTabs is null) return;
+        if (ToolCard is null || TerminalPanel is null || OverviewPage is null || CheckTabs is null) return;
         double panel = TryFindResource("PanelCornerRadius") is CornerRadius corner ? corner.TopLeft : 6;
         bool scrolled = CheckTabs.Template?.FindName("CheckTabScroll", CheckTabs) is ScrollViewer { HorizontalOffset: > 0.5 };
-        bool joined = CheckTabs.Visibility == Visibility.Visible && CheckTabs.SelectedIndex == 0 && !scrolled;
-        foreach (var page in new[] { ToolCard, TerminalPanel })
+        bool joined = CheckTabs.Visibility == Visibility.Visible ? CheckTabs.SelectedIndex == 0 && !scrolled
+            : Controls.SideTabFace.GetIsOpen(SidebarHome);
+        foreach (var page in new[] { ToolCard, TerminalPanel, OverviewPage })
         {
             if (joined)
             {

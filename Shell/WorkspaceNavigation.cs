@@ -128,7 +128,6 @@ public partial class MainWindow
         ConsoleBank.Visibility = Show("Tools");
         // The tabs belong to the Tools page and stay over a report that swaps in on it.
         CheckTabs.Visibility = page == "Tools" ? Visibility.Visible : Visibility.Collapsed;
-        FitCheckTabJoin();
         RefreshSidebarSelection();
     }
 
@@ -196,8 +195,8 @@ public partial class MainWindow
 
     private void FitInitialOverviewHeight()
     {
-        // The page shares the width with the sidebar and its 8px gap.
-        double width = Math.Max(220, (Width - 40) / appScale - LeftPanel.Width - 8 - OverviewScroll.Padding.Left - OverviewScroll.Padding.Right);
+        // The page shares the width with the sidebar, which runs 1px over the page's left line.
+        double width = Math.Max(220, (Width - 40) / appScale - LeftPanel.Width + 1 -OverviewScroll.Padding.Left - OverviewScroll.Padding.Right);
         // Measure the whole scroll content (hero, map hint and map) so nothing on the page is left out of the sum.
         var page = (FrameworkElement)OverviewScroll.Content;
         // A Height left over from a larger window would inflate the sum; FitSystemMap sets it again after layout.

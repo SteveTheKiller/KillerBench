@@ -2223,8 +2223,8 @@ internal static class Program
                 }
             }
             applyLocale.Invoke(null, new[] { englishLocale });
-            Require(((Border)window.FindName("LeftPanel")).Style != window.FindResource("Panel") && ((Border)window.FindName("LeftPanel")).Background == window.FindResource("SidebarPaneBrush"),
-                "The horizontal Tools strip retains its established themed surface");
+            Require(((Border)window.FindName("LeftPanel")).Style != window.FindResource("Panel") && ((Border)window.FindName("LeftPanel")).Background == System.Windows.Media.Brushes.Transparent,
+                "The sidebar's tabs stand on the window itself, as the tabs along the top do");
             Require(((TextBox)window.FindName("PathBox")).Padding.Top <= 3, "Compact text input padding");
             window.UpdateLayout();
             var retainedSampleSources = ((ListBox)window.FindName("SourcesList")).Items.Cast<ListBoxItem>()

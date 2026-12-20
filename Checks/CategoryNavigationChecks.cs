@@ -7,6 +7,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
+using KillerBench.Controls;
 using KillerBench.Services;
 
 internal static class CategoryNavigationChecks
@@ -83,17 +84,18 @@ internal static class CategoryNavigationChecks
             VerifyKeyboard(window, list, scroll, viewport, expectOverflow: false);
 
             var first = Item(list, 0);
-            Require(first.IsKeyboardFocusWithin && Face(first).BorderBrush == window.FindResource("PrimaryBrush"),
-                "Keyboard focus has the family accent outline");
-            Require(Face(first).Background == window.FindResource("SelectionBg") && first.Foreground == window.FindResource("SelectionFg"),
-                "Selection retains the existing theme fill and readable foreground");
+            Require(first.IsKeyboardFocusWithin && Face(first).IsKeyed && first.Foreground == window.FindResource("PrimaryBrush"),
+                "Keyboard focus gives the tab the family accent");
+            Require(Enumerable.Range(0, list.Items.Count).Count(index => SideTabFace.GetIsOpen(Item(list, index))) == 1 && SideTabFace.GetIsOpen(first),
+                "The current area's tab is the only open one");
+            VerifyTitles(window);
             var hover = Item(list, 1);
             var mouseOverKey = (DependencyPropertyKey)typeof(UIElement).GetField("IsMouseOverPropertyKey", BindingFlags.NonPublic | BindingFlags.Static)!.GetValue(null)!;
             hover.SetValue(mouseOverKey, true);
             try
             {
                 Settle(window);
-                Require(Face(hover).Background == window.FindResource("RowHoverBrush"), "Hover trigger retains the family row color");
+                Require(Face(hover).IsHot && !SideTabFace.GetIsOpen(hover), "Pointing at a closed tab shows its line and opens nothing");
                 Capture(strip, Path.Combine(output, "short-selected-hover-focus.png"));
             }
             finally { hover.SetValue(mouseOverKey, false); }
@@ -129,7 +131,10 @@ internal static class CategoryNavigationChecks
         Require(strip.IsVisible && tools.IsVisible && !evidence.IsVisible, "Tools shows the sidebar beside the tool pane alone, with output swapped out");
         Rect stripBounds = BoundsIn(strip, window);
         Rect toolBounds = BoundsIn(tools, window);
-        Require(stripBounds.Right <= toolBounds.Left + 1 && stripBounds.Top <= toolBounds.Top + 1 && stripBounds.Bottom >= toolBounds.Bottom - 1,
+        double scale = ((FrameworkElement)window.FindName("ScaleHost")).LayoutTransform is ScaleTransform zoom ? zoom.ScaleX : 1;
+        Require(Math.Abs(stripBounds.Right - toolBounds.Left - scale) < .6,
+            $"The sidebar's tabs cover the page's 1px left line, so the open tab joins its page. Sidebar {stripBounds}, page {toolBounds}");
+        Require(stripBounds.Top <= toolBounds.Top + 1 && stripBounds.Bottom >= toolBounds.Bottom - 1,
             $"The sidebar runs down the left of the tool pane, at least as tall as it. Sidebar {stripBounds}, page {toolBounds}");
     }
 
@@ -202,6 +207,26 @@ internal static class CategoryNavigationChecks
             "Home selects Diagnostics and reveals the entire first button at the top");
     }
 
+    // A closed tab's title is quieter than the open one's, and still has to read on whatever is behind it.
+    private static void VerifyTitles(Window window)
+    {
+        var faint = new List<string>();
+        int measured = 0;
+        foreach (var theme in Enum.GetValues<Theme>())
+        {
+            ThemeManager.Apply(theme);
+            var title = (SolidColorBrush)window.FindResource("SideTabTextBrush");
+            string behind = theme == Theme.SE98 ? "TabInactiveBrush" : "BackgroundBrush";
+            if (window.FindResource(behind) is not SolidColorBrush face) continue;
+            measured++;
+            double contrast = ColorContrast.Contrast(title.Color, face.Color);
+            if (contrast < 4.5) faint.Add($"{theme} {contrast:0.00}");
+        }
+        ThemeManager.Apply(Theme.Dark);
+        Settle(window);
+        Require(measured > 0 && faint.Count == 0, $"Every closed tab's title reads at 4.5:1. {measured} themes measured, too faint: " + string.Join("; ", faint));
+    }
+
     private static void SendKey(ListBoxItem item, Key key)
     {
         item.RaiseEvent(new KeyEventArgs(Keyboard.PrimaryDevice, PresentationSource.FromVisual(item), 0, key)
@@ -219,7 +244,7 @@ internal static class CategoryNavigationChecks
         element.TransformToAncestor(ancestor).TransformBounds(new Rect(element.RenderSize));
 
     private static ListBoxItem Item(ListBox list, int index) => (ListBoxItem)list.ItemContainerGenerator.ContainerFromIndex(index);
-    private static Border Face(ListBoxItem item) => (Border)item.Template.FindName("CategoryFace", item);
+    private static SideTabFace Face(ListBoxItem item) => Descendants<SideTabFace>(item).Single();
     private static IEnumerable<T> Descendants<T>(DependencyObject parent) where T : DependencyObject
     {
         for (int index = 0; index < VisualTreeHelper.GetChildrenCount(parent); index++)

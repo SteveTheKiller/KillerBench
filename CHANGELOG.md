@@ -1,5 +1,13 @@
 # KillerBench Changelog
 
+## [1.2.2] - Unreleased
+
+1.2.2 turns the sidebar into tabs that join the page.
+
+### Changed
+
+- Home, the areas and History are tabs down the left, and the open one runs into its page like the tabs along the top, instead of a filled button. The activity log opens beside the app buttons, under the tabs.
+
 ## [1.2.1] - 2026-12-19
 
 1.2.1 replaces the result cards with a table.

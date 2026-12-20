@@ -65,6 +65,21 @@ namespace KillerBench.Services
             // The scroll shadow's strength, as KillerUI's current ThemeManager.cs sets it: a theme with no edge fade
             // has no shadow. Remove this line when that file is next synced.
             if (!d.Contains("EdgeShadowOpacity")) d["EdgeShadowOpacity"] = d["EdgeFadeOpacity"];
+            // A closed sidebar tab's title. Windows 98 wrote every tab's title in black, and gray is hard to read on its gray.
+            ThemeManager.Mirror(d, "SideTabTextBrush", theme == Theme.SE98 ? "TextBrush" : "MutedTextBrush");
+            // The line under a closed tab with the pointer on it, as KillerUI's current ThemeManager.cs sets it: the open
+            // tab's accent line drained to gray and dimmed, no darker than 150 on a dark surface. Remove this when that
+            // file is next synced.
+            if (!d.Contains("TabHoverLineBrush"))
+            {
+                var ring = BrushColor(d, "TabActiveRingBrush", Colors.Transparent);
+                byte gray = (byte)Math.Round((Math.Max(ring.R, Math.Max(ring.G, ring.B)) + Math.Min(ring.R, Math.Min(ring.G, ring.B))) / 2.0);
+                var face = BrushColor(d, "SurfaceBrush", Colors.Black);
+                if (0.299 * face.R + 0.587 * face.G + 0.114 * face.B <= 140 && gray < 150) gray = 150;
+                var hover = new SolidColorBrush(Color.FromArgb(ring.A, gray, gray, gray)) { Opacity = 0.75 };
+                hover.Freeze();
+                d["TabHoverLineBrush"] = hover;
+            }
             ApplyConsoleTokens(d);
             // The state words in a report. A dot or a stripe can be fainter than a word, so these start from the same
             // colors and move only as far as 4.5:1 needs on both row faces of the results table.
