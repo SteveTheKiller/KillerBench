@@ -169,7 +169,8 @@ internal static class FilePickerListingChecks
             arabic = "\u062A\u0642\u0631\u064A\u0631 \u0627\u0644\u062A\u0634\u062E\u064A\u0635 \u0627\u0644\u0637\u0648\u064A\u0644 \u062C\u062F\u0627 \u0644\u0644\u062C\u0647\u0627\u0632 \u0627\u0644\u062B\u0627\u0646\u064A \u0641\u064A \u0627\u0644\u0645\u062E\u062A\u0628\u0631";
         var faults = new List<string>();
         foreach (string key in new[] { "RowTemplate", "IconTemplate", "DetailsTemplate" })
-            foreach (var (name, window) in new[] { (english, FlowDirection.LeftToRight), (english, FlowDirection.RightToLeft), (arabic, FlowDirection.RightToLeft), ("Report " + arabic, FlowDirection.RightToLeft) })
+            foreach (string name in new[] { english, arabic, "Report " + arabic, arabic + ".pdf" })
+            foreach (var window in new[] { FlowDirection.LeftToRight, FlowDirection.RightToLeft })
             {
                 var row = (FrameworkElement)((DataTemplate)app.FindResource(key)).LoadContent();
                 row.DataContext = new PickerEntry(name, Path.Combine(root, "name"), false, 1, DateTime.MinValue);
@@ -189,7 +190,8 @@ internal static class FilePickerListingChecks
                 var words = last.Where(run => run.Text.Any(char.IsLetter)).ToArray();
                 if (dots.Length != 1 || words.Length == 0) { faults.Add($"{what}: expected a cut-off line with its dots, found {string.Join(" | ", last.Select(run => run.Text))}."); continue; }
                 bool dotsRight = dots[0].Place.Left > words.Max(run => run.Place.Left);
-                if (dotsRight != (name == english)) faults.Add($"{what}: the dots are on the {(dotsRight ? "right" : "left")}.");
+                // A name that mixes both ways ends where its window does, because its parts would change places.
+                if (dotsRight != (name == english || (name != arabic && window == FlowDirection.LeftToRight))) faults.Add($"{what}: the dots are on the {(dotsRight ? "right" : "left")}.");
                 if (key != "IconTemplate")
                 {
                     double start = window == FlowDirection.LeftToRight ? last.Min(run => run.Place.Left) - 24 : width - 24 - last.Max(run => run.Place.Right);
