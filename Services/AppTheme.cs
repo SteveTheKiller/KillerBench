@@ -54,6 +54,8 @@ namespace KillerBench.Services
             if (ThemeManager.SupportsAccents(theme))
                 Merge(d, $"Themes/App/Accents/{FileName(theme)}/{accent}.xaml", overwrite: true);
             Merge(d, "Themes/App/Defaults.xaml", overwrite: false);
+            // The family gap under a toolbar icon grows in Chinese, Japanese and Korean. Here it is 2 in every language.
+            if (!d.Contains("ToolbarCaptionUnderMargin")) d["ToolbarCaptionUnderMargin"] = new Thickness(0, 2, 0, 0);
         }
 
         // After the family contract: tokens KillerBench's own views build from family ones.
@@ -62,24 +64,8 @@ namespace KillerBench.Services
             // Report cards and metric tiles. 98SE draws them as white client areas inside its gray pane.
             ThemeManager.Mirror(d, "ReportCardBrush", "SurfaceBrush");
             ThemeManager.Mirror(d, "ReportMetricBrush", "PaneBrush");
-            // The scroll shadow's strength, as KillerUI's current ThemeManager.cs sets it: a theme with no edge fade
-            // has no shadow. Remove this line when that file is next synced.
-            if (!d.Contains("EdgeShadowOpacity")) d["EdgeShadowOpacity"] = d["EdgeFadeOpacity"];
             // A closed sidebar tab's title. Windows 98 wrote every tab's title in black, and gray is hard to read on its gray.
             ThemeManager.Mirror(d, "SideTabTextBrush", theme == Theme.SE98 ? "TextBrush" : "MutedTextBrush");
-            // The line under a closed tab with the pointer on it, as KillerUI's current ThemeManager.cs sets it: the open
-            // tab's accent line drained to gray and dimmed, no darker than 150 on a dark surface. Remove this when that
-            // file is next synced.
-            if (!d.Contains("TabHoverLineBrush"))
-            {
-                var ring = BrushColor(d, "TabActiveRingBrush", Colors.Transparent);
-                byte gray = (byte)Math.Round((Math.Max(ring.R, Math.Max(ring.G, ring.B)) + Math.Min(ring.R, Math.Min(ring.G, ring.B))) / 2.0);
-                var face = BrushColor(d, "SurfaceBrush", Colors.Black);
-                if (0.299 * face.R + 0.587 * face.G + 0.114 * face.B <= 140 && gray < 150) gray = 150;
-                var hover = new SolidColorBrush(Color.FromArgb(ring.A, gray, gray, gray)) { Opacity = 0.75 };
-                hover.Freeze();
-                d["TabHoverLineBrush"] = hover;
-            }
             ApplyConsoleTokens(d);
             // The state words in a report. A dot or a stripe can be fainter than a word, so these start from the same
             // colors and move only as far as 4.5:1 needs on both row faces of the results table.

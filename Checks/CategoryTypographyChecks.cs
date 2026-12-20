@@ -28,7 +28,7 @@ internal static class CategoryTypographyChecks
                 ThemeManager.Apply(theme);
                 window.UpdateLayout();
                 var uiFont = (FontFamily)window.FindResource("UiFont");
-                var expected = theme == Theme.SE98 ? new FontFamily("Microsoft Sans Serif") :
+                var expected = theme == Theme.SE98 ? new FontFamily("Microsoft Sans Serif, Segoe UI, Microsoft JhengHei UI, Nirmala UI") :
                     new FontFamily(new Uri("pack://application:,,,/KillerBench;component/"), UiStack);
                 Require(uiFont.Equals(expected), $"{theme} retains the approved UI face and fallback stack");
                 RenderedTypographyChecks.VerifySubtitle(window);

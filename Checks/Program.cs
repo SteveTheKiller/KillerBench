@@ -207,6 +207,7 @@ internal static class Program
             if (args is ["--only", "desktop-state"]) return DesktopOperationStateChecks.Run(args);
             if (args is ["--only", "capability-desktop"]) return CapabilityDesktopChecks.Run();
             if (args is ["--only", "picker-no-window"]) return FilePickerListingChecks.Run();
+            if (args is ["--only", "interface-fonts"]) return InterfaceFontChecks.Run();
             if (args is ["--only", "repair-capabilities"])
             {
                 RepairCapabilityChecks.RunAsync(Path.GetTempPath()).GetAwaiter().GetResult();

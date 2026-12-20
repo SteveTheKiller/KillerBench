@@ -38,18 +38,20 @@ namespace KillerBench.Services
         /// <summary>The interface language the font stacks are built for, a culture name such as "zh-CN".</summary>
         internal static string UiLanguage { get; private set; } = "en-US";
         internal static FontFamily KillerSansUiStack { get; private set; } = UiStack(UiLanguage);
-        internal static readonly FontFamily KillerSansFont = new(new Uri("pack://application:,,,/"), "./Fonts/#Killer Sans");
+        internal static readonly FontFamily KillerSansFont = UiFontStack.Family(new Uri("pack://application:,,,/"), "./Fonts/#Killer Sans");
         internal static FontFamily LacquerHeadingStack { get; private set; } = HeadingStack(UiLanguage);
         // The title bar's file name: Killer Sans over the language's fallbacks, so a CJK name is not left to the
         // system default face.
         internal static FontFamily KillerSansTitleStack { get; private set; } = TitleStack(UiLanguage);
 
+        // The title and heading stacks draw CJK characters at UiFontStack.CjkScale against their Latin text (#490).
+        // The UI stack keeps CJK at full size: menus, dialogs and buttons draw at 10 to 13, where 90% clogs the strokes.
         private static FontFamily UiStack(string language) =>
-            new(new Uri($"pack://application:,,,/{AssemblyName};component/"), UiFontStack.For(language));
+            UiFontStack.Family(new Uri($"pack://application:,,,/{AssemblyName};component/"), UiFontStack.For(language));
         private static FontFamily TitleStack(string language) =>
-            new(new Uri("pack://application:,,,/"), UiFontStack.Title(language));
+            UiFontStack.Family(new Uri("pack://application:,,,/"), UiFontStack.ScaledTitle(language));
         private static FontFamily HeadingStack(string language) =>
-            new(new Uri("pack://application:,,,/"), UiFontStack.Heading(language));
+            UiFontStack.Family(new Uri("pack://application:,,,/"), UiFontStack.ScaledHeading(language));
 
         /// <summary>
         /// Builds the font stacks for an interface language and republishes the theme when they
@@ -58,7 +60,7 @@ namespace KillerBench.Services
         /// </summary>
         internal static void SetUiLanguage(string language)
         {
-            bool changed = UiFontStack.For(language) != UiFontStack.For(UiLanguage);
+            bool changed = UiFontStack.ScaledFor(language) != UiFontStack.ScaledFor(UiLanguage);
             UiLanguage = language;
             if (!changed) return;
             KillerSansUiStack = UiStack(language);
@@ -76,7 +78,7 @@ namespace KillerBench.Services
         public static double Radius(string key, double fallback)
         {
             var v = System.Windows.Application.Current?.TryFindResource(key);
-            if (v is System.Windows.CornerRadius cr) return cr.TopLeft;
+            if (v is CornerRadius cr) return cr.TopLeft;
             if (v is double d) return d;
             return fallback;
         }
@@ -264,6 +266,9 @@ namespace KillerBench.Services
             var merged = app.Resources.MergedDictionaries;
             if (merged.Count > 0) merged[0] = combined;
             else merged.Add(combined);
+            // Text laid out while a theme without the accent outline showed was set aside; a switch
+            // to Light/Yellow or Light/Orange has to outline it now, not only text created afterward.
+            KillerFamily.Theming.AccentShadow.Refresh();
         }
 
         /// <summary>The app's first-run theme, for a standalone installer window that saves nothing.</summary>
@@ -517,6 +522,14 @@ namespace KillerBench.Services
             // have restyled every secondary button in the app.
             Mirror("ChipFaceBrush", "PaneBrush");
             Mirror("ChipHoverBrush", "RowHoverBrush");
+            // #490: a theme that names one face (98SE's Microsoft Sans Serif) has no CJK glyphs,
+            // so Chinese and Japanese file names fell to the system default face. The face keeps
+            // its look for Latin text and hands CJK to the language's own face at full size, like the
+            // UI stack.
+            foreach (string fontKey in new[] { "ChromeFontFamily", "UiFont", "MonoFont", "MenuFontFamily" })
+                if (combined.Contains(fontKey) && combined[fontKey] is FontFamily stated
+                    && stated.Source != null && stated.Source.IndexOf('#') < 0)
+                    combined[fontKey] = new FontFamily(UiFontStack.WithFallbacks(stated.Source, UiLanguage));
             SetIfAbsent("ChromeFontFamily", KillerSansUiStack);
             SetIfAbsent("DialogWordmarkVisibility", Visibility.Visible);
             SetIfAbsent("DialogPlainTitleVisibility", Visibility.Collapsed);
@@ -540,6 +553,12 @@ namespace KillerBench.Services
             SetIfAbsent("ThemeCommandRowPadding", new Thickness(14, 5, 6, 5));
             SetIfAbsent("ThemeFlyoutInnerMargin", new Thickness(15, 7, 5, 7));
             SetIfAbsent("AccentStripDotMargin", new Thickness(0, 0, 0, 8));
+            // The two-column language lists (the locale picker and any other language list) share one
+            // row spacing: the gap under a row and the top and bottom padding inside it. On the card
+            // themes it is the flyout rows' spacing; 98SE sets its own, between its 18px menu rows and
+            // the card themes' (Steve 2026-11-26).
+            SetIfAbsent("LanguageRowMargin", new Thickness(0, 0, 0, 8));
+            SetIfAbsent("LanguageRowPadding", new Thickness(0, 4, 0, 4));
             // The icon rail column. 98SE narrows it to hug the 20px rail buttons.
             SetIfAbsent("RailColumnWidth", new GridLength(24));
             // The confirm dialog's body inset, checkbox gaps and button row. 98SE packs them
@@ -549,14 +568,17 @@ namespace KillerBench.Services
             SetIfAbsent("ConfirmCheckMargin", new Thickness(0, 8, 0, 0));
             SetIfAbsent("ConfirmButtonsMargin", new Thickness(16, 0, 16, 16));
             SetIfAbsent("ConfirmButtonGap", new Thickness(0, 0, 8, 0));
-            SetIfAbsent("DialogButtonHeight", 28.0);
+            SetIfAbsent("DialogButtonHeight", 26.0);
             SetIfAbsent("DialogContentMargin", new Thickness(0));
             // A dialog body's inset inside the card: the family 8, and 1 on 98SE (98SE.xaml).
             SetIfAbsent("DialogBodyMargin", new Thickness(8));
             SetIfAbsent("DialogOuterBorderThickness", new Thickness(1));
             // Right 2: the card themes' close X has no visible face, so it reads against the card's
             // corner and sits as far in from the right edge as down from the top (16 px).
-            SetIfAbsent("DialogTitleBarPadding", new Thickness(6, 0, 2, 0));
+            // Left 2: the caption icon sits as far in from the card's left edge as down from its top
+            // (the 27px icon centered in the 32px band), so it reads centered in the corner, as
+            // FileDialog's PickerTitleRow and KillerPDF 1.9.7's DialogFrame place it.
+            SetIfAbsent("DialogTitleBarPadding", new Thickness(2, 0, 2, 0));
             SetIfAbsent("DialogFieldMargin", new Thickness(16, 12, 16, 0));
             // 10, the halo every dialog already reserved for its drop shadow. 98SE sets 0: it
             // casts no shadow, and an invisible 10px gutter would put the resize grab outside
@@ -603,10 +625,12 @@ namespace KillerBench.Services
             combined["DialogCaptionRow36"] = dialogCaptionBand ? bandRow : new GridLength(36);
             // Their caption padding: 16 or 14 a side on the card themes, and the confirm dialog's
             // own caption padding on a band theme so the X sits in the same place in every dialog.
-            var bandPadding = combined["DialogTitleBarPadding"] is Thickness tp ? tp : new Thickness(6, 0, 2, 0);
+            var bandPadding = combined["DialogTitleBarPadding"] is Thickness tp ? tp : new Thickness(2, 0, 2, 0);
             combined["DialogCaptionPadding16"] = dialogCaptionBand ? bandPadding : new Thickness(16, 0, 16, 0);
             combined["DialogCaptionPadding14"] = dialogCaptionBand ? bandPadding : new Thickness(14, 0, 14, 0);
             SetIfAbsent("EdgeFadeOpacity", 1.0);
+            // The scroll shadow over that fade. A theme with no fade has no shadow either.
+            SetIfAbsent("EdgeShadowOpacity", combined["EdgeFadeOpacity"]);
             // The EDITOR's selection strength (Editing/EditorControl.cs), distinct from
             // TextSelectionOpacity which is the plain TextBox one. 98SE states 0.75 with
             // EditorSelectionOverlay true - a solid Win98 navy block with white text - where
@@ -694,8 +718,8 @@ namespace KillerBench.Services
             // 'FontFamily'", the Mourning theme-switch crash.
             if (!combined.Contains("DetailsNameFont"))
                 combined["DetailsNameFont"] =
-                    Application.Current?.TryFindResource("BrandSansFont") as System.Windows.Media.FontFamily
-                    ?? new System.Windows.Media.FontFamily("Consolas");
+                    Application.Current?.TryFindResource("BrandSansFont") as FontFamily
+                    ?? new FontFamily("Consolas");
             // The About card's content inset - 0 like the old AboutCaptionMargin the wrapper
             // borrowed; 98SE adds top room under the caption band.
             SetIfAbsent("AboutContentMargin", new Thickness(0));
@@ -753,18 +777,18 @@ namespace KillerBench.Services
             // keeps the active padding: its ring brush is transparent, and even a transparent
             // 1px border kept the tab's fill out of its own edge column, which let the menu
             // bar's white top line show through as a stray white pixel.
-            SetIfAbsent("TabFocusThickness",      new Thickness(1, 3, 1, 0));
-            SetIfAbsent("TabFocusFirstThickness", new Thickness(0, 3, 1, 0));
-            SetIfAbsent("TabFocusLastThickness",  new Thickness(1, 3, 0, 0));
-            SetIfAbsent("TabFocusOnlyThickness",  new Thickness(0, 3, 0, 0));
+            SetIfAbsent("TabFocusThickness",      new Thickness(1, 1, 1, 0));
+            SetIfAbsent("TabFocusFirstThickness", new Thickness(0, 1, 1, 0));
+            SetIfAbsent("TabFocusLastThickness",  new Thickness(1, 1, 0, 0));
+            SetIfAbsent("TabFocusOnlyThickness",  new Thickness(0, 1, 0, 0));
             // Every tab padding below carries 2px more on top and 2px less below than the band
             // needs, so the icon and title sit level in the tab: the art and Killer Sans both
             // ride high in their boxes. Same total height, and the same top in every state, so
             // nothing jumps when a tab becomes active.
-            SetIfAbsent("TabFocusPadding",      new Thickness(1, 3, 4, 3));
-            SetIfAbsent("TabFocusFirstPadding", new Thickness(2, 3, 4, 3));
-            SetIfAbsent("TabFocusLastPadding",  new Thickness(1, 3, 5, 3));
-            SetIfAbsent("TabFocusOnlyPadding",  new Thickness(2, 3, 5, 3));
+            SetIfAbsent("TabFocusPadding",      new Thickness(1, 2, 4, 3));
+            SetIfAbsent("TabFocusFirstPadding", new Thickness(2, 2, 4, 3));
+            SetIfAbsent("TabFocusLastPadding",  new Thickness(1, 2, 5, 3));
+            SetIfAbsent("TabFocusOnlyPadding",  new Thickness(2, 2, 5, 3));
             Mirror("MonitorCellBrush", "MenuBackgroundBrush");
 
             // A terminal that overrides its BACKGROUND has to override its foreground and accent
@@ -867,6 +891,9 @@ namespace KillerBench.Services
             SetIfAbsent("ScrollArrowSize", 0.0);
             // 12, the width the ScrollBar style already used. 98SE asks for 16, a real Win98 bar.
             SetIfAbsent("ScrollBarThickness", 12.0);
+            // 2: a scroll viewport runs on under its horizontal bar, which floats over the
+            // content as the vertical one does. 98SE states 1, a reserved Win98 bar row.
+            SetIfAbsent("ScrollViewportRowSpan", 2);
             SetIfAbsent("ScrollThumbBrush", Transparent);
             SetIfAbsent("ScrollThumbHoverBrush", Transparent);
             // 4,0 - the inset the thumb already had, which is what makes it read as a slim
@@ -889,7 +916,7 @@ namespace KillerBench.Services
             // supplies its compact horizontal inset and state-aligned vertical padding.
             // Pulls the X into the tab's right padding, leaving 8px from the glyph to the edge.
             SetIfAbsent("TabCloseMargin", new Thickness(4, -4, -4, 0));
-            SetIfAbsent("TabPadding", new Thickness(2, 6, 5, 3));   // 2px lower: see TabFocusPadding
+            SetIfAbsent("TabPadding", new Thickness(2, 3, 5, 3));   // 2px lower: see TabFocusPadding
             // No PageBevel* keys: the tab page reuses the PaneBevel* set the sidebar well already
             // uses, so the two recesses are the same four Borders and cannot drift apart. A
             // single-ring PageBevel* pair was tried on 2026-08-09 and rejected - a Win98 recess is
@@ -942,7 +969,7 @@ namespace KillerBench.Services
             SetIfAbsent("ComboChevMargin", new Thickness(5, 0, 0, 0));
             SetIfAbsent("ComboChevGlyphMargin", new Thickness(0, 1, 0, 0));
             SetIfAbsent("ComboChevGlyph", "\uE70D");
-            SetIfAbsent("ComboChevFont", new System.Windows.Media.FontFamily("Segoe MDL2 Assets"));
+            SetIfAbsent("ComboChevFont", new FontFamily("Segoe MDL2 Assets"));
             // The footer STATUS cell's inner inset. Deliberately its own key rather than reusing
             // FooterCellPadding, which belongs to the version cell and carries a different number.
             // Default is the literal MainWindow.xaml had, so the twelve rounded themes do not move.
@@ -1068,8 +1095,11 @@ namespace KillerBench.Services
             double bar = combined["DialogTitleBarHeight"] is double barH ? barH : 32.0;
             SetIfAbsent("DialogCloseWidth", pickerCaption ? bar - 2 : 28.0);
             SetIfAbsent("DialogCloseHeight", pickerCaption ? bar - 4 : 26.0);
+            // Without a caption the bare X sits as far in from the card's right edge as its centre
+            // sits below the card's top, the same corner as the overlay cards' X (AboutCloseMargin).
+            // Flush right it sat 2px closer to the side than to the top (Steve 2026-11-26).
             SetIfAbsent("DialogCaptionButtonsMargin", new Thickness(0, 0,
-                combined["CaptionButtonsMargin"] is Thickness pickerButtons ? pickerButtons.Right : 0, 0));
+                !pickerCaption ? 2 : combined["CaptionButtonsMargin"] is Thickness pickerButtons ? pickerButtons.Right : 0, 0));
             SetIfAbsent("TitleLogoMargin", combined.Contains("UseDialogCaption") && combined["UseDialogCaption"] is bool fc && fc
                 ? combined["TitleBarPadding"] : new Thickness(4, 0, 0, 0));
             if (!combined.Contains("TitleLogoTransform"))
@@ -1088,7 +1118,7 @@ namespace KillerBench.Services
             // the wordmark, falling back to Killer Sans UI for scripts Lacquer does not cover. 98SE keeps
             // Killer Sans. Secondary headings, the footer and the interface stay Killer Sans.
             SetIfAbsent("HeadingFont", combined.Contains("UseDialogCaption") && combined["UseDialogCaption"] is bool fh && fh
-                ? new FontFamily(new Uri("pack://application:,,,/"), "./Fonts/#Killer Sans") : LacquerHeadingStack);
+                ? KillerSansFont : LacquerHeadingStack);
             // KillerSearch is a product name, so it keeps Lacquer even on 98SE. The search box's own
             // section labels follow HeadingFont, except where 98SE sets them to its interface face.
             SetIfAbsent("SearchTitleFont", LacquerHeadingStack);
@@ -1101,12 +1131,11 @@ namespace KillerBench.Services
             // theme keeps its caption font beside its plain title.
             bool flatTitle = combined.Contains("UseDialogCaption") && combined["UseDialogCaption"] is bool ft && ft;
             SetIfAbsent("FileNameFont", flatTitle ? combined["ChromeFontFamily"] : KillerSansTitleStack);
+            // Every language keeps these sizes: the stacks scale CJK characters themselves (#490).
             SetIfAbsent("FileNameFontSize", flatTitle ? 11.0 : 18.0);
-            // The kit's toolbar captions read their sizes from these keys (Shell/ToolbarStyle.cs). KillerBench keeps
-            // the sizes and the 2px gap under a glyph it always had, in every language.
             SetIfAbsent("ToolbarCaptionFontSize", 16.0);
             SetIfAbsent("ToolbarCaptionUnderFontSize", 14.0);
-            SetIfAbsent("ToolbarCaptionUnderMargin", new Thickness(0, 2, 0, 0));
+            SetIfAbsent("ToolbarCaptionUnderMargin", new Thickness(0, UiFontStack.ToolbarCaptionUnderGap(UiLanguage), 0, 0));
             if (!combined.Contains("FileNameTransform"))
             {
                 // 1 puts the name's baseline on the wordmark's in the running app. Screenshots of the real title bar
@@ -1118,11 +1147,18 @@ namespace KillerBench.Services
             // The title bar lost 3px at the bottom. The file name takes a 3px top margin, so it stays centered
             // where it was and only the toolbar moves up. The logo row's offset lives in TitleLogoTransform.
             SetIfAbsent("FileNameMargin", new Thickness(16, flatTitle ? 0 : 3, 12, 0));
+            // The open database's button (TitleNameButton): an outline 21px tall in the 29px bar, or on a flat
+            // theme a raised caption button as tall as the others.
+            SetIfAbsent("TitleNameInset", flatTitle ? new Thickness(8, 0, 0, 0) : new Thickness(8, 4, 0, 4));
+            SetIfAbsent("TitleNameEdge", new Thickness(flatTitle ? 0 : 1));
             // The app (mono) slot: Killer Sans UI, the family UI face, over the Segoe stack. It is
             // completed here rather than in AppStyles.xaml so 98SE can state its own face; a font
             // picked in Fonts still overrides it from the top-level application dictionary.
             SetIfAbsent("MonoFont", KillerSansUiStack);
-            SetIfAbsent("TitleIconMargin", new Thickness(0, 0, 7, 0));
+            // Top 2: the dialog caption icons are pinned to the band's top (27 in 32 centered is
+            // 2.5, which rounds a pixel either way per dialog), 2 down matching DialogTitleBarPadding's
+            // 2 in, so the icon sits square in the corner.
+            SetIfAbsent("TitleIconMargin", new Thickness(0, 2, 7, 0));
             SetIfAbsent("TitleIconSize", 27.0);
             SetIfAbsent("TitleTextMargin", new Thickness(0));
             SetIfAbsent("TitleWordmarkBoldSize", 22.52);
@@ -1192,15 +1228,19 @@ namespace KillerBench.Services
                 // bare glyph always occupied (matching KillerNotes' card).
                 combined["AboutCloseWidth"]  = flat ? 16.0 : 28.0;
                 combined["AboutCloseHeight"] = flat ? 14.0 : 26.0;
-                combined["AboutCloseMargin"] = flat ? new Thickness(0, 5, 5, 0) : new Thickness(0, 6, 6, 0);
+                // The card X's centre sits 17px below the card's top and 17px in from its right,
+                // where the file picker's and the confirm dialog's X sit on their title rows, so
+                // every window's close lands in the same corner (Steve 2026-11-26: at 6,6 it sat
+                // 20 and 21 in, and read as randomly placed against the dialogs).
+                combined["AboutCloseMargin"] = flat ? new Thickness(0, 5, 5, 0) : new Thickness(0, 3, 2, 0);
 
                 // ...and the rest of the OverlayCloseButton split (Controls.xaml): the ordinary
                 // themes keep the card X's ORIGINAL look - muted U+2715, red glyph on hover, no
                 // fill - and 98SE gets the black bold E8BB on the gray caption-button face with
                 // no hover change at all.
                 combined["AboutCloseGlyph"] = flat ? "\uE8BB" : "\u2715";
-                combined["AboutCloseFont"]  = flat ? new System.Windows.Media.FontFamily("Segoe MDL2 Assets")
-                                                   : new System.Windows.Media.FontFamily("Segoe UI");
+                combined["AboutCloseFont"]  = flat ? new FontFamily("Segoe MDL2 Assets")
+                                                   : new FontFamily("Segoe UI");
                 // 8 on 98SE: the 16x14 caption button has a 2 px bevel all round, and at the old
                 // 11 the bold X filled the whole face, jammed against the left highlight and the
                 // bottom shadow. 8 draws it centered with the bevel clear, the Win98 proportion.
@@ -1239,7 +1279,7 @@ namespace KillerBench.Services
                 // template's 12px blur at FlyoutShadowOpacity, and the flyout cards' shared
                 // CardShadowEffect.
                 combined["MenuShadowOpacity"] = flat ? 1.0 : combined["FlyoutShadowOpacity"];
-                if (!combined.Contains("MenuFontFamily")) combined["MenuFontFamily"] = flat ? new FontFamily("Microsoft Sans Serif") : KillerSansUiStack;
+                if (!combined.Contains("MenuFontFamily")) combined["MenuFontFamily"] = flat ? new FontFamily(UiFontStack.WithFallbacks("Microsoft Sans Serif", UiLanguage)) : KillerSansUiStack;
                 if (!combined.Contains("MenuFontSize")) combined["MenuFontSize"] = flat ? 11.0 : 12.0;
                 if (!combined.Contains("MenuItemPadding")) combined["MenuItemPadding"] = new Thickness(8, 6, 10, 6);
                 if (flat)
@@ -1381,10 +1421,10 @@ namespace KillerBench.Services
                 // A flat theme gets none because a Win98 tab is identified by its bevel and join.
                 // The padding compensates either way so the title never shifts on activation.
                 if (!combined.Contains("TabStripeThickness"))
-                    combined["TabStripeThickness"] = flat ? new Thickness(0) : new Thickness(1, 3, 1, 0);
+                    combined["TabStripeThickness"] = flat ? new Thickness(0) : new Thickness(1, 1, 1, 0);
                 if (!combined.Contains("TabActivePadding"))
                     combined["TabActivePadding"] = flat ? new Thickness(12, 4, 5, 5)
-                                                        : new Thickness(1, 3, 4, 3);
+                                                        : new Thickness(1, 2, 4, 3);
 
                 // The tab's picture: larger on the rounded themes, overlapping the tab's padding by
                 // a pixel top and bottom so the tab keeps its height. 98SE keeps its 20px box.
@@ -1395,9 +1435,12 @@ namespace KillerBench.Services
                 // A TAB is the panel radius on its TOP corners only - the bottom two are where it
                 // joins the pane and must stay square. Derived so it tracks PanelCornerRadius and
                 // squares off automatically on a flat theme rather than needing its own token.
+                // A rounded theme's tab is at least 8px, the corner KillerPDF's redesigned tabs
+                // settled on (#528), so the tab reads rounder than the panels below it.
                 if (!combined.Contains("TabCornerRadius"))
                 {
                     double p = combined["PanelCornerRadius"] is CornerRadius pcr2 ? pcr2.TopLeft : 6.0;
+                    if (p > 0) p = Math.Max(p, 8.0);
                     combined["TabCornerRadius"] = new CornerRadius(p, p, 0, 0);
                 }
 
@@ -1453,6 +1496,62 @@ namespace KillerBench.Services
                     combined["TabActiveRingFadeBrush"] = fade;
                 }
                 else combined["TabActiveRingFadeBrush"] = combined["TabActiveRingBrush"];
+            }
+
+            // Split view: the unfocused pane's active tab keeps its accent line, desaturated to
+            // the accent's own gray (same brightness), so only the focused pane carries color (#528).
+            if (!combined.Contains("TabAccentDimBrush"))
+            {
+                if (combined["TabActiveRingBrush"] is SolidColorBrush ring)
+                {
+                    var c = ring.Color;
+                    byte gray = (byte)Math.Round(0.2126 * c.R + 0.7152 * c.G + 0.0722 * c.B);
+                    var dim = new SolidColorBrush(Color.FromArgb(c.A, gray, gray, gray));
+                    dim.Freeze();
+                    combined["TabAccentDimBrush"] = dim;
+                }
+                else combined["TabAccentDimBrush"] = combined["TabActiveRingBrush"];
+            }
+
+            // The hover line on a tab that isn't open: the accent line's place and fade, with the accent drained
+            // to gray and dimmed, so a hover shows the mark a click will give without looking like a second open
+            // tab. HSL lightness, not luminance: luminance turns a strong red into near black, which vanishes on
+            // the dark themes. 98SE's ring is transparent, so its tabs get no line.
+            if (!combined.Contains("TabHoverLineBrush"))
+            {
+                if (combined["TabActiveRingBrush"] is SolidColorBrush ring)
+                {
+                    var c = ring.Color;
+                    byte gray = (byte)Math.Round((Math.Max(c.R, Math.Max(c.G, c.B)) + Math.Min(c.R, Math.Min(c.G, c.B))) / 2.0);
+                    // A dark accent (Trash Polka's red) drains to a gray that barely shows on a dark theme, so a dark
+                    // surface lifts it to at least 150, as bright as Dark's own line. A light surface keeps the darker gray.
+                    var face = (combined.Contains("SurfaceBrush") ? combined["SurfaceBrush"] : null) as SolidColorBrush;
+                    bool lightFace = face != null && 0.299 * face.Color.R + 0.587 * face.Color.G + 0.114 * face.Color.B > 140;
+                    if (!lightFace && gray < 150) gray = 150;
+                    var hover = new SolidColorBrush(Color.FromArgb(c.A, gray, gray, gray)) { Opacity = 0.75 };
+                    hover.Freeze();
+                    combined["TabHoverLineBrush"] = hover;
+                }
+                else combined["TabHoverLineBrush"] = Brushes.Transparent;
+            }
+
+            // The divider between inactive tabs fades out toward the top, so the tabs read as one
+            // strip that only splits near the card (#528). 98SE keeps its solid frame.
+            if (!combined.Contains("TabDividerFadeBrush"))
+            {
+                bool flatDivider = combined.Contains("UseDialogCaption") && combined["UseDialogCaption"] is bool flatTheme && flatTheme;
+                if (!flatDivider && combined.Contains("PaneEdgeBrush") && combined["PaneEdgeBrush"] is SolidColorBrush divider)
+                {
+                    var c = divider.Color;
+                    var fade = new LinearGradientBrush { StartPoint = new Point(0, 0), EndPoint = new Point(0, 1) };
+                    fade.GradientStops.Add(new GradientStop(Color.FromArgb(0, c.R, c.G, c.B), 0));
+                    fade.GradientStops.Add(new GradientStop(c, 0.6));
+                    fade.GradientStops.Add(new GradientStop(c, 1));
+                    fade.Freeze();
+                    combined["TabDividerFadeBrush"] = fade;
+                }
+                else if (combined.Contains("PaneEdgeBrush"))
+                    combined["TabDividerFadeBrush"] = combined["PaneEdgeBrush"];
             }
 
             // A flat-theme checkbox keeps its white sunken well when selected, so its mark uses
