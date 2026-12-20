@@ -56,6 +56,10 @@ namespace KillerBench.Services
             Merge(d, "Themes/App/Defaults.xaml", overwrite: false);
             // The family gap under a toolbar icon grows in Chinese, Japanese and Korean. Here it is 2 in every language.
             if (!d.Contains("ToolbarCaptionUnderMargin")) d["ToolbarCaptionUnderMargin"] = new Thickness(0, 2, 0, 0);
+            // The title bar centers its icon. The family TitleIconMargin pins a dialog's icon 2 down, and only a
+            // theme that sets that margin itself, as 98SE does, means it for both.
+            if (!d.Contains("MainTitleIconMargin"))
+                d["MainTitleIconMargin"] = d.Contains("TitleIconMargin") ? d["TitleIconMargin"] : new Thickness(0, 0, 7, 0);
         }
 
         // After the family contract: tokens KillerBench's own views build from family ones.
