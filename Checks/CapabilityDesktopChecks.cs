@@ -26,7 +26,8 @@ internal static class CapabilityDesktopChecks
             Get<ComboBox>("RepairChoice").SelectedIndex = 1;
             Require(Get<TextBox>("RepairPreview").Text.Contains("Use at your own risk", StringComparison.Ordinal), "Changing the focused repair preserves its current label");
             Get<ComboBox>("MainWorkflow").SelectedItem = WorkflowCatalog.All.Single(item => item.Kind == WorkflowKind.ScheduledTasks);
-            Require(Get<TextBlock>("NativeCapabilityStatus").Text.Contains("Use at your own risk", StringComparison.Ordinal) &&
+            // Scheduled Tasks offers no automatic repair, so its line says the check only reads. The tooltip lists the registration.
+            Require(Get<TextBlock>("NativeCapabilityStatus").Text == "Diagnostic only; no repair is dispatched" &&
                 Get<TextBlock>("NativeCapabilityStatus").ToolTip is string status && status.Contains("command.task-register", StringComparison.Ordinal),
                 "Main workflow status maps dedicated task registration to the shared native capability");
             Get<Expander>("TaskDraftExpander").RaiseEvent(new RoutedEventArgs(FrameworkElement.LoadedEvent));

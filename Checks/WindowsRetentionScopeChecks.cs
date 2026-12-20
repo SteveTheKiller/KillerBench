@@ -219,6 +219,11 @@ internal static class WindowsRetentionScopeChecks
         string selected = Path.Combine(source, "selected.txt");
         await File.WriteAllTextAsync(selected, "selected synthetic bytes");
         await File.WriteAllTextAsync(outside, "unselected synthetic bytes");
+        // Windows creates symbolic links only for an administrator or in Developer Mode.
+        string probe = Path.Combine(root, "file-redirection-probe");
+        try { File.CreateSymbolicLink(probe, outside); File.Delete(probe); }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+        { throw new Exception("The symbolic-link check cannot run: Windows refused to create a link. Run the checks as administrator or turn on Developer Mode.", error); }
         bool replaced = false;
         void ReplaceSourceWithLink(string from, string to, Action guardedMove)
         {

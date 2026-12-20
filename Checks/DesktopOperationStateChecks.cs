@@ -98,7 +98,7 @@ internal static class DesktopOperationStateChecks
             Get<TextBox>("TaskDraftMinutes").Text = "60";
             Get<Button>("TaskRegistrationButton").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             PumpUntil(() => Get<StackPanel>("TaskSettings").IsEnabled);
-            Require(Get<TextBox>("EvidenceBox").Text.Contains("Task registration preview") &&
+            Require(Get<TextBox>("EvidenceBox").Text.Contains("TASK REGISTRATION / PREVIEW") &&
                 Get<ListBox>("SourcesList").IsEnabled && Get<TextBox>("SearchBox").IsEnabled &&
                 Get<CheckBox>("TaskRegistrationConsent").IsChecked == false,
                 "S005/S009: registration preview must restore controls and consume confirmation without probing, journaling or registering.");

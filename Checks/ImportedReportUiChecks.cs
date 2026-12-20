@@ -63,10 +63,11 @@ internal static class ImportedReportUiChecks
         finally { window.Close(); app.Shutdown(); Directory.Delete(scratch, true); }
     }
 
-    private static IEnumerable<string> Text(DependencyObject root)
+    private static IEnumerable<string> Text(DependencyObject root) => TextBlocks(root).Select(block => block.Text);
+    private static IEnumerable<TextBlock> TextBlocks(DependencyObject root)
     {
-        if (root is TextBlock block) yield return block.Text;
-        foreach (var child in Children(root)) foreach (string value in Text(child)) yield return value;
+        if (root is TextBlock block) yield return block;
+        foreach (var child in Children(root)) foreach (var value in TextBlocks(child)) yield return value;
     }
     private static IEnumerable<Button> Buttons(DependencyObject root)
     {
@@ -78,7 +79,7 @@ internal static class ImportedReportUiChecks
     private static void VerifyScale(KillerBench.Shell.MainWindow window, Border pane, Button evidenceButton)
     {
         var icon = (FrameworkElement)window.FindName("TitlebarIcon");
-        var heading = Program.TechnicalReport(window).Children.OfType<TextBlock>().First();
+        var heading = TextBlocks(pane).First(block => block.Text.Contains("0x800F081F", StringComparison.OrdinalIgnoreCase));
         var run = (Button)window.FindName("MainGo");
         double headingFont = heading.FontSize, buttonFont = run.FontSize;
         double titleHeight = ((FrameworkElement)window.FindName("CaptionBar")).ActualHeight;

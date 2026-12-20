@@ -308,7 +308,9 @@ foreach ($command in @('crash-review', 'bits-jobs', 'backup-events', 'vss-provid
                         throw "$command did not retain a read-only diagnostic result."
                     }
                 }
-                $expected = if (@($checks | Where-Object { $_.State -notin @('Clear', 'Information') }).Count -eq 0) { 0 } else { 3 }
+                # service-check exits 0 only when every service is Clear. A stopped service reads as Information and exits 3.
+                $clean = if ($command.StartsWith('service-check ')) { @('Clear') } else { @('Clear', 'Information') }
+                $expected = if (@($checks | Where-Object { $_.State -notin $clean }).Count -eq 0) { 0 } else { 3 }
                 if ($process.ExitCode -ne $expected) { throw "$command exit code disagrees with its diagnostic state." }
                 Write-Output "$command : $($checks.Count) checks, exit $expected"
             }
