@@ -27,6 +27,8 @@ internal static class AboutUpdateIntegrationChecks
             var operations = new Operations { DownloadFailure = new UpdateVerificationException("missing checksum") };
             var controller = new AboutController(host, operations);
             controller.Show();
+            Require(host.Alias == "\u200E\u201CSteve the Killer\u201D\u200E",
+                "The alias must keep a quote at each end in a right-to-left window.");
             PumpUntil(() => host.UpdateVisible, "update offer");
             ConfirmUpdate(controller, owner);
             PumpUntil(() => operations.Downloads == 1 && host.UpdateEnabled, "refused update recovery");
@@ -164,7 +166,7 @@ internal static class AboutUpdateIntegrationChecks
         public string Version { private get; set; } = "";
         public string ReleaseDate { private get; set; } = "";
         public string Publisher { private get; set; } = "";
-        public string Alias { private get; set; } = "";
+        public string Alias { get; set; } = "";
         public bool AliasVisible { private get; set; }
         public string Thumbprint { private get; set; } = "";
         public string Sha256 { private get; set; } = "";

@@ -8,7 +8,7 @@
 
 - Pictures show their thumbnails in the file dialog's icon view again, instead of a plain icon.
 - A long name in the file dialog ends in "..." beside the last letter shown, in every language and every list, and keeps its beginning. In icon view it gets two lines.
-- A line too long for the top of a card starts at its beginning in right-to-left languages.
+- A line too long for the top of a card starts at its beginning in right-to-left languages. Shortcuts on a card's tiles, drive names in the file dialog's folders and the author's name in About keep their brackets, colons and quotes in place.
 - Chinese, Japanese and Korean characters in titles and headings match the size of the Latin letters beside them.
 - The heading over the Windows Update database recovery options is in the accent color, instead of black that can't be read on a dark theme.
 

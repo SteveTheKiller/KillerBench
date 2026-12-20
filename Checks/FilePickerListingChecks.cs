@@ -63,7 +63,7 @@ internal static class FilePickerListingChecks
             Pump(() => hung.IsCompleted);
             if (hung.Exception?.InnerException is not TimeoutException) throw new Exception("A hung picker probe was not abandoned at its timeout.");
             Console.WriteLine("PASS S008: real picker public navigation stays responsive, rejects stale and closed publications, and completes 513 rows without showing a window.");
-            var failures = new[] { PictureShowsThumbnail(root), LongNamesFitTheirRows(app, root), IconNamesFitTheirTiles(root), FilePickerNameChecks.Run(), CutOffTitleReadsItsOwnWay() }.OfType<string>().ToArray();
+            var failures = new[] { PictureShowsThumbnail(root), LongNamesFitTheirRows(app, root), IconNamesFitTheirTiles(root), FilePickerNameChecks.Run(), CutOffTitleReadsItsOwnWay(), RightToLeftTextChecks.Run() }.OfType<string>().ToArray();
             if (failures.Length > 0) throw new Exception(string.Join(Environment.NewLine, failures));
             Console.WriteLine("PASS: a picture shows its thumbnail, long names fit their rows and icon tiles in both directions, and a cut-off title reads its own way.");
         }
