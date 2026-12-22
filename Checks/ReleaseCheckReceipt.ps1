@@ -5,12 +5,20 @@ function Get-ReleaseCheckDigest([string[]]$Lines) {
     finally { $sha.Dispose() }
 }
 
+# Docs stay out of the fingerprint, so changing them never needs the tests again.
+# Anything the checks read, such as help.html and engine/cli.html, must stay out of this list.
+$releaseCheckDocs = '^docs/|^bench-landing/(?!(help|engine/cli)\.html$)|^(README|CONTRIBUTING)\.md$'
+
+function Test-ReleaseCheckDoc([string]$Path) {
+    return $Path -cmatch $releaseCheckDocs -and $Path -notmatch '\.(cs|xaml|csproj|props|targets|resx|ps1)$'
+}
+
 function Get-ReleaseCheckSnapshot([string]$RepositoryRoot, [string]$BuildOutput) {
     $root = [IO.Path]::GetFullPath($RepositoryRoot).TrimEnd('\')
     $paths = [string[]]@(& git -C $root -c core.quotepath=false ls-files --cached --others --exclude-standard)
     if ($LASTEXITCODE -ne 0 -or $paths.Count -eq 0) { throw 'Cannot fingerprint release source.' }
     [Array]::Sort($paths, [StringComparer]::Ordinal)
-    $source = @($paths | Select-Object -Unique | ForEach-Object {
+    $source = @($paths | Select-Object -Unique | Where-Object { -not (Test-ReleaseCheckDoc $_) } | ForEach-Object {
         $path = Join-Path $root $_
         if (-not [IO.File]::Exists($path)) { throw "Release source is missing: $_" }
         $_ + ':' + (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash
