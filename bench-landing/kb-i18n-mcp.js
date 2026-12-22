@@ -116,4 +116,44 @@
     if (!I18N[locale]) return;
     keys.forEach(function (key, i) { I18N[locale][key] = texts[locale][i]; });
   });
+
+  // The one-line KillerBench note on the Install tab, and the prompt on the repairs card.
+  var cardKeys = ["kb_card_need", "kb_card_repair_x"];
+  var cards = {
+  "es": ["KillerMCP no incluye KillerBench. Instálalo primero desde <a href=\"help.html#setup\">Descarga y configuración</a>.", "killerbench muestra las reparaciones que puedes ejecutar"],
+  "fr": ["KillerMCP n'inclut pas KillerBench. Installez-le d'abord depuis <a href=\"help.html#setup\">Téléchargement et configuration</a>.", "killerbench liste les réparations que tu peux exécuter"],
+  "de": ["KillerMCP enthält KillerBench nicht. Installieren Sie es zuerst über <a href=\"help.html#setup\">Download und Einrichtung</a>.", "killerbench liste die Reparaturen auf, die du ausführen kannst"],
+  "it": ["KillerMCP non include KillerBench. Installalo prima da <a href=\"help.html#setup\">Download e configurazione</a>.", "killerbench elenca le riparazioni che puoi eseguire"],
+  "pt": ["O KillerMCP não inclui o KillerBench. Instale-o primeiro em <a href=\"help.html#setup\">Download e configuração</a>.", "killerbench liste os reparos que você pode executar"],
+  "nb": ["KillerMCP inkluderer ikke KillerBench. Installer det først fra <a href=\"help.html#setup\">Nedlasting og oppsett</a>.", "killerbench vis reparasjonene du kan kjøre"],
+  "sv": ["KillerMCP innehåller inte KillerBench. Installera det först via <a href=\"help.html#setup\">Hämta och installera</a>.", "killerbench lista reparationerna du kan köra"],
+  "pl": ["KillerMCP nie zawiera KillerBench. Najpierw zainstaluj go ze strony <a href=\"help.html#setup\">Pobieranie i konfiguracja</a>.", "killerbench pokaż naprawy, które możesz uruchomić"],
+  "cs": ["KillerMCP neobsahuje KillerBench. Nejprve jej nainstalujte ze stránky <a href=\"help.html#setup\">Stažení a nastavení</a>.", "killerbench vypiš opravy, které můžeš spustit"],
+  "sl": ["KillerMCP ne vključuje programa KillerBench. Najprej ga namestite s strani <a href=\"help.html#setup\">Prenos in namestitev</a>.", "killerbench naštej popravila, ki jih lahko zaženeš"],
+  "hu": ["A KillerMCP nem tartalmazza a KillerBench alkalmazást. Először telepítse a <a href=\"help.html#setup\">Letöltés és beállítás</a> oldalról.", "killerbench sorold fel a javításokat, amelyeket futtathatsz"],
+  "tr": ["KillerMCP, KillerBench'i içermez. Önce <a href=\"help.html#setup\">İndirme ve kurulum</a> sayfasından yükleyin.", "killerbench çalıştırabileceğin onarımları listele"],
+  "ru": ["KillerBench не входит в состав KillerMCP. Сначала установите его из раздела <a href=\"help.html#setup\">Загрузка и настройка</a>.", "killerbench покажи исправления, которые ты можешь запустить"],
+  "uk": ["KillerBench не входить до складу KillerMCP. Спершу встановіть його з розділу <a href=\"help.html#setup\">Завантаження й налаштування</a>.", "killerbench покажи виправлення, які ти можеш запустити"],
+  "kk": ["KillerMCP құрамында KillerBench жоқ. Алдымен оны <a href=\"help.html#setup\">Жүктеу және орнату</a> бетінен орнатыңыз.", "killerbench іске қоса алатын жөндеулерді көрсет"],
+  "vi": ["KillerMCP không bao gồm KillerBench. Trước tiên hãy cài đặt từ <a href=\"help.html#setup\">Tải xuống và thiết lập</a>.", "killerbench liệt kê các bản sửa chữa bạn có thể chạy"],
+  "id": ["KillerMCP tidak menyertakan KillerBench. Instal terlebih dahulu dari <a href=\"help.html#setup\">Unduh dan penyiapan</a>.", "killerbench tampilkan perbaikan yang bisa kamu jalankan"],
+  "ja": ["KillerMCP に KillerBench は含まれていません。先に <a href=\"help.html#setup\">ダウンロードとセットアップ</a> からインストールしてください。", "killerbench 実行できる修復を一覧にして"],
+  "ko": ["KillerMCP에는 KillerBench가 포함되어 있지 않습니다. 먼저 <a href=\"help.html#setup\">다운로드 및 설치</a>에서 설치하십시오.", "killerbench 실행할 수 있는 복구를 나열해 줘"],
+  "zh-cn": ["KillerMCP 不包含 KillerBench。请先从<a href=\"help.html#setup\">下载和设置</a>安装。", "killerbench 列出你可以运行的修复"],
+  "zh": ["KillerMCP 不包含 KillerBench。請先從<a href=\"help.html#setup\">下載與設定</a>安裝。", "killerbench 列出你可以執行的修復"],
+  "bn": ["KillerMCP-তে KillerBench অন্তর্ভুক্ত নেই। আগে <a href=\"help.html#setup\">ডাউনলোড ও সেটআপ</a> থেকে এটি ইনস্টল করুন।", "killerbench তুমি যে মেরামতগুলো চালাতে পারো সেগুলোর তালিকা দাও"],
+  "hi": ["KillerMCP में KillerBench शामिल नहीं है। पहले इसे <a href=\"help.html#setup\">डाउनलोड और सेटअप</a> से इंस्टॉल करें।", "killerbench जो मरम्मत तुम चला सकते हो उनकी सूची दिखाओ"],
+  "ar": ["لا يتضمن KillerMCP برنامج KillerBench. ثبّته أولًا من <a href=\"help.html#setup\">التنزيل والإعداد</a>.", "killerbench اعرض الإصلاحات التي يمكنك تشغيلها"],
+  "he": ["KillerMCP אינו כולל את KillerBench. התקינו אותו קודם מתוך <a href=\"help.html#setup\">הורדה והגדרה</a>.", "killerbench הצג את התיקונים שאפשר להפעיל"],
+  "fa": ["KillerMCP شامل KillerBench نیست. ابتدا آن را از <a href=\"help.html#setup\">دانلود و راه‌اندازی</a> نصب کنید.", "killerbench تعمیرهایی را که می‌توانی اجرا کنی فهرست کن"],
+  "ur": ["KillerMCP میں KillerBench شامل نہیں ہے۔ پہلے اسے <a href=\"help.html#setup\">ڈاؤن لوڈ اور سیٹ اپ</a> سے انسٹال کریں۔", "killerbench ان مرمتوں کی فہرست دکھاؤ جو تم چلا سکتے ہو"]
+  };
+  Object.keys(cards).forEach(function (locale) {
+    if (!I18N[locale]) return;
+    cardKeys.forEach(function (key, i) { I18N[locale][key] = cards[locale][i]; });
+  });
+
+  // The repair switch is in App Settings, not About.
+  I18N.sv.t1363 = "Reparationer är avstängda tills du aktiverar dem i avsnittet KillerMCP under Appinställningar i KillerBench. Varje reparation förhandsgranskas först, Windows ber om administratörsgodkännande, och störande reparationer kräver dessutom ditt godkännande på skrivbordet.";
+  I18N.ko.t1363 = "복구는 KillerBench 앱 설정의 KillerMCP 섹션에서 켜기 전까지 꺼져 있습니다. 각 복구는 먼저 미리 보기가 제공되고, Windows가 관리자 승인을 요청하며, 중단을 유발하는 복구는 바탕 화면에서 사용자의 승인도 필요합니다.";
 }());
