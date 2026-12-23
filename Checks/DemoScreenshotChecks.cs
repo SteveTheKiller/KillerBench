@@ -54,7 +54,7 @@ internal static class DemoScreenshotChecks
             new("04.png", WorkflowKind.Printing, KillerBench.Services.Theme.SE98, null, Scale: 1.25, Width: 1200, Height: 768, PixelScale: 2, Card: "LeftPanel", CardX: 130, CardY: 262),
             new("05.png", WorkflowKind.CoreWindowsServices, dark, A(KillerBench.Services.Accent.Green), Scale: 1.1, Repair: true, Width: 1200, Height: 855, PixelScale: 2),
             new("06.png", WorkflowKind.CommonProblems, black, A(KillerBench.Services.Accent.Teal), Raw: true, Width: 1140, Height: 750, PixelScale: 2, Card: "SearchBox", CardX: 330, CardY: 14),
-            new("07.png", WorkflowKind.Defender, black, A(KillerBench.Services.Accent.Purple), OutputHidden: true, Log: true, Width: 1040, Height: 690, PixelScale: 2),
+            new("07.png", WorkflowKind.Cleanup, black, A(KillerBench.Services.Accent.Purple), OutputHidden: true, Log: true, Width: 1040, Height: 690, PixelScale: 2),
             new("08.png", WorkflowKind.Depot, KillerBench.Services.Theme.Delirium, null, Width: 1060, Height: 715, PixelScale: 2),
             new("09.png", WorkflowKind.Storage, KillerBench.Services.Theme.Ectoplasm, null, Scale: 0.9, Width: 1000, Height: 630, PixelScale: 2),
             new("10.png", WorkflowKind.BitLocker, dark, A(KillerBench.Services.Accent.Orange), Width: 1140, Height: 700, PixelScale: 2),
