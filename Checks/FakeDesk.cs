@@ -12,11 +12,16 @@ internal sealed class FakeDesk : IDisposable
     internal FakeDesk(Func<string, string, PrimitiveResult?>? answer = null)
     {
         Answer = answer ?? ((_, _) => null);
-        var real = WindowsPrimitiveLibrary.Create();
+        Desk = new(WindowsPacks.All(), WindowsSymptomCatalog.Build(), Fake(WindowsPrimitiveLibrary.Create()), Fake(WindowsRepairLists.Create()),
+            new FileRecipeOperationStore(folder), _ => new MemoryRecipeJournal(), () => Elevated, () => OtherAccount);
+    }
+
+    private PrimitiveLibrary Fake(PrimitiveLibrary real)
+    {
         var library = new PrimitiveLibrary(real.Platform) { SystemName = real.SystemName, BootIdentity = () => Boot };
         foreach (var probe in real.Probes) library.AddProbe(new Probe(this, probe));
         foreach (var action in real.Actions) library.AddAction(new Action(this, action));
-        Desk = new(WindowsPacks.All(), WindowsSymptomCatalog.Build(), library, new FileRecipeOperationStore(folder), _ => new MemoryRecipeJournal());
+        return library;
     }
 
     public void Dispose() { if (Directory.Exists(folder)) Directory.Delete(folder, true); }
@@ -25,6 +30,8 @@ internal sealed class FakeDesk : IDisposable
     internal Func<string, string, PrimitiveResult?> Answer { get; set; }
     internal Func<string, string, ActionResult>? Change { get; set; }
     internal string Boot { get; set; } = "boot-1";
+    internal bool Elevated { get; set; }
+    internal bool OtherAccount { get; set; }
     internal RecipeDesk Desk { get; }
     internal IReadOnlyList<string> Seen { get { lock (seen) return [.. seen]; } }
     internal IReadOnlyList<string> Changed { get { lock (changed) return [.. changed]; } }

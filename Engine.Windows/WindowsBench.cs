@@ -21,6 +21,9 @@ public static class WindowsBench
         Area("Storage", WorkflowKind.Storage, WorkflowKind.StorageSpaces, WorkflowKind.StorageService, WorkflowKind.OptimizeDrivesService)
     ]);
 
+    /// <summary>The repairs of an area that have a page of their own. They stand after its checks.</summary>
+    public static IReadOnlyList<string> Repairs(string area) => WindowsRepairs.In(area);
+
     /// <summary>The checks of an area, as the workflows that run them.</summary>
     public static IReadOnlyList<WorkflowDefinition> Workflows(BenchArea area)
     {
@@ -74,5 +77,6 @@ public static class WindowsBench
         .Select(tool => (tool.Key, Recipes: RecipeCatalog.ForWorkflow(tool.Kind))).SelectMany(tool => tool.Recipes.Select(recipe => (recipe.Id, tool.Key, tool.Recipes.Count)))
         .GroupBy(repair => repair.Id, StringComparer.Ordinal).ToDictionary(repair => repair.Key, repair => repair.MinBy(tool => tool.Count).Key, StringComparer.Ordinal);
 
-    private static BenchArea Area(string id, params WorkflowKind[] tools) => new(id, [.. tools.Select(kind => WorkflowCatalog.All.Single(tool => tool.Kind == kind)).Select(tool => new BenchTool(tool.Key, tool.Title))]);
+    private static BenchArea Area(string id, params WorkflowKind[] tools) => new(id, [.. tools.Select(kind => WorkflowCatalog.All.Single(tool => tool.Kind == kind)).Select(tool => new BenchTool(tool.Key, tool.Title)),
+        .. Repairs(id).Select(repair => new BenchTool(repair, WindowsPacks.All().SelectMany(pack => pack.Recipes).Single(recipe => recipe.Id == repair).Title))]);
 }
