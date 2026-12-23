@@ -308,7 +308,7 @@ try {
 if (-not $SkipSign) {
     Write-Host "`n==> Microsoft Store preflight..." -ForegroundColor Cyan
     if (-not (Test-Path -LiteralPath $storeScript)) { throw "Store updater is missing: $storeScript" }
-    & powershell -NoProfile -ExecutionPolicy Bypass -File $storeScript -App KillerBench -Status -StoreProductId $storeProductId
+    & pwsh -NoProfile -ExecutionPolicy Bypass -File $storeScript -App KillerBench -Status -StoreProductId $storeProductId
     if ($LASTEXITCODE -ne 0) { throw 'Microsoft Store preflight failed. Nothing was built or published.' }
 }
 
@@ -346,7 +346,7 @@ if (-not $SkipSign) {
 
 # --- 4. Build the installer and portable packages, and publish the CLI ---
 Write-Host "`n==> Building the installer and portable packages..." -ForegroundColor Cyan
-& powershell -NoProfile -ExecutionPolicy Bypass -File $packageBuild
+& pwsh -NoProfile -ExecutionPolicy Bypass -File $packageBuild
 if ($LASTEXITCODE -ne 0) { throw "Package build failed." }
 Write-Host "`n==> Publishing the CLI executable..." -ForegroundColor Cyan
 dotnet publish $cliProj -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true `
@@ -406,7 +406,7 @@ if (-not $SkipSign) {
     # Signing changes the payload hashes. Repack so each package carries and verifies the signed
     # bytes, and so the installer only accepts a signed download.
     Write-Host "`n==> Repacking the signed payloads..." -ForegroundColor Cyan
-    & powershell -NoProfile -ExecutionPolicy Bypass -File $packageBuild -RepackOnly -RequireSignature
+    & pwsh -NoProfile -ExecutionPolicy Bypass -File $packageBuild -RepackOnly -RequireSignature
     if ($LASTEXITCODE -ne 0) { throw "Signed payload repack failed." }
     Copy-Item -LiteralPath (Join-Path $packageDir 'KillerBench.exe') -Destination $desktopExe -Force
     Copy-Item -LiteralPath (Join-Path $packageDir 'KillerBench-Portable.exe') -Destination $portableExe -Force
@@ -758,7 +758,7 @@ try {
     # The GitHub release is already published, so a Store failure is reported with the exact retry
     # command rather than failing the release.
     Write-Host "`n==> Submitting $Tag to the Microsoft Store..." -ForegroundColor Cyan
-    & powershell -NoProfile -ExecutionPolicy Bypass -File $storeScript -App KillerBench -Version $Version -StoreProductId $storeProductId -Submit
+    & pwsh -NoProfile -ExecutionPolicy Bypass -File $storeScript -App KillerBench -Version $Version -StoreProductId $storeProductId -Submit
     if ($LASTEXITCODE -ne 0) {
         Write-Host "WARNING: The Microsoft Store submission did not finish." -ForegroundColor Yellow
         Write-Host "Retry only the Store step with:" -ForegroundColor Yellow
