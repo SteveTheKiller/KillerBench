@@ -75,10 +75,16 @@ internal static class NetworkChecks
 
     private static async Task<bool> AnswersAsync(ILinuxSystem system, string router, CancellationToken token)
     {
-        if ((await system.RunAsync(new("ping", "-c", "1", "-W", "2", router) { Expected = [0, 1] }, token).ConfigureAwait(false)).ExitCode == 0) return true;
+        // One ping can get lost. Nine take eight seconds, and that is how long the kernel needs to find out by itself that a router is gone.
+        foreach (string count in new[] { "1", "9" })
+            if ((await system.RunAsync(new("ping", "-c", count, "-W", "2", router) { Expected = [0, 1] }, token).ConfigureAwait(false)).ExitCode == 0) return true;
         // Some routers ignore a ping on purpose. They still have to say where they are, or nothing would work.
-        using var neighbors = JsonDocument.Parse((await system.RunAsync(new("ip", "-j", "neigh", "show", "to", router), token).ConfigureAwait(false)).Output);
-        return neighbors.RootElement.EnumerateArray().Any(neighbor => neighbor.TryGetProperty("lladdr", out _) && neighbor.GetProperty("state").EnumerateArray().Any(state => state.GetString() is "REACHABLE" or "STALE" or "DELAY" or "PROBE" or "PERMANENT"));
+        string text = (await system.RunAsync(new("ip", "-j", "neigh", "show", "to", router), token).ConfigureAwait(false)).Output;
+        using var neighbors = JsonDocument.Parse(string.IsNullOrWhiteSpace(text) ? "[]" : text);
+        string[] states = [.. neighbors.RootElement.EnumerateArray().SelectMany(neighbor => neighbor.GetProperty("state").EnumerateArray()).Select(state => state.GetString() ?? "")];
+        if (states.Any(state => state is "REACHABLE" or "PERMANENT")) return true;
+        if (states.All(state => state is "FAILED" or "INCOMPLETE")) return false;
+        throw new IncompleteException("The router doesn't answer a ping, and the kernel hasn't found out yet whether it is still there. Check again in a few seconds.");
     }
 
     private static async Task<PrimitiveResult> RadioAsync(ILinuxSystem system, CancellationToken token)

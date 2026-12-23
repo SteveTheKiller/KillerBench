@@ -99,5 +99,6 @@ internal static class LinuxServiceChecks
         LinuxSample.Is(dead, CheckStatus.Problem, "Old Cloud");
         LinuxSample.Require(dead.Items is [{ Value: "/home/person/.config/autostart/old.desktop", Detail: "/opt/oldcloud/client isn't there" }], "The file and the missing program are named.");
         LinuxSample.Is(await LinuxSample.CheckAsync(computer.Deny("/etc/xdg/autostart"), Id), CheckStatus.Problem, "Old Cloud", "Not everything could be read");
+        LinuxSample.Is(await LinuxSample.CheckAsync(new RecordedLinux { IsRoot = true, UserId = 0, Home = "/root" }, Id), CheckStatus.Incomplete, "without sudo");
     }
 }

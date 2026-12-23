@@ -57,6 +57,10 @@ internal static class LinuxDeviceChecks
         LinuxSample.Is(await LinuxSample.CheckAsync(new RecordedLinux().File(Loaded, Open).Link(Library, "libnvidia-ml.so.580.95.05"), Id), CheckStatus.Healthy, "580.95.05");
         LinuxSample.Is(await LinuxSample.CheckAsync(new RecordedLinux().File(Loaded, "NVRM version: NVIDIA UNIX x86_64 Kernel Module  580.82.09  Tue Aug  5 2026\n").Link(Library, "libnvidia-ml.so.580.95.05"), Id), CheckStatus.Problem, "580.82.09", "580.95.05");
         LinuxSample.Is(await LinuxSample.CheckAsync(new RecordedLinux().File(Loaded, Open), Id), CheckStatus.Incomplete);
+        // Debian goes there in three steps, and only the last one names a version.
+        static RecordedLinux Debian(string last) => new RecordedLinux().File(Loaded, Open).Link(Library, "../../../etc/alternatives/nvidia--libnvidia-ml.so.1-x86_64-linux-gnu").Link("/etc/alternatives/nvidia--libnvidia-ml.so.1-x86_64-linux-gnu", "/usr/lib/x86_64-linux-gnu/nvidia/current/libnvidia-ml.so.1").Link("/usr/lib/x86_64-linux-gnu/nvidia/current/libnvidia-ml.so.1", last);
+        LinuxSample.Is(await LinuxSample.CheckAsync(Debian("libnvidia-ml.so.580.95.05"), Id), CheckStatus.Healthy);
+        LinuxSample.Is(await LinuxSample.CheckAsync(Debian("something-else"), Id), CheckStatus.Incomplete);
     }
 
     private static async Task FirmwareAsync()
@@ -74,8 +78,10 @@ internal static class LinuxDeviceChecks
         const string Id = "devices.printing", Printers = "lpstat -p", Jobs = "lpstat -o", Scheduler = "lpstat -r";
         LinuxSample.Is(await LinuxSample.CheckAsync(new RecordedLinux(), Id), CheckStatus.NotPresent);
         static RecordedLinux Office(string printers, string jobs) => new RecordedLinux().Answer(Scheduler, "scheduler is running\n").Answer(Printers, printers).Answer(Jobs, jobs);
-        const string Idle = "printer Office is idle.  enabled since Tue 22 Dec 2026 09:14:02 AM PST\n";
+        // Recorded on Ubuntu, except for the printer's name.
+        const string Idle = "printer Office is idle.  enabled since Sun Dec 13 14:15:03 2026\n";
         LinuxSample.Is(await LinuxSample.CheckAsync(Office(Idle, ""), Id), CheckStatus.Healthy);
+        LinuxSample.Is(await LinuxSample.CheckAsync(Office("", ""), Id), CheckStatus.Incomplete);
         LinuxSample.Is(await LinuxSample.CheckAsync(new RecordedLinux().Answer(Scheduler, "scheduler is running\n").Answer(Printers, "", 1, "lpstat: No destinations added."), Id), CheckStatus.Information, "No printer");
         LinuxSample.Is(await LinuxSample.CheckAsync(new RecordedLinux().Answer(Scheduler, "scheduler is not running\n"), Id), CheckStatus.Problem, "print service");
         var paused = await LinuxSample.CheckAsync(Office(Idle + "printer Label disabled since Mon 21 Dec 2026 05:00:00 PM PST -\n\tPaused\n", ""), Id);
@@ -106,8 +112,8 @@ internal static class LinuxDeviceChecks
         const string Id = "devices.power";
         static RecordedLinux Battery(RecordedLinux computer, string full, string design, string unit = "energy", string scope = "") =>
             computer.File("/sys/class/power_supply/BAT0/uevent", $"POWER_SUPPLY_NAME=BAT0\nPOWER_SUPPLY_TYPE=Battery\n{scope}POWER_SUPPLY_STATUS=Discharging\nPOWER_SUPPLY_{unit.ToUpperInvariant()}_FULL_DESIGN={design}\nPOWER_SUPPLY_{unit.ToUpperInvariant()}_FULL={full}\nPOWER_SUPPLY_CAPACITY=71\n");
-        static RecordedLinux Sensor(RecordedLinux computer, string now, string? limit) =>
-            (limit is null ? computer : computer.File("/sys/class/hwmon/hwmon3/temp1_crit", limit + "\n")).File("/sys/class/hwmon/hwmon3/name", "coretemp\n").File("/sys/class/hwmon/hwmon3/temp1_input", now + "\n");
+        static RecordedLinux Sensor(RecordedLinux computer, string now, string? limit, string chip = "coretemp") =>
+            (limit is null ? computer : computer.File("/sys/class/hwmon/hwmon3/temp1_crit", limit + "\n")).File("/sys/class/hwmon/hwmon3/name", chip + "\n").File("/sys/class/hwmon/hwmon3/temp1_input", now + "\n");
         LinuxSample.Is(await LinuxSample.CheckAsync(new RecordedLinux(), Id), CheckStatus.NotPresent);
         LinuxSample.Is(await LinuxSample.CheckAsync(Sensor(Battery(new RecordedLinux(), "44000000", "50000000"), "51000", "100000"), Id), CheckStatus.Healthy, "88 percent", "51 degrees");
         LinuxSample.Is(await LinuxSample.CheckAsync(Battery(new RecordedLinux(), "1900000", "4700000", "charge"), Id), CheckStatus.Problem, "40 percent");
@@ -117,5 +123,8 @@ internal static class LinuxDeviceChecks
         LinuxSample.Is(await LinuxSample.CheckAsync(Sensor(new RecordedLinux(), "60000", null), Id), CheckStatus.Healthy);
         LinuxSample.Is(await LinuxSample.CheckAsync(Sensor(new RecordedLinux(), "60000", "0"), Id), CheckStatus.Healthy);
         LinuxSample.Is(await LinuxSample.CheckAsync(Sensor(new RecordedLinux(), "-273150", "100000"), Id), CheckStatus.NotPresent);
+        LinuxSample.Is(await LinuxSample.CheckAsync(Sensor(new RecordedLinux(), "98000", null, "k10temp"), Id), CheckStatus.Problem, "98 degrees");
+        // A place on the board where nothing is connected shows 127 degrees and names no limit.
+        LinuxSample.Is(await LinuxSample.CheckAsync(Sensor(new RecordedLinux(), "127000", null, "nct6798"), Id), CheckStatus.NotPresent);
     }
 }

@@ -124,13 +124,10 @@ internal static class LinuxPackageChecks
     {
         const string Id = "packages.lists";
         static FileFacts Days(double ago) => new(0, 0, new DateTimeOffset(2026, 12, 23, 18, 0, 0, TimeSpan.Zero).AddDays(-ago));
-        static RecordedLinux Logged(RecordedLinux computer) => computer.File("/etc/machine-id", "0123\n").File("/var/log/journal/0123/system.journal", "");
-        const string Ask = "journalctl --since=@1798027200 --unit=apt-daily.service --unit=packagekit.service --unit=dnf-makecache.service --unit=dnf5-makecache.service --grep=Failed to fetch|no longer has a Release file|is not signed|NO_PUBKEY|public key is not available|Failed to download metadata|Could not resolve host --lines=3 --output=cat --no-pager --quiet";
-        LinuxSample.Is(await LinuxSample.CheckAsync(Logged(Apt()).Fact("/var/lib/apt/lists/partial", Days(9)).Fact("/var/lib/apt/periodic/update-stamp", Days(0.25)).Answer(Ask, "", 1), Id), CheckStatus.Healthy, "today");
+        LinuxSample.Is(await LinuxSample.CheckAsync(Apt().Fact("/var/lib/apt/lists/partial", Days(9)).Fact("/var/lib/apt/periodic/update-stamp", Days(0.25)), Id), CheckStatus.Healthy, "today");
         LinuxSample.Is(await LinuxSample.CheckAsync(Apt().Fact("/var/lib/apt/lists/partial", Days(40)), Id), CheckStatus.Problem, "40 days");
-        LinuxSample.Is(await LinuxSample.CheckAsync(Apt().Fact("/var/lib/apt/periodic/update-stamp", Days(0.25)), Id), CheckStatus.Incomplete);
-        // Handwritten: the message.
-        LinuxSample.Is(await LinuxSample.CheckAsync(Logged(Apt()).Fact("/var/lib/apt/periodic/update-stamp", Days(0.25)).Answer(Ask, "W: Failed to fetch http://ppa.example.net/dists/resolute/InRelease  404  Not Found\n"), Id), CheckStatus.Problem, "404  Not Found");
+        // Ubuntu's desktop writes this stamp only when every source answered. A source that is gone for good makes it old while the others stay new.
+        LinuxSample.Is(await LinuxSample.CheckAsync(Apt().Fact("/var/lib/apt/lists/partial", Days(0.25)).Fact("/var/lib/apt/periodic/update-stamp", Days(0.25)).Fact("/var/lib/apt/periodic/update-success-stamp", Days(40)), Id), CheckStatus.Problem, "every source answered", "40 days");
         LinuxSample.Is(await LinuxSample.CheckAsync(Dnf().Fact("/var/cache/libdnf5/fedora-cff72538bc9825a4/repodata/repomd.xml", Days(30)).Fact("/var/cache/libdnf5/updates-3cc07c89a20302f2/repodata/repomd.xml", Days(20)), Id), CheckStatus.Problem, "20 days");
         LinuxSample.Is(await LinuxSample.CheckAsync(Zypper().Fact("/var/cache/zypp/raw/openSUSE:repo-oss/repodata/repomd.xml", Days(16)), Id), CheckStatus.Problem, "16 days");
         LinuxSample.Is(await LinuxSample.CheckAsync(Zypper(), Id), CheckStatus.Problem, "never");
@@ -204,6 +201,9 @@ internal static class LinuxPackageChecks
         const string List = "snap list --all", Changes = "snap changes", NoSnaps = "No snaps are installed yet. Try 'snap install hello-world'.";
         const string Done = "ID   Status  Spawn       Ready       Summary\n1    Done    2026-10-05  2026-10-05  Initialize system state\n\n";
         LinuxSample.Is(await LinuxSample.CheckAsync(new RecordedLinux().Answer(List, "", 0, NoSnaps).Answer(Changes, Done), "packages.snap"), CheckStatus.Healthy);
+        // Snap forgets old changes. Then it calls that an error, in these words from the program itself.
+        LinuxSample.Is(await LinuxSample.CheckAsync(new RecordedLinux().Answer(List, "", 0, NoSnaps).Answer(Changes, "", 1, "error: no changes found\n"), "packages.snap"), CheckStatus.Healthy);
+        LinuxSample.Is(await LinuxSample.CheckAsync(new RecordedLinux().Answer(List, "", 0, NoSnaps).Answer(Changes, "", 1, "error: cannot communicate with server\n"), "packages.snap"), CheckStatus.Incomplete, "cannot communicate");
         // Handwritten after snap's documentation.
         const string Old = "Name    Version   Rev   Tracking       Publisher   Notes\ncore22  20260612  2010  latest/stable  canonical**  base,disabled\ncore22  20260805  2045  latest/stable  canonical**  base\n";
         LinuxSample.Is(await LinuxSample.CheckAsync(new RecordedLinux().Answer(List, Old).Answer(Changes, Done).Fact("/var/lib/snapd/snaps/core22_2010.snap", new FileFacts(77_000_000, 0, default)), "packages.snap"), CheckStatus.Information, "77 MB");

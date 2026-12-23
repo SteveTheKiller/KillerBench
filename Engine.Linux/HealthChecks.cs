@@ -40,8 +40,11 @@ internal static partial class HealthChecks
             });
         await found.ReadAsync(async () =>
         {
-            var log = await SystemLog.ReadAsync(system, token, "--dmesg", "--boot", "--grep=Out of memory: Killed process", "--output=cat").ConfigureAwait(false);
-            foreach (string name in Counted(EndedProgram().Matches(log.Output).Select(line => line.Groups[1].Value))) found.Found(name, "the system ended " + name + " to get memory back");
+            var ended = EndedProgram().Matches((await SystemLog.ReadAsync(system, token, "--dmesg", "--boot", "--grep=Killed process", "--output=cat").ConfigureAwait(false)).Output).Select(line => line.Groups[1].Value).ToList();
+            // Desktops have a second watcher, which acts before the kernel has to.
+            if (system.Exists("/usr/lib/systemd/systemd-oomd"))
+                ended.AddRange(EndedEarly().Matches((await SystemLog.ReadAsync(system, token, "--boot", "--unit=systemd-oomd.service", "--grep=Killed .* due to memory", "--output=cat").ConfigureAwait(false)).Output).Select(line => line.Groups[1].Value));
+            foreach (string name in Counted(ended)) found.Found(name, "the system ended " + name + " to get memory back");
         }).ConfigureAwait(false);
         return found.Result($"{Say.Size(free)} of {Say.Size(total)} memory can be used, and no program was ended since the start.", names => $"The computer is short of memory: {names}.",
             $"Close programs and browser tabs you don't need. See what takes the most in the System Monitor.");
@@ -124,6 +127,7 @@ internal static partial class HealthChecks
     // A program that was started with sudo can leave files of root here. Then the desktop can't start, and the sign-in screen comes back.
     private static Task<PrimitiveResult> SignInFilesAsync(ILinuxSystem system, CancellationToken token)
     {
+        if (system.IsRoot) throw new IncompleteException("This looks at the home folder of the person who can't sign in. Run this check from their account, without sudo.");
         if (system.Facts(system.Home) is not { } home) return Task.FromResult(Evidence.Bad($"The home folder of this account doesn't exist, so it can't be used to sign in to the desktop."));
         var found = new Evidence();
         if (home.Owner != system.UserId) found.Found("~", "the home folder itself");
@@ -170,6 +174,10 @@ internal static partial class HealthChecks
 
     [GeneratedRegex(@"Killed process \d+ \((.*?)\)")]
     private static partial Regex EndedProgram();
+
+    // The last part of the group's name: app-gnome-org.gimp.GIMP-4711.scope
+    [GeneratedRegex(@"^Killed (?:\S*/)?(?:app-(?:gnome-|flatpak-|KDE-)?)?(\S+?)(?:-\d+)?(?:@\S*)?\.(?:scope|service|slice) due to memory", RegexOptions.Multiline)]
+    private static partial Regex EndedEarly();
 
     // Not sr and fd: an empty disc drive says this too.
     [GeneratedRegex(@"error, dev ((?:sd|nvme|mmcblk|vd|xvd)[a-z0-9]*)")]

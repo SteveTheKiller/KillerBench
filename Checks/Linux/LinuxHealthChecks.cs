@@ -21,7 +21,7 @@ internal static class LinuxHealthChecks
 
     private static async Task MemoryAsync()
     {
-        const string Id = "system.memory", Killed = "journalctl --dmesg --boot --grep=Out of memory: Killed process --output=cat --no-pager --quiet";
+        const string Id = "system.memory", Killed = "journalctl --dmesg --boot --grep=Killed process --output=cat --no-pager --quiet";
         static RecordedLinux Memory(RecordedLinux computer, long available, long freeSwap, string full) => computer
             .File("/proc/meminfo", $"MemTotal:       16337076 kB\nMemFree:         3168992 kB\nMemAvailable:   {available} kB\nSwapTotal:       4194304 kB\nSwapFree:        {freeSwap} kB\n")
             .File("/proc/pressure/memory", $"some avg10=0.00 avg60=0.00 avg300=0.00 total=2220088\nfull avg10=0.00 avg60={full} avg300=0.00 total=2197238\n");
@@ -31,6 +31,12 @@ internal static class LinuxHealthChecks
         LinuxSample.Is(await LinuxSample.CheckAsync(Memory(Logged(), 400000, 4141512, "0.00").Answer(Killed, "", 1), Id), CheckStatus.Healthy);
         LinuxSample.Is(await LinuxSample.CheckAsync(Memory(Logged(), 400000, 4141512, "23.10").Answer(Killed, "", 1), Id), CheckStatus.Problem, "wait for memory");
         LinuxSample.Is(await LinuxSample.CheckAsync(Memory(Logged(), 12609796, 4141512, "0.00").Answer(Killed, "Out of memory: Killed process 4711 (Web Content) total-vm:9123456kB, anon-rss:7000000kB, oom_score_adj:167\nOut of memory: Killed process 4712 (Web Content) total-vm:1kB\n"), Id), CheckStatus.Problem, "Web Content (2 times)");
+        // A program that ran against the limit of its own group.
+        LinuxSample.Is(await LinuxSample.CheckAsync(Memory(Logged(), 12609796, 4141512, "0.00").Answer(Killed, "Memory cgroup out of memory: Killed process 4711 (java) total-vm:9123456kB\n"), Id), CheckStatus.Problem, "java");
+        // Desktops have a second one that acts earlier. The words are from the program on Fedora 44, the names are made up.
+        const string Early = "journalctl --boot --unit=systemd-oomd.service --grep=Killed .* due to memory --output=cat --no-pager --quiet";
+        LinuxSample.Is(await LinuxSample.CheckAsync(Memory(Logged().File("/usr/lib/systemd/systemd-oomd", ""), 12609796, 4141512, "0.00").Answer(Killed, "", 1)
+            .Answer(Early, "Killed /user.slice/user-1000.slice/user@1000.service/app.slice/app-gnome-org.gimp.GIMP-4711.scope due to memory pressure for /user.slice/user-1000.slice/user@1000.service being 65.20% > 50.00% for > 20s with reclaim activity\n"), Id), CheckStatus.Problem, "org.gimp.GIMP");
         LinuxSample.Is(await LinuxSample.CheckAsync(Memory(new RecordedLinux(), 12609796, 4141512, "0.00"), Id), CheckStatus.Incomplete);
         // A kernel without pressure counters can't answer that part, and the rest still counts.
         var older = Logged().File("/proc/meminfo", "MemTotal: 16337076 kB\nMemAvailable: 12609796 kB\nSwapTotal: 0 kB\nSwapFree: 0 kB\n").Answer(Killed, "", 1);
@@ -88,6 +94,8 @@ internal static class LinuxHealthChecks
         LinuxSample.Is(await LinuxSample.CheckAsync(new RecordedLinux().Fact("/home/person", Owner(1000)).Fact("/home/person/.Xauthority", Owner(0)), Id), CheckStatus.Problem, ".Xauthority");
         LinuxSample.Is(await LinuxSample.CheckAsync(new RecordedLinux().Fact("/home/person", Owner(0)), Id), CheckStatus.Problem, "home folder itself");
         LinuxSample.Is(await LinuxSample.CheckAsync(new RecordedLinux(), Id), CheckStatus.Problem, "doesn't exist");
+        // With sudo it would look at root's own folder and miss the one that matters.
+        LinuxSample.Is(await LinuxSample.CheckAsync(new RecordedLinux { IsRoot = true, UserId = 0, Home = "/root" }.Fact("/root", Owner(0)), Id), CheckStatus.Incomplete, "without sudo");
     }
 
     private static async Task BlockedAsync()

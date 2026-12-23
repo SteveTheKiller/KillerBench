@@ -19,7 +19,7 @@ internal static partial class PackageChecks
         new("packages.dependencies", Area, "Package dependencies", DependenciesAsync),
         new("packages.busy", Area, "Package manager", BusyAsync),
         new("packages.updates", Area, "Updates", UpdatesAsync),
-        new("packages.lists", Area, "Package lists", ListsAsync) { Access = CheckAccess.LogGroup },
+        new("packages.lists", Area, "Package lists", ListsAsync),
         new("packages.damaged", Area, "Program files", DamagedAsync) { Access = CheckAccess.Password, Slow = true },
         new("packages.restart", Area, "Restart needed", RestartAsync),
         new("packages.release", Area, "Release support", ReleaseAsync),
@@ -164,7 +164,9 @@ internal static partial class PackageChecks
         updates.Length == 0 ? Evidence.Good($"No update is waiting, according to the package lists on this computer.")
         : Evidence.Info($"Updates are waiting: {updates.Length}.", $"Install them with your update program, or with: {command}") with { Choices = [.. updates.Select(update => new ProbeChoice(update.Name, update.Name) { Detail = update.Version })] };
 
-    private static async Task<PrimitiveResult> ListsAsync(ILinuxSystem system, CancellationToken token)
+    private static Task<PrimitiveResult> ListsAsync(ILinuxSystem system, CancellationToken token) => Task.FromResult(Lists(system));
+
+    private static PrimitiveResult Lists(ILinuxSystem system)
     {
         if (PackageManager.Of(system) is not { } kind) return PackageManager.Unknown;
         FormattableString next = kind switch
@@ -173,22 +175,21 @@ internal static partial class PackageChecks
             PackageKind.Dnf => $"Refresh them and see every error with: sudo dnf makecache",
             _ => $"Refresh them and see every error with: sudo zypper refresh"
         };
-        var last = kind switch
+        // Ubuntu's desktop sets this one only when every source answered. apt itself hides such errors from the log, so nothing else tells.
+        var complete = kind == PackageKind.Apt ? system.Facts("/var/lib/apt/periodic/update-success-stamp")?.Modified : null;
+        if (complete is { } worked && (system.Now - worked).TotalDays >= OldListsDays)
+            return Evidence.Bad($"The last refresh of the package lists in which every source answered was {Say.Time(system.Now - worked)} ago. A source may be gone.", next);
+        // These are the times of the download. The server's own date is inside the files.
+        var last = complete ?? kind switch
         {
-            // The two stamps are set after a refresh that worked. The folder changes with every refresh.
-            PackageKind.Apt => Newest("/var/lib/apt/periodic/update-success-stamp", "/var/lib/apt/periodic/update-stamp", "/var/lib/apt/lists/partial"),
+            PackageKind.Apt => Newest("/var/lib/apt/periodic/update-stamp", "/var/lib/apt/lists/partial"),
             PackageKind.Dnf => Newest([.. system.List("/var/cache/libdnf5").Select(folder => "/var/cache/libdnf5/" + folder + "/repodata/repomd.xml")]),
             _ => Newest([.. system.List("/var/cache/zypp/raw").Select(folder => "/var/cache/zypp/raw/" + folder + "/repodata/repomd.xml")])
         };
         if (last is not { } refreshed) return Evidence.Bad($"The package lists were never downloaded, so this computer doesn't know about updates.", next);
         var age = system.Now - refreshed;
         if (age.TotalDays >= OldListsDays) return Evidence.Bad($"The package lists are {Say.Time(age)} old, so this computer doesn't know about newer updates.", next);
-        const string Errors = "Failed to fetch|no longer has a Release file|is not signed|NO_PUBKEY|public key is not available|Failed to download metadata|Could not resolve host";
-        // Only the services that refresh the lists. Other programs have network errors of their own.
-        var answer = await SystemLog.ReadAsync(system, token, "--since=@" + refreshed.ToUnixTimeSeconds().ToString(CultureInfo.InvariantCulture),
-            "--unit=apt-daily.service", "--unit=packagekit.service", "--unit=dnf-makecache.service", "--unit=dnf5-makecache.service", "--grep=" + Errors, "--lines=3", "--output=cat").ConfigureAwait(false);
-        return answer.Lines.LastOrDefault() is { } error ? Evidence.Bad($"A package source couldn't be read: {error}", next)
-            : Evidence.Good($"The package lists were refreshed {(age.TotalDays < 1 ? "today" : Say.Time(age) + " ago")}.");
+        return Evidence.Good($"The package lists were refreshed {(age.TotalDays < 1 ? "today" : Say.Time(age) + " ago")}.");
 
         DateTimeOffset? Newest(params string[] files) => files.Select(system.Facts).OfType<FileFacts>().Max(file => (DateTimeOffset?)file.Modified);
     }
@@ -308,7 +309,9 @@ internal static partial class PackageChecks
     {
         if (!system.HasTool("snap")) return Evidence.Absent($"Snap isn't installed.");
         var found = new Evidence();
-        var changes = await system.RunAsync(new("snap", "changes"), token).ConfigureAwait(false);
+        var call = new ToolCall("snap", "changes") { Expected = [0, 1] };
+        var changes = await system.RunAsync(call, token).ConfigureAwait(false);
+        if (changes.ExitCode == 1 && !changes.Error.Contains("no changes found", StringComparison.Ordinal)) (call with { Expected = [0] }).Accept(changes);
         foreach (Match failed in FailedChange().Matches(changes.Output)) found.Found(failed.Groups[1].Value, failed.Groups[2].Value.Trim());
         var list = await system.RunAsync(new("snap", "list", "--all"), token).ConfigureAwait(false);
         var old = list.Lines.Skip(1).Select(line => line.Split(' ', StringSplitOptions.RemoveEmptyEntries)).Where(words => words.Length >= 6 && words[^1].Contains("disabled", StringComparison.Ordinal))

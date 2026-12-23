@@ -16,7 +16,7 @@ internal static class LinuxNetworkChecks
         Console.WriteLine("PASS: Linux network and clock: each check finds its problem and stays incomplete when a part can't be read; recorded and handwritten output only.");
     }
 
-    private const string Addresses = "ip -j addr", Route = "ip -j route show default", Route6 = "ip -j -6 route show default", Ping = "ping -c 1 -W 2 192.0.2.1", Neighbor = "ip -j neigh show to 192.0.2.1";
+    private const string Addresses = "ip -j addr", Route = "ip -j route show default", Route6 = "ip -j -6 route show default", Ping = "ping -c 1 -W 2 192.0.2.1", Again = "ping -c 9 -W 2 192.0.2.1", Neighbor = "ip -j neigh show to 192.0.2.1";
     private const string Loopback = """{"ifindex":1,"ifname":"lo","flags":["LOOPBACK","UP","LOWER_UP"],"operstate":"UNKNOWN","link_type":"loopback","addr_info":[{"family":"inet","local":"127.0.0.1","prefixlen":8,"scope":"host"}]}""";
     private const string Bridge = """{"ifindex":5,"ifname":"docker0","flags":["NO-CARRIER","BROADCAST","MULTICAST","UP"],"operstate":"DOWN","link_type":"ether","addr_info":[]}""";
     private const string Default = """[{"dst":"default","gateway":"192.0.2.1","dev":"eth0","protocol":"dhcp","flags":[]}]""";
@@ -32,8 +32,13 @@ internal static class LinuxNetworkChecks
         string fine = Adapter(Up, "192.0.2.17");
         LinuxSample.Is(await LinuxSample.CheckAsync(Computer(fine, Default).Answer(Ping, "1 packets transmitted, 1 received, 0% packet loss, time 0ms\n"), Id), CheckStatus.Healthy, "eth0");
         // Some routers never answer a ping. The kernel knows them anyway.
-        LinuxSample.Is(await LinuxSample.CheckAsync(Computer(fine, Default).Answer(Ping, "1 packets transmitted, 0 received\n", 1).Answer(Neighbor, """[{"dst":"192.0.2.1","dev":"eth0","lladdr":"00:00:5e:00:53:01","state":["REACHABLE"]}]"""), Id), CheckStatus.Healthy);
-        LinuxSample.Is(await LinuxSample.CheckAsync(Computer(fine, Default).Answer(Ping, "1 packets transmitted, 0 received\n", 1).Answer(Neighbor, """[{"dst":"192.0.2.1","dev":"eth0","state":["FAILED"]}]"""), Id), CheckStatus.Problem, "router doesn't answer");
+        RecordedLinux Silent(string neighbor) => Computer(fine, Default).Answer(Ping, "1 packets transmitted, 0 received\n", 1).Answer(Again, "9 packets transmitted, 0 received\n", 1).Answer(Neighbor, neighbor);
+        LinuxSample.Is(await LinuxSample.CheckAsync(Silent("""[{"dst":"192.0.2.1","dev":"eth0","lladdr":"00:00:5e:00:53:01","state":["REACHABLE"]}]"""), Id), CheckStatus.Healthy);
+        LinuxSample.Is(await LinuxSample.CheckAsync(Silent("""[{"dst":"192.0.2.1","dev":"eth0","state":["FAILED"]}]"""), Id), CheckStatus.Problem, "router doesn't answer");
+        LinuxSample.Is(await LinuxSample.CheckAsync(Silent("[]"), Id), CheckStatus.Problem, "router doesn't answer");
+        // The kernel remembers a router that has just died and hasn't asked it again yet. Nobody may call that healthy.
+        LinuxSample.Is(await LinuxSample.CheckAsync(Silent("""[{"dst":"192.0.2.1","dev":"eth0","lladdr":"00:00:5e:00:53:01","state":["DELAY"]}]"""), Id), CheckStatus.Incomplete, "router");
+        LinuxSample.Is(await LinuxSample.CheckAsync(Computer(fine, Default).Answer(Ping, "1 packets transmitted, 0 received\n", 1).Answer(Again, "9 packets transmitted, 7 received\n"), Id), CheckStatus.Healthy);
         // A VPN has a way out without a router.
         LinuxSample.Is(await LinuxSample.CheckAsync(Computer(fine, """[{"dst":"default","dev":"tun0","scope":"link","flags":[]}]"""), Id), CheckStatus.Healthy);
         LinuxSample.Is(await LinuxSample.CheckAsync(Computer(Adapter("\"NO-CARRIER\",\"BROADCAST\",\"MULTICAST\",\"UP\"", ""), "[]"), Id), CheckStatus.Problem, "eth0: no cable and no wireless network");

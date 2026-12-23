@@ -11,6 +11,8 @@ internal static partial class DeviceChecks
     private const double WornBatteryShare = 0.6;
     /// <summary>In thousandths of a degree, as the kernel counts. The limit is for sensors that name none.</summary>
     private const int UsualLimit = 100_000, NearTheLimit = 5_000, Nonsense = 150_000;
+    /// <summary>Processors, graphics cards and drives, which measure themselves.</summary>
+    private static readonly string[] OwnSensors = ["coretemp", "k10temp", "zenpower", "cpu_thermal", "amdgpu", "nouveau", "nvme", "drivetemp"];
 
     public static IReadOnlyList<LinuxCheck> All { get; } =
     [
@@ -73,10 +75,18 @@ internal static partial class DeviceChecks
         if (!system.Exists(Loaded)) return Task.FromResult(Evidence.Absent($"NVIDIA's own driver isn't in use."));
         if (DriverVersion().Match(system.ReadText(Loaded)) is not { Success: true } running) throw new FormatException(Loaded);
         // The part that programs use names its version in the file it links to.
-        string? library = new[] { "/usr/lib/x86_64-linux-gnu/", "/usr/lib64/", "/usr/lib/aarch64-linux-gnu/" }.Select(folder => system.LinkTarget(folder + "libnvidia-ml.so.1")).FirstOrDefault(target => target is not null);
-        string installed = library?.Split(".so.") is [_, var version] ? version : throw new IncompleteException("The version of the installed NVIDIA driver isn't known.");
+        string installed = new[] { "/usr/lib/x86_64-linux-gnu/", "/usr/lib64/", "/usr/lib/aarch64-linux-gnu/" }.Select(folder => LibraryVersion().Match(Last(folder + "libnvidia-ml.so.1"))).FirstOrDefault(name => name.Success)?.Groups[1].Value
+            ?? throw new IncompleteException("The version of the installed NVIDIA driver isn't known.");
         return Task.FromResult(installed == running.Value ? Evidence.Good($"The NVIDIA driver {installed} is in use.")
             : Evidence.Bad($"The NVIDIA driver was updated to {installed}, and {running.Value} is still running. Programs that use the graphics card fail until the next restart.", $"Save your work and restart the computer."));
+
+        // From link to link, with an end for links that lead in a circle.
+        string Last(string path)
+        {
+            for (int step = 0; step < 8 && system.LinkTarget(path) is { } target; step++)
+                path = target.StartsWith('/') ? target : target.StartsWith("../", StringComparison.Ordinal) ? "/" + target.TrimStart('.', '/') : path[..(path.LastIndexOf('/') + 1)] + target;
+            return path;
+        }
     }
 
     private static async Task<PrimitiveResult> FirmwareAsync(ILinuxSystem system, CancellationToken token)
@@ -105,6 +115,7 @@ internal static partial class DeviceChecks
             if (!printers.Error.Contains("No destinations added", StringComparison.Ordinal)) new ToolCall("lpstat").Accept(printers);
             return Evidence.Info($"No printer is set up.");
         }
+        if (!printers.Lines.Any(line => line.StartsWith("printer ", StringComparison.Ordinal))) throw new FormatException("lpstat -p.");
         var found = new Evidence();
         foreach (Match paused in PausedPrinter().Matches(printers.Output)) found.Found(paused.Groups[1].Value, detail: "It is paused" + (paused.Groups[2].Value.Trim() is { Length: > 0 } reason ? ": " + reason : ""));
         // Only their number. A list of jobs holds the names of people.
@@ -161,9 +172,11 @@ internal static partial class DeviceChecks
             foreach (string file in system.List("/sys/class/hwmon/" + chip).Where(file => file.StartsWith("temp", StringComparison.Ordinal) && file.EndsWith("_input", StringComparison.Ordinal)))
             {
                 string start = "/sys/class/hwmon/" + chip + "/" + file[..^"_input".Length];
-                if (Degrees(start + "_input") is not { } now) continue;
+                string name = system.ReadText("/sys/class/hwmon/" + chip + "/name").Trim();
+                // A board has places for sensors where nothing is connected. They show 127 degrees and name no limit.
+                if ((Degrees(start + "_crit") ?? (OwnSensors.Contains(name, StringComparer.Ordinal) ? UsualLimit : null)) is not { } limit || Degrees(start + "_input") is not { } now) continue;
                 hottest = Math.Max(hottest, now);
-                if (now >= (Degrees(start + "_crit") ?? UsualLimit) - NearTheLimit) found.Found(chip + "/" + file, system.ReadText("/sys/class/hwmon/" + chip + "/name").Trim() + " at " + Celsius(now), "It is close to its limit");
+                if (now >= limit - NearTheLimit) found.Found(chip + "/" + file, name + " at " + Celsius(now), "It is close to its limit");
             }
         if (hottest > 0) says.Add("The hottest sensor shows " + Celsius(hottest) + ".");
         if (found.Count == 0 && says.Count == 0) return Task.FromResult(Evidence.Absent($"This computer has no battery and shows no temperatures."));
@@ -187,6 +200,9 @@ internal static partial class DeviceChecks
 
     [GeneratedRegex(@"\b\d{3}\.\d+(?:\.\d+)?\b")]
     private static partial Regex DriverVersion();
+
+    [GeneratedRegex(@"/libnvidia-ml\.so\.(\d{3}\.\d+(?:\.\d+)?)$")]
+    private static partial Regex LibraryVersion();
 
     [GeneratedRegex(@"^printer (\S+) disabled since [^\n]*(?:\n\t([^\n]*))?", RegexOptions.Multiline)]
     private static partial Regex PausedPrinter();

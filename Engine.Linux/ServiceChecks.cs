@@ -107,6 +107,7 @@ internal static partial class ServiceChecks
     private static Task<PrimitiveResult> AutostartAsync(ILinuxSystem system, CancellationToken token)
     {
         var found = new Evidence();
+        if (system.IsRoot) found.Missed("The startup programs of a person can only be read from their account. Run this check without sudo.");
         // A person's own file replaces the system's file of the same name.
         var seen = new HashSet<string>(StringComparer.Ordinal);
         foreach (string folder in new[] { system.Home + "/.config/autostart", "/etc/xdg/autostart" })
