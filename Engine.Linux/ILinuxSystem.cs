@@ -45,6 +45,11 @@ public sealed record ToolCall(string Tool, params string[] Arguments)
     /// <summary>Called once when a tool that changes something is still working after its limit.</summary>
     public Action? TakesLong { get; init; }
 
+    /// <summary>Goes into the tool's environment. Only fixed words of KillerBench belong here, never anything that a request brought.</summary>
+    public IReadOnlyDictionary<string, string>? Settings { get; init; }
+    /// <summary>True for an answer which says that a tool that changes something stopped before it did anything.</summary>
+    public Func<ToolText, bool>? Untouched { get; init; }
+
     /// <summary>Hands the answer on, or says why it can't be used.</summary>
     public ToolText Accept(ToolText answer)
     {
@@ -55,7 +60,9 @@ public sealed record ToolCall(string Tool, params string[] Arguments)
     /// <summary>What the tool itself says about its failure, in one line.</summary>
     internal string Failure(ToolText answer)
     {
-        string? said = (answer.Error + "\n" + answer.Output).Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).FirstOrDefault();
+        string[] lines = (answer.Error + "\n" + answer.Output).Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        // apt and dpkg say harmless things first.
+        string? said = lines.FirstOrDefault(line => line.StartsWith("E: ", StringComparison.Ordinal) || line.StartsWith("dpkg: error", StringComparison.Ordinal)) ?? lines.FirstOrDefault();
         return Tool + (Changes ? " failed" : " couldn't answer") + " (exit code " + answer.ExitCode + ")" + (said is null ? "." : ": " + (said.Length > 300 ? said[..300] : said));
     }
 }

@@ -14,6 +14,7 @@ internal static class LinuxRepairCommandChecks
         {
             await PreviewAsync(folder);
             await RepairAsync(folder);
+            await ChangesAsync(folder);
             await PickAsync(folder);
             await PersonalAsync(folder);
             await ReviewAsync(folder);
@@ -63,6 +64,14 @@ internal static class LinuxRepairCommandChecks
         var helper = new PlayedHelper(LinuxRepairChecks.Works(), Path.Combine(folder, "a"));
         var (code, text, error) = await RunAsync(Person(LinuxRepairChecks.Off()), helper, "repair", Clock, "--execute");
         LinuxSample.Require(code == 0 && helper.Asked is ["repair"] && text.Contains("Repaired", StringComparison.Ordinal) && !text.Contains("Nothing was changed", StringComparison.Ordinal), "It is repaired with one question for the password: " + code + text + error);
+    }
+
+    // What a person confirms is every single package, so every single one is shown.
+    private static async Task ChangesAsync(string folder)
+    {
+        var (code, text, error) = await RunAsync(LinuxPackageRepairChecks.Apt(root: false).Answer("dpkg --dry-run --configure -a", string.Concat(Enumerable.Range(1, 12).Select(number => "Setting up tool" + number + " (1." + number + ") ...\n"))),
+            new PlayedHelper(LinuxPackageRepairChecks.Apt(root: true), Path.Combine(folder, "changes")), "repair", "packages.finish-installs");
+        LinuxSample.Require(code == 0 && Enumerable.Range(1, 12).All(number => text.Split('\n').Any(line => line.Split(' ', StringSplitOptions.RemoveEmptyEntries) is [var name, var version] && name == "tool" + number && version.Trim() == "1." + number)), "All twelve are listed: " + code + text + error);
     }
 
     // The names of some services hold a backslash, which a shell takes away unless it is quoted.

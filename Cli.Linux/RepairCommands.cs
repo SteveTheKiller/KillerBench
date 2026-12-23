@@ -44,6 +44,7 @@ internal sealed class RepairCommands(ILinuxSystem system, RepairHands hands, Tex
             return 3;
         }
         output.WriteLine("  What it does: " + repair.Effects + (repair.Personal ? " It needs no password." : ""));
+        foreach (var item in preview.Changes ?? []) output.WriteLine("    " + item.Label.PadRight(40) + "  " + item.Detail);
         output.WriteLine("  It counts as repaired when " + repair.Scope + ".");
         if (repair.Undo?.Invoke(system, repair.Choice is { } picked ? options[picked.Option] : "") is { } undo) output.WriteLine("  Take it back with: " + undo);
         if (!execute) { output.WriteLine("Nothing was changed. Repair it with: " + Program + string.Join(' ', ["repair", id, .. options.Select(option => "--option " + ShellText.Quote(option.Key + "=" + option.Value)), "--execute"])); return 0; }

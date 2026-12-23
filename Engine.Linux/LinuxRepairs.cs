@@ -144,6 +144,7 @@ internal sealed class LinuxAction(LinuxRepair repair, IReadOnlyList<PrimitivePar
         try
         {
             var answer = await system.RunAsync(change, token).ConfigureAwait(false);
+            if (answer.ExitCode != 0 && change.Untouched?.Invoke(answer) == true) throw new ToolNotStartedException(change.Failure(answer));
             return new(true, answer.ExitCode == 0, answer.Output, answer.ExitCode == 0 ? null : change.Failure(answer));
         }
         catch (IncompleteException error) when (!error.Started) { throw new ToolNotStartedException(error.Message, error); }

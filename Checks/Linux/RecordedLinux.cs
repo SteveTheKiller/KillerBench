@@ -21,6 +21,8 @@ internal sealed class RecordedLinux : ILinuxSystem
     public DateTimeOffset Now { get; init; } = new(2026, 12, 23, 18, 0, 0, TimeSpan.Zero);
     /// <summary>Every command that was asked for, in order.</summary>
     public List<string> Asked { get; } = [];
+    /// <summary>What the last tool that changed something got in its environment.</summary>
+    public IReadOnlyDictionary<string, string>? Settings { get; private set; }
 
     public RecordedLinux File(string path, string text) { texts[path] = text; return this; }
     public RecordedLinux Link(string path, string target) { links[path] = target; return this; }
@@ -89,6 +91,7 @@ internal sealed class RecordedLinux : ILinuxSystem
         Asked.Add(command);
         if (!answers.TryGetValue(command, out var answer)) throw new NotRecordedException(command);
         if (call.Changes != changes.Contains(command)) throw new NotRecordedException(command + (call.Changes ? " as a change" : " as a question"));
+        if (call.Changes) Settings = call.Settings;
         return Task.FromResult(call.Accept(answer()));
     }
 

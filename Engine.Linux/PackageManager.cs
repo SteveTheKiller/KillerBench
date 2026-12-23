@@ -79,6 +79,13 @@ internal static class Kernels
     /// <summary>Where the startup file (initramfs) of a kernel can be: Debian and Ubuntu, Fedora, openSUSE.</summary>
     public static IReadOnlyList<string> StartupFiles(string version) => ["/boot/initrd.img-" + version, "/boot/initramfs-" + version + ".img", "/boot/initrd-" + version];
 
+    /// <summary>Whether one more startup file fits where they are kept. It will be about as large as the largest one. True when there is none to compare with.</summary>
+    public static bool HasRoomForStartupFile(ILinuxSystem system)
+    {
+        ulong largest = (ulong)Installed(system).SelectMany(StartupFiles).Max(file => system.Facts(file)?.Size ?? 0);
+        return largest == 0 || system.Space(Mounts.Read(system).Any(mount => mount.Point == "/boot") ? "/boot" : "/").Available >= largest + largest / 10;
+    }
+
     /// <summary>Compares the numbers in a version as numbers, so 7.0.0-9 comes before 7.0.0-56.</summary>
     public static int Compare(string left, string right)
     {

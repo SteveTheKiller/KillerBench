@@ -86,6 +86,8 @@ public sealed record RepairPreview(LinuxRepair Repair, RecipeRunOutcome Outcome,
     public string? Next { get; init; }
     /// <summary>What there is to pick, as long as nothing was picked. Null when this repair needs no choice or already has it.</summary>
     public IReadOnlyList<ProbeChoice>? Choices { get; init; }
+    /// <summary>Everything that will change, where the repair knows it beforehand. The confirmation covers all of it.</summary>
+    public IReadOnlyList<ProbeChoice>? Changes { get; init; }
 
     public static async Task<RepairPreview> LookAsync(string id, IReadOnlyDictionary<string, string> options, ILinuxSystem system, CancellationToken token = default)
     {
@@ -94,7 +96,9 @@ public sealed record RepairPreview(LinuxRepair Repair, RecipeRunOutcome Outcome,
         // Without the permission to repair, the runner only looks. The records belong to root, so an open one shows when the helper is asked.
         var look = await new RecipeRunner(LinuxRepairs.Library(system), new MemoryRecipeJournal(), new MemoryRecipeOperationStore()).RunAsync(recipe, new() { Options = options }, token).ConfigureAwait(false);
         bool offered = look is { Outcome: RecipeRunOutcome.RepairAvailable, Choices: null, Probes.Count: > 0 };
-        return new(repair, look.Outcome, look.Probes.Count > 0 ? look.Probes[^1].Evaluation.Detail : look.Detail) { Next = look.Probes.Count > 0 ? look.Probes[^1].Result.Next : null, Choices = look.Choices?.Items, Confirmation = offered ? Fingerprint(recipe, options, look.Probes[^1].Result) : null };
+        return new(repair, look.Outcome, look.Probes.Count > 0 ? look.Probes[^1].Evaluation.Detail : look.Detail) { Next = look.Probes.Count > 0 ? look.Probes[^1].Result.Next : null, Choices = look.Choices?.Items,
+            Changes = offered && repair.Choice is null && look.Probes[^1].Result.Choices is { Count: > 0 } changes ? changes : null,
+            Confirmation = offered ? Fingerprint(recipe, options, look.Probes[^1].Result) : null };
     }
 
     /// <summary>Covers the repair, what it was given and every single thing that was found, but not the wording.</summary>

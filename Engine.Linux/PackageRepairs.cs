@@ -5,8 +5,18 @@ internal static class PackageRepairs
 {
     private const TestedSystems Machines = TestedSystems.Debian13 | TestedSystems.Ubuntu2604;
 
+    private const TestedSystems WithApt = Machines | TestedSystems.Ubuntu2404;
+
     internal static IReadOnlyList<LinuxRepair> All { get; } =
     [
+        new("packages.finish-installs", "packages.unfinished", "Finish half-installed packages", "Sets up the packages that were left half installed. Settings files that you changed stay as they are. Services can start.",
+            "no package is waiting to be set up", WithApt, new(WaitingAsync, (_, _) => Apt.Change("dpkg", "--force-confold", "--configure", "-a"), NoneWaitsAsync)) { Risk = RecipeRisk.Persistent, InContainers = true },
+        new("packages.fix-dependencies", "packages.dependencies", "Fix broken dependencies", "Installs the packages in this list and nothing else. It never removes one. Settings files that you changed stay as they are. Services can start.",
+            "every package has what it needs", WithApt, new(BrokenAsync, (_, _) => Apt.Change("apt-get", "install", "--fix-broken", "--yes", "--no-remove", "--option", "Dpkg::Options::=--force-confold"), NothingBrokenAsync)) { Risk = RecipeRisk.Persistent, InContainers = true },
+        new("packages.refresh-lists", "packages.lists", "Refresh the package lists", "Asks every source which packages it has now. Nothing is installed.",
+            "every source has answered", WithApt, new(OldListsAsync, (_, _) => Apt.Change("apt-get", "update", "--error-on=any"), NewListsAsync)) { InContainers = true },
+        new("packages.clear-downloads", "storage.space", "Delete downloaded package files", "Deletes the files that packages were installed from. Nothing that is installed changes. To go back to an older version, it has to be downloaded again.",
+            "no downloaded package is kept", WithApt, new(DownloadsAsync, (_, _) => Apt.Change("apt-get", "clean"), NoDownloadsAsync)) { InContainers = true },
         new("packages.snap-old", "packages.snap", "Remove an old Snap version", "Removes the switched-off version that you pick. The app can't go back to it any more.",
             "the old version is gone", Machines, new(OldSnapsAsync, (_, version) => new("snap", "remove", version[..version.LastIndexOf('_')], "--revision=" + version[(version.LastIndexOf('_') + 1)..]), OldSnapGoneAsync))
         {
@@ -16,6 +26,77 @@ internal static class PackageRepairs
         Flatpaks("packages.flatpak-repair-own", "Repair your own Flatpak apps", own: true),
         Flatpaks("packages.flatpak-repair", "Repair the Flatpak apps of the system", own: false)
     ];
+
+    private static async Task<PrimitiveResult> WaitingAsync(ILinuxSystem system, CancellationToken token)
+    {
+        if (PackageManager.Of(system) is not PackageKind.Apt) return Evidence.Absent($"Only systems with apt keep half-installed packages in their list.");
+        PackageManager.RequireIdle(system);
+        var (ready, stuck) = await Apt.WaitingAsync(system, token).ConfigureAwait(false);
+        if (ready.Count == 0 && !Apt.Interrupted(system))
+            return stuck.Count == 0 ? Evidence.Good($"No package is waiting to be set up.")
+                : Evidence.Bad($"These packages can't be set up, because something they need is missing: {string.Join(", ", stuck)}.", $"See what is missing with: apt-get -s install -f");
+        if (Apt.FillsBoot(system, ready)) return FullBoot;
+        return Evidence.Fixable(ready.Count == 0 ? (FormattableString)$"The package manager was interrupted while it wrote its own list." : $"Packages that are waiting to be set up: {string.Join(", ", ready.Select(item => item.Label))}.", ready);
+    }
+
+    private static async Task<PrimitiveResult> NoneWaitsAsync(ILinuxSystem system, string nothing, CancellationToken token)
+    {
+        var (ready, _) = await Apt.WaitingAsync(system, token).ConfigureAwait(false);
+        return ready.Count > 0 ? Evidence.Bad($"Still waiting to be set up: {string.Join(", ", ready.Select(item => item.Label))}.")
+            : Apt.Interrupted(system) ? Evidence.Bad($"The package manager's own list still isn't finished.") : Evidence.Good($"No package is waiting to be set up.");
+    }
+
+    private static PrimitiveResult FullBoot => Evidence.Bad($"A kernel is waiting to be set up, and /boot has no room for its startup file.", $"Remove an old kernel first.");
+
+    private static async Task<PrimitiveResult> BrokenAsync(ILinuxSystem system, CancellationToken token)
+    {
+        if (PackageManager.Of(system) is not PackageKind.Apt) return Evidence.Absent($"This repair is for systems with apt.");
+        PackageManager.RequireIdle(system);
+        const string First = "sudo dpkg --configure -a", See = "See everything that apt would do, without doing it: apt-get -s install -f";
+        // The practice run doesn't notice this, and the real one refuses.
+        if (Apt.Interrupted(system)) return Evidence.Bad($"The package manager was interrupted while it worked. That has to be finished first.", $"Finish it with: {First}");
+        var plan = await Apt.PlanAsync(system, token, "install", "-f").ConfigureAwait(false);
+        if (plan.Refusal is not null) return Evidence.Bad($"apt finds no way to repair the dependencies: {plan.Refusal}", $"{See}");
+        if (plan.Removes.Count > 0) return Evidence.Bad($"apt would remove these packages, so KillerBench leaves it to you: {string.Join(", ", plan.Removes)}.", $"{See}");
+        if (plan.Installs.Count == 0) return plan.SetsUp ? Evidence.Bad($"Nothing is missing, but packages are waiting to be set up.", $"Finish them with: {First}") : Evidence.Good($"Every package has what it needs.");
+        if (Apt.FillsBoot(system, plan.Installs)) return FullBoot;
+        // The whole plan goes into the record, with the versions from before.
+        return Evidence.Fixable($"Packages that apt would install: {string.Join(", ", plan.Installs.Select(item => item.Label))}.", plan.Installs) with { Raw = plan.Output };
+    }
+
+    private static async Task<PrimitiveResult> NothingBrokenAsync(ILinuxSystem system, string nothing, CancellationToken token)
+    {
+        var plan = await Apt.PlanAsync(system, token, "install", "-f").ConfigureAwait(false);
+        return plan.Refusal is not null ? Evidence.Bad($"{plan.Refusal}")
+            : plan.Installs.Count + plan.Removes.Count > 0 ? Evidence.Bad($"These still don't fit: {string.Join(", ", plan.Installs.Select(item => item.Label).Concat(plan.Removes))}.")
+            : plan.SetsUp ? Evidence.Bad($"Some packages are still waiting to be set up.") : Evidence.Good($"Every package has what it needs.");
+    }
+
+    private static Task<PrimitiveResult> OldListsAsync(ILinuxSystem system, CancellationToken token)
+    {
+        if (PackageManager.Of(system) is not null) PackageManager.RequireIdle(system);
+        var lists = PackageChecks.Lists(system);
+        return Task.FromResult(lists.Value == Evidence.Problem ? Evidence.Fixable($"{lists.Detail}") : lists);
+    }
+
+    // The tool has already said that every source answered. This looks at what it left behind.
+    private static Task<PrimitiveResult> NewListsAsync(ILinuxSystem system, string nothing, CancellationToken token) =>
+        Task.FromResult(PackageChecks.Refreshed(system) is not { } refreshed ? Evidence.Bad($"There are still no package lists.")
+            : system.Now - refreshed < TimeSpan.FromHours(1) ? Evidence.Good($"The package lists are new.") : Evidence.Bad($"The package lists are still {Say.Time(system.Now - refreshed)} old."));
+
+    private static IReadOnlyList<long> Downloads(ILinuxSystem system) =>
+        [.. system.List("/var/cache/apt/archives").Where(name => name.EndsWith(".deb", StringComparison.Ordinal)).Select(name => system.Facts("/var/cache/apt/archives/" + name)?.Size ?? 0)];
+
+    private static Task<PrimitiveResult> DownloadsAsync(ILinuxSystem system, CancellationToken token)
+    {
+        if (PackageManager.Of(system) is not PackageKind.Apt) return Task.FromResult(Evidence.Absent($"This repair is for systems with apt."));
+        PackageManager.RequireIdle(system);
+        var files = Downloads(system);
+        return Task.FromResult(files.Count == 0 ? Evidence.Good($"No downloaded package is kept.") : Evidence.Fixable($"Downloaded packages take {Say.Size((ulong)files.Sum())}."));
+    }
+
+    private static Task<PrimitiveResult> NoDownloadsAsync(ILinuxSystem system, string nothing, CancellationToken token) =>
+        Task.FromResult(Downloads(system) is { Count: > 0 } left ? Evidence.Bad($"Downloaded packages that are still there: {left.Count}.") : Evidence.Good($"No downloaded package is kept."));
 
     private static LinuxRepair Flatpaks(string id, string title, bool own) => new(id, "packages.flatpak", title,
         "Removes the damaged parts and downloads them again, which can take a long time. Your data in the apps isn't touched. If the internet goes away meanwhile, an app can stay incomplete until the next repair.",

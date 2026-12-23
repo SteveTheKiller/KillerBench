@@ -1,0 +1,75 @@
+using System.Text.RegularExpressions;
+
+namespace KillerBench.Engine.Linux;
+
+/// <summary>What apt-get would do: the packages it would install as NAME=VERSION, those it would remove, and whether something only has to be set up. With a refusal it would do nothing.</summary>
+internal sealed record AptPlan(IReadOnlyList<ProbeChoice> Installs, IReadOnlyList<string> Removes, bool SetsUp, string Output)
+{
+    public string? Refusal { get; init; }
+}
+
+/// <summary>apt and dpkg for the repairs: started so that they never wait for an answer that nobody can give, and asked beforehand what they would do.</summary>
+internal static partial class Apt
+{
+    // Settings files that a person changed stay as they are. The programs that look for services to restart after an install stay out of it.
+    private static readonly Dictionary<string, string> Unattended = new(StringComparer.Ordinal)
+    {
+        ["DEBIAN_FRONTEND"] = "noninteractive", ["UCF_FORCE_CONFFOLD"] = "1", ["APT_LISTCHANGES_FRONTEND"] = "none", ["NEEDRESTART_SUSPEND"] = "1"
+    };
+    // Both take their lock before they do anything, and apt downloads everything and looks at the whole plan before it starts dpkg.
+    private static readonly string[] Stops =
+    [
+        " lock was locked by another process", "Could not get lock ", "Unable to lock the administration directory", "Unable to acquire the dpkg frontend lock",
+        "E: Failed to fetch ", "E: Unable to fetch some archives", "E: You don't have enough free space in ", "E: Packages need to be removed but remove is disabled"
+    ];
+    // What apt says when it understood the question and has no way to do it. Anything else that fails is no answer.
+    private static readonly string[] Refusals = ["nmet dependencies", "held broken packages", "was not found", "can't find an archive"];
+
+    public static ToolCall Change(string tool, params string[] arguments) =>
+        new(tool, arguments) { Settings = Unattended, Untouched = answer => Stops.Any(sign => answer.Error.Contains(sign, StringComparison.Ordinal)) };
+
+    /// <summary>What apt-get would do. It only practices, and anyone may ask.</summary>
+    public static async Task<AptPlan> PlanAsync(ILinuxSystem system, CancellationToken token, params string[] arguments)
+    {
+        var call = new ToolCall("apt-get", ["-s", .. arguments]) { Expected = [0, 100] };
+        var answer = await system.RunAsync(call, token).ConfigureAwait(false);
+        if (answer.ExitCode != 0)
+        {
+            string? refusal = answer.Error.Split('\n').FirstOrDefault(line => Refusals.Any(sign => line.Contains(sign, StringComparison.Ordinal)));
+            if (refusal is null) (call with { Expected = [0] }).Accept(answer);
+            return new([], [], false, answer.Output) { Refusal = refusal };
+        }
+        if (!answer.Output.Contains(" newly installed", StringComparison.Ordinal)) throw new FormatException("apt-get gave no summary.");
+        return new([.. Install().Matches(answer.Output).Select(step => new ProbeChoice(step.Groups[1].Value + "=" + step.Groups[3].Value, step.Groups[1].Value) { Detail = step.Groups[2].Success ? step.Groups[2].Value + " to " + step.Groups[3].Value : "new, " + step.Groups[3].Value })],
+            [.. Remove().Matches(answer.Output).Select(step => step.Groups[1].Value)], answer.Output.Contains("\nConf ", StringComparison.Ordinal), answer.Output);
+    }
+
+    /// <summary>The packages that dpkg would set up now, and those that it can't set up because something they need is missing.</summary>
+    public static async Task<(IReadOnlyList<ProbeChoice> Ready, IReadOnlyList<string> Stuck)> WaitingAsync(ILinuxSystem system, CancellationToken token)
+    {
+        // Without root it also says that it can't write its log. In a dry run it doesn't have to.
+        var answer = await system.RunAsync(new("dpkg", "--dry-run", "--configure", "-a") { Expected = [0, 1] }, token).ConfigureAwait(false);
+        return ([.. SetUp().Matches(answer.Output).Select(line => new ProbeChoice(line.Groups[1].Value + "=" + line.Groups[2].Value, line.Groups[1].Value) { Detail = line.Groups[2].Value })],
+            [.. Missing().Matches(answer.Error).Select(line => line.Groups[1].Value)]);
+    }
+
+    /// <summary>True when dpkg was stopped while it wrote its own list. apt does nothing until dpkg has finished that. It counts the files that apt counts.</summary>
+    public static bool Interrupted(ILinuxSystem system) => system.List("/var/lib/dpkg/updates").Any(name => name.All(char.IsAsciiDigit));
+
+    /// <summary>True when one of these packages writes a startup file while it is set up, and /boot has no room for that.</summary>
+    public static bool FillsBoot(ILinuxSystem system, IReadOnlyList<ProbeChoice> packages) =>
+        packages.Any(package => package.Label.StartsWith("linux-image-", StringComparison.Ordinal) || package.Label.StartsWith("initramfs-tools", StringComparison.Ordinal) || package.Label == "dracut") && !Kernels.HasRoomForStartupFile(system);
+
+    // Inst cups [2.4.10-2] (2.4.10-3 Debian:13.2/stable [amd64]). A new package has no version in brackets.
+    [GeneratedRegex(@"^Inst (\S+)(?: \[([^\]]+)\])? \((\S+)", RegexOptions.Multiline)]
+    private static partial Regex Install();
+
+    [GeneratedRegex(@"^(?:Remv|Purg) (\S+)", RegexOptions.Multiline)]
+    private static partial Regex Remove();
+
+    [GeneratedRegex(@"^(?:Setting up|Processing triggers for) (\S+) \((\S+)\) \.\.\.", RegexOptions.Multiline)]
+    private static partial Regex SetUp();
+
+    [GeneratedRegex(@"dependency problems prevent configuration of (\S+):", RegexOptions.Multiline)]
+    private static partial Regex Missing();
+}

@@ -126,8 +126,8 @@ internal static class LinuxPackageChecks
         static FileFacts Days(double ago) => new(0, 0, new DateTimeOffset(2026, 12, 23, 18, 0, 0, TimeSpan.Zero).AddDays(-ago));
         LinuxSample.Is(await LinuxSample.CheckAsync(Apt().Fact("/var/lib/apt/lists/partial", Days(9)).Fact("/var/lib/apt/periodic/update-stamp", Days(0.25)), Id), CheckStatus.Healthy, "today");
         LinuxSample.Is(await LinuxSample.CheckAsync(Apt().Fact("/var/lib/apt/lists/partial", Days(40)), Id), CheckStatus.Problem, "40 days");
-        // Ubuntu's desktop writes this stamp only when every source answered. A source that is gone for good makes it old while the others stay new.
-        LinuxSample.Is(await LinuxSample.CheckAsync(Apt().Fact("/var/lib/apt/lists/partial", Days(0.25)).Fact("/var/lib/apt/periodic/update-stamp", Days(0.25)).Fact("/var/lib/apt/periodic/update-success-stamp", Days(40)), Id), CheckStatus.Problem, "every source answered", "40 days");
+        // Ubuntu's desktop writes this stamp when at least one source answered. Without the internet it gets old while the others stay new.
+        LinuxSample.Is(await LinuxSample.CheckAsync(Apt().Fact("/var/lib/apt/lists/partial", Days(0.25)).Fact("/var/lib/apt/periodic/update-stamp", Days(0.25)).Fact("/var/lib/apt/periodic/update-success-stamp", Days(40)), Id), CheckStatus.Problem, "40 days");
         LinuxSample.Is(await LinuxSample.CheckAsync(Dnf().Fact("/var/cache/libdnf5/fedora-cff72538bc9825a4/repodata/repomd.xml", Days(30)).Fact("/var/cache/libdnf5/updates-3cc07c89a20302f2/repodata/repomd.xml", Days(20)), Id), CheckStatus.Problem, "20 days");
         LinuxSample.Is(await LinuxSample.CheckAsync(Zypper().Fact("/var/cache/zypp/raw/openSUSE:repo-oss/repodata/repomd.xml", Days(16)), Id), CheckStatus.Problem, "16 days");
         LinuxSample.Is(await LinuxSample.CheckAsync(Zypper(), Id), CheckStatus.Problem, "never");

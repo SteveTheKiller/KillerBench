@@ -93,6 +93,7 @@ internal sealed class ProgramStarter(IReadOnlyList<string> folders)
         start.Environment["PATH"] = string.Join(':', SystemFolders);
         start.Environment["LC_ALL"] = "C.UTF-8";
         start.Environment["TERM"] = "dumb";
+        foreach (var (name, value) in call.Settings ?? new Dictionary<string, string>()) start.Environment[name] = value;
         if (own is not null)
             foreach (string kind in new[] { "CACHE", "STATE", "DATA" }) start.Environment["XDG_" + kind + "_HOME"] = own + "/" + kind.ToLowerInvariant();
         try { return Process.Start(start) ?? throw IncompleteException.NotStarted(call.Tool + " didn't start."); }

@@ -11,6 +11,8 @@ internal static partial class PackageChecks
 {
     private const string Area = "Packages and updates";
     private const int OldListsDays = 14, EndIsNearDays = 60;
+    // Ubuntu's desktop sets this stamp when at least one source answered. The others are set even when none did, because apt calls that a success.
+    private const string SomeSourceAnswered = "/var/lib/apt/periodic/update-success-stamp";
     private static readonly TimeSpan StuckAfter = TimeSpan.FromHours(2);
 
     public static IReadOnlyList<LinuxCheck> All { get; } =
@@ -37,7 +39,9 @@ internal static partial class PackageChecks
         foreach (string line in answer.Output.Split('\n').Where(line => line.StartsWith(' ')))
             if (line.Split(' ', StringSplitOptions.RemoveEmptyEntries) is [var name, .. var about]) found.Found(name, detail: string.Join(' ', about));
         if (found.Count == 0 && !string.IsNullOrWhiteSpace(answer.Output)) throw new FormatException(answer.Output.Trim().Split('\n')[0]);
-        return found.Result($"Every package is completely installed.", names => $"These packages were left half installed: {names}.", $"Finish the work with: sudo dpkg --configure -a");
+        const string Finish = "Finish the work with: sudo dpkg --configure -a";
+        if (found.Count == 0 && Apt.Interrupted(system)) return Evidence.Bad($"The package manager was interrupted while it worked. Until that is finished, nothing can be installed or removed.", $"{Finish}");
+        return found.Result($"Every package is completely installed.", names => $"These packages were left half installed: {names}.", $"{Finish}");
     }
 
     private static Task<PrimitiveResult> DependenciesAsync(ILinuxSystem system, CancellationToken token)
@@ -57,21 +61,11 @@ internal static partial class PackageChecks
     private static async Task<PrimitiveResult> AptDependenciesAsync(ILinuxSystem system, CancellationToken token)
     {
         FormattableString next = $"See what the repair would do, without doing it: apt-get -s install -f";
-        var call = new ToolCall("apt-get", "-s", "install", "-f") { Expected = [0, 100] };
-        var answer = await system.RunAsync(call, token).ConfigureAwait(false);
-        if (answer.ExitCode != 0)
-        {
-            string? stuck = answer.Error.Split('\n').FirstOrDefault(line => line.Contains("nmet dependencies", StringComparison.Ordinal) || line.Contains("held broken packages", StringComparison.Ordinal));
-            if (stuck is null) (call with { Expected = [0] }).Accept(answer);
-            return Evidence.Bad($"apt finds no way to repair the dependencies: {stuck}", next);
-        }
-        if (!answer.Output.Contains(" newly installed", StringComparison.Ordinal)) throw new FormatException("apt-get gave no summary.");
+        var plan = await Apt.PlanAsync(system, token, "install", "-f").ConfigureAwait(false);
+        if (plan.Refusal is not null) return Evidence.Bad($"apt finds no way to repair the dependencies: {plan.Refusal}", next);
         var found = new Evidence();
-        foreach (string[] step in answer.Lines.Select(line => line.Split(' ')))
-        {
-            if (step is ["Inst", var missing, ..]) found.Found(missing, detail: "is missing");
-            else if (step is ["Remv", var unwanted, ..]) found.Found(unwanted, detail: "can't stay as it is");
-        }
+        foreach (var package in plan.Installs) found.Found(package.Label, detail: "is missing");
+        foreach (string unwanted in plan.Removes) found.Found(unwanted, detail: "can't stay as it is");
         return found.Result($"Every package has what it needs.", names => $"Packages are missing or don't fit together: {names}.", next);
     }
 
@@ -166,7 +160,20 @@ internal static partial class PackageChecks
 
     private static Task<PrimitiveResult> ListsAsync(ILinuxSystem system, CancellationToken token) => Task.FromResult(Lists(system));
 
-    private static PrimitiveResult Lists(ILinuxSystem system)
+    /// <summary>When the last refresh was. These are the times of the download. The server's own date is inside the files. Nothing here tells whether every source answered.</summary>
+    internal static DateTimeOffset? Refreshed(ILinuxSystem system)
+    {
+        return PackageManager.Of(system) switch
+        {
+            PackageKind.Apt => system.Facts(SomeSourceAnswered)?.Modified ?? Newest("/var/lib/apt/periodic/update-stamp", "/var/lib/apt/lists/partial"),
+            PackageKind.Dnf => Newest([.. system.List("/var/cache/libdnf5").Select(folder => "/var/cache/libdnf5/" + folder + "/repodata/repomd.xml")]),
+            _ => Newest([.. system.List("/var/cache/zypp/raw").Select(folder => "/var/cache/zypp/raw/" + folder + "/repodata/repomd.xml")])
+        };
+
+        DateTimeOffset? Newest(params string[] files) => files.Select(system.Facts).OfType<FileFacts>().Max(file => (DateTimeOffset?)file.Modified);
+    }
+
+    internal static PrimitiveResult Lists(ILinuxSystem system)
     {
         if (PackageManager.Of(system) is not { } kind) return PackageManager.Unknown;
         FormattableString next = kind switch
@@ -175,23 +182,10 @@ internal static partial class PackageChecks
             PackageKind.Dnf => $"Refresh them and see every error with: sudo dnf makecache",
             _ => $"Refresh them and see every error with: sudo zypper refresh"
         };
-        // Ubuntu's desktop sets this one only when every source answered. apt itself hides such errors from the log, so nothing else tells.
-        var complete = kind == PackageKind.Apt ? system.Facts("/var/lib/apt/periodic/update-success-stamp")?.Modified : null;
-        if (complete is { } worked && (system.Now - worked).TotalDays >= OldListsDays)
-            return Evidence.Bad($"The last refresh of the package lists in which every source answered was {Say.Time(system.Now - worked)} ago. A source may be gone.", next);
-        // These are the times of the download. The server's own date is inside the files.
-        var last = complete ?? kind switch
-        {
-            PackageKind.Apt => Newest("/var/lib/apt/periodic/update-stamp", "/var/lib/apt/lists/partial"),
-            PackageKind.Dnf => Newest([.. system.List("/var/cache/libdnf5").Select(folder => "/var/cache/libdnf5/" + folder + "/repodata/repomd.xml")]),
-            _ => Newest([.. system.List("/var/cache/zypp/raw").Select(folder => "/var/cache/zypp/raw/" + folder + "/repodata/repomd.xml")])
-        };
-        if (last is not { } refreshed) return Evidence.Bad($"The package lists were never downloaded, so this computer doesn't know about updates.", next);
+        if (Refreshed(system) is not { } refreshed) return Evidence.Bad($"The package lists were never downloaded, so this computer doesn't know about updates.", next);
         var age = system.Now - refreshed;
-        if (age.TotalDays >= OldListsDays) return Evidence.Bad($"The package lists are {Say.Time(age)} old, so this computer doesn't know about newer updates.", next);
-        return Evidence.Good($"The package lists were refreshed {(age.TotalDays < 1 ? "today" : Say.Time(age) + " ago")}.");
-
-        DateTimeOffset? Newest(params string[] files) => files.Select(system.Facts).OfType<FileFacts>().Max(file => (DateTimeOffset?)file.Modified);
+        if (age.TotalDays < OldListsDays) return Evidence.Good($"The package lists were refreshed {(age.TotalDays < 1 ? "today" : Say.Time(age) + " ago")}.");
+        return Evidence.Bad($"The package lists are {Say.Time(age)} old, so this computer doesn't know about newer updates.", next);
     }
 
     private static async Task<PrimitiveResult> DamagedAsync(ILinuxSystem system, CancellationToken token)
