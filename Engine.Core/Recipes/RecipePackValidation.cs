@@ -60,6 +60,8 @@ public static class RecipePackValidation
                 if (recipe.Action is null) Issue(id, "Rollback requires an action.");
                 ValidateAction(id, "rollback", recipe.Rollback, null, library, Issue);
             }
+            if (recipe.TargetParameter is { } target && recipe.Action?.Parameters?.ContainsKey(target) != true)
+                Issue(id, "Target parameter '" + target + "' is not a parameter of the action.");
             if (recipe.Action is null && recipe.Risk != RecipeRisk.ReadOnly) Issue(id, "Diagnostic-only recipes must declare ReadOnly risk.");
             if (recipe.Action is not null && recipe.Risk == RecipeRisk.ReadOnly) Issue(id, "A recipe with an action cannot declare ReadOnly risk.");
             var optionNames = new HashSet<string>(StringComparer.Ordinal);

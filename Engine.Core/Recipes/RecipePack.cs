@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace KillerBench.Engine.Core.Recipes;
 
 /// <summary>Outcome of one recipe run. Mirrors the Engine's RecipeOutcome so results can be mapped without loss.</summary>
@@ -54,6 +56,11 @@ public sealed record RecipeDefinition(
     public string Limitations { get; init; } = "";
     /// <summary>Values the caller supplies at run time. Probe and action parameters reference them as ${name}.</summary>
     public IReadOnlyList<RecipeOption> Options { get; init; } = [];
+
+    /// <summary>The action parameter that says what is being repaired, such as one service. An open repair then blocks only that
+    /// target. Null blocks the whole recipe, which is right for a recipe that always works on the same thing.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? TargetParameter { get; init; }
 
     public bool DiagnosticOnly => Action is null;
 }

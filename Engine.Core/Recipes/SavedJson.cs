@@ -7,7 +7,11 @@ namespace KillerBench.Engine.Core.Recipes;
 // apart because each file format has its own rules. Property names and their order are part of the saved text.
 
 /// <summary>The text behind the fingerprint that names a pending record.</summary>
-internal sealed record RecipeKeyText(string RecipeId, string Machine);
+internal sealed record RecipeKeyText(string RecipeId, string Machine)
+{
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Target { get; init; }
+}
 
 /// <summary>The text behind the fingerprint of one resolved action.</summary>
 internal sealed record RecipeTargetText(string Primitive, KeyValuePair<string, string>[] Parameters);

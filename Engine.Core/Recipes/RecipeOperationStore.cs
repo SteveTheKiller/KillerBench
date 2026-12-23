@@ -2,14 +2,19 @@ using System.Collections.Concurrent;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace KillerBench.Engine.Core.Recipes;
 
-/// <summary>Exact resolved action identity. Parameter values are hashed rather than retained.</summary>
+/// <summary>Exact resolved action identity. Parameter values are hashed rather than retained, except a target the recipe names.</summary>
 public sealed record RecipeOperationIdentity(string RecipeId, int RecipeVersion, string Machine, string TargetHash)
 {
-    // Conservatively block the recipe across targets and desired values until the earlier attempt is resolved.
-    public string Key => Digest(JsonSerializer.Serialize(new RecipeKeyText(RecipeId, Machine), RecipeRecordJson.Default.RecipeKeyText));
+    /// <summary>The one thing being repaired, when the recipe names it. Null blocks the whole recipe and leaves the saved text as it always was.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Target { get; init; }
+
+    // Conservatively block the recipe, or its named target, across desired values until the earlier attempt is resolved.
+    public string Key => Digest(JsonSerializer.Serialize(new RecipeKeyText(RecipeId, Machine) { Target = Target }, RecipeRecordJson.Default.RecipeKeyText));
 
     public static RecipeOperationIdentity FromResolvedRecipe(RecipeDefinition recipe)
     {
@@ -17,8 +22,13 @@ public sealed record RecipeOperationIdentity(string RecipeId, int RecipeVersion,
         var action = recipe.Action ?? throw new ArgumentException("An action is required.", nameof(recipe));
         string target = JsonSerializer.Serialize(new RecipeTargetText(action.Primitive, [.. action.Parameters.OrderBy(pair => pair.Key, StringComparer.Ordinal)]),
             RecipeRecordJson.Default.RecipeTargetText);
-        return new(recipe.Id, recipe.Version, Environment.MachineName, Digest(target));
+        return new(recipe.Id, recipe.Version, Environment.MachineName, Digest(target)) { Target = NamedTarget(recipe.TargetParameter, action) };
     }
+
+    // A target that can't be read must never widen or narrow the block silently.
+    private static string? NamedTarget(string? parameter, ActionSpec action) => parameter is null ? null
+        : action.Parameters.TryGetValue(parameter, out string? value) && !string.IsNullOrWhiteSpace(value) ? value
+        : throw new ArgumentException("The action has no value for its target parameter '" + parameter + "'.", nameof(parameter));
 
     private static string Digest(string value) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(value)));
 }
