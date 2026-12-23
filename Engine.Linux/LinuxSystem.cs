@@ -22,6 +22,7 @@ public sealed class LinuxSystem : ILinuxSystem
 
     public bool HasTool(string name) => starter.Find(name) is not null;
     public Task<ToolText> RunAsync(ToolCall call, CancellationToken token) => starter.RunAsync(call, token);
+    public Task WaitAsync(TimeSpan time, CancellationToken token) => Task.Delay(time, token);
 
     public string ReadText(string path)
     {

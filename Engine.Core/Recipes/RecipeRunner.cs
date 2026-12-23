@@ -37,6 +37,9 @@ public sealed record RecipeRunOptions
     public IReadOnlyDictionary<string, string>? Options { get; init; }
     /// <summary>Confirms a recipe that declares RequiresExplicitOptions. Without it such a recipe only reports RepairAvailable.</summary>
     public bool ExplicitOptionsConfirmed { get; init; }
+    /// <summary>Asked right before the change, with what the last look found. False means that this isn't what the person confirmed,
+    /// so nothing is done. Null when nobody confirmed a particular finding.</summary>
+    public Func<PrimitiveResult, bool>? StillConfirmed { get; init; }
     /// <summary>Optional observation time for fixtures. This is never proof of a restart.</summary>
     public Func<DateTimeOffset>? BootTimeUtc { get; init; }
     /// <summary>Stable platform boot identifier. Fixtures supply identities independently of wall-clock time.</summary>
@@ -216,6 +219,12 @@ public sealed class RecipeRunner(PrimitiveLibrary library, IRecipeJournal journa
                     return recheck.Evaluation.Verdict is ProbeVerdict.Clear or ProbeVerdict.Information
                         ? Result(RecipeRunOutcome.Clear, "The condition cleared before the repair ran. No change was made.")
                         : Result(RecipeRunOutcome.Unknown, "Fresh evidence no longer authorizes the repair: " + recheck.Evaluation.Detail + " No change was made.");
+                }
+
+                if (options.StillConfirmed is { } confirmed && !confirmed(recheck.Result))
+                {
+                    await RecordAsync(recipe, RecipeJournalStage.Completed, "Skipped before dispatch: the finding is not the confirmed one.", recheck.Result.Raw).ConfigureAwait(false);
+                    return Result(RecipeRunOutcome.Blocked, "The finding has changed since the repair was confirmed: " + recheck.Evaluation.Detail + " Look again and confirm it again. No change was made.");
                 }
 
                 await RecordAsync(recipe, RecipeJournalStage.Prepared, "Dispatching " + Describe(recipe.Action), null).ConfigureAwait(false);

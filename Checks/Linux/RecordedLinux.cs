@@ -10,7 +10,9 @@ internal sealed class RecordedLinux : ILinuxSystem
     private readonly Dictionary<string, DiskSpace> spaces = new(StringComparer.Ordinal);
     private readonly HashSet<string> denied = new(StringComparer.Ordinal);
     private readonly HashSet<string> lost = new(StringComparer.Ordinal);
-    private readonly HashSet<string> tools =new(StringComparer.Ordinal);
+    private readonly HashSet<string> tools = new(StringComparer.Ordinal);
+    private readonly HashSet<string> changes = new(StringComparer.Ordinal);
+    private readonly List<(int Waits, Action<RecordedLinux> Effect)> later = [];
     private readonly Dictionary<string, Func<ToolText>> answers = new(StringComparer.Ordinal);
 
     public bool IsRoot { get; init; }
@@ -42,6 +44,40 @@ internal sealed class RecordedLinux : ILinuxSystem
         return this;
     }
 
+    /// <summary>A tool that changes the computer. The checks may not ask for it, only a repair.</summary>
+    public RecordedLinux Change(string command, Action<RecordedLinux> effect, int exit = 0, string error = "")
+    {
+        tools.Add(command.Split(' ')[0]);
+        changes.Add(command);
+        answers[command] = () => { effect(this); return new(exit, "", error); };
+        return this;
+    }
+    /// <summary>A change that ends in another way than with an exit code.</summary>
+    public RecordedLinux Stop(string command, IncompleteException how)
+    {
+        tools.Add(command.Split(' ')[0]);
+        changes.Add(command);
+        answers[command] = () => throw how;
+        return this;
+    }
+    /// <summary>Something that happens by itself after this many waits.</summary>
+    public RecordedLinux AfterWaiting(int waits, Action<RecordedLinux> effect) { later.Add((waits, effect)); return this; }
+    public TimeSpan Waited { get; private set; }
+
+    public Task WaitAsync(TimeSpan time, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        Waited += time;
+        for (int i = later.Count - 1; i >= 0; i--)
+        {
+            var (waits, effect) = later[i];
+            if (waits > 1) { later[i] = (waits - 1, effect); continue; }
+            later.RemoveAt(i);
+            effect(this);
+        }
+        return Task.CompletedTask;
+    }
+
     public bool HasTool(string name) => tools.Contains(name);
 
     public Task<ToolText> RunAsync(ToolCall call, CancellationToken token)
@@ -51,6 +87,7 @@ internal sealed class RecordedLinux : ILinuxSystem
         string command = (call.Tool + " " + string.Join(' ', call.Arguments)).TrimEnd();
         Asked.Add(command);
         if (!answers.TryGetValue(command, out var answer)) throw new NotRecordedException(command);
+        if (call.Changes != changes.Contains(command)) throw new NotRecordedException(command + (call.Changes ? " as a change" : " as a question"));
         return Task.FromResult(call.Accept(answer()));
     }
 

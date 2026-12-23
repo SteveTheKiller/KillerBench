@@ -43,8 +43,7 @@ internal sealed class ProgramStarter(IReadOnlyList<string> folders)
         {
             if (!call.Changes) Stop(process);
             token.ThrowIfCancellationRequested();
-            throw new IncompleteException(call.Changes ? call.Tool + " is still working. It was left running, because ending it could do damage."
-                : FormattableString.Invariant($"{call.Tool} didn't answer within {call.Limit.TotalSeconds:0.#} seconds."));
+            throw call.Changes ? IncompleteException.StillWorking(call.Tool) : new IncompleteException(FormattableString.Invariant($"{call.Tool} didn't answer within {call.Limit.TotalSeconds:0.#} seconds."));
         }
         var (text, whole) = await output.ConfigureAwait(false);
         var (said, saidWhole) = await error.ConfigureAwait(false);
@@ -83,8 +82,8 @@ internal sealed class ProgramStarter(IReadOnlyList<string> folders)
         start.Environment["TERM"] = "dumb";
         if (own is not null)
             foreach (string kind in new[] { "CACHE", "STATE", "DATA" }) start.Environment["XDG_" + kind + "_HOME"] = own + "/" + kind.ToLowerInvariant();
-        try { return Process.Start(start) ?? throw new IncompleteException(call.Tool + " didn't start."); }
-        catch (Win32Exception error) { throw new IncompleteException(call.Tool + " didn't start: " + error.Message); }
+        try { return Process.Start(start) ?? throw IncompleteException.NotStarted(call.Tool + " didn't start."); }
+        catch (Win32Exception error) { throw IncompleteException.NotStarted(call.Tool + " didn't start: " + error.Message); }
     }
 
     private static void Stop(Process process)

@@ -29,11 +29,11 @@ public static class LinuxScan
         ArgumentNullException.ThrowIfNull(check);
         ArgumentNullException.ThrowIfNull(system);
         var found = await new LinuxProbe(check, system).ObserveAsync(new Dictionary<string, string>(), Timeout.InfiniteTimeSpan, token).ConfigureAwait(false);
-        return Result(check, found, Expectation.Evaluate(LinuxCheck.Expect(), found));
+        return Result(check, system, found, Expectation.Evaluate(LinuxCheck.Expect(), found));
     }
 
     /// <summary>What a check found and how it was judged, in the form that every window and report shows.</summary>
-    internal static CheckResult Result(LinuxCheck check, PrimitiveResult found, Expectation.Evaluation evaluation)
+    internal static CheckResult Result(LinuxCheck check, ILinuxSystem system, PrimitiveResult found, Expectation.Evaluation evaluation)
     {
         var status = evaluation.Verdict switch
         {
@@ -42,7 +42,7 @@ public static class LinuxScan
             ProbeVerdict.Information => found.Value == Evidence.NotPresent ? CheckStatus.NotPresent : CheckStatus.Information,
             _ => CheckStatus.Incomplete
         };
-        return new(check.Id, check.Area, check.Title, status, status == CheckStatus.Incomplete ? found.Error ?? evaluation.Detail : evaluation.Detail) { Items = found.Choices ?? [], Next = found.Next };
+        return new(check.Id, check.Area, check.Title, status, status == CheckStatus.Incomplete ? found.Error ?? evaluation.Detail : evaluation.Detail) { Items = found.Choices ?? [], Next = found.Next, Repair = found.Value == Evidence.Repairable ? LinuxRepairs.For(check.Id, system)?.Id : null };
     }
 
     /// <summary>The name the system gives itself, such as "Debian GNU/Linux 13 (trixie)".</summary>

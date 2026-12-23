@@ -2,7 +2,7 @@ using System.Text.Json;
 
 namespace KillerBench.Engine.Linux;
 
-/// <summary>Everything a check can ask the computer. Reading only. Whatever couldn't be answered is an exception, so a check can't mistake it for a healthy answer.</summary>
+/// <summary>Everything a check can ask the computer. Only a repair's tool, which says so, changes anything. Whatever couldn't be answered is an exception, so a check can't mistake it for a healthy answer.</summary>
 public interface ILinuxSystem
 {
     bool IsRoot { get; }
@@ -13,6 +13,8 @@ public interface ILinuxSystem
     bool HasTool(string name);
     /// <summary>Runs a tool to its end. Throws when it is missing, too slow, too talkative or ends with an exit code the call doesn't expect.</summary>
     Task<ToolText> RunAsync(ToolCall call, CancellationToken token);
+    /// <summary>Waits between two looks at something that takes a while.</summary>
+    Task WaitAsync(TimeSpan time, CancellationToken token);
 
     /// <summary>Throws when the file is missing or this account may not read it.</summary>
     string ReadText(string path);
@@ -44,8 +46,14 @@ public sealed record ToolCall(string Tool, params string[] Arguments)
     public ToolText Accept(ToolText answer)
     {
         if (Expected.Count == 0 || Expected.Contains(answer.ExitCode)) return answer;
+        throw new IncompleteException(Failure(answer));
+    }
+
+    /// <summary>What the tool itself says about its failure, in one line.</summary>
+    internal string Failure(ToolText answer)
+    {
         string? said = (answer.Error + "\n" + answer.Output).Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).FirstOrDefault();
-        throw new IncompleteException(Tool + " couldn't answer (exit code " + answer.ExitCode + ")" + (said is null ? "." : ": " + (said.Length > 300 ? said[..300] : said)));
+        return Tool + (Changes ? " failed" : " couldn't answer") + " (exit code " + answer.ExitCode + ")" + (said is null ? "." : ": " + (said.Length > 300 ? said[..300] : said));
     }
 }
 
@@ -67,7 +75,14 @@ public sealed record DiskSpace(ulong Total, ulong Available, ulong FileEntries, 
 /// <summary>A question that couldn't be answered. The message is shown to the person.</summary>
 public sealed class IncompleteException(string message) : Exception(message)
 {
-    public static IncompleteException Missing(string tool) => new(tool + " isn't installed, so this couldn't be checked.");
+    /// <summary>False when the tool certainly never ran, so it can't have changed anything.</summary>
+    public bool Started { get; private init; } = true;
+    /// <summary>True when the tool was left running.</summary>
+    public bool Working { get; private init; }
+
+    public static IncompleteException Missing(string tool) => NotStarted(tool + " isn't installed, so this couldn't be checked.");
+    public static IncompleteException NotStarted(string message) => new(message) { Started = false };
+    public static IncompleteException StillWorking(string tool) => new(tool + " is still working. It was left running, because ending it could do damage.") { Working = true };
 
     /// <summary>The reason to show when an answer is missing or can't be read. Null for anything else, which is a mistake in KillerBench and must be seen.</summary>
     internal static string? Explain(Exception error) => error switch

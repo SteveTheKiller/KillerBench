@@ -120,7 +120,7 @@ public static class LinuxSymptoms
         var report = await new GoalRunner(Catalog, [Pack], Library(system), new MemoryRecipeJournal()).RunAsync(id, new GoalRunOptions { Progress = progress }, token).ConfigureAwait(false);
         var checks = new List<CheckResult>();
         foreach (var step in report.Steps)
-            if (step.Recipe?.Probes is [.., var probe] && LinuxChecks.Find(probe.Probe.Primitive) is { } check) checks.Add(LinuxScan.Result(check, probe.Result, probe.Evaluation));
+            if (step.Recipe?.Probes is [.., var probe] && LinuxChecks.Find(probe.Probe.Primitive) is { } check) checks.Add(LinuxScan.Result(check, system, probe.Result, probe.Evaluation));
         return new(report, new(LinuxScan.SystemName(system), started, report.Elapsed, checks));
     }
 
