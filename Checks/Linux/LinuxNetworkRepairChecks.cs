@@ -59,7 +59,7 @@ internal static class LinuxNetworkRepairChecks
         const string All = "systemctl restart NetworkManager.service", One = "nmcli --wait 30 device connect -- enp1s0";
         const string Way = """[{"dst":"default","gateway":"192.168.1.1","dev":"enp1s0"}]""", Ping = "ping -c 1 -W 2 192.168.1.1", Reach = "nmcli -t -f CONNECTIVITY general";
         const string Cable = """[{"ifname":"enp1s0","flags":["UP","LOWER_UP"],"addr_info":[]}]""";
-        RecordedLinux Cut(bool root = false) => Silent(root).Answer(Reach, "none\n").Answer(Route, "[]").Answer(Adapters, Cable).File("/sys/class/net/enp1s0/device/vendor", "").Answer(Devices, "enp1s0:ethernet:disconnected\nwlp2s0:wifi:unavailable\ndocker0:bridge:unmanaged\nlo:loopback:connected (externally)\n")
+        RecordedLinux Cut(bool root = false) => Silent(root).Answer(Reach, "none\n").Answer(Route, "[]").Answer(Adapters, Cable).File("/sys/class/net/enp1s0/device/vendor", "").Answer(Devices, "-x:ethernet:disconnected\nenp1s0:ethernet:disconnected\nwlp2s0:wifi:unavailable\ndocker0:bridge:unmanaged\nlo:loopback:connected (externally)\n")
             .Answer(Sessions, "     2 1000 person seat0 1500 user tty2 no -\n").Answer("loginctl show-session --property=Remote,State -- 2", "Remote=no\nState=active\n");
         void Connects(RecordedLinux computer) => computer.AfterWaiting(2, later => later.Answer(Route, Way).Answer(Ping, "").Answer(Reach, "full\n"));
         void Works(RecordedLinux computer) { Connects(computer); computer.AfterWaiting(4, later => later.Answer(Lookup, Found)); }

@@ -313,14 +313,19 @@ internal static partial class PackageChecks
         var changes = await system.RunAsync(call, token).ConfigureAwait(false);
         if (changes.ExitCode == 1 && !changes.Error.Contains("no changes found", StringComparison.Ordinal)) (call with { Expected = [0] }).Accept(changes);
         foreach (Match failed in FailedChange().Matches(changes.Output)) found.Found(failed.Groups[1].Value, failed.Groups[2].Value.Trim());
-        var list = await system.RunAsync(new("snap", "list", "--all"), token).ConfigureAwait(false);
-        var old = list.Lines.Skip(1).Select(line => line.Split(' ', StringSplitOptions.RemoveEmptyEntries)).Where(words => words.Length >= 6 && words[^1].Contains("disabled", StringComparison.Ordinal))
-            .Select(words => words[0] + "_" + words[2]).ToArray();
-        if (found.Count > 0 || old.Length == 0)
+        var old = await OldSnapsAsync(system, token).ConfigureAwait(false);
+        if (found.Count > 0 || old.Count == 0)
             return found.Result($"No snap is left over, and no change failed.", names => $"These changes to snaps failed: {names}.", $"See why with: snap change NUMBER");
-        long bytes = old.Sum(name => system.Facts("/var/lib/snapd/snaps/" + name + ".snap")?.Size ?? 0);
-        return Evidence.Info($"Old versions of snaps that are kept to go back to: {old.Length}. They take {Say.Size((ulong)bytes)}.");
+        return Evidence.Info($"Old versions of snaps that are kept to go back to: {old.Count}. They take {Say.Size((ulong)old.Sum(snap => SnapSize(system, snap.Value)))}.");
     }
+
+    /// <summary>The switched-off versions, as NAME_REVISION.</summary>
+    internal static async Task<IReadOnlyList<ProbeChoice>> OldSnapsAsync(ILinuxSystem system, CancellationToken token) =>
+        [.. (await system.RunAsync(new("snap", "list", "--all"), token).ConfigureAwait(false)).Lines.Skip(1).Select(line => line.Split(' ', StringSplitOptions.RemoveEmptyEntries))
+            .Where(words => words.Length >= 6 && words[^1].Split(',').Contains("disabled", StringComparer.Ordinal))
+            .Select(words => new ProbeChoice(words[0] + "_" + words[2], words[0] + ", version " + words[1]) { Detail = SnapSize(system, words[0] + "_" + words[2]) is > 0 and var size ? Say.Size((ulong)size) : null })];
+
+    private static long SnapSize(ILinuxSystem system, string snap) => system.Facts("/var/lib/snapd/snaps/" + snap + ".snap")?.Size ?? 0;
 
     [GeneratedRegex(@"^Inst (\S+) (?:\[[^\]]*\] )?\((\S+) ([^)]*)\)", RegexOptions.Multiline)]
     private static partial Regex AptInstall();

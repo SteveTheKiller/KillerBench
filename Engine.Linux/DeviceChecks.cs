@@ -105,19 +105,10 @@ internal static partial class DeviceChecks
 
     private static async Task<PrimitiveResult> PrintingAsync(ILinuxSystem system, CancellationToken token)
     {
-        if (!system.HasTool("lpstat")) return Evidence.Absent($"The print system CUPS isn't installed.");
-        string scheduler = (await system.RunAsync(new("lpstat", "-r") { Expected = [0, 1] }, token).ConfigureAwait(false)).Output;
-        if (scheduler.Contains("not running", StringComparison.Ordinal)) return Evidence.Bad($"The print service isn't running, so nothing can be printed.", $"Start it with: sudo systemctl start cups.service");
-        if (!scheduler.Contains("is running", StringComparison.Ordinal)) throw new FormatException("lpstat -r.");
-        var printers = await system.RunAsync(new("lpstat", "-p") { Expected = [0, 1] }, token).ConfigureAwait(false);
-        if (printers.ExitCode == 1)
-        {
-            if (!printers.Error.Contains("No destinations added", StringComparison.Ordinal)) new ToolCall("lpstat").Accept(printers);
-            return Evidence.Info($"No printer is set up.");
-        }
-        if (!printers.Lines.Any(line => line.StartsWith("printer ", StringComparison.Ordinal))) throw new FormatException("lpstat -p.");
+        if (await PrintServiceAsync(system, token).ConfigureAwait(false) is { } problem) return problem;
+        if (await PausedPrintersAsync(system, token).ConfigureAwait(false) is not { } printers) return Evidence.Info($"No printer is set up.");
         var found = new Evidence();
-        foreach (Match paused in PausedPrinter().Matches(printers.Output)) found.Found(paused.Groups[1].Value, detail: "It is paused" + (paused.Groups[2].Value.Trim() is { Length: > 0 } reason ? ": " + reason : ""));
+        foreach (var (name, reason) in printers) found.Found(name, detail: "It is paused" + (reason.Length > 0 ? ": " + reason : ""));
         // Only their number. A list of jobs holds the names of people.
         int waiting = (await system.RunAsync(new("lpstat", "-o"), token).ConfigureAwait(false)).Lines.Count();
         string jobs = waiting == 0 ? "" : " Documents are waiting to be printed: " + waiting.ToString(CultureInfo.InvariantCulture) + ".";
@@ -125,9 +116,34 @@ internal static partial class DeviceChecks
         return found.Result($"Every printer is ready.", names => $"These printers are paused: {names}.{jobs}", $"Check paper and cable, then let it print again with: sudo cupsenable NAME");
     }
 
-    private static async Task<PrimitiveResult> SoundAsync(ILinuxSystem system, CancellationToken token)
+    /// <summary>Why nothing can be printed at all. Null when the print service runs.</summary>
+    internal static async Task<PrimitiveResult?> PrintServiceAsync(ILinuxSystem system, CancellationToken token)
     {
-        const string Cards = "/proc/asound/cards", Restart = "systemctl --user restart pipewire pipewire-pulse wireplumber";
+        if (!system.HasTool("lpstat")) return Evidence.Absent($"The print system CUPS isn't installed.");
+        string scheduler = (await system.RunAsync(new("lpstat", "-r") { Expected = [0, 1] }, token).ConfigureAwait(false)).Output;
+        if (scheduler.Contains("not running", StringComparison.Ordinal)) return Evidence.Bad($"The print service isn't running, so nothing can be printed.", $"Start it with: sudo systemctl start cups.service");
+        return scheduler.Contains("is running", StringComparison.Ordinal) ? null : throw new FormatException("lpstat -r.");
+    }
+
+    /// <summary>Null when no printer is set up.</summary>
+    internal static async Task<IReadOnlyList<(string Name, string Reason)>?> PausedPrintersAsync(ILinuxSystem system, CancellationToken token)
+    {
+        var printers = await system.RunAsync(new("lpstat", "-p") { Expected = [0, 1] }, token).ConfigureAwait(false);
+        if (printers.ExitCode == 1)
+        {
+            if (!printers.Error.Contains("No destinations added", StringComparison.Ordinal)) new ToolCall("lpstat").Accept(printers);
+            return null;
+        }
+        if (!printers.Lines.Any(line => line.StartsWith("printer ", StringComparison.Ordinal))) throw new FormatException("lpstat -p.");
+        return [.. PausedPrinter().Matches(printers.Output).Select(paused => (paused.Groups[1].Value, paused.Groups[2].Value.Trim()))];
+    }
+
+    private const string Cards = "/proc/asound/cards";
+    internal static bool HasSoundCard(ILinuxSystem system) => system.Exists(Cards) && !system.ReadText(Cards).Contains("no soundcards", StringComparison.Ordinal);
+
+    internal static async Task<PrimitiveResult> SoundAsync(ILinuxSystem system, CancellationToken token)
+    {
+        const string Restart = "systemctl --user restart pipewire pipewire-pulse wireplumber";
         bool service = new[] { "pactl", "pipewire", "wpctl", "pulseaudio" }.Any(system.HasTool);
         if (!service) return Evidence.Absent($"No sound service is installed, as on most servers.");
         if (system.IsRoot) throw new IncompleteException("Sound belongs to the person who is signed in. Run this check without sudo.");
@@ -135,7 +151,7 @@ internal static partial class DeviceChecks
         var (answers, output) = system.HasTool("pactl") || !system.HasTool("wpctl") ? await PulseOutputAsync(system, token).ConfigureAwait(false) : await WireOutputAsync(system, token).ConfigureAwait(false);
         if (!answers) return Evidence.Bad($"The sound service doesn't answer.", $"Start it again with: {Restart}. With PulseAudio: systemctl --user restart pulseaudio");
         if (output is null)
-            return !system.Exists(Cards) || system.ReadText(Cards).Contains("no soundcards", StringComparison.Ordinal)
+            return !HasSoundCard(system)
                 ? Evidence.Bad($"The system sees no sound card.", $"Look at the check for drivers. If it finds nothing, look in the computer's firmware settings.")
                 : Evidence.Bad($"There is a sound card, but no output to play to.", $"Start the sound service again with: {Restart}");
         return output.Muted ? Evidence.Info($"Sound goes to {output.Name}, which is muted.", $"Turn the sound on in the sound settings.")

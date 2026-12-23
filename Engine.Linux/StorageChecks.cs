@@ -301,7 +301,7 @@ internal static partial class StorageChecks
         }
     }
 
-    private static async Task<PrimitiveResult> TrimAsync(ILinuxSystem system, CancellationToken token)
+    internal static async Task<PrimitiveResult> TrimAsync(ILinuxSystem system, CancellationToken token)
     {
         string[] others = ["loop", "ram", "zram", "sr", "fd", "dm-", "md"];
         string[] fast = [.. system.List("/sys/block").Where(disk => !others.Any(name => disk.StartsWith(name, StringComparison.Ordinal))).Where(disk => Number(disk, "rotational") == 0 && Number(disk, "discard_max_bytes") > 0)];
@@ -312,8 +312,10 @@ internal static partial class StorageChecks
         if (!waits) return Evidence.Good($"The SSD is told right away which room is free.");
         var timer = (await system.RunAsync(new("systemctl", "show", "fstrim.timer", "--property=LoadState,ActiveState,UnitFileState"), token).ConfigureAwait(false)).Lines.ToArray();
         if (!timer.Any(line => line.StartsWith("ActiveState=", StringComparison.Ordinal))) throw new FormatException("systemctl show.");
+        const string Wrong = "Nothing tells the SSD which room is free, so it gets slower over time.";
         return timer.Contains("ActiveState=active") ? Evidence.Good($"The SSD is told every week which room is free.")
-            : Evidence.Bad($"Nothing tells the SSD which room is free, so it gets slower over time.", $"Switch the weekly job on with: sudo systemctl enable --now fstrim.timer");
+            : timer.Contains("LoadState=loaded") ? Evidence.Fixable($"{Wrong}", $"Switch the weekly job on with: sudo systemctl enable --now fstrim.timer")
+            : Evidence.Bad($"{Wrong}", $"The weekly job fstrim.timer is locked or isn't installed. It comes with the package util-linux.");
 
         long Number(string disk, string value) => long.Parse(system.ReadText("/sys/block/" + disk + "/queue/" + value), CultureInfo.InvariantCulture);
     }

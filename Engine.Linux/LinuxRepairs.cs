@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using KillerBench.Engine.Infrastructure;
 
 namespace KillerBench.Engine.Linux;
@@ -36,7 +37,7 @@ public static class LinuxRepairs
 {
     private const string Target = "target";
 
-    public static IReadOnlyList<LinuxRepair> All { get; } = [ServiceRepairs.Restart, .. NetworkRepairs.All, ClockRepair.TurnOn, SignInRepair.MoveAside];
+    public static IReadOnlyList<LinuxRepair> All { get; } = [ServiceRepairs.Restart, .. NetworkRepairs.All, ClockRepair.TurnOn, .. DeviceRepairs.All, SignInRepair.MoveAside, .. SpaceRepairs.All, .. PackageRepairs.All];
 
     public static LinuxRepair? Find(string id) => All.FirstOrDefault(repair => repair.Id == id);
 
@@ -101,6 +102,12 @@ public static class LinuxRepairs
     private static async Task<PrimitiveResult> LookAsync(LinuxRepair repair, ILinuxSystem system, string? target, CancellationToken token)
     {
         var found = await repair.Steps.Look(system, token).ConfigureAwait(false);
+        // A name that a request can't carry isn't shown either.
+        if (repair.Choice is { } choice && found is { Complete: true, Value: Evidence.Repairable, Choices: { } listed })
+        {
+            ProbeChoice[] possible = [.. listed.Where(item => Regex.IsMatch(item.Value, "^(?:" + choice.Pattern + @")\z"))];
+            found = possible.Length > 0 ? found with { Choices = possible } : Evidence.Bad($"{found.Detail}");
+        }
         if (target is null || found is not { Complete: true, Value: Evidence.Repairable }) return found;
         return found.Choices?.FirstOrDefault(item => item.Value == target) is { } item ? found with { Choices = [item], Detail = item.Label + (item.Detail is null ? "" : ": " + item.Detail) }
             : Evidence.Bad($"'{target}' isn't on the list of what can be repaired here.");

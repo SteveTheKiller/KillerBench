@@ -103,6 +103,10 @@ internal static partial class HealthChecks
             $"Back up what matters. See the messages with: journalctl -k -b -p err. Then check cables, memory and the drive's health.");
     }
 
+    /// <summary>The files of the system log that one installation of the system has written.</summary>
+    internal static IEnumerable<(string Name, long Size)> Journal(ILinuxSystem system, string machine) =>
+        system.List("/var/log/journal/" + machine).Select(file => (file, system.Facts("/var/log/journal/" + machine + "/" + file)?.Size ?? 0));
+
     // By the size of the files, which everyone may see. Asking journalctl would need an account that can read the log.
     private static Task<PrimitiveResult> LogSizeAsync(ILinuxSystem system, CancellationToken token)
     {
@@ -118,8 +122,7 @@ internal static partial class HealthChecks
         }
         found.Read(() =>
         {
-            foreach (string machine in system.List("/var/log/journal"))
-                foreach (string file in system.List("/var/log/journal/" + machine)) journal += system.Facts("/var/log/journal/" + machine + "/" + file)?.Size ?? 0;
+            foreach (string machine in system.List("/var/log/journal")) journal += Journal(system, machine).Sum(file => file.Size);
         });
         if (journal >= LargeLogs) found.Found("journal", "the system log (" + Say.Size((ulong)journal) + ")");
         return Task.FromResult(found.Result($"The logs take {Say.Size((ulong)(all + journal))}.", names => $"These logs are very large: {names}.", $"Something writes too much. See what, with: journalctl -b -n 200. Then make the log smaller with: sudo journalctl --vacuum-size=500M"));
