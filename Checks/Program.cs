@@ -277,6 +277,8 @@ internal static class Program
             if (args is ["--only", "content-scale"]) return IsolatedDesktop.Run("--isolated-content-scale");
             if (args is ["--isolated-check-tabs"]) return CheckTabLockChecks.Run();
             if (args is ["--only", "check-tabs"]) return IsolatedDesktop.Run("--isolated-check-tabs");
+            if (args is ["--isolated-results-table"]) return ResultsTableChecks.Run();
+            if (args is ["--only", "results-table"]) return IsolatedDesktop.Run("--isolated-results-table");
             if (args is ["--isolated-rail-menu-geometry"]) return RailMenuGeometryChecks.Run();
             if (args is ["--only", "rail-menu-geometry"]) return IsolatedDesktop.Run("--isolated-rail-menu-geometry");
             if (args is ["--isolated-machine-picture-direction"]) return MachinePictureDirectionChecks.Run();
