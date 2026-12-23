@@ -2,16 +2,18 @@ using System.Windows;
 using System.Windows.Controls;
 using KillerBench.Controls;
 using KillerBench.Engine;
+using KillerBench.Engine.Core.Checks;
+using KillerBench.Engine.Windows;
 
 namespace KillerBench.Shell;
 
 public partial class MainWindow
 {
     // Id is the fixed English section name; Title and Description come from the active language.
-    private sealed class ToolCategory(string id, params WorkflowKind[] tools)
+    private sealed class ToolCategory(BenchArea area)
     {
-        public string Id { get; } = id;
-        public WorkflowKind[] Tools { get; } = tools;
+        public string Id { get; } = area.Id;
+        public WorkflowKind[] Tools { get; } = [.. WindowsBench.Workflows(area).Select(tool => tool.Kind)];
         public string Title => LocalizedText.Get("Str_Category_" + Id);
         public string Description => LocalizedText.Get("Str_Category_" + Id + "_Description");
         public string StateKey { get; set; } = "Str_Workspace_NotChecked";
@@ -45,21 +47,7 @@ public partial class MainWindow
         public override string ToString() => Title;
     }
 
-    private static readonly ToolCategory[] ToolCategories =
-    [
-        new("Diagnostics", WorkflowKind.CommonProblems, WorkflowKind.Vitals, WorkflowKind.ReliabilityHistory, WorkflowKind.StartupPerformance, WorkflowKind.HardwareErrors, WorkflowKind.DriverInstallHistory, WorkflowKind.SystemRestore, WorkflowKind.WindowsRecovery, WorkflowKind.WindowsActivation, WorkflowKind.Services, WorkflowKind.Applications, WorkflowKind.Display, WorkflowKind.Input, WorkflowKind.DeviceProblems),
-        new("Repair", WorkflowKind.CoreWindowsServices, WorkflowKind.SystemFiles, WorkflowKind.Wmi, WorkflowKind.SystemNotifications, WorkflowKind.DiagnosticPolicyService, WorkflowKind.WindowsErrorReportingService, WorkflowKind.WindowsEventCollectorService, WorkflowKind.EventLog, WorkflowKind.TimeService, WorkflowKind.TaskSchedulerService, WorkflowKind.UserProfileService, WorkflowKind.BackupServices),
-        new("Updates", WorkflowKind.ServicingActivity, WorkflowKind.AvailableUpdates, WorkflowKind.WindowsUpdate, WorkflowKind.WindowsUpdateService, WorkflowKind.DeliveryOptimizationService, WorkflowKind.BitsService, WorkflowKind.BackgroundTransfers, WorkflowKind.CryptographicService, WorkflowKind.ModulesInstallerService, WorkflowKind.WindowsUpdateMedicService, WorkflowKind.UpdateOrchestratorService, WorkflowKind.ComponentCleanup),
-        new("Devices", WorkflowKind.Printing, WorkflowKind.Audio, WorkflowKind.Camera, WorkflowKind.Bluetooth, WorkflowKind.SmartCard, WorkflowKind.Biometric, WorkflowKind.HumanInterfaceDeviceService, WorkflowKind.PortableDeviceEnumeratorService, WorkflowKind.WindowsImageAcquisitionService, WorkflowKind.ShellHardwareDetectionService, WorkflowKind.DeviceInstallService, WorkflowKind.DeviceAssociationService, WorkflowKind.DisplayEnhancementService, WorkflowKind.TextInputManagementService, WorkflowKind.WindowsFontCacheService, WorkflowKind.FunctionDiscoveryProviderHostService, WorkflowKind.FunctionDiscoveryResourcePublicationService),
-        new("Network", WorkflowKind.Network, WorkflowKind.Wireless, WorkflowKind.WiredAuthentication, WorkflowKind.NetworkConnectionsService, WorkflowKind.WinHttpAutoProxyService, WorkflowKind.WindowsConnectionManagerService, WorkflowKind.NetworkSetupService, WorkflowKind.FileSharing, WorkflowKind.RemoteAccessConnectionManagerService, WorkflowKind.RemoteDesktopServices, WorkflowKind.WindowsRemoteManagement),
-        new("Apps", WorkflowKind.InstalledApps, WorkflowKind.AppPackages, WorkflowKind.BrowserExtensions, WorkflowKind.StartupApplications, WorkflowKind.Mace, WorkflowKind.Orca, WorkflowKind.Foxit, WorkflowKind.Installer, WorkflowKind.Search, WorkflowKind.AppReadinessService, WorkflowKind.StateRepositoryService, WorkflowKind.AppxDeploymentService, WorkflowKind.ClientLicenseService, WorkflowKind.StoreInstallService, WorkflowKind.WindowsLicenseManagerService, WorkflowKind.PushToInstallService),
-        new("Maintenance", WorkflowKind.Cleanup, WorkflowKind.Profiles, WorkflowKind.ScheduledTasks, WorkflowKind.Debloat),
-        new("Onboarding", WorkflowKind.Depot, WorkflowKind.ComputerName),
-        new("Security", WorkflowKind.Defender, WorkflowKind.SecurityCenterService, WorkflowKind.FirewallServices, WorkflowKind.Certificates, WorkflowKind.CredentialManagerService, WorkflowKind.WebAccountManagerService, WorkflowKind.MicrosoftAccountSignInService),
-        new("BitLocker", WorkflowKind.BitLocker),
-        new("Privacy", WorkflowKind.Privacy),
-        new("Storage", WorkflowKind.Storage, WorkflowKind.StorageSpaces, WorkflowKind.StorageService, WorkflowKind.OptimizeDrivesService)
-    ];
+    private static readonly ToolCategory[] ToolCategories = [.. WindowsBench.List.Areas.Select(area => new ToolCategory(area))];
 
     // Report handoffs keep their original meaning even though tools now live in smaller sections.
     private static readonly WorkflowKind[] RepairWorkflows = [WorkflowKind.CoreWindowsServices, WorkflowKind.SystemFiles, WorkflowKind.WindowsUpdate, WorkflowKind.Printing, WorkflowKind.Audio, WorkflowKind.Search, WorkflowKind.Wmi, WorkflowKind.Installer, WorkflowKind.StorageService, WorkflowKind.OptimizeDrivesService, WorkflowKind.WindowsImageAcquisitionService, WorkflowKind.FunctionDiscoveryProviderHostService, WorkflowKind.FunctionDiscoveryResourcePublicationService, WorkflowKind.HumanInterfaceDeviceService, WorkflowKind.PortableDeviceEnumeratorService, WorkflowKind.WindowsFontCacheService, WorkflowKind.DeviceAssociationService, WorkflowKind.TextInputManagementService, WorkflowKind.DisplayEnhancementService, WorkflowKind.SystemNotifications, WorkflowKind.AppReadinessService, WorkflowKind.StateRepositoryService, WorkflowKind.AppxDeploymentService, WorkflowKind.ClientLicenseService, WorkflowKind.StoreInstallService, WorkflowKind.WindowsLicenseManagerService, WorkflowKind.PushToInstallService, WorkflowKind.UserProfileService, WorkflowKind.TimeService, WorkflowKind.EventLog, WorkflowKind.BackupServices, WorkflowKind.FileSharing, WorkflowKind.TaskSchedulerService, WorkflowKind.WindowsUpdateService, WorkflowKind.DeliveryOptimizationService, WorkflowKind.BitsService, WorkflowKind.CryptographicService, WorkflowKind.ModulesInstallerService, WorkflowKind.WindowsUpdateMedicService, WorkflowKind.UpdateOrchestratorService, WorkflowKind.DiagnosticPolicyService, WorkflowKind.WindowsErrorReportingService, WorkflowKind.WindowsEventCollectorService, WorkflowKind.RemoteAccessConnectionManagerService, WorkflowKind.RemoteDesktopServices, WorkflowKind.WindowsRemoteManagement, WorkflowKind.NetworkConnectionsService, WorkflowKind.WinHttpAutoProxyService, WorkflowKind.WindowsConnectionManagerService, WorkflowKind.NetworkSetupService, WorkflowKind.ShellHardwareDetectionService, WorkflowKind.DeviceInstallService, WorkflowKind.Wireless, WorkflowKind.WiredAuthentication, WorkflowKind.Bluetooth, WorkflowKind.Camera, WorkflowKind.SmartCard, WorkflowKind.Biometric];
