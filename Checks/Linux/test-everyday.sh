@@ -144,8 +144,9 @@ PY
 
 radio() {
     echo "== Wi-Fi that a setting switched off"
-    command -v rfkill > /dev/null || install rfkill
-    sudo modprobe mac80211_hwsim radios=1 2> /dev/null && command -v rfkill > /dev/null || { skip "there is no pretend Wi-Fi radio"; return; }
+    # Debian keeps it where only root looks.
+    sudo sh -c 'command -v rfkill' > /dev/null || install rfkill
+    sudo modprobe mac80211_hwsim radios=1 2> /dev/null && sudo sh -c 'command -v rfkill' > /dev/null || { skip "there is no pretend Wi-Fi radio"; return; }
     sleep 2; sudo rfkill block wifi
     finds network.radio network.radio-on
     fixes "Wi-Fi" network.radio-on --option what=wifi
@@ -252,5 +253,6 @@ EOF
 echo "== $name, $(. /etc/os-release; echo "$PRETTY_NAME"), $place"
 allow YES YES
 service; printing; signin; log; leftovers
-if [ "$place" = machine ]; then names; radio; sound; snaps; flatpaks; trim; reconnect; fi
+# Installing systemd-resolved can leave a computer without a name server, so whatever needs the internet comes before it.
+if [ "$place" = machine ]; then radio; sound; snaps; flatpaks; trim; names; reconnect; fi
 finish

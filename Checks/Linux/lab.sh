@@ -41,7 +41,11 @@ root() { if [ "$place" = container ]; then sudo "$@"; else "$@"; fi; }
 person() { "$@"; }
 who=root
 opened() { echo $(($(open) + $(open own))); }
-install() { { command -v apt-get && sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -q "$@" || command -v dnf && sudo dnf install -y -q "$@" || command -v zypper && sudo zypper --non-interactive --quiet install "$@"; } > /dev/null 2>&1; }
+install() {
+    if command -v apt-get > /dev/null; then sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -q "$@"
+    elif command -v dnf > /dev/null; then sudo dnf install -y -q "$@"
+    else sudo zypper --non-interactive --quiet install "$@"; fi > /dev/null 2>&1
+}
 finds() { run $cli check "$1"; has "$1 leads to the repair" "repair $2" "$out"; }
 fixes() {
     local what=$1; shift
