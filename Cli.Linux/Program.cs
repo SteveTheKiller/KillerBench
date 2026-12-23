@@ -8,4 +8,5 @@ if (!OperatingSystem.IsLinux())
 }
 using var stop = new CancellationTokenSource();
 Console.CancelKeyPress += (_, pressed) => { pressed.Cancel = true; stop.Cancel(); };
-return await LinuxCommands.RunAsync(args, new LinuxSystem(), Console.Out, Console.Error, stop.Token);
+var system = new LinuxSystem();
+return await LinuxCommands.RunAsync(args, system, new HelperClient(system), Console.Out, Console.Error, stop.Token);

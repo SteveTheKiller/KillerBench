@@ -1,0 +1,284 @@
+using System.IO;
+using System.Text;
+using KillerBench.Engine.Core.Checks;
+using KillerBench.Engine.Core.Recipes;
+using KillerBench.Engine.Linux;
+using static LinuxRepairChecks;
+
+/// <summary>The helper that runs as root: it takes names from fixed lists and nothing else, does one thing at a time, and keeps a record that tells the truth.</summary>
+internal static class LinuxHelperChecks
+{
+    private static readonly string Hash = new('A', 64);
+
+    internal static async Task RunAsync(string scratch)
+    {
+        Refusals();
+        Place();
+        string folder = Path.Combine(scratch, "linux-helper-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            await RepairAsync(Path.Combine(folder, "repair"));
+            await ReviewAsync(Path.Combine(folder, "review"));
+            await LookAsync(Path.Combine(folder, "look"));
+            await ProgramAsync(Path.Combine(folder, "program"));
+        }
+        finally { if (Directory.Exists(folder)) Directory.Delete(folder, recursive: true); }
+        Answers();
+        if (OperatingSystem.IsLinux()) await StopWaitingAsync(scratch);
+        else Console.WriteLine("SKIPPED: stopping to wait for the helper needs Linux.");
+        Console.WriteLine("PASS: the Linux helper refuses every wrong request, repairs one confirmed thing at a time, keeps its record until someone closes it, and a lost window doesn't stop it; recorded computer only.");
+    }
+
+    private static void Refusals()
+    {
+        string version = HelperRequest.CurrentVersion, good = Repair();
+        LinuxSample.Require(HelperRequest.Read("repair", Bytes(good)) is { Task: HelperTask.Repair, Repair: Clock }, "The right request is accepted.");
+        LinuxSample.Require(HelperRequest.Read("look", Bytes($$"""{"Version":"{{version}}","Task":"Deeper","Checks":["boot.menu","system.memory"]}""")) is { Checks.Count: 2 }, "So is a deeper look.");
+        foreach (var (why, mode, text) in new[]
+        {
+            ("nothing", "repair", ""), ("no JSON", "repair", "hello"), ("a list", "repair", "[]"), ("null", "repair", "null"), ("something behind it", "repair", good + "{}"), ("a comment", "repair", "/* */" + good),
+            ("too long", "repair", good + new string(' ', HelperRequest.MostBytes)), ("no version", "repair", """{"Task":"Repair"}"""), ("another version", "repair", good.Replace(version, "1.9.0", StringComparison.Ordinal)),
+            ("an unknown field", "repair", good.Replace("{", """{"Command":"sh",""", StringComparison.Ordinal)), ("a field twice", "repair", good.Replace("{", $$"""{"Version":"{{version}}",""", StringComparison.Ordinal)),
+            ("an unknown task", "repair", good.Replace("\"Task\":\"Repair\"", "\"Task\":\"Run\"", StringComparison.Ordinal)), ("a task by number", "repair", good.Replace("\"Task\":\"Repair\"", "\"Task\":77", StringComparison.Ordinal)),
+            ("a repair with the permission to look", "look", good), ("a look with the permission to repair", "repair", $$"""{"Version":"{{version}}","Task":"Deeper","Checks":["boot.menu"]}"""), ("another mode", "job", good),
+            ("no repair", "repair", $$"""{"Version":"{{version}}","Task":"Repair","Confirmed":"{{Hash}}"}"""), ("an unknown repair", "repair", good.Replace(Clock, "network.format-disk", StringComparison.Ordinal)), ("a path as repair", "repair", good.Replace(Clock, "/tmp/evil", StringComparison.Ordinal)),
+            ("nothing confirmed", "repair", $$"""{"Version":"{{version}}","Task":"Repair","Repair":"{{Clock}}"}"""), ("a wrong confirmation", "repair", good.Replace(Hash, "yes", StringComparison.Ordinal)),
+            ("a line break in an option", "repair", Repair(""", "Options":{"unit":"a\nb"}""")), ("an empty option", "repair", Repair(""", "Options":{"unit":null}""")), ("a long option", "repair", Repair($$""", "Options":{"unit":"{{new string('x', 300)}}"}""")),
+            ("the field of another task", "repair", Repair($$""", "Record":"{{Hash}}" """)), ("a check in a repair", "repair", Repair(""", "Checks":["boot.menu"]""")),
+            ("no checks", "look", $$"""{"Version":"{{version}}","Task":"Deeper"}"""), ("an empty list", "look", $$"""{"Version":"{{version}}","Task":"Deeper","Checks":[]}"""), ("an unknown check", "look", $$"""{"Version":"{{version}}","Task":"Deeper","Checks":["no.such"]}"""),
+            ("a check that needs no root", "look", $$"""{"Version":"{{version}}","Task":"Deeper","Checks":["devices.sound"]}"""), ("the same check twice", "look", $$"""{"Version":"{{version}}","Task":"Deeper","Checks":["boot.menu","boot.menu"]}"""), ("no name in the list", "look", $$"""{"Version":"{{version}}","Task":"Deeper","Checks":[null]}"""),
+            ("a record that is a path", "look", $$"""{"Version":"{{version}}","Task":"Review","Record":"../../etc/shadow"}"""), ("closing what nobody saw", "repair", $$"""{"Version":"{{version}}","Task":"Close","Record":"{{Hash}}"}"""), ("broken text", "repair", "\u00ff\u00fe{")
+        })
+        {
+            try { HelperRequest.Read(mode, why == "broken text" ? [0xff, 0xfe, 0x7b] : Bytes(text)); }
+            catch (HelperRefusedException) { continue; }
+            throw new Exception("The helper has to refuse " + why + ".");
+        }
+    }
+
+    // Anyone who could change the program, or a folder above it, would be root.
+    private static void Place()
+    {
+        static RecordedLinux At(string program, uint owner = 0, uint mode = 0x81ED, uint folder = 0x41ED) => Placed(new RecordedLinux { IsRoot = true, UserId = 0 }).Link("/proc/self/exe", program)
+            .Fact("/usr/libexec/killerbench", new(0, 0, default) { Mode = folder }).Fact(HelperPlace.Program, new(1, owner, default) { Mode = mode });
+        HelperPlace.Require(At(HelperPlace.Program));
+        foreach (var (why, computer) in new[]
+        {
+            ("from another place", At("/tmp/killerbench-helper")), ("that a person owns", At(HelperPlace.Program, owner: 1000)), ("that everyone can change", At(HelperPlace.Program, mode: 0x81FF)), ("in a folder that a group can change", At(HelperPlace.Program, folder: 0x41FD)),
+            ("without root", new RecordedLinux().Link("/proc/self/exe", HelperPlace.Program))
+        })
+        {
+            try { HelperPlace.Require(computer); }
+            catch (HelperRefusedException) { continue; }
+            throw new Exception("A helper " + why + " must not work.");
+        }
+    }
+
+    private static async Task RepairAsync(string folder)
+    {
+        string confirmed = await ConfirmAsync(Off());
+        var works = Works();
+        var said = new Heard();
+        var answer = await new HelperTasks(works, folder).RunAsync(Request(confirmed), said);
+        LinuxSample.Require(answer is { Kind: HelperReplyKind.Repair, Repair: { Outcome: RecipeRunOutcome.Repaired, Uncertain: false } }, "The repair is done and proven: " + answer.Text + answer.Repair?.Detail);
+        LinuxSample.Require(said.Replies.Count > 1 && said.Replies[0].Kind == HelperReplyKind.Started, "It says that it starts before it starts.");
+        LinuxSample.Require(Open(folder).Count == 0 && File.ReadAllText(Path.Combine(folder, "journal.jsonl")).Contains("Repaired and verified", StringComparison.Ordinal), "A proven repair leaves a journal and nothing open.");
+        if (!OperatingSystem.IsWindows()) LinuxSample.Require(File.GetUnixFileMode(folder) == (UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute), "Only root can look into the folder with the records.");
+
+        // Something else was confirmed than what is there now.
+        var other = Works();
+        answer = await new HelperTasks(other, folder).RunAsync(Request(Hash), new Heard());
+        LinuxSample.Require(answer.Repair is { Outcome: RecipeRunOutcome.Blocked } && !other.Asked.Contains(Switch), "Only the confirmed finding is repaired: " + answer.Text + answer.Repair?.Detail);
+        // Not on a system where it wasn't tried, whatever the window says.
+        var untested = Works("ID=fedora\nVERSION_ID=44\n");
+        answer = await new HelperTasks(untested, folder).RunAsync(Request(confirmed), new Heard());
+        LinuxSample.Require(answer.Kind == HelperReplyKind.Refused && !untested.Asked.Contains(Switch), "The helper decides by itself where a repair is offered.");
+        var option = Works();
+        answer = await new HelperTasks(option, folder).RunAsync(Request(confirmed) with { Options = new() { ["unit"] = "ssh.service" } }, new Heard());
+        LinuxSample.Require(answer.Kind == HelperReplyKind.Refused && !option.Asked.Contains(Switch), "An option that the repair doesn't have is refused.");
+        // One at a time.
+        using (new FileStream(Path.Combine(folder, "busy.lock"), FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+        {
+            var second = Works();
+            var heard = new Heard();
+            answer = await new HelperTasks(second, folder).RunAsync(Request(confirmed), heard);
+            LinuxSample.Require(answer.Kind == HelperReplyKind.Refused && heard.Replies.Count == 0 && !second.Asked.Contains(Switch), "A second repair waits its turn.");
+        }
+        // The window is gone, and nobody reads what the helper says.
+        var alone = Works();
+        var lost = new HelperOutput(new BrokenPipe());
+        answer = await new HelperTasks(alone, folder).RunAsync(Request(confirmed), lost);
+        lost.Report(answer);
+        LinuxSample.Require(answer.Repair is { Outcome: RecipeRunOutcome.Repaired } && Open(folder).Count == 0, "A lost window doesn't stop a repair.");
+    }
+
+    private static async Task ReviewAsync(string folder)
+    {
+        string confirmed = await ConfirmAsync(Off());
+        // No time server answers, so the repair stays open.
+        var silent = Off();
+        silent.Change(Switch, SwitchedOn);
+        var answer = await new HelperTasks(silent, folder).RunAsync(Request(confirmed), new Heard());
+        LinuxSample.Require(answer.Repair is { Outcome: RecipeRunOutcome.NeedsAttention, Uncertain: true }, "It isn't proven: " + answer.Repair?.Detail);
+        var again = Works();
+        answer = await new HelperTasks(again, folder).RunAsync(Request(confirmed), new Heard());
+        LinuxSample.Require(answer.Repair is { Outcome: RecipeRunOutcome.Unknown } && !again.Asked.Contains(Switch), "While its record is open, it isn't done again.");
+
+        var tasks = new HelperTasks(silent, folder);
+        var list = await tasks.RunAsync(new(HelperRequest.CurrentVersion, HelperTask.Records), new Heard());
+        LinuxSample.Require(list.Records is [{ Repair: Clock, State: OpenRepairState.NotConfirmed, Id.Length: 64, Fingerprint.Length: 64 }], "The open repair is listed.");
+        var record = list.Records![0];
+        var review = await tasks.RunAsync(new(HelperRequest.CurrentVersion, HelperTask.Review) { Record = record.Id }, new Heard());
+        LinuxSample.Require(review.Kind == HelperReplyKind.Review && review.Text is { Length: > 0 } && review.Records is [{ } seen] && seen == record && Open(folder).Count == 1, "Looking at it again closes nothing and says which record it saw.");
+        var wrong = await tasks.RunAsync(new(HelperRequest.CurrentVersion, HelperTask.Close) { Record = record.Id, Fingerprint = Hash }, new Heard());
+        LinuxSample.Require(wrong.Closed == CloseRepairOutcome.Changed && Open(folder).Count == 1, "Only the record that someone saw can be closed.");
+        var closed = await tasks.RunAsync(new(HelperRequest.CurrentVersion, HelperTask.Close) { Record = record.Id, Fingerprint = record.Fingerprint }, new Heard());
+        LinuxSample.Require(closed.Closed == CloseRepairOutcome.Closed && Open(folder).Count == 0 && File.ReadAllText(Path.Combine(folder, "journal.jsonl")).Contains("Closed after a review", StringComparison.Ordinal), "A person closes it, and that is written down.");
+        LinuxSample.Require((await tasks.RunAsync(new(HelperRequest.CurrentVersion, HelperTask.Review) { Record = Hash }, new Heard())).Kind == HelperReplyKind.Refused, "A record that isn't there is said.");
+    }
+
+    private static async Task LookAsync(string folder)
+    {
+        var computer = Off().File("/proc/meminfo", "x");
+        var answer = await new HelperTasks(computer, folder).RunAsync(new(HelperRequest.CurrentVersion, HelperTask.Deeper) { Checks = ["storage.snapshots"] }, new Heard());
+        LinuxSample.Require(answer.Scan?.Checks is [{ Id: "storage.snapshots", Status: CheckStatus.NotPresent }] && !Directory.Exists(folder), "A deeper look answers and writes nothing.");
+        // Root's answer counts, except where it has none.
+        static CheckResult Result(CheckStatus status, string text) => new("a", "b", "c", status, text);
+        foreach (var (own, root, wanted) in new[]
+        {
+            (CheckStatus.Incomplete, CheckStatus.Healthy, "root"), (CheckStatus.Incomplete, CheckStatus.Problem, "root"), (CheckStatus.Healthy, CheckStatus.Incomplete, "own"), (CheckStatus.Problem, CheckStatus.Healthy, "own"), (CheckStatus.Problem, CheckStatus.Problem, "root")
+        })
+            LinuxSample.Require(DeeperLook.Merge(Result(own, "own"), Result(root, "root")).Detail == wanted, own + " and " + root + " should give the answer of " + wanted + ".");
+    }
+
+    // The program itself: what comes in, who carries it out, and what it ends with.
+    private static async Task ProgramAsync(string folder)
+    {
+        byte[] repair = Request(await ConfirmAsync(Off())).Write();
+        HelperReply done = new(HelperReplyKind.Repair) { Repair = new(Clock, RecipeRunOutcome.Repaired, "Verified.", false) };
+        Task<HelperReply?> Never(HelperRequest _, IProgress<HelperReply> __) => throw new Exception("No job may be started for this.");
+
+        // With the permission to repair it only hands the request on.
+        var hands = Placed(Works());
+        HelperRequest? given = null;
+        var (code, replies) = await RunAsync(["repair"], hands, repair, (request, said) => { given = request; said.Report(new(HelperReplyKind.Started)); return Task.FromResult<HelperReply?>(done); });
+        LinuxSample.Require(code == 0 && given?.Repair == Clock && replies is [{ Kind: HelperReplyKind.Started }, { Kind: HelperReplyKind.Repair }] && !hands.Asked.Contains(Switch), "The first program hands the repair to a job and passes its words on.");
+        (code, replies) = await RunAsync(["job"], Placed(Works()), repair, Never);
+        LinuxSample.Require(code == 0 && replies is [{ Kind: HelperReplyKind.Started }, .., { Repair.Outcome: RecipeRunOutcome.Repaired }], "The job repairs.");
+        // The job was lost after it had started. Then nobody says how it ended.
+        (code, replies) = await RunAsync(["repair"], Placed(Works()), repair, (_, said) => { said.Report(new(HelperReplyKind.Started)); return Task.FromResult<HelperReply?>(null); });
+        LinuxSample.Require(code == 1 && replies is [{ Kind: HelperReplyKind.Started }], "A lost job is never called finished.");
+        (code, replies) = await RunAsync(["repair"], Placed(Works()), repair, (_, said) => { said.Report(new(HelperReplyKind.Started)); throw new IOException("disk"); });
+        LinuxSample.Require(code == 1 && replies is [{ Kind: HelperReplyKind.Started }], "Neither is one that broke.");
+        (code, replies) = await RunAsync(["repair"], Placed(Works()), repair, (_, _) => throw new IOException("There is no space left on the device."));
+        LinuxSample.Require(code == 0 && replies is [{ Kind: HelperReplyKind.Refused, Text: "There is no space left on the device." }], "Before the start, it says why nothing happened.");
+
+        byte[] records = new HelperRequest(HelperRequest.CurrentVersion, HelperTask.Records).Write(), close = new HelperRequest(HelperRequest.CurrentVersion, HelperTask.Close) { Record = Hash, Fingerprint = Hash }.Write();
+        (code, replies) = await RunAsync(["look"], Placed(Off()), records, Never);
+        LinuxSample.Require(code == 0 && replies is [{ Kind: HelperReplyKind.Records, Records.Count: 0 }], "Looking needs no job.");
+        foreach (var (why, args, computer, input) in new[]
+        {
+            ("without a word", Array.Empty<string>(), Placed(Works()), repair), ("with two words", ["repair", "now"], Placed(Works()), repair), ("with another word", ["shell"], Placed(Works()), repair),
+            ("to repair with the permission to look", ["look"], Placed(Works()), repair), ("to close in a job", ["job"], Placed(Works()), close), ("from another place", ["job"], Works().Link("/proc/self/exe", "/tmp/killerbench-helper"), repair),
+            ("with too much", ["job"], Placed(Works()), [.. repair, .. new byte[HelperRequest.MostBytes]])
+        })
+        {
+            (code, replies) = await RunAsync(args, computer, input, Never);
+            LinuxSample.Require(code == 0 && replies is [{ Kind: HelperReplyKind.Refused, Text.Length: > 0 }] && !computer.Asked.Contains(Switch), "The helper must refuse to be started " + why + ".");
+        }
+
+        // What systemd-run says when it starts nothing.
+        LinuxSample.Require(HelperJob.Refusal("Failed to start transient service unit: Unit killerbench-repair.service was already loaded or has a fragment file.").Text!.Contains("Another repair", StringComparison.Ordinal), "A second repair is told why.");
+        LinuxSample.Require(HelperJob.Refusal("System has not been booted with systemd as init system.").Text!.Contains("not been booted", StringComparison.Ordinal), "Another reason is shown as it is.");
+
+        async Task<(int, HelperReply[])> RunAsync(string[] args, RecordedLinux computer, byte[] input, Func<HelperRequest, IProgress<HelperReply>, Task<HelperReply?>> job)
+        {
+            var output = new StringWriter();
+            int code = await HelperProgram.RunAsync(args, computer, new MemoryStream(input), output, folder, job);
+            return (code, [.. output.ToString().Split('\n', StringSplitOptions.RemoveEmptyEntries).Select(line => HelperClient.Reply(line.TrimEnd('\r'))!)]);
+        }
+    }
+
+    // What the window makes of the answers.
+    private static void Answers()
+    {
+        string line = HelperOutput.Line(new(HelperReplyKind.Repair) { Repair = new(Clock, RecipeRunOutcome.Repaired, "Line 1\nLine 2 \u00fc", false) });
+        LinuxSample.Require(!line.Contains('\n') && HelperClient.Reply(line) is { Repair.Detail: "Line 1\nLine 2 \u00fc" } && HelperClient.Reply("what?") is null, "Each answer is one line and comes out as it went in.");
+        HelperReply started = new(HelperReplyKind.Started), done = HelperClient.Reply(line)!;
+        LinuxSample.Require(HelperClient.Understand([started, done], 0) is { Kind: HelperEnd.Answered, Reply.Repair.Outcome: RecipeRunOutcome.Repaired }, "The answer is read.");
+        LinuxSample.Require(HelperClient.Understand([], 126) is { Kind: HelperEnd.Dismissed }, "Cancel is Cancel.");
+        LinuxSample.Require(HelperClient.Understand([], 127) is { Kind: HelperEnd.NotAllowed }, "No permission is said as such.");
+        LinuxSample.Require(HelperClient.Understand([started], 126) is { Kind: HelperEnd.Lost }, "After the start, nobody says that nothing happened.");
+        LinuxSample.Require(HelperClient.Understand([started], 0) is { Kind: HelperEnd.Lost } && HelperClient.Understand([], 0) is { Kind: HelperEnd.Lost }, "An answer that is missing is never a good one.");
+    }
+
+    // A small script plays the password box and the helper, so this runs real programs and changes nothing.
+    private static async Task StopWaitingAsync(string scratch)
+    {
+        const string Started = """echo '{"Kind":"Started"}'""", Last = """echo '{"Kind":"Refused","Text":"no"}'""";
+        string done = Path.Combine(scratch, "helper-went-on");
+        var request = Request(Hash);
+
+        var (talk, _) = await TalkAsync("read -r line; " + Started + "; " + Last + "; exit 5", stopAfter: null, passwordBox: true);
+        LinuxSample.Require(talk is { Last.Text: "no", ExitCode: 5, GoesOn: false }, "A talk without a stop is heard to its end.");
+        // The password box is still open. It is closed, and nothing can have happened.
+        (_, bool canceled) = await TalkAsync("sleep 2; " + Started + "; echo x > '" + done + "'", stopAfter: 300, passwordBox: true);
+        await Task.Delay(2500);
+        LinuxSample.Require(canceled && !File.Exists(done), "Before the permission was given, canceling ends it.");
+        // It has started. Nobody waits any more, and it goes on.
+        (talk, canceled) = await TalkAsync(Started + "; sleep 1; echo x > '" + done + "'", stopAfter: 300, passwordBox: true);
+        LinuxSample.Require(!canceled && talk!.GoesOn, "After the start, canceling only ends the waiting.");
+        await Task.Delay(1800);
+        LinuxSample.Require(File.Exists(done), "The repair goes on by itself.");
+        File.Delete(done);
+        // As root there is no password box, so canceling can come between the request and the start.
+        (talk, canceled) = await TalkAsync("sleep 1; " + Started + "; sleep 1; echo x > '" + done + "'", stopAfter: 200, passwordBox: false);
+        LinuxSample.Require(!canceled && talk!.GoesOn, "A start that comes a moment later is noticed.");
+        await Task.Delay(1800);
+        LinuxSample.Require(File.Exists(done), "It goes on too.");
+        File.Delete(done);
+        (_, canceled) = await TalkAsync("sleep 1; exit 1", stopAfter: 200, passwordBox: false);
+        LinuxSample.Require(canceled, "When it ends without a start, nothing happened.");
+
+        async Task<(HelperTalk?, bool)> TalkAsync(string script, int? stopAfter, bool passwordBox)
+        {
+            using var stop = new CancellationTokenSource();
+            if (stopAfter is { } wait) stop.CancelAfter(wait);
+            try { return (await HelperTalk.RunAsync(new("/bin/sh", ["-c", script]), request, null, passwordBox, stop.Token), false); }
+            catch (OperationCanceledException) { return (null, true); }
+        }
+    }
+
+    // The helper as its package leaves it.
+    internal static RecordedLinux Placed(RecordedLinux computer)
+    {
+        foreach (string above in new[] { "/", "/usr", "/usr/libexec", "/usr/libexec/killerbench" }) computer.Fact(above, new(0, 0, default) { Mode = 0x41ED });
+        return computer.Link("/proc/self/exe", HelperPlace.Program).Fact(HelperPlace.Program, new(1, 0, default) { Mode = 0x81ED });
+    }
+
+    private static string Repair(string more = "") => $$"""{"Version":"{{HelperRequest.CurrentVersion}}","Task":"Repair","Repair":"{{Clock}}","Confirmed":"{{Hash}}"{{more}}}""";
+    private static byte[] Bytes(string text) => Encoding.UTF8.GetBytes(text);
+    private static HelperRequest Request(string confirmed) => new(HelperRequest.CurrentVersion, HelperTask.Repair) { Repair = Clock, Confirmed = confirmed };
+    private static IReadOnlyList<OpenRepair> Open(string folder) => new FileRecipeOperationStore(Path.Combine(folder, "records")).ListOpen();
+
+    // What the window does before it asks: it looks, shows the finding, and remembers exactly that.
+    private static async Task<string> ConfirmAsync(RecordedLinux computer)
+    {
+        var preview = await RepairPreview.LookAsync(Clock, new Dictionary<string, string>(), computer);
+        LinuxSample.Require(preview is { Outcome: RecipeRunOutcome.RepairAvailable, Confirmation.Length: 64 }, "The preview offers the repair: " + preview.Detail);
+        return preview.Confirmation!;
+    }
+
+    private sealed class Heard : IProgress<HelperReply>
+    {
+        public List<HelperReply> Replies { get; } = [];
+        public void Report(HelperReply value) => Replies.Add(value);
+    }
+
+    private sealed class BrokenPipe : StringWriter
+    {
+        public override void Write(string? value) => throw new IOException("Broken pipe");
+        public override void WriteLine(string? value) => throw new IOException("Broken pipe");
+        public override void Flush() => throw new IOException("Broken pipe");
+    }
+}

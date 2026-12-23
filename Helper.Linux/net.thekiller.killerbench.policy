@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN" "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+<!-- Who may start killerbench-helper as root. Two permissions, so the password box says whether anything changes.
+     The password is asked for every time and never kept. -->
+<policyconfig>
+  <vendor>Steve the Killer</vendor>
+  <vendor_url>https://killerbench.net</vendor_url>
+  <icon_name>killerbench</icon_name>
+  <action id="net.thekiller.killerbench.look">
+    <description>Look at this computer as root with KillerBench</description>
+    <message>KillerBench wants to read protected logs and settings. It repairs nothing.</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/libexec/killerbench/killerbench-helper</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">look</annotate>
+  </action>
+  <action id="net.thekiller.killerbench.repair">
+    <description>Repair this computer with KillerBench</description>
+    <message>KillerBench wants to change this computer, as you confirmed it.</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/libexec/killerbench/killerbench-helper</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">repair</annotate>
+  </action>
+</policyconfig>

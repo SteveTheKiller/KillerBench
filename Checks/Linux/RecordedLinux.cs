@@ -15,9 +15,9 @@ internal sealed class RecordedLinux : ILinuxSystem
     private readonly List<(int Waits, Action<RecordedLinux> Effect)> later = [];
     private readonly Dictionary<string, Func<ToolText>> answers = new(StringComparer.Ordinal);
 
-    public bool IsRoot { get; init; }
-    public uint UserId { get; init; } = 1000;
-    public string Home { get; init; } = "/home/person";
+    public bool IsRoot { get; set; }
+    public uint UserId { get; set; } = 1000;
+    public string Home { get; set; } = "/home/person";
     public DateTimeOffset Now { get; init; } = new(2026, 12, 23, 18, 0, 0, TimeSpan.Zero);
     /// <summary>Every command that was asked for, in order.</summary>
     public List<string> Asked { get; } = [];

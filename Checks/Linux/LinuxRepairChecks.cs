@@ -6,8 +6,8 @@ using KillerBench.Engine.Linux;
 /// <summary>The Linux repairs on a recorded computer: offered only where they were tried, done once, and called repaired only when the computer itself says so.</summary>
 internal static class LinuxRepairChecks
 {
-    private const string Clock = "network.clock-sync", Ask = "timedatectl show", Switch = "timedatectl --no-ask-password set-ntp true";
-    private const string Others = "systemctl show chrony.service chronyd.service ntpsec.service ntpd.service ntp.service ntpd-rs.service openntpd.service phc2sys.service --property=Id,ActiveState";
+    internal const string Clock = "network.clock-sync", Switch = "timedatectl --no-ask-password set-ntp true";
+    private const string Ask = "timedatectl show", Others = "systemctl show chrony.service chronyd.service ntpsec.service ntpd.service ntp.service ntpd-rs.service openntpd.service phc2sys.service --property=Id,ActiveState";
     private const string Service = "systemctl show systemd-timesyncd.service chrony.service chronyd.service --property=Id,ActiveState";
     private const string Trixie = "ID=debian\nVERSION_ID=\"13\"\nPRETTY_NAME=\"Debian GNU/Linux 13 (trixie)\"\n";
 
@@ -104,10 +104,13 @@ internal static class LinuxRepairChecks
     private static string Says(string on, string right) => $"Timezone=UTC\nLocalRTC=no\nCanNTP=yes\nNTP={on}\nNTPSynchronized={right}\n";
     private static string Active(string? name) => string.Join("\n", new[] { "systemd-timesyncd", "chrony", "chronyd" }.Select(service => $"Id={service}.service\nActiveState={(service == name ? "active" : "inactive")}\n"));
 
-    private static RecordedLinux Off(string about = Trixie, string right = "no") => new RecordedLinux { IsRoot = true, UserId = 0, Home = "/root" }.File("/etc/os-release", about).File("/proc/uptime", "9000 1\n")
+    internal static RecordedLinux Off(string about = Trixie, string right = "no") => new RecordedLinux { IsRoot = true, UserId = 0, Home = "/root" }.File("/etc/os-release", about).File("/proc/uptime", "9000 1\n")
         .Answer(Ask, Says("no", right)).Answer(Others, string.Concat(Enumerable.Repeat("Id=x.service\nActiveState=inactive\n\n", 8)));
 
-    private static void SwitchedOn(RecordedLinux computer) => computer.Answer(Ask, Says("yes", "yes")).Answer(Service, Active("systemd-timesyncd"));
+    internal static void SwitchedOn(RecordedLinux computer) => computer.Answer(Ask, Says("yes", "yes")).Answer(Service, Active("systemd-timesyncd"));
+
+    /// <summary>A computer on which the repair does what it should.</summary>
+    internal static RecordedLinux Works(string about = Trixie) => Off(about).Change(Switch, computer => { SwitchedOn(computer); computer.File("/run/systemd/timesync/synchronized", ""); });
 
     private static async Task<RecipeRunResult> RunAsync(RecordedLinux computer, bool authorize = true, bool elevated = true, Func<PrimitiveResult, bool>? confirmed = null)
     {

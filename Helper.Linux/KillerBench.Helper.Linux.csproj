@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The only part of KillerBench that runs as root on Linux. It is installed as /usr/libexec/killerbench/killerbench-helper
+       and always a native build, so nothing of .NET that lies elsewhere on the computer ever runs as root:
+       dotnet publish -c Release -r linux-x64 -p:PublishAot=true -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AssemblyName>killerbench-helper</AssemblyName>
+    <RootNamespace>KillerBench.Helper.Linux</RootNamespace>
+    <Version>2.0.0</Version>
+    <Authors>Steve the Killer</Authors>
+    <Copyright>Copyright (c) 2026 Steve the Killer</Copyright>
+    <IsAotCompatible>true</IsAotCompatible>
+    <JsonSerializerIsReflectionEnabledByDefault>false</JsonSerializerIsReflectionEnabledByDefault>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Engine.Linux/KillerBench.Engine.Linux.csproj" />
+  </ItemGroup>
+</Project>

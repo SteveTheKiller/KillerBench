@@ -13,6 +13,6 @@
   <ItemGroup>
     <ProjectReference Include="../../Engine.Core/KillerBench.Engine.Core.csproj" />
     <ProjectReference Include="../../Engine.Linux/KillerBench.Engine.Linux.csproj" />
-    <Compile Include="../../Cli.Linux/LinuxCommands.cs;../Linux/*.cs;../RecipeRecordFormatChecks.cs;../RecipeOperationChecks.cs;../RecipeEngineChecks.cs" />
+    <Compile Include="../../Cli.Linux/LinuxCommands.cs;../../Cli.Linux/RepairCommands.cs;../Linux/*.cs;../RecipeRecordFormatChecks.cs;../RecipeOperationChecks.cs;../RecipeEngineChecks.cs" />
   </ItemGroup>
 </Project>

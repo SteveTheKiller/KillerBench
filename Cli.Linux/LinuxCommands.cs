@@ -8,7 +8,7 @@ namespace KillerBench.Cli.Linux;
 internal static class LinuxCommands
 {
     private const string Usage = """
-        KillerBench checks this computer and changes nothing.
+        KillerBench checks this computer. It changes nothing without --execute.
 
           killerbench-cli scan [--area NAME]... [--json]   every check, or only those of an area
           killerbench-cli check ID... [--json]             single checks by name
@@ -17,12 +17,18 @@ internal static class LinuxCommands
           killerbench-cli symptom run ID [--json]          look for its cause
           killerbench-cli symptom list                     all problems it knows
           killerbench-cli report FILE [--area NAME]...     a scan, saved as FILE.html or FILE.txt
+          killerbench-cli repair list                      the repairs for this system
+          killerbench-cli repair ID [--execute]            what a repair would do, or do it
+          killerbench-cli review [RECORD]                  repairs that nothing has confirmed
+
+        With --deeper, scan, check and report also ask for your password and look as root.
         """;
 
     private static string Version => typeof(LinuxCommands).Assembly.GetName().Version?.ToString(3) ?? "unknown";
 
-    public static async Task<int> RunAsync(string[] arguments, ILinuxSystem system, TextWriter output, TextWriter error, CancellationToken token)
+    public static async Task<int> RunAsync(string[] arguments, ILinuxSystem system, IHelper helper, TextWriter output, TextWriter error, CancellationToken token)
     {
+        var repairs = new RepairCommands(system, helper, output, error, token);
         try
         {
             return arguments switch
@@ -37,6 +43,9 @@ internal static class LinuxCommands
                 ["symptom", "run", var id] => await SymptomAsync(id, json: false).ConfigureAwait(false),
                 ["symptom", "run", var id, "--json"] => await SymptomAsync(id, json: true).ConfigureAwait(false),
                 ["report", var file, .. var rest] => await ReportAsync(file, rest).ConfigureAwait(false),
+                ["repair", "list"] => repairs.List(),
+                ["repair", var id, .. var rest] => await repairs.RepairAsync(id, rest).ConfigureAwait(false),
+                ["review", .. var rest] => await repairs.ReviewAsync(rest).ConfigureAwait(false),
                 _ => throw new UsageException(Usage)
             };
         }
@@ -45,21 +54,28 @@ internal static class LinuxCommands
 
         Task<int> ScanAsync(string[] rest)
         {
-            var (checks, json) = Chosen(rest);
-            return ShowAsync(checks, json);
+            var (checks, json, deeper) = Chosen(rest);
+            return ShowAsync(checks, json, deeper);
         }
 
         Task<int> CheckAsync(string[] rest)
         {
-            var names = rest.Where(name => name != "--json").ToArray();
+            var names = rest.Where(name => name is not ("--json" or "--deeper")).ToArray();
             if (names.Length == 0) throw new UsageException(Usage);
-            return ShowAsync([.. names.Distinct(StringComparer.Ordinal).Select(name => LinuxChecks.Find(name) ?? throw new UsageException("There is no check named '" + name + "'. See: killerbench-cli checks"))], names.Length < rest.Length);
+            return ShowAsync([.. names.Distinct(StringComparer.Ordinal).Select(name => LinuxChecks.Find(name) ?? throw new UsageException("There is no check named '" + name + "'. See: killerbench-cli checks"))], rest.Contains("--json"), rest.Contains("--deeper"));
         }
 
-        async Task<int> ShowAsync(IReadOnlyList<LinuxCheck> checks, bool json)
+        async Task<ScanResult> LookAsync(IReadOnlyList<LinuxCheck> checks, bool deeper)
         {
             var result = await LinuxScan.RunAsync(checks, system, token: token).ConfigureAwait(false);
+            return deeper ? await repairs.DeeperAsync(result).ConfigureAwait(false) : result;
+        }
+
+        async Task<int> ShowAsync(IReadOnlyList<LinuxCheck> checks, bool json, bool deeper)
+        {
+            var result = await LookAsync(checks, deeper).ConfigureAwait(false);
             output.WriteLine(json ? LinuxJson.Write(result) : ScanText.Write(result));
+            if (!json) repairs.Offer(result);
             return Code(result);
         }
 
@@ -69,17 +85,18 @@ internal static class LinuxCommands
             var result = await LinuxSymptoms.RunAsync(id, system, token: token).ConfigureAwait(false);
             token.ThrowIfCancellationRequested();
             output.WriteLine(json ? LinuxJson.Write(result.Report) : LinuxSymptoms.Text(result));
+            if (!json) repairs.Offer(result.Scan);
             return result.Report.GetExitCode();
         }
 
         async Task<int> ReportAsync(string file, string[] rest)
         {
-            var (checks, json) = Chosen(rest);
+            var (checks, json, deeper) = Chosen(rest);
             bool page = Path.GetExtension(file).Equals(".html", StringComparison.OrdinalIgnoreCase);
             if (json || !page && !Path.GetExtension(file).Equals(".txt", StringComparison.OrdinalIgnoreCase)) throw new UsageException("The name of the file has to end with .html or .txt.");
             // The scan takes a while, so the common mistake is said before it.
             if (File.Exists(file)) throw new UsageException(file + " is already there. Choose another name.");
-            var result = await LinuxScan.RunAsync(checks, system, token: token).ConfigureAwait(false);
+            var result = await LookAsync(checks, deeper).ConfigureAwait(false);
             try
             {
                 // This refuses a file that has appeared in the meantime, and a link that someone put there.
@@ -96,17 +113,18 @@ internal static class LinuxCommands
 
     private static int Code(ScanResult result) => result.Count(CheckStatus.Problem) + result.Count(CheckStatus.Incomplete) > 0 ? 3 : 0;
 
-    private static (IReadOnlyList<LinuxCheck> Checks, bool Json) Chosen(string[] rest)
+    private static (IReadOnlyList<LinuxCheck> Checks, bool Json, bool Deeper) Chosen(string[] rest)
     {
-        bool json = false;
+        bool json = false, deeper = false;
         var areas = new List<string>();
         for (int i = 0; i < rest.Length; i++)
         {
             if (rest[i] == "--json") json = true;
+            else if (rest[i] == "--deeper") deeper = true;
             else if (rest[i] == "--area" && i + 1 < rest.Length) areas.Add(FindArea(rest[++i]));
             else throw new UsageException(Usage);
         }
-        return ([.. LinuxChecks.All.Where(check => !check.Slow && (areas.Count == 0 || areas.Contains(check.Area)))], json);
+        return ([.. LinuxChecks.All.Where(check => !check.Slow && (areas.Count == 0 || areas.Contains(check.Area)))], json, deeper);
     }
 
     private static string FindArea(string name) => LinuxChecks.Areas.FirstOrDefault(area => area.StartsWith(name, StringComparison.OrdinalIgnoreCase)) ??
@@ -147,6 +165,7 @@ internal static class LinuxCommands
     }
 
     private static int Print(TextWriter output, string text) { output.WriteLine(text); return 0; }
-
-    private sealed class UsageException(string message) : Exception(message);
 }
+
+/// <summary>A command that isn't understood. Nothing has been done then.</summary>
+internal sealed class UsageException(string message) : Exception(message);

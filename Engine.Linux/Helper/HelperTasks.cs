@@ -1,0 +1,114 @@
+using System.Security.Cryptography;
+using System.Text.Json;
+
+namespace KillerBench.Engine.Linux;
+
+/// <summary>Carries out one request that was read and found to be right. It believes nothing the window found and looks again by itself.</summary>
+public sealed class HelperTasks(ILinuxSystem system, string folder)
+{
+    private readonly FileRecipeOperationStore store = new(Path.Combine(folder, "records"));
+    private readonly FileRecipeJournal journal = new(Path.Combine(folder, "journal.jsonl"));
+
+    public async Task<HelperReply> RunAsync(HelperRequest request, IProgress<HelperReply> progress, CancellationToken token = default)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        ArgumentNullException.ThrowIfNull(progress);
+        try
+        {
+            return request.Task switch
+            {
+                HelperTask.Deeper => new(HelperReplyKind.Scan) { Scan = await LinuxScan.RunAsync([.. request.Checks!.Select(name => LinuxChecks.Find(name)!)], system, token: token).ConfigureAwait(false) },
+                HelperTask.Records => new(HelperReplyKind.Records) { Records = Open() },
+                // A repair that waited for a restart and is proven now is closed by the look itself, so what is still open comes after it.
+                HelperTask.Review => new(HelperReplyKind.Review) { Text = (await Review().CheckAsync(Record(request), token: token).ConfigureAwait(false)).Detail, Records = [.. Open().Where(open => open.Id == request.Record)] },
+                HelperTask.Close => new(HelperReplyKind.Closed) { Closed = await Review().CloseAsync(Record(request) with { Fingerprint = request.Fingerprint! }, token).ConfigureAwait(false) },
+                HelperTask.Repair => await RepairAsync(request, progress, token).ConfigureAwait(false),
+                _ => HelperReply.Refused("The helper doesn't know this task.")
+            };
+        }
+        catch (HelperRefusedException refused) { return HelperReply.Refused(refused.Message); }
+    }
+
+    private RepairReview Review() => new([LinuxRepairs.Pack(system)], LinuxRepairs.Library(system), journal, store);
+
+    private IReadOnlyList<RecordAnswer> Open() => [.. store.ListOpen().Select(repair => new RecordAnswer(repair.Id, repair.State, repair.Fingerprint, repair.InUse) { Repair = repair.Identity?.RecipeId, StartedUtc = repair.StartedUtc })];
+
+    private OpenRepair Record(HelperRequest request) => store.ListOpen().FirstOrDefault(repair => repair.Id == request.Record) ?? throw new HelperRefusedException("This record isn't open any more.");
+
+    private async Task<HelperReply> RepairAsync(HelperRequest request, IProgress<HelperReply> progress, CancellationToken token)
+    {
+        var repair = LinuxRepairs.Find(request.Repair!)!;
+        if (!LinuxRepairs.IsOffered(repair, system)) throw new HelperRefusedException("This repair wasn't tried on this system, so KillerBench doesn't offer it here.");
+        var recipe = LinuxRepairs.Pack(system).Recipes.Single(recipe => recipe.Id == repair.Id);
+        var options = request.Options ?? [];
+        var problems = RecipeOptions.Resolve(recipe, options, out _);
+        if (problems.Count > 0) throw new HelperRefusedException(string.Join(" ", problems));
+
+        // Closed by the folder and not by a umask, because every tool that the helper starts would take the umask over.
+        if (OperatingSystem.IsWindows()) Directory.CreateDirectory(folder);
+        else Directory.CreateDirectory(folder, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+        FileStream busy;
+        try { busy = new FileStream(Path.Combine(folder, "busy.lock"), FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None); }
+        catch (IOException) { throw new HelperRefusedException("Another repair is running. Wait until it is finished."); }
+        using (busy)
+        {
+            progress.Report(new(HelperReplyKind.Started));
+            var result = await new RecipeRunner(LinuxRepairs.Library(system), journal, store).RunAsync(recipe, new()
+            {
+                AuthorizeRepair = true,
+                Elevated = system.IsRoot,
+                Options = options,
+                ExplicitOptionsConfirmed = true,
+                StillConfirmed = found => RepairPreview.Fingerprint(recipe, options, found) == request.Confirmed,
+                Progress = new Said(progress)
+            }, token).ConfigureAwait(false);
+            return new(HelperReplyKind.Repair) { Repair = new(recipe.Id, result.Outcome, result.Detail, result.ExecutionUncertain) };
+        }
+    }
+
+    private sealed class Said(IProgress<HelperReply> progress) : IProgress<string>
+    {
+        public void Report(string value) => progress.Report(new(HelperReplyKind.Progress) { Text = value });
+    }
+}
+
+/// <summary>What a repair would do here, looked up without changing anything. The confirmation stands for exactly this finding.</summary>
+public sealed record RepairPreview(LinuxRepair Repair, RecipeRunOutcome Outcome, string Detail)
+{
+    public string? Confirmation { get; init; }
+    /// <summary>What a person can do about it by hand.</summary>
+    public string? Next { get; init; }
+
+    public static async Task<RepairPreview> LookAsync(string id, IReadOnlyDictionary<string, string> options, ILinuxSystem system, CancellationToken token = default)
+    {
+        var repair = LinuxRepairs.Find(id) ?? throw new ArgumentException("There is no repair named " + id + ".", nameof(id));
+        var recipe = LinuxRepairs.Pack(system).Recipes.Single(recipe => recipe.Id == id);
+        // Without the permission to repair, the runner only looks. The records belong to root, so an open one shows when the helper is asked.
+        var look = await new RecipeRunner(LinuxRepairs.Library(system), new MemoryRecipeJournal(), new MemoryRecipeOperationStore()).RunAsync(recipe, new() { Options = options }, token).ConfigureAwait(false);
+        bool offered = look is { Outcome: RecipeRunOutcome.RepairAvailable, Choices: null, Probes.Count: > 0 };
+        return new(repair, look.Outcome, look.Probes.Count > 0 ? look.Probes[^1].Evaluation.Detail : look.Detail) { Next = look.Probes.Count > 0 ? look.Probes[^1].Result.Next : null, Confirmation = offered ? Fingerprint(recipe, options, look.Probes[^1].Result) : null };
+    }
+
+    /// <summary>Covers the repair, what it was given and every single thing that was found, but not the wording.</summary>
+    internal static string Fingerprint(RecipeDefinition recipe, IReadOnlyDictionary<string, string> options, PrimitiveResult found)
+    {
+        string[] parts = [recipe.Id, recipe.Version.ToString(System.Globalization.CultureInfo.InvariantCulture), "options", .. options.OrderBy(option => option.Key, StringComparer.Ordinal).SelectMany(option => new[] { option.Key, option.Value }),
+            "found", found.Value ?? "", .. (found.Choices ?? []).Select(item => item.Value)];
+        return Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(parts, HelperJson.Default.StringArray)));
+    }
+}
+
+/// <summary>The checks that say more when root asks, and how the two answers come together.</summary>
+public static class DeeperLook
+{
+    public static bool Needs(string check) => check is not null && LinuxChecks.Find(check) is { Access: not CheckAccess.Anyone };
+
+    /// <summary>Root sees the whole computer and nothing of the person's own. So a problem that the person has stays, and an answer that root doesn't have changes nothing.</summary>
+    public static CheckResult Merge(CheckResult own, CheckResult root)
+    {
+        ArgumentNullException.ThrowIfNull(own);
+        ArgumentNullException.ThrowIfNull(root);
+        if (root.Status == CheckStatus.Incomplete || own.Status == CheckStatus.Problem && root.Status != CheckStatus.Problem) return own;
+        return own.Status == CheckStatus.Problem ? root with { Items = [.. root.Items.UnionBy(own.Items, item => (item.Value, item.Detail))] } : root;
+    }
+}

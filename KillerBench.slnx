@@ -6,6 +6,7 @@
   <Project Path="Engine.Linux/KillerBench.Engine.Linux.csproj" />
   <Project Path="Cli/KillerBench.Cli.csproj" />
   <Project Path="Cli.Linux/KillerBench.Cli.Linux.csproj" />
+  <Project Path="Helper.Linux/KillerBench.Helper.Linux.csproj" />
   <Project Path="Checks/KillerBench.Checks.csproj" />
   <Project Path="Checks/Portable/KillerBench.Checks.Portable.csproj" />
 </Solution>

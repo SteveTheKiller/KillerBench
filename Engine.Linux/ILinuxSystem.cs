@@ -64,6 +64,8 @@ public sealed record ToolText(int ExitCode, string Output, string Error)
 
 public sealed record FileFacts(long Size, uint Owner, DateTimeOffset Modified)
 {
+    /// <summary>What it is and who may do what with it, as the kernel keeps it.</summary>
+    public uint Mode { get; init; }
     public ulong Inode { get; init; }
     public uint DeviceMajor { get; init; }
     public uint DeviceMinor { get; init; }

@@ -1,0 +1,72 @@
+using System.ComponentModel;
+using System.Diagnostics;
+
+namespace KillerBench.Engine.Linux;
+
+/// <summary>One conversation with the helper: the request goes in, and its replies come out line by line.</summary>
+public sealed record HelperTalk(IReadOnlyList<HelperReply> Replies, int ExitCode, string Said)
+{
+    private static readonly TimeSpan Moment = TimeSpan.FromSeconds(5);
+
+    /// <summary>True when nobody waited for the end, although it had started or could still start.</summary>
+    public bool GoesOn { get; init; }
+    /// <summary>The last word. Null when the helper ended without one.</summary>
+    public HelperReply? Last => Replies.LastOrDefault() is { Kind: not (HelperReplyKind.Started or HelperReplyKind.Progress) } last ? last : null;
+
+    /// <summary>Canceling is reported as such only when it is certain that nothing had started. Otherwise it just ends the waiting.</summary>
+    /// <param name="passwordBox">The program asks for a password first. Until it has one, it can be ended.</param>
+    public static async Task<HelperTalk> RunAsync(ProcessStartInfo start, HelperRequest request, IProgress<HelperReply>? progress, bool passwordBox, CancellationToken token)
+    {
+        ArgumentNullException.ThrowIfNull(start);
+        ArgumentNullException.ThrowIfNull(request);
+        start.RedirectStandardInput = start.RedirectStandardOutput = start.RedirectStandardError = true;
+        var process = Process.Start(start) ?? throw new Win32Exception();
+        try
+        {
+            await process.StandardInput.BaseStream.WriteAsync(request.Write(), CancellationToken.None).ConfigureAwait(false);
+            process.StandardInput.Close();
+        }
+        // It ended before it read anything. Its exit code says why.
+        catch (IOException) { }
+        var error = process.StandardError.ReadToEndAsync(CancellationToken.None);
+        var replies = new List<HelperReply>();
+        // Reading goes on when the waiting stops, so the helper never writes to a pipe that nobody holds.
+        var started = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var end = ReadAsync();
+        try { await end.WaitAsync(token).ConfigureAwait(false); }
+        catch (OperationCanceledException)
+        {
+            if (!started.Task.IsCompleted)
+            {
+                // Once the password was right, the program belongs to root and can't be ended from here.
+                if (passwordBox && Ended(process)) throw;
+                if (await Task.WhenAny(started.Task, end, Task.Delay(Moment, CancellationToken.None)).ConfigureAwait(false) == end && !started.Task.IsCompleted) throw;
+            }
+            lock (replies) return new([.. replies], 0, "") { GoesOn = true };
+        }
+        var (code, said) = await end.ConfigureAwait(false);
+        return new(replies, code, said);
+
+        async Task<(int, string)> ReadAsync()
+        {
+            using (process)
+            {
+                while (await process.StandardOutput.ReadLineAsync(CancellationToken.None).ConfigureAwait(false) is { } line)
+                {
+                    if (HelperClient.Reply(line) is not { } reply) continue;
+                    lock (replies) replies.Add(reply);
+                    if (reply.Kind == HelperReplyKind.Started) started.TrySetResult();
+                    if (reply.Kind is HelperReplyKind.Started or HelperReplyKind.Progress) progress?.Report(reply);
+                }
+                await process.WaitForExitAsync(CancellationToken.None).ConfigureAwait(false);
+                return (process.ExitCode, (await error.ConfigureAwait(false)).Trim());
+            }
+        }
+    }
+
+    private static bool Ended(Process process)
+    {
+        try { process.Kill(); return true; }
+        catch (Exception error) when (error is Win32Exception or InvalidOperationException) { return false; }
+    }
+}

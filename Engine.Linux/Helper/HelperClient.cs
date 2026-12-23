@@ -1,0 +1,72 @@
+using System.ComponentModel;
+using System.Diagnostics;
+using System.Text.Json;
+
+namespace KillerBench.Engine.Linux;
+
+/// <summary>How asking the helper ended. After GoesOn and Lost, only the record tells what happened.</summary>
+public enum HelperEnd { Answered, NotInstalled, NoPasswordBox, Dismissed, NotAllowed, GoesOn, Lost }
+
+public sealed record HelperAnswer(HelperEnd Kind)
+{
+    public HelperReply? Reply { get; init; }
+    /// <summary>What the system said when there is no reply.</summary>
+    public string? Said { get; init; }
+
+    /// <summary>What a person reads when there is no reply.</summary>
+    public string Explain() => Kind switch
+    {
+        HelperEnd.NotInstalled => "The part of KillerBench that works as root isn't installed. It comes with KillerBench's package for this system.",
+        HelperEnd.NoPasswordBox => "This system has no pkexec, which asks for the password. Run the command line with sudo instead.",
+        HelperEnd.Dismissed => "No password was entered, so nothing was changed.",
+        HelperEnd.NotAllowed => "The system didn't give the permission, so nothing was changed.",
+        HelperEnd.GoesOn => "KillerBench isn't waiting any longer. The repair goes on by itself, and its record tells how it ended.",
+        HelperEnd.Lost => "The answer got lost, so it isn't known whether anything was changed. A repair that had started has a record.",
+        _ => ""
+    } + (Said is null ? "" : " The system said: " + Said);
+}
+
+/// <summary>Whoever carries out what needs root.</summary>
+public interface IHelper
+{
+    Task<HelperAnswer> AskAsync(HelperRequest request, IProgress<HelperReply>? progress = null, CancellationToken token = default);
+}
+
+/// <summary>Asks the installed helper, as the person who uses KillerBench. The password box belongs to the system, and KillerBench never sees what is typed there.</summary>
+public sealed class HelperClient(ILinuxSystem system) : IHelper
+{
+    private const string PasswordProgram = "/usr/bin/pkexec";
+    private const int Dismissed = 126, NotAllowed = 127;
+
+    public async Task<HelperAnswer> AskAsync(HelperRequest request, IProgress<HelperReply>? progress = null, CancellationToken token = default)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        token.ThrowIfCancellationRequested();
+        if (!HelperPlace.IsInstalled(system)) return new(HelperEnd.NotInstalled);
+        string mode = HelperRequest.ModeOf(request.Task);
+        if (!system.IsRoot && !system.Exists(PasswordProgram)) return new(HelperEnd.NoPasswordBox);
+        // pkexec finds the desktop's password box through the session, or asks in the terminal, so it keeps this program's environment.
+        var start = system.IsRoot ? new ProcessStartInfo(HelperPlace.Program, [mode]) : new ProcessStartInfo(PasswordProgram, [HelperPlace.Program, mode]);
+        try
+        {
+            var talk = await HelperTalk.RunAsync(start, request, progress, passwordBox: !system.IsRoot, token).ConfigureAwait(false);
+            return (talk.GoesOn ? new(HelperEnd.GoesOn) : Understand(talk.Replies, talk.ExitCode)) with { Said = talk.Said.Length == 0 ? null : talk.Said };
+        }
+        catch (Win32Exception error) { return new(HelperEnd.NoPasswordBox) { Said = error.Message }; }
+    }
+
+    /// <summary>"Nothing was changed" is said only when the helper never said that it started.</summary>
+    public static HelperAnswer Understand(IReadOnlyList<HelperReply> replies, int exitCode)
+    {
+        ArgumentNullException.ThrowIfNull(replies);
+        if (new HelperTalk(replies, exitCode, "").Last is { } last) return new(HelperEnd.Answered) { Reply = last };
+        return new(replies.Count > 0 ? HelperEnd.Lost : exitCode switch { Dismissed => HelperEnd.Dismissed, NotAllowed => HelperEnd.NotAllowed, _ => HelperEnd.Lost });
+    }
+
+    /// <summary>Reads one line. Null for everything that isn't a reply.</summary>
+    public static HelperReply? Reply(string line)
+    {
+        try { return JsonSerializer.Deserialize(line, HelperJson.Default.HelperReply); }
+        catch (JsonException) { return null; }
+    }
+}

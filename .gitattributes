@@ -1,2 +1,5 @@
 # Keep the canonical GNU license copies byte-for-byte unchanged.
 /LICENSE.txt -text
+# The Linux package scripts run under bash, which stops at a carriage return.
+*.sh text eol=lf
+*.policy text eol=lf

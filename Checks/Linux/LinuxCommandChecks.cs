@@ -78,7 +78,12 @@ internal static class LinuxCommandChecks
     internal static async Task<(int Code, string Text, string Error)> RunAsync(RecordedLinux computer, params string[] arguments)
     {
         using StringWriter output = new(), error = new();
-        int code = await LinuxCommands.RunAsync(arguments, computer, output, error, CancellationToken.None);
+        int code = await LinuxCommands.RunAsync(arguments, computer, new NoHelper(), output, error, CancellationToken.None);
         return (code, output.ToString(), error.ToString());
+    }
+
+    private sealed class NoHelper : IHelper
+    {
+        public Task<HelperAnswer> AskAsync(HelperRequest request, IProgress<HelperReply>? progress, CancellationToken token) => throw new Exception("None of these commands may ask for root.");
     }
 }

@@ -32,6 +32,7 @@ internal static partial class LinuxNative
     private struct Facts
     {
         [FieldOffset(20)] public uint Owner;
+        [FieldOffset(28)] public ushort Mode;
         [FieldOffset(32)] public ulong Inode;
         [FieldOffset(40)] public ulong Size;
         [FieldOffset(112)] public long ModifiedSeconds;
@@ -48,7 +49,7 @@ internal static partial class LinuxNative
     internal static FileFacts? FactsOf(string path)
     {
         if (ReadFacts(CurrentFolder, path, 0, BasicFacts, out var facts) == 0)
-            return new((long)facts.Size, facts.Owner, DateTimeOffset.FromUnixTimeSeconds(facts.ModifiedSeconds)) { Inode = facts.Inode, DeviceMajor = facts.DeviceMajor, DeviceMinor = facts.DeviceMinor };
+            return new((long)facts.Size, facts.Owner, DateTimeOffset.FromUnixTimeSeconds(facts.ModifiedSeconds)) { Mode = facts.Mode, Inode = facts.Inode, DeviceMajor = facts.DeviceMajor, DeviceMinor = facts.DeviceMinor };
         return Marshal.GetLastPInvokeError() is NotThere or NotAFolder ? null : throw Failed(path);
     }
 
