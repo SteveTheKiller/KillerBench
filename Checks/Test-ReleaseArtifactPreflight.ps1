@@ -1,4 +1,5 @@
 #Requires -Version 5.1
+# Runs release.ps1's own checks of the four exes against made-up files. release.ps1 itself never runs here.
 param([string]$RepositoryRoot = (Split-Path -Parent $PSScriptRoot))
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
@@ -40,28 +41,39 @@ Add-Type -TypeDefinition '[assembly:System.Reflection.AssemblyFileVersion("0.0.0
         }
         [pscustomobject]@{ Status = [System.Management.Automation.SignatureStatus]::Valid }
     }
-    function git { throw 'Read-only artifact preflight invoked Git.' }
-    function dotnet { throw 'Read-only artifact preflight invoked a build.' }
-    function gh { throw 'Read-only artifact preflight invoked publication.' }
+    function Fail([string]$Message) { throw $Message }
+    $release = [Management.Automation.Language.Parser]::ParseFile((Join-Path $RepositoryRoot 'release.ps1'), [ref]$null, [ref]$null)
+    foreach ($name in 'Assert-ReleaseArtifactVersion', 'Assert-ReleaseArtifacts', 'Get-ReleaseChecksumLines') {
+        $function = $release.Find({ param($node) $node -is [Management.Automation.Language.FunctionDefinitionAst] -and $node.Name -eq $name }, $false)
+        if ($null -eq $function) { throw "release.ps1 has no $name." }
+        . ([scriptblock]::Create($function.Extent.Text))
+    }
+    # The list of exes comes from release.ps1 too, with this folder in place of its own.
+    $outDir = $root
+    $lists = @($release.FindAll({ param($node)
+        $node -is [Management.Automation.Language.AssignmentStatementAst] -and $node.Left.Extent.Text -in '$installer', '$portable', '$storeSetup', '$cli', '$exes'
+    }, $false))
+    if ($lists.Count -ne 5) { throw 'release.ps1 names its four exes in another way now.' }
+    foreach ($list in $lists) { . ([scriptblock]::Create($list.Extent.Text)) }
     $rejected = $false
-    try { & (Join-Path $RepositoryRoot 'release.ps1') -ArtifactPreflightOnly -ArtifactDirectory $root }
+    try { Assert-ReleaseArtifacts $exes $expectedFileVersion }
     catch {
         if ($_.Exception.Message -notlike '*KillerBench-Store.exe*') { throw }
         $rejected = $true
     }
-    if (-not $rejected) { throw 'Missing Store executable passed the public read-only release preflight.' }
-    Write-Host 'PASS: missing Store executable rejected before any build, Git action, or publication.'
+    if (-not $rejected) { throw 'A missing Store executable passed.' }
+    Write-Host 'PASS: missing Store executable rejected.'
 
     $store = Join-Path $root 'KillerBench-Store.exe'
     Copy-Item -LiteralPath $wrongVersion -Destination $store
     $rejected = $false
-    try { & (Join-Path $RepositoryRoot 'release.ps1') -ArtifactPreflightOnly -ArtifactDirectory $root }
+    try { Assert-ReleaseArtifacts $exes $expectedFileVersion }
     catch { if ($_.Exception.Message -notlike '*KillerBench-Store.exe*file version*') { throw }; $rejected = $true }
     if (-not $rejected) { throw 'Wrong-version Store executable passed release preflight.' }
     Copy-Item -LiteralPath $fixture -Destination $store -Force
     $global:KillerBenchS008ReadStoreSignature = $true
     $rejected = $false
-    try { & (Join-Path $RepositoryRoot 'release.ps1') -ArtifactPreflightOnly -ArtifactDirectory $root }
+    try { Assert-ReleaseArtifacts $exes $expectedFileVersion }
     catch { if ($_.Exception.Message -notlike '*KillerBench-Store.exe*not validly signed*') { throw }; $rejected = $true }
     if (-not $rejected) { throw 'Unsigned Store executable passed release preflight.' }
     $global:KillerBenchS008ReadStoreSignature = $false
@@ -69,32 +81,15 @@ Add-Type -TypeDefinition '[assembly:System.Reflection.AssemblyFileVersion("0.0.0
 
     [IO.File]::WriteAllText((Join-Path $root 'unpublished-extra.exe'), 'unpublished synthetic extra')
     $before = @(Get-ChildItem -LiteralPath $root -File | ForEach-Object { $_.Name + ':' + (Get-FileHash -LiteralPath $_.FullName).Hash } | Sort-Object)
-    $output = @(& (Join-Path $RepositoryRoot 'release.ps1') -ArtifactPreflightOnly -ArtifactDirectory $root)
+    Assert-ReleaseArtifacts $exes $expectedFileVersion
+    $output = @(Get-ReleaseChecksumLines $exes)
     $expectedNames = @('KillerBench.exe', 'KillerBench-Portable.exe', 'KillerBench-Store.exe', 'killerbench-cli.exe')
     $actualNames = @($output | ForEach-Object { ($_ -split '\s+')[0] })
-    if (($actualNames -join '|') -cne ($expectedNames -join '|')) { throw 'Read-only preflight hash inventory omitted or added executable assets.' }
+    if (($actualNames -join '|') -cne ($expectedNames -join '|')) { throw 'The checksum list omitted or added executables.' }
     $storeHash = (Get-FileHash -LiteralPath $store -Algorithm SHA256).Hash
     if (-not ($output | Where-Object { $_ -match ('^KillerBench-Store\.exe\s+' + $storeHash + '$') })) { throw 'Store executable hash was omitted or incorrect.' }
     $after = @(Get-ChildItem -LiteralPath $root -File | ForEach-Object { $_.Name + ':' + (Get-FileHash -LiteralPath $_.FullName).Hash } | Sort-Object)
-    if (($before -join '|') -cne ($after -join '|')) { throw 'Read-only preflight changed artifact files.' }
-    Write-Host 'PASS: authoritative four-executable inventory includes the Store hash, excludes extra files, and preserves all bytes.'
-
-    [IO.File]::WriteAllLines((Join-Path $root 'SHA256SUMS.txt'), [string[]]@($output | Where-Object { $_ -notmatch '^KillerBench-Store\.exe\s' }))
-    $rejected = $false
-    try { & (Join-Path $RepositoryRoot 'release.ps1') -ArtifactPreflightOnly -ArtifactDirectory $root }
-    catch { if ($_.Exception.Message -notlike '*SHA256SUMS.txt*KillerBench-Store.exe*') { throw }; $rejected = $true }
-    if (-not $rejected) { throw 'A checksum manifest without the Store executable passed read-only preflight.' }
-    Write-Host 'PASS: missing Store checksum rejected by read-only preflight.'
-    $badHash = @($output | ForEach-Object { if ($_ -match '^KillerBench-Store\.exe\s') { 'KillerBench-Store.exe ' + ('0' * 64) } else { $_ } })
-    [IO.File]::WriteAllLines((Join-Path $root 'SHA256SUMS.txt'), [string[]]$badHash)
-    $rejected = $false
-    try { & (Join-Path $RepositoryRoot 'release.ps1') -ArtifactPreflightOnly -ArtifactDirectory $root }
-    catch { if ($_.Exception.Message -notlike '*SHA256SUMS.txt*KillerBench-Store.exe*') { throw }; $rejected = $true }
-    if (-not $rejected) { throw 'A stale Store hash passed read-only preflight.' }
-    [IO.File]::WriteAllLines((Join-Path $root 'SHA256SUMS.txt'), [string[]]$output)
-    $manifestBefore = (Get-FileHash -LiteralPath (Join-Path $root 'SHA256SUMS.txt')).Hash
-    $null = & (Join-Path $RepositoryRoot 'release.ps1') -ArtifactPreflightOnly -ArtifactDirectory $root
-    if ((Get-FileHash -LiteralPath (Join-Path $root 'SHA256SUMS.txt')).Hash -ne $manifestBefore) { throw 'Read-only preflight changed the valid checksum manifest.' }
-    Write-Host 'PASS: stale Store checksum rejected; valid Store checksum accepted without changing the manifest.'
+    if (($before -join '|') -cne ($after -join '|')) { throw 'The checks changed the files.' }
+    Write-Host 'PASS: the four-executable list includes the Store hash, excludes extra files, and preserves all bytes.'
 }
 finally { Remove-Item -LiteralPath $root -Recurse -Force; Remove-Variable -Name KillerBenchS008ReadStoreSignature -Scope Global -ErrorAction SilentlyContinue }

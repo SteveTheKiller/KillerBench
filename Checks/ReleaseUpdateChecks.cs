@@ -86,23 +86,29 @@ internal static class ReleaseUpdateChecks
         Console.WriteLine("PASS: the portable copy installs setup for exactly its own version.");
     }
 
-    /// <summary>release.ps1 must stop when the tag cannot be created or pushed, and a failed push must say how to
-    /// delete the local tag it leaves behind, since the next run refuses an existing tag. Read only; never run.</summary>
+    /// <summary>A release stops when the tag cannot be created or pushed, and takes a tag that never reached GitHub off
+    /// again, since the next run refuses an existing tag. Read only; never run.</summary>
     private static void TaggingFailuresStopRelease()
     {
-        string script = File.ReadAllText(CheckSource.Find("release.ps1")).Replace("\r\n", "\n");
-        int tag = script.IndexOf("git tag -a $Tag", StringComparison.Ordinal);
-        int push = script.IndexOf("git push origin $Tag", StringComparison.Ordinal);
-        Require(tag >= 0 && push > tag, "release.ps1 tags and then pushes the tag");
-        string afterTag = script[tag..push];
-        Require(afterTag.Contains("if ($LASTEXITCODE -ne 0) { throw", StringComparison.Ordinal),
-            "release.ps1 stops when git tag -a fails");
-        int release = script.IndexOf("gh release create", push, StringComparison.Ordinal);
-        string afterPush = script[push..release];
-        Require(afterPush.Contains("if ($LASTEXITCODE -ne 0)", StringComparison.Ordinal) &&
-            afterPush.Contains("git tag -d $Tag", StringComparison.Ordinal) && afterPush.Contains("throw", StringComparison.Ordinal),
-            "A failed tag push stops the release and says how to delete the stranded local tag");
-        Console.WriteLine("PASS: release.ps1 stops on a failed tag or tag push and says how to delete a stranded local tag.");
+        string script = File.ReadAllText(CheckSource.Find("release.ps1"));
+        int publish = script.IndexOf("Publish-Commits -Name", StringComparison.Ordinal);
+        Require(publish >= 0 && script.IndexOf("New-GitHubRelease -Name", StringComparison.Ordinal) > publish,
+            "release.ps1 pushes the commits and the tag before it creates the release");
+
+        string steps = File.ReadAllText(CheckSource.Find("build/kit/ReleaseSteps.ps1")).Replace("\r\n", "\n");
+        int start = steps.IndexOf("function Publish-Commits", StringComparison.Ordinal);
+        Require(start >= 0, "The shared release steps have Publish-Commits");
+        string push = steps[start..steps.IndexOf("\n}\n", start, StringComparison.Ordinal)];
+        int tag = push.IndexOf("git tag -a $Tag", StringComparison.Ordinal);
+        int pushed = push.IndexOf("git push --atomic origin", StringComparison.Ordinal);
+        Require(tag >= 0 && pushed > tag, "The release tags and then pushes the commits and the tag together");
+        Require(push[tag..pushed].Contains("if ($LASTEXITCODE -ne 0) { Fail", StringComparison.Ordinal),
+            "The release stops when git tag -a fails");
+        string failed = push[pushed..];
+        int removed = failed.IndexOf("git tag -d $Tag | Out-Null", StringComparison.Ordinal);
+        Require(removed > 0 && failed.IndexOf("Fail ", removed, StringComparison.Ordinal) > removed,
+            "A failed push takes the local tag off again and stops the release");
+        Console.WriteLine("PASS: a release stops on a failed tag or push and leaves no stranded local tag.");
     }
 
     private static void Require(bool condition, string message) { if (!condition) throw new Exception(message); }
