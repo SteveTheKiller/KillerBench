@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace KillerBench.Engine.Core.Primitives;
 
 /// <summary>Raw evidence returned by a primitive. Value is the observation the expectation is matched against; Raw is retained verbatim.</summary>
@@ -7,7 +9,16 @@ public sealed record PrimitiveResult(bool Complete, string? Value, string Raw, s
     public bool Truncated { get; init; }
     /// <summary>Human-readable explanation of the observation, used when the matched expectation clause has no detail of its own.</summary>
     public string? Detail { get; init; }
+    /// <summary>What a list probe found to pick from. Null means that this probe doesn't list anything.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<ProbeChoice>? Choices { get; init; }
     public static PrimitiveResult Unavailable(string error) => new(false, null, "", error);
+}
+
+/// <summary>One thing a person can pick: the value a recipe option takes, the name to show, and what is wrong with it.</summary>
+public sealed record ProbeChoice(string Value, string Label)
+{
+    public string? Detail { get; init; }
 }
 
 /// <summary>Result of a machine-changing primitive.</summary>

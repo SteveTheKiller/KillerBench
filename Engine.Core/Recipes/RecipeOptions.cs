@@ -27,6 +27,9 @@ public static partial class RecipeOptions
         return names;
     }
 
+    internal static bool HasReferences(ProbeSpec probe) =>
+        (probe.Parameters?.Values ?? []).Concat((probe.Expect?.Clauses ?? []).Select(clause => clause?.Value ?? "")).Any(text => Reference().IsMatch(text ?? ""));
+
     /// <summary>Resolves the effective values: defaults first, then supplied values. Returns the problems found; an empty list means every referenced option is satisfied.</summary>
     public static IReadOnlyList<string> Resolve(RecipeDefinition recipe, IReadOnlyDictionary<string, string>? supplied, out IReadOnlyDictionary<string, string> values)
     {
@@ -60,6 +63,11 @@ public static partial class RecipeOptions
         values = resolved;
         return problems.AsReadOnly();
     }
+
+    /// <summary>The first required option without a value that can list what there is to pick from.</summary>
+    internal static RecipeOption? Unchosen(RecipeDefinition recipe, IReadOnlyDictionary<string, string>? supplied) =>
+        recipe.Options.FirstOrDefault(option => option is { Required: true, ChooseFrom: not null } &&
+            string.IsNullOrEmpty(supplied is not null && supplied.TryGetValue(option.Name, out string? given) ? given : option.Default));
 
     /// <summary>Returns a copy of the recipe with every ${name} in its parameters replaced by the resolved value. Unresolved references are left untouched and must have been reported by Resolve.</summary>
     public static RecipeDefinition Apply(RecipeDefinition recipe, IReadOnlyDictionary<string, string> values)

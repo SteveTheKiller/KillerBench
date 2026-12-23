@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.IO;
 using KillerBench.Engine.Core.Primitives;
 using KillerBench.Engine.Core.Recipes;
@@ -17,6 +18,7 @@ internal static class RecipeEngineChecks
             await TargetBlocksOnlyItselfAsync(new FileRecipeOperationStore(Path.Combine(root, "targets")));
             await TargetIsReadableInItsRecordAsync(Path.Combine(root, "target"));
             TargetMustBeAnActionParameter();
+            await ListToPickFromAsync();
         }
         finally { Directory.Delete(root, true); }
         Console.WriteLine("PASS: the engine names the system that restarts, and an open repair can block one target instead of the whole recipe; fixtures only.");
@@ -77,6 +79,47 @@ internal static class RecipeEngineChecks
         Require(Rejected(service with { TargetParameter = "unit", Action = null, Risk = RecipeRisk.ReadOnly }), "A target without an action is rejected.");
     }
 
+    /// <summary>Three services failed. The person picks one, and only that one is repaired.</summary>
+    private static async Task ListToPickFromAsync()
+    {
+        var service = Bench.Recipe("fixture.service", new() { ["unit"] = "${unit}" }) with
+        {
+            TargetParameter = "unit",
+            RequiresExplicitOptions = true,
+            Options = [new RecipeOption("unit", "The service to restart.") { Pattern = "[a-z]+\\.service", ChooseFrom = Bench.List() }]
+        };
+        var bench = new Bench { Listed = Bench.Services("cups", "ssh", "cron") };
+        foreach (bool authorize in new[] { false, true })
+        {
+            var offer = await bench.RunAsync(service, authorize: authorize);
+            Require(offer is { Outcome: RecipeRunOutcome.RepairAvailable, Action: null, Choices: { Option: "unit", Items.Count: 3 } } && offer.Choices.Items[0] == new ProbeChoice("cups.service", "cups") { Detail = "failed" } && bench.Dispatched.Count == 0,
+                "Without a choice the list comes back and nothing runs: " + offer.Outcome + " " + offer.Detail);
+        }
+
+        var unlisted = await bench.RunAsync(service, new() { ["unit"] = "nginx.service" });
+        Require(unlisted is { Outcome: RecipeRunOutcome.Blocked, Action: null } && bench.Dispatched.Count == 0 && unlisted.Detail.Contains("nginx.service", StringComparison.Ordinal), "A service that isn't on the list isn't touched: " + unlisted.Detail);
+        bench.Listed = new(false, null, "", "The list was cut off.");
+        Require(await bench.RunAsync(service) is { Outcome: RecipeRunOutcome.Unknown, Choices: null }, "A list that couldn't be read is unknown, never empty.");
+        Require(await bench.RunAsync(service, new() { ["unit"] = "ssh.service" }) is { Outcome: RecipeRunOutcome.Blocked } && bench.Dispatched.Count == 0, "Nothing runs on a list that couldn't be read.");
+        bench.Listed = new(true, "3", "");
+        Require(await bench.RunAsync(service) is { Outcome: RecipeRunOutcome.Unknown, Choices: null }, "A problem without anything to pick is unknown.");
+        bench.Listed = Bench.Services();
+        Require(await bench.RunAsync(service) is { Outcome: RecipeRunOutcome.Clear, Choices: null }, "An empty list is clear.");
+
+        bench.Listed = Bench.Services("cups", "ssh", "cron");
+        bench.Act = () => new(true, true, "") { RestartRequired = true };
+        Require(await bench.RunAsync(service, new() { ["unit"] = "ssh.service" }) is { Outcome: RecipeRunOutcome.RestartRequired } && bench.Dispatched is ["unit=ssh.service"], "The picked service is repaired, once.");
+        bench.Boot = "boot-two";
+        bench.State = "clear";
+        bench.Listed = Bench.Services("cups", "cron");
+        Require(await bench.RunAsync(service, new() { ["unit"] = "ssh.service" }) is { Outcome: RecipeRunOutcome.Repaired } && bench.Dispatched.Count == 1, "A finished repair is confirmed although it left the list.");
+
+        static bool Rejected(RecipeDefinition recipe) => !RecipePackValidation.Validate(new RecipePack(1, "fixture", 1, "Fixture", "Fixture", [recipe]), new Bench().Library()).IsValid;
+        Require(!Rejected(service), "A list probe is accepted.");
+        Require(Rejected(service with { Options = [service.Options[0] with { ChooseFrom = Bench.List() with { Primitive = "fixture.missing" } }] }), "A list probe has to exist.");
+        Require(Rejected(service with { Options = [service.Options[0] with { ChooseFrom = Bench.List() with { Expect = ExpectSpec.ClearWhenEquals("${unit}") } }] }), "The list is read before anything is chosen, so it can't depend on a choice.");
+    }
+
     /// <summary>One pretend computer: a state to observe, an action to carry out and the records it leaves.</summary>
     private sealed class Bench
     {
@@ -86,6 +129,13 @@ internal static class RecipeEngineChecks
         public string? System { get; init; }
         public IRecipeOperationStore Store { get; init; } = new MemoryRecipeOperationStore();
         public List<string> Dispatched { get; } = [];
+        /// <summary>What the list probe answers.</summary>
+        public PrimitiveResult Listed { get; set; } = Services();
+
+        public static PrimitiveResult Services(params string[] names) => new(true, names.Length.ToString(CultureInfo.InvariantCulture), "")
+        { Choices = [.. names.Select(name => new ProbeChoice(name + ".service", name) { Detail = "failed" })] };
+
+        public static ProbeSpec List() => new("fixture.list", new Dictionary<string, string>(), ExpectSpec.ClearWhenEquals("0"));
 
         public static RecipeDefinition Recipe(string id, Dictionary<string, string>? parameters = null) => new(id, 1, "Fixture", "Test", "fixture state",
             new ProbeSpec("fixture.state", new Dictionary<string, string>(), ExpectSpec.ClearWhenEquals("clear")))
@@ -95,24 +145,23 @@ internal static class RecipeEngineChecks
             new RecipeRunner(Library(), new MemoryRecipeJournal(), Store).RunAsync(recipe,
                 new RecipeRunOptions { AuthorizeRepair = authorize, ExplicitOptionsConfirmed = authorize, Options = options, BootIdentity = () => Boot });
 
-        private PrimitiveLibrary Library()
+        public PrimitiveLibrary Library()
         {
             var library = System is null ? new PrimitiveLibrary("Fixture") : new PrimitiveLibrary("Fixture") { SystemName = System };
-            return library.AddProbe(new StateProbe(this)).AddAction(new RepairAction(this));
+            return library.AddProbe(new Probe("fixture.state", () => new(true, State, ""))).AddProbe(new Probe("fixture.list", () => Listed)).AddAction(new RepairAction(this));
         }
 
-        private sealed class StateProbe(Bench bench) : IProbePrimitive
+        private sealed class Probe(string name, Func<PrimitiveResult> observe) : IProbePrimitive
         {
-            public string Name => "fixture.state";
+            public string Name => name;
             public IReadOnlyList<PrimitiveParameter> Parameters => [];
-            public Task<PrimitiveResult> ObserveAsync(IReadOnlyDictionary<string, string> parameters, TimeSpan timeout, CancellationToken token) =>
-                Task.FromResult(new PrimitiveResult(true, bench.State, ""));
+            public Task<PrimitiveResult> ObserveAsync(IReadOnlyDictionary<string, string> parameters, TimeSpan timeout, CancellationToken token) => Task.FromResult(observe());
         }
 
         private sealed class RepairAction(Bench bench) : IActionPrimitive
         {
             public string Name => "fixture.repair";
-            public IReadOnlyList<PrimitiveParameter> Parameters => [];
+            public IReadOnlyList<PrimitiveParameter> Parameters => [new("unit", false, "The service."), new("wait", false, "The setting.")];
             public RecipeRisk Risk => RecipeRisk.Persistent;
             public bool RequiresElevation => false;
             public Task<ActionResult> ExecuteAsync(IReadOnlyDictionary<string, string> parameters, TimeSpan timeout, IProgress<string>? progress, CancellationToken token)

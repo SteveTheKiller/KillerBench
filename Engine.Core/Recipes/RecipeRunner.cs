@@ -1,8 +1,12 @@
+using System.Text.Json.Serialization;
 using KillerBench.Engine.Infrastructure;
 
 namespace KillerBench.Engine.Core.Recipes;
 
 public sealed record ProbeOutcome(string Role, ProbeSpec Probe, PrimitiveResult Result, Expectation.Evaluation Evaluation);
+
+/// <summary>The option that needs a value, and the values it can take right now.</summary>
+public sealed record RecipeChoices(string Option, IReadOnlyList<ProbeChoice> Items);
 
 public sealed record RecipeRunResult(
     string RecipeId,
@@ -16,6 +20,9 @@ public sealed record RecipeRunResult(
     public bool ExecutionUncertain { get; init; }
     /// <summary>True when a journal write failed after action dispatch; callers must stop further repairs.</summary>
     public bool JournalFailure { get; init; }
+    /// <summary>What can be picked, when the repair needs a choice that wasn't made yet.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public RecipeChoices? Choices { get; init; }
     public RecipeRunOutcome EffectiveOutcome => Outcome == RecipeRunOutcome.Canceled ? Outcome : ExecutionUncertain ? RecipeRunOutcome.Unknown : Outcome;
 }
 
@@ -62,6 +69,9 @@ public sealed class RecipeRunner(PrimitiveLibrary library, IRecipeJournal journa
         var problems = RecipeOptions.Resolve(recipe, options.Options, out var optionValues);
         if (problems.Count > 0)
         {
+            // Each missing value is one problem, so a single one means that this choice is all that's missing.
+            if (problems.Count == 1 && RecipeOptions.Unchosen(recipe, options.Options) is { ChooseFrom: { } list } unchosen)
+                return await OfferAsync(unchosen.Name, list).ConfigureAwait(false);
             if (!recipe.RequiresExplicitOptions || options.ExplicitOptionsConfirmed || options.Options is { Count: > 0 })
                 return Result(RecipeRunOutcome.Blocked, "Options are incomplete or invalid: " + string.Join(" ", problems) + " Nothing was inspected or changed.");
             return Result(RecipeRunOutcome.RepairAvailable, "This recipe needs options before it can run: " + string.Join(" ", problems));
@@ -91,6 +101,27 @@ public sealed class RecipeRunner(PrimitiveLibrary library, IRecipeJournal journa
             }
         }
         return computed;
+
+        // Reads what can be picked. Nothing is changed here, also when the repair was authorized.
+        async Task<RecipeRunResult> OfferAsync(string option, ProbeSpec list)
+        {
+            options.Progress?.Report(recipe.Title + ": checking current state...");
+            ProbeOutcome found;
+            try { found = await ProbeAsync("detect", list, recipe.InspectionTimeout, token).ConfigureAwait(false); }
+            catch (OperationCanceledException) when (token.IsCancellationRequested) { return Result(RecipeRunOutcome.Canceled, "Canceled. Nothing was changed."); }
+            probes.Add(found);
+            string detail = found.Evaluation.Detail;
+            await RecordAsync(recipe, RecipeJournalStage.Detected, found.Evaluation.Verdict + ": " + detail, found.Result.Raw).ConfigureAwait(false);
+            return found.Evaluation.Verdict switch
+            {
+                ProbeVerdict.Clear or ProbeVerdict.Information => Result(RecipeRunOutcome.Clear, detail + " " + recipe.Limitations),
+                ProbeVerdict.Attention => Result(RecipeRunOutcome.NeedsAttention, detail + " No automatic repair applies."),
+                ProbeVerdict.Repairable when found.Result.Choices is { Count: > 0 } items =>
+                    Result(RecipeRunOutcome.RepairAvailable, detail + " Choose what to repair: " + string.Join(", ", items.Select(item => item.Label)) + ".") with { Choices = new(option, items) },
+                ProbeVerdict.Repairable => Result(RecipeRunOutcome.Unknown, detail + " The check named nothing to choose from. No repair selected."),
+                _ => Result(RecipeRunOutcome.Unknown, detail + " No repair selected.")
+            };
+        }
 
         async Task<RecipeRunResult> RunCoreAsync()
         {
@@ -161,6 +192,18 @@ public sealed class RecipeRunner(PrimitiveLibrary library, IRecipeJournal journa
                         await RecordAsync(recipe, RecipeJournalStage.PreconditionsChecked, "Blocked by " + (precondition.Name ?? precondition.Primitive) + ": " + outcome.Evaluation.Detail, outcome.Result.Raw).ConfigureAwait(false);
                         return Result(RecipeRunOutcome.Blocked, "Prerequisite " + (precondition.Name ?? precondition.Primitive) + " is not satisfied: " + outcome.Evaluation.Detail + " No change was made.");
                     }
+                }
+                foreach (var option in recipe.Options)
+                {
+                    if (option.ChooseFrom is not { } list || !optionValues.TryGetValue(option.Name, out string? chosen)) continue;
+                    token.ThrowIfCancellationRequested();
+                    var listed = await ProbeAsync("choice", list, recipe.InspectionTimeout, token).ConfigureAwait(false);
+                    probes.Add(listed);
+                    bool readable = listed.Evaluation.Verdict != ProbeVerdict.Unknown;
+                    if (readable && listed.Result.Choices?.Any(item => string.Equals(item.Value, chosen, StringComparison.Ordinal)) == true) continue;
+                    string refusal = readable ? "'" + chosen + "' is not on the current list: " + listed.Evaluation.Detail : "The list to choose from could not be read: " + listed.Evaluation.Detail;
+                    await RecordAsync(recipe, RecipeJournalStage.PreconditionsChecked, "Blocked by option " + option.Name + ": " + refusal, listed.Result.Raw).ConfigureAwait(false);
+                    return Result(RecipeRunOutcome.Blocked, refusal + " No change was made.");
                 }
                 await RecordAsync(recipe, RecipeJournalStage.PreconditionsChecked, recipe.Preconditions.Count + " prerequisite(s) satisfied.", null).ConfigureAwait(false);
 

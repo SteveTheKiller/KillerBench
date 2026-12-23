@@ -71,6 +71,11 @@ public static class RecipePackValidation
                 if (!RecipeOptions.IsValidName(option.Name)) Issue(id, "Option name '" + option.Name + "' must be a short lower-case identifier.");
                 else if (!optionNames.Add(option.Name)) Issue(id, "Duplicate option '" + option.Name + "'.");
                 if (string.IsNullOrWhiteSpace(option.Description)) Issue(id, "Option '" + option.Name + "' needs a description.");
+                if (option.ChooseFrom is { } list)
+                {
+                    ValidateProbe(id, "list of option '" + option.Name + "'", list, library, Issue);
+                    if (RecipeOptions.HasReferences(list)) Issue(id, "The list of option '" + option.Name + "' is read before anything is chosen, so it cannot reference an option.");
+                }
                 bool validDefault = option.Default is null || (option.Default.Length <= 512 && !option.Default.Any(char.IsControl));
                 if (!validDefault) Issue(id, "Option '" + option.Name + "' has a default that is too long or contains control characters.");
                 if (option.Pattern is not null)

@@ -72,6 +72,10 @@ public sealed record RecipeOption(string Name, string Description)
     /// <summary>Regular expression the whole value must match. Null accepts any non-empty value.</summary>
     public string? Pattern { get; init; }
     public string? Default { get; init; }
+    /// <summary>A probe that lists what can be picked right now. A run without a value returns that list, and a chosen value has
+    /// to be on a fresh one before anything changes. Null means that the caller has to know the value.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public ProbeSpec? ChooseFrom { get; init; }
 }
 
 /// <summary>A read-only observation made through a named primitive with parameters, and how its result maps to a verdict.</summary>
