@@ -3,23 +3,19 @@ namespace KillerBench.Engine.Linux;
 /// <summary>Turns on the time service that is already installed, and waits for a time server to answer.</summary>
 internal static class ClockRepair
 {
-    internal const string Switch = "network.clock-switch";
     private const int Looks = 60;
     private static readonly TimeSpan Pause = TimeSpan.FromSeconds(2);
 
-    internal static readonly LinuxCheck Answered = new("network.clock-answered", "Network and clock", "Clock", AnsweredAsync);
-
     internal static readonly LinuxRepair TurnOn = new("network.clock-sync", "network.clock", "Turn on clock sync",
-        "Switches on the time service that is already installed. The clock can jump, which programs with open sessions may notice.", TestedSystems.Debian13 | TestedSystems.Ubuntu2604)
+        "Switches on the time service that is already installed. The clock can jump, which programs with open sessions may notice.",
+        "a time server answered after the service was switched on", TestedSystems.Debian13 | TestedSystems.Ubuntu2604,
+        new(NetworkChecks.ClockAsync, (_, _) => new("timedatectl", "--no-ask-password", "set-ntp", "true"), AnsweredAsync))
     {
-        Undo = "sudo timedatectl set-ntp false",
-        Action = Switch,
-        Proof = Answered.Id,
-        Scope = "a time server answered after the service was switched on"
+        Undo = _ => "sudo timedatectl set-ntp false"
     };
 
     // Waiting is counted in looks and not read from the clock, because this repair moves the clock.
-    private static async Task<PrimitiveResult> AnsweredAsync(ILinuxSystem system, CancellationToken token)
+    private static async Task<PrimitiveResult> AnsweredAsync(ILinuxSystem system, string nothing, CancellationToken token)
     {
         for (int look = 0; ; look++)
         {

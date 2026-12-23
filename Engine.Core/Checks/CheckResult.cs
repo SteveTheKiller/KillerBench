@@ -10,8 +10,8 @@ public sealed record CheckResult(string Id, string Area, string Title, CheckStat
     public IReadOnlyList<ProbeChoice> Items { get; init; } = [];
     /// <summary>What a person can do about it. Null when there is nothing to do.</summary>
     public string? Next { get; init; }
-    /// <summary>The name of the repair that KillerBench offers for this here. Null when it offers none.</summary>
-    public string? Repair { get; init; }
+    /// <summary>The names of the repairs that KillerBench offers for this here.</summary>
+    public IReadOnlyList<string> Repairs { get; init; } = [];
 }
 
 /// <summary>All results of one scan, in the order of the list of checks.</summary>

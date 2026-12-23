@@ -30,12 +30,10 @@ internal static partial class ServiceChecks
         var found = new Evidence();
         await EachScopeAsync(system, found, async own =>
         {
-            using var units = JsonDocument.Parse(await AskAsync(system, own, token, "list-units", "--failed", "--output=json", "--no-pager").ConfigureAwait(false));
-            foreach (var unit in units.RootElement.EnumerateArray())
+            foreach (var unit in await FailedUnitsAsync(system, own, token).ConfigureAwait(false))
             {
-                string name = Text(unit, "unit"), about = Text(unit, "description");
-                string? last = found.Count < MostReasons ? await LastMessageAsync(name, own).ConfigureAwait(false) : null;
-                found.Found(own ? "user/" + name : name, name, last is null ? about : about + ". Last message: " + last);
+                string? last = found.Count < MostReasons ? await LastMessageAsync(unit.Value, own).ConfigureAwait(false) : null;
+                found.Found(own ? "user/" + unit.Value : unit.Value, unit.Label, last is null ? unit.Detail : unit.Detail + ". Last message: " + last);
             }
         }).ConfigureAwait(false);
         return found.Result(system.IsRoot ? (FormattableString)$"No system service has failed." : $"No service has failed.",
@@ -52,6 +50,12 @@ internal static partial class ServiceChecks
             }
             catch (IncompleteException) { return null; }
         }
+    }
+
+    internal static async Task<IReadOnlyList<ProbeChoice>> FailedUnitsAsync(ILinuxSystem system, bool own, CancellationToken token)
+    {
+        using var units = JsonDocument.Parse(await AskAsync(system, own, token, "list-units", "--failed", "--output=json", "--no-pager").ConfigureAwait(false));
+        return [.. units.RootElement.EnumerateArray().Select(unit => new ProbeChoice(Text(unit, "unit"), Text(unit, "unit")) { Detail = Text(unit, "description") })];
     }
 
     private static async Task<PrimitiveResult> RestartingAsync(ILinuxSystem system, CancellationToken token)

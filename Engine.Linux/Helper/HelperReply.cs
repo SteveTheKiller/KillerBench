@@ -11,6 +11,8 @@ public sealed record RepairAnswer(string Id, RecipeRunOutcome Outcome, string De
 public sealed record RecordAnswer(string Id, OpenRepairState State, string Fingerprint, bool InUse)
 {
     public string? Repair { get; init; }
+    /// <summary>What was picked for it, such as one service. Null when there was nothing to pick.</summary>
+    public string? Target { get; init; }
     public DateTimeOffset? StartedUtc { get; init; }
 }
 

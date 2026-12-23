@@ -46,6 +46,7 @@ internal sealed class Evidence
     public static PrimitiveResult Bad(FormattableString text, FormattableString? next = null) => Say(Problem, Text(text), next);
     /// <summary>A problem that one of the repairs is made for.</summary>
     public static PrimitiveResult Fixable(FormattableString text, FormattableString? next = null) => Say(Repairable, Text(text), next);
+    public static PrimitiveResult Fixable(FormattableString text, IReadOnlyList<ProbeChoice> choices) => Say(Repairable, Text(text)) with { Choices = choices };
     public static PrimitiveResult Info(FormattableString text, FormattableString? next = null) => Say(Information, Text(text), next);
     /// <summary>The thing to check isn't on this computer.</summary>
     public static PrimitiveResult Absent(FormattableString text) => Say(NotPresent, Text(text));

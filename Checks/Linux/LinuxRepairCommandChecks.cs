@@ -14,6 +14,7 @@ internal static class LinuxRepairCommandChecks
         {
             await PreviewAsync(folder);
             await RepairAsync(folder);
+            await PickAsync(folder);
             await ReviewAsync(folder);
             await EndsAsync(folder);
             await DeeperAsync(folder);
@@ -35,7 +36,9 @@ internal static class LinuxRepairCommandChecks
         LinuxSample.Require(code == 0 && text.Contains(Clock, StringComparison.Ordinal), "The repairs of this system are listed: " + text);
         var other = Person(LinuxRepairChecks.Off("ID=fedora\nVERSION_ID=44\n"));
         (code, text, _) = await RunAsync(other, helper, "repair", "list");
-        LinuxSample.Require(code == 0 && !text.Contains(Clock, StringComparison.Ordinal) && text.Contains("on this system", StringComparison.Ordinal), "Where none was tried, the list says so: " + text);
+        LinuxSample.Require(code == 0 && !text.Contains(Clock, StringComparison.Ordinal) && text.Contains("services.restart", StringComparison.Ordinal), "Each system lists what was tried there: " + text);
+        (code, text, _) = await RunAsync(Person(LinuxRepairChecks.Off("ID=fedora\nVERSION_ID=45\n")), helper, "repair", "list");
+        LinuxSample.Require(code == 0 && !text.Contains("services.restart", StringComparison.Ordinal) && text.Contains("on this system", StringComparison.Ordinal), "Where none was tried, the list says so: " + text);
         // It shows the command there and doesn't offer to do it.
         (code, text, _) = await RunAsync(other, helper, "repair", Clock, "--execute");
         LinuxSample.Require(code == 3 && helper.Asked.Count == 0 && text.Contains("sudo timedatectl set-ntp true", StringComparison.Ordinal) && !text.Contains("--execute", StringComparison.Ordinal), "It isn't done where it wasn't tried: " + code + text);
@@ -59,6 +62,29 @@ internal static class LinuxRepairCommandChecks
         var helper = new PlayedHelper(LinuxRepairChecks.Works(), Path.Combine(folder, "a"));
         var (code, text, error) = await RunAsync(Person(LinuxRepairChecks.Off()), helper, "repair", Clock, "--execute");
         LinuxSample.Require(code == 0 && helper.Asked is ["repair"] && text.Contains("Repaired", StringComparison.Ordinal) && !text.Contains("Nothing was changed", StringComparison.Ordinal), "It is repaired with one question for the password: " + code + text + error);
+    }
+
+    // The names of some services hold a backslash, which a shell takes away unless it is quoted.
+    private static async Task PickAsync(string folder)
+    {
+        const string Service = @"nbd\x2d1.service", Restart = "systemctl restart --no-block -- " + Service;
+        var person = LinuxServiceRepairChecks.OneFailed(new RecordedLinux(), Service);
+        var root = LinuxServiceRepairChecks.OneFailed(new RecordedLinux { IsRoot = true, UserId = 0, Home = "/root" }, Service);
+        root.Change(Restart, computer => computer.Answer(LinuxServiceRepairChecks.State(Service), LinuxServiceRepairChecks.Says("failed", "failed", result: "exit-code")));
+        var helper = new PlayedHelper(root, Path.Combine(folder, "pick"));
+
+        var (code, text, error) = await RunAsync(person, helper, "repair", "services.restart");
+        LinuxSample.Require(code == 0 && text.Contains(Service, StringComparison.Ordinal) && text.Contains("About it", StringComparison.Ordinal) && text.Contains("killerbench-cli repair services.restart --option service=NAME", StringComparison.Ordinal), "What can be picked is listed, with the command for it: " + code + text + error);
+        (code, text, _) = await RunAsync(person, helper, "repair", "services.restart", "--execute");
+        LinuxSample.Require(code == 3 && helper.Asked.Count == 0 && text.Contains("Nothing was changed", StringComparison.Ordinal), "Without a choice nothing is done: " + code + text);
+        (code, text, _) = await RunAsync(person, helper, "repair", "services.restart", "--option", "service=ssh.service", "--execute");
+        LinuxSample.Require(code == 3 && helper.Asked.Count == 0 && text.Contains("'ssh.service' isn't on the list", StringComparison.Ordinal), "What isn't on the list isn't done: " + code + text);
+        (code, text, _) = await RunAsync(person, helper, "repair", "services.restart", "--option", "service=" + Service);
+        LinuxSample.Require(code == 0 && text.Contains("--option 'service=" + Service + "' --execute", StringComparison.Ordinal) && text.Contains("sudo systemctl stop '" + Service + "'", StringComparison.Ordinal), "The commands can be copied as they are: " + text);
+        (code, text, _) = await RunAsync(person, helper, "repair", "services.restart", "--option", "service=" + Service, "--execute");
+        LinuxSample.Require(code == 3 && text.Contains("failed again", StringComparison.Ordinal) && !text.Contains("Repaired", StringComparison.Ordinal), "A failed repair says so: " + code + text);
+        (code, text, _) = await RunAsync(person, helper, "review");
+        LinuxSample.Require(code == 3 && text.Contains("Restart a failed service: " + Service, StringComparison.Ordinal), "The review says which one it was: " + text);
     }
 
     private static async Task ReviewAsync(string folder)

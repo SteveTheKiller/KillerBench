@@ -129,7 +129,7 @@ internal static class NetworkChecks
             : Evidence.Good($"This computer finds itself by its own name.");
     }
 
-    private static async Task<PrimitiveResult> ClockAsync(ILinuxSystem system, CancellationToken token)
+    internal static async Task<PrimitiveResult> ClockAsync(ILinuxSystem system, CancellationToken token)
     {
         if (LinuxHost.Kind(system) != HostKind.Computer) return Evidence.Absent($"The clock belongs to the computer that this system runs in.");
         var clock = ServiceChecks.Blocks((await system.RunAsync(new("timedatectl", "show"), token).ConfigureAwait(false)).Output).FirstOrDefault() ?? throw new FormatException("timedatectl show.");

@@ -31,7 +31,7 @@ public sealed class HelperTasks(ILinuxSystem system, string folder)
 
     private RepairReview Review() => new([LinuxRepairs.Pack(system)], LinuxRepairs.Library(system), journal, store);
 
-    private IReadOnlyList<RecordAnswer> Open() => [.. store.ListOpen().Select(repair => new RecordAnswer(repair.Id, repair.State, repair.Fingerprint, repair.InUse) { Repair = repair.Identity?.RecipeId, StartedUtc = repair.StartedUtc })];
+    private IReadOnlyList<RecordAnswer> Open() => [.. store.ListOpen().Select(repair => new RecordAnswer(repair.Id, repair.State, repair.Fingerprint, repair.InUse) { Repair = repair.Identity?.RecipeId, Target = repair.Identity?.Target, StartedUtc = repair.StartedUtc })];
 
     private OpenRepair Record(HelperRequest request) => store.ListOpen().FirstOrDefault(repair => repair.Id == request.Record) ?? throw new HelperRefusedException("This record isn't open any more.");
 
@@ -78,6 +78,8 @@ public sealed record RepairPreview(LinuxRepair Repair, RecipeRunOutcome Outcome,
     public string? Confirmation { get; init; }
     /// <summary>What a person can do about it by hand.</summary>
     public string? Next { get; init; }
+    /// <summary>What there is to pick, as long as nothing was picked. Null when this repair needs no choice or already has it.</summary>
+    public IReadOnlyList<ProbeChoice>? Choices { get; init; }
 
     public static async Task<RepairPreview> LookAsync(string id, IReadOnlyDictionary<string, string> options, ILinuxSystem system, CancellationToken token = default)
     {
@@ -86,7 +88,7 @@ public sealed record RepairPreview(LinuxRepair Repair, RecipeRunOutcome Outcome,
         // Without the permission to repair, the runner only looks. The records belong to root, so an open one shows when the helper is asked.
         var look = await new RecipeRunner(LinuxRepairs.Library(system), new MemoryRecipeJournal(), new MemoryRecipeOperationStore()).RunAsync(recipe, new() { Options = options }, token).ConfigureAwait(false);
         bool offered = look is { Outcome: RecipeRunOutcome.RepairAvailable, Choices: null, Probes.Count: > 0 };
-        return new(repair, look.Outcome, look.Probes.Count > 0 ? look.Probes[^1].Evaluation.Detail : look.Detail) { Next = look.Probes.Count > 0 ? look.Probes[^1].Result.Next : null, Confirmation = offered ? Fingerprint(recipe, options, look.Probes[^1].Result) : null };
+        return new(repair, look.Outcome, look.Probes.Count > 0 ? look.Probes[^1].Evaluation.Detail : look.Detail) { Next = look.Probes.Count > 0 ? look.Probes[^1].Result.Next : null, Choices = look.Choices?.Items, Confirmation = offered ? Fingerprint(recipe, options, look.Probes[^1].Result) : null };
     }
 
     /// <summary>Covers the repair, what it was given and every single thing that was found, but not the wording.</summary>

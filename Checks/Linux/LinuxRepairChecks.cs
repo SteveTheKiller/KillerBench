@@ -9,7 +9,7 @@ internal static class LinuxRepairChecks
     internal const string Clock = "network.clock-sync", Switch = "timedatectl --no-ask-password set-ntp true";
     private const string Ask = "timedatectl show", Others = "systemctl show chrony.service chronyd.service ntpsec.service ntpd.service ntp.service ntpd-rs.service openntpd.service phc2sys.service --property=Id,ActiveState";
     private const string Service = "systemctl show systemd-timesyncd.service chrony.service chronyd.service --property=Id,ActiveState";
-    private const string Trixie = "ID=debian\nVERSION_ID=\"13\"\nPRETTY_NAME=\"Debian GNU/Linux 13 (trixie)\"\n";
+    internal const string Trixie = "ID=debian\nVERSION_ID=\"13\"\nPRETTY_NAME=\"Debian GNU/Linux 13 (trixie)\"\n";
 
     internal static async Task RunAsync()
     {
@@ -47,8 +47,8 @@ internal static class LinuxRepairChecks
         LinuxSample.Require(!off.Asked.Contains(Switch), "Looking changes nothing.");
         // The scan calls the same thing a problem and names the repair.
         var scan = await LinuxSample.CheckAsync(Off(), "network.clock");
-        LinuxSample.Require(scan.Status == KillerBench.Engine.Core.Checks.CheckStatus.Problem && scan.Repair == Clock, "The scan names the repair.");
-        LinuxSample.Require((await LinuxSample.CheckAsync(Off("ID=fedora\nVERSION_ID=44\n"), "network.clock")).Repair is null, "Where it wasn't tried, the scan shows only the command.");
+        LinuxSample.Require(scan.Status == KillerBench.Engine.Core.Checks.CheckStatus.Problem && scan.Repairs is [Clock], "The scan names the repair.");
+        LinuxSample.Require((await LinuxSample.CheckAsync(Off("ID=fedora\nVERSION_ID=44\n"), "network.clock")).Repairs.Count == 0, "Where it wasn't tried, the scan shows only the command.");
 
         // The time server answers at the third look.
         var works = Off();

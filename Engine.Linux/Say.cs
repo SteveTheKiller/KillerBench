@@ -1,5 +1,15 @@
 namespace KillerBench.Engine.Linux;
 
+/// <summary>Commands that a person can copy into a terminal as they are.</summary>
+public static class ShellText
+{
+    public static string Quote(string word)
+    {
+        ArgumentNullException.ThrowIfNull(word);
+        return word.Length > 0 && word.All(letter => char.IsAsciiLetterOrDigit(letter) || "-_.,:/@=+%".Contains(letter)) ? word : "'" + word.Replace("'", @"'\''", StringComparison.Ordinal) + "'";
+    }
+}
+
 /// <summary>Sizes and lengths of time in words.</summary>
 internal static class Say
 {

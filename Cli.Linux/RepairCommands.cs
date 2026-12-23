@@ -30,6 +30,12 @@ internal sealed class RepairCommands(ILinuxSystem system, IHelper helper, TextWr
         output.WriteLine(repair.Title);
         output.WriteLine("  Found: " + preview.Detail);
         if (preview.Outcome == RecipeRunOutcome.Clear) { output.WriteLine("There is nothing to repair."); return 0; }
+        if (preview.Choices is { } choices && repair.Choice is { } choice)
+        {
+            foreach (var item in choices) output.WriteLine("    " + item.Value.PadRight(28) + "  " + (item.Detail ?? (item.Label == item.Value ? "" : item.Label)));
+            output.WriteLine((execute ? "Nothing was changed. " : "") + "Choose one with: " + Program + "repair " + id + " --option " + choice.Option + "=NAME");
+            return execute ? 3 : 0;
+        }
         if (preview.Confirmation is null)
         {
             if (preview.Next is not null) output.WriteLine("  Next: " + preview.Next);
@@ -38,8 +44,8 @@ internal sealed class RepairCommands(ILinuxSystem system, IHelper helper, TextWr
         }
         output.WriteLine("  What it does: " + repair.Effects);
         output.WriteLine("  It counts as repaired when " + repair.Scope + ".");
-        if (repair.Undo is not null) output.WriteLine("  Take it back with: " + repair.Undo);
-        if (!execute) { output.WriteLine("Nothing was changed. Repair it with: " + Program + string.Join(' ', ["repair", id, .. options.Select(option => "--option " + option.Key + "=" + option.Value), "--execute"])); return 0; }
+        if (repair.Undo is { } undo) output.WriteLine("  Take it back with: " + undo(repair.Choice is { } picked ? options[picked.Option] : ""));
+        if (!execute) { output.WriteLine("Nothing was changed. Repair it with: " + Program + string.Join(' ', ["repair", id, .. options.Select(option => "--option " + ShellText.Quote(option.Key + "=" + option.Value)), "--execute"])); return 0; }
 
         var answer = await helper.AskAsync(new(HelperRequest.CurrentVersion, HelperTask.Repair) { Repair = id, Options = options.Count > 0 ? options : null, Confirmed = preview.Confirmation }, new Said(error), token).ConfigureAwait(false);
         if (answer.Reply?.Repair is not { } done)
@@ -93,7 +99,7 @@ internal sealed class RepairCommands(ILinuxSystem system, IHelper helper, TextWr
     /// <summary>Which of the found problems KillerBench can repair here.</summary>
     public void Offer(ScanResult result)
     {
-        foreach (string id in result.Checks.Select(check => check.Repair).OfType<string>().Distinct(StringComparer.Ordinal))
+        foreach (string id in result.Checks.SelectMany(check => check.Repairs).Distinct(StringComparer.Ordinal))
             output.WriteLine("KillerBench can repair this: " + LinuxRepairs.Find(id)?.Title + ". Look at it with: " + Program + "repair " + id);
     }
 
@@ -105,7 +111,7 @@ internal sealed class RepairCommands(ILinuxSystem system, IHelper helper, TextWr
         output.WriteLine("These repairs were started, and nothing has confirmed them:");
         foreach (var record in records)
         {
-            output.WriteLine("  " + (record.Repair is null ? "A damaged record" : LinuxRepairs.Find(record.Repair)?.Title ?? record.Repair) + (record.StartedUtc is { } started ? FormattableString.Invariant($", started {started:yyyy-MM-dd HH:mm} UTC") : "") +
+            output.WriteLine("  " + (record.Repair is null ? "A damaged record" : LinuxRepairs.Find(record.Repair)?.Title ?? record.Repair) + (record.Target is null ? "" : ": " + record.Target) + (record.StartedUtc is { } started ? FormattableString.Invariant($", started {started:yyyy-MM-dd HH:mm} UTC") : "") +
                 (record.InUse ? ", still running" : record.State == OpenRepairState.WaitsForRestart ? ", waits for a restart" : ""));
             output.WriteLine("    " + Program + "review " + record.Id);
         }
