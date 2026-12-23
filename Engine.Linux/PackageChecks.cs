@@ -202,7 +202,7 @@ internal static partial class PackageChecks
         foreach (var (path, what) in files) found.Found(path, detail: what);
         if (!complete) found.Missed("Some files can only be read as root.");
         return found.Result($"Every program file is as its package brought it.", names => $"These program files are damaged or missing: {names}.",
-            PackageManager.Of(system) == PackageKind.Apt ? (FormattableString)$"Find the package with: dpkg -S FILE. Then install it again with: sudo apt install --reinstall NAME" : $"Find the package with: rpm -qf FILE. Then install it again.");
+            PackageManager.Of(system) == PackageKind.Apt ? (FormattableString)$"Find the package with: dpkg -S FILE. Then install it again with: {ReinstallRepair.Command(system)}NAME" : $"Find the package with: rpm -qf FILE. Then install it again with: {ReinstallRepair.Command(system)}NAME");
     }
 
     /// <summary>The files of one package, or of all, that aren't as the package brought them, and whether every file could be read.</summary>

@@ -5,7 +5,8 @@ internal static class PackageRepairs
 {
     private const TestedSystems Machines = TestedSystems.Debian13 | TestedSystems.Ubuntu2604;
 
-    private const TestedSystems WithApt = Machines | TestedSystems.Ubuntu2404, Everywhere = WithApt | TestedSystems.Fedora44 | TestedSystems.Leap16;
+    private const TestedSystems WithApt = Machines | TestedSystems.Ubuntu2404;
+    internal const TestedSystems Everywhere = WithApt | TestedSystems.Fedora44 | TestedSystems.Leap16;
     private const uint KindOfFile = 0xF000, RegularFile = 0x8000;
 
     internal static IReadOnlyList<LinuxRepair> All { get; } =

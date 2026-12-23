@@ -7,6 +7,15 @@ internal enum PackageKind { Apt, Dnf, Zypper }
 /// <summary>The program that holds the package list, and for how long. For is null when it belongs to another container.</summary>
 internal sealed record PackageWork(string Program, int Process, TimeSpan? For);
 
+/// <summary>What a package manager would do: the packages it would install as NAME=VERSION, and those it would remove.</summary>
+internal sealed record PackagePlan(IReadOnlyList<ProbeChoice> Installs, IReadOnlyList<string> Removes, string Output)
+{
+    /// <summary>True when something that is already there only has to be set up. Only apt has that.</summary>
+    public bool SetsUp { get; init; }
+    /// <summary>Why it would do nothing.</summary>
+    public string? Refusal { get; init; }
+}
+
 /// <summary>Which package manager this system has, and whether it is working right now.</summary>
 internal static class PackageManager
 {

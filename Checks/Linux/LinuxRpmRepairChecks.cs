@@ -15,7 +15,8 @@ internal static class LinuxRpmRepairChecks
     {
         await ListsAsync(scratch);
         await DownloadsAsync(scratch);
-        Console.WriteLine("PASS: on Fedora and openSUSE the package lists are refreshed, with a dead source named, and downloads are deleted; recorded output only.");
+        await ReinstallAsync(scratch);
+        Console.WriteLine("PASS: on Fedora and openSUSE the package lists are refreshed, with a dead source named, downloads are deleted, and a damaged package is installed again in the same version or not at all; recorded output only.");
     }
 
     internal static RecordedLinux Dnf(bool root) => Computer(root, Fedora).Tool("dnf", "dnf5", "rpm");
@@ -23,6 +24,102 @@ internal static class LinuxRpmRepairChecks
 
     private static RecordedLinux Computer(bool root, string about) => new RecordedLinux { IsRoot = root, UserId = root ? 0u : 1000 }.File("/etc/os-release", about)
         .File("/proc/locks", "").File("/proc/self/mountinfo", "28 1 8:1 / / rw,relatime shared:1 - ext4 /dev/sda1 rw\n");
+
+    internal const string Verify = "rpm -Va --nodeps", Library = "/usr/lib64/libstdc++.so.6.0.35", Cxx = "libstdc++.x86_64", CxxOnLeap = "libstdc++6.x86_64";
+    private const string CxxVersion = "16.0.1-0.10.fc44", CxxVersionOnLeap = "16.2.0+git9497-160100.2.1";
+    private const string DnfPlan = "dnf --setopt=cacheonly=metadata --setopt=install_weak_deps=0 reinstall --assumeno libstdc++-" + CxxVersion + ".x86_64";
+    private const string ZypperPlan = "zypper --non-interactive --no-refresh --xmlout install --dry-run --force --no-recommends --download in-advance " + CxxOnLeap + "=" + CxxVersionOnLeap;
+    // It says all of this and then ends with 1, because the answer to its question is no.
+    private const string DnfSame = "Package                Arch   Version            Repository      Size\nReinstalling:\n libstdc++             x86_64 0:16.0.1-0.10.fc44 fedora       2.9 MiB\n   replacing libstdc++ x86_64 0:16.0.1-0.10.fc44 <unknown>    2.9 MiB\n\nTransaction Summary:\n Reinstalling:       1 package\n Replacing:          1 package\n\n";
+    private const string DnfNo = "Updating and loading repositories:\nRepositories loaded.\nTotal size of inbound packages is 947 KiB. Need to download 947 KiB.\nAfter this operation, 0 B extra will be used (install 3 MiB, remove 3 MiB).\nOperation aborted by the user.\n";
+    private const string ZypperSame = "<to-reinstall>\n<solvable type=\"package\" name=\"libstdc++6\" edition=\"" + CxxVersionOnLeap + "\" arch=\"x86_64\" repository=\"openSUSE:repo-oss\" edition-old=\"" + CxxVersionOnLeap + "\" arch-old=\"x86_64\" summary=\"The standard C++ shared library\">\n<description>The standard C++ library, needed for dynamically linked C++ programs.</description></solvable>\n</to-reinstall>\n";
+
+    private static string Zypp(string groups, int packages, string after = "") => "<?xml version='1.0'?>\n<stream>\n<message type=\"info\">Loading repository data...</message>\n<message type=\"info\">Reading installed packages...</message>\n<install-summary download-size=\"735964\" space-usage-diff=\"0\" space-usage-installed=\"1241376\" space-usage-removed=\"1241376\" packages-to-change=\"" + packages + "\" need-restart=\"0\" need-reboot=\"0\">\n"
+        + groups + "</install-summary>\n" + after + "<prompt id=\"0\">\n<text>Backend:  classic_rpmtrans --dry-run\nContinue?</text>\n<option default=\"1\" value=\"y\" desc=\"Yes, accept the summary and proceed with installation/removal of packages.\"/>\n</prompt>\n</stream>\n";
+
+    /// <summary>A computer with damaged files of the C++ library and of the kernel, as root sees it.</summary>
+    internal static RecordedLinux Damaged(bool fedora, bool root = true)
+    {
+        string package = fedora ? Cxx : CxxOnLeap, kernel = fedora ? "kernel-core.x86_64" : "kernel-default.x86_64", image = "/usr/lib/modules/7.3.10/vmlinuz";
+        var computer = (fedora ? Dnf(root) : Zypper(root))
+            .Answer(Verify, "S.5....T.    " + Library + "\nmissing     /usr/share/gcc-16/python/libstdcxx/__init__.py\nS.5....T.  c /etc/dnf/dnf.conf\n.......T.    /usr/bin/ls\nS.5....T.    " + image + "\n", 1)
+            .Answer("rpm -qf --queryformat %{NAME}.%{ARCH}\\n " + Library + " /usr/share/gcc-16/python/libstdcxx/__init__.py " + image, package + "\n" + package + "\n" + kernel + "\n")
+            .Answer("rpm -V --nodeps " + package, "S.5....T.    " + Library + "\nmissing     /usr/share/gcc-16/python/libstdcxx/__init__.py\n", 1)
+            .Answer("rpm -q --queryformat %{EPOCHNUM}|%{VERSION}-%{RELEASE}\\n " + package, "0|" + (fedora ? CxxVersion : CxxVersionOnLeap) + "\n")
+            .Answer("rpm -q --scripts " + package, "postinstall program: /sbin/ldconfig\n");
+        return fedora ? computer.Answer(DnfPlan, DnfSame, 1, DnfNo) : computer.Answer(ZypperPlan, Zypp(ZypperSame, 1));
+    }
+
+    private static async Task ReinstallAsync(string scratch)
+    {
+        const string Id = "packages.reinstall";
+        await using var desk = new RepairSample(scratch, Id, "package");
+        foreach (var (fedora, package, version, change, command) in new[]
+        {
+            (true, Cxx, CxxVersion, "dnf --setopt=cacheonly=metadata --setopt=install_weak_deps=0 reinstall --assumeyes libstdc++-" + CxxVersion + ".x86_64", "sudo dnf reinstall "),
+            (false, CxxOnLeap, CxxVersionOnLeap, "zypper --non-interactive --no-refresh install --force --no-recommends --download in-advance " + CxxOnLeap + "=" + CxxVersionOnLeap, "sudo zypper install --force ")
+        })
+        {
+            string check = "rpm -V --nodeps " + package, versions = "rpm -q --queryformat %{EPOCHNUM}|%{VERSION}-%{RELEASE}\\n " + package, scripts = "rpm -q --scripts " + package, plan = fedora ? DnfPlan : ZypperPlan;
+            var found = await desk.LookAsync(Damaged(fedora));
+            LinuxSample.Require(found.Choices is [{ Detail: "2 files" } only] && only.Value == package && found.Detail.Contains(fedora ? "kernel-core" : "kernel-default", StringComparison.Ordinal), "The package can be picked, and the kernel is named as one that can't: " + found.Outcome + " " + found.Detail);
+            LinuxSample.Require((await desk.LookAsync(Damaged(fedora), package)).Changes is [var same] && same.Value == package + "=" + version, "The very same version comes back.");
+            var scan = await LinuxSample.CheckAsync(Damaged(fedora), "packages.damaged");
+            LinuxSample.Require(scan.Repairs is [Id] && scan.Next?.Contains(command + "NAME", StringComparison.Ordinal) == true, "The check names the repair and the command: " + scan.Next);
+
+            await desk.RepairedAsync(Damaged(fedora), Damaged(fedora).Change(change, computer => computer.Answer(check, "")), change, package);
+            await desk.UnprovenAsync(Damaged(fedora), Damaged(fedora).Change(change, _ => { }), "libstdc++.so", package);
+            // The power went between the new entry and the removal of the old one.
+            await desk.UnprovenAsync(Damaged(fedora), Damaged(fedora).Change(change, computer => computer.Answer(check, "").Answer(versions, "0|" + version + "\n0|" + version + "\n")), "2 times", package);
+
+            // The way out was measured: dnf puts the newer one in place of both, and zypper takes the old entry away.
+            var twice = await desk.LookAsync(Damaged(fedora).Answer(versions, "0|99.10-1\n0|99.9-1\n"), package);
+            LinuxSample.Require(twice is { Outcome: RecipeRunOutcome.NeedsAttention, Confirmation: null } && twice.Next?.Contains(fedora ? "sudo dnf reinstall libstdc++-99.10-1.x86_64" : "sudo zypper verify", StringComparison.Ordinal) == true, "What is there twice needs another way out: " + twice.Detail + " " + twice.Next);
+
+            // Without a real Fedora or openSUSE to start, nobody has tried what happens to the startup files.
+            foreach (var starts in new[] { Damaged(fedora).Answer(scripts, "posttrans scriptlet (using /bin/sh):\nif test -x /usr/lib/module-init-tools/regenerate-initrd-posttrans; then\n"), Damaged(fedora).Answer(scripts, "posttrans scriptlet (using /bin/sh):\ndracut -f --kver x\n") })
+                LinuxSample.Require(await desk.LookAsync(starts, package) is { Outcome: RecipeRunOutcome.NeedsAttention, Confirmation: null, Next: { } next } && next.Contains(command, StringComparison.Ordinal), "A package that writes startup files is left to a person, with the command.");
+            string kernel = fedora ? "kernel-core.x86_64" : "kernel-default.x86_64";
+            LinuxSample.Require(await desk.LookAsync(Damaged(fedora), kernel) is { Outcome: RecipeRunOutcome.NeedsAttention, Confirmation: null, Next: { } line } && line.Contains(command + kernel.Split('.')[0], StringComparison.Ordinal), "The kernel gets only its command, even when someone asks for it.");
+
+            foreach (var (why, answer, exit, error) in fedora ? new[]
+            {
+                ("The version isn't offered any more.", "", 1, "Updating and loading repositories:\nRepositories loaded.\nFailed to resolve the transaction:\nPackages for argument 'libstdc++-16.0.1-0.10.fc44.x86_64' installed, but not available.\n"),
+                ("Nothing knows it.", "", 1, "Updating and loading repositories:\nRepositories loaded.\nFailed to resolve the transaction:\nNo match for argument: libstdc++-16.0.1-0.10.fc44.x86_64\n"),
+                ("Something else would come with it.", DnfSame.Replace("\n\nTransaction Summary:\n", "\nInstalling dependencies:\n libgcc                x86_64 0:16.0.1-0.10.fc44 fedora     266.6 KiB\n\nTransaction Summary:\n Installing:         1 package\n", StringComparison.Ordinal), 1, DnfNo),
+                ("Something would go.", DnfSame.Replace("\n\nTransaction Summary:\n", "\nRemoving dependent packages:\n cups                  x86_64 1:2.4.16-3.fc44    fedora       7.8 MiB\n\nTransaction Summary:\n Removing:           1 package\n", StringComparison.Ordinal), 1, DnfNo),
+                ("It takes the place of another package.", DnfSame.Replace("\n\nTransaction Summary:", "\n   replacing libstdcxx x86_64 0:15.0-1.fc43      <unknown>    2.9 MiB\n\nTransaction Summary:", StringComparison.Ordinal).Replace("Replacing:          1 package", "Replacing:          2 packages", StringComparison.Ordinal), 1, DnfNo)
+            }
+            : new[]
+            {
+                ("The version isn't offered any more.", "<?xml version='1.0'?>\n<stream>\n<message type=\"info\">Loading repository data...</message>\n<message type=\"error\">No provider of &apos;libstdc++6.x86_64=16.2.0+git9497-160100.2.1&apos; found.</message>\n</stream>\n", 104, ""),
+                ("It would become another version.", Zypp(ZypperSame.Replace("to-reinstall", "to-upgrade", StringComparison.Ordinal).Replace(" edition=\"" + CxxVersionOnLeap, " edition=\"16.3.0-160100.1.1", StringComparison.Ordinal), 1), 0, ""),
+                ("Something else would come with it.", Zypp(ZypperSame + "<to-install>\n<solvable type=\"package\" name=\"libgcc_s1\" edition=\"16.2.0-1\" arch=\"x86_64\"/>\n</to-install>\n", 2), 0, ""),
+                ("Something would go.", Zypp(ZypperSame + "<to-remove>\n<solvable type=\"package\" name=\"cups\" edition=\"2.4.16-1\" arch=\"x86_64\"/>\n</to-remove>\n", 2), 0, "")
+            })
+            {
+                var refused = await desk.LookAsync(Damaged(fedora).Answer(plan, answer, exit, error), package);
+                LinuxSample.Require(refused is { Outcome: RecipeRunOutcome.NeedsAttention, Confirmation: null, Next: not null }, why + " Then it isn't done: " + refused.Outcome + " " + refused.Detail);
+            }
+            // An answer that doesn't add up isn't believed.
+            foreach (var (answer, exit, error) in fedora ? new[] { (DnfSame.Replace(" Reinstalling:       1 package\n", " Reinstalling:       2 packages\n", StringComparison.Ordinal), 1, DnfNo), ("", 1, "Updating and loading repositories:\nCache-only enabled but no cache for repository \"fedora\"\n"), ("Nothing to do.\n", 0, "") }
+                : new[] { (Zypp(ZypperSame, 2), 0, ""), ("", 7, "System management is locked by the application with pid 812 (zypper).\n"), ("<stream>", 0, "") })
+                LinuxSample.Require(await desk.LookAsync(Damaged(fedora).Answer(plan, answer, exit, error), package) is { Outcome: RecipeRunOutcome.Unknown, Confirmation: null }, "What can't be read isn't a plan: " + answer + error);
+
+            // The download failed. Nothing was changed, and that is certain.
+            var stopped = await desk.RepairAsync(Damaged(fedora), fedora ? Damaged(fedora).Change(change, _ => { }, 1, "Updating and loading repositories:\nRepositories loaded.\nTotal size of inbound packages is 947 KiB. Need to download 947 KiB.\nFailed to download packages\n Librepo error: Cannot download libstdc++: All mirrors were tried\n")
+                : Damaged(fedora).Change(change, _ => { }, 8, "Problem retrieving the package file from the repository:\nCurl error 7: Failed to connect to cdn.opensuse.org\n"), package);
+            LinuxSample.Require(stopped.Repair is { Outcome: RecipeRunOutcome.Blocked, Uncertain: false } && desk.Open.Count == 0 && stopped.Repair.Detail.Contains(fedora ? "Failed to download packages" : "Curl error 7", StringComparison.Ordinal), "Without the download nothing was changed: " + stopped.Repair?.Outcome + " " + stopped.Repair?.Detail);
+            // rpm had started. Nobody knows how far it came.
+            var broken = await desk.RepairAsync(Damaged(fedora), Damaged(fedora).Change(change, _ => { }, fedora ? 1 : 8, fedora ? "Transaction failed: Rpm transaction failed.\n" : "Installation of libstdc++6 failed:\nError: Subprocess failed.\n"), package);
+            LinuxSample.Require(broken.Repair is { Uncertain: true } && desk.Open.Count == 1, "After rpm has started, a failure stays open: " + broken.Repair?.Outcome + " " + broken.Repair?.Detail);
+            await desk.CloseAsync(Damaged(fedora));
+        }
+
+        // dnf writes a zero where there is no epoch, and zypper leaves it out. The number itself counts for both.
+        var epoch = Damaged(true).Answer("rpm -q --queryformat %{EPOCHNUM}|%{VERSION}-%{RELEASE}\\n " + Cxx, "1|" + CxxVersion + "\n").Answer(DnfPlan.Replace("libstdc++-", "libstdc++-1:", StringComparison.Ordinal), DnfSame.Replace(" 0:", " 1:", StringComparison.Ordinal), 1, DnfNo);
+        LinuxSample.Require((await desk.LookAsync(epoch, Cxx)).Changes is [{ Value: Cxx + "=1:" + CxxVersion }], "The number before the version is part of it.");
+    }
 
     private static async Task ListsAsync(string scratch)
     {

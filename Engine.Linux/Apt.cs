@@ -2,12 +2,6 @@ using System.Text.RegularExpressions;
 
 namespace KillerBench.Engine.Linux;
 
-/// <summary>What apt-get would do: the packages it would install as NAME=VERSION, those it would remove, and whether something only has to be set up. With a refusal it would do nothing.</summary>
-internal sealed record AptPlan(IReadOnlyList<ProbeChoice> Installs, IReadOnlyList<string> Removes, bool SetsUp, string Output)
-{
-    public string? Refusal { get; init; }
-}
-
 /// <summary>apt and dpkg for the repairs: started so that they never wait for an answer that nobody can give, and asked beforehand what they would do.</summary>
 internal static partial class Apt
 {
@@ -29,7 +23,7 @@ internal static partial class Apt
         new(tool, arguments) { Settings = Unattended, Untouched = answer => Stops.Any(sign => answer.Error.Contains(sign, StringComparison.Ordinal)) };
 
     /// <summary>What apt-get would do. It only practices, and anyone may ask.</summary>
-    public static async Task<AptPlan> PlanAsync(ILinuxSystem system, CancellationToken token, params string[] arguments)
+    public static async Task<PackagePlan> PlanAsync(ILinuxSystem system, CancellationToken token, params string[] arguments)
     {
         var call = new ToolCall("apt-get", ["-s", .. arguments]) { Expected = [0, 100] };
         var answer = await system.RunAsync(call, token).ConfigureAwait(false);
@@ -37,11 +31,11 @@ internal static partial class Apt
         {
             string? refusal = answer.Error.Split('\n').FirstOrDefault(line => Refusals.Any(sign => line.Contains(sign, StringComparison.Ordinal)));
             if (refusal is null) (call with { Expected = [0] }).Accept(answer);
-            return new([], [], false, answer.Output) { Refusal = refusal };
+            return new([], [], answer.Output) { Refusal = refusal };
         }
         if (!answer.Output.Contains(" newly installed", StringComparison.Ordinal)) throw new FormatException("apt-get gave no summary.");
         return new([.. Install().Matches(answer.Output).Select(step => new ProbeChoice(step.Groups[1].Value + "=" + step.Groups[3].Value, step.Groups[1].Value) { Detail = step.Groups[2].Success ? step.Groups[2].Value + " to " + step.Groups[3].Value : "new, " + step.Groups[3].Value })],
-            [.. Remove().Matches(answer.Output).Select(step => step.Groups[1].Value)], answer.Output.Contains("\nConf ", StringComparison.Ordinal), answer.Output);
+            [.. Remove().Matches(answer.Output).Select(step => step.Groups[1].Value)], answer.Output) { SetsUp = answer.Output.Contains("\nConf ", StringComparison.Ordinal) };
     }
 
     /// <summary>The packages that dpkg would set up now, and those that it can't set up because something they need is missing.</summary>

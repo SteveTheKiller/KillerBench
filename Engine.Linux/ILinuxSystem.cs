@@ -34,7 +34,7 @@ public interface ILinuxSystem
 /// <summary>One question to a tool, by its bare name. The tool runs in English, without a terminal and without a shell.</summary>
 public sealed record ToolCall(string Tool, params string[] Arguments)
 {
-    private static readonly string[] Reasons = ["E: ", "dpkg: error", "Failed to ", "Transaction failed", "Cache-only enabled"];
+    private static readonly string[] Reasons = ["E: ", "dpkg: error", "Failed to ", "Transaction failed", "Cache-only enabled", "Problem"];
 
     public TimeSpan Limit { get; init; } = TimeSpan.FromSeconds(30);
     /// <summary>The exit codes that come with a usable answer. Empty for a tool that counts what it found, so the check has to look at the answer.</summary>
@@ -65,7 +65,7 @@ public sealed record ToolCall(string Tool, params string[] Arguments)
     internal string Failure(ToolText answer)
     {
         string[] lines = (answer.Error + "\n" + answer.Output).Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-        // apt, dpkg and dnf say harmless things first.
+        // Package managers say harmless things first.
         int at = Math.Max(0, Array.FindIndex(lines, line => Reasons.Any(sign => line.StartsWith(sign, StringComparison.Ordinal))));
         // Some only announce the reason and give it a line of its own.
         string? said = lines.Length == 0 ? null : lines[at].EndsWith(':') && at + 1 < lines.Length ? lines[at] + " " + lines[at + 1] : lines[at];
