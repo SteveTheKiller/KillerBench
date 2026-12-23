@@ -238,6 +238,26 @@ internal static class Program
                 MemoryDiagnosticRecoveryChecks.RunAsync(Path.GetTempPath()).GetAwaiter().GetResult();
                 return 0;
             }
+            // The small engine under the command line, shared by every system.
+            if (args is ["--only", "recipe-engine"])
+            {
+                string scratch = Path.Combine(Path.GetTempPath(), "KillerBench-checks-" + Guid.NewGuid().ToString("N"));
+                Directory.CreateDirectory(scratch);
+                try
+                {
+                    RecipeRecordFormatChecks.RunAsync(scratch).GetAwaiter().GetResult();
+                    RecipeOperationChecks.RunAsync().GetAwaiter().GetResult();
+                    RecipeOperationChecks.RunFileAsync(scratch).GetAwaiter().GetResult();
+                    RestartRecoveryChecks.RunAsync(scratch).GetAwaiter().GetResult();
+                    GoalUncertaintyChecks.RunAsync().GetAwaiter().GetResult();
+                    GoalOptionValidationChecks.RunAsync().GetAwaiter().GetResult();
+                    MutationDispatchChecks.RunAsync().GetAwaiter().GetResult();
+                    RecipePackChecks.RunAsync().GetAwaiter().GetResult();
+                    SymptomTriageChecks.RunAsync().GetAwaiter().GetResult();
+                }
+                finally { Directory.Delete(scratch, true); }
+                return 0;
+            }
             if (args is ["--only", "restart-recovery"])
             {
                 RestartRecoveryChecks.RunAsync(Path.GetTempPath()).GetAwaiter().GetResult();
@@ -1021,6 +1041,7 @@ internal static class Program
             {
             CheckEvidence(scratch).GetAwaiter().GetResult();
             AggregateCancellationChecks.RunAsync(scratch).GetAwaiter().GetResult();
+            RecipeRecordFormatChecks.RunAsync(scratch).GetAwaiter().GetResult();
             RecipeOperationChecks.RunAsync().GetAwaiter().GetResult();
             RecipeOperationChecks.RunFileAsync(scratch).GetAwaiter().GetResult();
             RestartRecoveryChecks.RunAsync(scratch).GetAwaiter().GetResult();
