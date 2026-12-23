@@ -8,9 +8,7 @@ namespace KillerBench.Engine.Scheduling;
 public sealed record ScheduledTaskDefinitionResult(ScheduledTaskIdentity Target, string? Xml, string Detail, ToolResult Evidence)
 {
     public bool Observed => Xml is not null;
-#pragma warning disable CA1822 // Instance property is serialized into exported inspection reports.
-    public string Limitation => "Read-only definition snapshot. Task execution, permissions, schema validity and agreement with a proposed plan are not verified. Unavailable evidence does not establish absence.";
-#pragma warning restore CA1822
+    public string Limitation { get; } = "Read-only definition snapshot. Task execution, permissions, schema validity and agreement with a proposed plan are not verified. Unavailable evidence does not establish absence.";
 }
 
 public static class ScheduledTaskDefinition

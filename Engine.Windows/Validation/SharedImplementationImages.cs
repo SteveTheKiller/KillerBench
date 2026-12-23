@@ -1,34 +1,39 @@
-using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 using System.Reflection.Metadata;
 using System.Reflection.PortableExecutable;
 
 namespace KillerBench.Engine.Windows.Validation;
 
-/// <summary>Reads exact shared implementation images from disk or a host's embedded publication copies.</summary>
+/// <summary>Reads exact shared implementation images from a host's embedded publication copies or from disk.</summary>
 public static class SharedImplementationImages
 {
     public const string ResourcePrefix = "KillerBench.SharedImplementation.";
 
-    [UnconditionalSuppressMessage("SingleFile", "IL3000", Justification = "An empty bundled assembly location uses the exact embedded publication image.")]
+    /// <summary>A bundled host has no program files on disk, so it carries copies of them. Either source has to be the
+    /// image that is loaded, or it isn't used.</summary>
     public static Stream Open(Assembly assembly)
     {
         ArgumentNullException.ThrowIfNull(assembly);
-        if (!string.IsNullOrEmpty(assembly.Location)) return File.OpenRead(assembly.Location);
-        string resource = ResourcePrefix + assembly.GetName().Name + ".dll";
-        Stream stream = Assembly.GetEntryAssembly()?.GetManifestResourceStream(resource)
-            ?? throw new InvalidDataException("The bundled host does not retain a required shared implementation image: " + assembly.GetName().Name);
+        string file = assembly.GetName().Name + ".dll", path = Path.Combine(AppContext.BaseDirectory, file);
+        return Exact(Assembly.GetEntryAssembly()?.GetManifestResourceStream(ResourcePrefix + file), assembly)
+            ?? Exact(File.Exists(path) ? File.OpenRead(path) : null, assembly)
+            ?? throw new InvalidDataException("The host has no exact image of a loaded shared implementation: " + assembly.GetName().Name);
+    }
+
+    private static Stream? Exact(Stream? stream, Assembly assembly)
+    {
+        if (stream is null) return null;
+        bool exact = false;
         try
         {
             using var image = new PEReader(stream, PEStreamOptions.LeaveOpen);
             MetadataReader metadata = image.GetMetadataReader();
             var definition = metadata.GetAssemblyDefinition();
-            if (metadata.GetString(definition.Name) != assembly.GetName().Name || definition.Version != assembly.GetName().Version ||
-                metadata.GetGuid(metadata.GetModuleDefinition().Mvid) != assembly.ManifestModule.ModuleVersionId)
-                throw new InvalidDataException("The retained shared implementation image does not match the loaded assembly.");
+            exact = metadata.GetString(definition.Name) == assembly.GetName().Name && definition.Version == assembly.GetName().Version &&
+                metadata.GetGuid(metadata.GetModuleDefinition().Mvid) == assembly.ManifestModule.ModuleVersionId;
             stream.Position = 0;
-            return stream;
+            return exact ? stream : null;
         }
-        catch { stream.Dispose(); throw; }
+        finally { if (!exact) stream.Dispose(); }
     }
 }
