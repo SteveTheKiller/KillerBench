@@ -226,7 +226,7 @@ Storage also offers drive optimization as a separate choice. Start check first c
 
 The recipe catalog is available through `RecipeCatalog.All` and `killerbench-cli recipes`. Workflows execute versioned recipes through `RecipeEngine.RunAsync`, retaining recipe IDs, versions, diagnoses and repair outcomes in their journal. Dependencies must appear before dependent recipes; invalid graphs are rejected before any check runs. Independent recipes can continue when another branch fails. This is an initial catalog, not comprehensive Windows repair coverage.
 
-Windows Diagnostic Workbench. Initial local prototype, version 1.0.0.
+KillerBench is a workbench for Windows diagnosis, repair and maintenance.
 
 ## Run
 
@@ -236,21 +236,21 @@ Requires Windows and the .NET 10 SDK for development. Open `KillerBench.slnx` in
 dotnet run --project KillerBench.csproj
 ```
 
-Paste a text-log path and click Open Text Log, or drop one file onto the window. Find filters lines while retaining original line numbers. Ctrl+O opens the supplied path; Esc cancels a read. Source reads are limited to 1,000,000 characters and displayed results to 2,000 matching lines. Oversized sources are explicitly marked as truncated. Text decoding supports UTF-8 and BOM-detected encodings.
+In Updates, open **Windows Update logs**, paste a text-log path and click **Open log**, or drop a file onto the window. Find filters lines while retaining original line numbers. Ctrl+O opens the supplied path; Esc cancels a read. Source reads are limited to 1,000,000 characters and displayed results to 2,000 matching lines. Oversized sources are explicitly marked as truncated. Text decoding supports UTF-8 and BOM-detected encodings.
 
-The default is Dark/Amber, using the existing Orange accent. The paint-roller button at the bottom of the left rail opens the KillerShell-style theme picker with 14 themes and a vertical accent strip. Dark, Light, Black, 98SE, and Trash Polka support accents. The smoked-glass console follows the active theme, while reports provide a readable summary and specific next action after a workflow completes. App theme, accents and interface scale persist locally. Existing saved theme choices are preserved.
+The default is the Dark theme with the Yellow accent. The theme button at the foot of the sidebar opens the theme picker with 14 themes and a vertical accent strip. Dark, Light, Black, 98SE, and Trash Polka support accents. The smoked-glass console follows the active theme, while reports provide a readable summary and specific next action after a workflow completes. App theme, accents and interface scale persist locally. Existing saved theme choices are preserved.
 
-The language button above the theme picker offers 28 languages. The choice persists and applies immediately, including section names, workflow names, the welcome text and the readable report. Any missing resource falls back to English. Engine findings and Raw output stay in English, the same as a log.
+The language button beside the theme button offers 28 languages. The choice persists and applies immediately, including section names, workflow names, the welcome text and the readable report. Any missing resource falls back to English. Engine findings and Raw output stay in English, the same as a log.
 
-The left sidebar keeps up to 12 evidence sources for the current session. F2 toggles the sidebar and F3 toggles the separate activity log. F1 opens the persistent List or Keyboard shortcut view, and F12 opens About. Scroll over the title wordmark to scale the interface.
+Home, the twelve areas and History are tabs in the sidebar. **Session sources**, at the foot of the report page, keeps up to 12 evidence sources for the current session. F2 shows or hides the output, which opens in place of the tool's options. F3 shows or hides the activity log, which opens under the page beside the app buttons. F1 opens the persistent List or Keyboard shortcut view, and F12 opens About. Scroll over the title wordmark to scale the interface.
 
 ## Current scope
 
-Implemented: WPF workbench, app-owned family controls and 13 palettes, custom window chrome, Punktype and Lacquer wordmark with Killer Sans headings, source sidebar, contextual inspector, activity log, synthetic sample evidence, a Run demo mode and a read-only screenshot preset, bounded text, EVTX and event-XML import, search, cancellation, input bounds, theme-aware smoked-glass console output, themed diagnostic and repair reports, PEEK live servicing observation, guarded workflow recipes, CLI access, and local knowledge-pack generation and updates. The diagnostic Engine has no WPF dependency. There are no third-party package references.
+Implemented: WPF workbench, app-owned family controls and 14 themes, custom window chrome, Punktype and Lacquer wordmark with Killer Sans headings, sidebar tabs, session sources, activity log, synthetic sample evidence, a Run demo mode and a read-only screenshot preset, bounded text, EVTX and event-XML import, search, cancellation, input bounds, theme-aware smoked-glass console output, themed diagnostic and repair reports, PEEK live servicing observation, guarded workflow recipes, CLI access, and local knowledge-pack generation and updates. The diagnostic Engine has no WPF dependency. There are no third-party package references.
 
-Still unfinished: comprehensive CBS or Panther parsing and translated text for every per-workflow option panel. EVTX files can be imported through the evidence picker, and the About card can inspect and update configured knowledge databases. This prototype does not assess overall machine health.
+Still unfinished: comprehensive CBS or Panther parsing and translated text for every per-workflow option panel. EVTX files can be imported through the evidence picker, and the About card can inspect and update configured knowledge databases. KillerBench does not assess overall machine health.
 
-No public release is available. The public repository currently contains the project overview only.
+Releases are on [GitHub](https://github.com/SteveTheKiller/KillerBench/releases).
 
 ## Verification
 
@@ -269,9 +269,9 @@ Launch `KillerBench.exe --demo` or `KillerBench.exe /demo` to try Start check wi
 
 Launch `KillerBench.exe --demo-screenshot` for a view-only Full system scan report with a fixed fictional machine and time. The sample report is in English and uses the selected theme. Workspace clicks, keyboard shortcuts and file drops are blocked; the title bar remains available to close the window.
 
-To generate five English Dark/Yellow screenshots automatically, build the solution, then run `dotnet .\Checks\bin\Debug\net10.0-windows\KillerBench.Checks.dll --only demo-screenshots`. The command renders Full system scan, Windows Update, Network, Printing and Raw output on an isolated desktop, then prints the temporary output folder. These images contain fabricated evidence only.
+To generate the website's sixteen screenshots automatically, build the solution, set `KILLERBENCH_SCREENSHOT_OUTPUT` to a folder, then run `dotnet .\Checks\bin\Debug\net10.0-windows\KillerBench.Checks.dll --only demo-screenshots`. The command renders them on an isolated desktop, along with other views, toolbar modes, sizes and zoom levels, then prints the folder. Without the variable, the images go into `bench-landing\screenshots`. These images contain fabricated evidence only.
 
-The inspector's **Load demo** button remains the focused CBS-log example. It can also be used during a regular session and does not enable Run demo mode.
+**Load sample**, in the **Session sources** menu, adds a synthetic log during a regular session and does not enable Run demo mode.
 
 ## Engine API and CLI
 
@@ -281,13 +281,13 @@ The WPF app and CLI share `LogAnalyzer.Analyze(TextEvidence)` and `LogAnalyzer.A
 dotnet run --project Cli/KillerBench.Cli.csproj -- analyze "C:\captures\CBS.log" --json
 ```
 
-Omit `--json` for readable console output. JSON schema version 1 includes source coverage, normalized eight-digit hexadecimal tokens, occurrence counts, and original line references. These tokens can also be addresses or successful status codes: they are observations, not diagnoses. The desktop Source inspector shows the same observations.
+Omit `--json` for readable console output. JSON schema version 1 includes source coverage, normalized eight-digit hexadecimal tokens, occurrence counts, and original line references. These tokens can also be addresses or successful status codes: they are observations, not diagnoses.
 
 Limits: 1,000,000 input characters, 256 distinct codes, eight excerpts per code (320 characters each). Occurrence counts continue beyond the excerpt limit. The CLI times out after 15 seconds; Ctrl+C cancels. Exit codes: 0 completed (including explicitly marked partial results), 1 input failure, 2 invalid arguments, 130 canceled or timed out. JSON is written to stdout; failures go to stderr. No customer evidence is bundled.
 
 ## Saved-log investigation
 
-Click **Load demo** in the inspector to import the bundled synthetic CBS log and show two findings. Select **Show evidence** to inspect an original line in context; **FIND** returns to the regular evidence view. For log investigations, **Export report** saves JSON containing source paths, parsed log entries, and excerpts. For a completed workflow, it offers diagnostic-only or diagnostic-and-repair reports as themed HTML or structured text. HTML reports separate problems, actions, results, verification and limitations and can switch among all app themes. Each repair step shows whether Windows received its command. A final eligibility block is labeled as a command plan that was not dispatched, rather than an action that completed. No report is uploaded. An empty path followed by **Open log** opens a file picker.
+Drop `Samples/CBS.log` onto the window, or open it with **Open log**, to import a synthetic CBS log and show two findings. Select **Show evidence** to inspect an original line in context; **FIND** returns to the regular evidence view. For log investigations, **Export report** saves JSON containing source paths, parsed log entries, and excerpts. For a completed workflow, it offers diagnostic-only or diagnostic-and-repair reports as themed HTML or structured text. HTML reports separate problems, actions, results, verification and limitations and can switch among all app themes. Each repair step shows whether Windows received its command. A final eligibility block is labeled as a command plan that was not dispatched, rather than an action that completed. No report is uploaded. An empty path followed by **Open log** opens a file picker.
 
 Also try `Samples/setupact.log` (one grouped Setup finding) and `Samples/clean.log` (no findings). These are synthetic examples, not validation against real customer captures.
 
@@ -301,7 +301,7 @@ Rules v1: KB-CBS-001 recognizes source-missing codes in structured error/fatal e
 
 ## Windows Update capture
 
-Click **Scan Windows Update** for an on-demand, read-only collection. The scan reads CBS.log, DISM.log, Panther and rollback setup logs, WindowsUpdateClient/Operational, BITS/Operational, Setup, Application, and update/servicing providers in System. It also captures update-service states, system disk free space, uptime, pending-reboot indicators and selected Windows Update policies. Additional sources are available as evidence; the existing CBS, Setup and servicing-event rules do not diagnose every new source. The overview shows the machine, OS, process elevation, capture times, source coverage and grouped findings. Each finding has one **Show evidence** action that opens its first reference and lists related lines. Select **Windows Update capture** in the sidebar to return to all findings.
+Click **Scan Windows Update** for an on-demand, read-only collection. The scan reads CBS.log, DISM.log, Panther and rollback setup logs, WindowsUpdateClient/Operational, BITS/Operational, Setup, Application, and update/servicing providers in System. It also captures update-service states, system disk free space, uptime, pending-reboot indicators and selected Windows Update policies. Additional sources are available as evidence; the existing CBS, Setup and servicing-event rules do not diagnose every new source. The overview shows the machine, OS, process elevation, capture times, source coverage and grouped findings. Each finding has one **Show evidence** action that opens its first reference and lists related lines. Select **Windows Update capture** in **Session sources** to return to all findings.
 
 Each source has a 15-second limit; the scan has a two-minute limit. **Stop** or Esc keeps completed sources and records skipped ones. Missing files, denied access, failures and truncation are separate outcomes. The app runs with the rights of the account that started it; start it with **Run as administrator** when protected evidence or a repair needs elevation. CLI scans work without elevation where access permits. Capture does not change services, update settings or log configuration.
 

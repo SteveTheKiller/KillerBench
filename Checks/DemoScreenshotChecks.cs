@@ -25,6 +25,7 @@ internal static class DemoScreenshotChecks
         { Source = new Uri("/KillerBench;component/Themes/Instrument.xaml", UriKind.Relative) });
         application.Resources.MergedDictionaries.Add(new ResourceDictionary
         { Source = new Uri("/KillerBench;component/Strings/en-US.xaml", UriKind.Relative) });
+        KillerFamily.Theming.AccentShadow.Initialize();   // as App.OnStartup does: Light Orange draws a rim around its accent text
         KillerBench.Services.ThemeManager.Initialize();
         KillerBench.Services.ThemeManager.Apply(KillerBench.Services.Theme.Dark);
         KillerBench.Services.ThemeManager.ApplyAccent(KillerBench.Services.Theme.Dark, KillerBench.Services.Accent.Yellow);
@@ -47,21 +48,22 @@ internal static class DemoScreenshotChecks
         {
             new("01.png", WorkflowKind.CommonProblems, dark, A(KillerBench.Services.Accent.Yellow), Width: 1600, Height: 1000),
             // Dark and Black carry the gallery, each shot with its own accent. Every other theme appears once at most.
-            new("02.png", WorkflowKind.WindowsUpdate, black, A(KillerBench.Services.Accent.Red), Width: 1120, Height: 700, PixelScale: 2),
-            new("03.png", WorkflowKind.Network, light, A(KillerBench.Services.Accent.Orange), Grain: false, Width: 1180, Height: 700, PixelScale: 2),
-            new("04.png", WorkflowKind.Printing, KillerBench.Services.Theme.SE98, null, Scale: 1.25, Width: 1280, Height: 820, PixelScale: 2),
-            new("05.png", WorkflowKind.CoreWindowsServices, dark, A(KillerBench.Services.Accent.Green), Scale: 1.1, Repair: true, Width: 1200, Height: 880, PixelScale: 2),
-            new("06.png", WorkflowKind.CommonProblems, black, A(KillerBench.Services.Accent.Teal), Raw: true, Width: 1360, Height: 820, PixelScale: 2),
-            new("07.png", WorkflowKind.Defender, black, A(KillerBench.Services.Accent.Purple), OutputHidden: true, Width: 1040, Height: 600, PixelScale: 2),
-            new("08.png", WorkflowKind.Depot, KillerBench.Services.Theme.Delirium, null, Width: 1060, Height: 740, PixelScale: 2),
-            new("09.png", WorkflowKind.Storage, KillerBench.Services.Theme.Ectoplasm, null, Scale: 0.9, Width: 1040, Height: 660, PixelScale: 2),
+            // A window is only as big as what it shows, and two of them have a right-click card open.
+            new("02.png", WorkflowKind.WindowsUpdate, black, A(KillerBench.Services.Accent.Red), Width: 1120, Height: 690, PixelScale: 2),
+            new("03.png", WorkflowKind.Network, light, A(KillerBench.Services.Accent.Orange), Grain: false, Width: 1080, Height: 680, PixelScale: 2),
+            new("04.png", WorkflowKind.Printing, KillerBench.Services.Theme.SE98, null, Scale: 1.25, Width: 1200, Height: 768, PixelScale: 2, Card: "LeftPanel", CardX: 130, CardY: 262),
+            new("05.png", WorkflowKind.CoreWindowsServices, dark, A(KillerBench.Services.Accent.Green), Scale: 1.1, Repair: true, Width: 1200, Height: 855, PixelScale: 2),
+            new("06.png", WorkflowKind.CommonProblems, black, A(KillerBench.Services.Accent.Teal), Raw: true, Width: 1140, Height: 750, PixelScale: 2, Card: "SearchBox", CardX: 330, CardY: 14),
+            new("07.png", WorkflowKind.Defender, black, A(KillerBench.Services.Accent.Purple), OutputHidden: true, Log: true, Width: 1040, Height: 690, PixelScale: 2),
+            new("08.png", WorkflowKind.Depot, KillerBench.Services.Theme.Delirium, null, Width: 1060, Height: 715, PixelScale: 2),
+            new("09.png", WorkflowKind.Storage, KillerBench.Services.Theme.Ectoplasm, null, Scale: 0.9, Width: 1000, Height: 630, PixelScale: 2),
             new("10.png", WorkflowKind.BitLocker, dark, A(KillerBench.Services.Accent.Orange), Width: 1140, Height: 700, PixelScale: 2),
             new("11.png", WorkflowKind.CommonProblems, dark, A(KillerBench.Services.Accent.Blue), Shortcuts: true, Width: 1280),
-            new("12.png", WorkflowKind.Certificates, KillerBench.Services.Theme.Greed, null, Scale: 1.2, Width: 1300, Height: 800, PixelScale: 2),
+            new("12.png", WorkflowKind.Certificates, KillerBench.Services.Theme.Greed, null, Scale: 1.2, Width: 1260, Height: 825, PixelScale: 2),
             new("13.png", WorkflowKind.CommonProblems, KillerBench.Services.Theme.TrashPolka, null, Width: 1600, Height: 1000),
-            new("14.png", WorkflowKind.InstalledApps, black, A(KillerBench.Services.Accent.Green), Scale: 1.25, Width: 1340, Height: 900, PixelScale: 2),
-            new("15.png", WorkflowKind.DeviceProblems, dark, A(KillerBench.Services.Accent.Magenta), Width: 1160, Height: 700, PixelScale: 2),
-            new("16.png", WorkflowKind.Privacy, black, A(KillerBench.Services.Accent.Yellow), Scale: 1.1, Width: 1220, Height: 740, PixelScale: 2),
+            new("14.png", WorkflowKind.InstalledApps, black, A(KillerBench.Services.Accent.Green), Scale: 1.25, Width: 1300, Height: 850, PixelScale: 2),
+            new("15.png", WorkflowKind.DeviceProblems, dark, A(KillerBench.Services.Accent.Magenta), Width: 1040, Height: 685, PixelScale: 2),
+            new("16.png", WorkflowKind.Privacy, black, A(KillerBench.Services.Accent.Yellow), Scale: 1.1, Width: 1120, Height: 765, PixelScale: 2),
             new("overview-storage.png", WorkflowKind.Storage, dark, A(KillerBench.Services.Accent.Yellow), Width: 1600, Height: 1000, Area: 11),
             new("matrix-privacy.png", WorkflowKind.Privacy, KillerBench.Services.Theme.Cyanotic, null, Scale: 1.25, OutputHidden: true, Height: 1000),
             new("matrix-maintenance.png", WorkflowKind.Cleanup, KillerBench.Services.Theme.Blood, null, Scale: 1.5, Width: 1600, Height: 1000),
@@ -79,8 +81,9 @@ internal static class DemoScreenshotChecks
     }
 
     private sealed record Shot(string File, WorkflowKind Kind, KillerBench.Services.Theme Theme, KillerBench.Services.Accent? Accent,
-        double Scale = 1, bool Grain = true, bool Raw = false, bool OutputHidden = false, bool Shortcuts = false, bool Repair = false,
-        double Width = 1440, double Height = 900, double PixelScale = 1, int? Area = null);
+        double Scale = 1, bool Grain = true, bool Raw = false, bool OutputHidden = false, bool Shortcuts = false, bool Repair = false, bool Log = false,
+        double Width = 1440, double Height = 900, double PixelScale = 1, int? Area = null,
+        string? Card = null, double CardX = 0, double CardY = 0);
 
     private static readonly BindingFlags Private = BindingFlags.Instance | BindingFlags.NonPublic;
 
@@ -345,8 +348,9 @@ internal static class DemoScreenshotChecks
             WindowStartupLocation = WindowStartupLocation.Manual,
             ShowActivated = false,
             ShowInTaskbar = false,
-            Left = SystemParameters.VirtualScreenLeft - 2000,
-            Top = SystemParameters.VirtualScreenTop,
+            // WPF moves an open card back onto a monitor, so a window with one has to be on a monitor too.
+            Left = shot.Card is null ? SystemParameters.VirtualScreenLeft - 2000 : 0,
+            Top = shot.Card is null ? SystemParameters.VirtualScreenTop : 0,
             Width = shot.Width,
             Height = shot.Height,
             MaxWidth = shot.Width,
@@ -450,6 +454,12 @@ internal static class DemoScreenshotChecks
             }
             if (shot.Raw) Call(window, "ShowRawOutput");
             if (shot.OutputHidden) Call(window, "SetOutputOpen", false);
+            if (shot.Log)
+            {
+                Call(window, "OnToggleActivity", window, new RoutedEventArgs());
+                Settle(window);
+                ((TextBox)window.FindName("ActivityLog")).ScrollToEnd();
+            }
             if (shot.Shortcuts)
             {
                 Call(window, "OnShortcuts", window, new RoutedEventArgs());
@@ -476,14 +486,51 @@ internal static class DemoScreenshotChecks
                   : overviewShot ? overview.IsVisible && !outputPane.IsVisible && !tools.IsVisible
                   : !overview.IsVisible && (tools.IsVisible != outputPane.IsVisible)),
                 "Screenshot shows the selected " + destination + " workspace.");
-            Capture(window, Path.Combine(output, shot.File), shot.PixelScale);
-            Console.WriteLine(shot.File + ": " + shot.Width + "x" + shot.Height + ", zoom " + shot.Scale + ", pixel scale " + shot.PixelScale);
+            var card = shot.Card is null ? null : OpenCard(window, shot.Card, new Point(shot.CardX, shot.CardY));
+            Capture(window, Path.Combine(output, shot.File), shot.PixelScale, card);
+            if (card is not null) card.IsOpen = false;
+            Console.WriteLine(shot.File + ": " + shot.Width + "x" + shot.Height + ", zoom " + shot.Scale + ", pixel scale " + shot.PixelScale +
+                (shot.Card is null ? "" : ", card open over " + shot.Card));
         }
         finally
         {
             if (grainToggled) Call(window, "ToggleFilmGrain");
             window.Close();
         }
+    }
+
+    /// <summary>Opens the card a right-click brings up at a point on the sidebar, or in the raw output's Find box after
+    /// a word was typed there.</summary>
+    private static ContextMenu OpenCard(KillerBench.Shell.MainWindow window, string name, Point at)
+    {
+        var over = (FrameworkElement)window.FindName(name);
+        if (over is TextBox box)
+        {
+            box.SelectedText = "update";
+            box.Select(box.Text.Length, 0);
+            box.RaiseEvent(new System.Windows.Input.MouseButtonEventArgs(System.Windows.Input.Mouse.PrimaryDevice, Environment.TickCount,
+                System.Windows.Input.MouseButton.Right) { RoutedEvent = UIElement.PreviewMouseRightButtonDownEvent });
+            // WPF raises this one as a menu is about to open and keeps its constructor to itself. It fills the card.
+            box.RaiseEvent((ContextMenuEventArgs)Activator.CreateInstance(typeof(ContextMenuEventArgs), Private, null, [box, true], null)!);
+        }
+        var card = over.ContextMenu;
+        card.ApplyTemplate();
+        card.PlacementTarget = over;
+        card.Placement = System.Windows.Controls.Primitives.PlacementMode.RelativePoint;
+        // The style's own offsets take off the room the card keeps for its shadow.
+        card.HorizontalOffset += at.X;
+        card.VerticalOffset += at.Y;
+        card.IsOpen = true;
+        // The card and the popup around it both fade in, so the window runs until they have.
+        var frame = new System.Windows.Threading.DispatcherFrame();
+        var timer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(900) };
+        timer.Tick += (_, _) => { timer.Stop(); frame.Continue = false; };
+        timer.Start();
+        System.Windows.Threading.Dispatcher.PushFrame(frame);
+        Settle(window);
+        for (DependencyObject? part = (DependencyObject)card.Template.FindName("MenuRoot", card); part is UIElement shown; part = VisualTreeHelper.GetParent(part))
+            Require(shown.IsVisible && shown.Opacity == 1, "The card over " + name + " is fully open, not at " + shown.Opacity.ToString("0.##") + ".");
+        return card;
     }
 
     private static bool HasDemoStatus(DependencyObject element)
@@ -505,12 +552,30 @@ internal static class DemoScreenshotChecks
         }
     }
 
-    private static void Capture(FrameworkElement visual, string path, double pixelScale)
+    private static void Capture(FrameworkElement visual, string path, double pixelScale, ContextMenu? card = null)
     {
         visual.UpdateLayout();
-        var bitmap = new RenderTargetBitmap((int)Math.Ceiling(visual.ActualWidth * pixelScale),
-            (int)Math.Ceiling(visual.ActualHeight * pixelScale), 96 * pixelScale, 96 * pixelScale, PixelFormats.Pbgra32);
-        bitmap.Render(visual);
+        var bitmap = Render(visual);
+        if (card is not null)
+        {
+            // An open card is a window of its own, so it is drawn over this one at the place it has on screen.
+            var popup = (FrameworkElement)(PresentationSource.FromVisual(card)?.RootVisual ?? throw new InvalidOperationException("The card is not open."));
+            Point at = visual.PointFromScreen(popup.PointToScreen(new Point()));
+            Require(at.X >= 0 && at.Y >= 0 && at.X + popup.ActualWidth <= visual.ActualWidth && at.Y + popup.ActualHeight <= visual.ActualHeight,
+                $"The open card stays inside the picture: {at.X:0},{at.Y:0}, {popup.ActualWidth:0}x{popup.ActualHeight:0} in {visual.ActualWidth:0}x{visual.ActualHeight:0}.");
+            var image = Render(popup);
+            var over = new DrawingVisual();
+            using (var draw = over.RenderOpen())
+                draw.DrawImage(image, new Rect(Math.Round(at.X), Math.Round(at.Y), image.PixelWidth / pixelScale, image.PixelHeight / pixelScale));
+            bitmap.Render(over);
+        }
+        RenderTargetBitmap Render(FrameworkElement source)
+        {
+            var target = new RenderTargetBitmap((int)Math.Ceiling(source.ActualWidth * pixelScale),
+                (int)Math.Ceiling(source.ActualHeight * pixelScale), 96 * pixelScale, 96 * pixelScale, PixelFormats.Pbgra32);
+            target.Render(source);
+            return target;
+        }
         var encoder = new PngBitmapEncoder();
         encoder.Frames.Add(BitmapFrame.Create(bitmap));
         using var file = File.Create(path);
