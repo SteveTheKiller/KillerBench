@@ -283,6 +283,11 @@ internal static class Program
                 finally { if (Directory.Exists(scratch)) Directory.Delete(scratch, true); }
                 return 0;
             }
+            if (args is ["--only", "release-features"])
+            {
+                ReleaseFeatureChecks.RunAsync().GetAwaiter().GetResult();
+                return 0;
+            }
             if (args is ["--only", "truncated-evidence"])
             {
                 WindowsTruncatedEvidenceChecks.Run();

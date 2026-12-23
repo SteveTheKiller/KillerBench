@@ -42,7 +42,7 @@ internal static class ShellHandoffUiChecks
 
         Require(Get<CheckBox>("UpdateThirdParty").Visibility == Visibility.Collapsed &&
             Get<Expander>("ThirdPartyUpdateSection").Visibility == Visibility.Collapsed,
-            "Third-party application updates are hidden until 1.1");
+            "Third-party application updates are hidden while they are turned off");
 
         foreach (bool guarded in new[] { false, true })
         {

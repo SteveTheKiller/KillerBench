@@ -15,13 +15,14 @@ internal static class ReleaseFeatureChecks
         })
         {
             var (code, _, error) = await Run(command);
-            if (code != 2 || !error.Contains("1.1", StringComparison.Ordinal))
-                throw new Exception(string.Join(' ', command) + " must refuse with the 1.1 notice before doing anything, got " + code + ": " + error);
+            // The notice names no version: it promised 1.1 long after 1.1 had shipped without the feature.
+            if (code != 2 || !error.Contains("Third-party application updates are not available yet", StringComparison.Ordinal) || error.Contains("KillerBench", StringComparison.Ordinal))
+                throw new Exception(string.Join(' ', command) + " must refuse with a notice that names no version before doing anything, got " + code + ": " + error);
         }
         var (_, help, _) = await Run(["--help"]);
         if (help.Contains("third-party-update", StringComparison.Ordinal) || help.Contains("--third-party", StringComparison.Ordinal))
-            throw new Exception("Help must not advertise third-party application updates before 1.1.");
-        Console.WriteLine("PASS: third-party application updates are unreachable from the CLI and unlisted in help until 1.1.");
+            throw new Exception("Help must not advertise third-party application updates while they are turned off.");
+        Console.WriteLine("PASS: third-party application updates are unreachable from the CLI and unlisted in help while they are turned off.");
     }
 
     private static async Task<(int Code, string Output, string Error)> Run(string[] args)
