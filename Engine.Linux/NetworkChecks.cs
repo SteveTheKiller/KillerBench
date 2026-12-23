@@ -131,14 +131,27 @@ internal static class NetworkChecks
 
     private static async Task<PrimitiveResult> ClockAsync(ILinuxSystem system, CancellationToken token)
     {
+        if (LinuxHost.Kind(system) != HostKind.Computer) return Evidence.Absent($"The clock belongs to the computer that this system runs in.");
         var clock = ServiceChecks.Blocks((await system.RunAsync(new("timedatectl", "show"), token).ConfigureAwait(false)).Output).FirstOrDefault() ?? throw new FormatException("timedatectl show.");
         bool right = clock["NTPSynchronized"] == "yes", on = clock["NTP"] == "yes", can = clock["CanNTP"] == "yes";
-        if (!right && !can) return Evidence.Bad($"No service keeps the clock right.", $"Install one. Its name is systemd-timesyncd or chrony.");
-        if (!right && !on) return Evidence.Bad($"Setting the clock automatically is switched off.", $"Switch it on with: sudo timedatectl set-ntp true");
+        // The kernel goes on calling the clock right for hours after nobody asks a time server any more, so its answer alone proves nothing.
+        if (!on && !await OtherTimeServiceAsync(system, token).ConfigureAwait(false))
+            return can ? Evidence.Fixable($"Setting the clock automatically is switched off.", $"Switch it on with: sudo timedatectl set-ntp true")
+                : right ? throw new IncompleteException("The clock is right at the moment, but KillerBench doesn't know what keeps it right.")
+                : Evidence.Bad($"No service keeps the clock right.", $"Install one. Its name is systemd-timesyncd or chrony.");
         if (!right) return double.Parse(system.ReadText("/proc/uptime").Split(' ')[0], CultureInfo.InvariantCulture) < JustStartedSeconds
             ? Evidence.Info($"The computer has just started and hasn't asked a time server yet.") : Evidence.Bad($"The clock isn't checked, because no time server answered.", $"Look at the connection and at the check for name lookup first.");
         return clock["LocalRTC"] == "yes" ? Evidence.Info($"The clock is right. The clock on the board runs on local time, which can be wrong by an hour after the change to or from daylight saving time.", $"If Windows isn't on this computer, change it with: sudo timedatectl set-local-rtc 0")
             : Evidence.Good($"The clock is right and is kept right automatically.");
+    }
+
+    // timedatectl knows only the services that registered with it. A person can run another one.
+    private static async Task<bool> OtherTimeServiceAsync(ILinuxSystem system, CancellationToken token)
+    {
+        string[] services = ["chrony.service", "chronyd.service", "ntpsec.service", "ntpd.service", "ntp.service", "ntpd-rs.service", "openntpd.service", "phc2sys.service"];
+        var states = ServiceChecks.Blocks((await system.RunAsync(new("systemctl", ["show", .. services, "--property=Id,ActiveState"]), token).ConfigureAwait(false)).Output).ToArray();
+        if (states.Length != services.Length) throw new FormatException("systemctl show.");
+        return states.Any(service => service["ActiveState"] == "active");
     }
 
     private static async Task<PrimitiveResult> FirewallAsync(ILinuxSystem system, CancellationToken token)

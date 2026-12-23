@@ -7,7 +7,7 @@ namespace KillerBench.Engine.Linux;
 /// </summary>
 internal sealed class Evidence
 {
-    internal const string Healthy = "healthy", Problem = "problem", Information = "information", NotPresent = "not-present";
+    internal const string Healthy = "healthy", Problem = "problem", Repairable = "repairable", Information = "information", NotPresent = "not-present";
     private const int NamesInASentence = 5;
     private readonly List<ProbeChoice> items = [];
     private readonly List<string> unread = [];
@@ -44,6 +44,8 @@ internal sealed class Evidence
 
     public static PrimitiveResult Good(FormattableString text) => Say(Healthy, Text(text));
     public static PrimitiveResult Bad(FormattableString text, FormattableString? next = null) => Say(Problem, Text(text), next);
+    /// <summary>A problem that one of the repairs is made for.</summary>
+    public static PrimitiveResult Fixable(FormattableString text, FormattableString? next = null) => Say(Repairable, Text(text), next);
     public static PrimitiveResult Info(FormattableString text, FormattableString? next = null) => Say(Information, Text(text), next);
     /// <summary>The thing to check isn't on this computer.</summary>
     public static PrimitiveResult Absent(FormattableString text) => Say(NotPresent, Text(text));

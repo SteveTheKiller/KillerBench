@@ -11,10 +11,11 @@ public sealed record LinuxCheck(string Id, string Area, string Title, Func<ILinu
     public bool Slow { get; init; }
 
     /// <summary>How the engine judges what the check found. A problem that someone has can be stricter than the scan.</summary>
-    internal static ExpectSpec Expect(ProbeVerdict information = ProbeVerdict.Information, ProbeVerdict notPresent = ProbeVerdict.Information) => new(
+    internal static ExpectSpec Expect(ProbeVerdict information = ProbeVerdict.Information, ProbeVerdict notPresent = ProbeVerdict.Information, ProbeVerdict repairable = ProbeVerdict.Attention) => new(
     [
         new("equals", Evidence.Healthy, ProbeVerdict.Clear),
         new("equals", Evidence.Problem, ProbeVerdict.Attention),
+        new("equals", Evidence.Repairable, repairable),
         new("equals", Evidence.Information, information),
         new("equals", Evidence.NotPresent, notPresent)
     ]);

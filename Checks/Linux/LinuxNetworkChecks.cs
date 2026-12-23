@@ -101,10 +101,18 @@ internal static class LinuxNetworkChecks
         static string Says(string can, string on, string right, string local = "no") => $"Timezone=America/Los_Angeles\nLocalRTC={local}\nCanNTP={can}\nNTP={on}\nNTPSynchronized={right}\nTimeUSec=Wed 2026-12-23 09:44:33 PST\nRTCTimeUSec=Wed 2026-12-23 17:44:34 UTC\n";
         static RecordedLinux Up(double seconds) => new RecordedLinux().File("/proc/uptime", seconds + " 1.0\n");
         LinuxSample.Is(await LinuxSample.CheckAsync(Up(9000).Answer(Ask, Says("yes", "yes", "yes")), Id), CheckStatus.Healthy);
-        // Recorded in WSL: something outside keeps the clock right.
-        LinuxSample.Is(await LinuxSample.CheckAsync(Up(9000).Answer(Ask, Says("no", "no", "yes")), Id), CheckStatus.Healthy);
-        LinuxSample.Is(await LinuxSample.CheckAsync(Up(9000).Answer(Ask, Says("yes", "no", "no")), Id), CheckStatus.Problem, "switched off");
-        LinuxSample.Is(await LinuxSample.CheckAsync(Up(9000).Answer(Ask, Says("no", "no", "no")), Id), CheckStatus.Problem, "No service");
+        // WSL and containers have the clock of the computer they run in.
+        LinuxSample.Is(await LinuxSample.CheckAsync(Up(9000).File("/proc/sys/kernel/osrelease", "6.18.4.1-microsoft-standard-WSL2\n").Answer(Ask, Says("no", "no", "yes")), Id), CheckStatus.NotPresent);
+        LinuxSample.Is(await LinuxSample.CheckAsync(Up(9000).File("/run/systemd/container", "podman").Answer(Ask, Says("yes", "no", "yes")), Id), CheckStatus.NotPresent);
+        const string Others = "systemctl show chrony.service chronyd.service ntpsec.service ntpd.service ntp.service ntpd-rs.service openntpd.service phc2sys.service --property=Id,ActiveState";
+        static string Runs(string? name) => string.Join("\n", new[] { "chrony", "chronyd", "ntpsec", "ntpd", "ntp", "ntpd-rs", "openntpd", "phc2sys" }.Select(service => $"Id={service}.service\nActiveState={(service == name ? "active" : "inactive")}\n"));
+        LinuxSample.Is(await LinuxSample.CheckAsync(Up(9000).Answer(Ask, Says("yes", "no", "no")).Answer(Others, Runs(null)), Id), CheckStatus.Problem, "switched off");
+        // Recorded on Fedora: the kernel calls the clock right for hours after the last time server was asked.
+        LinuxSample.Is(await LinuxSample.CheckAsync(Up(9000).Answer(Ask, Says("yes", "no", "yes")).Answer(Others, Runs(null)), Id), CheckStatus.Problem, "switched off");
+        LinuxSample.Is(await LinuxSample.CheckAsync(Up(9000).Answer(Ask, Says("yes", "no", "yes")).Answer(Others, Runs("ntpsec")), Id), CheckStatus.Healthy);
+        LinuxSample.Is(await LinuxSample.CheckAsync(Up(9000).Answer(Ask, Says("no", "no", "no")).Answer(Others, Runs(null)), Id), CheckStatus.Problem, "No service");
+        LinuxSample.Is(await LinuxSample.CheckAsync(Up(9000).Answer(Ask, Says("no", "no", "yes")).Answer(Others, Runs(null)), Id), CheckStatus.Incomplete, "what keeps it right");
+        LinuxSample.Is(await LinuxSample.CheckAsync(Up(9000).Answer(Ask, Says("yes", "no", "yes")), Id), CheckStatus.Incomplete);
         LinuxSample.Is(await LinuxSample.CheckAsync(Up(9000).Answer(Ask, Says("yes", "yes", "no")), Id), CheckStatus.Problem, "no time server");
         LinuxSample.Is(await LinuxSample.CheckAsync(Up(60).Answer(Ask, Says("yes", "yes", "no")), Id), CheckStatus.Information, "just started");
         LinuxSample.Is(await LinuxSample.CheckAsync(Up(9000).Answer(Ask, Says("yes", "yes", "yes", "yes")), Id), CheckStatus.Information, "local time");

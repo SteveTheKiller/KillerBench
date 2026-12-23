@@ -44,7 +44,9 @@ internal static class LinuxSymptomChecks
         var fine = await LinuxSymptoms.RunAsync("clock.wrong", Named(Clock.Replace("{0}", "yes", StringComparison.Ordinal)));
         Ends(fine, GoalOutcome.RuledOut, 0);
         LinuxSample.Require(fine.Scan.Checks.Select(check => check.Status).SequenceEqual([CheckStatus.Healthy, CheckStatus.Healthy]), "Both checks ran and are fine.");
-        var off = await LinuxSymptoms.RunAsync("clock.wrong", Named(Clock.Replace("{0}", "no", StringComparison.Ordinal)));
+        string silent = string.Concat(Enumerable.Repeat("Id=x.service\nActiveState=inactive\n\n", 8));
+        var off = await LinuxSymptoms.RunAsync("clock.wrong", Named(Clock.Replace("{0}", "no", StringComparison.Ordinal))
+            .Answer("systemctl show chrony.service chronyd.service ntpsec.service ntpd.service ntp.service ntpd-rs.service openntpd.service phc2sys.service --property=Id,ActiveState", silent));
         Ends(off, GoalOutcome.NeedsHuman, 3);
         LinuxSample.Require(off.Scan.Checks.Count == 2 && off.Scan.Checks[0] is { Id: "network.clock", Status: CheckStatus.Problem, Next: { Length: > 0 } }, "The cause is a problem, says what to do, and the rest is still looked at.");
         var mute = await LinuxSymptoms.RunAsync("clock.wrong", new RecordedLinux().File("/etc/resolv.conf", "nameserver 192.0.2.53\n").Answer("getent ahosts example.com", "192.0.2.80 STREAM example.com\n"));
