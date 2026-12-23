@@ -2,21 +2,24 @@
 
 ## [1.2.2] - Unreleased
 
-1.2.2 turns the sidebar into tabs that join the page.
+1.2.2 turns the sidebar into tabs that join the page, fixes pictures and long names in the file dialog, and adds Undo and Redo to the text box menu.
 
 ### Fixed
 
 - A fast spin of the mouse wheel scrolls lists and dialogs the whole way, instead of losing turns while KillerBench is busy.
-- Pictures show their thumbnails in the file dialog's icon view again, instead of a plain icon.
+- Pictures show their thumbnails in the file dialog's icon view again, instead of a plain icon. They are sharp on scaled displays, phone photos stand upright, and a picture that is only online isn't downloaded just to show it.
 - A long name in the file dialog ends in "..." beside the last letter shown, in every language and every list, and keeps its beginning. In icon view it gets two lines.
-- A line too long for the top of a card starts at its beginning in right-to-left languages. Shortcuts on a card's tiles, drive names in the file dialog's folders and the author's name in About keep their brackets, colons and quotes in place.
-- Chinese, Japanese and Korean characters in titles and headings match the size of the Latin letters beside them.
 - The heading over the Windows Update database recovery options is in the accent color, instead of black that can't be read on a dark theme.
 - A screen reader says which page is open in the sidebar, instead of calling Diagnostics selected on Home and History.
+- A line too long for the top of a card starts at its beginning in right-to-left languages. Shortcuts on a card's tiles, drive names in the file dialog's folders and the author's name in About keep their brackets, colons and quotes in place.
+- Chinese, Japanese and Korean characters in titles and headings match the size of the Latin letters beside them.
+- In Trash Polka, the footer and the buttons keep their part of the picture when the window is resized or a page scrolls.
 
 ### Changed
 
 - Home, the areas and History are tabs down the left, and the open one runs into its page like the tabs along the top, instead of a filled button. The activity log opens beside the app buttons, under the tabs.
+- Right-clicking a text box opens the same kind of card as the other menus, with Undo and Redo on it.
+- The ring around the control the keyboard is on is a solid line with thin black and white edges, instead of a dotted one, and a mouse click hides it. The 98SE theme keeps the dots.
 
 ## [1.2.1] - 2026-12-19
 
