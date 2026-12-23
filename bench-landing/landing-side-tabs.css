@@ -1,5 +1,6 @@
-/* Side tabs for a page with more tabs than one row holds: put kp-side on the body and load this after
-   landing-tabs.css, and landing-side-tabs.js after landing-tabs.js.
+/* Side tabs for a page with more tabs than one row holds (family copy, keep every site's file identical):
+   put kp-side on the body and load this after landing-tabs.css, and landing-side-tabs.js after
+   landing-tabs.js (kp.css and kp-tabs.js on KillerPDF's site).
    The look is KillerUI's SideTabFace. The open tab is the page's own fill and outline, rounded on the
    outside and open to the page, with a curve above and below into the page's edge and the fading accent
    line inside its foot. A closed tab has a divider above it that fades out away from the page.
@@ -15,6 +16,14 @@ html body.kp-side.kp-tabbed .t-split { display: block; }
 html body.kp-side.kp-tabbed .t-nav { display: none; }
 html body.kp-side.kp-tabbed .t-split :is(.t-lead, .t-card) { display: block; }
 html body.kp-side.kp-tabbed .t-split .t-card { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--card-line); }
+html body.kp-side.kp-tabbed .t-split .t-grid:first-child > .t-card:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+html body.kp-side.kp-tabbed .t-split .acc-item { display: block; scroll-margin-top: 14px; }
+html[data-theme] body.kp-side.kp-tabbed .content .acc-grid .acc-item + .acc-item { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--card-line); }
+
+/* A chapter of six parts or more lists them in a row on top, and a click goes to that part. */
+html body.kp-side.kp-tabbed .t-split.many .t-nav { position: static; display: flex; flex-flow: row wrap; gap: 6px; margin: 0 0 20px; padding: 0 0 16px; border: 0; border-bottom: 1px solid var(--card-line); }
+html body.kp-side.kp-tabbed .t-split.many .t-nav button { padding: 4px 11px; border: 1px solid var(--card-line); border-radius: 999px; background: none; color: var(--muted); text-align: start; }
+html body.kp-side.kp-tabbed .t-split.many .t-nav button:hover { border-color: var(--accent); color: var(--text); }
 
 /* Steps in order (an ol): numbered boxes in rows, with an arrow to the next one. */
 html .kp-side.kp-tabbed :is(.t-lead, .t-body) > .t-flow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 30px; margin: 14px 0 16px; padding: 0; list-style: none; counter-reset: step; }

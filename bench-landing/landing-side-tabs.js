@@ -28,11 +28,25 @@
   /* Picking a tab moves its class, and a language change rewrites the labels. */
   new MutationObserver(sync).observe(strip, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class'] });
 
-  /* A link to a part further down its page scrolls to that part once the page has its final size. */
+  /* All parts of a chapter show, so its list of parts jumps to one, and only a long chapter keeps it. */
+  [].forEach.call(stage.querySelectorAll('.t-split'), function (split) {
+    var parts = split.querySelectorAll('.t-lead, .t-card, .acc-item');
+    split.classList.toggle('many', parts.length > 5);
+    [].forEach.call(split.querySelectorAll('.t-nav button'), function (b, n) {
+      b.addEventListener('click', function () { if (parts[n]) parts[n].scrollIntoView({ block: 'start' }); });
+    });
+  });
+
+  /* A link to a part further down its page (#part, or a Help page's ?open=N) scrolls to that part once
+     the page has its final size. */
   window.addEventListener('load', function () {
     var id = decodeURIComponent(location.hash.slice(1)), part = id && document.getElementById(id);
-    part = part && part.closest('.t-card');
-    if (part && stage.contains(part)) part.scrollIntoView({ block: 'start' });
+    if (!id && new URLSearchParams(location.search).get('open') !== null) part = stage.querySelector('.on > .t-split .acc-item.on');
+    part = part && part.closest('.t-card, .acc-item');
+    if (!part || !stage.contains(part)) return;
+    /* KillerNotes' Help names its topics after the tabs are built, so the link's tab may not be open yet. */
+    if (id && !part.closest('[data-panel]').classList.contains('on')) window.kpTabs.follow(id, false);
+    part.scrollIntoView({ block: 'start' });
   });
 
   pick.addEventListener('change', function () { tabs[pick.selectedIndex].click(); });
