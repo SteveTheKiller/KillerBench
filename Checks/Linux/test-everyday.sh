@@ -98,13 +98,21 @@ leftovers() {
 
 names() {
     echo "== The DNS cache and the link to its settings"
-    command -v resolvectl > /dev/null || install systemd-resolved || { skip "systemd-resolved can't be installed"; return; }
+    if ! command -v resolvectl > /dev/null; then
+        # Debian's network settings name the DNS server only to resolvconf, and a fresh service isn't on the message bus yet.
+        local known; known=$(awk '/^nameserver/ { print $2; exit }' /etc/resolv.conf)
+        install systemd-resolved || { skip "systemd-resolved can't be installed"; return; }
+        sudo mkdir -p /etc/systemd/resolved.conf.d; printf '[Resolve]\nDNS=%s\n' "$known" | sudo tee /etc/systemd/resolved.conf.d/kb-test.conf > /dev/null
+        sudo systemctl restart systemd-resolved.service
+    fi
     sudo systemctl start systemd-resolved.service; sleep 2
     local iface; iface=$(ip route show default | awk '{ print $5; exit }')
     # A DNS server that says "no such name" as long as /run/kb-nx is there, and lets everyone remember that for ten minutes.
+    # systemd-resolved remembers nothing that comes from 127.0.0.1, so it answers on the address in the network.
+    local address; address=$(ip -4 -o address show "$iface" | awk '{ sub("/.*", "", $4); print $4; exit }')
     cat > /tmp/kb-dns.py << 'PY'
-import os, socket, struct
-s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM); s.bind(("127.0.0.1", 5300))
+import os, socket, struct, sys
+s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM); s.bind((sys.argv[1], 5300))
 while True:
     q, a = s.recvfrom(1500)
     end = 12
@@ -116,9 +124,9 @@ while True:
     else: r = struct.pack("!HHHHH", 0x8180, 1, 0, 1, 0) + question + soa
     s.sendto(q[:2] + r, a)
 PY
-    python3 /tmp/kb-dns.py & local server=$!
+    python3 /tmp/kb-dns.py "$address" & local server=$!; sleep 1
     sudo touch /run/kb-nx
-    sudo resolvectl dns "$iface" 127.0.0.1:5300; sudo resolvectl domain "$iface" '~.'; sudo resolvectl dnssec "$iface" no; sudo resolvectl dnsovertls "$iface" no
+    sudo resolvectl dns "$iface" "$address:5300"; sudo resolvectl domain "$iface" '~.'; sudo resolvectl dnssec "$iface" no; sudo resolvectl dnsovertls "$iface" no
     sudo resolvectl flush-caches; getent ahosts example.com > /dev/null
     sudo rm /run/kb-nx
     if getent ahosts example.com > /dev/null; then skip "this system didn't remember the wrong answer"
@@ -252,7 +260,9 @@ EOF
 
 echo "== $name, $(. /etc/os-release; echo "$PRETTY_NAME"), $place"
 allow YES YES
-service; printing; signin; log; leftovers
+parts="service printing signin log leftovers"
 # Installing systemd-resolved can leave a computer without a name server, so whatever needs the internet comes before it.
-if [ "$place" = machine ]; then radio; sound; snaps; flatpaks; trim; names; reconnect; fi
+[ "$place" = machine ] && parts="$parts radio sound snaps flatpaks trim names reconnect"
+# KILLERBENCH_PARTS="names" repeats that part alone.
+for part in ${KILLERBENCH_PARTS:-$parts}; do $part; done
 finish
