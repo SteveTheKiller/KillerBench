@@ -63,16 +63,16 @@
     "Privacidad, tema Negro con acento amarillo - ajustes y permisos de las aplicaciones"
   ],
   "fa": [
-    "Windows Update، تم Black با رنگ تأکید قرمز - یک ردیف برای هر بررسی",
+    "Windows Update، تم سیاه با رنگ تأکید قرمز - یک ردیف برای هر بررسی",
     "چاپ، تم 98SE - منوی کلیک راست نوار کناری",
-    "سرویس‌های اصلی Windows، تم Dark با رنگ تأکید سبز - با بزرگ‌نمایی 110% برنامه",
-    "خروجی خام، تم Black با رنگ تأکید فیروزه‌ای - منوی کلیک راست یک کادر متن روی گزارش کامل اسکن سیستم",
-    "پاکسازی، تم Black با رنگ تأکید بنفش - صفحه ابزار با گزارش فعالیت باز",
-    "راه‌اندازی اولیه، تم Delirium - گروه‌های برنامه و پیکربندی برای یک رایانه جدید",
-    "BitLocker، تم Dark با رنگ تأکید نارنجی - حفاظت، محافظ‌های کلید و پشتیبان‌گیری کلید بازیابی",
-    "برنامه‌های نصب‌شده، تم Black با رنگ تأکید سبز - با بزرگ‌نمایی 125% برنامه",
-    "مشکلات دستگاه، تم Dark با رنگ تأکید سرخابی - دستگاه‌هایی که کد مشکل دارند",
-    "حریم خصوصی، تم Black با رنگ تأکید زرد - تنظیمات و مجوزهای برنامه‌ها"
+    "سرویس‌های اصلی Windows، تم تیره با رنگ تأکید سبز - با بزرگ‌نمایی 110% برنامه",
+    "خروجی خام، تم سیاه با رنگ تأکید فیروزه‌ای - منوی کلیک راست یک کادر متن روی گزارش کامل اسکن سیستم",
+    "پاکسازی، تم سیاه با رنگ تأکید بنفش - صفحه ابزار با گزارش فعالیت باز",
+    "راه‌اندازی اولیه، تم هذیان - گروه‌های برنامه و پیکربندی برای یک رایانه جدید",
+    "BitLocker، تم تیره با رنگ تأکید نارنجی - حفاظت، محافظ‌های کلید و پشتیبان‌گیری کلید بازیابی",
+    "برنامه‌های نصب‌شده، تم سیاه با رنگ تأکید سبز - با بزرگ‌نمایی 125% برنامه",
+    "مشکلات دستگاه، تم تیره با رنگ تأکید سرخابی - دستگاه‌هایی که کد مشکل دارند",
+    "حریم خصوصی، تم سیاه با رنگ تأکید زرد - تنظیمات و مجوزهای برنامه‌ها"
   ],
   "fr": [
     "Windows Update, thème Noir avec l'accentuation rouge - une ligne pour chaque vérification",
@@ -99,16 +99,16 @@
     "פרטיות, ערכת נושא שחורה עם הדגשה צהובה - הגדרות והרשאות יישומים"
   ],
   "hi": [
-    "Windows Update, लाल एक्सेंट वाली Black थीम - हर जाँच के लिए एक पंक्ति",
+    "Windows Update, लाल एक्सेंट वाली काली थीम - हर जाँच के लिए एक पंक्ति",
     "प्रिंटिंग, 98SE थीम - साइडबार का राइट-क्लिक मेनू",
-    "मुख्य Windows सेवाएँ, हरे एक्सेंट वाली Dark थीम - 110% ऐप ज़ूम पर",
-    "कच्चा आउटपुट, हरा-नीला एक्सेंट वाली Black थीम - पूरे सिस्टम स्कैन लॉग के ऊपर एक टेक्स्ट बॉक्स का राइट-क्लिक मेनू",
-    "सफ़ाई, बैंगनी एक्सेंट वाली Black थीम - खुले गतिविधि लॉग के साथ टूल का पेज",
-    "ऑनबोर्डिंग, Delirium थीम - नए कंप्यूटर के लिए ऐप्लिकेशन और कॉन्फ़िगरेशन समूह",
-    "BitLocker, नारंगी एक्सेंट वाली Dark थीम - सुरक्षा, कुंजी रक्षक और पुनर्प्राप्ति कुंजी बैकअप",
-    "इंस्टॉल किए गए ऐप्लिकेशन, हरे एक्सेंट वाली Black थीम - 125% ऐप ज़ूम पर",
-    "डिवाइस समस्याएँ, मैजेंटा एक्सेंट वाली Dark थीम - समस्या कोड वाले डिवाइस",
-    "गोपनीयता, पीले एक्सेंट वाली Black थीम - सेटिंग और ऐप अनुमतियाँ"
+    "मुख्य Windows सेवाएँ, हरे एक्सेंट वाली गहरी थीम - 110% ऐप ज़ूम पर",
+    "कच्चा आउटपुट, हरे-नीले एक्सेंट वाली काली थीम - पूरे सिस्टम स्कैन लॉग के ऊपर एक टेक्स्ट बॉक्स का राइट-क्लिक मेनू",
+    "सफ़ाई, बैंगनी एक्सेंट वाली काली थीम - खुले गतिविधि लॉग के साथ टूल का पेज",
+    "ऑनबोर्डिंग, प्रलाप थीम - नए कंप्यूटर के लिए ऐप्लिकेशन और कॉन्फ़िगरेशन समूह",
+    "BitLocker, नारंगी एक्सेंट वाली गहरी थीम - सुरक्षा, कुंजी रक्षक और पुनर्प्राप्ति कुंजी बैकअप",
+    "इंस्टॉल किए गए ऐप्लिकेशन, हरे एक्सेंट वाली काली थीम - 125% ऐप ज़ूम पर",
+    "डिवाइस समस्याएँ, मैजेंटा एक्सेंट वाली गहरी थीम - समस्या कोड वाले डिवाइस",
+    "गोपनीयता, पीले एक्सेंट वाली काली थीम - सेटिंग और ऐप अनुमतियाँ"
   ],
   "hu": [
     "Windows Update, Fekete téma vörös kiemelőszínnel - minden ellenőrzés külön sorban",
@@ -123,16 +123,16 @@
     "Adatvédelem, Fekete téma sárga kiemelőszínnel - beállítások és alkalmazásengedélyek"
   ],
   "id": [
-    "Windows Update, tema Black dengan aksen merah - satu baris untuk setiap pemeriksaan",
+    "Windows Update, tema Hitam dengan aksen merah - satu baris untuk setiap pemeriksaan",
     "Pencetakan, tema 98SE - menu klik kanan bilah samping",
-    "Layanan inti Windows, tema Dark dengan aksen hijau - pada zoom aplikasi 110%",
-    "Keluaran mentah, tema Black dengan aksen hijau kebiruan - menu klik kanan kotak teks di atas log pemindaian sistem penuh",
-    "Pembersihan, tema Black dengan aksen ungu - halaman alat dengan log aktivitas terbuka",
+    "Layanan inti Windows, tema Gelap dengan aksen hijau - pada zoom aplikasi 110%",
+    "Keluaran mentah, tema Hitam dengan aksen hijau kebiruan - menu klik kanan kotak teks di atas log pemindaian sistem penuh",
+    "Pembersihan, tema Hitam dengan aksen ungu - halaman alat dengan log aktivitas terbuka",
     "Onboarding, tema Delirium - grup aplikasi dan konfigurasi untuk komputer baru",
-    "BitLocker, tema Dark dengan aksen oranye - perlindungan, pelindung kunci, dan pencadangan kunci pemulihan",
-    "Aplikasi terinstal, tema Black dengan aksen hijau - pada zoom aplikasi 125%",
-    "Masalah perangkat, tema Dark dengan aksen magenta - perangkat dengan kode masalah",
-    "Privasi, tema Black dengan aksen kuning - pengaturan dan izin aplikasi"
+    "BitLocker, tema Gelap dengan aksen oranye - perlindungan, pelindung kunci, dan pencadangan kunci pemulihan",
+    "Aplikasi terinstal, tema Hitam dengan aksen hijau - pada zoom aplikasi 125%",
+    "Masalah perangkat, tema Gelap dengan aksen magenta - perangkat dengan kode masalah",
+    "Privasi, tema Hitam dengan aksen kuning - pengaturan dan izin aplikasi"
   ],
   "it": [
     "Windows Update, tema Nero con accento rosso - una riga per ogni controllo",

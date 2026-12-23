@@ -121,7 +121,7 @@
     "Есеп табылған мәселелер санынан басталады, одан кейін әр тексеруге бір жолдан берілген кесте келеді: күйі, атауы және не тапқаны. <strong>Техникалық мәліметтер</strong> қалғанын ашады:"
   ],
   "ko": [
-    "Home, 12개 영역, 기록은 사이드바의 탭이며, 열린 탭은 해당 페이지와 이어집니다. Home에는 PC 그림 위에 얼마나 검사했고 무엇을 발견했는지가 표시되며, 문제가 있는 부분을 클릭하면 KillerBench가 검사합니다. 영역 페이지에는 검사 목록이 표시되고, 여는 검사마다 옵션이 담긴 전용 탭이 생깁니다. 기록의 행은 그 자리에서 열리며 전체 보고서와 원시 출력 버튼이 있습니다. Ctrl+K는 도구, 진단 영역, 불러온 증거를 별도의 그룹으로 검색하고, Ctrl+1부터 Ctrl+3까지는 각각 Home, 현재 영역, 기록을 엽니다.",
+    "홈, 12개 영역, 기록은 사이드바의 탭이며, 열린 탭은 해당 페이지와 이어집니다. 홈에는 PC 그림 위에 얼마나 검사했고 무엇을 발견했는지가 표시되며, 문제가 있는 부분을 클릭하면 KillerBench가 검사합니다. 영역 페이지에는 검사 목록이 표시되고, 여는 검사마다 옵션이 담긴 전용 탭이 생깁니다. 기록의 행은 그 자리에서 열리며 전체 보고서와 원시 출력 버튼이 있습니다. Ctrl+K는 도구, 진단 영역, 불러온 증거를 별도의 그룹으로 검색하고, Ctrl+1부터 Ctrl+3까지는 각각 홈, 현재 영역, 기록을 엽니다.",
     "KillerBench는 한 번에 한 페이지를 표시합니다. 사이드바에서 섹션을 선택하고, 도구 옵션을 설정하고, 같은 자리에서 출력을 읽습니다.",
     "출력은 도구 옵션이 있던 자리에 열립니다. F2를 누르면 표시하거나 숨깁니다. 두 가지 보기가 있습니다.",
     "활동 로그는 페이지 아래, 앱 버튼 옆에 열리며 이 세션에서 KillerBench가 수행한 작업을 기록합니다. F3을 누르면 표시하거나 숨깁니다.",
@@ -169,7 +169,7 @@
     "Poročilo se začne s številom najdenih težav, sledi pa preglednica z eno vrstico za vsako preverjanje: njegovo stanje, ime in kaj je našlo. <strong>Tehnične podrobnosti</strong> odprejo preostanek:"
   ],
   "sv": [
-    "Home, de tolv områdena och Historik är flikar i sidofältet, och den öppna fliken går ihop med sin sida. Home visar hur mycket som har kontrollerats och vad som hittades, ovanför en bild av en dator: klicka på den del som krånglar, så kontrollerar KillerBench den. En områdessida listar sina kontroller, och varje kontroll du öppnar får en egen flik med sina alternativ. Rader i Historik öppnas på plats, med knapparna Fullständig rapport och Rå utdata. Ctrl+K söker i verktyg, diagnostikområden och inlästa bevis i separata grupper, och Ctrl+1 till Ctrl+3 öppnar Home, aktuellt område och Historik.",
+    "Hem, de tolv områdena och Historik är flikar i sidofältet, och den öppna fliken går ihop med sin sida. Hem visar hur mycket som har kontrollerats och vad som hittades, ovanför en bild av en dator: klicka på den del som krånglar, så kontrollerar KillerBench den. En områdessida listar sina kontroller, och varje kontroll du öppnar får en egen flik med sina alternativ. Rader i Historik öppnas på plats, med knapparna Fullständig rapport och Rå utdata. Ctrl+K söker i verktyg, diagnostikområden och inlästa bevis i separata grupper, och Ctrl+1 till Ctrl+3 öppnar Hem, aktuellt område och Historik.",
     "KillerBench visar en sida i taget: välj ett avsnitt i sidofältet, ställ in verktygets alternativ och läs dess utdata på samma plats.",
     "Utdata öppnas i stället för verktygets alternativ. Tryck på F2 för att visa eller dölja dem. De har två vyer.",
     "Aktivitetsloggen öppnas under sidan, bredvid appknapparna, och registrerar vad KillerBench har gjort under den här sessionen. Tryck på F3 för att visa eller dölja den.",
