@@ -19,6 +19,7 @@ internal static class LinuxCommands
           killerbench-cli report FILE [--area NAME]...     a scan, saved as FILE.html or FILE.txt
           killerbench-cli repair list                      the repairs for this system
           killerbench-cli repair ID [--execute]            what a repair would do, or do it
+          killerbench-cli repair ID --option NAME=VALUE    the same for the one you pick
           killerbench-cli review [RECORD]                  repairs that nothing has confirmed
 
         With --deeper, scan, check and report also ask for your password and look as root.

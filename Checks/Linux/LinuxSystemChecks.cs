@@ -20,7 +20,9 @@ internal static class LinuxSystemChecks
     private static async Task StarterAsync(string tools)
     {
         Script("words", "echo \"$LC_ALL|$LANGUAGE|$LD_PRELOAD|$HOME|$1|$(cat)\"; pwd; echo oops >&2; exit 3");
-        Script("slow", "sleep 20; echo late > \"$1\"");
+        // Other programs on this computer sleep too, so this one has a time that nobody else picks.
+        string nap = "20." + Random.Shared.Next(100_000, 999_999);
+        Script("slow", "sleep " + nap + "; echo late > \"$1\"");
         Script("steady", "sleep 1; echo working; sleep 1; echo done > \"$1\"");
         Script("chatty", "yes 0123456789012345678901234567890123456789 | head -c 9000000");
         var system = new LinuxSystem([tools]);
@@ -45,8 +47,12 @@ internal static class LinuxSystemChecks
 
         string late = Path.Combine(tools, "late.txt"), done = Path.Combine(tools, "done.txt");
         var watch = Stopwatch.StartNew();
-        Require((await WhyAsync(new("slow", late) { Limit = TimeSpan.FromMilliseconds(300) })).Contains("didn't answer", StringComparison.Ordinal) && watch.Elapsed < TimeSpan.FromSeconds(5), "A slow reader is given up in time.");
-        Require(Process.GetProcessesByName("sleep").All(process => process.StartTime < DateTime.Now.AddSeconds(-15)) , "The slow reader and what it started are ended.");
+        var given = WhyAsync(new("slow", late) { Limit = TimeSpan.FromSeconds(1) });
+        while (!Naps() && !given.IsCompleted) await Task.Delay(20);
+        Require(!given.IsCompleted, "The slow reader has started something.");
+        Require((await given).Contains("didn't answer", StringComparison.Ordinal) && watch.Elapsed < TimeSpan.FromSeconds(5), "A slow reader is given up in time.");
+        while (Naps() && watch.Elapsed < TimeSpan.FromSeconds(10)) await Task.Delay(20);
+        Require(!Naps(), "The slow reader and what it started are ended.");
         // A tool that changes something is waited for. Its time limit only says that it takes long, and canceling comes too late.
         int reports = 0;
         using (var cancel = new CancellationTokenSource(500))
@@ -88,6 +94,13 @@ internal static class LinuxSystemChecks
             catch (IncompleteException error) { return error.Message; }
             throw new Exception(call.Tool + " should not have given an answer.");
         }
+
+        bool Naps() => Directory.EnumerateDirectories("/proc").Any(process =>
+        {
+            try { return char.IsAsciiDigit(process[^1]) && File.ReadAllText(process + "/cmdline") == "sleep\0" + nap + "\0"; }
+            // It ended while it was read.
+            catch (IOException) { return false; }
+        });
 
         void Script(string name, string text)
         {
