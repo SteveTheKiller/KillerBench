@@ -84,7 +84,7 @@
   <sys:String x:Key="Str_Theme_Sepulchre">무덤</sys:String>
   <sys:String x:Key="Str_Theme_Delirium">섬망</sys:String>
   <sys:String x:Key="Str_Theme_Mourning">애도</sys:String>
-  <sys:String x:Key="Str_Theme_TrashPolka">Trash Polka</sys:String>
+  <sys:String x:Key="Str_Theme_TrashPolka">트래시 폴카</sys:String>
   <sys:String x:Key="Str_Theme_FilmGrain">필름 그레인</sys:String>
   <sys:String x:Key="Str_Findings">발견 사항</sys:String>
   <sys:String x:Key="Str_LoadDemo">데모 불러오기</sys:String>
@@ -653,7 +653,7 @@
   <sys:String x:Key="Str_QA_Desktop">바탕 화면</sys:String>
   <sys:String x:Key="Str_QA_Documents">문서</sys:String>
   <sys:String x:Key="Str_QA_Downloads">다운로드</sys:String>
-  <sys:String x:Key="Str_QA_Home">Home</sys:String>
+  <sys:String x:Key="Str_QA_Home">홈</sys:String>
   <sys:String x:Key="Str_QA_LocalDisk">로컬 디스크</sys:String>
   <sys:String x:Key="Str_QA_Music">음악</sys:String>
   <sys:String x:Key="Str_QA_Videos">비디오</sys:String>
@@ -1399,7 +1399,7 @@
   <sys:String x:Key="Str_Workspace_Investigate">조사</sys:String>
   <sys:String x:Key="Str_Workspace_Tools">도구</sys:String>
   <sys:String x:Key="Str_Workspace_History">기록</sys:String>
-  <sys:String x:Key="Str_Workspace_Home">Home</sys:String>
+  <sys:String x:Key="Str_Workspace_Home">홈</sys:String>
   <sys:String x:Key="Str_Output_Back">뒤로</sys:String>
   <sys:String x:Key="Str_Workspace_SystemMap">한눈에 보는 시스템</sys:String>
   <sys:String x:Key="Str_Workspace_MapHint">문제가 있는 PC 부분을 클릭하면 KillerBench가 검사합니다.</sys:String>

@@ -84,7 +84,7 @@
   <sys:String x:Key="Str_Theme_Sepulchre">Gravkammare</sys:String>
   <sys:String x:Key="Str_Theme_Delirium">Delirium</sys:String>
   <sys:String x:Key="Str_Theme_Mourning">Sorg</sys:String>
-  <sys:String x:Key="Str_Theme_TrashPolka">Trash Polka</sys:String>
+  <sys:String x:Key="Str_Theme_TrashPolka">Skräppolka</sys:String>
   <sys:String x:Key="Str_Theme_FilmGrain">Filmkorn</sys:String>
   <sys:String x:Key="Str_Findings">Fynd</sys:String>
   <sys:String x:Key="Str_LoadDemo">Läs in demo</sys:String>
@@ -653,7 +653,7 @@
   <sys:String x:Key="Str_QA_Desktop">Skrivbord</sys:String>
   <sys:String x:Key="Str_QA_Documents">Dokument</sys:String>
   <sys:String x:Key="Str_QA_Downloads">Hämtade filer</sys:String>
-  <sys:String x:Key="Str_QA_Home">Home</sys:String>
+  <sys:String x:Key="Str_QA_Home">Hem</sys:String>
   <sys:String x:Key="Str_QA_LocalDisk">Lokal disk</sys:String>
   <sys:String x:Key="Str_QA_Music">Musik</sys:String>
   <sys:String x:Key="Str_QA_Videos">Videor</sys:String>
@@ -1399,7 +1399,7 @@
   <sys:String x:Key="Str_Workspace_Investigate">Undersök</sys:String>
   <sys:String x:Key="Str_Workspace_Tools">Verktyg</sys:String>
   <sys:String x:Key="Str_Workspace_History">Historik</sys:String>
-  <sys:String x:Key="Str_Workspace_Home">Home</sys:String>
+  <sys:String x:Key="Str_Workspace_Home">Hem</sys:String>
   <sys:String x:Key="Str_Output_Back">Bakåt</sys:String>
   <sys:String x:Key="Str_Workspace_SystemMap">Ditt system i korthet</sys:String>
   <sys:String x:Key="Str_Workspace_MapHint">Klicka på den del av datorn som krånglar, så kontrollerar KillerBench den.</sys:String>

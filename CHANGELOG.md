@@ -17,6 +17,7 @@
 - Chinese, Japanese and Korean characters in titles and headings match the size of the Latin letters beside them.
 - On the Light theme, yellow and orange text gets its gray outline as soon as the theme is chosen, instead of staying pale.
 - In Trash Polka, the footer and the buttons keep their part of the picture when the window is resized or a page scrolls.
+- The Trash Polka theme's name is translated in every language, and so are the other theme names in Hindi, Indonesian and Persian and the Home tab in Korean and Swedish.
 
 ### Changed
 
