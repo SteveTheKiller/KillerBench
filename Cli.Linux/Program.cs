@@ -9,4 +9,6 @@ if (!OperatingSystem.IsLinux())
 using var stop = new CancellationTokenSource();
 Console.CancelKeyPress += (_, pressed) => { pressed.Cancel = true; stop.Cancel(); };
 var system = new LinuxSystem();
-return await LinuxCommands.RunAsync(args, system, new RepairHands(system, new HelperClient(system), RepairHands.FolderOf(system)), Console.Out, Console.Error, stop.Token);
+// The width is read for every line, because the window can change its size meanwhile. A file or another program has none, and its lines stay whole.
+TextWriter output = new TerminalWriter(Console.Out, LinuxSystem.OutputColumns), error = new TerminalWriter(Console.Error, LinuxSystem.ErrorColumns);
+return await LinuxCommands.RunAsync(args, system, new RepairHands(system, new HelperClient(system), RepairHands.FolderOf(system)), output, error, stop.Token);

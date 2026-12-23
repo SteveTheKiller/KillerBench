@@ -8,7 +8,7 @@ namespace KillerBench.Engine.Linux;
 [SupportedOSPlatform("linux")]
 internal static partial class LinuxNative
 {
-    private const int CurrentFolder = -100, BasicFacts = 0x7ff, NotThere = 2, NotAFolder = 20, NotAllowed = 13;
+    private const int CurrentFolder = -100, BasicFacts = 0x7ff, NotThere = 2, NotAFolder = 20, NotAllowed = 13, AskSize = 0x5413;
 
     [LibraryImport("libc", EntryPoint = "geteuid")]
     internal static partial uint UserId();
@@ -18,6 +18,14 @@ internal static partial class LinuxNative
 
     [LibraryImport("libc", EntryPoint = "statx", SetLastError = true, StringMarshalling = StringMarshalling.Utf8)]
     private static partial int ReadFacts(int folder, string path, int flags, uint wanted, out Facts facts);
+
+    [LibraryImport("libc", EntryPoint = "ioctl")]
+    private static partial int ReadSize(int stream, nuint question, out TerminalSize size);
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct TerminalSize { public ushort Rows, Columns, Width, Height; }
+
+    internal static int ColumnsOf(int stream) => ReadSize(stream, AskSize, out var size) == 0 ? size.Columns : 0;
 
     // struct statvfs of 64-bit Linux. The tail is reserved space, larger than any C library uses.
     [StructLayout(LayoutKind.Sequential)]

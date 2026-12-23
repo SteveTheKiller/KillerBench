@@ -175,7 +175,7 @@ internal static partial class StorageChecks
             else await found.ReadAsync(() => LvmAsync(system, found, token)).ConfigureAwait(false);
         }
         if (!any && found.Count == 0) return Evidence.Absent($"This computer has no RAID and no LVM pool.");
-        return found.Result($"Every RAID and every LVM pool is complete.", names => $"These need attention: {names}.", $"Back up what matters before you change anything. See the details with: cat /proc/mdstat, or sudo lvs");
+        return found.Result($"Every RAID and every LVM pool is complete.", names => $"These need attention: {names}.", $"Back up what matters before you change anything. See the details with: cat /proc/mdstat, or with: sudo lvs");
     }
 
     private static async Task LvmAsync(ILinuxSystem system, Evidence found, CancellationToken token)

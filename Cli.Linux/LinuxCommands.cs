@@ -75,18 +75,21 @@ internal static class LinuxCommands
         async Task<int> ShowAsync(IReadOnlyList<LinuxCheck> checks, bool json, bool deeper)
         {
             var result = await LookAsync(checks, deeper).ConfigureAwait(false);
-            output.WriteLine(json ? LinuxJson.Write(result) : ScanText.Write(result));
-            if (!json) repairs.Offer(result);
+            if (json) Json(LinuxJson.Write(result));
+            else { output.WriteLine(ScanText.Write(result)); repairs.Offer(result); }
             return Code(result);
         }
+
+        // A program reads it, also when someone looks at it on a terminal.
+        void Json(string text) => (output is TerminalWriter terminal ? terminal.Plain : output).WriteLine(text);
 
         async Task<int> SymptomAsync(string id, bool json)
         {
             if (LinuxSymptoms.Catalog.FindSymptom(id) is null) throw new UsageException("There is no problem named '" + id + "'. See: killerbench-cli symptom list");
             var result = await LinuxSymptoms.RunAsync(id, system, token: token).ConfigureAwait(false);
             token.ThrowIfCancellationRequested();
-            output.WriteLine(json ? LinuxJson.Write(result.Report) : LinuxSymptoms.Text(result));
-            if (!json) repairs.Offer(result.Scan);
+            if (json) Json(LinuxJson.Write(result.Report));
+            else { output.WriteLine(LinuxSymptoms.Text(result)); repairs.Offer(result.Scan); }
             return result.Report.GetExitCode();
         }
 

@@ -13,6 +13,7 @@
     <ProjectReference Include="../Engine.Linux/KillerBench.Engine.Linux.csproj" />
     <Compile Include="../Cli.Linux/LinuxCommands.cs" Link="LinuxCommands.cs" />
     <Compile Include="../Cli.Linux/RepairCommands.cs" Link="LinuxRepairCommands.cs" />
+    <Compile Include="../Cli.Linux/TerminalText.cs" Link="LinuxTerminalText.cs" />
   </ItemGroup>
   <!-- Application-relative font URIs resolve against this executable during hosted captures.
        Link the production font bytes at their production paths without changing app resources. -->

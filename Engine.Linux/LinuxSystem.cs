@@ -60,4 +60,9 @@ public sealed class LinuxSystem : ILinuxSystem
     public FileFacts? Facts(string path) => LinuxNative.FactsOf(path);
     public string? LinkTarget(string path) => new FileInfo(path).LinkTarget;
     public DiskSpace Space(string mountPoint) => LinuxNative.SpaceOf(mountPoint);
+
+    /// <summary>How wide the terminal is that shows the output, and 0 when it goes to a file or another program.</summary>
+    public static int OutputColumns() => LinuxNative.ColumnsOf(1);
+    /// <summary>The same for the errors.</summary>
+    public static int ErrorColumns() => LinuxNative.ColumnsOf(2);
 }
