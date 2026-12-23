@@ -5,6 +5,7 @@ Directory.CreateDirectory(scratch);
 try
 {
     await RecipeRecordFormatChecks.RunAsync(scratch);
+    await RecipeEngineChecks.RunAsync(scratch);
     await RecipeOperationChecks.RunAsync();
     await RecipeOperationChecks.RunFileAsync(scratch);
     return 0;

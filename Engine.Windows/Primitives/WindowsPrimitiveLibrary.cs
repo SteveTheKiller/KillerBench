@@ -7,7 +7,7 @@ public static class WindowsPrimitiveLibrary
 {
     public const string Platform = "Windows";
 
-    public static PrimitiveLibrary Create() => new PrimitiveLibrary(Platform) { BootIdentity = WindowsBootIdentity.Read }
+    public static PrimitiveLibrary Create() => new PrimitiveLibrary(Platform) { SystemName = "Windows", BootIdentity = WindowsBootIdentity.Read }
         .AddProbe(new WindowsServiceCheckProbe())
         .AddProbe(new WindowsServiceRunningProbe())
         .AddProbe(new WindowsRegistryValueProbe())

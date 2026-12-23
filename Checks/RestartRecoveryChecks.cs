@@ -28,7 +28,8 @@ internal static class RestartRecoveryChecks
         ActionResult Outcome() => new(true, true, "") { RestartRequired = true };
         Func<ActionResult> action = Outcome;
         string? bootIdentity = "boot-one";
-        var library = new PrimitiveLibrary("Fixture").AddProbe(new StateProbe(() => state)).AddAction(new CountingAction(() => { dispatches++; return action(); }));
+        // The name comes from the real Windows library, so this also proves that Windows keeps its wording.
+        var library = new PrimitiveLibrary("Fixture") { SystemName = WindowsPrimitiveLibrary.Create().SystemName }.AddProbe(new StateProbe(() => state)).AddAction(new CountingAction(() => { dispatches++; return action(); }));
         Task<RecipeRunResult> Run(DateTimeOffset bootTime, bool authorize = true) =>
             new RecipeRunner(library, new MemoryRecipeJournal(), new FileRecipeOperationStore(root))
                 .RunAsync(recipe, new RecipeRunOptions { AuthorizeRepair = authorize, BootTimeUtc = () => bootTime, BootIdentity = () => bootIdentity });

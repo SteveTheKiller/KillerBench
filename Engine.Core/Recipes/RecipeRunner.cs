@@ -90,7 +90,7 @@ public sealed class RecipeRunner(PrimitiveLibrary library, IRecipeJournal journa
                 finally { operation.Dispose(); }
             }
         }
-        return computed!;
+        return computed;
 
         async Task<RecipeRunResult> RunCoreAsync()
         {
@@ -107,7 +107,7 @@ public sealed class RecipeRunner(PrimitiveLibrary library, IRecipeJournal journa
                         return Result(RecipeRunOutcome.Unknown, "A prior operation for this recipe is unresolved. Current detection is read-only evidence and cannot establish that the earlier operation has stopped. No new repair was dispatched; operation-specific recovery review is required.", uncertain: true);
                     string? currentBoot = ReadBootIdentity(options);
                     if (string.IsNullOrWhiteSpace(currentBoot) || string.Equals(currentBoot, restart.RestartRequiredBootIdentity, StringComparison.Ordinal))
-                        return Result(RecipeRunOutcome.Unknown, "The earlier repair is waiting for a restart. Restart Windows, then run this again; KillerBench verifies it without repeating it.", uncertain: true);
+                        return Result(RecipeRunOutcome.Unknown, "The earlier repair is waiting for a restart. Restart " + library.SystemName + ", then run this again; KillerBench verifies it without repeating it.", uncertain: true);
                     var recoveryProbe = recipe.RestartVerify ?? recipe.Verify ?? recipe.Detect;
                     if (recipe.RestartVerify is not null)
                     {
@@ -118,7 +118,7 @@ public sealed class RecipeRunner(PrimitiveLibrary library, IRecipeJournal journa
                     var afterRestart = await ProbeAsync("verify", recoveryProbe, recipe.InspectionTimeout, token).ConfigureAwait(false);
                     probes.Add(afterRestart);
                     if (afterRestart.Evaluation.Verdict is not (ProbeVerdict.Clear or ProbeVerdict.Information))
-                        return Result(RecipeRunOutcome.NeedsAttention, "Windows restarted, but verification did not confirm the earlier repair: " + afterRestart.Evaluation.Detail +
+                        return Result(RecipeRunOutcome.NeedsAttention, char.ToUpperInvariant(library.SystemName[0]) + library.SystemName[1..] + " restarted, but verification did not confirm the earlier repair: " + afterRestart.Evaluation.Detail +
                             " The action was not repeated and the record stays open; review before retrying.", uncertain: true);
                     await RecordAsync(recipe, RecipeJournalStage.Verified, "Verified after the restart without repeating the action: " + afterRestart.Evaluation.Detail, afterRestart.Result.Raw).ConfigureAwait(false);
                     await restart.CompleteAsync(token).ConfigureAwait(false);
@@ -227,9 +227,9 @@ public sealed class RecipeRunner(PrimitiveLibrary library, IRecipeJournal journa
                     try { await operation.RecordRestartRequiredAsync(dispatchBootIdentity, actionResult.RecoveryParameters, CancellationToken.None).ConfigureAwait(false); }
                     catch (Exception error) when (error is IOException or UnauthorizedAccessException)
                     {
-                        return Result(RecipeRunOutcome.RestartRequired, "The repair requires a restart, but its recovery record could not be updated. Restart Windows, then review this repair before running it again.", actionResult);
+                        return Result(RecipeRunOutcome.RestartRequired, "The repair requires a restart, but its recovery record could not be updated. Restart " + library.SystemName + ", then review this repair before running it again.", actionResult);
                     }
-                    return Result(RecipeRunOutcome.RestartRequired, "The repair requires a restart before it can be verified. Restart Windows, then run this again; KillerBench verifies it without repeating it.", actionResult);
+                    return Result(RecipeRunOutcome.RestartRequired, "The repair requires a restart before it can be verified. Restart " + library.SystemName + ", then run this again; KillerBench verifies it without repeating it.", actionResult);
                 }
 
                 token.ThrowIfCancellationRequested();

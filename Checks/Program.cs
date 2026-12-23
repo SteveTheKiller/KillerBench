@@ -246,6 +246,7 @@ internal static class Program
                 try
                 {
                     RecipeRecordFormatChecks.RunAsync(scratch).GetAwaiter().GetResult();
+                    RecipeEngineChecks.RunAsync(scratch).GetAwaiter().GetResult();
                     RecipeOperationChecks.RunAsync().GetAwaiter().GetResult();
                     RecipeOperationChecks.RunFileAsync(scratch).GetAwaiter().GetResult();
                     RestartRecoveryChecks.RunAsync(scratch).GetAwaiter().GetResult();
@@ -1042,6 +1043,7 @@ internal static class Program
             CheckEvidence(scratch).GetAwaiter().GetResult();
             AggregateCancellationChecks.RunAsync(scratch).GetAwaiter().GetResult();
             RecipeRecordFormatChecks.RunAsync(scratch).GetAwaiter().GetResult();
+            RecipeEngineChecks.RunAsync(scratch).GetAwaiter().GetResult();
             RecipeOperationChecks.RunAsync().GetAwaiter().GetResult();
             RecipeOperationChecks.RunFileAsync(scratch).GetAwaiter().GetResult();
             RestartRecoveryChecks.RunAsync(scratch).GetAwaiter().GetResult();

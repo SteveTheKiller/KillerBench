@@ -12,6 +12,6 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../../Engine.Core/KillerBench.Engine.Core.csproj" />
-    <Compile Include="../RecipeRecordFormatChecks.cs;../RecipeOperationChecks.cs" />
+    <Compile Include="../RecipeRecordFormatChecks.cs;../RecipeOperationChecks.cs;../RecipeEngineChecks.cs" />
   </ItemGroup>
 </Project>
