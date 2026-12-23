@@ -226,7 +226,7 @@ internal static partial class PackageChecks
         var found = new Evidence();
         found.Read(() =>
         {
-            string running = system.ReadText("/proc/sys/kernel/osrelease").Trim();
+            string running = Kernels.Running(system);
             if (Kernels.Installed(system) is [.., var newest] && newest != running) found.Found("kernel", "kernel " + newest + " (now running: " + running + ")");
         });
         if (system.Exists("/run/reboot-required"))

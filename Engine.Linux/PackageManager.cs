@@ -79,6 +79,18 @@ internal static class Kernels
     /// <summary>Where the startup file (initramfs) of a kernel can be: Debian and Ubuntu, Fedora, openSUSE.</summary>
     public static IReadOnlyList<string> StartupFiles(string version) => ["/boot/initrd.img-" + version, "/boot/initramfs-" + version + ".img", "/boot/initrd-" + version];
 
+    public static string Running(ILinuxSystem system) => system.ReadText("/proc/sys/kernel/osrelease").Trim();
+
+    /// <summary>The smallest startup file has a few megabytes. Less than this was cut off while it was written.</summary>
+    private const long SmallestStartupFile = 100_000;
+
+    /// <summary>The startup file of this kernel, and whether it can be complete. Null when there is none.</summary>
+    public static (string Path, bool Whole)? StartupFile(ILinuxSystem system, string version)
+    {
+        foreach (string path in StartupFiles(version)) if (system.Facts(path) is { } file) return (path, file.Size >= SmallestStartupFile);
+        return null;
+    }
+
     /// <summary>Whether one more startup file fits where they are kept. It will be about as large as the largest one. True when there is none to compare with.</summary>
     public static bool HasRoomForStartupFile(ILinuxSystem system)
     {

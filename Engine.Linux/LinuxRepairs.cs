@@ -47,7 +47,7 @@ public static class LinuxRepairs
 {
     private const string Target = "target";
 
-    public static IReadOnlyList<LinuxRepair> All { get; } = [ServiceRepairs.Restart, .. NetworkRepairs.All, ClockRepair.TurnOn, .. DeviceRepairs.All, SignInRepair.MoveAside, .. SpaceRepairs.All, .. PackageRepairs.All, ReinstallRepair.Again];
+    public static IReadOnlyList<LinuxRepair> All { get; } = [ServiceRepairs.Restart, .. NetworkRepairs.All, ClockRepair.TurnOn, .. DeviceRepairs.All, SignInRepair.MoveAside, .. SpaceRepairs.All, .. PackageRepairs.All, ReinstallRepair.Again, .. StartupRepairs.All];
 
     public static LinuxRepair? Find(string id) => All.FirstOrDefault(repair => repair.Id == id);
 
