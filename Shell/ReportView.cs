@@ -8,8 +8,8 @@ namespace KillerBench.Shell;
 public partial class MainWindow
 {
     private bool reportAvailable;
-    // The last readable report, kept so a language change can render it again in the new language.
-    private (WorkflowResult Result, string? Title)? lastReport;
+    // Builds the readable report that is shown once more, so a language change can show it in the new language.
+    private Action? rebuildReport;
 
     // The right sidebar holds all output: the readable report and the raw technical log.
     private void OnConsoleView(object sender, RoutedEventArgs e)
@@ -37,7 +37,7 @@ public partial class MainWindow
     private void ClearWorkflowReport()
     {
         reportAvailable = false;
-        lastReport = null;
+        rebuildReport = null;
         ReportContent.Children.Clear();
         SetOutputView();
     }
@@ -54,7 +54,7 @@ public partial class MainWindow
     // Rebuilds the visible report in the current language without changing the output view.
     private void RefreshWorkflowReportLanguage()
     {
-        if (reportAvailable && lastReport is { } report) BuildWorkflowReport(report.Result, report.Title);
+        if (reportAvailable) rebuildReport?.Invoke();
     }
 
     // What the report is about, in the current language: the check it ran, or the title a focused review gave it.
@@ -65,7 +65,7 @@ public partial class MainWindow
     {
         bool demo = result.Machine == DemoWorkflow.MachineName;
         reportAvailable = true;
-        lastReport = (result, title);
+        rebuildReport = () => BuildWorkflowReport(result, title);
         ReportContent.Children.Clear();
         string reportTitle = ResultTitle(result, title);
 

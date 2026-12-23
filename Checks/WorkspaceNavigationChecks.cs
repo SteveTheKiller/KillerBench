@@ -429,8 +429,8 @@ internal static class WorkspaceNavigationChecks
         Search("network");
         Require(((System.ComponentModel.ICollectionView)results.ItemsSource).Groups!
             .Cast<System.Windows.Data.CollectionViewGroup>().Select(group => group.Name.ToString())
-            .SequenceEqual(new[] { "Diagnostic areas", "Tools", "Evidence" }),
-            "One query groups matching diagnostic areas, tools and loaded evidence.");
+            .SequenceEqual(new[] { "Diagnostic areas", "Tools", "Problems", "Evidence" }),
+            "One query groups matching diagnostic areas, tools, problems and loaded evidence.");
         results.SelectedItem = FromGroup("Diagnostic areas");
         Enter(results);
         Settle(window);

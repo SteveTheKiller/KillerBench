@@ -1,0 +1,104 @@
+using System.IO;
+using System.Windows;
+using System.Windows.Controls;
+using KillerBench.Controls;
+using KillerBench.Engine;
+using KillerBench.Engine.Core.Symptoms;
+using KillerBench.Engine.Windows;
+using KillerBench.Engine.Workflows;
+using KillerBench.Services;
+
+namespace KillerBench.Shell;
+
+// A problem in a person's words, found with the search at the top. It has a tab like a check: its page says what is looked at, Start
+// check looks, and the report lands under the same tab. Nothing is repaired here. A repair opens the page it belongs to.
+public partial class MainWindow
+{
+    /// <summary>Where problems and single repairs read from and write to. A check puts its own in before it opens a window.</summary>
+    internal static Func<RecipeDesk> OpenDesk { get; set; } = RecipeDesk.ForThisComputer;
+
+    private RecipeDesk Desk => field ??= OpenDesk();
+
+    private void OpenProblem(Symptom problem)
+    {
+        string key = "problem " + problem.Id;
+        var tab = checkTabs.FirstOrDefault(open => open.Key == key);
+        if (tab is null)
+        {
+            tab = CheckTab.ForProblem(key, problem);
+            checkTabs.Add(tab);
+        }
+        CheckTabs.SelectedItem = tab;
+    }
+
+    // What can be read from here. A repair that first wants to be told what to repair isn't among it.
+    private bool CanLook(Symptom problem) => WindowsProblems.Steps(problem, Desk).Any(step => !WindowsProblems.NeedsValue(step));
+
+    private void BuildProblemPage(Symptom problem)
+    {
+        PageBody.Children.Clear();
+        PageBody.Children.Add(Body(problem.Description, 13, new Thickness(0, 0, 0, 14)));
+        if (CanLook(problem))
+        {
+            PageBody.Children.Add(Heading(LocalizedText.Get("Str_Problem_Checked"), 13));
+            foreach (var step in WindowsProblems.Steps(problem, Desk).Where(step => !WindowsProblems.NeedsValue(step)))
+                PageBody.Children.Add(Body("•  " + step.Title, 13, new Thickness(0, 0, 0, 4)));
+            return;
+        }
+        PageBody.Children.Add(Heading(LocalizedText.Get("Str_Report_NextStep"), 13));
+        PageBody.Children.Add(Body(WindowsProblems.Advice(problem), 13, new Thickness(0, 0, 0, 10)));
+        if (ProblemToolButton(problem) is { } open) PageBody.Children.Add(open);
+    }
+
+    private async Task RunProblemAsync(CheckTab tab, Symptom problem)
+    {
+        if (readCancellation is not null || workflowOutputActive || RefuseForUpdate()) return;
+        using var stop = new CancellationTokenSource();
+        readCancellation = stop;
+        BeginPageRun(tab);
+        try
+        {
+            var progress = new Progress<string>(AppendWorkflowOutput);
+            bool elevated = CodeSignature.IsElevated();
+            var result = App.DemoMode ? WindowsProblems.Demo(problem, Desk, DemoWorkflow.MachineName)
+                : await Task.Run(() => WindowsProblems.RunAsync(problem.Id, Desk, elevated, progress, stop.Token));
+            RegisterPageReport(new(tab.Key, problem.Title, result.Scan) { Problem = problem, Offers = result.Offers, Stopped = result.Stopped, Advice = WindowsProblems.Advice(problem) }, WindowsProblems.Raw(result));
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidOperationException) { FailPageRun(error); }
+        finally { EndPageRun(); }
+    }
+
+    // The check that goes on where the problem's own steps end.
+    private Button? ProblemToolButton(Symptom problem)
+    {
+        if (WindowsBench.ToolFor(problem, Desk) is not { } name || WorkflowCatalog.Find(name) is not { } tool) return null;
+        var button = ResultsButton(LocalizedText.Format("Str_Tray_Open", LocalizedText.Workflow(tool.Kind)), "OutlineButton");
+        button.Click += (_, _) => OnReviewRepairOptions(tool.Kind);
+        return button;
+    }
+
+    private IEnumerable<Button> ProblemButtons(PageReport report, Symptom problem)
+    {
+        var homes = report.Scan.Checks.SelectMany(row => row.Repairs).Select(WindowsBench.HomeOf).OfType<string>().Distinct(StringComparer.Ordinal)
+            .Select(WorkflowCatalog.Find).OfType<WorkflowDefinition>().ToArray();
+        foreach (var home in homes)
+        {
+            string title = LocalizedText.Workflow(home.Kind);
+            var button = ResultsButton(LocalizedText.Format("Str_Report_ReviewWorkflowRepair", title), "PrimaryButton");
+            button.ToolTip = LocalizedText.Format("Str_Report_ReviewWorkflowRepairTip", title);
+            button.Click += (_, _) => OnReviewRepairOptions(home.Kind);
+            yield return button;
+        }
+        if (homes.Length == 0 && !report.Stopped && ProblemToolButton(problem) is { } open) yield return open;
+        var again = ResultsButton(LocalizedText.Get("Str_Results_CheckAgain"), "OutlineButton");
+        again.Click += async (_, _) =>
+        {
+            if (readCancellation is not null || workflowOutputActive) return;
+            // From History the page isn't open, and what runs always shows under its own tab.
+            ShowToolsWorkspace();
+            OpenProblem(problem);
+            if (CheckTabs.SelectedItem is CheckTab { Problem: not null } tab) await RunProblemAsync(tab, problem);
+        };
+        yield return again;
+    }
+}

@@ -246,11 +246,15 @@
   <sys:String x:Key="Str_Privacy_TurnOff">Turn off</sys:String>
   <sys:String x:Key="Str_Privacy_Apply">Apply when I select Start check</sys:String>
   <sys:String x:Key="Str_Shell_Tools">Tools</sys:String>
-  <sys:String x:Key="Str_Search_All">Search tools and evidence</sys:String>
+  <sys:String x:Key="Str_Search_All">Search problems, tools, evidence</sys:String>
   <sys:String x:Key="Str_Search_Areas">Diagnostic areas</sys:String>
+  <sys:String x:Key="Str_Search_Problems">Problems</sys:String>
+  <sys:String x:Key="Str_Problem_Checked">What gets checked</sys:String>
+  <sys:String x:Key="Str_Problem_NoCause">No cause found</sys:String>
+  <sys:String x:Key="Str_Problem_NoCauseDetail">Everything that was checked is fine, so the cause is somewhere else. The next step below says where to look.</sys:String>
   <sys:String x:Key="Str_Search_NoMatches">No matches</sys:String>
   <sys:String x:Key="Str_Search_Limit">Showing the first {0} results in each group. Refine your search.</sys:String>
-  <sys:String x:Key="Str_Search_Hint">Type to search tools and loaded evidence.</sys:String>
+  <sys:String x:Key="Str_Search_Hint">Type to search problems, tools and loaded evidence.</sys:String>
   <sys:String x:Key="Str_Guided_Title">What is getting in your way?</sys:String>
   <sys:String x:Key="Str_Guided_Hint">Pick a symptom to review the right checks.</sys:String>
   <sys:String x:Key="Str_Guided_Slow">Slow PC</sys:String>

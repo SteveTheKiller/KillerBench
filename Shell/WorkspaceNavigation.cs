@@ -226,15 +226,18 @@ public partial class MainWindow
             {
                 Summary = LocalizedStatus(result.Status),
                 Checks = result.Checks.Where(check => check.Name != NativeCapabilityCheckName)
-                    .Select(check => new HistoryCheck(DisplayReportCheckName(check.Name), Controls.LocalizedText.Choice(check.State),
-                        // Information has no tone of its own in reports; on a dark row it needs the text color to show at all.
-                        (System.Windows.Media.Brush)FindResource(check.State == CheckState.Information ? "TextBrush" : ToneBrush(check.State)))).ToArray()
+                    .Select(check => HistoryRow(DisplayReportCheckName(check.Name), check.State)).ToArray()
             }
+            : pageReports.TryGetValue(source, out var page) ? PageEntry(source, page)
             : new SessionEntry(source, source.Source == "Synthetic demonstration" ? Controls.LocalizedText.Get("Str_Content_Load_sample")
                 : System.IO.Path.GetFileName(source.Source)) { Summary = source.Source }).ToArray();
         SessionHistory.SelectedItem = SessionHistory.Items.Cast<SessionEntry>().FirstOrDefault(entry => ReferenceEquals(entry.Evidence, selected));
         HistoryEmpty.Visibility = sources.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
     }
+
+    // Information has no tone of its own in reports; on a dark row it needs the text color to show at all.
+    private HistoryCheck HistoryRow(string name, CheckState state) =>
+        new(name, Controls.LocalizedText.Choice(state), (System.Windows.Media.Brush)FindResource(state == CheckState.Information ? "TextBrush" : ToneBrush(state)));
 
     private void OnHistorySelected(object sender, SelectionChangedEventArgs e)
     {
@@ -374,13 +377,13 @@ public partial class MainWindow
         SetOutputOpen(false);
     }
 
-    private void OnOverviewCheck(object sender, RoutedEventArgs e)
+    private async void OnOverviewCheck(object sender, RoutedEventArgs e)
     {
         if (!MainGo.IsEnabled || !CanSearchWorkspace) return;
         MainAutoRepair.IsChecked = false;
         ShowToolsWorkspace();
         MainWorkflow.SelectedItem = KillerBench.Engine.Workflows.WorkflowCatalog.All.Single(tool => tool.Kind == WorkflowKind.CommonProblems);
-        OnMainGo(sender, e);
+        await StartMainWorkflowAsync(sender, e);
     }
 
     // A Home chip opens the symptom's area and runs its matching check in one step.
@@ -404,7 +407,7 @@ public partial class MainWindow
         if (part is null)
         {
             ShowToolsWorkspace();
-            OnMainGo(sender, e);
+            await StartMainWorkflowAsync(sender, e);
             return;
         }
         homeScanPart = part;

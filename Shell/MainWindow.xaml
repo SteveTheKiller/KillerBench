@@ -503,6 +503,11 @@
                   </DataTemplate></ItemsControl.ItemTemplate>
                 </ItemsControl>
               </ScrollViewer>
+              <!-- The tab of a page that isn't a check, such as a problem. The code fills it (Shell/ProblemView.cs). -->
+              <ScrollViewer x:Name="PageScroll" Style="{StaticResource OverlayScrollViewer}" Padding="0,0,10,0" Visibility="Collapsed"
+                            VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="{Binding SelectedItem.Title, ElementName=CheckTabs}">
+                <StackPanel x:Name="PageBody"/>
+              </ScrollViewer>
               <!-- A check's tab: its options, consent and the area's extra tools. Start check runs this check. -->
               <ScrollViewer x:Name="ToolScroll" Style="{StaticResource OverlayScrollViewer}" Padding="0,0,10,0"
                             VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="{Binding SelectedItem.Title, ElementName=CheckTabs}">

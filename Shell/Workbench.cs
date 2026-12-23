@@ -91,7 +91,7 @@ public partial class MainWindow
 
     private void RegisterSource(TextEvidence item)
     {
-        WorkflowSourceIdentity? identity = workflowSummaries.TryGetValue(item, out _)
+        WorkflowSourceIdentity? identity = workflowSummaries.TryGetValue(item, out _) || pageReports.TryGetValue(item, out _)
             ? workflowSourceIdentities.GetValue(item, _ => new(Guid.NewGuid())) : null;
         int old = sources.FindIndex(source => identity is not null
             ? workflowSourceIdentities.TryGetValue(source, out var previous) && previous.Id == identity.Id
@@ -127,8 +127,11 @@ public partial class MainWindow
         if (workflowSummaries.TryGetValue(selected, out var demoWorkflow) && demoWorkflow.Machine == DemoWorkflow.MachineName)
             ModeLabel.Text = Controls.LocalizedText.Get("Str_Mode_Ended");
         SearchBox.Clear();
-        if (!workflowSummaries.TryGetValue(selected, out _)) ClearWorkflowReport();
+        bool page = pageReports.TryGetValue(selected, out var pageReport);
+        if (page) ModeLabel.Text = Controls.LocalizedText.Get("Str_Mode_Ended");
+        else if (!workflowSummaries.TryGetValue(selected, out _)) ClearWorkflowReport();
         ShowEvidence();
+        if (pageReport is not null) RenderPageReport(pageReport);
         if (workflowSummaries.TryGetValue(selected, out var workflow))
         {
             if (workflowReportTitles.TryGetValue(selected, out var reportTitle)) RenderNamedWorkflowReport(workflow, reportTitle);

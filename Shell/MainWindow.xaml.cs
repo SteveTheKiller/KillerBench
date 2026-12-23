@@ -163,6 +163,7 @@ public partial class MainWindow : Window
         RefreshPrivacyLanguage();
         if (evidence is not null && !workflowOutputActive) EvidenceTitle.Text = SourceTitle(evidence);
         RefreshWorkflowReportLanguage();
+        if (CheckTabs.SelectedItem is CheckTab open) BuildPage(open);
         LabelMachineParts();
         RefreshWorkspaceToolbarLanguage();
         QueueTitleSearch();
@@ -254,6 +255,7 @@ public partial class MainWindow : Window
     private string SourceTitle(TextEvidence source) =>
         workflowSummaries.TryGetValue(source, out var result)
             ? ResultTitle(result, workflowReportTitles.TryGetValue(source, out string? title) ? title : null)
+            : pageReports.TryGetValue(source, out var page) ? page.Title
             : source.Source == "Synthetic demonstration" ? Controls.LocalizedText.Get("Str_Text_Evidence") : Path.GetFileName(source.Source);
 
     private void ShowEvidence()
@@ -292,6 +294,8 @@ public partial class MainWindow : Window
             SourceInfo.Text = $"{evidence.Source}\n\nWorkflow: {workflow.Kind}\nOutcome: {workflow.Status}\nJournal: {workflow.JournalPath}\n\n" +
                 Controls.LocalizedText.Get("Str_Ui_RecordedWorkflow");
         }
+        else if (pageReports.TryGetValue(evidence, out var page))
+            CoverageLabel.Text = Controls.LocalizedText.Format("Str_Output_WorkflowCoverage", PageVerdict(page).Headline, page.Scan.Checks.Count, 0, matches.ToString("N0"));
     }
 
     private void ApplyDisplay()

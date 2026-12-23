@@ -56,6 +56,8 @@ internal static class Program
             .SetValue(null, typeof(KillerBench.App).Assembly);
         KillerBench.Services.AppTheme.Configure();
         WindowsEngine.Register();
+        // No window that a check opens can look at or repair anything real through a problem.
+        KillerBench.Shell.MainWindow.OpenDesk = () => new FakeDesk().Desk;
         try
         {
             if (args is ["--only", "file-open-link"])
@@ -280,6 +282,8 @@ internal static class Program
             if (args is ["--only", "content-scale"]) return IsolatedDesktop.Run("--isolated-content-scale");
             if (args is ["--isolated-check-tabs"]) return CheckTabLockChecks.Run();
             if (args is ["--only", "check-tabs"]) return IsolatedDesktop.Run("--isolated-check-tabs");
+            if (args is ["--isolated-problem-search"]) return ProblemSearchChecks.Run();
+            if (args is ["--only", "problem-search"]) return IsolatedDesktop.Run("--isolated-problem-search");
             if (args is ["--isolated-results-table"]) return ResultsTableChecks.Run();
             if (args is ["--only", "results-table"]) return IsolatedDesktop.Run("--isolated-results-table");
             if (args is ["--isolated-rail-menu-geometry"]) return RailMenuGeometryChecks.Run();

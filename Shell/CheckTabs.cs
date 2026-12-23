@@ -4,19 +4,34 @@ using System.Windows;
 using System.Windows.Controls;
 using KillerBench.Controls;
 using KillerBench.Engine;
+using KillerBench.Engine.Core.Symptoms;
 using KillerBench.Engine.Evidence;
+using KillerBench.Engine.Windows;
 using KillerBench.Engine.Workflows;
 using KillerBench.Services;
 
 namespace KillerBench.Shell;
 
-/// <summary>One tab on the Tools page: the current area's own tab (no workflow) or an opened check.</summary>
-internal sealed class CheckTab(WorkflowDefinition? workflow, Func<string> areaTitle, Func<string> areaIcon) : INotifyPropertyChanged
+/// <summary>One tab on the Tools page: the current area's own tab, an opened check, or a page of its own such as a problem.</summary>
+internal sealed class CheckTab : INotifyPropertyChanged
 {
-    public WorkflowDefinition? Workflow { get; } = workflow;
-    public bool IsArea => Workflow is null;
-    public string Title => Workflow is null ? areaTitle() : LocalizedText.Workflow(Workflow.Kind);
-    public string Icon => Workflow is null ? areaIcon() : string.Empty;
+    private readonly Func<string> title, icon;
+
+    private CheckTab(string key, Func<string> title, Func<string>? icon = null) => (Key, this.title, this.icon) = (key, title, icon ?? (() => string.Empty));
+
+    public static CheckTab ForArea(Func<string> title, Func<string> icon) => new("area", title, icon) { IsArea = true };
+    public static CheckTab ForCheck(WorkflowDefinition workflow) => new("check " + workflow.Key, () => LocalizedText.Workflow(workflow.Kind)) { Workflow = workflow };
+    public static CheckTab ForProblem(string key, Symptom problem) => new(key, () => problem.Title) { Problem = problem, PageArea = WindowsBench.AreaOf(problem) };
+
+    /// <summary>Names the tab, so that a report finds its way back to it.</summary>
+    public string Key { get; }
+    public bool IsArea { get; private init; }
+    public WorkflowDefinition? Workflow { get; private init; }
+    public Symptom? Problem { get; private init; }
+    /// <summary>The area a page stands in. Null for the area's own tab and for a check, whose area is known by its workflow.</summary>
+    public string? PageArea { get; private init; }
+    public string Title => title();
+    public string Icon => icon();
     public string CloseName => LocalizedText.Get("Str_Content_Close") + ": " + Title;
 
     private bool isRunning;
@@ -43,8 +58,9 @@ internal sealed class CheckTab(WorkflowDefinition? workflow, Func<string> areaTi
 
 // The Tools page is a row of tabs over one page. The first tab is the current area's: it lists the area's checks.
 // Opening a check (its button there, search, a report's handoff, or a Home run) gives it a tab of its own, and the
-// tabs stay open across areas, so WMI, Windows Update and Cleanup can sit side by side. The active tab is always
-// the check MainWorkflow holds, which is the check Start check runs. A run's report swaps in under its tab.
+// tabs stay open across areas, so WMI, Windows Update and Cleanup can sit side by side. The active tab is the check
+// MainWorkflow holds, which is the check Start check runs, or a page of its own such as a problem, which Start check
+// then runs instead. A run's report swaps in under its tab.
 public partial class MainWindow
 {
     private readonly ObservableCollection<CheckTab> checkTabs = [];
@@ -59,7 +75,7 @@ public partial class MainWindow
 
     private void InitializeCheckTabs()
     {
-        areaTab = new CheckTab(null, () => CurrentArea?.Title ?? string.Empty, () => CurrentArea?.Icon ?? string.Empty);
+        areaTab = CheckTab.ForArea(() => CurrentArea?.Title ?? string.Empty, () => CurrentArea?.Icon ?? string.Empty);
         checkTabs.Add(areaTab);
         CheckTabs.ItemsSource = checkTabs;
         CheckTabs.SelectedItem = areaTab;
@@ -101,7 +117,7 @@ public partial class MainWindow
         var tab = checkTabs.FirstOrDefault(open => open.Workflow?.Kind == workflow.Kind);
         if (tab is null)
         {
-            tab = new CheckTab(workflow, () => string.Empty, () => string.Empty);
+            tab = CheckTab.ForCheck(workflow);
             checkTabs.Add(tab);
         }
         CheckTabs.SelectedItem = tab;
@@ -138,15 +154,24 @@ public partial class MainWindow
         try
         {
             AreaCheckScroll.Visibility = tab.IsArea ? Visibility.Visible : Visibility.Collapsed;
-            ToolScroll.Visibility = tab.IsArea ? Visibility.Collapsed : Visibility.Visible;
+            ToolScroll.Visibility = tab.Workflow is null ? Visibility.Collapsed : Visibility.Visible;
+            PageScroll.Visibility = tab.PageArea is null ? Visibility.Collapsed : Visibility.Visible;
             RefreshCheckActions();
             if (tab.Workflow is { } workflow && !Equals(MainWorkflow.SelectedItem, workflow))
             {
                 MainAutoRepair.IsChecked = false;
                 MainWorkflow.SelectedItem = workflow;
             }
-            if (e.AddedItems.Count > 0) { ToolScroll.ScrollToTop(); AreaCheckScroll.ScrollToTop(); }
-            if (idle && !(tab.ShowingReport && tab.Workflow is { } shown && OpenCheckReport(shown.Kind))) SetOutputOpen(false);
+            if (tab.PageArea is { } area)
+            {
+                MainAutoRepair.IsChecked = false;
+                // The area is the one of the check MainWorkflow holds, so it moves to the page's area with that area's first check.
+                if (CurrentArea?.Id != area)
+                    MainWorkflow.SelectedItem = WorkflowCatalog.All.Single(check => check.Kind == ToolCategories.Single(category => category.Id == area).Tools[0]);
+                BuildPage(tab);
+            }
+            if (e.AddedItems.Count > 0) { ToolScroll.ScrollToTop(); AreaCheckScroll.ScrollToTop(); PageScroll.ScrollToTop(); }
+            if (idle && !(tab.ShowingReport && OpenTabReport(tab))) SetOutputOpen(false);
         }
         finally { switchingCheckTab = false; }
         RefreshCheckResultsButton();
@@ -154,12 +179,18 @@ public partial class MainWindow
         CheckTabs.ScrollIntoView(tab);
     }
 
-    /// <summary>The area tab only lists checks, so it has nothing to start, but Stop stays up there while a run is on.</summary>
+    private void BuildPage(CheckTab tab)
+    {
+        if (tab.Problem is { } problem) BuildProblemPage(problem);
+    }
+
+    /// <summary>The area tab only lists checks, so it has nothing to start, and neither has a problem that comes with nothing but
+    /// advice. Stop stays up there while a run is on.</summary>
     private void RefreshCheckActions()
     {
-        bool area = CheckTabs.SelectedItem is CheckTab { IsArea: true };
-        MainGo.Visibility = area ? Visibility.Collapsed : Visibility.Visible;
-        CancelButton.Visibility = area && !CancelButton.IsEnabled ? Visibility.Collapsed : Visibility.Visible;
+        bool idle = CheckTabs.SelectedItem is CheckTab { IsArea: true } || CheckTabs.SelectedItem is CheckTab { Problem: { } problem } && !CanLook(problem);
+        MainGo.Visibility = idle ? Visibility.Collapsed : Visibility.Visible;
+        CancelButton.Visibility = idle && !CancelButton.IsEnabled ? Visibility.Collapsed : Visibility.Visible;
     }
 
     private void OnCheckTabClose(object sender, RoutedEventArgs e)
@@ -187,8 +218,8 @@ public partial class MainWindow
     {
         if (areaTab is null) return;
         if (runningCheckTab is not null) runningCheckTab.IsRunning = false;
-        runningCheckTab = running && MainWorkflow.SelectedItem is WorkflowDefinition workflow
-            ? checkTabs.FirstOrDefault(tab => tab.Workflow?.Kind == workflow.Kind) : null;
+        runningCheckTab = !running ? null : runningPage ?? (MainWorkflow.SelectedItem is WorkflowDefinition workflow
+            ? checkTabs.FirstOrDefault(tab => tab.Workflow?.Kind == workflow.Kind) : null);
         if (runningCheckTab is not null) runningCheckTab.IsRunning = true;
         // The report is registered just after the run ends, so the report button looks once that has happened.
         if (!running) Dispatcher.BeginInvoke(new Action(RefreshCheckResultsButton), System.Windows.Threading.DispatcherPriority.Background);
@@ -205,14 +236,16 @@ public partial class MainWindow
     private void RefreshCheckResultsButton()
     {
         if (CheckResultsButton is null) return;
-        bool available = CheckTabs.SelectedItem is CheckTab { Workflow: { } workflow } && LatestCheckSource(workflow.Kind) is not null;
+        bool available = CheckTabs.SelectedItem is CheckTab tab && (tab.Workflow is { } workflow ? LatestCheckSource(workflow.Kind) : LatestPageSource(tab.Key)) is not null;
         CheckResultsButton.Visibility = available ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private void OnCheckResults(object sender, RoutedEventArgs e)
     {
-        if (CheckTabs.SelectedItem is CheckTab { Workflow: { } workflow }) OpenCheckReport(workflow.Kind);
+        if (CheckTabs.SelectedItem is CheckTab tab) OpenTabReport(tab);
     }
+
+    private bool OpenTabReport(CheckTab tab) => tab.Workflow is { } workflow ? OpenCheckReport(workflow.Kind) : OpenPageReport(tab.Key);
 
     /// <summary>Shows the check's last report this session, as the area summary does for an area.</summary>
     private bool OpenCheckReport(WorkflowKind kind)

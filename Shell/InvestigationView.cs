@@ -22,7 +22,7 @@ public partial class MainWindow
 
     private void RefreshFindings(InvestigationReport report)
     {
-        if (ReferenceEquals(shownReport, report) && lastReport is null && reportAvailable) return;
+        if (ReferenceEquals(shownReport, report) && rebuildReport is null && reportAvailable) return;
         shownReport = report;
         FindingCards.Children.Clear();
         FindingsSummary.Text = report.Format + "\n" +
@@ -31,11 +31,11 @@ public partial class MainWindow
             (report.Findings.Count == 0 ? Controls.LocalizedText.Get("Str_Ui_NoRuleMatch")
                 : Controls.LocalizedText.Format("Str_Ui_FindingsCount", report.Findings.Count));
         bool importedReport = evidence is not null && !workflowSummaries.TryGetValue(evidence, out _) &&
-            !historicalWorkflows.TryGetValue(evidence, out _);
+            !historicalWorkflows.TryGetValue(evidence, out _) && !pageReports.TryGetValue(evidence, out _);
         if (importedReport)
         {
             reportAvailable = true;
-            lastReport = null;
+            rebuildReport = null;
             rawView = false;
             ReportContent.Children.Clear();
             ReportContent.Children.Add(Heading(Controls.LocalizedText.Get("Str_Ui_ImportedReport"), 15));
@@ -134,7 +134,13 @@ public partial class MainWindow
     private Controls.FileDialog CreateExportPicker()
     {
         var workflow = ExportWorkflow(out _, out _);
-        var picker = workflow is null
+        var picker = evidence is not null && pageReports.TryGetValue(evidence, out _)
+            ? new Controls.FileDialog(Controls.FileDialogMode.Save)
+            {
+                Filter = Controls.LocalizedText.Get("Str_Ui_DiagnosticReport") + " (HTML)|*.html|" + Controls.LocalizedText.Get("Str_Ui_DiagnosticReport") + " (TXT)|*.txt",
+                FileName = "KillerBench-report", AddExtension = true, Title = Controls.LocalizedText.Get("Str_ExportReport")
+            }
+            : workflow is null
             ? new Controls.FileDialog(Controls.FileDialogMode.Save) { Filter = "JSON (*.json)|*.json", FileName = "KillerBench-report.json", Title = Controls.LocalizedText.Get("Str_ExportReport") }
             : new Controls.FileDialog(Controls.FileDialogMode.Save)
             {
@@ -165,7 +171,12 @@ public partial class MainWindow
         { Report(Controls.LocalizedText.Get("Str_Ui_ExportSeparateDest")); return; }
         try
         {
-            if (workflow is not null)
+            if (PageExport(html: picker.FilterIndex == 1) is { } page)
+            {
+                await export.WriteAsync(picker.FileName, page);
+                Report(Controls.LocalizedText.Format("Str_Ui_Saved", Controls.LocalizedText.Get("Str_Ui_DiagnosticReport"), picker.FileName));
+            }
+            else if (workflow is not null)
             {
                 bool includeRepairs = picker.FilterIndex is 2 or 4;
                 bool html = picker.FilterIndex is 1 or 2;
@@ -179,8 +190,9 @@ public partial class MainWindow
             }
             else
             {
-                string json = taskInspection is not null ? System.Text.Json.JsonSerializer.Serialize(taskInspection, Capture.JsonOptions) :
-                    capture is not null && report!.Source == "Windows Update capture" ? await Task.Run(() => Capture.ReportJson(capture)) : Investigation.ToJson(report!);
+                string? json = taskInspection is not null ? System.Text.Json.JsonSerializer.Serialize(taskInspection, Capture.JsonOptions) : report is null ? null :
+                    capture is not null && report.Source == "Windows Update capture" ? await Task.Run(() => Capture.ReportJson(capture)) : Investigation.ToJson(report);
+                if (json is null) return;
                 await export.WriteAsync(picker.FileName, json);
                 Report(Controls.LocalizedText.Format("Str_Ui_Saved", Controls.LocalizedText.Get("Str_ExportReport"), picker.FileName) + " " + Controls.LocalizedText.Get("Str_ExportContents"));
             }

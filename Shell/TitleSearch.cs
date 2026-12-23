@@ -8,6 +8,8 @@ using System.Windows.Media;
 using System.Windows.Threading;
 using KillerBench.Controls;
 using KillerBench.Engine;
+using KillerBench.Engine.Core.Symptoms;
+using KillerBench.Engine.Windows;
 using KillerBench.Services;
 
 namespace KillerBench.Shell;
@@ -15,7 +17,7 @@ namespace KillerBench.Shell;
 public partial class MainWindow
 {
     private sealed record SearchDestination(string Group, string Title, string Detail,
-        ToolCategory? Area = null, WorkflowDefinition? Tool = null, TextEvidence? Source = null)
+        ToolCategory? Area = null, WorkflowDefinition? Tool = null, TextEvidence? Source = null, Symptom? Problem = null)
     {
         // Area art for the row: the area itself, a tool's category, or the evidence figure for text sources.
         public string ArtId { get; init; } = Area?.Id ?? "Diagnostics";
@@ -114,6 +116,9 @@ public partial class MainWindow
             .Take(limit + 1).ToArray();
         results.AddRange(tools.Take(limit).Select(tool => new SearchDestination(LocalizedText.Get("Str_Shell_Tools"),
             LocalizedText.Workflow(tool.Kind), CategoryOf(tool.Kind).Title, Tool: tool) { ArtId = CategoryOf(tool.Kind).Id }));
+        var problems = Desk.Problems.Search(query, limit + 1);
+        results.AddRange(problems.Take(limit).Select(problem => new SearchDestination(LocalizedText.Get("Str_Search_Problems"),
+            problem.Title, problem.Description, Problem: problem) { ArtId = WindowsBench.AreaOf(problem) }));
         var snapshot = sources.ToArray();
         try
         {
@@ -145,7 +150,7 @@ public partial class MainWindow
             view.GroupDescriptions.Add(new PropertyGroupDescription(nameof(SearchDestination.Group)));
             TitleSearchResults.ItemsSource = view;
             TitleSearchStatus.Text = results.Count == 0 ? LocalizedText.Get("Str_Search_NoMatches")
-                : tools.Length > limit || evidenceHits.Count > limit ? LocalizedText.Format("Str_Search_Limit", limit) : "";
+                : tools.Length > limit || problems.Count > limit || evidenceHits.Count > limit ? LocalizedText.Format("Str_Search_Limit", limit) : "";
             TitleSearchPopup.IsOpen = true;
         }
         catch (OperationCanceledException) { }
@@ -171,6 +176,14 @@ public partial class MainWindow
             OpenCheck(tool.Kind);
             SynchronizeNavigation();
             CategoryWorkflow.Focus();
+        }
+        else if (selected.Problem is { } problem)
+        {
+            ShowToolsWorkspace();
+            OpenProblem(problem);
+            // Coming back to a problem lands on its page. Its last report is one button away there.
+            SetOutputOpen(false);
+            MainGo.Focus();
         }
         else if (selected.Source is { } source && sources.Contains(source))
         {

@@ -6,7 +6,12 @@ namespace KillerBench.Shell;
 
 public partial class MainWindow
 {
-    private async void OnMainGo(object sender, RoutedEventArgs e) => await StartMainWorkflowAsync(sender, e);
+    // The button starts what its tab shows. Everything else that starts a check names it and goes to StartMainWorkflowAsync.
+    private async void OnMainGo(object sender, RoutedEventArgs e)
+    {
+        if (CheckTabs.SelectedItem is CheckTab { Problem: { } problem } tab) await RunProblemAsync(tab, problem);
+        else await StartMainWorkflowAsync(sender, e);
+    }
 
     private async System.Threading.Tasks.Task StartMainWorkflowAsync(object sender, RoutedEventArgs e)
     {

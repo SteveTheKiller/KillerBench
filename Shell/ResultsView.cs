@@ -15,37 +15,11 @@ public partial class MainWindow
     {
         // The note about what this computer can do stands in the technical report, not between the checks.
         var table = WorkflowTable.From(result with { Checks = [.. result.Checks.Where(check => check.EffectiveState != CheckState.Information || check.Name != NativeCapabilityCheckName)] });
-        int problems = table.Count(CheckStatus.Problem), unknown = table.Count(CheckStatus.Incomplete);
         var fixes = RunnableRepairs(result);
         bool canFix = fixes.Length > 0;
         // Count what Fix will actually repair, the same list the confirm step shows.
         int fixableCount = fixes.Length;
-
-        (string headline, string explain, string tone) = table.Verdict switch
-        {
-            ResultsVerdict.Problems => (
-                problems == 1 ? LocalizedText.Get("Str_Results_OneProblem") : LocalizedText.Format("Str_Results_Problems", problems),
-                !canFix ? LocalizedText.Get("Str_Results_CantFix")
-                    : fixableCount < problems ? LocalizedText.Format("Str_Results_CanFixSome", fixableCount)
-                    : LocalizedText.Get(problems == 1 ? "Str_Results_CanFixAll" : "Str_Results_CanFixAllMany"),
-                canFix ? "StatusFixTextBrush" : "StatusLookTextBrush"),
-            ResultsVerdict.Fixed => (LocalizedText.Get("Str_Results_Fixed"), LocalizedText.Get("Str_Results_FixedDetail"), "StatusClearTextBrush"),
-            ResultsVerdict.Incomplete => (
-                LocalizedText.Get("Str_Results_Incomplete"),
-                unknown == 0 ? LocalizedText.Format("Str_Ui_Stopped", reportTitle)
-                    : unknown == 1 ? LocalizedText.Get("Str_Results_IncompleteDetailOne") : LocalizedText.Format("Str_Results_IncompleteDetail", unknown),
-                "TextBrush"),
-            _ => (LocalizedText.Get("Str_Results_AllGood"), LocalizedText.Format("Str_Results_AllGoodDetail", table.Count(CheckStatus.Healthy)), "StatusClearTextBrush")
-        };
-
-        // The verdict is a line of type on the pane, not a box. Its tone is in the words.
-        var big = Body(headline, 17, new Thickness(0, 0, 0, 2));
-        big.FontWeight = FontWeights.SemiBold;
-        big.SetResourceReference(TextBlock.ForegroundProperty, StatusBrush(tone));
-        host.Children.Add(big);
-        host.Children.Add(Body(explain, 13, new Thickness(0, 0, 0, 2)));
-        host.Children.Add(Body(LocalizedText.Format("Str_Results_Checked", reportTitle,
-            result.StartedUtc.ToLocalTime().ToString("t", CultureInfo.CurrentCulture)), 12, new Thickness(0, 0, 0, 6), "MutedTextBrush"));
+        AddVerdict(host, VerdictWords(table, fixableCount, reportTitle), reportTitle, result.StartedUtc);
 
         // One row of actions. Fix is the loud one; everything else is a quiet way to the right tool.
         var actions = new WrapPanel { Margin = new Thickness(0, 4, 0, 12) };
@@ -82,6 +56,39 @@ public partial class MainWindow
         if (table.Rows.Count > 0) host.Children.Add(BuildResultsTable(table.Rows, DisplayReportCheckName, detail =>
             result.Kind is WorkflowKind.Profiles or WorkflowKind.BitLocker ? LocalizeBitLockerResultText(LocalizeProfileResultText(detail))
             : result.Kind == WorkflowKind.AppPackages ? LocalizePackageReviewText(detail) : detail));
+    }
+
+    private static (string Headline, string Explain, string Tone) VerdictWords(ResultsTable table, int fixable, string title)
+    {
+        int problems = table.Count(CheckStatus.Problem), unknown = table.Count(CheckStatus.Incomplete);
+        return table.Verdict switch
+        {
+            ResultsVerdict.Problems => (
+                problems == 1 ? LocalizedText.Get("Str_Results_OneProblem") : LocalizedText.Format("Str_Results_Problems", problems),
+                fixable == 0 ? LocalizedText.Get("Str_Results_CantFix")
+                    : fixable < problems ? LocalizedText.Format("Str_Results_CanFixSome", fixable)
+                    : LocalizedText.Get(problems == 1 ? "Str_Results_CanFixAll" : "Str_Results_CanFixAllMany"),
+                fixable > 0 ? "StatusFixTextBrush" : "StatusLookTextBrush"),
+            ResultsVerdict.Fixed => (LocalizedText.Get("Str_Results_Fixed"), LocalizedText.Get("Str_Results_FixedDetail"), "StatusClearTextBrush"),
+            ResultsVerdict.Incomplete => (
+                LocalizedText.Get("Str_Results_Incomplete"),
+                unknown == 0 ? LocalizedText.Format("Str_Ui_Stopped", title)
+                    : unknown == 1 ? LocalizedText.Get("Str_Results_IncompleteDetailOne") : LocalizedText.Format("Str_Results_IncompleteDetail", unknown),
+                "TextBrush"),
+            _ => (LocalizedText.Get("Str_Results_AllGood"), LocalizedText.Format("Str_Results_AllGoodDetail", table.Count(CheckStatus.Healthy)), "StatusClearTextBrush")
+        };
+    }
+
+    // The verdict is a line of type on the pane, not a box. Its tone is in the words.
+    private static void AddVerdict(StackPanel host, (string Headline, string Explain, string Tone) words, string title, DateTimeOffset startedUtc)
+    {
+        var big = Body(words.Headline, 17, new Thickness(0, 0, 0, 2));
+        big.FontWeight = FontWeights.SemiBold;
+        big.SetResourceReference(TextBlock.ForegroundProperty, StatusBrush(words.Tone));
+        host.Children.Add(big);
+        host.Children.Add(Body(words.Explain, 13, new Thickness(0, 0, 0, 2)));
+        host.Children.Add(Body(LocalizedText.Format("Str_Results_Checked", title,
+            startedUtc.ToLocalTime().ToString("t", CultureInfo.CurrentCulture)), 12, new Thickness(0, 0, 0, 6), "MutedTextBrush"));
     }
 
     // Fix asks once, in place: what will change, then Fix now or Cancel. Nothing runs until Fix now.
