@@ -1,0 +1,258 @@
+// What the front page and the help page say about the KillerBench window, in every language. The English text is in the pages.
+(function () {
+  function add(keys, texts) {
+    Object.keys(texts).forEach(function (locale) {
+      if (!I18N[locale]) return;
+      keys.forEach(function (key, i) { I18N[locale][key] = texts[locale][i]; });
+    });
+  }
+
+  add(["win_tabs", "win_page", "win_output", "win_log", "win_buttons", "win_report"], {
+  "ar": [
+    "الرئيسي والمجالات الاثنا عشر والمحفوظات علامات تبويب في الشريط الجانبي، وتتصل العلامة المفتوحة بصفحتها. تعرض الصفحة الرئيسية مقدار ما فُحص وما عُثر عليه فوق صورة لكمبيوتر: انقر على الجزء الذي يعمل بشكل غير سليم، وسيفحصه KillerBench. تعرض صفحة المجال فحوصاتها، ويحصل كل فحص تفتحه على علامة تبويب خاصة به تضم خياراته. تتوسع صفوف المحفوظات في مكانها مع زرّي التقرير الكامل والمخرجات الخام. يبحث Ctrl+K في الأدوات ومجالات التشخيص والأدلة المحمّلة في مجموعات منفصلة، ويفتح Ctrl+1 حتى Ctrl+3 الرئيسي والمجال الحالي والمحفوظات.",
+    "يعرض KillerBench صفحة واحدة في كل مرة: اختر قسمًا من الشريط الجانبي، واضبط خيارات الأداة، واقرأ مخرجاتها في المكان نفسه.",
+    "تُفتح المخرجات مكان خيارات الأداة. اضغط F2 لإظهارها أو إخفائها. ولها عرضان.",
+    "يُفتح سجل النشاط أسفل الصفحة بجانب أزرار التطبيق، ويسجّل ما فعله KillerBench في هذه الجلسة. اضغط F3 لإظهاره أو إخفائه.",
+    "تفتح الأزرار الموجودة أسفل الشريط الجانبي سجل النشاط واختصارات لوحة المفاتيح ومنتقي اللغة ومنتقي السمة وإعدادات التطبيق. ويضم KillerBench 14 سمة و28 لغة.",
+    "يبدأ التقرير بعدد المشكلات التي عُثر عليها، ثم جدول فيه صف لكل فحص: حالته واسمه وما وجده. ويفتح زر <strong>التفاصيل التقنية</strong> البقية:"
+  ],
+  "bn": [
+    "হোম, বারোটি এলাকা এবং ইতিহাস সাইডবারের ট্যাব, আর খোলা ট্যাবটি তার পাতার সঙ্গে জুড়ে থাকে। হোমে একটি পিসির ছবির উপরে দেখা যায় কতটা পরীক্ষা হয়েছে ও কী পাওয়া গেছে: যে অংশে সমস্যা হচ্ছে সেটিতে ক্লিক করুন, KillerBench সেটি পরীক্ষা করবে। এলাকার পাতায় তার পরীক্ষাগুলোর তালিকা থাকে, আর খোলা প্রতিটি পরীক্ষা তার বিকল্পসহ নিজস্ব ট্যাব পায়। ইতিহাসের সারিগুলো জায়গাতেই খোলে, সঙ্গে সম্পূর্ণ প্রতিবেদন ও কাঁচা আউটপুটের বোতাম। Ctrl+K আলাদা দলে টুল, ডায়াগনস্টিক এলাকা এবং লোড করা প্রমাণ খোঁজে, আর Ctrl+1 থেকে Ctrl+3 হোম, বর্তমান এলাকা ও ইতিহাস খোলে।",
+    "KillerBench একবারে একটি পাতা দেখায়: সাইডবার থেকে একটি বিভাগ বেছে নিন, টুলের বিকল্প সেট করুন এবং একই জায়গায় তার আউটপুট পড়ুন।",
+    "আউটপুট টুলের বিকল্পগুলোর জায়গায় খোলে। F2 দিয়ে এটি দেখান বা লুকান। এর দুটি ভিউ আছে।",
+    "কার্যক্রম লগ পাতার নিচে, অ্যাপের বোতামগুলোর পাশে খোলে এবং এই সেশনে KillerBench কী করেছে তা রেকর্ড করে। F3 দিয়ে এটি দেখান বা লুকান।",
+    "সাইডবারের নিচের বোতামগুলো কার্যক্রম লগ, কীবোর্ড শর্টকাট, ভাষা নির্বাচক, থিম নির্বাচক এবং অ্যাপ সেটিংস খোলে। KillerBench-এ ১৪টি থিম ও ২৮টি ভাষা আছে।",
+    "প্রতিবেদন শুরু হয় পাওয়া সমস্যার সংখ্যা দিয়ে, তারপর একটি টেবিল, যাতে প্রতিটি পরীক্ষার জন্য একটি সারি থাকে: তার অবস্থা, নাম এবং কী পাওয়া গেছে। <strong>প্রযুক্তিগত বিবরণ</strong> বাকিটুকু খোলে:"
+  ],
+  "cs": [
+    "Domů, dvanáct oblastí a Historie jsou karty na postranním panelu a otevřená karta navazuje na svou stránku. Domů nad obrázkem počítače ukazuje, kolik se zkontrolovalo a co se našlo: klikněte na část, která zlobí, a KillerBench ji zkontroluje. Stránka oblasti uvádí své kontroly a každá otevřená kontrola má vlastní kartu se svými možnostmi. Řádky Historie se rozbalují na místě, s tlačítky Úplná zpráva a Surový výstup. Ctrl+K hledá nástroje, diagnostické oblasti a načtené důkazy v samostatných skupinách a Ctrl+1 až Ctrl+3 otevřou Domů, aktuální oblast a Historii.",
+    "KillerBench zobrazuje vždy jednu stránku: na postranním panelu vyberte sekci, nastavte možnosti nástroje a na stejném místě si přečtěte jeho výstup.",
+    "Výstup se otevře místo možností nástroje. Klávesou F2 jej zobrazíte nebo skryjete. Má dvě zobrazení.",
+    "Protokol činnosti se otevírá pod stránkou, vedle tlačítek aplikace, a zaznamenává, co KillerBench v této relaci udělal. Klávesou F3 jej zobrazíte nebo skryjete.",
+    "Tlačítka v dolní části postranního panelu otevírají protokol činnosti, klávesové zkratky, výběr jazyka, výběr motivu a Nastavení aplikace. KillerBench má 14 motivů a 28 jazyků.",
+    "Zpráva začíná počtem nalezených problémů, po něm následuje tabulka s jedním řádkem pro každou kontrolu: její stav, název a co zjistila. Tlačítko <strong>Technické podrobnosti</strong> otevře zbytek:"
+  ],
+  "de": [
+    "Start, die zwölf Bereiche und der Verlauf sind Tabs in der Seitenleiste, und der offene Tab geht in seine Seite über. Start zeigt über dem Bild eines PCs, wie viel geprüft und was dabei gefunden wurde: Klicken Sie auf den Teil, der Probleme macht, und KillerBench prüft ihn. Eine Bereichsseite listet ihre Prüfungen auf, und jede geöffnete Prüfung erhält einen eigenen Tab mit ihren Optionen. Verlaufszeilen klappen an Ort und Stelle auf, mit den Schaltflächen Vollständiger Bericht und Rohausgabe. Strg+K durchsucht Tools, Diagnosebereiche und geladene Nachweise in getrennten Gruppen, und Strg+1 bis Strg+3 öffnen Start, den aktuellen Bereich und den Verlauf.",
+    "KillerBench zeigt immer eine Seite: Wählen Sie in der Seitenleiste einen Bereich, legen Sie die Optionen des Werkzeugs fest und lesen Sie die Ausgabe an derselben Stelle.",
+    "Die Ausgabe öffnet sich anstelle der Werkzeugoptionen. F2 blendet sie ein oder aus. Sie hat zwei Ansichten.",
+    "Das Aktivitätsprotokoll öffnet sich unter der Seite, neben den App-Schaltflächen, und hält fest, was KillerBench in dieser Sitzung getan hat. F3 blendet es ein oder aus.",
+    "Die Schaltflächen am Fuß der Seitenleiste öffnen das Aktivitätsprotokoll, die Tastenkürzel, die Sprachauswahl, die Designauswahl und die App-Einstellungen. KillerBench bietet 14 Designs und 28 Sprachen.",
+    "Der Bericht beginnt mit der Zahl der gefundenen Probleme. Darauf folgt eine Tabelle mit einer Zeile für jede Prüfung: Status, Name und Ergebnis. <strong>Technische Details</strong> öffnet den Rest:"
+  ],
+  "es": [
+    "Inicio, las doce áreas e Historial son pestañas de la barra lateral, y la pestaña abierta se une a su página. Inicio muestra cuánto se comprobó y qué se encontró, encima del dibujo de un PC: haz clic en la parte que falla y KillerBench la comprobará. La página de un área enumera sus comprobaciones, y cada comprobación que abres tiene su propia pestaña con sus opciones. Las filas del Historial se abren en su sitio, con los botones Informe completo y Salida sin procesar. Ctrl+K busca herramientas, áreas de diagnóstico y evidencia cargada en grupos separados, y Ctrl+1 a Ctrl+3 abren Inicio, el área actual e Historial.",
+    "KillerBench muestra una página cada vez: elige una sección en la barra lateral, configura las opciones de la herramienta y lee su salida en el mismo lugar.",
+    "La salida se abre en lugar de las opciones de la herramienta. Pulsa F2 para mostrarla u ocultarla. Tiene dos vistas.",
+    "El registro de actividad se abre debajo de la página, junto a los botones de la aplicación, y anota lo que KillerBench hizo en esta sesión. Pulsa F3 para mostrarlo u ocultarlo.",
+    "Los botones al pie de la barra lateral abren el registro de actividad, los atajos de teclado, el selector de idioma, el selector de tema y la Configuración de la aplicación. KillerBench tiene 14 temas y 28 idiomas.",
+    "El informe empieza con el número de problemas encontrados, seguido de una tabla con una fila para cada comprobación: su estado, su nombre y lo que encontró. <strong>Detalles técnicos</strong> abre el resto:"
+  ],
+  "fa": [
+    "خانه، دوازده حوزه و تاریخچه زبانه‌های نوار کناری هستند و زبانه باز به صفحه خودش وصل می‌شود. خانه بالای تصویر یک رایانه نشان می‌دهد چه مقدار بررسی شده و چه چیزی پیدا شده است: روی بخشی که مشکل دارد کلیک کنید تا KillerBench آن را بررسی کند. صفحه هر حوزه بررسی‌هایش را فهرست می‌کند و هر بررسی که باز کنید زبانه خودش را با گزینه‌هایش دارد. ردیف‌های تاریخچه در همان جا باز می‌شوند و دکمه‌های گزارش کامل و خروجی خام دارند. Ctrl+K ابزارها، حوزه‌های تشخیصی و شواهد بارگذاری‌شده را در گروه‌های جداگانه جست‌وجو می‌کند و Ctrl+1 تا Ctrl+3 خانه، حوزه فعلی و تاریخچه را باز می‌کنند.",
+    "KillerBench هر بار یک صفحه را نشان می‌دهد: یک بخش را در نوار کناری انتخاب کنید، گزینه‌های ابزار را تنظیم کنید و خروجی آن را در همان جا بخوانید.",
+    "خروجی به جای گزینه‌های ابزار باز می‌شود. F2 را بزنید تا نمایش یا پنهان شود. خروجی دو نما دارد.",
+    "گزارش فعالیت زیر صفحه و کنار دکمه‌های برنامه باز می‌شود و آنچه KillerBench در این نشست انجام داده را ثبت می‌کند. F3 را بزنید تا نمایش یا پنهان شود.",
+    "دکمه‌های پایین نوار کناری، گزارش فعالیت، میان‌برهای صفحه‌کلید، انتخاب‌گر زبان، انتخاب‌گر زمینه و تنظیمات برنامه را باز می‌کنند. KillerBench 14 زمینه و 28 زبان دارد.",
+    "گزارش با تعداد مشکلات پیداشده شروع می‌شود و سپس جدولی می‌آید که برای هر بررسی یک ردیف دارد: وضعیت، نام و آنچه پیدا کرده است. <strong>جزئیات فنی</strong> بقیه را باز می‌کند:"
+  ],
+  "fr": [
+    "Accueil, les douze domaines et l'Historique sont des onglets de la barre latérale, et l'onglet ouvert rejoint sa page. Accueil montre la part des vérifications effectuées et ce qu'elles ont trouvé, au-dessus du dessin d'un PC : cliquez sur la partie qui pose problème, et KillerBench la vérifie. La page d'un domaine liste ses vérifications, et chaque vérification ouverte a son propre onglet avec ses options. Les lignes de l'Historique s'ouvrent sur place, avec les boutons Rapport complet et Sortie brute. Ctrl+K recherche les outils, les domaines de diagnostic et les preuves chargées dans des groupes distincts, et Ctrl+1 à Ctrl+3 ouvrent Accueil, le domaine en cours et l'Historique.",
+    "KillerBench affiche une page à la fois : choisissez une section dans la barre latérale, réglez les options de l'outil et lisez sa sortie au même endroit.",
+    "La sortie s'ouvre à la place des options de l'outil. F2 permet de l'afficher ou de la masquer. Elle a deux vues.",
+    "Le journal d'activité s'ouvre sous la page, à côté des boutons de l'application, et consigne ce que KillerBench a fait pendant cette session. F3 permet de l'afficher ou de le masquer.",
+    "Les boutons au bas de la barre latérale ouvrent le journal d'activité, les raccourcis clavier, le sélecteur de langue, le sélecteur de thème et les Paramètres de l'application. KillerBench propose 14 thèmes et 28 langues.",
+    "Le rapport commence par le nombre de problèmes trouvés, suivi d'un tableau avec une ligne par vérification : son état, son nom et ce qu'elle a trouvé. <strong>Détails techniques</strong> ouvre le reste :"
+  ],
+  "he": [
+    "בית, שנים-עשר התחומים והיסטוריה הם כרטיסיות בסרגל הצד, והכרטיסייה הפתוחה מתחברת לעמוד שלה. בית מציג כמה נבדק ומה נמצא, מעל ציור של מחשב: לוחצים על החלק שמתנהג בצורה לא תקינה, ו-KillerBench בודק אותו. עמוד תחום מציג את רשימת הבדיקות שלו, וכל בדיקה שפותחים מקבלת כרטיסייה משלה עם האפשרויות שלה. שורות ההיסטוריה נפתחות במקומן, עם הכפתורים דוח מלא ופלט גולמי. Ctrl+K מחפש כלים, תחומי אבחון וראיות שנטענו בקבוצות נפרדות, ו-Ctrl+1 עד Ctrl+3 פותחים את בית, את התחום הנוכחי ואת היסטוריה.",
+    "KillerBench מציג עמוד אחד בכל פעם: בוחרים קטע בסרגל הצד, מגדירים את אפשרויות הכלי וקוראים את הפלט שלו באותו מקום.",
+    "הפלט נפתח במקום אפשרויות הכלי. מקש F2 מציג או מסתיר אותו. יש לו שתי תצוגות.",
+    "יומן הפעילות נפתח מתחת לעמוד, ליד כפתורי היישום, ומתעד מה KillerBench עשה בהפעלה הזו. מקש F3 מציג או מסתיר אותו.",
+    "הכפתורים בתחתית סרגל הצד פותחים את יומן הפעילות, את קיצורי המקלדת, את בורר השפות, את בורר ערכות הנושא ואת הגדרות היישום. ל-KillerBench יש 14 ערכות נושא ו-28 שפות.",
+    "הדוח מתחיל במספר הבעיות שנמצאו, ואחריו טבלה עם שורה לכל בדיקה: המצב שלה, השם שלה ומה שהיא מצאה. הכפתור <strong>פרטים טכניים</strong> פותח את השאר:"
+  ],
+  "hi": [
+    "होम, बारह क्षेत्र और इतिहास साइडबार में टैब हैं, और खुला टैब अपने पृष्ठ से जुड़ा रहता है। होम एक पीसी के चित्र के ऊपर दिखाता है कि कितनी जाँच हुई और क्या मिला: जो हिस्सा गड़बड़ कर रहा है उस पर क्लिक करें, और KillerBench उसकी जाँच करता है। क्षेत्र पृष्ठ अपनी जाँचों की सूची दिखाता है, और आपकी खोली हर जाँच को उसके विकल्पों के साथ अपना टैब मिलता है। इतिहास की पंक्तियाँ वहीं खुलती हैं, जिनमें पूरी रिपोर्ट और कच्चा आउटपुट बटन होते हैं। Ctrl+K टूल, निदान क्षेत्र और लोड किए गए साक्ष्य को अलग-अलग समूहों में खोजता है, और Ctrl+1 से Ctrl+3 तक होम, मौजूदा क्षेत्र और इतिहास खोलते हैं।",
+    "KillerBench एक बार में एक पृष्ठ दिखाता है: साइडबार में अनुभाग चुनें, टूल के विकल्प सेट करें, और उसका आउटपुट उसी जगह पढ़ें।",
+    "आउटपुट टूल के विकल्पों की जगह खुलता है। उसे दिखाने या छिपाने के लिए F2 दबाएँ। उसके दो दृश्य हैं।",
+    "गतिविधि लॉग पृष्ठ के नीचे, ऐप बटनों के बगल में खुलता है और दर्ज करता है कि इस सत्र में KillerBench ने क्या किया। उसे दिखाने या छिपाने के लिए F3 दबाएँ।",
+    "साइडबार के नीचे के बटन गतिविधि लॉग, कीबोर्ड शॉर्टकट, भाषा चयनकर्ता, थीम चयनकर्ता और ऐप सेटिंग खोलते हैं। KillerBench में 14 थीम और 28 भाषाएँ हैं।",
+    "रिपोर्ट मिली हुई समस्याओं की संख्या से शुरू होती है, फिर एक तालिका आती है जिसमें हर जाँच की एक पंक्ति होती है: उसकी स्थिति, उसका नाम और उसे क्या मिला। <strong>तकनीकी विवरण</strong> बाकी हिस्सा खोलता है:"
+  ],
+  "hu": [
+    "A Kezdőlap, a tizenkét terület és az Előzmények lapfülek az oldalsávon, és a megnyitott fül egybeolvad az oldalával. A Kezdőlapon egy számítógép rajza felett látható, mennyi ellenőrzés futott le, és mit találtak: kattintson a hibásan működő részre, és a KillerBench ellenőrzi. Egy terület oldala felsorolja az ellenőrzéseit, és minden megnyitott ellenőrzés saját lapot kap a beállításaival. Az Előzmények sorai helyben nyílnak meg, Teljes jelentés és Nyers kimenet gombokkal. A Ctrl+K külön csoportokban keres eszközöket, diagnosztikai területeket és betöltött bizonyítékokat, a Ctrl+1, Ctrl+2 és Ctrl+3 pedig a Kezdőlapot, az aktuális területet és az Előzményeket nyitja meg.",
+    "A KillerBench egyszerre egy oldalt mutat: válasszon egy szakaszt az oldalsávon, adja meg az eszköz beállításait, és olvassa el a kimenetét ugyanott.",
+    "A kimenet az eszköz beállításainak helyén nyílik meg. Az F2 megjeleníti vagy elrejti. Két nézete van.",
+    "A tevékenységnapló az oldal alatt, az alkalmazás gombjai mellett nyílik meg, és rögzíti, mit végzett a KillerBench ebben a munkamenetben. Az F3 megjeleníti vagy elrejti.",
+    "Az oldalsáv alján lévő gombok a tevékenységnaplót, a gyorsbillentyűket, a nyelvválasztót, a témaválasztót és az Alkalmazásbeállításokat nyitják meg. A KillerBench 14 témát és 28 nyelvet kínál.",
+    "A jelentés a talált problémák számával kezdődik, majd egy táblázat következik, amelyben minden ellenőrzésnek egy sora van: az állapota, a neve és az, hogy mit talált. A <strong>Technikai részletek</strong> gomb megnyitja a többit:"
+  ],
+  "id": [
+    "Beranda, dua belas area, dan Riwayat adalah tab di bilah samping, dan tab yang terbuka menyatu dengan halamannya. Beranda menampilkan seberapa banyak yang sudah diperiksa dan apa yang ditemukan, di atas gambar PC: klik bagian yang bermasalah, dan KillerBench akan memeriksanya. Halaman area mencantumkan pemeriksaannya, dan setiap pemeriksaan yang dibuka mendapat tab sendiri beserta opsinya. Baris Riwayat terbuka di tempat, dengan tombol Laporan lengkap dan Keluaran mentah. Ctrl+K mencari alat, area diagnostik, dan bukti yang dimuat dalam grup terpisah, dan Ctrl+1 sampai Ctrl+3 membuka Beranda, area saat ini, dan Riwayat.",
+    "KillerBench menampilkan satu halaman setiap kali: pilih bagian di bilah samping, atur opsi alat, dan baca keluarannya di tempat yang sama.",
+    "Keluaran terbuka menggantikan opsi alat. Tekan F2 untuk menampilkan atau menyembunyikannya. Keluaran memiliki dua tampilan.",
+    "Log aktivitas terbuka di bawah halaman, di samping tombol aplikasi, dan mencatat apa yang dilakukan KillerBench dalam sesi ini. Tekan F3 untuk menampilkan atau menyembunyikannya.",
+    "Tombol di bagian bawah bilah samping membuka log aktivitas, pintasan keyboard, pemilih bahasa, pemilih tema, dan Pengaturan Aplikasi. KillerBench memiliki 14 tema dan 28 bahasa.",
+    "Laporan dimulai dengan jumlah masalah yang ditemukan, lalu tabel dengan satu baris untuk setiap pemeriksaan: status, nama, dan temuannya. <strong>Detail teknis</strong> membuka sisanya:"
+  ],
+  "it": [
+    "Home, le dodici aree e la Cronologia sono schede della barra laterale, e la scheda aperta si unisce alla sua pagina. Home mostra quanto è stato controllato e che cosa è stato trovato, sopra il disegno di un PC: fai clic sulla parte che dà problemi e KillerBench la controlla. La pagina di un'area elenca i suoi controlli, e ogni controllo aperto ha una propria scheda con le sue opzioni. Le righe della Cronologia si aprono sul posto, con i pulsanti Rapporto completo e Output grezzo. Ctrl+K cerca strumenti, aree diagnostiche ed evidenze caricate in gruppi separati, e Ctrl+1, Ctrl+2 e Ctrl+3 aprono Home, l'area corrente e la Cronologia.",
+    "KillerBench mostra una pagina alla volta: scegli una sezione nella barra laterale, imposta le opzioni dello strumento e leggi il suo output nello stesso punto.",
+    "L'output si apre al posto delle opzioni dello strumento. Premi F2 per mostrarlo o nasconderlo. Ha due viste.",
+    "Il registro attività si apre sotto la pagina, accanto ai pulsanti dell'app, e annota ciò che KillerBench ha fatto in questa sessione. Premi F3 per mostrarlo o nasconderlo.",
+    "I pulsanti in fondo alla barra laterale aprono il registro attività, le scorciatoie da tastiera, il selettore della lingua, il selettore del tema e le Impostazioni app. KillerBench offre 14 temi e 28 lingue.",
+    "Il rapporto inizia con il numero di problemi trovati, seguito da una tabella con una riga per ogni controllo: il suo stato, il suo nome e cosa ha trovato. <strong>Dettagli tecnici</strong> apre il resto:"
+  ],
+  "ja": [
+    "ホーム、12 の領域、履歴はサイドバーのタブで、開いているタブはそのページとつながって表示されます。ホームでは PC のイラストの上に、どこまでチェックしたかと見つかった内容が表示され、調子の悪い部分をクリックすると KillerBench がチェックします。領域ページにはチェックが一覧表示され、開いたチェックごとにオプションを備えた専用のタブが表示されます。履歴の行はその場で開き、レポート全文と生の出力のボタンが表示されます。Ctrl+K はツール、診断領域、読み込んだ証拠をグループ別に検索し、Ctrl+1 から Ctrl+3 でホーム、現在の領域、履歴を開きます。",
+    "KillerBench は一度に 1 つのページを表示します。サイドバーでセクションを選び、ツールのオプションを設定し、同じ場所で出力を読みます。",
+    "出力はツールのオプションの代わりに開きます。F2 で表示と非表示を切り替えます。表示は 2 種類あります。",
+    "アクティビティ ログはページの下、アプリのボタンの横に開き、このセッションで KillerBench が行ったことが記録されます。F3 で表示と非表示を切り替えます。",
+    "サイドバー下部のボタンから、アクティビティ ログ、キーボード ショートカット、言語の選択、テーマの選択、アプリの設定を開けます。KillerBench には 14 のテーマと 28 の言語があります。",
+    "レポートの最初に見つかった問題の数が示され、続く表にはチェックごとに 1 行ずつ、状態、名前、見つかった内容が並びます。<strong>技術的な詳細</strong> を押すと残りが開きます。"
+  ],
+  "kk": [
+    "Басты бет, он екі аймақ және Тарих бүйірлік панельдегі қойындылар болып тұрады, ал ашық қойынды өз бетімен бірігіп көрінеді. Басты бет компьютер суретінің үстінде қанша тексерілгенін және не табылғанын көрсетеді: ақаулы бөлігін басыңыз, KillerBench оны тексереді. Аймақ беті өз тексерулерін тізеді, ал ашылған әр тексерудің параметрлері бар өз қойындысы болады. Тарих жолдары сол жерде ашылады, Толық есеп және Шикі шығыс батырмаларымен. Ctrl+K құралдарды, диагностикалық аймақтарды және жүктелген дәлелдерді бөлек топтарда іздейді, ал Ctrl+1, Ctrl+2 және Ctrl+3 Басты бетті, ағымдағы аймақты және Тарихты ашады.",
+    "KillerBench бір уақытта бір бетті көрсетеді: бүйірлік панельден бөлімді таңдаңыз, құрал параметрлерін орнатыңыз және оның шығысын сол жерде оқыңыз.",
+    "Шығыс құрал параметрлерінің орнына ашылады. Оны F2 арқылы көрсетіңіз немесе жасырыңыз. Оның екі көрінісі бар.",
+    "Әрекет журналы беттің астында, қолданба батырмаларының жанында ашылады және KillerBench осы сеанста не істегенін жазады. Оны F3 арқылы көрсетіңіз немесе жасырыңыз.",
+    "Бүйірлік панельдің төменгі жағындағы батырмалар әрекет журналын, пернелер тіркесімдерін, тіл таңдағышын, тақырып таңдағышын және Қолданба параметрлерін ашады. KillerBench-те 14 тақырып пен 28 тіл бар.",
+    "Есеп табылған мәселелер санынан басталады, одан кейін әр тексеруге бір жолдан берілген кесте келеді: күйі, атауы және не тапқаны. <strong>Техникалық мәліметтер</strong> қалғанын ашады:"
+  ],
+  "ko": [
+    "Home, 12개 영역, 기록은 사이드바의 탭이며, 열린 탭은 해당 페이지와 이어집니다. Home에는 PC 그림 위에 얼마나 검사했고 무엇을 발견했는지가 표시되며, 문제가 있는 부분을 클릭하면 KillerBench가 검사합니다. 영역 페이지에는 검사 목록이 표시되고, 여는 검사마다 옵션이 담긴 전용 탭이 생깁니다. 기록의 행은 그 자리에서 열리며 전체 보고서와 원시 출력 버튼이 있습니다. Ctrl+K는 도구, 진단 영역, 불러온 증거를 별도의 그룹으로 검색하고, Ctrl+1부터 Ctrl+3까지는 각각 Home, 현재 영역, 기록을 엽니다.",
+    "KillerBench는 한 번에 한 페이지를 표시합니다. 사이드바에서 섹션을 선택하고, 도구 옵션을 설정하고, 같은 자리에서 출력을 읽습니다.",
+    "출력은 도구 옵션이 있던 자리에 열립니다. F2를 누르면 표시하거나 숨깁니다. 두 가지 보기가 있습니다.",
+    "활동 로그는 페이지 아래, 앱 버튼 옆에 열리며 이 세션에서 KillerBench가 수행한 작업을 기록합니다. F3을 누르면 표시하거나 숨깁니다.",
+    "사이드바 하단의 버튼으로 활동 로그, 바로 가기 키, 언어 선택기, 테마 선택기, 앱 설정을 엽니다. KillerBench에는 14개의 테마와 28개의 언어가 있습니다.",
+    "보고서는 발견된 문제의 수로 시작하고, 이어지는 표에는 검사마다 한 행씩 상태, 이름, 발견한 내용이 표시됩니다. <strong>기술 세부 정보</strong>를 누르면 나머지가 열립니다."
+  ],
+  "nb": [
+    "Hjem, de tolv områdene og Historikk er faner i sidefeltet, og den åpne fanen går over i siden sin. Hjem viser hvor mye som er kontrollert og hva som ble funnet, over et bilde av en PC: Klikk på den delen som krangler, så sjekker KillerBench den. En områdeside viser kontrollene sine, og hver kontroll du åpner, får sin egen fane med alternativene sine. Radene i Historikk åpnes på stedet, med knappene Fullstendig rapport og Rå utdata. Ctrl+K søker i verktøy, diagnoseområder og innlastede bevis i egne grupper, og Ctrl+1 til Ctrl+3 åpner Hjem, gjeldende område og Historikk.",
+    "KillerBench viser én side om gangen: Velg en seksjon i sidefeltet, angi verktøyets alternativer og les utdataene på samme sted.",
+    "Utdataene åpnes i stedet for verktøyalternativene. F2 viser eller skjuler dem. De har to visninger.",
+    "Aktivitetsloggen åpnes under siden, ved siden av appknappene, og registrerer hva KillerBench har gjort i denne økten. F3 viser eller skjuler den.",
+    "Knappene nederst i sidefeltet åpner aktivitetsloggen, hurtigtastene, språkvelgeren, temavelgeren og Appinnstillinger. KillerBench har 14 temaer og 28 språk.",
+    "Rapporten begynner med antallet problemer som ble funnet, og deretter en tabell med én rad for hver kontroll: statusen, navnet og hva den fant. <strong>Tekniske detaljer</strong> åpner resten:"
+  ],
+  "pl": [
+    "Start, dwanaście obszarów i Historia to karty na pasku bocznym, a otwarta karta łączy się ze swoją stroną. Start pokazuje nad rysunkiem komputera, ile sprawdzono i co wykryto: kliknij część, która sprawia problemy, a KillerBench ją sprawdzi. Strona obszaru wyświetla listę kontroli, a każda otwarta kontrola ma własną kartę ze swoimi opcjami. Wiersze Historii rozwijają się na miejscu, z przyciskami Pełny raport i Surowe wyjście. Ctrl+K przeszukuje narzędzia, obszary diagnostyczne i wczytane dowody w osobnych grupach, a Ctrl+1, Ctrl+2 i Ctrl+3 otwierają Start, bieżący obszar i Historię.",
+    "KillerBench pokazuje jedną stronę naraz: wybierz sekcję na pasku bocznym, ustaw opcje narzędzia i przeczytaj jego wyniki w tym samym miejscu.",
+    "Wyniki otwierają się w miejscu opcji narzędzia. F2 je pokazuje lub ukrywa. Mają dwa widoki.",
+    "Dziennik aktywności otwiera się pod stroną, obok przycisków aplikacji, i rejestruje, co KillerBench zrobił w tej sesji. F3 go pokazuje lub ukrywa.",
+    "Przyciski u dołu paska bocznego otwierają dziennik aktywności, skróty klawiszowe, wybór języka, wybór motywu i Ustawienia aplikacji. KillerBench ma 14 motywów i 28 języków.",
+    "Raport zaczyna się od liczby znalezionych problemów, a po niej następuje tabela z jednym wierszem dla każdej kontroli: jej stan, nazwa i to, co wykryła. <strong>Szczegóły techniczne</strong> otwierają resztę:"
+  ],
+  "pt": [
+    "Início, as doze áreas e o Histórico são abas na barra lateral, e a aba aberta se une à sua página. O Início mostra quanto foi verificado e o que foi encontrado, acima do desenho de um PC: clique na parte que está com problema e o KillerBench a verifica. A página de uma área lista as suas verificações, e cada verificação aberta tem sua própria aba com as opções dela. As linhas do Histórico abrem no próprio lugar, com os botões Relatório completo e Saída bruta. Ctrl+K pesquisa ferramentas, áreas de diagnóstico e evidências carregadas em grupos separados, e Ctrl+1 a Ctrl+3 abrem o Início, a área atual e o Histórico.",
+    "O KillerBench mostra uma página por vez: escolha uma seção na barra lateral, defina as opções da ferramenta e leia a saída no mesmo lugar.",
+    "A saída abre no lugar das opções da ferramenta. Pressione F2 para mostrar ou ocultar. Ela tem duas exibições.",
+    "O log de atividades abre abaixo da página, ao lado dos botões do aplicativo, e registra o que o KillerBench fez nesta sessão. Pressione F3 para mostrar ou ocultar.",
+    "Os botões no rodapé da barra lateral abrem o log de atividades, os atalhos de teclado, o seletor de idioma, o seletor de tema e as Configurações do aplicativo. O KillerBench tem 14 temas e 28 idiomas.",
+    "O relatório começa com o número de problemas encontrados, seguido de uma tabela com uma linha para cada verificação: o status, o nome e o que ela encontrou. <strong>Detalhes técnicos</strong> abre o restante:"
+  ],
+  "ru": [
+    "Главная, двенадцать областей и История расположены вкладками на боковой панели, и открытая вкладка соединяется со своей страницей. На Главной над рисунком компьютера показано, сколько проверено и что найдено: нажмите на часть, которая работает со сбоями, и KillerBench её проверит. Страница области содержит список её проверок, и каждая открытая проверка получает собственную вкладку со своими параметрами. Строки Истории раскрываются на месте, с кнопками «Полный отчёт» и «Необработанный вывод». Ctrl+K ищет инструменты, диагностические области и загруженные данные в отдельных группах, а Ctrl+1, Ctrl+2 и Ctrl+3 открывают Главную, текущую область и Историю.",
+    "KillerBench показывает одну страницу за раз: выберите раздел на боковой панели, задайте параметры инструмента и читайте его вывод на том же месте.",
+    "Вывод открывается вместо параметров инструмента. F2 показывает или скрывает его. У него два представления.",
+    "Журнал активности открывается под страницей, рядом с кнопками приложения, и фиксирует, что KillerBench сделал в этой сессии. F3 показывает или скрывает его.",
+    "Кнопки внизу боковой панели открывают журнал активности, сочетания клавиш, выбор языка, выбор темы и параметры приложения. В KillerBench 14 тем и 28 языков.",
+    "Отчёт начинается с числа найденных проблем, затем идёт таблица, где каждой проверке отведена одна строка: её состояние, название и что она обнаружила. Кнопка <strong>Технические подробности</strong> открывает остальное:"
+  ],
+  "sl": [
+    "Domov, dvanajst področij in Zgodovina so zavihki v stranski vrstici, odprti zavihek pa se združi s svojo stranjo. Domov nad sliko računalnika pokaže, koliko je bilo preverjeno in kaj je bilo najdeno: kliknite del, ki nagaja, in KillerBench ga preveri. Stran področja navaja svoja preverjanja, vsako odprto preverjanje pa dobi svoj zavihek s svojimi možnostmi. Vrstice Zgodovine se odprejo na mestu, z gumboma Celotno poročilo in Neobdelani izpis. Ctrl+K išče orodja, diagnostična področja in naložene dokaze v ločenih skupinah, Ctrl+1 do Ctrl+3 pa odprejo Domov, trenutno področje in Zgodovino.",
+    "KillerBench prikazuje eno stran naenkrat: v stranski vrstici izberite razdelek, nastavite možnosti orodja in na istem mestu preberite njegov izpis.",
+    "Izpis se odpre namesto možnosti orodja. F2 ga pokaže ali skrije. Ima dva pogleda.",
+    "Dnevnik dejavnosti se odpre pod stranjo, ob gumbih aplikacije, in beleži, kaj je KillerBench naredil v tej seji. F3 ga pokaže ali skrije.",
+    "Gumbi na dnu stranske vrstice odprejo dnevnik dejavnosti, bližnjice na tipkovnici, izbirnik jezika, izbirnik teme in Nastavitve aplikacije. KillerBench ima 14 tem in 28 jezikov.",
+    "Poročilo se začne s številom najdenih težav, sledi pa preglednica z eno vrstico za vsako preverjanje: njegovo stanje, ime in kaj je našlo. <strong>Tehnične podrobnosti</strong> odprejo preostanek:"
+  ],
+  "sv": [
+    "Home, de tolv områdena och Historik är flikar i sidofältet, och den öppna fliken går ihop med sin sida. Home visar hur mycket som har kontrollerats och vad som hittades, ovanför en bild av en dator: klicka på den del som krånglar, så kontrollerar KillerBench den. En områdessida listar sina kontroller, och varje kontroll du öppnar får en egen flik med sina alternativ. Rader i Historik öppnas på plats, med knapparna Fullständig rapport och Rå utdata. Ctrl+K söker i verktyg, diagnostikområden och inlästa bevis i separata grupper, och Ctrl+1 till Ctrl+3 öppnar Home, aktuellt område och Historik.",
+    "KillerBench visar en sida i taget: välj ett avsnitt i sidofältet, ställ in verktygets alternativ och läs dess utdata på samma plats.",
+    "Utdata öppnas i stället för verktygets alternativ. Tryck på F2 för att visa eller dölja dem. De har två vyer.",
+    "Aktivitetsloggen öppnas under sidan, bredvid appknapparna, och registrerar vad KillerBench har gjort under den här sessionen. Tryck på F3 för att visa eller dölja den.",
+    "Knapparna längst ned i sidofältet öppnar aktivitetsloggen, kortkommandona, språkväljaren, temaväljaren och Appinställningar. KillerBench har 14 teman och 28 språk.",
+    "Rapporten börjar med antalet problem som hittades, följt av en tabell med en rad för varje kontroll: dess status, namn och vad den hittade. <strong>Tekniska detaljer</strong> öppnar resten:"
+  ],
+  "tr": [
+    "Ana sayfa, on iki alan ve Geçmiş kenar çubuğundaki sekmelerdir ve açık olan sekme kendi sayfasıyla birleşir. Ana sayfa, bir bilgisayar resminin üstünde ne kadarının denetlendiğini ve ne bulunduğunu gösterir: Sorun çıkaran parçaya tıklayın, KillerBench onu denetlesin. Bir alan sayfası denetimlerini listeler ve açtığınız her denetim, seçenekleriyle birlikte kendi sekmesinde görünür. Geçmiş satırları Tam rapor ve Ham çıktı düğmeleriyle yerinde açılır. Ctrl+K araçları, tanılama alanlarını ve yüklenen kanıtları ayrı gruplarda arar; Ctrl+1 ile Ctrl+3 ise Ana sayfayı, geçerli alanı ve Geçmiş'i açar.",
+    "KillerBench her seferinde tek bir sayfa gösterir: Kenar çubuğundan bir bölüm seçin, aracın seçeneklerini ayarlayın ve çıktısını aynı yerde okuyun.",
+    "Çıktı, araç seçeneklerinin yerinde açılır. F2 ile gösterin veya gizleyin. İki görünümü vardır.",
+    "Etkinlik günlüğü sayfanın altında, uygulama düğmelerinin yanında açılır ve KillerBench'in bu oturumda yaptıklarını kaydeder. F3 ile gösterin veya gizleyin.",
+    "Kenar çubuğunun altındaki düğmeler etkinlik günlüğünü, klavye kısayollarını, dil seçiciyi, tema seçiciyi ve Uygulama Ayarları'nı açar. KillerBench'te 14 tema ve 28 dil vardır.",
+    "Rapor, bulunan sorunların sayısıyla başlar; ardından her denetim için bir satır içeren tablo gelir: denetimin durumu, adı ve ne bulduğu. <strong>Teknik ayrıntılar</strong> geri kalanını açar:"
+  ],
+  "uk": [
+    "Головна, дванадцять областей та Історія розташовані вкладками на бічній панелі, і відкрита вкладка з'єднується зі своєю сторінкою. На Головній над малюнком комп'ютера показано, скільки перевірено і що знайдено: натисніть на частину, яка працює зі збоями, і KillerBench її перевірить. Сторінка області містить список її перевірок, і кожна відкрита перевірка отримує власну вкладку зі своїми параметрами. Рядки Історії розгортаються на місці, з кнопками «Повний звіт» і «Вихідні дані». Ctrl+K шукає інструменти, діагностичні області та завантажені дані в окремих групах, а Ctrl+1, Ctrl+2 та Ctrl+3 відкривають Головну, поточну область та Історію.",
+    "KillerBench показує одну сторінку за раз: виберіть розділ на бічній панелі, задайте параметри інструмента й читайте його вивід на тому самому місці.",
+    "Вивід відкривається замість параметрів інструмента. F2 показує або приховує його. Він має два подання.",
+    "Журнал дій відкривається під сторінкою, поруч із кнопками застосунку, і фіксує, що KillerBench зробив у цьому сеансі. F3 показує або приховує його.",
+    "Кнопки внизу бічної панелі відкривають журнал дій, сполучення клавіш, вибір мови, вибір теми та параметри застосунку. У KillerBench 14 тем і 28 мов.",
+    "Звіт починається з кількості знайдених проблем, далі йде таблиця, де кожній перевірці відведено один рядок: її стан, назва і що вона виявила. Кнопка <strong>Технічні подробиці</strong> відкриває решту:"
+  ],
+  "ur": [
+    "ہوم، بارہ حصے اور تاریخ سائیڈ بار کے ٹیب ہیں، اور کھلا ٹیب اپنے صفحے سے جڑا رہتا ہے۔ ہوم ایک پی سی کی تصویر کے اوپر دکھاتا ہے کہ کتنی جانچ ہوئی اور کیا ملا: جو حصہ خراب کام کر رہا ہو اس پر کلک کریں، اور KillerBench اسے جانچتا ہے۔ کسی حصے کا صفحہ اپنی جانچوں کی فہرست دکھاتا ہے، اور ہر کھولی گئی جانچ اپنے اختیارات کے ساتھ اپنا الگ ٹیب پاتی ہے۔ تاریخ کی قطاریں اسی جگہ کھلتی ہیں، جن میں مکمل رپورٹ اور خام آؤٹ پٹ کے بٹن ہوتے ہیں۔ Ctrl+K ٹولز، تشخیصی حصوں اور لوڈ کیے گئے شواہد میں الگ الگ گروپوں میں تلاش کرتا ہے، اور Ctrl+1 تا Ctrl+3 ہوم، موجودہ حصہ اور تاریخ کھولتے ہیں۔",
+    "KillerBench ایک وقت میں ایک صفحہ دکھاتا ہے: سائیڈ بار میں سیکشن چنیں، ٹول کے اختیارات ترتیب دیں، اور اس کا آؤٹ پٹ اسی جگہ پڑھیں۔",
+    "آؤٹ پٹ ٹول کے اختیارات کی جگہ کھلتا ہے۔ اسے دکھانے یا چھپانے کے لیے F2 دبائیں۔ اس کے دو منظر ہیں۔",
+    "سرگرمی لاگ صفحے کے نیچے، ایپ کے بٹنوں کے ساتھ کھلتا ہے اور ریکارڈ کرتا ہے کہ KillerBench نے اس سیشن میں کیا کیا۔ اسے دکھانے یا چھپانے کے لیے F3 دبائیں۔",
+    "سائیڈ بار کے نچلے حصے کے بٹن سرگرمی لاگ، کی بورڈ شارٹ کٹس، زبان کا انتخاب کنندہ، تھیم کا انتخاب کنندہ اور ایپ کی ترتیبات کھولتے ہیں۔ KillerBench میں 14 تھیمز اور 28 زبانیں ہیں۔",
+    "رپورٹ ملنے والے مسائل کی تعداد سے شروع ہوتی ہے، پھر ایک جدول آتا ہے جس میں ہر جانچ کی ایک قطار ہوتی ہے: اس کی حالت، اس کا نام اور اسے کیا ملا۔ <strong>تکنیکی تفصیلات</strong> باقی حصہ کھولتا ہے:"
+  ],
+  "vi": [
+    "Trang chủ, mười hai khu vực và Lịch sử là các thẻ trên thanh bên, và thẻ đang mở nối liền với trang của nó. Trang chủ cho biết đã kiểm tra được bao nhiêu và tìm thấy gì, phía trên hình vẽ một chiếc PC: nhấp vào bộ phận đang gặp trục trặc, KillerBench sẽ kiểm tra nó. Trang khu vực liệt kê các bước kiểm tra, và mỗi bước kiểm tra bạn mở có một thẻ riêng với các tùy chọn của nó. Các hàng Lịch sử mở ra tại chỗ, kèm nút Báo cáo đầy đủ và Đầu ra thô. Ctrl+K tìm công cụ, khu vực chẩn đoán và bằng chứng đã tải theo các nhóm riêng, còn Ctrl+1 đến Ctrl+3 mở Trang chủ, khu vực hiện tại và Lịch sử.",
+    "KillerBench hiển thị mỗi lần một trang: chọn một mục trên thanh bên, đặt tùy chọn của công cụ và đọc đầu ra ở cùng chỗ đó.",
+    "Đầu ra mở ra thay cho các tùy chọn của công cụ. Nhấn F2 để hiện hoặc ẩn. Đầu ra có hai chế độ xem.",
+    "Nhật ký hoạt động mở bên dưới trang, cạnh các nút của ứng dụng, và ghi lại những gì KillerBench đã làm trong phiên này. Nhấn F3 để hiện hoặc ẩn.",
+    "Các nút ở cuối thanh bên mở nhật ký hoạt động, phím tắt, bộ chọn ngôn ngữ, bộ chọn giao diện và Cài đặt ứng dụng. KillerBench có 14 giao diện và 28 ngôn ngữ.",
+    "Báo cáo bắt đầu bằng số vấn đề tìm thấy, tiếp theo là bảng có một hàng cho mỗi bước kiểm tra: trạng thái, tên và những gì tìm thấy. <strong>Chi tiết kỹ thuật</strong> mở phần còn lại:"
+  ],
+  "zh-cn": [
+    "主页、十二个区域和历史记录都是侧边栏中的标签页，打开的标签页与它的页面连成一体。主页在一张电脑图上方显示已检查多少以及发现了什么：点击出问题的部件，KillerBench 就会检查它。区域页面列出该区域的检查，每个打开的检查都有自己的标签页，其中包含它的选项。历史记录的行会就地展开，并提供“完整报告”和“原始输出”按钮。Ctrl+K 会分组搜索工具、诊断区域和已加载的证据，Ctrl+1 至 Ctrl+3 分别打开主页、当前区域和历史记录。",
+    "KillerBench 每次显示一个页面：在侧边栏选择分区，设置工具选项，然后在同一位置阅读它的输出。",
+    "输出会在工具选项的位置打开。按 F2 显示或隐藏。它有两种视图。",
+    "活动日志在页面下方、应用按钮旁边打开，记录 KillerBench 在本次会话中执行的操作。按 F3 显示或隐藏。",
+    "侧边栏底部的按钮可打开活动日志、键盘快捷键、语言选择器、主题选择器和应用设置。KillerBench 提供 14 种主题和 28 种语言。",
+    "报告开头显示发现的问题数量，接着是一张表格，每项检查占一行：状态、名称和发现的内容。<strong>技术细节</strong> 会打开其余部分："
+  ],
+  "zh": [
+    "首頁、十二個區域和歷程記錄都是側邊欄中的分頁，開啟的分頁與它的頁面連成一體。首頁在一張電腦圖上方顯示已檢查多少以及發現了什麼：點擊出問題的部件，KillerBench 就會檢查它。區域頁面列出該區域的檢查，每個開啟的檢查都有自己的分頁，其中包含它的選項。歷程記錄的列會就地展開，並提供「完整報告」和「原始輸出」按鈕。Ctrl+K 會分組搜尋工具、診斷區域和已載入的證據，Ctrl+1 至 Ctrl+3 分別開啟首頁、目前區域和歷程記錄。",
+    "KillerBench 每次顯示一個頁面：在側邊欄選擇區段，設定工具選項，然後在同一位置閱讀它的輸出。",
+    "輸出會在工具選項的位置開啟。按 F2 顯示或隱藏。它有兩種檢視。",
+    "活動記錄在頁面下方、應用程式按鈕旁邊開啟，記下 KillerBench 在本次工作階段中執行的操作。按 F3 顯示或隱藏。",
+    "側邊欄底部的按鈕可開啟活動記錄、鍵盤快捷鍵、語言選擇器、主題選擇器和應用程式設定。KillerBench 提供 14 種主題和 28 種語言。",
+    "報告開頭顯示發現的問題數量，接著是一張表格，每項檢查佔一列：狀態、名稱和發現的內容。<strong>技術細節</strong> 會開啟其餘部分："
+  ]
+  });
+
+  add(["win_finish", "win_topic"], {
+  "ar": ["عند انتهائه، يحل <strong>التقرير المقروء</strong> محلها.", "يشرح <a href=\"#workspace\">مساحة العمل</a> الأقسام والمخرجات والاختصارات."],
+  "bn": ["শেষ হলে তার জায়গায় <strong>পাঠযোগ্য রিপোর্ট</strong> আসে।", "<a href=\"#workspace\">ওয়ার্কস্পেস</a> বিভাগ, আউটপুট ও শর্টকাট ব্যাখ্যা করে।"],
+  "cs": ["Po dokončení jej nahradí <strong>Čitelná zpráva</strong>.", "<a href=\"#workspace\">Pracovní prostor</a> vysvětluje sekce, výstup a klávesové zkratky."],
+  "de": ["Danach tritt der <strong>Lesbare Bericht</strong> an ihre Stelle.", "<a href=\"#workspace\">Der Arbeitsbereich</a> erklärt Bereiche, Ausgabe und Tastenkürzel."],
+  "es": ["Al terminar, la sustituye el <strong>Informe legible</strong>.", "<a href=\"#workspace\">El espacio de trabajo</a> explica las secciones, la salida y los atajos."],
+  "fa": ["وقتی تمام شد، <strong>گزارش خوانا</strong> جای آن را می‌گیرد.", "<a href=\"#workspace\">میز کار</a> بخش‌ها، خروجی و میان‌برها را توضیح می‌دهد."],
+  "fr": ["À la fin, le <strong>Rapport lisible</strong> prend sa place.", "<a href=\"#workspace\">L'espace de travail</a> explique les sections, la sortie et les raccourcis."],
+  "he": ["בסיום, <strong>דוח קריא</strong> תופס את מקומו.", "<a href=\"#workspace\">סביבת העבודה</a> מסבירה את הקטעים, הפלט והקיצורים."],
+  "hi": ["पूरा होने पर उसकी जगह <strong>पठनीय रिपोर्ट</strong> आ जाती है।", "<a href=\"#workspace\">वर्कस्पेस</a> अनुभागों, आउटपुट और शॉर्टकट को समझाता है।"],
+  "hu": ["Amikor befejeződik, az <strong>Olvasható jelentés</strong> lép a helyére.", "<a href=\"#workspace\">A munkaterület</a> bemutatja a szakaszokat, a kimenetet és a billentyűparancsokat."],
+  "id": ["Setelah selesai, <strong>Laporan yang mudah dibaca</strong> menggantikannya.", "<a href=\"#workspace\">Ruang kerja</a> menjelaskan bagian, keluaran, dan pintasan."],
+  "it": ["Al termine, il <strong>Rapporto leggibile</strong> prende il suo posto.", "<a href=\"#workspace\">L'area di lavoro</a> spiega sezioni, output e scorciatoie."],
+  "ja": ["完了すると、代わりに <strong>読みやすいレポート</strong> が表示されます。", "<a href=\"#workspace\">ワークスペース</a> では、セクション、出力、ショートカットについて説明します。"],
+  "kk": ["Аяқталғанда оның орнына <strong>Оқылатын есеп</strong> шығады.", "<a href=\"#workspace\">Жұмыс аймағы</a> бөлімдерді, шығысты және пернелер тіркесімдерін түсіндіреді."],
+  "ko": ["완료되면 그 자리에 <strong>읽기 쉬운 보고서</strong>가 표시됩니다.", "<a href=\"#workspace\">작업 영역</a>에서 섹션, 출력, 바로 가기 키를 설명합니다."],
+  "nb": ["Når den er ferdig, tar <strong>Lesbar rapport</strong> over plassen.", "<a href=\"#workspace\">Arbeidsområdet</a> forklarer seksjonene, utdataene og hurtigtastene."],
+  "pl": ["Po zakończeniu w tym miejscu pojawia się <strong>Czytelny raport</strong>.", "<a href=\"#workspace\">Obszar roboczy</a> wyjaśnia sekcje, wyniki i skróty."],
+  "pt": ["Ao terminar, o <strong>Relatório legível</strong> toma o lugar dela.", "<a href=\"#workspace\">A área de trabalho</a> explica as seções, a saída e os atalhos."],
+  "ru": ["По завершении на том же месте открывается <strong>Читаемый отчёт</strong>.", "<a href=\"#workspace\">Рабочая область</a> описывает разделы, вывод и сочетания клавиш."],
+  "sl": ["Po koncu ga zamenja <strong>Pregledno poročilo</strong>.", "<a href=\"#workspace\">Delovno okolje</a> pojasnjuje razdelke, izpis in bližnjice."],
+  "sv": ["När den är klar tar <strong>Läsbar rapport</strong> dess plats.", "<a href=\"#workspace\">Arbetsytan</a> beskriver avsnitten, utdata och kortkommandona."],
+  "tr": ["Tarama bittiğinde yerini <strong>Okunabilir rapor</strong> alır.", "<a href=\"#workspace\">Çalışma alanı</a> bölümleri, çıktıyı ve kısayolları açıklar."],
+  "uk": ["Після завершення на тому самому місці відкривається <strong>Зрозумілий звіт</strong>.", "<a href=\"#workspace\">Робоча область</a> пояснює розділи, вивід та сполучення клавіш."],
+  "ur": ["ختم ہونے پر اس کی جگہ <strong>قابل مطالعہ رپورٹ</strong> لے لیتی ہے۔", "<a href=\"#workspace\">ورک اسپیس</a> سیکشنز، آؤٹ پٹ اور شارٹ کٹس کی وضاحت کرتی ہے۔"],
+  "vi": ["Khi hoàn tất, <strong>Báo cáo dễ đọc</strong> sẽ thay vào chỗ đó.", "<a href=\"#workspace\">Không gian làm việc</a> giải thích các mục, đầu ra và phím tắt."],
+  "zh-cn": ["完成后，原处会显示 <strong>可读报告</strong>。", "<a href=\"#workspace\">工作区</a> 介绍分区、输出和快捷键。"],
+  "zh": ["完成後，原處會顯示 <strong>可讀報告</strong>。", "<a href=\"#workspace\">工作區</a> 介紹區段、輸出和快速鍵。"]
+  });
+}());
