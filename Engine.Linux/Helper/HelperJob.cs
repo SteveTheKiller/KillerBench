@@ -15,7 +15,7 @@ public static class HelperJob
     public static async Task<HelperReply?> RunAsync(HelperRequest request, IProgress<HelperReply> progress)
     {
         ArgumentNullException.ThrowIfNull(request);
-        // A tool that is still working when the helper ends is left alone, as everywhere in KillerBench.
+        // The helper waits for its tools. If it dies itself, they are left alone and not ended with it.
         var start = new ProcessStartInfo(Starter, ["--quiet", "--wait", "--pipe", "--collect", "--unit=" + Name, "--description=KillerBench repair", "--property=KillMode=process", "--", HelperPlace.Program, "job"]) { WorkingDirectory = "/" };
         HelperTalk talk;
         try { talk = await HelperTalk.RunAsync(start, request, progress, passwordBox: false, CancellationToken.None).ConfigureAwait(false); }

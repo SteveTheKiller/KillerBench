@@ -77,13 +77,14 @@ internal sealed class LinuxAction(string name, RecipeRisk risk, ILinuxSystem sys
     {
         if (token.IsCancellationRequested) throw new ToolStartCanceledException(token);
         // Every exit code is looked at here, because a tool that failed may still have changed something.
-        var change = call(parameters) with { Changes = true, Expected = [], Limit = timeout };
+        var change = call(parameters);
+        change = change with { Changes = true, Expected = [], Limit = timeout, TakesLong = () => progress?.Report(change.Tool + " takes longer than usual. KillerBench waits for it, because stopping it could do damage.") };
         try
         {
             var answer = await system.RunAsync(change, token).ConfigureAwait(false);
             return new(true, answer.ExitCode == 0, answer.Output, answer.ExitCode == 0 ? null : change.Failure(answer));
         }
         catch (IncompleteException error) when (!error.Started) { throw new ToolNotStartedException(error.Message, error); }
-        catch (IncompleteException error) { return new(true, false, "", error.Message) { TimedOut = error.Working }; }
+        catch (IncompleteException error) { return new(true, false, "", error.Message); }
     }
 }

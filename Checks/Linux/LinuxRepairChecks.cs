@@ -80,11 +80,6 @@ internal static class LinuxRepairChecks
         var absent = Off();
         absent.Stop(Switch, IncompleteException.NotStarted("timedatectl didn't start: No such file or directory"));
         Ends(await RunAsync(absent), RecipeRunOutcome.Blocked, uncertain: false);
-        var slow = Off();
-        slow.Stop(Switch, IncompleteException.StillWorking("timedatectl"));
-        var working = await RunAsync(slow);
-        Ends(working, RecipeRunOutcome.Unknown, uncertain: true);
-        LinuxSample.Require(working.Action is { TimedOut: true }, "A tool that is still working isn't a failed one.");
 
         // Not from a normal account, not where it wasn't tried, and not when there is nothing to repair.
         var person = Off();

@@ -39,8 +39,11 @@ public sealed record ToolCall(string Tool, params string[] Arguments)
     public IReadOnlyList<int> Expected { get; init; } = [0];
     /// <summary>For a tool that writes a log or a cache even when it only reads. It gets a folder of its own, which is deleted afterwards.</summary>
     public bool LeavesNothing { get; init; }
-    /// <summary>True for a tool that changes something. It is never ended from here, because half a change is worse than a slow one.</summary>
+    /// <summary>True for a tool that changes something. Once it runs, it is waited for to its end, because half a change is worse
+    /// than a slow one. Neither the limit nor canceling stops it.</summary>
     public bool Changes { get; init; }
+    /// <summary>Called once when a tool that changes something is still working after its limit.</summary>
+    public Action? TakesLong { get; init; }
 
     /// <summary>Hands the answer on, or says why it can't be used.</summary>
     public ToolText Accept(ToolText answer)
@@ -79,12 +82,9 @@ public sealed class IncompleteException(string message) : Exception(message)
 {
     /// <summary>False when the tool certainly never ran, so it can't have changed anything.</summary>
     public bool Started { get; private init; } = true;
-    /// <summary>True when the tool was left running.</summary>
-    public bool Working { get; private init; }
 
     public static IncompleteException Missing(string tool) => NotStarted(tool + " isn't installed, so this couldn't be checked.");
     public static IncompleteException NotStarted(string message) => new(message) { Started = false };
-    public static IncompleteException StillWorking(string tool) => new(tool + " is still working. It was left running, because ending it could do damage.") { Working = true };
 
     /// <summary>The reason to show when an answer is missing or can't be read. Null for anything else, which is a mistake in KillerBench and must be seen.</summary>
     internal static string? Explain(Exception error) => error switch

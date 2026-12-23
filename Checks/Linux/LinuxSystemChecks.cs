@@ -13,7 +13,7 @@ internal static class LinuxSystemChecks
         Directory.CreateDirectory(tools);
         await StarterAsync(tools);
         Kernel(scratch);
-        Console.WriteLine("PASS: Linux programs start in English with a clean environment, a slow reader is ended, a slow repair is left running, and disk space, owners and links come from the kernel.");
+        Console.WriteLine("PASS: Linux programs start in English with a clean environment, a slow reader is ended, a slow repair is waited for, and disk space, owners and links come from the kernel.");
     }
 
     [SupportedOSPlatform("linux")]
@@ -47,7 +47,32 @@ internal static class LinuxSystemChecks
         var watch = Stopwatch.StartNew();
         Require((await WhyAsync(new("slow", late) { Limit = TimeSpan.FromMilliseconds(300) })).Contains("didn't answer", StringComparison.Ordinal) && watch.Elapsed < TimeSpan.FromSeconds(5), "A slow reader is given up in time.");
         Require(Process.GetProcessesByName("sleep").All(process => process.StartTime < DateTime.Now.AddSeconds(-15)) , "The slow reader and what it started are ended.");
-        Require((await WhyAsync(new("steady", done) { Limit = TimeSpan.FromMilliseconds(300), Changes = true })).Contains("left running", StringComparison.Ordinal), "A slow repair is not ended.");
+        // A tool that changes something is waited for. Its time limit only says that it takes long, and canceling comes too late.
+        int reports = 0;
+        using (var cancel = new CancellationTokenSource(500))
+        {
+            var steady = await system.RunAsync(new("steady", done) { Limit = TimeSpan.FromMilliseconds(300), Changes = true, TakesLong = () => reports++ }, cancel.Token);
+            Require(steady.ExitCode == 0 && steady.Output.Trim() == "working" && File.Exists(done) && reports == 1, "A slow repair is waited for to its end.");
+        }
+        Require((await system.RunAsync(new("chatty") { Changes = true }, default)).ExitCode == 0, "A repair that says a lot hasn't failed.");
+        // What a repair starts can go on for good and keep the pipe open.
+        Script("starter", "sleep 25 & echo started");
+        watch.Restart();
+        Require((await system.RunAsync(new("starter") { Changes = true }, default)).Output.Trim() == "started" && watch.Elapsed < TimeSpan.FromSeconds(15), "A repair has ended when its tool has ended.");
+        using (var canceled = new CancellationTokenSource())
+        {
+            await canceled.CancelAsync();
+            bool stopped = false;
+            try { await system.RunAsync(new("slow", late) { Changes = true }, canceled.Token); }
+            catch (OperationCanceledException) { stopped = true; }
+            Require(stopped, "Before its start, a repair can be canceled.");
+        }
+        // Ctrl+C in a terminal goes to every program that was started from it. A repair runs in a session of its own.
+        File.CreateSymbolicLink(Path.Combine(tools, "setsid"), "/usr/bin/setsid");
+        Script("session", "exec ps -o sid= -p $$");
+        string reader = (await system.RunAsync(new("session"), default)).Output.Trim(), repair = (await system.RunAsync(new("session") { Changes = true }, default)).Output.Trim();
+        Require(reader.Length > 0 && repair.Length > 0 && reader != repair, "A repair doesn't share the terminal's session: " + reader + " and " + repair);
+        Require((await WhyAsync(new("words", "x") { Changes = true })).Contains("exit code 3", StringComparison.Ordinal), "Its exit code comes through.");
         using (var cancel = new CancellationTokenSource(300))
         {
             bool canceled = false;
@@ -55,8 +80,7 @@ internal static class LinuxSystemChecks
             catch (OperationCanceledException) { canceled = true; }
             Require(canceled, "Canceling is not an answer either.");
         }
-        for (int i = 0; i < 100 && !File.Exists(done); i++) await Task.Delay(100);
-        Require(File.Exists(done) && !File.Exists(late), "The slow repair finished its work, and the slow reader never did.");
+        Require(!File.Exists(late), "The slow reader never finished.");
 
         async Task<string> WhyAsync(ToolCall call)
         {
