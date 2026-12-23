@@ -30,6 +30,10 @@ public static partial class RecipeOptions
     internal static bool HasReferences(ProbeSpec probe) =>
         (probe.Parameters?.Values ?? []).Concat((probe.Expect?.Clauses ?? []).Select(clause => clause?.Value ?? "")).Any(text => Reference().IsMatch(text ?? ""));
 
+    /// <summary>The option name when the text is exactly one ${name}, otherwise null.</summary>
+    internal static string? OnlyReference(string? text) =>
+        Reference().Match(text ?? "") is { Success: true } match && match.Length == text?.Length ? match.Groups[1].Value : null;
+
     /// <summary>Resolves the effective values: defaults first, then supplied values. Returns the problems found; an empty list means every referenced option is satisfied.</summary>
     public static IReadOnlyList<string> Resolve(RecipeDefinition recipe, IReadOnlyDictionary<string, string>? supplied, out IReadOnlyDictionary<string, string> values)
     {

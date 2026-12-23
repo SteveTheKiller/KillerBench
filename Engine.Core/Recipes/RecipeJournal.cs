@@ -2,7 +2,7 @@ using System.Text.Json;
 
 namespace KillerBench.Engine.Core.Recipes;
 
-public enum RecipeJournalStage { Detected, PreconditionsChecked, Prepared, Dispatched, Verified, Completed }
+public enum RecipeJournalStage { Detected, PreconditionsChecked, Prepared, Dispatched, Verified, Completed, Closed }
 
 /// <summary>One durable line in a recipe run journal. Raw evidence is retained; secrets are the primitive's responsibility to exclude.</summary>
 public sealed record RecipeJournalEntry(DateTimeOffset TimestampUtc, string RecipeId, int RecipeVersion, RecipeJournalStage Stage, string Detail)

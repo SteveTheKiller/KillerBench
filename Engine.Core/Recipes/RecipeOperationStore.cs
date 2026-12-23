@@ -133,16 +133,108 @@ public sealed class MemoryRecipeOperationStore : IRecipeOperationStore
 /// <summary>Same-user durable barrier across journals and processes. Uncertain records require operation-specific recovery review.</summary>
 public sealed class FileRecipeOperationStore(string directory) : IRecipeOperationStore
 {
+    private const string PendingSuffix = ".pending.json";
+    private const int MaximumRecordBytes = 16_384;
     private readonly string root = Path.GetFullPath(directory);
 
-    public static FileRecipeOperationStore ForCurrentUser() => new(Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "KillerBench", "RecipeOperations"));
+    public static FileRecipeOperationStore ForCurrentUser()
+    {
+        // Without DoNotVerify a missing folder comes back as an empty text, and the records would land wherever the program was started.
+        string local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData, Environment.SpecialFolderOption.DoNotVerify);
+        if (!Path.IsPathFullyQualified(local)) throw new InvalidOperationException("This account has no folder for app data, so a repair could not be recorded.");
+        return new(Path.Combine(local, "KillerBench", "RecipeOperations"));
+    }
+
+    /// <summary>Every repair that was started and never confirmed, damaged records first, then the oldest. Read-only.</summary>
+    public IReadOnlyList<OpenRepair> ListOpen()
+    {
+        try
+        {
+            return [.. Directory.EnumerateFiles(root, "*" + PendingSuffix).Select(path => Path.GetFileName(path)[..^PendingSuffix.Length]).Where(IsId)
+                .Select(ReadOpen).OfType<OpenRepair>().OrderBy(repair => repair.StartedUtc).ThenBy(repair => repair.Id, StringComparer.Ordinal)];
+        }
+        catch (DirectoryNotFoundException) { return []; }
+    }
+
+    /// <summary>Closes a record a person has looked at. The record is kept under another name and nothing is repaired.</summary>
+    public CloseRepairOutcome CloseReviewed(OpenRepair reviewed)
+    {
+        ArgumentNullException.ThrowIfNull(reviewed);
+        if (!IsId(reviewed.Id)) throw new ArgumentException("That is not the name of a repair record.", nameof(reviewed));
+        string pending = Path.Combine(root, reviewed.Id + PendingSuffix);
+        if (!File.Exists(pending)) return CloseRepairOutcome.Changed;
+        FileStream gate;
+        try { gate = new FileStream(Path.Combine(root, reviewed.Id + ".lock"), FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None); }
+        catch (IOException) { return CloseRepairOutcome.InUse; }
+        using (gate)
+        {
+            try { if (ReadRecord(pending).Fingerprint != reviewed.Fingerprint) return CloseRepairOutcome.Changed; }
+            catch (FileNotFoundException) { return CloseRepairOutcome.Changed; }
+            File.Move(pending, pending + "." + Guid.NewGuid().ToString("N") + ".reviewed");
+            return CloseRepairOutcome.Closed;
+        }
+    }
+
+    private static bool IsId(string name) => name.Length == 64 && name.All(char.IsAsciiHexDigitUpper);
+
+    // Null when the record was closed while the list was being read.
+    private OpenRepair? ReadOpen(string id)
+    {
+        try
+        {
+            var (fingerprint, content) = ReadRecord(Path.Combine(root, id + PendingSuffix));
+            return Describe(id, content) with { Fingerprint = fingerprint, InUse = IsHeld(id) };
+        }
+        catch (FileNotFoundException) { return null; }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException) { return new(id, OpenRepairState.Unreadable) { InUse = IsHeld(id) }; }
+    }
+
+    private static OpenRepair Describe(string id, byte[]? content)
+    {
+        try
+        {
+            if (content is not null && JsonSerializer.Deserialize(content, RecipeRecordJson.Default.RestartRecipeRecord) is { Schema: 1 or 2, Identity: { } identity } record && identity.Key == id)
+                return new(id, record.Schema == 2 && !string.IsNullOrWhiteSpace(record.RestartRequiredBootIdentity) ? OpenRepairState.WaitsForRestart : OpenRepairState.NotConfirmed)
+                { Identity = identity, StartedUtc = record.PreparedUtc };
+        }
+        catch (JsonException) { }
+        return new(id, OpenRepairState.Unreadable);
+    }
+
+    // The fingerprint always covers the whole file. The content is null when the file is too large to be a record.
+    private static (string Fingerprint, byte[]? Content) ReadRecord(string path)
+    {
+        using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+        if (stream.Length > MaximumRecordBytes) return (Convert.ToHexString(SHA256.HashData(stream)), null);
+        byte[] content = new byte[stream.Length];
+        stream.ReadExactly(content);
+        return (Convert.ToHexString(SHA256.HashData(content)), content);
+    }
+
+    // Read sharing is what fails against a holder on Windows and on Linux alike. A lock that can't be read counts as held.
+    private bool IsHeld(string id)
+    {
+        try
+        {
+            using var gate = new FileStream(Path.Combine(root, id + ".lock"), FileMode.Open, FileAccess.Read, FileShare.Read);
+            return false;
+        }
+        catch (FileNotFoundException) { return false; }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException) { return true; }
+    }
+
+    // The records name programs and services of this account, so on Linux only this account may look inside.
+    private void CreateRoot()
+    {
+        if (OperatingSystem.IsWindows()) Directory.CreateDirectory(root);
+        else Directory.CreateDirectory(root, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+    }
 
     public async Task<IRecipeOperationLease?> TryBeginAsync(RecipeOperationIdentity identity, CancellationToken token = default)
     {
         ArgumentNullException.ThrowIfNull(identity);
         token.ThrowIfCancellationRequested();
-        Directory.CreateDirectory(root);
+        CreateRoot();
         string pending = Path.Combine(root, identity.Key + ".pending.json");
         FileStream gate;
         try { gate = new FileStream(Path.Combine(root, identity.Key + ".lock"), FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None); }

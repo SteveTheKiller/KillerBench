@@ -3,7 +3,7 @@ using System.IO;
 using KillerBench.Engine.Core.Primitives;
 using KillerBench.Engine.Core.Recipes;
 
-/// <summary>What the small engine does for every system: how it words a restart and what an open repair blocks. Uses only Engine.Core, so it runs on Linux too.</summary>
+/// <summary>What the small engine does for every system: how it words a restart, what an open repair blocks, how a person picks and how they close one. Uses only Engine.Core, so it runs on Linux too.</summary>
 internal static class RecipeEngineChecks
 {
     internal static async Task RunAsync(string scratch)
@@ -19,9 +19,11 @@ internal static class RecipeEngineChecks
             await TargetIsReadableInItsRecordAsync(Path.Combine(root, "target"));
             TargetMustBeAnActionParameter();
             await ListToPickFromAsync();
+            await ReviewAndCloseAsync(Path.Combine(root, "review"));
+            await FreshAccountAsync(Path.Combine(root, "home"));
         }
         finally { Directory.Delete(root, true); }
-        Console.WriteLine("PASS: the engine names the system that restarts, and an open repair can block one target instead of the whole recipe; fixtures only.");
+        Console.WriteLine("PASS: the engine names the system that restarts, blocks one target instead of the whole recipe, offers a list to pick from, and lets a person review and close a repair that was cut off; fixtures only.");
     }
 
     private static async Task RestartWordingAsync(string? system, string named, string opening)
@@ -120,6 +122,86 @@ internal static class RecipeEngineChecks
         Require(Rejected(service with { Options = [service.Options[0] with { ChooseFrom = Bench.List() with { Expect = ExpectSpec.ClearWhenEquals("${unit}") } }] }), "The list is read before anything is chosen, so it can't depend on a choice.");
     }
 
+    /// <summary>A repair that was cut off stays open. A person can see it, check it again and close it, and nothing is repaired on the way.</summary>
+    private static async Task ReviewAndCloseAsync(string folder)
+    {
+        var store = new FileRecipeOperationStore(folder);
+        Require(store.ListOpen().Count == 0, "Without a folder nothing is open.");
+        var service = Bench.Recipe("fixture.service", new() { ["unit"] = "${unit}" }) with
+        { TargetParameter = "unit", RequiresExplicitOptions = true, Options = [new RecipeOption("unit", "The service to restart.") { ChooseFrom = Bench.List() }] };
+        var size = Bench.Recipe("fixture.size", new() { ["wait"] = "${wait}" }) with { RequiresExplicitOptions = true, Options = [new RecipeOption("wait", "The size.")] };
+        var bench = new Bench { Store = store, Listed = Bench.Services("cups", "ssh"), Act = () => new(true, false, "", "cut off") };
+        var journal = new MemoryRecipeJournal();
+        var review = new RepairReview([new RecipePack(1, "fixture", 1, "Fixture", "Fixture", [service, size])], bench.Library(), journal, store);
+        Dictionary<string, string> cups = new() { ["unit"] = "cups.service" };
+
+        await bench.RunAsync(service, cups);
+        var open = store.ListOpen().Single();
+        Require(open is { State: OpenRepairState.NotConfirmed, InUse: false, Identity: { RecipeId: "fixture.service", Target: "cups.service" } } && open.StartedUtc > DateTimeOffset.UtcNow.AddMinutes(-1), "The open repair says what it was and when it started: " + open);
+        bench.State = "clear";
+        var seen = await review.CheckAsync(open);
+        Require(seen.Now is { Action: null } now && now.Probes[0].Evaluation.Verdict == ProbeVerdict.Clear && bench.Dispatched.Count == 1 && store.ListOpen().Count == 1, "Checking again shows the current state, repairs nothing and closes nothing: " + seen.Detail);
+
+        string file = Directory.GetFiles(folder, "*.pending.json").Single(), text = await File.ReadAllTextAsync(file);
+        await File.WriteAllTextAsync(file, text + " ");
+        Require(store.CloseReviewed(open) == CloseRepairOutcome.Changed && File.Exists(file), "A record that changed since it was looked at stays open.");
+        await File.WriteAllTextAsync(file, text);
+        using (new FileStream(Path.Combine(folder, open.Id + ".lock"), FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+            Require(store.ListOpen().Single().InUse && store.CloseReviewed(open) == CloseRepairOutcome.InUse && File.Exists(file), "A repair that another KillerBench is working on can't be closed.");
+        Require(await review.CloseAsync(open) == CloseRepairOutcome.Closed && store.ListOpen().Count == 0 && await File.ReadAllTextAsync(Directory.GetFiles(folder, "*.reviewed").Single()) == text, "Closing keeps the record under another name.");
+        Require(await review.CloseAsync(open) == CloseRepairOutcome.Changed && journal.Entries.Count(entry => entry.Stage == RecipeJournalStage.Closed && entry.RecipeId == "fixture.service" && entry.Detail.Contains(open.Id, StringComparison.Ordinal)) == 1, "A record is closed once, and the journal says so.");
+        bench.State = "repairable";
+        await bench.RunAsync(service, cups);
+        Require(bench.Dispatched.Count == 2, "After closing, the repair can run again.");
+        store.CloseReviewed(store.ListOpen().Single());
+
+        // Older recipes keep only a fingerprint of their values, so the person has to say what they were.
+        await bench.RunAsync(size, new() { ["wait"] = "10" });
+        var sized = store.ListOpen().Single();
+        Require(await review.CheckAsync(sized) is { Now: null } unknown && unknown.Detail.Contains("wait", StringComparison.Ordinal), "Values that aren't in the record are asked for.");
+        Require(await review.CheckAsync(sized, new Dictionary<string, string> { ["wait"] = "20" }) is { Now: null }, "Other values than the repair used are refused.");
+        Require(await review.CheckAsync(sized, new Dictionary<string, string> { ["wait"] = "10" }) is { Now.Probes.Count: 1 } && bench.Dispatched.Count == 3, "The right values are recognized.");
+        store.CloseReviewed(sized);
+
+        bench.Act = () => new(true, true, "") { RestartRequired = true };
+        await bench.RunAsync(service, cups);
+        var waiting = store.ListOpen().Single();
+        bench.Boot = "boot-two";
+        bench.State = "clear";
+        Require(waiting.State == OpenRepairState.WaitsForRestart && await review.CheckAsync(waiting) is { Now.Outcome: RecipeRunOutcome.Repaired } && store.ListOpen().Count == 0, "Checking after the restart finishes the repair.");
+
+        string empty = new('B', 64), damaged = new('C', 64), gone = new('D', 64);
+        await File.WriteAllTextAsync(Path.Combine(folder, empty + ".pending.json"), "");
+        await File.WriteAllTextAsync(Path.Combine(folder, damaged + ".pending.json"), "{\"Schema\":1,\"Identity\":\"?\"}");
+        await File.WriteAllTextAsync(Path.Combine(folder, "notes.pending.json"), "not ours");
+        var broken = store.ListOpen();
+        Require(broken.Select(item => item.Id).SequenceEqual([empty, damaged]) && broken.All(item => item is { State: OpenRepairState.Unreadable, Identity: null }), "Damaged records are listed and other files aren't.");
+        Require(await review.CheckAsync(broken[0]) is { Now: null } && broken.All(item => store.CloseReviewed(item) == CloseRepairOutcome.Closed) && store.ListOpen().Count == 0, "A damaged record can be closed too.");
+        Require(await review.CheckAsync(new OpenRepair(gone, OpenRepairState.NotConfirmed) { Identity = new("fixture.gone", 1, Environment.MachineName, gone) }) is { Now: null }, "A repair this version doesn't have can't be checked.");
+    }
+
+    /// <summary>A fresh account has no folder for app data yet. The record must not end up in whatever folder the program was started in.</summary>
+    private static async Task FreshAccountAsync(string home)
+    {
+        if (OperatingSystem.IsWindows()) return;
+        Directory.CreateDirectory(home);
+        string? before = Environment.GetEnvironmentVariable("HOME"), data = Environment.GetEnvironmentVariable("XDG_DATA_HOME");
+        try
+        {
+            Environment.SetEnvironmentVariable("HOME", home);
+            Environment.SetEnvironmentVariable("XDG_DATA_HOME", null);
+            using var lease = await FileRecipeOperationStore.ForCurrentUser().TryBeginAsync(new("fixture.home", 1, "KB-PIN", new string('A', 64)));
+            string[] records = Directory.GetFiles(home, "*.pending.json", SearchOption.AllDirectories);
+            Require(records.Length == 1, "The record is in the person's own folder.");
+            Require(File.GetUnixFileMode(Path.GetDirectoryName(records[0]) ?? home) == (UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute), "Only that person can look inside.");
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable("HOME", before);
+            Environment.SetEnvironmentVariable("XDG_DATA_HOME", data);
+        }
+    }
+
     /// <summary>One pretend computer: a state to observe, an action to carry out and the records it leaves.</summary>
     private sealed class Bench
     {
@@ -143,11 +225,11 @@ internal static class RecipeEngineChecks
 
         public Task<RecipeRunResult> RunAsync(RecipeDefinition recipe, Dictionary<string, string>? options = null, bool authorize = true) =>
             new RecipeRunner(Library(), new MemoryRecipeJournal(), Store).RunAsync(recipe,
-                new RecipeRunOptions { AuthorizeRepair = authorize, ExplicitOptionsConfirmed = authorize, Options = options, BootIdentity = () => Boot });
+                new RecipeRunOptions { AuthorizeRepair = authorize, ExplicitOptionsConfirmed = authorize, Options = options });
 
         public PrimitiveLibrary Library()
         {
-            var library = System is null ? new PrimitiveLibrary("Fixture") : new PrimitiveLibrary("Fixture") { SystemName = System };
+            var library = System is null ? new PrimitiveLibrary("Fixture") { BootIdentity = () => Boot } : new PrimitiveLibrary("Fixture") { SystemName = System, BootIdentity = () => Boot };
             return library.AddProbe(new Probe("fixture.state", () => new(true, State, ""))).AddProbe(new Probe("fixture.list", () => Listed)).AddAction(new RepairAction(this));
         }
 
