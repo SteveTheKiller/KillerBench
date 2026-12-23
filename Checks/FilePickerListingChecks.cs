@@ -63,9 +63,9 @@ internal static class FilePickerListingChecks
             Pump(() => hung.IsCompleted);
             if (hung.Exception?.InnerException is not TimeoutException) throw new Exception("A hung picker probe was not abandoned at its timeout.");
             Console.WriteLine("PASS S008: real picker public navigation stays responsive, rejects stale and closed publications, and completes 513 rows without showing a window.");
-            var failures = new[] { PictureShowsThumbnail(root), LongNamesFitTheirRows(app, root), IconNamesFitTheirTiles(root), FilePickerNameChecks.Run(), CutOffTitleReadsItsOwnWay(), RightToLeftTextChecks.Run() }.OfType<string>().ToArray();
+            var failures = new[] { PictureShowsThumbnail(root), OnlineOnlyPictureIsNotRead(root), PhotoStandsUpright(root), PicturesAreSharp(root), LongNamesFitTheirRows(app, root), IconNamesFitTheirTiles(root), FilePickerNameChecks.Run(), CutOffTitleReadsItsOwnWay(), RightToLeftTextChecks.Run() }.OfType<string>().ToArray();
             if (failures.Length > 0) throw new Exception(string.Join(Environment.NewLine, failures));
-            Console.WriteLine("PASS: a picture shows its thumbnail, long names fit their rows and icon tiles in both directions, and a cut-off title reads its own way.");
+            Console.WriteLine("PASS: a picture shows its thumbnail, sharp and the right way up, without downloading an online-only one, long names fit their rows and icon tiles in both directions, and a cut-off title reads its own way.");
         }
         finally { timer.Stop(); release.Set(); if (!picker.IsDirectoryListingBusy) picker.Close(); Directory.Delete(root, true); }
         return 0;
@@ -74,26 +74,92 @@ internal static class FilePickerListingChecks
     private static string? PictureShowsThumbnail(string root)
     {
         string file = Path.Combine(root, "red.png");
-        var red = Enumerable.Repeat(new byte[] { 0, 0, 255, 255 }, 64 * 64).SelectMany(pixel => pixel).ToArray();
-        var encoder = new PngBitmapEncoder();
-        encoder.Frames.Add(BitmapFrame.Create(BitmapSource.Create(64, 64, 96, 96, PixelFormats.Bgra32, null, red, 64 * 4)));
-        using (var output = File.Create(file)) encoder.Save(output);
+        SaveRedSquare(file);
+        if (Shown(file) is not { } icon) return "The picture has no icon.";
+        return Pixel(icon, icon.PixelWidth / 2, icon.PixelHeight / 2) is [0, 0, 255, 255] ? null : "A picture must show its own thumbnail, not the file type's icon.";
+    }
+
+    // Opening a file that OneDrive keeps online downloads it.
+    private static string? OnlineOnlyPictureIsNotRead(string root)
+    {
+        string file = Path.Combine(root, "online.png");
+        SaveRedSquare(file);
+        File.SetAttributes(file, File.GetAttributes(file) | FileAttributes.Offline);
+        if (ShellIcons.Thumbnail(file, 96) is not null) return "An online-only picture must not be read, since that downloads it.";
+        // OneDrive marks its files with the two recall attributes, which ordinary code cannot set. The last two are a plain and a pinned file.
+        foreach (var (bits, online) in new[] { (0x40000, true), (0x400000, true), (0x20, false), (0x80000, false) })
+            if (ShellIcons.IsOnlineOnly((FileAttributes)bits) != online) return $"A picture with attribute 0x{bits:X} must {(online ? "" : "not ")}count as online-only.";
+        // Downloading it leaves its time and size as they were.
+        File.SetAttributes(file, FileAttributes.Normal);
+        return ShellIcons.Thumbnail(file, 96) is not null ? null : "An online-only picture must get its thumbnail once it is downloaded.";
+    }
+
+    // A phone stores a portrait photo on its side, red half left, with a tag that says to turn it clockwise.
+    private static string? PhotoStandsUpright(string root)
+    {
+        string file = Path.Combine(root, "portrait.jpg");
+        SavePhoto(file, 6);
+        if (Shown(file) is not { } icon) return "The portrait photo has no icon.";
+        if (icon.PixelWidth >= icon.PixelHeight) return $"A portrait photo must stand upright, not lie {icon.PixelWidth} by {icon.PixelHeight}.";
+        byte[] top = Pixel(icon, icon.PixelWidth / 2, icon.PixelHeight / 8), bottom = Pixel(icon, icon.PixelWidth / 2, icon.PixelHeight * 7 / 8);
+        return top[2] > 200 && top[0] < 60 && bottom[0] > 200 && bottom[2] < 60 ? null : "A portrait photo must be turned clockwise, not the other way.";
+    }
+
+    // 32 units are 96 pixels at 300% scaling. A picture smaller than that keeps its size: made larger, it is only soft.
+    private static string? PicturesAreSharp(string root)
+    {
+        string large = Path.Combine(root, "large.jpg"), small = Path.Combine(root, "small.png");
+        SavePhoto(large, 1);
+        SaveRedSquare(small);
+        var (wide, own) = (Shown(large)?.PixelWidth, Shown(small)?.PixelWidth);
+        return (wide, own) == (96, 64) ? null : $"The picker must show a 400 pixel photo 96 wide and a 64 pixel picture 64 wide, not {wide} and {own}.";
+    }
+
+    /// <summary>The icon the picker's row shows for a picture, once the row has loaded it.</summary>
+    private static BitmapSource? Shown(string file)
+    {
         bool prior = PickerEntry.ShowThumbnails;
         try
         {
             PickerEntry.ShowThumbnails = true;
             bool settled = false;
-            var entry = new PickerEntry("red.png", file, false, new FileInfo(file).Length, File.GetLastWriteTime(file));
+            var entry = new PickerEntry(Path.GetFileName(file), file, false, new FileInfo(file).Length, File.GetLastWriteTime(file));
             entry.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(PickerEntry.IconLarge)) settled = true; };
             _ = entry.IconLarge;
             Pump(() => settled);
-            if (entry.IconLarge is not BitmapSource icon) return "The picture has no icon.";
-            var center = new byte[4];
-            new FormatConvertedBitmap(icon, PixelFormats.Bgra32, null, 0)
-                .CopyPixels(new Int32Rect(icon.PixelWidth / 2, icon.PixelHeight / 2, 1, 1), center, 4, 0);
-            return center is [0, 0, 255, 255] ? null : "A picture must show its own thumbnail, not the file type's icon.";
+            return entry.IconLarge as BitmapSource;
         }
         finally { PickerEntry.ShowThumbnails = prior; }
+    }
+
+    private static byte[] Pixel(BitmapSource image, int x, int y)
+    {
+        var pixel = new byte[4];
+        new FormatConvertedBitmap(image, PixelFormats.Bgra32, null, 0).CopyPixels(new Int32Rect(x, y, 1, 1), pixel, 4, 0);
+        return pixel;
+    }
+
+    private static void SaveRedSquare(string file)
+    {
+        var red = Enumerable.Repeat(new byte[] { 0, 0, 255, 255 }, 64 * 64).SelectMany(pixel => pixel).ToArray();
+        var encoder = new PngBitmapEncoder();
+        encoder.Frames.Add(BitmapFrame.Create(BitmapSource.Create(64, 64, 96, 96, PixelFormats.Bgra32, null, red, 64 * 4)));
+        using var output = File.Create(file);
+        encoder.Save(output);
+    }
+
+    /// <summary>A 400 by 200 photo as stored, its left half red and its right half blue, with a camera's orientation tag.</summary>
+    private static void SavePhoto(string file, ushort orientation)
+    {
+        const int width = 400, height = 200;
+        var pixels = new byte[width * height * 3];
+        for (int i = 0; i < width * height; i++) pixels[i * 3 + (i % width < width / 2 ? 2 : 0)] = 255;
+        var tags = new BitmapMetadata("jpg");
+        tags.SetQuery("/app1/ifd/{ushort=274}", orientation);
+        var encoder = new JpegBitmapEncoder { QualityLevel = 100 };
+        encoder.Frames.Add(BitmapFrame.Create(BitmapSource.Create(width, height, 96, 96, PixelFormats.Bgr24, null, pixels, width * 3), null, tags, null));
+        using var output = File.Create(file);
+        encoder.Save(output);
     }
 
     private static string? LongNamesFitTheirRows(Application app, string root)
