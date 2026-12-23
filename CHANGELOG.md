@@ -1,8 +1,8 @@
 # KillerBench Changelog
 
-## [1.2.2] - 2026-12-23
+## [2.0.0] - Unreleased
 
-1.2.2 turns the sidebar into tabs that join the page, fixes pictures and long names in the file dialog, and adds Undo and Redo to the text box menu.
+2.0.0 turns the sidebar into tabs that join the page, fixes pictures and long names in the file dialog, and adds Undo and Redo to the text box menu.
 
 ### Fixed
 
