@@ -32,9 +32,11 @@ public sealed record WorkflowResult(WorkflowKind Kind, string Machine, DateTimeO
     public IReadOnlyList<string>? RequestedRecipeIds { get; init; }
     public IReadOnlyList<string> PlannedRecipeIds { get; init; } = [];
     public IReadOnlyList<CommonDiagnosticScope>? SelectedDiagnosticScopes { get; init; }
+    /// <summary>True when the run was cut off, so nobody knows what the rest would have found. It isn't saved.</summary>
+    internal bool WasStopped => Status.StartsWith("Stopped", StringComparison.Ordinal);
     public int GetExitCode()
     {
-        if (Status.StartsWith("Stopped", StringComparison.Ordinal)) return 130;
+        if (WasStopped) return 130;
         if (Status == "Running") return 3;
         if (RequiresRestart) return 4;
         if (Status == "Needs attention" || Checks.Count == 0 || Summary.ReviewItems > 0 ||

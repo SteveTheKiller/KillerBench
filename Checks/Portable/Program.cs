@@ -4,6 +4,7 @@ string scratch = Path.Combine(Path.GetTempPath(), "KillerBench-portable-" + Guid
 Directory.CreateDirectory(scratch);
 try
 {
+    BenchListChecks.Run();
     await RecipeRecordFormatChecks.RunAsync(scratch);
     await RecipeEngineChecks.RunAsync(scratch);
     await RecipeOperationChecks.RunAsync();

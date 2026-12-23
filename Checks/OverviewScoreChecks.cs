@@ -34,6 +34,12 @@ internal static class OverviewScoreChecks
         Require(recipes.Fixable == 1 && recipes.NeedsAttention == 2 && recipes.Tone == OverviewTone.Fixable,
             "Recipe outcomes must feed the same two numbers as plain checks.");
 
+        var stopped = OverviewScore.From([Result(Check(CheckState.Clear)) with { Status = "Stopped; checks or verification may be incomplete" }]);
+        Require(stopped.Tone == OverviewTone.Incomplete && stopped.CheckedPercent == 50,
+            "A run that was stopped never colors its area as clear.");
+        Require(OverviewScore.From([Result() with { Status = "Stopped; checks or verification may be incomplete" }]).Tone == OverviewTone.Incomplete,
+            "A run that was stopped before its first check is incomplete.");
+
         Console.WriteLine("PASS: overview score keeps coverage and findings separate.");
     }
 

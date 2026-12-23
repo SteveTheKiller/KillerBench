@@ -59,6 +59,10 @@ internal static class ResultsTableChecks
                 "Everything checked out", "1 checks passed. Nothing needs fixing.", "Check again",
                 "Status | Check | Result", "Clear | Zeta service | It runs.", "Information | Epsilon note | Only a note.");
 
+            // What was read before Stop says nothing about the rest.
+            Shows(window, "a run that was stopped", Result([new("Zeta service", CheckState.Clear, "It runs.")]) with { Status = "Stopped; checks or verification may be incomplete" },
+                "Nothing wrong found so far", "Printing: stopped or timed out. Review retained output before retrying.", "Check again", "Status | Check | Result", "Clear | Zeta service | It runs.");
+
             // Only a repair that ran and was proven makes it "Fixed".
             var plan = Repairs.Plan(RepairKind.PrintSpooler);
             var proven = new RepairResult("KB-PIN", RepairKind.PrintSpooler, When, "Completed", @"C:\repair.json",
@@ -86,6 +90,9 @@ internal static class ResultsTableChecks
         var table = host.Children.OfType<Grid>().Single(grid => grid.Tag is "ResultsTable");
         string[] shown = [.. table.Children.OfType<TextBlock>().GroupBy(Grid.GetRow).OrderBy(row => row.Key).Select(row => string.Join(" | ", row.OrderBy(Grid.GetColumn).Select(cell => cell.Text)))];
         Same(what + ", rows", string.Join(Environment.NewLine, rows), string.Join(Environment.NewLine, shown));
+        // Pointing at a repair says what it would change.
+        string[] effects = [.. result.Checks.Where(check => check.Repair is not null).Select(check => Repairs.Plan(check.Repair.GetValueOrDefault()).Effects)];
+        Same(what + ", what the repair changes", string.Join(Environment.NewLine, effects), string.Join(Environment.NewLine, table.Children.OfType<TextBlock>().Select(cell => cell.ToolTip).OfType<string>()));
     }
 
     private static void Same(string what, string expected, string? actual) =>

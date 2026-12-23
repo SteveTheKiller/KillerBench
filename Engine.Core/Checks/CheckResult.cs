@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace KillerBench.Engine.Core.Checks;
 
 /// <summary>What one check found. Incomplete means that nobody knows, and it is never shown as healthy.</summary>
@@ -12,6 +14,9 @@ public sealed record CheckResult(string Id, string Area, string Title, CheckStat
     public string? Next { get; init; }
     /// <summary>The names of the repairs that KillerBench offers for this here.</summary>
     public IReadOnlyList<string> Repairs { get; init; } = [];
+    /// <summary>True when KillerBench can put it right. Set it where the check knows that and doesn't name a repair. It isn't saved.</summary>
+    [JsonIgnore]
+    public bool CanFix { get => field || Repairs.Count > 0; init; }
 }
 
 /// <summary>All results of one scan, in the order of the list of checks.</summary>

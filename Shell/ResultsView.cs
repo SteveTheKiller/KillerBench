@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Controls;
 using KillerBench.Controls;
 using KillerBench.Engine;
+using KillerBench.Engine.Core.Checks;
 
 namespace KillerBench.Shell;
 
@@ -12,45 +13,30 @@ public partial class MainWindow
 {
     private void BuildResultsVerdict(StackPanel host, WorkflowResult result, string reportTitle, bool demo)
     {
-        var problems = result.Checks.Where(check => check.EffectiveState is CheckState.Attention or CheckState.Repairable)
-            .OrderBy(check => ReviewPriority(check.EffectiveState)).ThenBy(check => check.Name, StringComparer.Ordinal).ToArray();
-        var unknown = result.Checks.Where(check => check.EffectiveState == CheckState.Unknown)
-            .OrderBy(check => check.Name, StringComparer.Ordinal).ToArray();
-        int passed = result.Checks.Count(check => check.EffectiveState == CheckState.Clear);
+        // The note about what this computer can do stands in the technical report, not between the checks.
+        var table = WorkflowTable.From(result with { Checks = [.. result.Checks.Where(check => check.EffectiveState != CheckState.Information || check.Name != NativeCapabilityCheckName)] });
+        int problems = table.Count(CheckStatus.Problem), unknown = table.Count(CheckStatus.Incomplete);
         var fixes = RunnableRepairs(result);
         bool canFix = fixes.Length > 0;
-        // Fixed means a repair actually ran and verified; a check that merely says so is not enough.
-        bool repaired = result.Repairs.Count > 0 && result.Repairs.All(Repairs.IsVerified);
         // Count what Fix will actually repair, the same list the confirm step shows.
         int fixableCount = fixes.Length;
 
-        string headline, explain, tone;
-        if (problems.Length > 0)
+        (string headline, string explain, string tone) = table.Verdict switch
         {
-            headline = problems.Length == 1 ? LocalizedText.Get("Str_Results_OneProblem") : LocalizedText.Format("Str_Results_Problems", problems.Length);
-            explain = canFix
-                ? fixableCount >= problems.Length ? LocalizedText.Get(problems.Length == 1 ? "Str_Results_CanFixAll" : "Str_Results_CanFixAllMany") : LocalizedText.Format("Str_Results_CanFixSome", fixableCount)
-                : LocalizedText.Get("Str_Results_CantFix");
-            tone = fixableCount > 0 ? "StatusFixTextBrush" : "StatusLookTextBrush";
-        }
-        else if (repaired)
-        {
-            headline = LocalizedText.Get("Str_Results_Fixed");
-            explain = LocalizedText.Get("Str_Results_FixedDetail");
-            tone = "StatusClearTextBrush";
-        }
-        else if (unknown.Length > 0)
-        {
-            headline = LocalizedText.Get("Str_Results_Incomplete");
-            explain = unknown.Length == 1 ? LocalizedText.Get("Str_Results_IncompleteDetailOne") : LocalizedText.Format("Str_Results_IncompleteDetail", unknown.Length);
-            tone = "TextBrush";
-        }
-        else
-        {
-            headline = LocalizedText.Get("Str_Results_AllGood");
-            explain = LocalizedText.Format("Str_Results_AllGoodDetail", passed);
-            tone = "StatusClearTextBrush";
-        }
+            ResultsVerdict.Problems => (
+                problems == 1 ? LocalizedText.Get("Str_Results_OneProblem") : LocalizedText.Format("Str_Results_Problems", problems),
+                !canFix ? LocalizedText.Get("Str_Results_CantFix")
+                    : fixableCount < problems ? LocalizedText.Format("Str_Results_CanFixSome", fixableCount)
+                    : LocalizedText.Get(problems == 1 ? "Str_Results_CanFixAll" : "Str_Results_CanFixAllMany"),
+                canFix ? "StatusFixTextBrush" : "StatusLookTextBrush"),
+            ResultsVerdict.Fixed => (LocalizedText.Get("Str_Results_Fixed"), LocalizedText.Get("Str_Results_FixedDetail"), "StatusClearTextBrush"),
+            ResultsVerdict.Incomplete => (
+                LocalizedText.Get("Str_Results_Incomplete"),
+                unknown == 0 ? LocalizedText.Format("Str_Ui_Stopped", reportTitle)
+                    : unknown == 1 ? LocalizedText.Get("Str_Results_IncompleteDetailOne") : LocalizedText.Format("Str_Results_IncompleteDetail", unknown),
+                "TextBrush"),
+            _ => (LocalizedText.Get("Str_Results_AllGood"), LocalizedText.Format("Str_Results_AllGoodDetail", table.Count(CheckStatus.Healthy)), "StatusClearTextBrush")
+        };
 
         // The verdict is a line of type on the pane, not a box. Its tone is in the words.
         var big = Body(headline, 17, new Thickness(0, 0, 0, 2));
@@ -93,11 +79,9 @@ public partial class MainWindow
         if (actions.Children.Count > 0) host.Children.Add(actions);
         host.Children.Add(confirm);
 
-        var clear = result.Checks.Where(check => check.EffectiveState == CheckState.Clear).OrderBy(check => check.Name, StringComparer.Ordinal);
-        var information = result.Checks.Where(check => check.EffectiveState == CheckState.Information && check.Name != NativeCapabilityCheckName)
-            .OrderBy(check => check.Name, StringComparer.Ordinal);
-        WorkflowCheck[] rows = [.. problems, .. unknown, .. clear, .. information];
-        if (rows.Length > 0) host.Children.Add(ResultsTable(result, rows));
+        if (table.Rows.Count > 0) host.Children.Add(BuildResultsTable(table.Rows, DisplayReportCheckName, detail =>
+            result.Kind is WorkflowKind.Profiles or WorkflowKind.BitLocker ? LocalizeBitLockerResultText(LocalizeProfileResultText(detail))
+            : result.Kind == WorkflowKind.AppPackages ? LocalizePackageReviewText(detail) : detail));
     }
 
     // Fix asks once, in place: what will change, then Fix now or Cancel. Nothing runs until Fix now.
@@ -139,15 +123,15 @@ public partial class MainWindow
     }
 
     // Every check the run made, one row each, in the family table look: a header strip and striped rows.
-    // The state word carries the tone. The last column appears only when a row has a repair to name.
-    private Grid ResultsTable(WorkflowResult result, IReadOnlyList<WorkflowCheck> checks)
+    // The state word carries the tone. The last column appears only when a row has a next step to name.
+    private static Grid BuildResultsTable(IReadOnlyList<CheckResult> rows, Func<string, string> name, Func<string, string> detail)
     {
-        bool repairs = checks.Any(check => check.EffectiveState == CheckState.Repairable && check.Repair is not null);
+        bool steps = rows.Any(row => row.Next is not null);
         var table = new Grid { Tag = "ResultsTable", Margin = new Thickness(0, 0, 0, 8) };
         table.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto, MinWidth = 96 });
         table.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1.2, GridUnitType.Star) });
         table.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(2.6, GridUnitType.Star) });
-        if (repairs) table.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1.3, GridUnitType.Star) });
+        if (steps) table.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1.3, GridUnitType.Star) });
 
         table.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         var header = RowFace(table, 0, "TableHeaderBrush");
@@ -157,33 +141,27 @@ public partial class MainWindow
         for (int column = 0; column < table.ColumnDefinitions.Count; column++)
             Cell(table, 0, column, LocalizedText.Get(titles[column]), 11, "MutedTextBrush");
 
-        for (int index = 0; index < checks.Count; index++)
+        for (int index = 0; index < rows.Count; index++)
         {
-            var check = checks[index];
+            var result = rows[index];
             int row = index + 1;
             table.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
             RowFace(table, row, index % 2 == 0 ? "TableRowBrush" : "GridRowAltBrush");
-            (string state, string brush) = check.EffectiveState switch
+            (string state, string brush) = result.Status switch
             {
-                CheckState.Repairable => (LocalizedText.Get("Str_Results_StateFix"), "StatusFixTextBrush"),
-                CheckState.Attention => (LocalizedText.Get("Str_Results_StateLook"), "StatusLookTextBrush"),
-                CheckState.Unknown => (LocalizedText.Get("Str_Results_StateUnknown"), "StatusQuietTextBrush"),
-                CheckState.Clear => (LocalizedText.Choice(CheckState.Clear), "StatusClearTextBrush"),
-                _ => (LocalizedText.Choice(check.EffectiveState), "StatusQuietTextBrush")
+                CheckStatus.Problem when result.CanFix => (LocalizedText.Get("Str_Results_StateFix"), "StatusFixTextBrush"),
+                CheckStatus.Problem => (LocalizedText.Get("Str_Results_StateLook"), "StatusLookTextBrush"),
+                CheckStatus.Incomplete => (LocalizedText.Get("Str_Results_StateUnknown"), "StatusQuietTextBrush"),
+                CheckStatus.Healthy => (LocalizedText.Choice(CheckState.Clear), "StatusClearTextBrush"),
+                _ => (LocalizedText.Choice(CheckState.Information), "StatusQuietTextBrush")
             };
             var status = Cell(table, row, 0, state, 12, StatusBrush(brush));
             status.TextWrapping = TextWrapping.NoWrap;
             status.FontWeight = FontWeights.SemiBold;
-            Cell(table, row, 1, DisplayReportCheckName(check.Name), 12.5, "TextBrush").FontWeight = FontWeights.SemiBold;
-            string detail = result.Kind is WorkflowKind.Profiles or WorkflowKind.BitLocker
-                ? LocalizeBitLockerResultText(LocalizeProfileResultText(check.Detail))
-                : result.Kind == WorkflowKind.AppPackages ? LocalizePackageReviewText(check.Detail) : check.Detail;
-            Cell(table, row, 2, detail, 12.5, "TextBrush");
-            if (repairs && check is { EffectiveState: CheckState.Repairable, Repair: { } repair })
-            {
-                var plan = Repairs.Plan(repair);
-                Cell(table, row, 3, plan.Title, 12.5, "TextBrush").ToolTip = plan.Effects;
-            }
+            Cell(table, row, 1, name(result.Title), 12.5, "TextBrush").FontWeight = FontWeights.SemiBold;
+            Cell(table, row, 2, detail(result.Detail), 12.5, "TextBrush");
+            if (result.Next is { } next)
+                Cell(table, row, 3, next, 12.5, "TextBrush").ToolTip = result.Repairs is [var repair] && Enum.TryParse<RepairKind>(repair, out var kind) ? Repairs.Plan(kind).Effects : null;
         }
         return table;
     }

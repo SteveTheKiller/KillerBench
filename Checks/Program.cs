@@ -244,6 +244,8 @@ internal static class Program
                 LinuxEngineChecks.RunAsync(Path.GetTempPath()).GetAwaiter().GetResult();
                 return 0;
             }
+            // The areas and the results table that every window reads.
+            if (args is ["--only", "bench-list"]) { BenchListChecks.Run(); return 0; }
             // The small engine under the command line, shared by every system.
             if (args is ["--only", "recipe-engine"])
             {
@@ -1050,6 +1052,7 @@ internal static class Program
             {
             CheckEvidence(scratch).GetAwaiter().GetResult();
             AggregateCancellationChecks.RunAsync(scratch).GetAwaiter().GetResult();
+            BenchListChecks.Run();
             RecipeRecordFormatChecks.RunAsync(scratch).GetAwaiter().GetResult();
             RecipeEngineChecks.RunAsync(scratch).GetAwaiter().GetResult();
             LinuxEngineChecks.RunAsync(scratch).GetAwaiter().GetResult();
