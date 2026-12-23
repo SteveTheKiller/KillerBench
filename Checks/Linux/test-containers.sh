@@ -33,6 +33,6 @@ container() {
 }
 
 container kb-ubuntu2404 docker.io/library/ubuntu:24.04 "apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y systemd systemd-sysv dbus sudo python3 cups cups-client procps" test-everyday.sh test-package-repairs.sh
-container kb-fedora44 registry.fedoraproject.org/fedora:44 "dnf install -y systemd dbus sudo python3 cups util-linux procps-ng findutils hostname gawk" test-everyday.sh
-container kb-leap16 registry.opensuse.org/opensuse/leap:16.1 "zypper --non-interactive install systemd dbus-1 sudo python3 cups cups-client util-linux procps findutils hostname gawk" test-everyday.sh
+container kb-fedora44 registry.fedoraproject.org/fedora:44 "dnf install -y systemd dbus sudo python3 cups util-linux procps-ng findutils hostname gawk" test-everyday.sh test-rpm-repairs.sh
+container kb-leap16 registry.opensuse.org/opensuse/leap:16.1 "zypper --non-interactive install systemd dbus-1 sudo python3 cups cups-client util-linux procps findutils hostname gawk" test-everyday.sh test-rpm-repairs.sh
 finish

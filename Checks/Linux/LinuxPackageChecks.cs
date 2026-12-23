@@ -83,7 +83,7 @@ internal static class LinuxPackageChecks
 
         // Recorded with an altered copy of the package list: the power went between the new version and the removal of the old one.
         var twice = await LinuxSample.CheckAsync(Dnf().Answer(DnfCheck, "7zip-0:25.01-5.fc44.x86_64\n duplicate with \"7zip-0:26.06-1.fc44.x86_64\"\n7zip-0:26.06-1.fc44.x86_64\n duplicate with \"7zip-0:25.01-5.fc44.x86_64\"\n", 1, "Check discovered 2 problem(s) in 2 package(s)\n"), Id);
-        LinuxSample.Require(twice.Next?.Contains("sudo dnf reinstall 7zip-0:26.06-1.fc44.x86_64", StringComparison.Ordinal) == true && !twice.Next.Contains("25.01", StringComparison.Ordinal), "dnf puts the newer one in place of both: " + twice.Next);
+        LinuxSample.Require(twice.Next?.EndsWith("sudo dnf reinstall 7zip-0:26.06-1.fc44.x86_64", StringComparison.Ordinal) == true && !twice.Next.Contains("25.01", StringComparison.Ordinal), "dnf puts the newer one in place of both: " + twice.Next);
         string many = string.Concat(Enumerable.Range(1, 6).Select(number => $"lib{number}-0:1.9-1.fc44.x86_64\n duplicate with \"lib{number}-0:1.10-1.fc44.x86_64\"\nlib{number}-0:1.10-1.fc44.x86_64\n missing require \"libz.so.1\"\n duplicate with \"lib{number}-0:1.9-1.fc44.x86_64\"\n"));
         LinuxSample.Require((await LinuxSample.CheckAsync(Dnf().Answer(DnfCheck, many, 1), Id)).Next is { Length: < 250 } next && next.Contains("dnf check --duplicates", StringComparison.Ordinal), "After a large update that was cut off, the command names no hundred packages.");
 

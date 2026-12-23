@@ -93,7 +93,8 @@ internal static partial class PackageChecks
         }
         if (answer.ExitCode != 0 && found.Count == 0) (call with { Expected = [0] }).Accept(answer);
         const string See = "See everything that is wrong with: dnf check";
-        string next = newer.Count == 0 ? See : newer.Count <= DoublesInACommand ? "Put one whole package in place of the double ones with: sudo dnf reinstall " + string.Join(' ', newer) + ". " + See
+        // The long command stands last, so that nobody copies the end of a sentence with it.
+        string next = newer.Count == 0 ? See : newer.Count <= DoublesInACommand ? See + ". Put one whole package in place of the double ones with: sudo dnf reinstall " + string.Join(' ', newer)
             : "List the double ones with: dnf check --duplicates. Then put one whole package in place of each with: sudo dnf reinstall NAME-VERSION, with the newer version of the two";
         return found.Result($"Every package has what it needs.", names => $"These packages miss something or are there twice: {names}.", $"{next}");
     }
