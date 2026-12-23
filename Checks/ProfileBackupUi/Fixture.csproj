@@ -6,7 +6,7 @@
     <EnableDefaultItems>false</EnableDefaultItems><EnableDefaultApplicationDefinition>false</EnableDefaultApplicationDefinition>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="$(RepositoryRoot)**/*.cs" Exclude="$(RepositoryRoot)**/bin/**/*.cs;$(RepositoryRoot)**/obj/**/*.cs;$(RepositoryRoot)Engine/**/*.cs;$(RepositoryRoot)Engine.Core/**/*.cs;$(RepositoryRoot)Engine.Windows/**/*.cs;$(RepositoryRoot)Cli/**/*.cs;$(RepositoryRoot)Checks/**/*.cs;$(RepositoryRoot)Tools/**/*.cs;$(RepositoryRoot)Packaging/**/*.cs" />
+    <Compile Include="$(RepositoryRoot)**/*.cs" Exclude="$(RepositoryRoot)**/bin/**/*.cs;$(RepositoryRoot)**/obj/**/*.cs;$(RepositoryRoot)Engine/**/*.cs;$(RepositoryRoot)Engine.Core/**/*.cs;$(RepositoryRoot)Engine.Windows/**/*.cs;$(RepositoryRoot)Cli/**/*.cs;$(RepositoryRoot)Checks/**/*.cs;$(RepositoryRoot)Tools/**/*.cs;$(RepositoryRoot)Packaging/**/*.cs;$(RepositoryRoot)Services/ElevatedStart.cs;$(RepositoryRoot)Services/ImmutablePowerShell.cs" />
     <Compile Include="$(RepositoryRoot)Checks/IsolatedDesktop.cs" />
     <Compile Include="Program.cs.fixture;BackupBoundary.cs.fixture" />
     <ApplicationDefinition Include="$(RepositoryRoot)App.xaml" Link="App.xaml" />
