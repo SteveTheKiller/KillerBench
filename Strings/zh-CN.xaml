@@ -525,6 +525,9 @@
   <sys:String x:Key="Str_Ctx_Copy">复制</sys:String>
   <sys:String x:Key="Str_Ctx_Cut">剪切</sys:String>
   <sys:String x:Key="Str_Ctx_Paste">粘贴</sys:String>
+  <sys:String x:Key="Str_Kb_Undo">撤销</sys:String>
+  <sys:String x:Key="Str_Kb_Redo">重做</sys:String>
+  <sys:String x:Key="Str_Card_Actions">操作</sys:String>
   <sys:String x:Key="Str_Ctx_SelectAll">全选</sys:String>
   <sys:String x:Key="Str_Knowledge_CompareTip">选择当前文件和候选文件以查看更改。不会安装任何软件包。</sys:String>
   <sys:String x:Key="Str_Knowledge_WindowsCode">查找 Windows 系统代码</sys:String>

@@ -520,7 +520,10 @@
   <sys:String x:Key="Str_Ctx_Copy">Másolás</sys:String>
   <sys:String x:Key="Str_Ctx_Cut">Kivágás</sys:String>
   <sys:String x:Key="Str_Ctx_Paste">Beillesztés</sys:String>
-  <sys:String x:Key="Str_Ctx_SelectAll">Válassza ki az összeset</sys:String>
+  <sys:String x:Key="Str_Kb_Undo">Visszavonás</sys:String>
+  <sys:String x:Key="Str_Kb_Redo">Újra</sys:String>
+  <sys:String x:Key="Str_Card_Actions">Műveletek</sys:String>
+  <sys:String x:Key="Str_Ctx_SelectAll">Összes kijelölése</sys:String>
   <sys:String x:Key="Str_Knowledge_CompareTip">Válassza ki a jelenlegi és jelölt fájlokat a változások áttekintéséhez. Csomag nincs telepítve.</sys:String>
   <sys:String x:Key="Str_Knowledge_WindowsCode">Windows rendszerkód keresése</sys:String>
   <sys:String x:Key="Str_Knowledge_WindowsCodeTip">Használja a kódmezőt a telepített Windows üzenettáblával; csomag nem szükséges</sys:String>

@@ -160,6 +160,9 @@
   <sys:String x:Key="Str_Ctx_Copy">Copier</sys:String>
   <sys:String x:Key="Str_Ctx_Cut">Couper</sys:String>
   <sys:String x:Key="Str_Ctx_Paste">Coller</sys:String>
+  <sys:String x:Key="Str_Kb_Undo">Annuler</sys:String>
+  <sys:String x:Key="Str_Kb_Redo">Rétablir</sys:String>
+  <sys:String x:Key="Str_Card_Actions">Actions</sys:String>
   <sys:String x:Key="Str_Ctx_SelectAll">Tout sélectionner</sys:String>
   <sys:String x:Key="Str_Knowledge_CompareTip">Choisir les fichiers actuel et candidat pour examiner les changements. Aucun pack n&apos;est installé.</sys:String>
   <sys:String x:Key="Str_Knowledge_WindowsCode">Rechercher un code système Windows</sys:String>

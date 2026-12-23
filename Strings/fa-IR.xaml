@@ -527,6 +527,9 @@
   <sys:String x:Key="Str_Ctx_Copy">کپی</sys:String>
   <sys:String x:Key="Str_Ctx_Cut">برش</sys:String>
   <sys:String x:Key="Str_Ctx_Paste">چسباندن</sys:String>
+  <sys:String x:Key="Str_Kb_Undo">واگرد</sys:String>
+  <sys:String x:Key="Str_Kb_Redo">انجام دوباره</sys:String>
+  <sys:String x:Key="Str_Card_Actions">کنش‌ها</sys:String>
   <sys:String x:Key="Str_Ctx_SelectAll">انتخاب همه</sys:String>
   <sys:String x:Key="Str_Knowledge_CompareTip">فایل‌های فعلی و نامزد را برای مرور تغییرات انتخاب کنید. هیچ بسته‌ای نصب نمی‌شود.</sys:String>
   <sys:String x:Key="Str_Knowledge_WindowsCode">جست‌وجوی کد سیستمی Windows</sys:String>

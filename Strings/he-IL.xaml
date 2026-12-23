@@ -527,6 +527,9 @@
   <sys:String x:Key="Str_Ctx_Copy">העתקה</sys:String>
   <sys:String x:Key="Str_Ctx_Cut">גזירה</sys:String>
   <sys:String x:Key="Str_Ctx_Paste">הדבקה</sys:String>
+  <sys:String x:Key="Str_Kb_Undo">ביטול פעולה</sys:String>
+  <sys:String x:Key="Str_Kb_Redo">ביצוע חוזר</sys:String>
+  <sys:String x:Key="Str_Card_Actions">פעולות</sys:String>
   <sys:String x:Key="Str_Ctx_SelectAll">בחירת הכול</sys:String>
   <sys:String x:Key="Str_Knowledge_CompareTip">יש לבחור את הקובץ הנוכחי ואת קובץ המועמד כדי לסקור שינויים. לא מותקנת חבילה.</sys:String>
   <sys:String x:Key="Str_Knowledge_WindowsCode">חיפוש קוד מערכת של Windows</sys:String>

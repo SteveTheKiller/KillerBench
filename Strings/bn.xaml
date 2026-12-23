@@ -526,6 +526,9 @@
   <sys:String x:Key="Str_Ctx_Copy">কপি</sys:String>
   <sys:String x:Key="Str_Ctx_Cut">কাট</sys:String>
   <sys:String x:Key="Str_Ctx_Paste">পেস্ট</sys:String>
+  <sys:String x:Key="Str_Kb_Undo">পূর্বাবস্থা</sys:String>
+  <sys:String x:Key="Str_Kb_Redo">পুনরায় করুন</sys:String>
+  <sys:String x:Key="Str_Card_Actions">অ্যাকশন</sys:String>
   <sys:String x:Key="Str_Ctx_SelectAll">সব নির্বাচন করুন</sys:String>
   <sys:String x:Key="Str_Knowledge_CompareTip">পরিবর্তন পর্যালোচনা করতে বর্তমান এবং প্রার্থী ফাইল বেছে নিন। কোনো প্যাক ইনস্টল করা হয় না।</sys:String>
   <sys:String x:Key="Str_Knowledge_WindowsCode">উইন্ডোজ সিস্টেমের কোড দেখুন</sys:String>

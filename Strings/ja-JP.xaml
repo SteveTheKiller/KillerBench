@@ -525,6 +525,9 @@
   <sys:String x:Key="Str_Ctx_Copy">コピー</sys:String>
   <sys:String x:Key="Str_Ctx_Cut">切り取り</sys:String>
   <sys:String x:Key="Str_Ctx_Paste">貼り付け</sys:String>
+  <sys:String x:Key="Str_Kb_Undo">元に戻す</sys:String>
+  <sys:String x:Key="Str_Kb_Redo">やり直し</sys:String>
+  <sys:String x:Key="Str_Card_Actions">アクション</sys:String>
   <sys:String x:Key="Str_Ctx_SelectAll">すべて選択</sys:String>
   <sys:String x:Key="Str_Knowledge_CompareTip">変更を確認するために、現在のファイルと候補ファイルを選択します。パックはインストールされません。</sys:String>
   <sys:String x:Key="Str_Knowledge_WindowsCode">Windowsシステムコードを参照</sys:String>

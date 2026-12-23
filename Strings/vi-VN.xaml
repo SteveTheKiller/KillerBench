@@ -519,6 +519,9 @@
   <sys:String x:Key="Str_Ctx_Copy">Sao chép</sys:String>
   <sys:String x:Key="Str_Ctx_Cut">Cắt</sys:String>
   <sys:String x:Key="Str_Ctx_Paste">Dán</sys:String>
+  <sys:String x:Key="Str_Kb_Undo">Hoàn tác</sys:String>
+  <sys:String x:Key="Str_Kb_Redo">Làm lại</sys:String>
+  <sys:String x:Key="Str_Card_Actions">Thao tác</sys:String>
   <sys:String x:Key="Str_Ctx_SelectAll">Chọn tất cả</sys:String>
   <sys:String x:Key="Str_Knowledge_CompareTip">Chọn tệp hiện tại và tệp ứng viên để xem các thay đổi. Không có gói nào được cài đặt.</sys:String>
   <sys:String x:Key="Str_Knowledge_WindowsCode">Tra cứu mã hệ thống Windows</sys:String>

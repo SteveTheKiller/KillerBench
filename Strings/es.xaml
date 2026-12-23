@@ -526,6 +526,9 @@
   <sys:String x:Key="Str_Ctx_Copy">Copiar</sys:String>
   <sys:String x:Key="Str_Ctx_Cut">Cortar</sys:String>
   <sys:String x:Key="Str_Ctx_Paste">Pegar</sys:String>
+  <sys:String x:Key="Str_Kb_Undo">Deshacer</sys:String>
+  <sys:String x:Key="Str_Kb_Redo">Rehacer</sys:String>
+  <sys:String x:Key="Str_Card_Actions">Acciones</sys:String>
   <sys:String x:Key="Str_Ctx_SelectAll">Seleccionar todo</sys:String>
   <sys:String x:Key="Str_Knowledge_CompareTip">Elige archivos actual y candidato para revisar cambios. No se instala ningún paquete.</sys:String>
   <sys:String x:Key="Str_Knowledge_WindowsCode">Buscar código de sistema Windows</sys:String>

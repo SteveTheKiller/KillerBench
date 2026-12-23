@@ -525,6 +525,9 @@
   <sys:String x:Key="Str_Ctx_Copy">Kopyala</sys:String>
   <sys:String x:Key="Str_Ctx_Cut">Kes</sys:String>
   <sys:String x:Key="Str_Ctx_Paste">Yapıştır</sys:String>
+  <sys:String x:Key="Str_Kb_Undo">Geri al</sys:String>
+  <sys:String x:Key="Str_Kb_Redo">Yinele</sys:String>
+  <sys:String x:Key="Str_Card_Actions">Eylemler</sys:String>
   <sys:String x:Key="Str_Ctx_SelectAll">Tümünü seç</sys:String>
   <sys:String x:Key="Str_Knowledge_CompareTip">Değişiklikleri incelemek için geçerli ve aday dosyaları seçin. Hiçbir paket yüklenmez.</sys:String>
   <sys:String x:Key="Str_Knowledge_WindowsCode">Windows sistem kodu ara</sys:String>

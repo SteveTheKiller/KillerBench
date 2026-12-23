@@ -527,6 +527,9 @@
   <sys:String x:Key="Str_Ctx_Copy">کاپی کریں</sys:String>
   <sys:String x:Key="Str_Ctx_Cut">کاٹیں</sys:String>
   <sys:String x:Key="Str_Ctx_Paste">چسپاں کریں</sys:String>
+  <sys:String x:Key="Str_Kb_Undo">کالعدم کریں</sys:String>
+  <sys:String x:Key="Str_Kb_Redo">دوبارہ کریں</sys:String>
+  <sys:String x:Key="Str_Card_Actions">کارروائیاں</sys:String>
   <sys:String x:Key="Str_Ctx_SelectAll">سب منتخب کریں</sys:String>
   <sys:String x:Key="Str_Knowledge_CompareTip">تبدیلیوں کا جائزہ لینے کے لیے موجودہ اور امیدوار فائلیں منتخب کریں۔ کوئی پیک انسٹال نہیں ہوتا۔</sys:String>
   <sys:String x:Key="Str_Knowledge_WindowsCode">Windows سسٹم کوڈ تلاش کریں</sys:String>

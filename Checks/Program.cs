@@ -118,6 +118,11 @@ internal static class Program
                 KeyboardFocusRingStyleChecks.Run();
                 return 0;
             }
+            if (args is ["--only", "film-grain"])
+            {
+                FilmGrainChecks.Run();
+                return 0;
+            }
             if (args is ["--only", "dialog-caption-close"])
             {
                 DialogCaptionCloseChecks.Run();
@@ -562,14 +567,7 @@ internal static class Program
             ShortcutCommandChecks.Run(window);
             TextMenuChecks.Run(window);
             foreach (string textBoxName in new[] { "PathBox", "EvidenceBox", "ActivityLog", "SearchBox" })
-            {
-                var box = (TextBox)window.FindName(textBoxName);
-                box.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, Environment.TickCount, MouseButton.Right)
-                    { RoutedEvent = UIElement.PreviewMouseRightButtonDownEvent });
-                Require(box.ContextMenu is { } textMenu && textMenu.Items.OfType<MenuItem>().Any(item =>
-                    ReferenceEquals(item.Command, ApplicationCommands.Copy)),
-                    textBoxName + " exposes the family text context menu");
-            }
+                TextMenuChecks.RequireCard((TextBox)window.FindName(textBoxName), textBoxName);
             foreach (var footerTheme in new[] { KillerBench.Services.Theme.Light, KillerBench.Services.Theme.Black })
             {
                 KillerBench.Services.ThemeManager.Apply(footerTheme);
@@ -1033,6 +1031,7 @@ internal static class Program
             LocaleWiringChecks.Run();
             RightToLeftPinChecks.Run();
             KeyboardFocusRingStyleChecks.Run();
+            FilmGrainChecks.Run();
             OutlineButtonCaptionChecks.Run();
             AppSettingsChecks.Run();
             FileDialogStringsChecks.Run();

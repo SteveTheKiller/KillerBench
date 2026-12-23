@@ -527,6 +527,9 @@
   <sys:String x:Key="Str_Ctx_Copy">Kopiera</sys:String>
   <sys:String x:Key="Str_Ctx_Cut">Klipp ut</sys:String>
   <sys:String x:Key="Str_Ctx_Paste">Klistra in</sys:String>
+  <sys:String x:Key="Str_Kb_Undo">Ångra</sys:String>
+  <sys:String x:Key="Str_Kb_Redo">Gör om</sys:String>
+  <sys:String x:Key="Str_Card_Actions">Åtgärder</sys:String>
   <sys:String x:Key="Str_Ctx_SelectAll">Markera allt</sys:String>
   <sys:String x:Key="Str_Knowledge_CompareTip">Välj aktuell fil och kandidatfil för att granska ändringar. Inget paket installeras.</sys:String>
   <sys:String x:Key="Str_Knowledge_WindowsCode">Slå upp Windows-systemkod</sys:String>

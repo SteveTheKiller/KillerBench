@@ -519,6 +519,9 @@
   <sys:String x:Key="Str_Ctx_Copy">Kopier</sys:String>
   <sys:String x:Key="Str_Ctx_Cut">Klipp ut</sys:String>
   <sys:String x:Key="Str_Ctx_Paste">Lim inn</sys:String>
+  <sys:String x:Key="Str_Kb_Undo">Angre</sys:String>
+  <sys:String x:Key="Str_Kb_Redo">Gjør om</sys:String>
+  <sys:String x:Key="Str_Card_Actions">Handlinger</sys:String>
   <sys:String x:Key="Str_Ctx_SelectAll">Merk alt</sys:String>
   <sys:String x:Key="Str_Knowledge_CompareTip">Velg gjeldende og kandidatfiler for å gjennomgå endringer. Ingen pakke installeres.</sys:String>
   <sys:String x:Key="Str_Knowledge_WindowsCode">Slå opp Windows-systemkode</sys:String>

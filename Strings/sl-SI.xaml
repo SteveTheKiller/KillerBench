@@ -519,6 +519,9 @@
   <sys:String x:Key="Str_Ctx_Copy">Kopiraj</sys:String>
   <sys:String x:Key="Str_Ctx_Cut">Izreži</sys:String>
   <sys:String x:Key="Str_Ctx_Paste">Prilepi</sys:String>
+  <sys:String x:Key="Str_Kb_Undo">Razveljavi</sys:String>
+  <sys:String x:Key="Str_Kb_Redo">Uveljavi</sys:String>
+  <sys:String x:Key="Str_Card_Actions">Dejanja</sys:String>
   <sys:String x:Key="Str_Ctx_SelectAll">Izberi vse</sys:String>
   <sys:String x:Key="Str_Knowledge_CompareTip">Izberite trenutno in predlagano datoteko za pregled sprememb. Paket se ne namesti.</sys:String>
   <sys:String x:Key="Str_Knowledge_WindowsCode">Poišči sistemsko kodo Windows</sys:String>

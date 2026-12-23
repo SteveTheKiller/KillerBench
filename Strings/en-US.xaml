@@ -527,6 +527,9 @@
   <sys:String x:Key="Str_Ctx_Copy">Copy</sys:String>
   <sys:String x:Key="Str_Ctx_Cut">Cut</sys:String>
   <sys:String x:Key="Str_Ctx_Paste">Paste</sys:String>
+  <sys:String x:Key="Str_Kb_Undo">Undo</sys:String>
+  <sys:String x:Key="Str_Kb_Redo">Redo</sys:String>
+  <sys:String x:Key="Str_Card_Actions">Actions</sys:String>
   <sys:String x:Key="Str_Ctx_SelectAll">Select all</sys:String>
   <sys:String x:Key="Str_Knowledge_CompareTip">Choose current and candidate files to review changes. No pack is installed.</sys:String>
   <sys:String x:Key="Str_Knowledge_WindowsCode">Look up Windows system code</sys:String>
