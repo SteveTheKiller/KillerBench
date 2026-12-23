@@ -109,6 +109,10 @@ internal static class LinuxRepairCommandChecks
         (code, text, error) = await RunAsync(LinuxPersonalRepairChecks.Movable(), helper, Words(text, "--close ").Split(' '));
         LinuxSample.Require(code == 0 && helper.Asked.Count == 1 && text.Contains("closed", StringComparison.Ordinal), "Nor does closing it: " + code + text + error);
 
+        // Root has a home folder of its own, where everything is fine. Saying that would be true and wrong.
+        (code, text, error) = await RunAsync(new RecordedLinux { IsRoot = true, UserId = 0, Home = "/root" }.File("/etc/os-release", LinuxRepairChecks.Trixie), helper, [.. repair, "--execute"]);
+        LinuxSample.Require(code == 2 && error.Contains("without sudo", StringComparison.Ordinal) && text.Length == 0, "With sudo it is sent away: " + code + text + error);
+
         static string Words(string text, string part)
         {
             string line = text.Split('\n').Select(line => line.Trim()).Single(line => line.Contains("killerbench-cli ", StringComparison.Ordinal) && line.Contains(part, StringComparison.Ordinal));

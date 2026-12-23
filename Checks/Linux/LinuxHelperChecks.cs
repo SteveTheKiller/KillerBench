@@ -149,6 +149,9 @@ internal static class LinuxHelperChecks
             (CheckStatus.Incomplete, CheckStatus.Healthy, "root"), (CheckStatus.Incomplete, CheckStatus.Problem, "root"), (CheckStatus.Healthy, CheckStatus.Incomplete, "own"), (CheckStatus.Problem, CheckStatus.Healthy, "own"), (CheckStatus.Problem, CheckStatus.Problem, "root")
         })
             LinuxSample.Require(DeeperLook.Merge(Result(own, "own"), Result(root, "root")).Detail == wanted, own + " and " + root + " should give the answer of " + wanted + ".");
+        // Root doesn't know the repairs that belong to the person.
+        var both = DeeperLook.Merge(Result(CheckStatus.Problem, "own") with { Repairs = ["own.repair", "shared.repair"] }, Result(CheckStatus.Problem, "root") with { Repairs = ["shared.repair", "root.repair"] });
+        LinuxSample.Require(both.Repairs.Order(StringComparer.Ordinal).SequenceEqual(["own.repair", "root.repair", "shared.repair"]), "The repairs of both are offered: " + string.Join(", ", both.Repairs));
     }
 
     // The program itself: what comes in, who carries it out, and what it ends with.

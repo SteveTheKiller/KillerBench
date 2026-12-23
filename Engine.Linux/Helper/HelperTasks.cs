@@ -38,7 +38,7 @@ public sealed class HelperTasks(ILinuxSystem system, string folder)
     private async Task<HelperReply> RepairAsync(HelperRequest request, IProgress<HelperReply> progress, CancellationToken token)
     {
         var repair = LinuxRepairs.Find(request.Repair!)!;
-        if (repair.Personal && system.IsRoot) throw new HelperRefusedException("This is about your own files and programs, not those of root. Run it without sudo.");
+        if (repair.Personal && system.IsRoot) throw new HelperRefusedException(RepairHands.NotForRoot);
         if (!LinuxRepairs.IsOffered(repair, system)) throw new HelperRefusedException("This repair wasn't tried on this system, so KillerBench doesn't offer it here.");
         var recipe = LinuxRepairs.Pack(system).Recipes.Single(recipe => recipe.Id == repair.Id);
         var options = request.Options ?? [];
@@ -117,6 +117,6 @@ public static class DeeperLook
         ArgumentNullException.ThrowIfNull(own);
         ArgumentNullException.ThrowIfNull(root);
         if (root.Status == CheckStatus.Incomplete || own.Status == CheckStatus.Problem && root.Status != CheckStatus.Problem) return own;
-        return own.Status == CheckStatus.Problem ? root with { Items = [.. root.Items.UnionBy(own.Items, item => (item.Value, item.Detail))] } : root;
+        return own.Status == CheckStatus.Problem ? root with { Items = [.. root.Items.UnionBy(own.Items, item => (item.Value, item.Detail))], Repairs = [.. root.Repairs.Union(own.Repairs, StringComparer.Ordinal)] } : root;
     }
 }

@@ -1,35 +1,12 @@
 #!/bin/bash
-# Breaks this computer on purpose, repairs it with the installed KillerBench, and looks whether it is really repaired.
-# Only for a virtual machine that is rolled back afterward:
-#   echo NAME | sudo tee /etc/killerbench-disposable      after the snapshot was taken
-#   KILLERBENCH_DISPOSABLE=yes-this-machine-is-disposable Checks/Linux/test-repairs.sh --disposable-machine NAME
-# Run it from a normal account that may use sudo without a password. The killerbench package has to be installed.
-set -uo pipefail
-name=$(hostname)
-refuse() { echo "REFUSED: $1. Nothing was changed." >&2; exit 2; }
-[ $# = 2 ] && [ "$1" = --disposable-machine ] && [ "$2" = "$name" ] || refuse "name this computer with --disposable-machine"
-[ "${KILLERBENCH_DISPOSABLE:-}" = yes-this-machine-is-disposable ] || refuse "KILLERBENCH_DISPOSABLE isn't set"
-case ${name,,} in sn03 | sn04) ;; *) refuse "$name isn't one of the test machines" ;; esac
-[ "$(systemd-detect-virt)" = kvm ] || refuse "this isn't a virtual machine of the lab"
-[ "$(stat -c %U /etc/killerbench-disposable 2> /dev/null)" = root ] && [ "$(cat /etc/killerbench-disposable)" = "$name" ] || refuse "the marker for the snapshot is missing"
-[ "$(id -u)" != 0 ] && sudo -n true || refuse "it needs a normal account with sudo"
+# The permissions, the helper and the clock: breaks the clock on purpose, repairs it with the installed KillerBench, and looks
+# whether it is really right. It also cuts a repair off in the middle. lab.sh says where it may run.
+# shellcheck source=lab.sh
+. "$(dirname "$0")/lab.sh" || exit 2
+[ "$place" = machine ] || refuse "a container has no clock of its own"
 
-export LC_ALL=C.UTF-8
-cli=killerbench-cli helper=/usr/libexec/killerbench/killerbench-helper records=/var/lib/killerbench rules=/etc/polkit-1/rules.d/00-killerbench-test.rules
-failures=0
-pass() { echo "PASS: $1"; }
-fail() { echo "FAIL: $1"; failures=$((failures + 1)); }
-is() { if [ "$2" = "$3" ]; then pass "$1"; else fail "$1 (wanted '$2', got '$3')"; fi; }
-has() { if grep -qF -- "$2" <<< "$3"; then pass "$1"; else fail "$1 (no '$2' in: $3)"; fi; }
-run() { out=$("$@" 2>&1); code=$?; echo "\$ $* [$code]"; sed 's/^/    /' <<< "$out"; }
 clock() { timedatectl show --property="$1" --value; }
-open() { sudo find $records/records -name '*.pending.json' 2> /dev/null | wc -l; }
 repaired() { sudo grep -c 'Repaired and verified' $records/journal.jsonl 2> /dev/null; }
-# What the password box would answer, so this runs without a person: YES or NO for each of the two permissions.
-allow() {
-    printf 'polkit.addRule(function(action, subject) {\n if (action.id == "net.thekiller.killerbench.look") return polkit.Result.%s;\n if (action.id == "net.thekiller.killerbench.repair") return polkit.Result.%s;\n if (action.id == "org.freedesktop.policykit.exec") return polkit.Result.NO;\n});\n' "$1" "$2" | sudo tee $rules > /dev/null
-    sleep 3
-}
 # Ubuntu 26.04 comes with chrony, Debian 13 with timesyncd. One started before the test is the one to test.
 timeservice=$(systemctl is-active --quiet chrony.service && echo chrony.service || echo systemd-timesyncd.service)
 reach() { sudo systemctl set-property --runtime $timeservice IPAddressDeny="$1"; }
@@ -144,5 +121,5 @@ echo "== Removing the package"
 sudo dpkg --remove killerbench > /dev/null
 [ -e $helper ] && fail "the helper is still there" || pass "the helper is gone"
 sudo test -s $records/journal.jsonl && pass "the records stay" || fail "the records are gone"
-sudo rm -f $rules /tmp/killerbench-first.txt
-[ $failures = 0 ] && echo "ALL PASS on $name" || { echo "$failures FAILED on $name"; exit 1; }
+rm -f /tmp/killerbench-first.txt
+finish

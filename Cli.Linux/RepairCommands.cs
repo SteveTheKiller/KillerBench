@@ -21,6 +21,7 @@ internal sealed class RepairCommands(ILinuxSystem system, RepairHands hands, Tex
     public async Task<int> RepairAsync(string id, string[] rest)
     {
         if (LinuxRepairs.Find(id) is not { } repair) throw new UsageException("There is no repair named '" + id + "'. See: " + Program + "repair list");
+        if (repair.Personal && system.IsRoot) throw new UsageException(RepairHands.NotForRoot);
         var (options, execute) = Given(rest);
         var known = LinuxRepairs.Pack(system).Recipes.Single(recipe => recipe.Id == id).Options.Select(option => option.Name).ToArray();
         if (options.Keys.Except(known, StringComparer.Ordinal).FirstOrDefault() is { } unknown) throw new UsageException("This repair has no option named '" + unknown + "'.");

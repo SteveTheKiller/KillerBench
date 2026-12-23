@@ -11,8 +11,9 @@ internal static class LinuxSpaceRepairChecks
         await CrashFilesAsync(scratch);
         await LeftoversAsync(scratch);
         await SnapAsync(scratch);
+        await FlatpakAsync(scratch);
         await TrimAsync(scratch);
-        Console.WriteLine("PASS: the Linux log, crash files, trash, previews and old Snap versions are cleared one at a time and only as picked, and the weekly SSD job is switched on; handwritten answers only.");
+        Console.WriteLine("PASS: the Linux log, crash files, trash, previews and old Snap versions are cleared one at a time and only as picked, Flatpak apps are repaired only with the internet there, and the weekly SSD job is switched on; handwritten answers only.");
     }
 
     private static async Task LogAsync(string scratch)
@@ -82,6 +83,24 @@ internal static class LinuxSpaceRepairChecks
         var answer = await desk.RepairAsync(Snaps(false), root, "core22_2010");
         LinuxSample.Require(answer.Repair is { Outcome: not RecipeRunOutcome.Repaired, Uncertain: false } && !root.Asked.Contains(Remove), "A version that is in use now is never removed: " + answer.Repair?.Detail);
         await desk.NothingAsync(Snaps(false).Answer(List, Head + Now), RecipeRunOutcome.Clear, "Without an old version there is nothing to remove.");
+    }
+
+    // The person's own apps and those of the system are two repairs, because only one of them needs the password.
+    private static async Task FlatpakAsync(string scratch)
+    {
+        const string Lookup = "getent ahosts example.com", Found = "93.184.215.14   STREAM example.com\n";
+        foreach (var (id, own, run, repair) in new[] { ("packages.flatpak-repair-own", true, LinuxPackageChecks.OwnApps, "flatpak repair --user"), ("packages.flatpak-repair", false, LinuxPackageChecks.SystemApps, "flatpak repair --system") })
+        {
+            RecordedLinux Damaged(bool root) => LinuxPackageChecks.Flatpaks(Computer(root && !own)).Answer(run, LinuxPackageChecks.FlatpakRun, 0, LinuxPackageChecks.FlatpakDamage).Answer(Lookup, Found);
+            await using var desk = new RepairSample(scratch, id);
+            LinuxSample.Require((await LinuxSample.CheckAsync(Damaged(false), "packages.flatpak")).Repairs is [var named] && named == id, "The check names " + id + " and not the other one.");
+            LinuxSample.Require(LinuxRepairs.Find(id)!.Personal == own, id + " asks for a password only when it needs one.");
+            await desk.RepairedAsync(Damaged(false), Damaged(true).Change(repair, computer => computer.Answer(run, LinuxPackageChecks.FlatpakRun)), repair);
+            // It ended with 0, but the download failed and took the app out of the store.
+            await desk.UnprovenAsync(Damaged(false), Damaged(true).Change(repair, computer => computer.Answer(run, LinuxPackageChecks.FlatpakRun.Replace("[2/2] Verifying flathub:runtime/org.gnome.Platform/x86_64/49\u2026\n", "", StringComparison.Ordinal))), "org.gnome.Platform");
+            await desk.NothingAsync(Damaged(false).Answer(Lookup, "", 2).Answer("ip -j route show default", "[]").Answer("ip -j -6 route show default", "[]"), RecipeRunOutcome.NeedsAttention, "Without the internet it would leave the app incomplete.");
+            await desk.NothingAsync(LinuxPackageChecks.Flatpaks(Computer(false)), RecipeRunOutcome.Clear, "Complete apps are left alone.");
+        }
     }
 
     private static async Task TrimAsync(string scratch)

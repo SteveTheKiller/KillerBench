@@ -6,6 +6,8 @@ namespace KillerBench.Engine.Linux;
 /// </summary>
 public sealed class RepairHands(ILinuxSystem system, IHelper helper, string folder) : IHelper
 {
+    public const string NotForRoot = "This is about your own files and programs, not those of root. Run it without sudo.";
+
     public static string FolderOf(ILinuxSystem system)
     {
         ArgumentNullException.ThrowIfNull(system);
