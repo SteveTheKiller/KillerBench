@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Title>The KillerBench.Engine Linux checks</Title>
+    <AssemblyName>KillerBench.Engine.Linux</AssemblyName>
+    <PackageId>KillerBench.Engine.Linux</PackageId>
+    <RootNamespace>KillerBench.Engine.Linux</RootNamespace>
+    <Version>2.0.0</Version>
+    <AssemblyVersion>2.0.0.0</AssemblyVersion>
+    <FileVersion>2.0.0.0</FileVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <!-- The Linux programs are native builds. This makes anything they can't run a build error here. -->
+    <IsAotCompatible>true</IsAotCompatible>
+    <!-- For the generated calls into the C library (LinuxNative.cs). -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Engine.Core/KillerBench.Engine.Core.csproj" />
+  </ItemGroup>
+</Project>

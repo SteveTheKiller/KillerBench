@@ -238,6 +238,12 @@ internal static class Program
                 MemoryDiagnosticRecoveryChecks.RunAsync(Path.GetTempPath()).GetAwaiter().GetResult();
                 return 0;
             }
+            // The Linux checks and their command line, on recorded computers.
+            if (args is ["--only", "linux-engine"])
+            {
+                LinuxEngineChecks.RunAsync(Path.GetTempPath()).GetAwaiter().GetResult();
+                return 0;
+            }
             // The small engine under the command line, shared by every system.
             if (args is ["--only", "recipe-engine"])
             {
@@ -1044,6 +1050,7 @@ internal static class Program
             AggregateCancellationChecks.RunAsync(scratch).GetAwaiter().GetResult();
             RecipeRecordFormatChecks.RunAsync(scratch).GetAwaiter().GetResult();
             RecipeEngineChecks.RunAsync(scratch).GetAwaiter().GetResult();
+            LinuxEngineChecks.RunAsync(scratch).GetAwaiter().GetResult();
             RecipeOperationChecks.RunAsync().GetAwaiter().GetResult();
             RecipeOperationChecks.RunFileAsync(scratch).GetAwaiter().GetResult();
             RestartRecoveryChecks.RunAsync(scratch).GetAwaiter().GetResult();

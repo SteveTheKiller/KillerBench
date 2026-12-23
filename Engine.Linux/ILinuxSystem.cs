@@ -1,0 +1,80 @@
+using System.Text.Json;
+
+namespace KillerBench.Engine.Linux;
+
+/// <summary>Everything a check can ask the computer. Reading only. Whatever couldn't be answered is an exception, so a check can't mistake it for a healthy answer.</summary>
+public interface ILinuxSystem
+{
+    bool IsRoot { get; }
+    uint UserId { get; }
+    string Home { get; }
+    DateTimeOffset Now { get; }
+
+    bool HasTool(string name);
+    /// <summary>Runs a tool to its end. Throws when it is missing, too slow, too talkative or ends with an exit code the call doesn't expect.</summary>
+    Task<ToolText> RunAsync(ToolCall call, CancellationToken token);
+
+    /// <summary>Throws when the file is missing or this account may not read it.</summary>
+    string ReadText(string path);
+    /// <summary>True only when this account can really open the file.</summary>
+    bool CanRead(string path);
+    /// <summary>Follows links, so a link to nothing doesn't exist.</summary>
+    bool Exists(string path);
+    /// <summary>The names in a folder, sorted. Empty when the folder doesn't exist.</summary>
+    IReadOnlyList<string> List(string folder);
+    /// <summary>Follows links. Null when nothing is there.</summary>
+    FileFacts? Facts(string path);
+    /// <summary>Where a link points, as it is written. Null when it isn't a link.</summary>
+    string? LinkTarget(string path);
+    DiskSpace Space(string mountPoint);
+}
+
+/// <summary>One question to a tool, by its bare name. The tool runs in English, without a terminal and without a shell.</summary>
+public sealed record ToolCall(string Tool, params string[] Arguments)
+{
+    public TimeSpan Limit { get; init; } = TimeSpan.FromSeconds(30);
+    /// <summary>The exit codes that come with a usable answer.</summary>
+    public IReadOnlyList<int> Expected { get; init; } = [0];
+    /// <summary>True for a tool that changes something. It is never ended from here, because half a change is worse than a slow one.</summary>
+    public bool Changes { get; init; }
+
+    /// <summary>Hands the answer on, or says why it can't be used.</summary>
+    public ToolText Accept(ToolText answer)
+    {
+        if (Expected.Contains(answer.ExitCode)) return answer;
+        string? said = (answer.Error + "\n" + answer.Output).Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).FirstOrDefault();
+        throw new IncompleteException(Tool + " couldn't answer (exit code " + answer.ExitCode + ")" + (said is null ? "." : ": " + (said.Length > 300 ? said[..300] : said)));
+    }
+}
+
+public sealed record ToolText(int ExitCode, string Output, string Error)
+{
+    public IEnumerable<string> Lines => Output.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+}
+
+public sealed record FileFacts(long Size, uint Owner, DateTimeOffset Modified)
+{
+    public ulong Inode { get; init; }
+    public uint DeviceMajor { get; init; }
+    public uint DeviceMinor { get; init; }
+}
+
+/// <summary>Room on a file system. Available is what a normal account can still use. FileEntries is 0 where the file system has no limit.</summary>
+public sealed record DiskSpace(ulong Total, ulong Available, ulong FileEntries, ulong FreeFileEntries);
+
+/// <summary>A question that couldn't be answered. The message is shown to the person.</summary>
+public sealed class IncompleteException(string message) : Exception(message)
+{
+    public static IncompleteException Missing(string tool) => new(tool + " isn't installed, so this couldn't be checked.");
+
+    /// <summary>The reason to show when an answer is missing or can't be read. Null for anything else, which is a mistake in KillerBench and must be seen.</summary>
+    internal static string? Explain(Exception error) => error switch
+    {
+        IncompleteException => error.Message,
+        UnauthorizedAccessException => "This account isn't allowed to read everything that is needed: " + error.Message,
+        FileNotFoundException missing => "A file that is needed isn't there: " + (missing.FileName ?? missing.Message),
+        IOException => "Reading failed: " + error.Message,
+        JsonException or FormatException or OverflowException or KeyNotFoundException or InvalidOperationException => "The answer has a form that KillerBench doesn't know: " + error.Message,
+        _ => null
+    };
+}

@@ -8,6 +8,7 @@ try
     await RecipeEngineChecks.RunAsync(scratch);
     await RecipeOperationChecks.RunAsync();
     await RecipeOperationChecks.RunFileAsync(scratch);
+    await LinuxEngineChecks.RunAsync(scratch);
     return 0;
 }
 catch (Exception error)

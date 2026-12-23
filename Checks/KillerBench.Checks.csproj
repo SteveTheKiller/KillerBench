@@ -10,6 +10,8 @@
   <ItemGroup>
     <ProjectReference Include="../KillerBench.csproj" />
     <ProjectReference Include="../Cli/KillerBench.Cli.csproj" />
+    <ProjectReference Include="../Engine.Linux/KillerBench.Engine.Linux.csproj" />
+    <Compile Include="../Cli.Linux/LinuxCommands.cs" Link="LinuxCommands.cs" />
   </ItemGroup>
   <!-- Application-relative font URIs resolve against this executable during hosted captures.
        Link the production font bytes at their production paths without changing app resources. -->

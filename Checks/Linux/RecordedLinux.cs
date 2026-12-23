@@ -1,0 +1,86 @@
+using System.IO;
+using KillerBench.Engine.Linux;
+
+/// <summary>A Linux computer made of recorded files and answers, so a check can be tested on any system. Anything that wasn't recorded ends the test.</summary>
+internal sealed class RecordedLinux : ILinuxSystem
+{
+    private readonly Dictionary<string, string> texts = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, string> links = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, FileFacts> facts = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, DiskSpace> spaces = new(StringComparer.Ordinal);
+    private readonly HashSet<string> denied = new(StringComparer.Ordinal);
+    private readonly HashSet<string> tools = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, Func<ToolText>> answers = new(StringComparer.Ordinal);
+
+    public bool IsRoot { get; init; }
+    public uint UserId { get; init; } = 1000;
+    public string Home { get; init; } = "/home/person";
+    public DateTimeOffset Now { get; init; } = new(2026, 12, 23, 18, 0, 0, TimeSpan.Zero);
+    /// <summary>Every command that was asked for, in order.</summary>
+    public List<string> Asked { get; } = [];
+
+    public RecordedLinux File(string path, string text) { texts[path] = text; return this; }
+    public RecordedLinux Link(string path, string target) { links[path] = target; return this; }
+    public RecordedLinux Fact(string path, FileFacts about) { facts[path] = about; return this; }
+    public RecordedLinux Space(string mount, DiskSpace space) { spaces[mount] = space; return this; }
+    public RecordedLinux Deny(string path) { denied.Add(path); return this; }
+    /// <summary>The tool is installed. Asking it something that wasn't recorded still ends the test.</summary>
+    public RecordedLinux Tool(params string[] names) { tools.UnionWith(names); return this; }
+    public RecordedLinux Answer(string command, string output, int exit = 0, string error = "")
+    {
+        tools.Add(command.Split(' ')[0]);
+        answers[command] = () => new(exit, output, error);
+        return this;
+    }
+    public RecordedLinux Fail(string command, string why)
+    {
+        tools.Add(command.Split(' ')[0]);
+        answers[command] = () => throw new IncompleteException(why);
+        return this;
+    }
+
+    public bool HasTool(string name) => tools.Contains(name);
+
+    public Task<ToolText> RunAsync(ToolCall call, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        if (!HasTool(call.Tool)) throw IncompleteException.Missing(call.Tool);
+        string command = (call.Tool + " " + string.Join(' ', call.Arguments)).TrimEnd();
+        Asked.Add(command);
+        if (!answers.TryGetValue(command, out var answer)) throw new NotRecordedException(command);
+        return Task.FromResult(call.Accept(answer()));
+    }
+
+    public string ReadText(string path)
+    {
+        Allow(path);
+        return texts.TryGetValue(path, out string? text) ? text : throw new FileNotFoundException("Not there.", path);
+    }
+
+    public bool CanRead(string path) => !denied.Contains(path) && texts.ContainsKey(path);
+
+    public bool Exists(string path) => texts.ContainsKey(path) || links.ContainsKey(path) || facts.ContainsKey(path) || List(path).Count > 0;
+
+    public IReadOnlyList<string> List(string folder)
+    {
+        Allow(folder);
+        string prefix = folder.TrimEnd('/') + "/";
+        return [.. texts.Keys.Concat(links.Keys).Concat(facts.Keys).Where(path => path.StartsWith(prefix, StringComparison.Ordinal))
+            .Select(path => path[prefix.Length..].Split('/')[0]).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal)];
+    }
+
+    public FileFacts? Facts(string path) => facts.TryGetValue(path, out var about) ? about
+        : texts.TryGetValue(path, out string? text) ? new(text.Length, 0, Now) : null;
+
+    public string? LinkTarget(string path) => links.GetValueOrDefault(path);
+
+    public DiskSpace Space(string mountPoint) => spaces.TryGetValue(mountPoint, out var space) ? space : throw new NotRecordedException("space of " + mountPoint);
+
+    private void Allow(string path)
+    {
+        if (denied.Contains(path)) throw new UnauthorizedAccessException(path);
+    }
+
+    /// <summary>Not caught by the checks on purpose: a test that forgot a recording must not pass as "Incomplete".</summary>
+    private sealed class NotRecordedException(string what) : Exception("Not recorded: " + what);
+}

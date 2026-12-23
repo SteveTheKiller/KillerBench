@@ -1,0 +1,97 @@
+using System.Diagnostics;
+using System.IO;
+using System.Runtime.Versioning;
+using KillerBench.Engine.Linux;
+
+/// <summary>The part that talks to a real Linux: starting programs and asking the kernel. Reads only, and its programs are small scripts in the test's own folder.</summary>
+internal static class LinuxSystemChecks
+{
+    internal static async Task RunAsync(string scratch)
+    {
+        if (!OperatingSystem.IsLinux()) { Console.WriteLine("SKIPPED: starting programs on Linux needs Linux."); return; }
+        string tools = Path.Combine(scratch, "tools");
+        Directory.CreateDirectory(tools);
+        await StarterAsync(tools);
+        Kernel(scratch);
+        Console.WriteLine("PASS: Linux programs start in English with a clean environment, a slow reader is ended, a slow repair is left running, and disk space, owners and links come from the kernel.");
+    }
+
+    [SupportedOSPlatform("linux")]
+    private static async Task StarterAsync(string tools)
+    {
+        Script("words", "echo \"$LC_ALL|$LANGUAGE|$LD_PRELOAD|$HOME|$1|$(cat)\"; pwd; echo oops >&2; exit 3");
+        Script("slow", "sleep 20; echo late > \"$1\"");
+        Script("steady", "sleep 1; echo working; sleep 1; echo done > \"$1\"");
+        Script("chatty", "yes 0123456789012345678901234567890123456789 | head -c 9000000");
+        var system = new LinuxSystem([tools]);
+
+        Environment.SetEnvironmentVariable("LANGUAGE", "de");
+        Environment.SetEnvironmentVariable("LD_PRELOAD", "");
+        var answer = await system.RunAsync(new("words", "a b;$(id)") { Expected = [3] }, default);
+        string[] lines = [.. answer.Lines];
+        Same("C.UTF-8|||" + system.Home + "|a b;$(id)|", lines[0]);
+        Same("/", lines[1]);
+        Same("oops", answer.Error.Trim());
+
+        Require(!system.HasTool("missing"), "A missing tool isn't there.");
+        Require((await WhyAsync(new("missing"))).Contains("isn't installed", StringComparison.Ordinal), "A missing tool is a reason, not an answer.");
+        Require((await WhyAsync(new("words", "x"))).Contains("exit code 3", StringComparison.Ordinal), "An unexpected exit code is a reason, not an answer.");
+        Require((await WhyAsync(new("chatty"))).Contains("more than", StringComparison.Ordinal), "An answer that was cut off is a reason, not an answer.");
+
+        string late = Path.Combine(tools, "late.txt"), done = Path.Combine(tools, "done.txt");
+        var watch = Stopwatch.StartNew();
+        Require((await WhyAsync(new("slow", late) { Limit = TimeSpan.FromMilliseconds(300) })).Contains("didn't answer", StringComparison.Ordinal) && watch.Elapsed < TimeSpan.FromSeconds(5), "A slow reader is given up in time.");
+        Require(Process.GetProcessesByName("sleep").All(process => process.StartTime < DateTime.Now.AddSeconds(-15)) , "The slow reader and what it started are ended.");
+        Require((await WhyAsync(new("steady", done) { Limit = TimeSpan.FromMilliseconds(300), Changes = true })).Contains("left running", StringComparison.Ordinal), "A slow repair is not ended.");
+        using (var cancel = new CancellationTokenSource(300))
+        {
+            bool canceled = false;
+            try { await system.RunAsync(new("slow", late), cancel.Token); }
+            catch (OperationCanceledException) { canceled = true; }
+            Require(canceled, "Canceling is not an answer either.");
+        }
+        for (int i = 0; i < 100 && !File.Exists(done); i++) await Task.Delay(100);
+        Require(File.Exists(done) && !File.Exists(late), "The slow repair finished its work, and the slow reader never did.");
+
+        async Task<string> WhyAsync(ToolCall call)
+        {
+            try { await system.RunAsync(call, default); }
+            catch (IncompleteException error) { return error.Message; }
+            throw new Exception(call.Tool + " should not have given an answer.");
+        }
+
+        void Script(string name, string text)
+        {
+            string path = Path.Combine(tools, name);
+            File.WriteAllText(path, "#!/bin/sh\n" + text + "\n");
+            File.SetUnixFileMode(path, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+        }
+    }
+
+    [SupportedOSPlatform("linux")]
+    private static void Kernel(string scratch)
+    {
+        var system = new LinuxSystem();
+        string file = Path.Combine(scratch, "facts.txt"), dead = Path.Combine(scratch, "dead"), locked = Path.Combine(scratch, "locked");
+        File.WriteAllText(file, "12345");
+        File.CreateSymbolicLink(dead, "/nowhere/at/all");
+        var facts = system.Facts(file) ?? throw new Exception("The file is there.");
+        Require(facts.Size == 5 && facts.Owner == system.UserId && facts.Inode > 0 && (DateTimeOffset.UtcNow - facts.Modified).Duration() < TimeSpan.FromMinutes(1), "Size, owner and time come from the kernel: " + facts);
+        Require(!system.Exists(dead) && system.LinkTarget(dead) == "/nowhere/at/all" && system.LinkTarget(file) is null && system.Facts(dead) is null, "A link to nothing doesn't exist, and says where it points.");
+        Require(system.List(scratch).Contains("dead") && system.List("/nowhere").Count == 0, "Folders are listed, and a missing one is empty.");
+        Require(system.ReadText("/proc/meminfo").StartsWith("MemTotal:", StringComparison.Ordinal), "Files of the kernel can be read.");
+        var space = system.Space("/");
+        Require(space.Total > 0 && space.Available <= space.Total && space.FreeFileEntries <= space.FileEntries, "Disk space comes from the kernel: " + space);
+        if (system.IsRoot) return;
+        File.WriteAllText(locked, "secret");
+        File.SetUnixFileMode(locked, UnixFileMode.None);
+        Require(!system.CanRead(locked) && system.CanRead(file) && system.Exists(locked), "A file that may not be read is known, and can't be read.");
+        bool refused = false;
+        try { system.ReadText(locked); }
+        catch (UnauthorizedAccessException) { refused = true; }
+        Require(refused, "Reading it says so.");
+    }
+
+    private static void Require(bool condition, string message) => LinuxSample.Require(condition, message);
+    private static void Same(string expected, string actual) => Require(string.Equals(expected, actual, StringComparison.Ordinal), "Expected: " + expected + "\nActual:   " + actual);
+}
