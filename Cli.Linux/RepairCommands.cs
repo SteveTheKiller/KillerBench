@@ -93,7 +93,9 @@ internal sealed class RepairCommands(ILinuxSystem system, RepairHands hands, Tex
         var answer = await hands.AskAsync(new(HelperRequest.CurrentVersion, HelperTask.Deeper) { Checks = names }, null, token).ConfigureAwait(false);
         if (answer.Reply?.Scan is not { } root)
         {
-            error.WriteLine((answer.Reply?.Text ?? answer.Explain()) + " These are the answers without root.");
+            // What the system said may end without a period, so this gets a line of its own.
+            error.WriteLine(answer.Reply?.Text ?? answer.Explain());
+            error.WriteLine("These are the answers without root.");
             return own;
         }
         return own with { Elapsed = own.Elapsed + root.Elapsed, Checks = [.. own.Checks.Select(check => root.Checks.FirstOrDefault(deeper => deeper.Id == check.Id) is { } deeper ? DeeperLook.Merge(check, deeper) : check)] };

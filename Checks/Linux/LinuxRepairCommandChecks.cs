@@ -185,7 +185,7 @@ internal static class LinuxRepairCommandChecks
         LinuxSample.Require(helper.Asked is ["look"] && code == 0 && text.Contains("Not here", StringComparison.Ordinal), "The answer of root counts: " + code + text + error);
         // Without the password there is still the person's own answer, and it is said that it isn't the full one.
         (code, text, error) = await RunAsync(person, new PlayedHelper(root, folder) { End = HelperEnd.Dismissed }, "check", Snapshots, "--deeper");
-        LinuxSample.Require(code == 3 && text.Contains("Incomplete", StringComparison.Ordinal) && error.Contains("without root", StringComparison.Ordinal), "Cancel leaves the first answer: " + code + text + error);
+        LinuxSample.Require(code == 3 && text.Contains("Incomplete", StringComparison.Ordinal) && error.Contains(Environment.NewLine + "These are the answers without root.", StringComparison.Ordinal), "Cancel leaves the first answer: " + code + text + error);
         // Nothing here needs root, so nobody is asked for a password.
         (code, _, _) = await RunAsync(Person(LinuxRepairChecks.Off()), helper, "check", "network.clock", "--deeper");
         LinuxSample.Require(code == 3 && helper.Asked.Count == 1, "The password is asked for only when it helps.");

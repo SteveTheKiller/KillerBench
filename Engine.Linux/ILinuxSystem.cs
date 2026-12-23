@@ -69,7 +69,8 @@ public sealed record ToolCall(string Tool, params string[] Arguments)
         int at = Math.Max(0, Array.FindIndex(lines, line => Reasons.Any(sign => line.StartsWith(sign, StringComparison.Ordinal))));
         // Some only announce the reason and give it a line of its own.
         string? said = lines.Length == 0 ? null : lines[at].EndsWith(':') && at + 1 < lines.Length ? lines[at] + " " + lines[at + 1] : lines[at];
-        return Tool + (Changes ? " failed" : " couldn't answer") + " (exit code " + answer.ExitCode + ")" + (said is null ? "." : ": " + (said.Length > 300 ? said[..300] : said));
+        // Another sentence can follow.
+        return Tool + (Changes ? " failed" : " couldn't answer") + " (exit code " + answer.ExitCode + ")" + (said is null ? "." : ": " + (said.Length > 300 ? said[..300] : said) + (said[^1] is '.' or '!' or '?' ? "" : "."));
     }
 }
 

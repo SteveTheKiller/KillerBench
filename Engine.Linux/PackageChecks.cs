@@ -34,7 +34,15 @@ internal static partial class PackageChecks
         if (PackageManager.Of(system) is not PackageKind.Apt) return Evidence.Absent($"Only systems with apt keep half-installed packages in their list.");
         PackageManager.RequireIdle(system);
         var found = new Evidence();
-        var answer = await system.RunAsync(new("dpkg", "--audit"), token).ConfigureAwait(false);
+        var audit = new ToolCall("dpkg", "--audit");
+        var answer = await system.RunAsync(audit with { Expected = [0, 2] }, token).ConfigureAwait(false);
+        // As soon as it has found something, it wants to open a lock file that only root may open. Everyone may read the list itself.
+        if (answer.ExitCode == 2 && answer.Error.Contains("unable to check lock file", StringComparison.Ordinal))
+        {
+            foreach (var (name, about) in await Apt.UnfinishedAsync(system, token).ConfigureAwait(false)) found.Found(name, detail: about);
+            if (found.Count == 0) throw new IncompleteException("dpkg found something that isn't right, and only root may see what it is. See it with: sudo dpkg --audit");
+        }
+        else audit.Accept(answer);
         // The explanations start at the edge. Each package stands behind one space.
         foreach (string line in answer.Output.Split('\n').Where(line => line.StartsWith(' ')))
             if (line.Split(' ', StringSplitOptions.RemoveEmptyEntries) is [var name, .. var about]) found.Found(name, detail: string.Join(' ', about));
@@ -185,7 +193,9 @@ internal static partial class PackageChecks
         return PackageManager.Of(system) switch
         {
             PackageKind.Apt => system.Facts(SomeSourceAnswered)?.Modified ?? Newest("/var/lib/apt/periodic/update-stamp", "/var/lib/apt/lists/partial"),
-            PackageKind.Dnf => Newest([.. system.List("/var/cache/libdnf5").Select(folder => "/var/cache/libdnf5/" + folder + "/repodata/repomd.xml")]),
+            // When a source has nothing new, dnf leaves its index alone and marks the list of packages with the time it asked.
+            PackageKind.Dnf => Newest([.. system.List("/var/cache/libdnf5").Select(folder => "/var/cache/libdnf5/" + folder + "/repodata").SelectMany(folder =>
+                system.List(folder).Where(file => file == "repomd.xml" || file.Contains("-primary.xml", StringComparison.Ordinal)).Select(file => folder + "/" + file))]),
             _ => Newest([.. system.List("/var/cache/zypp/raw").Select(folder => "/var/cache/zypp/raw/" + folder + "/repodata/repomd.xml")])
         };
 

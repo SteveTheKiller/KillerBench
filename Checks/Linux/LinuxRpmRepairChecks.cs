@@ -158,6 +158,13 @@ internal static class LinuxRpmRepairChecks
                 var refused = await desk.LookAsync(Damaged(fedora).Answer(plan, answer, exit, error), package);
                 LinuxSample.Require(refused is { Outcome: RecipeRunOutcome.NeedsAttention, Confirmation: null, Next: not null }, why + " Then it isn't done: " + refused.Outcome + " " + refused.Detail);
             }
+            // zypper calls it a success when no source has the package at all. Recorded on Leap 16.1.
+            if (!fedora)
+            {
+                const string Gone = "<?xml version='1.0'?>\n<stream>\n<message type=\"info\">Package &apos;libstdc++6&apos; is not available in your repositories. Cannot reinstall, upgrade, or downgrade.</message>\n<install-summary download-size=\"0\" space-usage-diff=\"0\" space-usage-installed=\"0\" space-usage-removed=\"0\" packages-to-change=\"0\" need-restart=\"0\" need-reboot=\"0\">\n</install-summary>\n<message type=\"info\">Nothing to do.</message>\n</stream>\n";
+                var gone = await desk.LookAsync(Damaged(fedora).Answer(plan, Gone), package);
+                LinuxSample.Require(gone is { Outcome: RecipeRunOutcome.NeedsAttention, Confirmation: null } && gone.Detail.Contains("don't have " + package, StringComparison.Ordinal), "It says that no source has it: " + gone.Detail);
+            }
             // An answer that doesn't add up isn't believed.
             foreach (var (answer, exit, error) in fedora ? new[] { (DnfSame.Replace(" Reinstalling:       1 package\n", " Reinstalling:       2 packages\n", StringComparison.Ordinal), 1, DnfNo), ("", 1, "Updating and loading repositories:\nCache-only enabled but no cache for repository \"fedora\"\n"), ("Nothing to do.\n", 0, "") }
                 : new[] { (Zypp(ZypperSame, 2), 0, ""), ("", 7, "System management is locked by the application with pid 812 (zypper).\n"), ("<stream>", 0, "") })

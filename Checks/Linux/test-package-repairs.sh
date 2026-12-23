@@ -5,6 +5,8 @@
 . "$(dirname "$0")/lab.sh" || exit 2
 command -v apt-get > /dev/null || refuse "this system has no apt"
 debs=$(mktemp -d); chmod 755 "$debs"
+# Another test may have left these, and then nothing here would fail.
+sudo rm -f /run/kb-ready /run/kb-fast
 
 unfinished() {
     echo "== A package that is half installed"
@@ -99,7 +101,8 @@ damaged() {
     run $who $cli repair packages.reinstall
     has "it can be picked" hello "$out"
     fixes "a damaged file" packages.reinstall --option package=hello
-    is "dpkg finds nothing" "" "$(sudo dpkg --verify hello)"
+    # The container images leave out manuals and translations on purpose.
+    is "dpkg finds nothing" "" "$(sudo dpkg --verify hello | grep -v ' /usr/share/')"
     sudo rm /usr/bin/hello
     fixes "a missing file" packages.reinstall --option package=hello
     [ -x /usr/bin/hello ] && pass "the file is back" || fail "the file is back"

@@ -47,6 +47,14 @@ internal static partial class Apt
             [.. Missing().Matches(answer.Error).Select(line => line.Groups[1].Value)]);
     }
 
+    /// <summary>Every package that is neither completely installed nor completely gone, with what it is.</summary>
+    public static async Task<IReadOnlyList<(string Name, string About)>> UnfinishedAsync(ILinuxSystem system, CancellationToken token)
+    {
+        var answer = await system.RunAsync(new("dpkg-query", "--show", @"--showformat=${db:Status-Abbrev}|${binary:Package}|${binary:Summary}\n"), token).ConfigureAwait(false);
+        // iU |nano|small editor: what is wanted, the state, and whether it has to come again. Installed, only its settings left, and not there are fine.
+        return [.. answer.Output.Split('\n').Select(line => line.Split('|', 3)).Where(words => words is [{ Length: 3 } state, _, _] && (state[1] is not ('i' or 'c' or 'n') || state[2] == 'R')).Select(words => (words[1], words[2]))];
+    }
+
     /// <summary>
     /// The packages whose files were cut off while dpkg wrote or removed them, of all or of those that are named. Setting everything
     /// up does nothing for them. The first ones have to be installed again, and the others were on their way out, with or without their settings.

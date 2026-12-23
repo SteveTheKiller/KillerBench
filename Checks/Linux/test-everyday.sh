@@ -11,13 +11,14 @@ service() {
     sudo systemctl daemon-reload; sudo systemctl start kb-test.service; sudo systemctl start kb-once.service 2> /dev/null; sleep 1
     finds services.failed services.restart
     stays "a service whose cause is still there" "failed again" services.restart --option service=kb-test.service
+    # While a service has failed there is a list, and the message bus isn't on it.
+    run $who $cli repair services.restart --option service=dbus.service --execute
+    is "the message bus can't be picked" 3 $code
     sudo touch /run/kb-ready
     fixes "a service" services.restart --option service=kb-test.service
     is "it really runs" active "$(systemctl is-active kb-test.service)"
     fixes "a service that runs once" services.restart --option service=kb-once.service
     is "it ended without an error" success "$(systemctl show --property=Result --value kb-once.service)"
-    run $who $cli repair services.restart --option service=dbus.service --execute
-    is "the message bus can't be picked" 3 $code
 }
 
 printing() {
@@ -73,7 +74,7 @@ log() {
     fixes "a large log" system.log-shrink --option size=200M
     local left; left=$(sudo find "$folder" -name '*@*' -printf '%s\n' | awk '{ sum += $1 } END { print int(sum / 1048576) }')
     if [ "$left" -le 200 ]; then pass "the finished parts take $left MB"; else fail "the finished parts still take $left MB"; fi
-    is "the log still works" kb-after "$(logger -t kb kb-after; sleep 1; sudo journalctl -t kb -n 1 -o cat)"
+    is "the log still works" kb-after "$(echo kb-after | systemd-cat -t kb; sleep 1; sudo journalctl -t kb -n 1 -o cat)"
 }
 
 leftovers() {

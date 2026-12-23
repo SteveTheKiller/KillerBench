@@ -94,7 +94,8 @@ internal static partial class ReinstallRepair
         string version = versions[0];
         bool dnf = PackageManager.Of(system) == PackageKind.Dnf;
         var plan = await Rpm.AgainPlanAsync(system, package, version, token).ConfigureAwait(false);
-        if (plan.Refusal is not null) return NotOffered(package, version, (dnf ? "sudo dnf distro-sync " : "sudo zypper install --force ") + package);
+        // zypper calls it a success and does nothing when no source has the package.
+        if (plan.Refusal is not null || plan is { Installs.Count: 0, Removes.Count: 0, Switched.Count: 0 }) return NotOffered(package, version, (dnf ? "sudo dnf distro-sync " : "sudo zypper install --force ") + package);
         return plan.Removes.Count == 0 && plan.Switched.Count == 0 && plan.Installs is [var only] && only.Value == package + "=" + version ? Fixable(package, version, files)
             : More(dnf ? "dnf" : "zypper", package, plan, dnf ? "sudo dnf reinstall --assumeno " + Rpm.Exact(package, version) : "sudo zypper install --dry-run --force " + package + "=" + version);
     }

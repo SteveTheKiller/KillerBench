@@ -100,10 +100,12 @@ internal static class LinuxDeviceChecks
         static string Sink(string name, string text, bool muted, int volume = 65536) => """{"index":54,"state":"SUSPENDED","name":" """.TrimEnd() + name + "\",\"description\":\"" + text + "\",\"mute\":" + (muted ? "true" : "false") +
             ",\"volume\":{\"front-left\":{\"value\":" + volume + ",\"value_percent\":\"100%\",\"db\":\"0.00 dB\"},\"front-right\":{\"value\":" + volume + ",\"value_percent\":\"100%\",\"db\":\"0.00 dB\"}}}";
         LinuxSample.Is(await LinuxSample.CheckAsync(new RecordedLinux(), Id), CheckStatus.NotPresent);
-        static RecordedLinux Desktop(string cards, string sinks, string standard) => new RecordedLinux().File("/proc/asound/cards", cards).Answer(Outputs, "[" + sinks + "]").Answer(Standard, standard + "\n");
+        static RecordedLinux Desktop(string cards, string sinks, string standard) => new RecordedLinux().File("/proc/asound/cards", cards).File("/dev/snd/controlC0", "").Answer(Outputs, "[" + sinks + "]").Answer(Standard, standard + "\n");
         LinuxSample.Is(await LinuxSample.CheckAsync(Desktop(Card, Sink("alsa_output.pci", "Speakers", false), "alsa_output.pci"), Id), CheckStatus.Healthy, "Speakers");
         LinuxSample.Is(await LinuxSample.CheckAsync(Desktop(Card, Sink("alsa_output.pci", "Speakers", true), "alsa_output.pci"), Id), CheckStatus.Information, "muted");
         LinuxSample.Is(await LinuxSample.CheckAsync(Desktop(Card, Sink("auto_null", "Dummy Output", false), "auto_null"), Id), CheckStatus.Problem, "no output");
+        // Over SSH, or while the sign-in screen is up, the card belongs to someone else. Seen on Ubuntu 26.04.
+        LinuxSample.Is(await LinuxSample.CheckAsync(Desktop(Card, Sink("auto_null", "Dummy Output", false), "auto_null").Deny("/dev/snd/controlC0"), Id), CheckStatus.Incomplete, "at the screen");
         LinuxSample.Is(await LinuxSample.CheckAsync(Desktop("--- no soundcards ---\n", Sink("auto_null", "Dummy Output", false), "auto_null"), Id), CheckStatus.Problem, "no sound card");
         LinuxSample.Is(await LinuxSample.CheckAsync(new RecordedLinux().File("/proc/asound/cards", Card).Answer(Outputs, "", 1, "Connection failure: Connection refused\npa_context_connect() failed: Connection refused"), Id), CheckStatus.Problem, "sound service");
         LinuxSample.Is(await LinuxSample.CheckAsync(new RecordedLinux { IsRoot = true }.File("/proc/asound/cards", Card).Tool("pactl"), Id), CheckStatus.Incomplete, "without sudo");
@@ -112,7 +114,7 @@ internal static class LinuxDeviceChecks
         // Ubuntu 26.04 comes without pactl. These answers were recorded there, only the name of the output is handwritten.
         const string Used = "wpctl inspect @DEFAULT_AUDIO_SINK@", Volume = "wpctl get-volume @DEFAULT_AUDIO_SINK@";
         static string Node(string name, string text) => "id 34, type PipeWire:Interface:Node\n    audio.channels = \"2\"\n  * media.class = \"Audio/Sink\"\n  * node.description = \"" + text + "\"\n    node.driver = \"true\"\n  * node.name = \"" + name + "\"\n  * object.serial = \"34\"\n";
-        static RecordedLinux Wire(string node, string volume) => new RecordedLinux().File("/proc/asound/cards", Card).Answer(Used, node).Answer(Volume, volume);
+        static RecordedLinux Wire(string node, string volume) => new RecordedLinux().File("/proc/asound/cards", Card).File("/dev/snd/controlC0", "").Answer(Used, node).Answer(Volume, volume);
         LinuxSample.Is(await LinuxSample.CheckAsync(Wire(Node("alsa_output.pci", "Speakers"), "Volume: 0.40\n"), Id), CheckStatus.Healthy, "Speakers");
         LinuxSample.Is(await LinuxSample.CheckAsync(Wire(Node("alsa_output.pci", "Speakers"), "Volume: 0.40 [MUTED]\n"), Id), CheckStatus.Information, "muted");
         LinuxSample.Is(await LinuxSample.CheckAsync(Wire(Node("alsa_output.pci", "Speakers"), "Volume: 0.00\n"), Id), CheckStatus.Information, "volume");

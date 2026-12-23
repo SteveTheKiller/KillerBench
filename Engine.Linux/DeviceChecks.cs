@@ -138,7 +138,7 @@ internal static partial class DeviceChecks
         return [.. PausedPrinter().Matches(printers.Output).Select(paused => (paused.Groups[1].Value, paused.Groups[2].Value.Trim()))];
     }
 
-    private const string Cards = "/proc/asound/cards";
+    private const string Cards = "/proc/asound/cards", Devices = "/dev/snd";
     internal static bool HasSoundCard(ILinuxSystem system) => system.Exists(Cards) && !system.ReadText(Cards).Contains("no soundcards", StringComparison.Ordinal);
 
     internal static async Task<PrimitiveResult> SoundAsync(ILinuxSystem system, CancellationToken token)
@@ -151,9 +151,13 @@ internal static partial class DeviceChecks
         var (answers, output) = system.HasTool("pactl") || !system.HasTool("wpctl") ? await PulseOutputAsync(system, token).ConfigureAwait(false) : await WireOutputAsync(system, token).ConfigureAwait(false);
         if (!answers) return Evidence.Bad($"The sound service doesn't answer.", $"Start it again with: {Restart}. With PulseAudio: systemctl --user restart pulseaudio");
         if (output is null)
-            return !HasSoundCard(system)
-                ? Evidence.Bad($"The system sees no sound card.", $"Look at the check for drivers. If it finds nothing, look in the computer's firmware settings.")
-                : Evidence.Bad($"There is a sound card, but no output to play to.", $"Start the sound service again with: {Restart}");
+        {
+            if (!HasSoundCard(system)) return Evidence.Bad($"The system sees no sound card.", $"Look at the check for drivers. If it finds nothing, look in the computer's firmware settings.");
+            // The system gives the card to the person at the screen. Everyone else has no output, and nothing is wrong with that.
+            if (!system.List(Devices).Any(name => name.StartsWith("controlC", StringComparison.Ordinal) && system.CanRead(Devices + "/" + name)))
+                throw new IncompleteException("This account may not use the sound card. It belongs to whoever is signed in at the screen. Sign in there and run this check again.");
+            return Evidence.Bad($"There is a sound card, but no output to play to.", $"Start the sound service again with: {Restart}");
+        }
         return output.Muted ? Evidence.Info($"Sound goes to {output.Name}, which is muted.", $"Turn the sound on in the sound settings.")
             : output.Silent ? Evidence.Info($"Sound goes to {output.Name}, and its volume is at zero.", $"Turn the volume up in the sound settings.")
             : Evidence.Good($"Sound goes to {output.Name}.");

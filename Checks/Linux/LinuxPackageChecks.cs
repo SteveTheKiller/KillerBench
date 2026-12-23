@@ -58,6 +58,14 @@ internal static class LinuxPackageChecks
         LinuxSample.Require(broken.Next is "Install these again, because their files were cut off: sudo apt-get install --reinstall tzdata. Finish removing these: sudo dpkg --purge linux-image-6.12.90+deb13-amd64. Finish the others with: sudo dpkg --configure -a", "Each kind has its own way out: " + broken.Next);
         var simple = await LinuxSample.CheckAsync(Apt().Answer("dpkg --audit", "The following packages have been unpacked but not yet configured.\n cups                 Common UNIX Printing System(tm)\n").Answer(States + "cups", "iU |cups\n"), Id);
         LinuxSample.Require(simple.Next is "Finish the work with: sudo dpkg --configure -a", "Usually one command is enough: " + simple.Next);
+        // As soon as dpkg has found something, it wants to open a file that only root may open. Everyone may read the list itself. Recorded on Ubuntu 24.04.
+        static RecordedLinux Person(string states) => Apt().Answer("dpkg --audit", "", 2, "dpkg: error: unable to check lock file for dpkg database directory /var/lib/dpkg: Permission denied\n")
+            .Answer(@"dpkg-query --show --showformat=${db:Status-Abbrev}|${binary:Package}|${binary:Summary}\n", "ii |adduser|add and remove users and groups\nrc |old-tool|\nhi |held-tool|kept as it is\n" + states);
+        var person = await LinuxSample.CheckAsync(Person("iU |cups|Common UNIX Printing System(tm)\nit |man-db|tools for reading manual pages\n").Answer(States + "cups man-db", "iU |cups\nit |man-db\n"), Id);
+        LinuxSample.Is(person, CheckStatus.Problem, "cups, man-db");
+        LinuxSample.Require(person.Next == simple.Next && person.Items is [{ Detail: "Common UNIX Printing System(tm)" }, _], "Without root it finds the same: " + person.Next);
+        LinuxSample.Is(await LinuxSample.CheckAsync(Person(""), Id), CheckStatus.Incomplete, "sudo dpkg --audit");
+        LinuxSample.Is(await LinuxSample.CheckAsync(Apt().Answer("dpkg --audit", "", 2, "dpkg: error: parsing file '/var/lib/dpkg/status' near line 5"), Id), CheckStatus.Incomplete, "near line 5.");
         LinuxSample.Is(await LinuxSample.CheckAsync(Dnf(), Id), CheckStatus.NotPresent);
         LinuxSample.Is(await LinuxSample.CheckAsync(Working(Apt()), Id), CheckStatus.Incomplete, "apt-get is working");
     }
@@ -154,6 +162,8 @@ internal static class LinuxPackageChecks
         // Ubuntu's desktop writes this stamp when at least one source answered. Without the internet it gets old while the others stay new.
         LinuxSample.Is(await LinuxSample.CheckAsync(Apt().Fact("/var/lib/apt/lists/partial", Days(0.25)).Fact("/var/lib/apt/periodic/update-stamp", Days(0.25)).Fact("/var/lib/apt/periodic/update-success-stamp", Days(40)), Id), CheckStatus.Problem, "40 days");
         LinuxSample.Is(await LinuxSample.CheckAsync(Dnf().Fact("/var/cache/libdnf5/fedora-cff72538bc9825a4/repodata/repomd.xml", Days(30)).Fact("/var/cache/libdnf5/updates-3cc07c89a20302f2/repodata/repomd.xml", Days(20)), Id), CheckStatus.Problem, "20 days");
+        // When a source has nothing new, dnf leaves its index alone and marks the list of packages with the time it asked. Recorded on Fedora 44.
+        LinuxSample.Is(await LinuxSample.CheckAsync(Dnf().Fact("/var/cache/libdnf5/fedora-cff72538bc9825a4/repodata/repomd.xml", Days(40)).Fact("/var/cache/libdnf5/fedora-cff72538bc9825a4/repodata/e32a0c328ac8716e71e3f66e87366a172fea8ecb2f452909a42db9c080cd3704-primary.xml.zck", Days(0.1)), Id), CheckStatus.Healthy, "today");
         LinuxSample.Is(await LinuxSample.CheckAsync(Zypper().Fact("/var/cache/zypp/raw/openSUSE:repo-oss/repodata/repomd.xml", Days(16)), Id), CheckStatus.Problem, "16 days");
         LinuxSample.Is(await LinuxSample.CheckAsync(Zypper(), Id), CheckStatus.Problem, "never");
     }

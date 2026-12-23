@@ -16,7 +16,7 @@ make() {
     rpmbuild -bb --define "_topdir $rpms/work" --define "_rpmdir $rpms" --define "_rpmfilename $1-$2.rpm" "$rpms/$1.spec" > "$rpms/build.log" 2>&1 || { tail -5 "$rpms/build.log"; fail "$1 can't be made"; }
 }
 everything() { rpm -qa | sort | sha256sum; }
-old() { sudo find $lists -name repomd.xml -exec touch -d '40 days ago' {} +; }
+old() { sudo find $lists -path '*/repodata/*' -type f -exec touch -d '40 days ago' {} +; }
 
 lists() {
     echo "== Old package lists"
@@ -52,7 +52,7 @@ damaged() {
     sudo cp /etc/resolv.conf /run/kb-resolv.conf; echo "nameserver 127.0.0.1" | sudo tee /etc/resolv.conf > /dev/null
     refuses "without the internet" "not dispatched" packages.reinstall --option "package=cups.$arch"
     sudo cp /run/kb-resolv.conf /etc/resolv.conf
-    rpm -V --nodeps cups | grep -qF "$file" && pass "nothing was changed" || fail "nothing was changed"
+    has "nothing was changed" "$file" "$(rpm -V --nodeps cups)"
 
     fixes "a damaged file" packages.reinstall --option "package=cups.$arch"
     is "rpm finds nothing" "" "$(sudo rpm -V --nodeps cups | grep -F "$file")"
@@ -76,8 +76,9 @@ damaged() {
 
 twice() {
     echo "== A package that is there twice, as after a change that was cut off"
-    # Hitting that moment for real would be luck, so an older version is only written into the list.
-    make tree 0.1 "$arch"
+    # Hitting that moment for real would be luck, so an older version is only written into the list. It comes from the same
+    # vendor, as in a real update. Between two vendors zypper would ask which one should go.
+    make tree 0.1 "$arch" "Vendor: $(rpm -q --queryformat '%{VENDOR}' tree)"
     local before; before=$(rpm -q tree)
     sudo rpm --install --justdb --nodeps --force "$rpms/tree-0.1.rpm"
     is "it is there twice" 2 "$(rpm -q tree | wc -l)"
@@ -85,8 +86,7 @@ twice() {
     has "the check names it" "tree" "$out"
     if [ $tool = dnf ]; then
         has "it names the command" "sudo dnf reinstall tree-" "$out"
-        # shellcheck disable=SC2046
-        sudo dnf reinstall -y $(grep -oE 'tree-[0-9]+:[^ ]+$' <<< "$out" | head -1) > /dev/null 2>&1
+        sudo dnf reinstall -y "$(sed -n 's/.*sudo dnf reinstall \(tree-[^ ]*\).*/\1/p' <<< "$out" | head -1)" > /dev/null 2>&1
     else
         has "it names the command" "sudo zypper verify" "$out"
         refuses "what is there twice" "there twice" packages.fix-dependencies
