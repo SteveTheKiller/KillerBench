@@ -53,6 +53,8 @@ internal static class LinuxHealthChecks
         var often = await LinuxSample.CheckAsync(Logged().Answer(List, "[" + string.Join(",", Enumerable.Repeat(Crash("/usr/lib64/firefox/firefox"), 3)) + "," + Crash("/usr/bin/gimp-3.0") + "]"), Id);
         LinuxSample.Is(often, CheckStatus.Problem, "firefox (3 times)");
         LinuxSample.Is(await LinuxSample.CheckAsync(new RecordedLinux().Answer(List, "", 1, "No coredumps found.\n"), Id), CheckStatus.Incomplete, "log");
+        // An account outside the log groups sees its own crashes and nobody else's.
+        LinuxSample.Is(await LinuxSample.CheckAsync(new RecordedLinux().Answer(List, "[" + Crash("/usr/bin/gimp-3.0") + "]"), Id), CheckStatus.Information, "gimp-3.0", "Not everything could be read", "sudo");
         LinuxSample.Is(await LinuxSample.CheckAsync(Logged().Answer(List, "", 1, "Failed to open journal"), Id), CheckStatus.Incomplete, "Failed to open");
         // Ubuntu keeps one report for each program instead.
         static RecordedLinux Ubuntu() => new RecordedLinux().File("/usr/share/apport/apport", "");
@@ -110,6 +112,9 @@ internal static class LinuxHealthChecks
         LinuxSample.Require(!(denied.Detail + string.Concat(denied.Items.Select(item => item.Detail))).Contains("private", StringComparison.Ordinal), "The names of someone's files stay out of the report.");
         LinuxSample.Is(await LinuxSample.CheckAsync(Logged().File("/sys/fs/selinux/enforce", "1").Answer(Log, "AVC avc:  denied  { read } for  pid=1 comm=\"httpd\" name=\"index.html\" dev=\"sda3\" ino=1 scontext=system_u:system_r:httpd_t:s0 tcontext=unconfined_u:object_r:user_home_t:s0 tclass=file permissive=0\n"), Id), CheckStatus.Information, "httpd");
         LinuxSample.Is(await LinuxSample.CheckAsync(new RecordedLinux().File("/sys/fs/selinux/enforce", "1"), Id), CheckStatus.Incomplete);
+        // A service that was stopped before its program ran still has its name in brackets. Recorded on Ubuntu 26.04.
+        var early = await LinuxSample.CheckAsync(Guarded().Answer(Log, "audit: type=1400 audit(1798018918.1:90): apparmor=\"DENIED\" operation=\"open\" profile=\"x\" name=\"/etc/x\" pid=1 comm=\"(ubuntu-insigh)\"\n"), Id);
+        LinuxSample.Require(early.Detail.Contains(": ubuntu-insigh.", StringComparison.Ordinal), "The name comes without brackets: " + early.Detail);
     }
 
     private static async Task EncryptionAsync()

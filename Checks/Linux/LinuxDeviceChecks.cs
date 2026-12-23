@@ -96,7 +96,9 @@ internal static class LinuxDeviceChecks
     {
         const string Id = "devices.sound", Outputs = "pactl --format=json list sinks", Standard = "pactl get-default-sink";
         const string Card = " 0 [PCH            ]: HDA-Intel - HDA Intel PCH\n                      HDA Intel PCH at 0x6015190000 irq 172\n";
-        static string Sink(string name, string text, bool muted) => """{"index":54,"state":"SUSPENDED","name":" """.TrimEnd() + name + "\",\"description\":\"" + text + "\",\"mute\":" + (muted ? "true" : "false") + "}";
+        // The form was recorded on Ubuntu 26.04.
+        static string Sink(string name, string text, bool muted, int volume = 65536) => """{"index":54,"state":"SUSPENDED","name":" """.TrimEnd() + name + "\",\"description\":\"" + text + "\",\"mute\":" + (muted ? "true" : "false") +
+            ",\"volume\":{\"front-left\":{\"value\":" + volume + ",\"value_percent\":\"100%\",\"db\":\"0.00 dB\"},\"front-right\":{\"value\":" + volume + ",\"value_percent\":\"100%\",\"db\":\"0.00 dB\"}}}";
         LinuxSample.Is(await LinuxSample.CheckAsync(new RecordedLinux(), Id), CheckStatus.NotPresent);
         static RecordedLinux Desktop(string cards, string sinks, string standard) => new RecordedLinux().File("/proc/asound/cards", cards).Answer(Outputs, "[" + sinks + "]").Answer(Standard, standard + "\n");
         LinuxSample.Is(await LinuxSample.CheckAsync(Desktop(Card, Sink("alsa_output.pci", "Speakers", false), "alsa_output.pci"), Id), CheckStatus.Healthy, "Speakers");
@@ -105,6 +107,20 @@ internal static class LinuxDeviceChecks
         LinuxSample.Is(await LinuxSample.CheckAsync(Desktop("--- no soundcards ---\n", Sink("auto_null", "Dummy Output", false), "auto_null"), Id), CheckStatus.Problem, "no sound card");
         LinuxSample.Is(await LinuxSample.CheckAsync(new RecordedLinux().File("/proc/asound/cards", Card).Answer(Outputs, "", 1, "Connection failure: Connection refused\npa_context_connect() failed: Connection refused"), Id), CheckStatus.Problem, "sound service");
         LinuxSample.Is(await LinuxSample.CheckAsync(new RecordedLinux { IsRoot = true }.File("/proc/asound/cards", Card).Tool("pactl"), Id), CheckStatus.Incomplete, "without sudo");
+        LinuxSample.Is(await LinuxSample.CheckAsync(Desktop(Card, Sink("alsa_output.pci", "Speakers", false, 0), "alsa_output.pci"), Id), CheckStatus.Information, "Speakers", "volume");
+
+        // Ubuntu 26.04 comes without pactl. These answers were recorded there, only the name of the output is handwritten.
+        const string Used = "wpctl inspect @DEFAULT_AUDIO_SINK@", Volume = "wpctl get-volume @DEFAULT_AUDIO_SINK@";
+        static string Node(string name, string text) => "id 34, type PipeWire:Interface:Node\n    audio.channels = \"2\"\n  * media.class = \"Audio/Sink\"\n  * node.description = \"" + text + "\"\n    node.driver = \"true\"\n  * node.name = \"" + name + "\"\n  * object.serial = \"34\"\n";
+        static RecordedLinux Wire(string node, string volume) => new RecordedLinux().File("/proc/asound/cards", Card).Answer(Used, node).Answer(Volume, volume);
+        LinuxSample.Is(await LinuxSample.CheckAsync(Wire(Node("alsa_output.pci", "Speakers"), "Volume: 0.40\n"), Id), CheckStatus.Healthy, "Speakers");
+        LinuxSample.Is(await LinuxSample.CheckAsync(Wire(Node("alsa_output.pci", "Speakers"), "Volume: 0.40 [MUTED]\n"), Id), CheckStatus.Information, "muted");
+        LinuxSample.Is(await LinuxSample.CheckAsync(Wire(Node("alsa_output.pci", "Speakers"), "Volume: 0.00\n"), Id), CheckStatus.Information, "volume");
+        LinuxSample.Is(await LinuxSample.CheckAsync(Wire(Node("auto_null", "Dummy Output"), "Volume: 1.00\n"), Id), CheckStatus.Problem, "no output");
+        LinuxSample.Is(await LinuxSample.CheckAsync(new RecordedLinux().File("/proc/asound/cards", Card).Answer(Used, "", 2, "Could not connect to PipeWire"), Id), CheckStatus.Problem, "sound service");
+        // It ends with 0 even when it found nothing.
+        LinuxSample.Is(await LinuxSample.CheckAsync(new RecordedLinux().File("/proc/asound/cards", Card).Answer(Used, "", 0, "Object '-1' not found"), Id), CheckStatus.Incomplete);
+        LinuxSample.Is(await LinuxSample.CheckAsync(Wire(Node("alsa_output.pci", "Speakers"), "Node '34' not found\n"), Id), CheckStatus.Incomplete);
     }
 
     private static async Task PowerAsync()

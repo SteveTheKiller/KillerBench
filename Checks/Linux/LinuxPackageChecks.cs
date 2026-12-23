@@ -137,6 +137,8 @@ internal static class LinuxPackageChecks
     {
         const string Id = "packages.damaged", Debian = "dpkg --verify", Rpm = "rpm -Va --nodeps";
         LinuxSample.Is(await LinuxSample.CheckAsync(new RecordedLinux { IsRoot = true }.Tool("dpkg", "apt-get").File("/var/lib/dpkg/status", "").Answer(Debian, "??5?????? c /etc/sudoers\nmissing     /usr/share/doc/cups/copyright\n"), Id), CheckStatus.Healthy);
+        // Recorded on Ubuntu 26.04: an empty folder for settings, which the person may delete like the settings themselves.
+        LinuxSample.Is(await LinuxSample.CheckAsync(new RecordedLinux { IsRoot = true }.Tool("dpkg", "apt-get").File("/var/lib/dpkg/status", "").Answer(Debian, "missing     /etc/apparmor.d/disable\n"), Id), CheckStatus.Healthy);
         // Recorded from an account without rights: files it can't read are question marks.
         LinuxSample.Is(await LinuxSample.CheckAsync(Apt().Answer(Debian, "?????????   /usr/share/chrony/chrony.keys\n????????? c /etc/sudoers\nmissing     /var/cache/cups/rss (Permission denied)\n"), Id), CheckStatus.Incomplete, "root");
         LinuxSample.Is(await LinuxSample.CheckAsync(Apt().Answer(Debian, "??5??????   /usr/bin/lpstat\nmissing     /usr/lib/cups/backend/usb\n?????????   /usr/share/chrony/chrony.keys\n"), Id), CheckStatus.Problem, "/usr/bin/lpstat", "/usr/lib/cups/backend/usb");

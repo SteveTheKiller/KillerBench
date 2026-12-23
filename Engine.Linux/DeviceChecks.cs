@@ -127,23 +127,51 @@ internal static partial class DeviceChecks
 
     private static async Task<PrimitiveResult> SoundAsync(ILinuxSystem system, CancellationToken token)
     {
-        const string Cards = "/proc/asound/cards";
+        const string Cards = "/proc/asound/cards", Restart = "systemctl --user restart pipewire pipewire-pulse wireplumber";
         bool service = new[] { "pactl", "pipewire", "wpctl", "pulseaudio" }.Any(system.HasTool);
         if (!service) return Evidence.Absent($"No sound service is installed, as on most servers.");
         if (system.IsRoot) throw new IncompleteException("Sound belongs to the person who is signed in. Run this check without sudo.");
-        var outputs = await system.RunAsync(new("pactl", "--format=json", "list", "sinks") { Expected = [0, 1] }, token).ConfigureAwait(false);
-        if (outputs.ExitCode == 1) return Evidence.Bad($"The sound service doesn't answer.", $"Start it again with: systemctl --user restart pipewire pipewire-pulse wireplumber. With PulseAudio: systemctl --user restart pulseaudio");
-        using var list = JsonDocument.Parse(outputs.Output);
-        // This one is made up by the service, so that programs have something to play to.
-        var real = list.RootElement.EnumerateArray().Where(output => output.GetProperty("name").GetString() != "auto_null").ToArray();
-        if (real.Length == 0)
+        // Ubuntu 26.04 comes with PipeWire and without pactl.
+        var (answers, output) = system.HasTool("pactl") || !system.HasTool("wpctl") ? await PulseOutputAsync(system, token).ConfigureAwait(false) : await WireOutputAsync(system, token).ConfigureAwait(false);
+        if (!answers) return Evidence.Bad($"The sound service doesn't answer.", $"Start it again with: {Restart}. With PulseAudio: systemctl --user restart pulseaudio");
+        if (output is null)
             return !system.Exists(Cards) || system.ReadText(Cards).Contains("no soundcards", StringComparison.Ordinal)
                 ? Evidence.Bad($"The system sees no sound card.", $"Look at the check for drivers. If it finds nothing, look in the computer's firmware settings.")
-                : Evidence.Bad($"There is a sound card, but no output to play to.", $"Start the sound service again with: systemctl --user restart pipewire pipewire-pulse wireplumber");
+                : Evidence.Bad($"There is a sound card, but no output to play to.", $"Start the sound service again with: {Restart}");
+        return output.Muted ? Evidence.Info($"Sound goes to {output.Name}, which is muted.", $"Turn the sound on in the sound settings.")
+            : output.Silent ? Evidence.Info($"Sound goes to {output.Name}, and its volume is at zero.", $"Turn the volume up in the sound settings.")
+            : Evidence.Good($"Sound goes to {output.Name}.");
+    }
+
+    private sealed record SoundOutput(string Name, bool Muted, bool Silent);
+
+    // The service makes this one up when there is no other, so that programs have something to play to.
+    private const string MadeUpOutput = "auto_null";
+
+    private static async Task<(bool Answers, SoundOutput? Output)> PulseOutputAsync(ILinuxSystem system, CancellationToken token)
+    {
+        var outputs = await system.RunAsync(new("pactl", "--format=json", "list", "sinks") { Expected = [0, 1] }, token).ConfigureAwait(false);
+        if (outputs.ExitCode == 1) return (false, null);
+        using var list = JsonDocument.Parse(outputs.Output);
+        var real = list.RootElement.EnumerateArray().Where(output => output.GetProperty("name").GetString() != MadeUpOutput).ToArray();
+        if (real.Length == 0) return (true, null);
         string standard = (await system.RunAsync(new("pactl", "get-default-sink"), token).ConfigureAwait(false)).Output.Trim();
         var used = real.FirstOrDefault(output => output.GetProperty("name").GetString() == standard) is { ValueKind: JsonValueKind.Object } chosen ? chosen : real[0];
-        string name = used.GetProperty("description").GetString() ?? "";
-        return used.GetProperty("mute").GetBoolean() ? Evidence.Info($"Sound goes to {name}, which is muted.", $"Turn the sound on in the sound settings.") : Evidence.Good($"Sound goes to {name}.");
+        return (true, new(used.GetProperty("description").GetString() ?? "", used.GetProperty("mute").GetBoolean(), used.GetProperty("volume").EnumerateObject().All(side => side.Value.GetProperty("value").GetInt64() == 0)));
+    }
+
+    private static async Task<(bool Answers, SoundOutput? Output)> WireOutputAsync(ILinuxSystem system, CancellationToken token)
+    {
+        const string Used = "@DEFAULT_AUDIO_SINK@";
+        var node = await system.RunAsync(new("wpctl", "inspect", Used) { Expected = [0, 2] }, token).ConfigureAwait(false);
+        if (node.ExitCode == 2) return (false, null);
+        var values = NodeValue().Matches(node.Output).ToDictionary(line => line.Groups[1].Value, line => line.Groups[2].Value, StringComparer.Ordinal);
+        if (!values.TryGetValue("node.name", out string? name)) throw new FormatException("wpctl inspect.");
+        if (name == MadeUpOutput) return (true, null);
+        // It ends with 0 even when it can't tell the volume.
+        var volume = NodeVolume().Match((await system.RunAsync(new("wpctl", "get-volume", Used), token).ConfigureAwait(false)).Output);
+        if (!volume.Success) throw new FormatException("wpctl get-volume.");
+        return (true, new(values.GetValueOrDefault("node.description") ?? name, volume.Groups[2].Success, double.Parse(volume.Groups[1].Value, CultureInfo.InvariantCulture) == 0));
     }
 
     private static Task<PrimitiveResult> PowerAsync(ILinuxSystem system, CancellationToken token)
@@ -200,6 +228,12 @@ internal static partial class DeviceChecks
 
     [GeneratedRegex(@"\b\d{3}\.\d+(?:\.\d+)?\b")]
     private static partial Regex DriverVersion();
+
+    [GeneratedRegex(@"^[ *]*(node\.name|node\.description) = ""(.*)""", RegexOptions.Multiline)]
+    private static partial Regex NodeValue();
+
+    [GeneratedRegex(@"^Volume: (\d+\.\d+)( \[MUTED\])?")]
+    private static partial Regex NodeVolume();
 
     [GeneratedRegex(@"/libnvidia-ml\.so\.(\d{3}\.\d+(?:\.\d+)?)$")]
     private static partial Regex LibraryVersion();

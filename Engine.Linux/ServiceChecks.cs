@@ -110,14 +110,18 @@ internal static partial class ServiceChecks
         if (system.IsRoot) found.Missed("The startup programs of a person can only be read from their account. Run this check without sudo.");
         // A person's own file replaces the system's file of the same name.
         var seen = new HashSet<string>(StringComparer.Ordinal);
+        var left = new List<ProbeChoice>();
         foreach (string folder in new[] { system.Home + "/.config/autostart", "/etc/xdg/autostart" })
             found.Read(() =>
             {
                 foreach (string file in system.List(folder).Where(name => name.EndsWith(".desktop", StringComparison.Ordinal) && seen.Add(name)))
                     found.Read(() => Look(folder + "/" + file));
             });
-        return Task.FromResult(found.Result($"Every startup program is there.", names => $"These are set to start with the desktop, and their program is gone: {names}.",
-            $"Remove them in the desktop's startup settings, or delete the file that is named."));
+        var result = found.Result($"Every startup program is there.", names => $"These are set to start with the desktop, and their program is gone: {names}.",
+            $"Remove them in the desktop's startup settings, or delete the file.");
+        // A package that was removed leaves its settings behind. Nobody chose that program, so nobody misses it.
+        return Task.FromResult(result.Value != Evidence.Healthy || left.Count == 0 ? result
+            : Evidence.Info($"Removed programs left startup entries that do nothing: {string.Join(", ", left.Select(entry => entry.Label))}.") with { Choices = left });
 
         void Look(string path)
         {
@@ -126,7 +130,11 @@ internal static partial class ServiceChecks
             // A file with TryExec says itself that its program may be missing.
             if (entry.ContainsKey("TryExec")) return;
             string? program = DesktopEntry.Program(command);
-            if (program is not null && !Programs.Exists(system, program)) found.Found(path, entry.GetValueOrDefault("Name") ?? Path.GetFileName(path), program + " isn't there");
+            if (program is null || Programs.Exists(system, program)) return;
+            bool own = path.StartsWith(system.Home + "/", StringComparison.Ordinal);
+            string name = entry.GetValueOrDefault("Name") ?? Path.GetFileName(path), detail = program + " isn't there. File: " + (own ? "~" + path[system.Home.Length..] : path);
+            if (own) found.Found(path, name, detail);
+            else left.Add(new(path, name) { Detail = detail });
         }
     }
 

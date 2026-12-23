@@ -52,7 +52,7 @@ internal static class LinuxSymptomChecks
         LinuxSample.Require(mute.Scan.Checks[0].Status == CheckStatus.Incomplete, "A check that couldn't run is incomplete.");
 
         // A muted output is only a note in the scan. For someone who hears nothing, it is the cause.
-        var muted = new RecordedLinux().File("/proc/asound/cards", " 0 [PCH ]: HDA-Intel\n").Answer("pactl --format=json list sinks", """[{"name":"a","description":"Speakers","mute":true}]""").Answer("pactl get-default-sink", "a\n");
+        var muted = new RecordedLinux().File("/proc/asound/cards", " 0 [PCH ]: HDA-Intel\n").Answer("pactl --format=json list sinks", """[{"name":"a","description":"Speakers","mute":true,"volume":{"mono":{"value":65536}}}]""").Answer("pactl get-default-sink", "a\n");
         LinuxSample.Is(await LinuxSample.CheckAsync(muted, "devices.sound"), CheckStatus.Information);
         var sound = await LinuxSymptoms.RunAsync("sound.none", muted);
         Ends(sound, GoalOutcome.NeedsHuman, 3);
@@ -60,6 +60,10 @@ internal static class LinuxSymptomChecks
         // And so is a sound service that isn't there at all.
         var bare = await LinuxSymptoms.RunAsync("sound.none", new RecordedLinux());
         LinuxSample.Require(bare.Scan.Checks.First() is { Id: "devices.sound", Status: CheckStatus.Problem }, "Something that has to be there and isn't is the cause.");
+
+        // A computer that has no battery and no sensors has no cause there, and nothing there is fine either.
+        var heat = await LinuxSymptoms.RunAsync("computer.battery", new RecordedLinux());
+        LinuxSample.Require(heat.Scan.Checks[0] is { Id: "devices.power", Status: CheckStatus.NotPresent } && LinuxSymptoms.Text(heat).Contains("Not here: Battery and temperature", StringComparison.Ordinal), "What isn't there is said as such: " + LinuxSymptoms.Text(heat));
 
         string text = LinuxSymptoms.Text(sound);
         LinuxSample.Require(text.StartsWith("No sound", StringComparison.Ordinal) && text.Contains("muted", StringComparison.Ordinal) && !text.Contains("not conclusive", StringComparison.Ordinal), "The text says what was found: " + text);

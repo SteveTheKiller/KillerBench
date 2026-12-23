@@ -59,7 +59,7 @@ public static class LinuxSymptoms
             ["system.sign-in-files", "storage.space", "devices.graphics", "devices.drivers", "packages.unfinished", "services.failed"],
             "Run this from the account that can't sign in. Ctrl+Alt+F3 opens a text screen for that. Then choose another session type on the sign-in screen."),
         new("start.missing-program", "Starting up", "A program or job doesn't start by itself", "Something that should start with the desktop or at a set time doesn't.", ["autostart", "startup program", "timer", "scheduled", "cron", "service won't start"],
-            ["services.autostart", "services.failed", "services.timers", "services.restarting"],
+            [Notes("services.autostart"), "services.failed", "services.timers", "services.restarting"],
             "See what a service says about it with: systemctl status NAME"),
         new("computer.slow", "Computer", "The computer is slow", "Everything reacts late, or the disk works all the time.", ["slow", "lag", "sluggish", "hangs", "high cpu", "out of memory"],
             ["system.memory", "storage.space", "storage.health", "devices.power", Notes("packages.busy"), "services.restarting", "storage.trim", "system.hardware-errors", "system.log-size"],
@@ -68,7 +68,7 @@ public static class LinuxSymptoms
             ["boot.last-shutdown", "system.hardware-errors", "devices.power", "system.memory", "storage.health", "storage.errors", "devices.firmware-updates"],
             "If nothing is found, test the memory overnight with memtest86+, and look at the power supply."),
         new("computer.battery", "Computer", "The battery empties fast or it gets hot", "The battery doesn't last, or the fan never stops.", ["battery", "hot", "fan noise", "overheats", "temperature"],
-            [Needed("devices.power"), "services.restarting", Notes("packages.busy"), "system.memory"],
+            ["devices.power", "services.restarting", Notes("packages.busy"), "system.memory"],
             "Dim the screen, and look in the System Monitor for a program that works all the time."),
         new("programs.crash", "Programs", "Programs close by themselves", "A program disappears or reports that it stopped.", ["program crashes", "app crash", "segfault", "closes itself", "stopped unexpectedly"],
             [Notes("system.crashes"), "system.memory", "packages.dependencies", "packages.restart", "devices.graphics", Notes("system.blocked"), "storage.errors"],
@@ -131,11 +131,11 @@ public static class LinuxSymptoms
         var checks = result.Scan.Checks;
         bool found = result.Scan.Count(CheckStatus.Problem) > 0, unknown = result.Scan.Count(CheckStatus.Incomplete) > 0;
         var text = new StringBuilder(result.Report.SymptomTitle).AppendLine().AppendLine();
-        text.AppendLine(found ? "This can be the cause:" : unknown ? "No cause was found, and not everything could be checked:" : "No cause was found. Everything that was checked is fine.").AppendLine();
+        text.AppendLine(found ? "This was found and can be the cause:" : unknown ? "No cause was found, and not everything could be checked:" : "No cause was found. Everything that was checked is fine.").AppendLine();
         foreach (var status in new[] { CheckStatus.Problem, CheckStatus.Incomplete, CheckStatus.Information })
             foreach (var check in checks.Where(check => check.Status == status)) ScanText.Add(text, check);
-        string fine = string.Join(", ", checks.Where(check => check.Status is CheckStatus.Healthy or CheckStatus.NotPresent).Select(check => check.Title));
-        if (fine.Length > 0) text.Append("  Fine: ").AppendLine(fine);
+        foreach (var (status, name) in new[] { (CheckStatus.Healthy, "Fine"), (CheckStatus.NotPresent, "Not here") })
+            if (checks.Where(check => check.Status == status).Select(check => check.Title).ToArray() is { Length: > 0 } titles) text.Append("  ").Append(name).Append(": ").AppendLine(string.Join(", ", titles));
         return text.AppendLine().Append(result.Report.Guidance).ToString();
     }
 

@@ -209,8 +209,8 @@ internal static partial class PackageChecks
         foreach (Match line in Verified().Matches(answer.Output))
         {
             string path = line.Groups[3].Value, differs = line.Groups[1].Value;
-            // Settings are meant to be changed. Manuals and translations are left out on purpose on small systems.
-            if (line.Groups[2].Value.Length > 0 || new[] { "/usr/share/doc/", "/usr/share/man/", "/usr/share/info/", "/usr/share/locale/" }.Any(folder => path.StartsWith(folder, StringComparison.Ordinal))) continue;
+            // Settings are meant to be changed, and everything in /etc is one. Manuals and translations are left out on purpose on small systems.
+            if (line.Groups[2].Value.Length > 0 || new[] { "/etc/", "/usr/share/doc/", "/usr/share/man/", "/usr/share/info/", "/usr/share/locale/" }.Any(folder => path.StartsWith(folder, StringComparison.Ordinal))) continue;
             if (path.EndsWith(" (Permission denied)", StringComparison.Ordinal) || differs.Trim('?').Length == 0) found.Missed("Some files can only be read as root.");
             else if (differs == "missing") found.Found(path, detail: "is missing");
             else if (differs.Length > 2 && differs[2] == '5') found.Found(path, detail: "was changed");

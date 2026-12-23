@@ -76,7 +76,8 @@ internal static partial class HealthChecks
         var programs = crashed.GroupBy(name => name, StringComparer.Ordinal).OrderByDescending(group => group.Count()).ToArray();
         string names = string.Join(", ", Counted(crashed));
         FormattableString next = system.HasTool("coredumpctl") ? $"See the details with: coredumpctl info NAME" : (FormattableString)$"The reports are in /var/crash.";
-        return programs[0].Count() >= ManyCrashes ? Evidence.Bad($"Programs crash again and again. In the last {CrashDays} days: {names}.", next) : Evidence.Info($"Crashed in the last {CrashDays} days: {names}.", next);
+        var result = programs[0].Count() >= ManyCrashes ? Evidence.Bad($"Programs crash again and again. In the last {CrashDays} days: {names}.", next) : Evidence.Info($"Crashed in the last {CrashDays} days: {names}.", next);
+        return !system.HasTool("coredumpctl") || SystemLog.CanRead(system) ? result : result with { Detail = result.Detail + " Not everything could be read. " + SystemLog.NoAccess };
     }
 
     private static async Task<PrimitiveResult> HardwareErrorsAsync(ILinuxSystem system, CancellationToken token)
@@ -146,7 +147,7 @@ internal static partial class HealthChecks
         if (!guarded) return Evidence.Absent($"Neither AppArmor nor SELinux is in use.");
         var log = await SystemLog.ReadAsync(system, token, "--boot", "--grep=apparmor=\"DENIED\"|avc: +denied", "--lines=500", "--output=cat").ConfigureAwait(false);
         // The program and nothing else. The messages also name the files of the person.
-        string[] programs = [.. Counted(Denied().Matches(log.Output).Select(line => line.Groups[1].Value))];
+        string[] programs = [.. Counted(Denied().Matches(log.Output).Select(line => line.Groups[1].Value.Trim('(', ')')))];
         return programs.Length == 0 ? Evidence.Good($"The security rules have blocked nothing since the start.")
             : Evidence.Info($"The security rules (AppArmor or SELinux) blocked something these programs tried: {string.Join(", ", programs)}.", $"That is what they are for. Only when one of these programs doesn't work, look at its messages with: journalctl -b --grep=denied");
     }

@@ -73,7 +73,7 @@ public sealed class IncompleteException(string message) : Exception(message)
     internal static string? Explain(Exception error) => error switch
     {
         IncompleteException => error.Message,
-        UnauthorizedAccessException => "This account isn't allowed to read everything that is needed: " + error.Message,
+        UnauthorizedAccessException => "This account isn't allowed to read everything that is needed. Try it with sudo. " + error.Message,
         FileNotFoundException missing => "A file that is needed isn't there: " + (missing.FileName ?? missing.Message),
         IOException => "Reading failed: " + error.Message,
         JsonException or FormatException or OverflowException or KeyNotFoundException or InvalidOperationException => "The answer has a form that KillerBench doesn't know: " + error.Message,

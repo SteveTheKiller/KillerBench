@@ -94,10 +94,15 @@ internal static class LinuxServiceChecks
             .File("/home/person/.config/autostart/off.desktop", "[Desktop Entry]\nName=Switched off\nExec=/opt/gone/off\nHidden=true\n")
             .File("/home/person/.config/autostart/env.desktop", "[Desktop Entry]\nName=With settings\nExec=env GDK_BACKEND=x11 \"/opt/My App/run\" --tray %U\n").File("/opt/My App/run", "");
         LinuxSample.Is(await LinuxSample.CheckAsync(computer, Id), CheckStatus.Healthy);
+        // Recorded on Ubuntu 26.04: the package is gone and left its settings behind. Nobody misses this program.
+        computer.File("/etc/xdg/autostart/pulseaudio.desktop", "[Desktop Entry]\nVersion=1.0\nName=PulseAudio Sound System\nExec=start-pulseaudio-x11\nTerminal=false\nType=Application\nNoDisplay=true\n");
+        var left = await LinuxSample.CheckAsync(computer, Id);
+        LinuxSample.Is(left, CheckStatus.Information, "PulseAudio Sound System");
+        LinuxSample.Require(left.Items is [{ Detail: "start-pulseaudio-x11 isn't there. File: /etc/xdg/autostart/pulseaudio.desktop" }], "The leftover file is named.");
         computer.File("/home/person/.config/autostart/old.desktop", "[Desktop Entry]\nName[de]=Alte Wolke\nName=Old Cloud\nExec=/opt/oldcloud/client --background\n");
         var dead = await LinuxSample.CheckAsync(computer, Id);
         LinuxSample.Is(dead, CheckStatus.Problem, "Old Cloud");
-        LinuxSample.Require(dead.Items is [{ Value: "/home/person/.config/autostart/old.desktop", Detail: "/opt/oldcloud/client isn't there" }], "The file and the missing program are named.");
+        LinuxSample.Require(dead.Items is [{ Value: "/home/person/.config/autostart/old.desktop", Detail: "/opt/oldcloud/client isn't there. File: ~/.config/autostart/old.desktop" }], "The file and the missing program are named, and the person isn't.");
         LinuxSample.Is(await LinuxSample.CheckAsync(computer.Deny("/etc/xdg/autostart"), Id), CheckStatus.Problem, "Old Cloud", "Not everything could be read");
         LinuxSample.Is(await LinuxSample.CheckAsync(new RecordedLinux { IsRoot = true, UserId = 0, Home = "/root" }, Id), CheckStatus.Incomplete, "without sudo");
     }
