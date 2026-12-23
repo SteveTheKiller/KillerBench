@@ -3,7 +3,7 @@ using System.Text.Json;
 namespace KillerBench.Engine.Linux;
 
 /// <summary>What the helper says. Started comes before anything can change, and everything but Started and Progress is the last word.</summary>
-public enum HelperReplyKind { Refused, Started, Progress, Scan, Records, Review, Repair, Closed }
+public enum HelperReplyKind { Refused, Started, Progress, Scan, Records, Review, Preview, Repair, Closed }
 
 public sealed record RepairAnswer(string Id, RecipeRunOutcome Outcome, string Detail, bool Uncertain);
 
@@ -21,6 +21,7 @@ public sealed record HelperReply(HelperReplyKind Kind)
     public string? Text { get; init; }
     public ScanResult? Scan { get; init; }
     public IReadOnlyList<RecordAnswer>? Records { get; init; }
+    public RepairPreview? Preview { get; init; }
     public RepairAnswer? Repair { get; init; }
     public CloseRepairOutcome? Closed { get; init; }
 

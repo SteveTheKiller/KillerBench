@@ -45,7 +45,9 @@ internal static class LinuxHelperChecks
             ("nothing confirmed", "repair", $$"""{"Version":"{{version}}","Task":"Repair","Repair":"{{Clock}}"}"""), ("a wrong confirmation", "repair", good.Replace(Hash, "yes", StringComparison.Ordinal)),
             ("a line break in an option", "repair", Repair(""", "Options":{"unit":"a\nb"}""")), ("an empty option", "repair", Repair(""", "Options":{"unit":null}""")), ("a long option", "repair", Repair($$""", "Options":{"unit":"{{new string('x', 300)}}"}""")),
             ("the field of another task", "repair", Repair($$""", "Record":"{{Hash}}" """)), ("a check in a repair", "repair", Repair(""", "Checks":["boot.menu"]""")),
-            ("no checks", "look", $$"""{"Version":"{{version}}","Task":"Deeper"}"""), ("an empty list", "look", $$"""{"Version":"{{version}}","Task":"Deeper","Checks":[]}"""), ("an unknown check", "look", $$"""{"Version":"{{version}}","Task":"Deeper","Checks":["no.such"]}"""),
+            ("a preview that anyone can have", "look", $$"""{"Version":"{{version}}","Task":"Preview","Repair":"{{Clock}}"}"""), ("a preview of nothing", "look", $$"""{"Version":"{{version}}","Task":"Preview"}"""), ("a preview with a confirmation", "look", $$"""{"Version":"{{version}}","Task":"Preview","Repair":"packages.reinstall","Confirmed":"{{Hash}}"}"""),
+            ("a preview with the permission to repair", "repair", $$"""{"Version":"{{version}}","Task":"Preview","Repair":"packages.reinstall"}"""), ("a line break in a preview", "look", $$"""{"Version":"{{version}}","Task":"Preview","Repair":"packages.reinstall","Options":{"package":"a\nb"} }"""),
+            ("no checks", "look",$$"""{"Version":"{{version}}","Task":"Deeper"}"""), ("an empty list", "look", $$"""{"Version":"{{version}}","Task":"Deeper","Checks":[]}"""), ("an unknown check", "look", $$"""{"Version":"{{version}}","Task":"Deeper","Checks":["no.such"]}"""),
             ("a check that needs no root", "look", $$"""{"Version":"{{version}}","Task":"Deeper","Checks":["devices.sound"]}"""), ("the same check twice", "look", $$"""{"Version":"{{version}}","Task":"Deeper","Checks":["boot.menu","boot.menu"]}"""), ("no name in the list", "look", $$"""{"Version":"{{version}}","Task":"Deeper","Checks":[null]}"""),
             ("a record that is a path", "look", $$"""{"Version":"{{version}}","Task":"Review","Record":"../../etc/shadow"}"""), ("closing what nobody saw", "repair", $$"""{"Version":"{{version}}","Task":"Close","Record":"{{Hash}}"}"""), ("broken text", "repair", "\u00ff\u00fe{")
         })
@@ -142,6 +144,16 @@ internal static class LinuxHelperChecks
         var computer = Off().File("/proc/meminfo", "x");
         var answer = await new HelperTasks(computer, folder).RunAsync(new(HelperRequest.CurrentVersion, HelperTask.Deeper) { Checks = ["storage.snapshots"] }, new Heard());
         LinuxSample.Require(answer.Scan?.Checks is [{ Id: "storage.snapshots", Status: CheckStatus.NotPresent }] && !Directory.Exists(folder), "A deeper look answers and writes nothing.");
+        // Some repairs can only be looked at as root. That needs the permission to look and changes nothing.
+        HelperRequest preview = new(HelperRequest.CurrentVersion, HelperTask.Preview) { Repair = "packages.reinstall" };
+        answer = await new HelperTasks(LinuxPackageRepairChecks.Damaged(root: true), folder).RunAsync(HelperRequest.Read("look", preview.Write()), new Heard());
+        LinuxSample.Require(answer is { Kind: HelperReplyKind.Preview, Preview: { Outcome: RecipeRunOutcome.RepairAvailable, Choices.Count: 4 } } && !Directory.Exists(folder), "Root lists what can be picked: " + answer.Text);
+        answer = await new HelperTasks(LinuxPackageRepairChecks.Damaged(root: true), folder).RunAsync(preview with { Options = new() { ["package"] = "libfoo1:amd64" } }, new Heard());
+        LinuxSample.Require(answer.Preview is { Confirmation.Length: 64, Changes.Count: 1 } && HelperClient.Reply(HelperOutput.Line(answer)) is { Preview: { Changes: [{ Value: "libfoo1:amd64=1.4-2" }] } passed } && passed.Confirmation == answer.Preview.Confirmation, "What was picked comes with its confirmation, and all of it gets through.");
+        answer = await new HelperTasks(LinuxPackageRepairChecks.Damaged(root: true), folder).RunAsync(preview with { Options = new() { ["package"] = "../etc" } }, new Heard());
+        LinuxSample.Require(answer.Kind == HelperReplyKind.Refused, "A name that can't be one is refused.");
+        answer = await new HelperTasks(LinuxPackageRepairChecks.Damaged(root: true, "ID=arch\n"), folder).RunAsync(preview, new Heard());
+        LinuxSample.Require(answer.Kind == HelperReplyKind.Refused, "Where it isn't offered, there is nothing to look at.");
         // Root's answer counts, except where it has none.
         static CheckResult Result(CheckStatus status, string text) => new("a", "b", "c", status, text);
         foreach (var (own, root, wanted) in new[]

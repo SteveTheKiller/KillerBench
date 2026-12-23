@@ -190,29 +190,34 @@ internal static partial class PackageChecks
 
     private static async Task<PrimitiveResult> DamagedAsync(ILinuxSystem system, CancellationToken token)
     {
-        ToolCall call;
-        switch (PackageManager.Of(system))
-        {
-            case null: return PackageManager.Unknown;
-            case PackageKind.Apt: call = new("dpkg", "--verify"); break;
-            default: call = new("rpm", "-Va", "--nodeps"); break;
-        }
-        var answer = await system.RunAsync(call with { Expected = [], Limit = TimeSpan.FromMinutes(20) }, token).ConfigureAwait(false);
+        if (PackageManager.Of(system) is null) return PackageManager.Unknown;
         var found = new Evidence();
+        var (files, complete) = await DamagedFilesAsync(system, null, token).ConfigureAwait(false);
+        foreach (var (path, what) in files) found.Found(path, detail: what);
+        if (!complete) found.Missed("Some files can only be read as root.");
+        return found.Result($"Every program file is as its package brought it.", names => $"These program files are damaged or missing: {names}.",
+            PackageManager.Of(system) == PackageKind.Apt ? (FormattableString)$"Find the package with: dpkg -S FILE. Then install it again with: sudo apt install --reinstall NAME" : $"Find the package with: rpm -qf FILE. Then install it again.");
+    }
+
+    /// <summary>The files of one package, or of all, that aren't as the package brought them, and whether every file could be read.</summary>
+    internal static async Task<(IReadOnlyList<(string Path, string What)> Files, bool Complete)> DamagedFilesAsync(ILinuxSystem system, string? package, CancellationToken token)
+    {
+        var call = PackageManager.Of(system) == PackageKind.Apt ? new ToolCall("dpkg", package is null ? ["--verify"] : ["--verify", package]) : new ToolCall("rpm", package is null ? ["-Va", "--nodeps"] : ["-V", "--nodeps", package]);
+        var answer = await system.RunAsync(call with { Expected = [], Limit = TimeSpan.FromMinutes(20) }, token).ConfigureAwait(false);
+        var damaged = new List<(string, string)>();
+        bool complete = system.IsRoot;
         // Both tools write the same columns: what differs, a letter for settings and other files that may change, the path.
         foreach (Match line in Verified().Matches(answer.Output))
         {
             string path = line.Groups[3].Value, differs = line.Groups[1].Value;
             // Settings are meant to be changed, and everything in /etc is one. Manuals and translations are left out on purpose on small systems.
             if (line.Groups[2].Value.Length > 0 || new[] { "/etc/", "/usr/share/doc/", "/usr/share/man/", "/usr/share/info/", "/usr/share/locale/" }.Any(folder => path.StartsWith(folder, StringComparison.Ordinal))) continue;
-            if (path.EndsWith(" (Permission denied)", StringComparison.Ordinal) || differs.Trim('?').Length == 0) found.Missed("Some files can only be read as root.");
-            else if (differs == "missing") found.Found(path, detail: "is missing");
-            else if (differs.Length > 2 && differs[2] == '5') found.Found(path, detail: "was changed");
+            if (path.EndsWith(" (Permission denied)", StringComparison.Ordinal) || differs.Trim('?').Length == 0) complete = false;
+            else if (differs == "missing") damaged.Add((path, "is missing"));
+            else if (differs.Length > 2 && differs[2] == '5') damaged.Add((path, "was changed"));
         }
-        if (!system.IsRoot) found.Missed("Some files can only be read as root.");
         if (answer.ExitCode != 0 && string.IsNullOrWhiteSpace(answer.Output)) (call with { Expected = [0] }).Accept(answer);
-        return found.Result($"Every program file is as its package brought it.", names => $"These program files are damaged or missing: {names}.",
-            PackageManager.Of(system) == PackageKind.Apt ? (FormattableString)$"Find the package with: dpkg -S FILE. Then install it again with: sudo apt install --reinstall NAME" : $"Find the package with: rpm -qf FILE. Then install it again.");
+        return (damaged, complete);
     }
 
     private static async Task<PrimitiveResult> RestartAsync(ILinuxSystem system, CancellationToken token)

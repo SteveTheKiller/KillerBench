@@ -20,6 +20,7 @@ internal static class LinuxRepairCommandChecks
             await ReviewAsync(folder);
             await EndsAsync(folder);
             await DeeperAsync(folder);
+            await RootLooksAsync(folder);
         }
         finally { if (Directory.Exists(folder)) Directory.Delete(folder, recursive: true); }
         Console.WriteLine("PASS: the Linux command line shows a repair before it does it, asks the helper once, and never says that nothing happened when something did; recorded computer only.");
@@ -188,6 +189,28 @@ internal static class LinuxRepairCommandChecks
         // Nothing here needs root, so nobody is asked for a password.
         (code, _, _) = await RunAsync(Person(LinuxRepairChecks.Off()), helper, "check", "network.clock", "--deeper");
         LinuxSample.Require(code == 3 && helper.Asked.Count == 1, "The password is asked for only when it helps.");
+    }
+
+    // What only root can see is looked at by the helper, so there is one question for the password before the list and one before the repair.
+    private static async Task RootLooksAsync(string folder)
+    {
+        const string Id = "packages.reinstall", Pick = "package=libfoo1:amd64", Again = "apt-get install --reinstall --yes --no-remove --option Dpkg::Options::=--force-confold libfoo1:amd64=1.4-2";
+        var root = LinuxPackageRepairChecks.Damaged(root: true).Change(Again, computer => computer.Answer(LinuxPackageRepairChecks.Verify + " libfoo1:amd64", ""));
+        // Nothing is recorded for the person, so a look without root would end the test.
+        var person = LinuxPackageRepairChecks.Apt(root: false);
+        var helper = new PlayedHelper(root, Path.Combine(folder, "root-looks"));
+        var (code, text, error) = await RunAsync(person, helper, "repair", Id);
+        LinuxSample.Require(code == 0 && helper.Asked is ["look"] && text.Contains("cups-client", StringComparison.Ordinal) && text.Contains("--option package=NAME", StringComparison.Ordinal), "Root lists what can be picked: " + code + text + error);
+        (code, text, error) = await RunAsync(person, helper, "repair", Id, "--option", Pick);
+        LinuxSample.Require(code == 0 && helper.Asked is ["look", "look"] && text.Contains("1.4-2", StringComparison.Ordinal) && text.Contains("Nothing was changed", StringComparison.Ordinal), "It shows what comes back: " + code + text + error);
+        (code, text, error) = await RunAsync(person, helper, "repair", Id, "--option", Pick, "--execute");
+        LinuxSample.Require(code == 0 && helper.Asked is ["look", "look", "look", "repair"] && text.Contains("Repaired", StringComparison.Ordinal), "Then it is repaired: " + code + text + error);
+        (code, text, error) = await RunAsync(person, new PlayedHelper(root, folder) { End = HelperEnd.Dismissed }, "repair", Id, "--option", Pick, "--execute");
+        LinuxSample.Require(code == 130 && error.Contains("nothing was changed", StringComparison.Ordinal) && text.Length == 0, "Without the password there is nothing to show: " + code + text + error);
+        // Where it isn't offered, nobody is asked for a password for nothing.
+        helper = new PlayedHelper(root, folder);
+        (code, text, _) = await RunAsync(new RecordedLinux().File("/etc/os-release", "ID=arch\n"), helper, "repair", Id);
+        LinuxSample.Require(code != 130 && helper.Asked.Count == 0, "On another system nobody is asked: " + code + text);
     }
 
     private static RecordedLinux Person(RecordedLinux computer) { computer.IsRoot = false; computer.UserId = 1000; computer.Home = "/home/person"; return computer; }

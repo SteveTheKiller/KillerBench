@@ -17,6 +17,16 @@ public sealed class RepairHands(ILinuxSystem system, IHelper helper, string fold
     /// <summary>The person's own repairs that nothing has confirmed. Nobody has to enter a password to see them.</summary>
     public IReadOnlyList<RecordAnswer> Own() => system.IsRoot ? [] : new HelperTasks(system, folder).Open();
 
+    /// <summary>Looks what a repair would do. Only where root is needed for that, and the repair is offered at all, a password is asked for.</summary>
+    public async Task<HelperAnswer> PreviewAsync(LinuxRepair repair, Dictionary<string, string> options, CancellationToken token = default)
+    {
+        ArgumentNullException.ThrowIfNull(repair);
+        ArgumentNullException.ThrowIfNull(options);
+        if (repair.RootLooks && !system.IsRoot && LinuxRepairs.IsOffered(repair, system))
+            return await helper.AskAsync(new(HelperRequest.CurrentVersion, HelperTask.Preview) { Repair = repair.Id, Options = options.Count > 0 ? options : null }, null, token).ConfigureAwait(false);
+        return new(HelperEnd.Answered) { Reply = new(HelperReplyKind.Preview) { Preview = await RepairPreview.LookAsync(repair.Id, options, system, token).ConfigureAwait(false) } };
+    }
+
     public async Task<HelperAnswer> AskAsync(HelperRequest request, IProgress<HelperReply>? progress = null, CancellationToken token = default)
     {
         ArgumentNullException.ThrowIfNull(request);

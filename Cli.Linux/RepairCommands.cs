@@ -26,8 +26,9 @@ internal sealed class RepairCommands(ILinuxSystem system, RepairHands hands, Tex
         var known = LinuxRepairs.Pack(system).Recipes.Single(recipe => recipe.Id == id).Options.Select(option => option.Name).ToArray();
         if (options.Keys.Except(known, StringComparer.Ordinal).FirstOrDefault() is { } unknown) throw new UsageException("This repair has no option named '" + unknown + "'.");
 
-        var preview = await RepairPreview.LookAsync(id, options, system, token).ConfigureAwait(false);
+        var looked = await hands.PreviewAsync(repair, options, token).ConfigureAwait(false);
         token.ThrowIfCancellationRequested();
+        if (looked.Reply?.Preview is not { } preview) return Unanswered(looked);
         output.WriteLine(repair.Title);
         output.WriteLine("  Found: " + preview.Detail);
         if (preview.Outcome == RecipeRunOutcome.Clear) { output.WriteLine("There is nothing to repair."); return 0; }

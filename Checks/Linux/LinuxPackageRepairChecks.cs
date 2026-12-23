@@ -13,6 +13,7 @@ internal static class LinuxPackageRepairChecks
         await DependenciesAsync(scratch);
         await ListsAsync(scratch);
         await DownloadsAsync(scratch);
+        await ReinstallAsync(scratch);
         Console.WriteLine("PASS: half-installed packages are finished only as confirmed, never into a full /boot, and never while another program works on packages. Dependencies are repaired without removing anything, and a source that doesn't answer counts as a failure; handwritten answers only.");
     }
 
@@ -49,6 +50,46 @@ internal static class LinuxPackageRepairChecks
             var answer = await desk.RepairAsync(Says(false, Broken), Says(true, Broken).Change(Fix, _ => { }, 100, stop));
             LinuxSample.Require(answer.Repair is { Outcome: RecipeRunOutcome.Blocked, Uncertain: false } && answer.Repair.Detail.Contains(stop.Split('\n')[0], StringComparison.Ordinal) && desk.Open.Count == 0, "Before dpkg starts, nothing was changed: " + answer.Repair?.Detail);
         }
+    }
+
+    internal const string Verify = "dpkg --verify", Library = "/usr/lib/x86_64-linux-gnu/libfoo.so.1";
+    /// <summary>A computer with damaged files of three packages, as root sees it.</summary>
+    internal static RecordedLinux Damaged(bool root, string about = LinuxRepairChecks.Trixie) => Apt(root, about)
+        .Answer(Verify, "??5??????   /usr/bin/lpstat\nmissing     /usr/lib/cups/backend/usb\n??5?????? c /etc/cups/cupsd.conf\n??5??????   " + Library + "\n??5??????   /boot/vmlinuz-6.12.121+deb13-amd64\n", 1)
+        .Answer("dpkg-query --search -- /usr/bin/lpstat /usr/lib/cups/backend/usb " + Library + " /boot/vmlinuz-6.12.121+deb13-amd64", "diversion by dash from: /bin/sh\ncups-client: /usr/bin/lpstat\ncups-client, cups-old: /usr/lib/cups/backend/usb\nlibfoo1:amd64: " + Library + "\nlinux-image-6.12.121+deb13-amd64: /boot/vmlinuz-6.12.121+deb13-amd64\n")
+        .Answer(Verify + " libfoo1:amd64", "??5??????   " + Library + "\n", 1).Answer("dpkg-query --show --showformat=${db:Status-Abbrev}|${Version} libfoo1:amd64", "ii |1.4-2")
+        .Answer("apt-get -s install --reinstall libfoo1:amd64=1.4-2", "0 upgraded, 0 newly installed, 1 reinstalled, 0 to remove and 3 not upgraded.\nInst libfoo1 [1.4-2] (1.4-2 Debian:13.2/stable [amd64])\nConf libfoo1 (1.4-2 Debian:13.2/stable [amd64])\n");
+
+    private static async Task ReinstallAsync(string scratch)
+    {
+        const string Id = "packages.reinstall", Package = "libfoo1:amd64", Again = "apt-get install --reinstall --yes --no-remove --option Dpkg::Options::=--force-confold libfoo1:amd64=1.4-2", Plan = "apt-get -s install --reinstall libfoo1:amd64=1.4-2";
+        const string None = "0 upgraded, 0 newly installed, 0 to remove and 3 not upgraded.\n", Same = "Inst libfoo1 [1.4-2] (1.4-2 Debian:13.2/stable [amd64])\n";
+        await using var desk = new RepairSample(scratch, Id, "package");
+        var preview = await desk.LookAsync(Damaged(true));
+        LinuxSample.Require(preview.Choices is [{ Value: "cups-client", Detail: "2 files" }, { Value: "cups-old", Detail: "1 file" }, { Value: Package }, { Value: "linux-image-6.12.121+deb13-amd64" }], "Every package with a damaged file can be picked, and settings don't count: " + preview.Detail + string.Join(" | ", (preview.Choices ?? []).Select(item => item.Value + " " + item.Detail)));
+        LinuxSample.Require((await desk.LookAsync(Damaged(true), Package)).Changes is [{ Value: "libfoo1:amd64=1.4-2" }], "The very same version comes back.");
+        // The scan has just read every file, so it doesn't read them all a second time.
+        var scanned = Damaged(true);
+        LinuxSample.Require((await LinuxSample.CheckAsync(scanned, "packages.damaged")).Repairs is [Id] && scanned.Asked.Count(command => command == Verify) == 1, "The check names the repair without another look.");
+
+        void Whole(RecordedLinux computer) => computer.Answer(Verify + " " + Package, "");
+        await desk.RepairedAsync(Damaged(true), Damaged(true).Change(Again, Whole), Again, Package);
+        await desk.UnprovenAsync(Damaged(true), Damaged(true).Change(Again, _ => { }), "libfoo.so.1", Package);
+        foreach (var (why, plan, exit, error) in new[]
+        {
+            ("The version isn't offered any more.", "", 100, "E: Version '1.4-2' for 'libfoo1' was not found\n"), ("It can't be downloaded.", "Reinstallation of libfoo1:amd64 is not possible, it cannot be downloaded.\n" + None, 0, ""),
+            ("It would become another version.", None + "Inst libfoo1 [1.4-2] (1.5-1 Debian:13.3/stable [amd64])\n", 0, ""), ("Something else would come with it.", None + "Inst libbar2 (2.0-1 Debian:13.2/stable [amd64])\n" + Same, 0, ""), ("Something would go.", None + Same + "Remv cups [2.4.10-3]\n", 0, "")
+        })
+        {
+            var refused = await desk.LookAsync(Damaged(true).Answer(Plan, plan, exit, error), Package);
+            LinuxSample.Require(refused is { Outcome: RecipeRunOutcome.NeedsAttention, Confirmation: null }, why + " Then it isn't done: " + refused.Outcome + " " + refused.Detail);
+        }
+        // A package that isn't damaged isn't installed again, whoever asks.
+        var lie = Damaged(true).Answer(Verify + " " + Package, "");
+        LinuxSample.Require((await desk.LieAsync(Damaged(true), lie, Package)).Repair?.Outcome == RecipeRunOutcome.Clear, "The helper looks for itself.");
+        // Where startup repairs weren't tried, what the computer starts with isn't touched.
+        var noble = await desk.LookAsync(Damaged(true, "ID=ubuntu\nVERSION_ID=\"24.04\"\n"));
+        LinuxSample.Require(noble.Choices?.Count == 3 && !noble.Choices.Any(item => item.Value.StartsWith("linux-", StringComparison.Ordinal)), "The kernel isn't on the list there.");
     }
 
     private static async Task ListsAsync(string scratch)

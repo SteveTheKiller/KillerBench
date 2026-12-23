@@ -22,6 +22,7 @@ public sealed class HelperTasks(ILinuxSystem system, string folder)
                 // A repair that waited for a restart and is proven now is closed by the look itself, so what is still open comes after it.
                 HelperTask.Review => new(HelperReplyKind.Review) { Text = (await Review().CheckAsync(Record(request), token: token).ConfigureAwait(false)).Detail, Records = [.. Open().Where(open => open.Id == request.Record)] },
                 HelperTask.Close => new(HelperReplyKind.Closed) { Closed = await Review().CloseAsync(Record(request) with { Fingerprint = request.Fingerprint! }, token).ConfigureAwait(false) },
+                HelperTask.Preview => new(HelperReplyKind.Preview) { Preview = await PreviewAsync(request, token).ConfigureAwait(false) },
                 HelperTask.Repair => await RepairAsync(request, progress, token).ConfigureAwait(false),
                 _ => HelperReply.Refused("The helper doesn't know this task.")
             };
@@ -35,15 +36,28 @@ public sealed class HelperTasks(ILinuxSystem system, string folder)
 
     private OpenRepair Record(HelperRequest request) => store.ListOpen().FirstOrDefault(repair => repair.Id == request.Record) ?? throw new HelperRefusedException("This record isn't open any more.");
 
-    private async Task<HelperReply> RepairAsync(HelperRequest request, IProgress<HelperReply> progress, CancellationToken token)
+    // Without anything picked yet, it lists what can be.
+    private async Task<RepairPreview> PreviewAsync(HelperRequest request, CancellationToken token)
+    {
+        var options = request.Options ?? [];
+        Offered(request, picked: options.Count > 0);
+        return await RepairPreview.LookAsync(request.Repair!, options, system, token).ConfigureAwait(false);
+    }
+
+    private RecipeDefinition Offered(HelperRequest request, bool picked)
     {
         var repair = LinuxRepairs.Find(request.Repair!)!;
         if (repair.Personal && system.IsRoot) throw new HelperRefusedException(RepairHands.NotForRoot);
         if (!LinuxRepairs.IsOffered(repair, system)) throw new HelperRefusedException("This repair wasn't tried on this system, so KillerBench doesn't offer it here.");
         var recipe = LinuxRepairs.Pack(system).Recipes.Single(recipe => recipe.Id == repair.Id);
+        var problems = picked ? RecipeOptions.Resolve(recipe, request.Options ?? [], out _) : [];
+        return problems.Count > 0 ? throw new HelperRefusedException(string.Join(" ", problems)) : recipe;
+    }
+
+    private async Task<HelperReply> RepairAsync(HelperRequest request, IProgress<HelperReply> progress, CancellationToken token)
+    {
+        var recipe = Offered(request, picked: true);
         var options = request.Options ?? [];
-        var problems = RecipeOptions.Resolve(recipe, options, out _);
-        if (problems.Count > 0) throw new HelperRefusedException(string.Join(" ", problems));
 
         // Closed by the folder and not by a umask, because every tool that the helper starts would take the umask over.
         try
@@ -79,7 +93,7 @@ public sealed class HelperTasks(ILinuxSystem system, string folder)
 }
 
 /// <summary>What a repair would do here, looked up without changing anything. The confirmation stands for exactly this finding.</summary>
-public sealed record RepairPreview(LinuxRepair Repair, RecipeRunOutcome Outcome, string Detail)
+public sealed record RepairPreview(RecipeRunOutcome Outcome, string Detail)
 {
     public string? Confirmation { get; init; }
     /// <summary>What a person can do about it by hand.</summary>
@@ -96,8 +110,8 @@ public sealed record RepairPreview(LinuxRepair Repair, RecipeRunOutcome Outcome,
         // Without the permission to repair, the runner only looks. The records belong to root, so an open one shows when the helper is asked.
         var look = await new RecipeRunner(LinuxRepairs.Library(system), new MemoryRecipeJournal(), new MemoryRecipeOperationStore()).RunAsync(recipe, new() { Options = options }, token).ConfigureAwait(false);
         bool offered = look is { Outcome: RecipeRunOutcome.RepairAvailable, Choices: null, Probes.Count: > 0 };
-        return new(repair, look.Outcome, look.Probes.Count > 0 ? look.Probes[^1].Evaluation.Detail : look.Detail) { Next = look.Probes.Count > 0 ? look.Probes[^1].Result.Next : null, Choices = look.Choices?.Items,
-            Changes = offered && repair.Choice is null && look.Probes[^1].Result.Choices is { Count: > 0 } changes ? changes : null,
+        return new(look.Outcome,look.Probes.Count > 0 ? look.Probes[^1].Evaluation.Detail : look.Detail) { Next = look.Probes.Count > 0 ? look.Probes[^1].Result.Next : null, Choices = look.Choices?.Items,
+            Changes = offered && (repair.Choice is null || repair.Steps.LookAt is not null) && look.Probes[^1].Result.Choices is { Count: > 0 } changes ? changes : null,
             Confirmation = offered ? Fingerprint(recipe, options, look.Probes[^1].Result) : null };
     }
 

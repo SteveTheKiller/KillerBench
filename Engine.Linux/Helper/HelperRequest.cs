@@ -3,8 +3,8 @@ using System.Text.Json.Serialization;
 
 namespace KillerBench.Engine.Linux;
 
-/// <summary>The few things the helper can be asked for. The first three only look.</summary>
-public enum HelperTask { Deeper, Records, Review, Repair, Close }
+/// <summary>The few things the helper can be asked for. The first four only look.</summary>
+public enum HelperTask { Deeper, Records, Review, Preview, Repair, Close }
 
 /// <summary>A request that the helper doesn't carry out. The message is shown to the person.</summary>
 public sealed class HelperRefusedException(string message) : Exception(message);
@@ -54,7 +54,8 @@ public sealed record HelperRequest(string Version, HelperTask Task)
         if (!Enum.IsDefined(Task)) throw new HelperRefusedException("The helper doesn't know this task.");
         if (ModeOf(Task) != mode) throw new HelperRefusedException("The permission that was given isn't the one for this task.");
         Only(Checks is not null, HelperTask.Deeper);
-        Only(Repair is not null || Options is not null || Confirmed is not null, HelperTask.Repair);
+        Only(Repair is not null || Options is not null, HelperTask.Preview, HelperTask.Repair);
+        Only(Confirmed is not null, HelperTask.Repair);
         Only(Record is not null, HelperTask.Review, HelperTask.Close);
         Only(Fingerprint is not null, HelperTask.Close);
         switch (Task)
@@ -62,10 +63,11 @@ public sealed record HelperRequest(string Version, HelperTask Task)
             case HelperTask.Deeper:
                 if (Checks is not { Count: > 0 } names || names.Distinct(StringComparer.Ordinal).Count() != names.Count || !names.All(DeeperLook.Needs)) throw new HelperRefusedException("The helper only runs checks that need it.");
                 break;
-            case HelperTask.Repair:
+            case HelperTask.Preview or HelperTask.Repair:
                 if (Repair is null || LinuxRepairs.Find(Repair) is not { } repair) throw new HelperRefusedException("There is no repair with this name.");
                 if (repair.Personal) throw new HelperRefusedException("This repair belongs to the person who asks and not to root.");
-                if (!IsFingerprint(Confirmed)) throw new HelperRefusedException("Nobody confirmed this repair.");
+                if (Task == HelperTask.Preview && !repair.RootLooks) throw new HelperRefusedException("This repair can be looked at without root.");
+                if (Task == HelperTask.Repair && !IsFingerprint(Confirmed)) throw new HelperRefusedException("Nobody confirmed this repair.");
                 // Null can come in here although the type says otherwise.
                 if (Options?.Any(option => option.Value is null || option.Key.Length > MostCharacters || option.Value.Length > MostCharacters || (option.Key + option.Value).Any(char.IsControl)) == true) throw new HelperRefusedException("An option has a value that the helper doesn't take.");
                 break;

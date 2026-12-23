@@ -46,7 +46,7 @@ internal static class PackageRepairs
             : Apt.Interrupted(system) ? Evidence.Bad($"The package manager's own list still isn't finished.") : Evidence.Good($"No package is waiting to be set up.");
     }
 
-    private static PrimitiveResult FullBoot => Evidence.Bad($"A kernel is waiting to be set up, and /boot has no room for its startup file.", $"Remove an old kernel first.");
+    internal static PrimitiveResult FullBoot => Evidence.Bad($"A kernel is waiting to be set up, and /boot has no room for its startup file.", $"Remove an old kernel first.");
 
     private static async Task<PrimitiveResult> BrokenAsync(ILinuxSystem system, CancellationToken token)
     {

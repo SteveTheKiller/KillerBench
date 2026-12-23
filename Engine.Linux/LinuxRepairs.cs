@@ -8,11 +8,19 @@ public sealed record RepairChoice(string Option, string Description, string Patt
 
 /// <summary>
 /// The three parts of a repair. Look says whether it can do something here and lists what there is to pick. A person and root
-/// must get the same list from it, so it asks only for what both can see. Change is one tool call. Proof looks whether it worked.
-/// The text is what was picked, and empty when there is nothing to pick.
+/// must get the same list from it, so it asks only for what both can see. Change is one tool call. When it can't be put together,
+/// nothing was changed. Proof looks whether it worked. The text is what was picked, and empty when there is nothing to pick.
 /// </summary>
-public sealed record RepairSteps(Func<ILinuxSystem, CancellationToken, Task<PrimitiveResult>> Look, Func<ILinuxSystem, string, ToolCall> Change,
-    Func<ILinuxSystem, string, CancellationToken, Task<PrimitiveResult>> Proof);
+public sealed record RepairSteps(Func<ILinuxSystem, CancellationToken, Task<PrimitiveResult>> Look, Func<ILinuxSystem, string, CancellationToken, Task<ToolCall>> Change,
+    Func<ILinuxSystem, string, CancellationToken, Task<PrimitiveResult>> Proof)
+{
+    /// <summary>For a change that needs no further look at the computer.</summary>
+    public RepairSteps(Func<ILinuxSystem, CancellationToken, Task<PrimitiveResult>> look, Func<ILinuxSystem, string, ToolCall> change, Func<ILinuxSystem, string, CancellationToken, Task<PrimitiveResult>> proof)
+        : this(look, (system, picked, _) => Task.FromResult(change(system, picked)), proof) { }
+
+    /// <summary>A closer look at what was picked. It lists everything that will change, so that a person confirms exactly that. Without it, what was picked says it all.</summary>
+    public Func<ILinuxSystem, string, CancellationToken, Task<PrimitiveResult>>? LookAt { get; init; }
+}
 
 /// <summary>One repair: the check it belongs to, what it does, what a proven result means (as it stands behind "Verified:"), and the systems on which it was tried.</summary>
 public sealed record LinuxRepair(string Id, string Check, string Title, string Effects, string Scope, TestedSystems Systems, RepairSteps Steps)
@@ -25,6 +33,8 @@ public sealed record LinuxRepair(string Id, string Check, string Title, string E
     public bool InContainers { get; init; }
     /// <summary>True for what belongs to the person. It needs no password, and root can't do it for them.</summary>
     public bool Personal { get; init; }
+    /// <summary>True when only root sees what this is about. The helper then looks first, and a scan believes its check, because a second look would take too long or a password.</summary>
+    public bool RootLooks { get; init; }
     /// <summary>How long the proof may take, together with everything that waits in it.</summary>
     public TimeSpan Patience { get; init; } = TimeSpan.FromMinutes(5);
 }
@@ -37,7 +47,7 @@ public static class LinuxRepairs
 {
     private const string Target = "target";
 
-    public static IReadOnlyList<LinuxRepair> All { get; } = [ServiceRepairs.Restart, .. NetworkRepairs.All, ClockRepair.TurnOn, .. DeviceRepairs.All, SignInRepair.MoveAside, .. SpaceRepairs.All, .. PackageRepairs.All];
+    public static IReadOnlyList<LinuxRepair> All { get; } = [ServiceRepairs.Restart, .. NetworkRepairs.All, ClockRepair.TurnOn, .. DeviceRepairs.All, SignInRepair.MoveAside, .. SpaceRepairs.All, .. PackageRepairs.All, ReinstallRepair.Again];
 
     public static LinuxRepair? Find(string id) => All.FirstOrDefault(repair => repair.Id == id);
 
@@ -57,7 +67,7 @@ public static class LinuxRepairs
         var fitting = new List<string>();
         foreach (var repair in All.Where(repair => repair.Check == check && IsOffered(repair, system)))
         {
-            try { if (await repair.Steps.Look(system, token).ConfigureAwait(false) is { Complete: true, Value: Evidence.Repairable }) fitting.Add(repair.Id); }
+            try { if (repair.RootLooks || await repair.Steps.Look(system, token).ConfigureAwait(false) is { Complete: true, Value: Evidence.Repairable }) fitting.Add(repair.Id); }
             catch (Exception error) when (IncompleteException.Explain(error) is not null) { }
         }
         return fitting;
@@ -101,6 +111,7 @@ public static class LinuxRepairs
     // With something picked, only that counts. What else is on the list, or has come onto it since, changes nothing about it.
     private static async Task<PrimitiveResult> LookAsync(LinuxRepair repair, ILinuxSystem system, string? target, CancellationToken token)
     {
+        if (target is not null && repair.Steps.LookAt is { } closer) return await closer(system, target, token).ConfigureAwait(false);
         var found = await repair.Steps.Look(system, token).ConfigureAwait(false);
         // A name that a request can't carry isn't shown either.
         if (repair.Choice is { } choice && found is { Complete: true, Value: Evidence.Repairable, Choices: { } listed })
@@ -138,8 +149,11 @@ internal sealed class LinuxAction(LinuxRepair repair, IReadOnlyList<PrimitivePar
     public async Task<ActionResult> ExecuteAsync(IReadOnlyDictionary<string, string> parameters, TimeSpan timeout, IProgress<string>? progress, CancellationToken token)
     {
         if (token.IsCancellationRequested) throw new ToolStartCanceledException(token);
+        ToolCall change;
+        try { change = await repair.Steps.Change(system, parameters.GetValueOrDefault("target", ""), token).ConfigureAwait(false); }
+        catch (OperationCanceledException) when (token.IsCancellationRequested) { throw new ToolStartCanceledException(token); }
+        catch (Exception error) when (IncompleteException.Explain(error) is { } why) { throw new ToolNotStartedException(why, error); }
         // Every exit code is looked at here, because a tool that failed may still have changed something.
-        var change = repair.Steps.Change(system, parameters.GetValueOrDefault("target", ""));
         change = change with { Changes = true, Expected = [], Limit = timeout, TakesLong = () => progress?.Report(change.Tool + " takes longer than usual. KillerBench waits for it, because stopping it could do damage.") };
         try
         {
