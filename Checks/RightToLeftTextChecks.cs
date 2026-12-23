@@ -49,7 +49,7 @@ internal static class RightToLeftTextChecks
     }
 
     // The label's letters and symbols from left to right, without spaces, with "|" between its lines.
-    private static string Shown(TextBlock label)
+    internal static string Shown(TextBlock label)
     {
         var runs = new List<(Rect Place, string Text)>();
         Collect(VisualTreeHelper.GetDrawing(label), Matrix.Identity);

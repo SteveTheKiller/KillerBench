@@ -12,7 +12,8 @@ using KillerBench.Services;
 /// <summary>
 /// The PC picture on Home in a right-to-left language. The machine stands the other way around, with the tower on the left,
 /// but what is written on it still reads, the shield's check mark and the refresh arrow turn the way they always do, and
-/// the reliability line runs from left to right. A click where a part is drawn opens that part's area.
+/// the reliability line runs from left to right. A click where a part is drawn opens that part's area. The ring beside it
+/// writes its number the way the language does, before and after a scan.
 /// </summary>
 internal static class MachinePictureDirectionChecks
 {
@@ -48,7 +49,7 @@ internal static class MachinePictureDirectionChecks
     ];
 
     /// <summary>With KILLERBENCH_SCREENSHOT_OUTPUT set it also draws the picture both ways, and Home in English, Arabic
-    /// and Hebrew at 100% and 125%.</summary>
+    /// and Hebrew at 100% and 125%, and after a scan.</summary>
     internal static int Run()
     {
         IsolatedDesktop.Verify();
@@ -89,10 +90,37 @@ internal static class MachinePictureDirectionChecks
                 }
             }
             Marked(output);
+            Ring(window, output);
             Console.WriteLine($"PASS: {Marks.Length} marks on the PC picture read the right way in right-to-left languages, and {clicks} clicks on its parts open the part's own area.");
         }
         finally { window.Close(); application.Shutdown(); }
         return 0;
+    }
+
+    // Hebrew writes the percent sign to the right of the number, as English does. Arabic writes it to the left.
+    private static void Ring(Window window, string? output)
+    {
+        var wrong = new List<string>();
+        void Read(string percent, string arabic, string name)
+        {
+            foreach (var (locale, code, expected) in new[] { (Locale.EnUS, "en", percent), (Locale.HeIL, "he", percent), (Locale.Ar, "ar", arabic) })
+            {
+                LocaleManager.Apply(locale);
+                Call(window, "RefreshLanguage");
+                Home(window);
+                if (output is not null) Capture(window, Path.Combine(output, $"ring-{name}-{code}.png"));
+                string shown = RightToLeftTextChecks.Shown((TextBlock)window.FindName("OverviewPercent"));
+                if (shown != expected) wrong.Add($"{code}, {name}: it reads \"{shown}\" instead of \"{expected}\"");
+            }
+        }
+        Call(window, "ApplyAppScale", 1d);
+        Read("0%", "%0", "before-scan");
+        WorkflowCheck[] checks = [new("Check 1", CheckState.Clear, "Fine"), new("Check 2", CheckState.Clear, "Fine"),
+            new("Check 3", CheckState.Clear, "Fine"), new("Check 4", CheckState.Unknown, "Could not be read")];
+        Call(window, "RegisterWorkflowResult", new WorkflowResult(WorkflowKind.Storage, DemoWorkflow.MachineName, DateTimeOffset.UtcNow, "Incomplete", checks, [], "ring.json"), null, true);
+        Read("75%", "%75", "after-scan");
+        if (wrong.Count > 0) throw new Exception("The ring on Home is written the wrong way: " + string.Join("; ", wrong) + ".");
+        Console.WriteLine("The ring on Home reads 0% and then 75% in English and Hebrew, and %0 and %75 in Arabic.");
     }
 
     /// <summary>One picture turned from left to right, to right to left, and back, as a language change does.</summary>

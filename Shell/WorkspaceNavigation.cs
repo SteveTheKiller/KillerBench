@@ -306,7 +306,9 @@ public partial class MainWindow
     private void RefreshOverviewHero(OverviewScore score)
     {
         OverviewGauge.Percent = score.CheckedPercent;
-        OverviewPercent.Text = score.Total == 0 ? "0%" : score.CheckedPercent.ToString(System.Globalization.CultureInfo.CurrentCulture) + "%";
+        string percent = score.CheckedPercent.ToString(System.Globalization.CultureInfo.CurrentCulture) + "%";
+        // In a right-to-left window the sign lands left of the number, as Arabic writes it. Hebrew writes it on the right.
+        OverviewPercent.Text = Services.LocaleManager.Current == Services.Locale.HeIL ? Services.BidiText.LeftToRight(percent) : percent;
         OverviewGauge.SetResourceReference(Controls.CoverageGauge.ToneBrushProperty, score.Tone switch
         {
             OverviewTone.Clear => "OkBrush",
