@@ -10,7 +10,7 @@ namespace KillerBench.Engine.Linux;
 internal static partial class PackageChecks
 {
     private const string Area = "Packages and updates";
-    private const int OldListsDays = 14, EndIsNearDays = 60;
+    private const int OldListsDays = 14, EndIsNearDays = 60, DoublesInACommand = 5;
     // Ubuntu's desktop sets this stamp when at least one source answered. The others are set even when none did, because apt calls that a success.
     private const string SomeSourceAnswered = "/var/lib/apt/periodic/update-success-stamp";
     private static readonly TimeSpan StuckAfter = TimeSpan.FromHours(2);
@@ -80,14 +80,22 @@ internal static partial class PackageChecks
         var call = new ToolCall("dnf", "check") { Expected = [0, 1], LeavesNothing = true, Limit = TimeSpan.FromMinutes(2) };
         var answer = await system.RunAsync(call, token).ConfigureAwait(false);
         var found = new Evidence();
-        string? package = null;
+        var newer = new List<string>();
+        string? package = null, named = null;
         foreach (string line in answer.Output.Split('\n').Where(line => line.Length > 0))
         {
-            if (!line.StartsWith(' ')) package = line.Trim();
-            else if (package is not null) { found.Found(package, detail: line.Trim()); package = null; }
+            if (!line.StartsWith(' ')) { package = named = line.Trim(); continue; }
+            if (package is null) continue;
+            if (named is not null) found.Found(package, detail: line.Trim());
+            named = null;
+            // Each of the two names the other one. It is there twice because a change was cut off, and dnf puts one whole package in place of both.
+            if (DuplicateWith().Match(line) is { Success: true } other && Kernels.Compare(package, other.Groups[1].Value) > 0) newer.Add(package);
         }
         if (answer.ExitCode != 0 && found.Count == 0) (call with { Expected = [0] }).Accept(answer);
-        return found.Result($"Every package has what it needs.", names => $"These packages miss something or are there twice: {names}.", $"See everything that is wrong with: dnf check");
+        const string See = "See everything that is wrong with: dnf check";
+        string next = newer.Count == 0 ? See : newer.Count <= DoublesInACommand ? "Put one whole package in place of the double ones with: sudo dnf reinstall " + string.Join(' ', newer) + ". " + See
+            : "List the double ones with: dnf check --duplicates. Then put one whole package in place of each with: sudo dnf reinstall NAME-VERSION, with the newer version of the two";
+        return found.Result($"Every package has what it needs.", names => $"These packages miss something or are there twice: {names}.", $"{next}");
     }
 
     private static async Task<PrimitiveResult> RpmDependenciesAsync(ILinuxSystem system, CancellationToken token)
@@ -100,7 +108,11 @@ internal static partial class PackageChecks
         for (int i = 0; i < lines.Length; i++)
             if (lines[i].StartsWith(Start, StringComparison.Ordinal)) found.Found(lines[i][Start.Length..].TrimEnd(':'), detail: i + 1 < lines.Length ? lines[i + 1].Trim() : null);
         if (answer.ExitCode != 0 && found.Count == 0) (call with { Expected = [0] }).Accept(answer);
-        return found.Result($"Every package has what it needs.", names => $"These packages miss something they need: {names}.", $"See what the repair would do, without doing it: sudo zypper verify --dry-run");
+        await found.ReadAsync(async () =>
+        {
+            foreach (var (package, times) in await Rpm.DoubledAsync(system, token).ConfigureAwait(false)) found.Found(package, detail: "is there " + times + " times");
+        }).ConfigureAwait(false);
+        return found.Result($"Every package has what it needs.", names => $"These packages miss something or are there twice: {names}.", $"See what the repair would do, without doing it: sudo zypper verify --dry-run");
     }
 
     private static Task<PrimitiveResult> BusyAsync(ILinuxSystem system, CancellationToken token)
@@ -357,6 +369,9 @@ internal static partial class PackageChecks
 
     [GeneratedRegex(@"^(missing|[A-Za-z0-9?.]{8,9}) +([a-z]?) *(/.*?)\r?$", RegexOptions.Multiline)]
     private static partial Regex Verified();
+
+    [GeneratedRegex(@"^ +duplicate with ""([^""]+)""")]
+    private static partial Regex DuplicateWith();
 
     [GeneratedRegex(@"^(\d+) +Error +\S+ +\S+ +(.+)$", RegexOptions.Multiline)]
     private static partial Regex FailedChange();

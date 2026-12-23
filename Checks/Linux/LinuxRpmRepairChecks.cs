@@ -16,7 +16,64 @@ internal static class LinuxRpmRepairChecks
         await ListsAsync(scratch);
         await DownloadsAsync(scratch);
         await ReinstallAsync(scratch);
-        Console.WriteLine("PASS: on Fedora and openSUSE the package lists are refreshed, with a dead source named, downloads are deleted, and a damaged package is installed again in the same version or not at all; recorded output only.");
+        await VerifyAsync(scratch);
+        Console.WriteLine("PASS: on Fedora and openSUSE the package lists are refreshed, with a dead source named, downloads are deleted, and a damaged package is installed again in the same version or not at all. On openSUSE missing packages come back, and nothing goes for that; recorded output only.");
+    }
+
+    private const string VerifyPlan = "zypper --non-interactive --no-refresh --xmlout verify --dry-run --no-recommends --download in-advance", VerifyNow = "zypper --non-interactive --no-refresh verify --no-recommends --download in-advance";
+    private const string Everything = @"rpm -qa --queryformat %{NAME}.%{ARCH}|%{EPOCHNUM}|%{VERSION}-%{RELEASE}\n", Installed = "bash.x86_64|0|5.2.37-160100.2.1\ngpg-pubkey.(none)|0|39db7c82-66c5d91a\ngpg-pubkey.(none)|0|09d9ea69-68595a8c\n";
+    private const string Readline = "<to-install>\n<solvable type=\"package\" name=\"libreadline8\" edition=\"8.2.13-160100.2.1\" arch=\"x86_64\" repository=\"openSUSE:repo-oss\" summary=\"The Readline Library\">\n<description>The readline library is used by the Bourne Again Shell (bash, the\nstandard command interpreter) for easy editing of command lines.</description></solvable>\n</to-install>\n";
+
+    /// <summary>openSUSE with a missing library. Only root can ask zypper for its plan. Everyone sees that something is missing.</summary>
+    internal static RecordedLinux Missing(bool root)
+    {
+        var computer = Zypper(root).Answer(Everything, Installed);
+        return root ? computer.Answer(VerifyPlan, Zypp(Readline, 1, "<message type=\"info\">Some of the dependencies of installed packages are broken. In order to fix these dependencies, the following actions need to be taken:</message>\n"))
+            : computer.Answer("rpm -Va --nofiles --nodigest --nosignature", "Unsatisfied dependencies for bash-5.2.37-160100.2.1.x86_64:\n\tlibreadline.so.8()(64bit) is needed by (installed) bash-5.2.37-160100.2.1.x86_64\n", 1);
+    }
+
+    internal static void AllThere(RecordedLinux computer) => computer.Answer(VerifyPlan, Zypp("", 0, "<message type=\"info\">Dependencies of all installed packages are satisfied.</message>\n"));
+
+    private static async Task VerifyAsync(string scratch)
+    {
+        const string Id = "packages.fix-dependencies";
+        await using var desk = new RepairSample(scratch, Id);
+        // The scan has no root and names the repair all the same, because it has seen what is wrong.
+        LinuxSample.Require((await LinuxSample.CheckAsync(Missing(false), "packages.dependencies")).Repairs is [Id], "The check names the repair.");
+        LinuxSample.Require((await desk.LookAsync(Missing(true))).Changes is [{ Value: "libreadline8.x86_64=8.2.13-160100.2.1", Detail: "new, 8.2.13-160100.2.1" }], "Every package is shown with its version.");
+        foreach (int done in new[] { 0, 102, 103 }) await desk.RepairedAsync(Missing(true), Missing(true).Change(VerifyNow, AllThere, done), VerifyNow);
+        await desk.UnprovenAsync(Missing(true), Missing(true).Change(VerifyNow, _ => { }), "libreadline8");
+        var healthy = Missing(true);
+        AllThere(healthy);
+        await desk.NothingAsync(healthy, RecipeRunOutcome.Clear, "Everything fits together.");
+
+        const string Bash = "<solvable type=\"package\" name=\"bash\" edition=\"5.2.36-1\" arch=\"x86_64\" edition-old=\"5.2.37-160100.2.1\" arch-old=\"x86_64\"/>\n";
+        // Recorded: with only a removal as the way out, it asks which one to take and gives up by itself.
+        const string Asks = "<?xml version='1.0'?>\n<stream>\n<message type=\"info\">Loading repository data...</message>\n<message type=\"info\">Reading installed packages...</message>\n<prompt id=\"1\">\n<description>Problem: 1: Detailed information: \n- the installed zypper-1.14.101-160100.1.1.x86_64 requires &apos;libreadline.so.8()(64bit)&apos;, but this requirement cannot be provided\nnot installable providers: libreadline8-8.2.13-160100.2.1.x86_64[openSUSE:repo-oss]\n\n Solution 1: Following actions will be done:\n  deinstallation of zypper-1.14.101-160100.1.1.x86_64\n</description>\n<text>Choose from above solutions by number or cancel</text>\n<option default=\"1\" value=\"c\" desc=\"Choose no solution and cancel.\"/>\n</prompt>\n</stream>\n";
+        foreach (var (why, answer, exit, says) in new[]
+        {
+            ("Only a removal would help.", Asks, 4, "the installed zypper-1.14.101-160100.1.1.x86_64 requires 'libreadline.so.8()(64bit)'"),
+            ("Nothing offers it.", "<?xml version='1.0'?>\n<stream>\n<message type=\"info\">Loading repository data...</message>\n<message type=\"info\">80 Problems:</message>\n<message type=\"info\">Problem: 1: nothing provides &apos;libreadline.so.8()(64bit)&apos; needed by the installed bash-5.2.37-160100.2.1.x86_64</message>\n</stream>\n", 4, "nothing provides 'libreadline.so.8()(64bit)' needed by"),
+            ("A program would go.", Zypp(Readline + "<to-remove>\n<solvable type=\"package\" name=\"cups\" edition=\"2.4.16-1\" arch=\"x86_64\"/>\n</to-remove>\n", 2), 0, "cups.x86_64"),
+            ("Something would become older.", Zypp(Readline + "<to-downgrade>\n" + Bash + "</to-downgrade>\n", 2), 0, "bash.x86_64"),
+            // It stands in both lists and counts once.
+            ("Something would come from somebody else.", Zypp(Readline + "<to-upgrade>\n" + Bash + "</to-upgrade>\n<to-change-vendor>\n" + Bash + "</to-change-vendor>\n", 2), 0, "bash.x86_64"),
+            ("The computer starts with it.", Zypp(Readline.Replace("libreadline8", "kbd", StringComparison.Ordinal), 1), 0, "kbd.x86_64")
+        })
+        {
+            var refused = await desk.LookAsync(Missing(true).Answer(VerifyPlan, answer, exit));
+            LinuxSample.Require(refused is { Outcome: RecipeRunOutcome.NeedsAttention, Confirmation: null, Next: { } next } && next.Contains("sudo zypper verify --dry-run", StringComparison.Ordinal) && refused.Detail.Contains(says, StringComparison.Ordinal), why + " Then it isn't done: " + refused.Outcome + " " + refused.Detail + " " + refused.Next);
+        }
+        // zypper calls that a removal of glibc. It only takes the old entry out of the list, and that has to be said.
+        var twice = await desk.LookAsync(Missing(true).Answer(Everything, Installed + "glibc.x86_64|0|2.40-160100.3.1\nglibc.x86_64|0|2.40-160100.4.1\n").Answer(@"rpm -q --whatprovides --queryformat %{NAME}.%{ARCH}\n multiversion(kernel)", "no package provides multiversion(kernel)\n", 1));
+        LinuxSample.Require(twice is { Outcome: RecipeRunOutcome.NeedsAttention, Confirmation: null } && twice.Detail.Contains("glibc.x86_64", StringComparison.Ordinal) && twice.Detail.Contains("old", StringComparison.Ordinal), "What is there twice is explained: " + twice.Detail);
+
+        // The same version from somebody else is another package.
+        await using var again = new RepairSample(scratch, "packages.reinstall", "package");
+        var vendor = await again.LookAsync(Damaged(false).Answer(ZypperPlan, Zypp(ZypperSame + ZypperSame.Replace("to-reinstall", "to-change-vendor", StringComparison.Ordinal), 1)), CxxOnLeap);
+        LinuxSample.Require(vendor is { Outcome: RecipeRunOutcome.NeedsAttention, Confirmation: null }, "A package of another vendor isn't the same one: " + vendor.Outcome + " " + vendor.Detail);
+        // On Fedora there is no such command. There the check shows what is wrong.
+        LinuxSample.Require(LinuxRepairs.Find(Id) is { } fit && !LinuxRepairs.IsOffered(fit, Dnf(true)), "Fedora has no repair for this.");
     }
 
     internal static RecordedLinux Dnf(bool root) => Computer(root, Fedora).Tool("dnf", "dnf5", "rpm");

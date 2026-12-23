@@ -15,7 +15,7 @@ internal static partial class ReinstallRepair
         Choice = new("package", "The name of the damaged package", @"[A-Za-z0-9][A-Za-z0-9+._-]+(:[a-z0-9]+)?"),
         Risk = RecipeRisk.Persistent,
         InContainers = true,
-        RootLooks = true,
+        RootLooks = PackageRepairs.Everywhere,
         NeedsPower = true,
         // Looking alone reads every file of every package.
         Patience = TimeSpan.FromMinutes(25)
@@ -95,7 +95,7 @@ internal static partial class ReinstallRepair
         bool dnf = PackageManager.Of(system) == PackageKind.Dnf;
         var plan = await Rpm.AgainPlanAsync(system, package, version, token).ConfigureAwait(false);
         if (plan.Refusal is not null) return NotOffered(package, version, (dnf ? "sudo dnf distro-sync " : "sudo zypper install --force ") + package);
-        return plan.Removes.Count == 0 && plan.Installs is [var only] && only.Value == package + "=" + version ? Fixable(package, version, files)
+        return plan.Removes.Count == 0 && plan.Switched.Count == 0 && plan.Installs is [var only] && only.Value == package + "=" + version ? Fixable(package, version, files)
             : More(dnf ? "dnf" : "zypper", package, plan, dnf ? "sudo dnf reinstall --assumeno " + Rpm.Exact(package, version) : "sudo zypper install --dry-run --force " + package + "=" + version);
     }
 

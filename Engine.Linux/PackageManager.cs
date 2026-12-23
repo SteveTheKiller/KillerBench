@@ -12,6 +12,8 @@ internal sealed record PackagePlan(IReadOnlyList<ProbeChoice> Installs, IReadOnl
 {
     /// <summary>True when something that is already there only has to be set up. Only apt has that.</summary>
     public bool SetsUp { get; init; }
+    /// <summary>Those among the installs that would become older, or come from another vendor or for another architecture. Only zypper says so.</summary>
+    public IReadOnlyList<string> Switched { get; init; } = [];
     /// <summary>Why it would do nothing.</summary>
     public string? Refusal { get; init; }
 }

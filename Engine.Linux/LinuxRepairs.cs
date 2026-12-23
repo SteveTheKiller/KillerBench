@@ -33,8 +33,8 @@ public sealed record LinuxRepair(string Id, string Check, string Title, string E
     public bool InContainers { get; init; }
     /// <summary>True for what belongs to the person. It needs no password, and root can't do it for them.</summary>
     public bool Personal { get; init; }
-    /// <summary>True when only root sees what this is about. The helper then looks first, and a scan believes its check, because a second look would take too long or a password.</summary>
-    public bool RootLooks { get; init; }
+    /// <summary>The systems on which only root sees what this is about. The helper then looks first, and a scan believes its check, because a second look would take too long or a password.</summary>
+    public TestedSystems RootLooks { get; init; }
     /// <summary>True for what does damage when the power goes in the middle. It doesn't start on a nearly empty battery.</summary>
     public bool NeedsPower { get; init; }
     /// <summary>How long the proof may take, together with everything that waits in it.</summary>
@@ -63,13 +63,16 @@ public static class LinuxRepairs
         catch (Exception error) when (IncompleteException.Explain(error) is not null) { return false; }
     }
 
+    /// <summary>True when only root can look what this repair would do here. Ask it only about a repair that is offered.</summary>
+    internal static bool OnlyRootLooks(LinuxRepair repair, ILinuxSystem system) => (repair.RootLooks & LinuxHost.Tested(system)) != 0;
+
     /// <summary>The names of the repairs that can do something about what this check found. A repair that can't tell isn't offered.</summary>
     internal static async Task<IReadOnlyList<string>> FittingAsync(string check, ILinuxSystem system, CancellationToken token)
     {
         var fitting = new List<string>();
         foreach (var repair in All.Where(repair => repair.Check == check && IsOffered(repair, system)))
         {
-            try { if (repair.RootLooks || await repair.Steps.Look(system, token).ConfigureAwait(false) is { Complete: true, Value: Evidence.Repairable }) fitting.Add(repair.Id); }
+            try { if (OnlyRootLooks(repair, system) || await repair.Steps.Look(system, token).ConfigureAwait(false) is { Complete: true, Value: Evidence.Repairable }) fitting.Add(repair.Id); }
             catch (Exception error) when (IncompleteException.Explain(error) is not null) { }
         }
         return fitting;

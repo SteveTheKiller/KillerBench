@@ -17,11 +17,11 @@ public sealed class HelperTasks(ILinuxSystem system, string folder)
         {
             return request.Task switch
             {
-                HelperTask.Deeper => new(HelperReplyKind.Scan) { Scan = await LinuxScan.RunAsync([.. request.Checks!.Select(name => LinuxChecks.Find(name)!)], system, token: token).ConfigureAwait(false) },
+                HelperTask.Deeper => new(HelperReplyKind.Scan) { Scan = await LinuxScan.RunAsync([.. (request.Checks ?? []).Select(name => LinuxChecks.Find(name) ?? throw new HelperRefusedException("There is no check with this name."))], system, token: token).ConfigureAwait(false) },
                 HelperTask.Records => new(HelperReplyKind.Records) { Records = Open() },
                 // A repair that waited for a restart and is proven now is closed by the look itself, so what is still open comes after it.
                 HelperTask.Review => new(HelperReplyKind.Review) { Text = (await Review().CheckAsync(Record(request), token: token).ConfigureAwait(false)).Detail, Records = [.. Open().Where(open => open.Id == request.Record)] },
-                HelperTask.Close => new(HelperReplyKind.Closed) { Closed = await Review().CloseAsync(Record(request) with { Fingerprint = request.Fingerprint! }, token).ConfigureAwait(false) },
+                HelperTask.Close => new(HelperReplyKind.Closed) { Closed = await Review().CloseAsync(Record(request) with { Fingerprint = request.Fingerprint ?? throw new HelperRefusedException("That isn't the name of a repair record.") }, token).ConfigureAwait(false) },
                 HelperTask.Preview => new(HelperReplyKind.Preview) { Preview = await PreviewAsync(request, token).ConfigureAwait(false) },
                 HelperTask.Repair => await RepairAsync(request, progress, token).ConfigureAwait(false),
                 _ => HelperReply.Refused("The helper doesn't know this task.")
@@ -41,12 +41,16 @@ public sealed class HelperTasks(ILinuxSystem system, string folder)
     {
         var options = request.Options ?? [];
         Offered(request, picked: options.Count > 0);
-        return await RepairPreview.LookAsync(request.Repair!, options, system, token).ConfigureAwait(false);
+        var repair = Named(request);
+        if (!LinuxRepairs.OnlyRootLooks(repair, system)) throw new HelperRefusedException("This repair can be looked at without root.");
+        return await RepairPreview.LookAsync(repair.Id, options, system, token).ConfigureAwait(false);
     }
+
+    private static LinuxRepair Named(HelperRequest request) => request.Repair is { } id && LinuxRepairs.Find(id) is { } repair ? repair : throw new HelperRefusedException("There is no repair with this name.");
 
     private RecipeDefinition Offered(HelperRequest request, bool picked)
     {
-        var repair = LinuxRepairs.Find(request.Repair!)!;
+        var repair = Named(request);
         if (repair.Personal && system.IsRoot) throw new HelperRefusedException(RepairHands.NotForRoot);
         if (!LinuxRepairs.IsOffered(repair, system)) throw new HelperRefusedException("This repair wasn't tried on this system, so KillerBench doesn't offer it here.");
         var recipe = LinuxRepairs.Pack(system).Recipes.Single(recipe => recipe.Id == repair.Id);

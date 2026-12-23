@@ -81,8 +81,23 @@ internal static class LinuxPackageChecks
         LinuxSample.Require(fedora.Items is [{ Detail: "missing require \"libsolv(x86-64) >= 0.7.36\"" }], "The first thing that is wrong is shown.");
         LinuxSample.Is(await LinuxSample.CheckAsync(Dnf().Answer(DnfCheck, "", 1, "Failed to load the package list"), Id), CheckStatus.Incomplete, "Failed to load");
 
-        LinuxSample.Is(await LinuxSample.CheckAsync(Zypper().Answer(RpmDependencies, ""), Id), CheckStatus.Healthy);
-        LinuxSample.Is(await LinuxSample.CheckAsync(Zypper().Answer(RpmDependencies, "Unsatisfied dependencies for zypper-1.14.101-160100.1.1.x86_64:\n\tlibzypp >= 17.38.16 is needed by (installed) zypper-1.14.101-160100.1.1.x86_64\n\tlibzypp.so.1735()(64bit) is needed by (installed) zypper-1.14.101-160100.1.1.x86_64\n", 2), Id), CheckStatus.Problem, "zypper-1.14.101-160100.1.1.x86_64");
+        // Recorded with an altered copy of the package list: the power went between the new version and the removal of the old one.
+        var twice = await LinuxSample.CheckAsync(Dnf().Answer(DnfCheck, "7zip-0:25.01-5.fc44.x86_64\n duplicate with \"7zip-0:26.06-1.fc44.x86_64\"\n7zip-0:26.06-1.fc44.x86_64\n duplicate with \"7zip-0:25.01-5.fc44.x86_64\"\n", 1, "Check discovered 2 problem(s) in 2 package(s)\n"), Id);
+        LinuxSample.Require(twice.Next?.Contains("sudo dnf reinstall 7zip-0:26.06-1.fc44.x86_64", StringComparison.Ordinal) == true && !twice.Next.Contains("25.01", StringComparison.Ordinal), "dnf puts the newer one in place of both: " + twice.Next);
+        string many = string.Concat(Enumerable.Range(1, 6).Select(number => $"lib{number}-0:1.9-1.fc44.x86_64\n duplicate with \"lib{number}-0:1.10-1.fc44.x86_64\"\nlib{number}-0:1.10-1.fc44.x86_64\n missing require \"libz.so.1\"\n duplicate with \"lib{number}-0:1.9-1.fc44.x86_64\"\n"));
+        LinuxSample.Require((await LinuxSample.CheckAsync(Dnf().Answer(DnfCheck, many, 1), Id)).Next is { Length: < 250 } next && next.Contains("dnf check --duplicates", StringComparison.Ordinal), "After a large update that was cut off, the command names no hundred packages.");
+
+        // Every installed package, with the keys of the sources, which are always there several times.
+        const string Everything = @"rpm -qa --queryformat %{NAME}.%{ARCH}|%{EPOCHNUM}|%{VERSION}-%{RELEASE}\n", Kernels = @"rpm -q --whatprovides --queryformat %{NAME}.%{ARCH}\n multiversion(kernel)";
+        const string Installed = "bash.x86_64|0|5.2.37-160100.2.1\ngpg-pubkey.(none)|0|39db7c82-66c5d91a\ngpg-pubkey.(none)|0|09d9ea69-68595a8c\n";
+        LinuxSample.Is(await LinuxSample.CheckAsync(Zypper().Answer(RpmDependencies, "").Answer(Everything, Installed), Id), CheckStatus.Healthy);
+        // Several kernels are meant to be there. Nothing else is.
+        var kernels = Zypper().Answer(RpmDependencies, "").Answer(Everything, Installed + "kernel-default.x86_64|0|6.12.0-160100.4.1\nkernel-default.x86_64|0|6.12.0-160100.5.1\n").Answer(Kernels, "kernel-default.x86_64\nkernel-default.x86_64\n");
+        LinuxSample.Is(await LinuxSample.CheckAsync(kernels, Id), CheckStatus.Healthy);
+        var glibc = await LinuxSample.CheckAsync(Zypper().Answer(RpmDependencies, "").Answer(Everything, Installed + "glibc.x86_64|0|2.40-160100.3.1\nglibc.x86_64|0|2.40-160100.4.1\n").Answer(Kernels, "no package provides multiversion(kernel)\n", 1), Id);
+        LinuxSample.Is(glibc, CheckStatus.Problem, "glibc.x86_64");
+        LinuxSample.Require(glibc.Items is [{ Detail: "is there 2 times" }] && glibc.Next?.Contains("sudo zypper verify", StringComparison.Ordinal) == true, "It says that the package is there twice: " + glibc.Next);
+        LinuxSample.Is(await LinuxSample.CheckAsync(Zypper().Answer(Everything, Installed).Answer(RpmDependencies, "Unsatisfied dependencies for zypper-1.14.101-160100.1.1.x86_64:\n\tlibzypp >= 17.38.16 is needed by (installed) zypper-1.14.101-160100.1.1.x86_64\n\tlibzypp.so.1735()(64bit) is needed by (installed) zypper-1.14.101-160100.1.1.x86_64\n", 2), Id), CheckStatus.Problem, "zypper-1.14.101-160100.1.1.x86_64");
     }
 
     private static async Task BusyAsync()

@@ -211,6 +211,18 @@ internal static class LinuxRepairCommandChecks
         helper = new PlayedHelper(root, folder);
         (code, text, _) = await RunAsync(new RecordedLinux().File("/etc/os-release", "ID=arch\n"), helper, "repair", Id);
         LinuxSample.Require(code != 130 && helper.Asked.Count == 0, "On another system nobody is asked: " + code + text);
+        // zypper shows its plan only to root, and apt shows it to everyone. So the same repair asks for the password only on openSUSE.
+        const string Fit = "packages.fix-dependencies";
+        helper = new PlayedHelper(LinuxRpmRepairChecks.Missing(root: true), Path.Combine(folder, "leap"));
+        (code, text, _) = await RunAsync(LinuxRpmRepairChecks.Missing(root: false), helper, "repair", Fit);
+        LinuxSample.Require(code == 0 && helper.Asked is ["look"] && text.Contains("libreadline8", StringComparison.Ordinal), "On openSUSE root looks: " + code + text);
+        var debian = LinuxPackageRepairChecks.Apt(root: false).Answer("apt-get -s install -f", "0 upgraded, 0 newly installed, 0 to remove and 0 not upgraded.\n");
+        helper = new PlayedHelper(debian, folder);
+        (code, text, _) = await RunAsync(debian, helper, "repair", Fit);
+        LinuxSample.Require(code == 0 && helper.Asked.Count == 0 && text.Contains("nothing to repair", StringComparison.Ordinal), "On Debian nobody is asked: " + code + text);
+        // The helper doesn't look for someone who can do it alone.
+        var reply = (await new PlayedHelper(LinuxPackageRepairChecks.Apt(root: true), Path.Combine(folder, "debian")).AskAsync(new(HelperRequest.CurrentVersion, HelperTask.Preview) { Repair = Fit })).Reply;
+        LinuxSample.Require(reply is { Kind: HelperReplyKind.Refused } && reply.Text?.Contains("without root", StringComparison.Ordinal) == true, "Nor does root look there: " + reply?.Kind + " " + reply?.Text);
     }
 
     private static RecordedLinux Person(RecordedLinux computer) { computer.IsRoot = false; computer.UserId = 1000; computer.Home = "/home/person"; return computer; }
@@ -237,7 +249,7 @@ internal static class LinuxRepairCommandChecks
         public async Task<HelperAnswer> AskAsync(HelperRequest request, IProgress<HelperReply>? progress = null, CancellationToken token = default)
         {
             Asked.Add(HelperRequest.ModeOf(request.Task));
-            if (StopAfterStart) progress!.Report(new(HelperReplyKind.Started));
+            if (StopAfterStart) progress?.Report(new(HelperReplyKind.Started));
             if (Stop is not null) { await Stop.CancelAsync(); if (StopAfterStart) return new(HelperEnd.GoesOn); token.ThrowIfCancellationRequested(); }
             if (End != HelperEnd.Answered) return new(End);
             LinuxHelperChecks.Placed(root);
@@ -253,7 +265,7 @@ internal static class LinuxRepairCommandChecks
                     foreach (var reply in job[..^1]) said.Report(reply);
                     return job[^1];
                 });
-                return (code, [.. output.ToString().Split('\n', StringSplitOptions.RemoveEmptyEntries).Select(line => HelperClient.Reply(line.TrimEnd('\r'))!)]);
+                return (code, [.. output.ToString().Split('\n', StringSplitOptions.RemoveEmptyEntries).Select(line => HelperClient.Reply(line.TrimEnd('\r')) ?? throw new Exception("The window can't read this line: " + line))]);
             }
         }
     }

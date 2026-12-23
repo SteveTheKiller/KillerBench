@@ -14,7 +14,7 @@ internal static class PackageRepairs
         new("packages.finish-installs", "packages.unfinished", "Finish half-installed packages", "Sets up the packages that were left half installed. Settings files that you changed stay as they are. Services can start.",
             "no package is waiting to be set up", WithApt, new(WaitingAsync, (_, _) => Apt.Change("dpkg", "--force-confold", "--configure", "-a"), NoneWaitsAsync)) { Risk = RecipeRisk.Persistent, InContainers = true, NeedsPower = true },
         new("packages.fix-dependencies", "packages.dependencies", "Fix broken dependencies", "Installs the packages in this list and nothing else. It never removes one. Settings files that you changed stay as they are. Services can start.",
-            "every package has what it needs", WithApt, new(BrokenAsync, (_, _) => Apt.Change("apt-get", "install", "--fix-broken", "--yes", "--no-remove", "--option", "Dpkg::Options::=--force-confold"), NothingBrokenAsync)) { Risk = RecipeRisk.Persistent, InContainers = true, NeedsPower = true },
+            "every package has what it needs", WithApt | TestedSystems.Leap16, new(BrokenAsync, Fit, NothingBrokenAsync)) { Risk = RecipeRisk.Persistent, InContainers = true, NeedsPower = true, RootLooks = TestedSystems.Leap16 },
         new("packages.refresh-lists", "packages.lists", "Refresh the package lists", "Asks every source which packages it has now. Nothing is installed.",
             "every source has answered", Everywhere, new(OldListsAsync, Refresh, NewListsAsync)) { InContainers = true },
         new("packages.clear-downloads", "storage.space", "Delete downloaded package files", "Deletes the files that packages were installed from. Nothing that is installed changes. To go back to an older version, it has to be downloaded again.",
@@ -54,10 +54,30 @@ internal static class PackageRepairs
     internal static FormattableString RoomInBoot(ILinuxSystem system) => Kernels.Installed(system).Count > 2 ? $"Remove an old kernel first."
         : (FormattableString)$"There is nothing that can be removed safely, because only the kernels that are needed are left. /boot has to become larger.";
 
+    private static ToolCall Fit(ILinuxSystem system, string nothing) => PackageManager.Of(system) == PackageKind.Zypper ? Rpm.Verify()
+        : Apt.Change("apt-get", "install", "--fix-broken", "--yes", "--no-remove", "--option", "Dpkg::Options::=--force-confold");
+
+    // zypper has no word for "never remove one", so this look decides. It is repeated right before the change, with the same lists.
+    private static async Task<PrimitiveResult> BrokenOnSuseAsync(ILinuxSystem system, CancellationToken token)
+    {
+        FormattableString see = $"See everything that zypper would do, without doing it: sudo zypper verify --dry-run";
+        var doubled = await Rpm.DoubledAsync(system, token).ConfigureAwait(false);
+        if (doubled.Count > 0) return Evidence.Bad($"These packages are there twice, because a change was cut off: {string.Join(", ", doubled.Select(item => item.Package))}. zypper takes the old entries away and leaves the new ones.", $"Do it with: sudo zypper verify. Or see it first with: sudo zypper verify --dry-run");
+        var plan = await Rpm.VerifyPlanAsync(system, token).ConfigureAwait(false);
+        if (plan.Refusal is not null) return Evidence.Bad($"zypper finds no way to repair the dependencies without removing something: {plan.Refusal}", see);
+        if (plan.Removes.Count > 0) return Evidence.Bad($"zypper would remove these packages, so KillerBench leaves it to you: {string.Join(", ", plan.Removes)}.", see);
+        if (plan.Switched.Count > 0) return Evidence.Bad($"These packages would become older or come from another vendor, so KillerBench leaves it to you: {string.Join(", ", plan.Switched)}.", see);
+        if (plan.Installs.Count == 0) return Evidence.Good($"Every package has what it needs.");
+        string[] starting = [.. plan.Installs.Select(item => item.Label).Where(Rpm.BelongsToStarting)];
+        if (starting.Length > 0) return Evidence.Bad($"The computer starts with these packages, and that repair wasn't tried on this system: {string.Join(", ", starting)}.", see);
+        return Evidence.Fixable($"Packages that zypper would install: {string.Join(", ", plan.Installs.Select(item => item.Label))}.", plan.Installs) with { Raw = plan.Output };
+    }
+
     private static async Task<PrimitiveResult> BrokenAsync(ILinuxSystem system, CancellationToken token)
     {
-        if (PackageManager.Of(system) is not PackageKind.Apt) return Evidence.Absent($"This repair is for systems with apt.");
+        if (PackageManager.Of(system) is not (PackageKind.Apt or PackageKind.Zypper)) return Evidence.Absent($"This repair is for systems with apt or zypper.");
         PackageManager.RequireIdle(system);
+        if (PackageManager.Of(system) == PackageKind.Zypper) return await BrokenOnSuseAsync(system, token).ConfigureAwait(false);
         const string First = "sudo dpkg --configure -a", See = "See everything that apt would do, without doing it: apt-get -s install -f";
         // The practice run doesn't notice this, and the real one refuses.
         if (Apt.Interrupted(system)) return Evidence.Bad($"The package manager was interrupted while it worked. That has to be finished first.", $"Finish it with: {First}");
@@ -72,7 +92,7 @@ internal static class PackageRepairs
 
     private static async Task<PrimitiveResult> NothingBrokenAsync(ILinuxSystem system, string nothing, CancellationToken token)
     {
-        var plan = await Apt.PlanAsync(system, token, "install", "-f").ConfigureAwait(false);
+        var plan = PackageManager.Of(system) == PackageKind.Zypper ? await Rpm.VerifyPlanAsync(system, token).ConfigureAwait(false) : await Apt.PlanAsync(system, token, "install", "-f").ConfigureAwait(false);
         return plan.Refusal is not null ? Evidence.Bad($"{plan.Refusal}")
             : plan.Installs.Count + plan.Removes.Count > 0 ? Evidence.Bad($"These still don't fit: {string.Join(", ", plan.Installs.Select(item => item.Label).Concat(plan.Removes))}.")
             : plan.SetsUp ? Evidence.Bad($"Some packages are still waiting to be set up.") : Evidence.Good($"Every package has what it needs.");

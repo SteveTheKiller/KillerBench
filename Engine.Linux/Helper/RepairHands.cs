@@ -22,7 +22,7 @@ public sealed class RepairHands(ILinuxSystem system, IHelper helper, string fold
     {
         ArgumentNullException.ThrowIfNull(repair);
         ArgumentNullException.ThrowIfNull(options);
-        if (repair.RootLooks && !system.IsRoot && LinuxRepairs.IsOffered(repair, system))
+        if (!system.IsRoot && LinuxRepairs.IsOffered(repair, system) && LinuxRepairs.OnlyRootLooks(repair, system))
             return await helper.AskAsync(new(HelperRequest.CurrentVersion, HelperTask.Preview) { Repair = repair.Id, Options = options.Count > 0 ? options : null }, null, token).ConfigureAwait(false);
         return new(HelperEnd.Answered) { Reply = new(HelperReplyKind.Preview) { Preview = await RepairPreview.LookAsync(repair.Id, options, system, token).ConfigureAwait(false) } };
     }

@@ -115,18 +115,42 @@ internal static partial class Rpm
         catch (XmlException error) { throw new FormatException("zypper: " + error.Message); }
         if (answer.ExitCode != 0)
         {
-            string? refusal = plan.Descendants("message").Select(message => message.Value.Trim()).FirstOrDefault(text => text.StartsWith("Problem: ", StringComparison.Ordinal) || text.StartsWith("No provider of ", StringComparison.Ordinal));
-            if (refusal is not null) return new([], [], answer.Output) { Refusal = ProblemNumber().Replace(refusal.Split('\n')[0], "") };
+            // Without a way out it says so. With a removal as the only one it asks what to do, answers that itself with no, and the reason is in the question.
+            var refusal = plan.Descendants().Where(element => element.Name.LocalName is "message" or "description").Select(text => Reason().Match(text.Value)).FirstOrDefault(match => match.Success);
+            if (refusal is not null) return new([], [], answer.Output) { Refusal = refusal.Groups[1].Value };
             (call with { Expected = [0] }).Accept(answer);
         }
         var summary = plan.Descendants("install-summary").SingleOrDefault() ?? throw new FormatException("zypper gave no summary.");
-        var steps = summary.Elements().Where(group => group.Name.LocalName.StartsWith("to-", StringComparison.Ordinal)).SelectMany(group => group.Elements("solvable"), (group, step) =>
-            (Goes: group.Name.LocalName == "to-remove", Kind: Word(step, "type"), Name: Word(step, "name") + "." + Word(step, "arch"), Version: Word(step, "edition"), Before: (string?)step.Attribute("edition-old"))).ToArray();
+        var all = summary.Elements().Where(group => group.Name.LocalName.StartsWith("to-", StringComparison.Ordinal)).SelectMany(group => group.Elements("solvable"), (group, step) =>
+            (Group: group.Name.LocalName, Kind: Word(step, "type"), Name: Word(step, "name") + "." + Word(step, "arch"), Version: Word(step, "edition"), Before: (string?)step.Attribute("edition-old"))).ToArray();
+        // What gets another vendor or architecture is in these lists too, a second time.
+        var steps = all.Where(step => step.Group is not ("to-change-vendor" or "to-change-arch")).ToArray();
         // It counts only packages. Patterns, which are names for a group of packages, stand beside them.
         if (steps.Count(step => step.Kind == "package") != int.Parse(Word(summary, "packages-to-change"), CultureInfo.InvariantCulture)) throw new FormatException("zypper's list and its summary don't fit together.");
-        return new([.. steps.Where(step => !step.Goes).Select(step => new ProbeChoice(step.Name + "=" + step.Version, step.Name) { Detail = step.Before is null ? "new, " + step.Version : step.Before == step.Version ? step.Version : step.Before + " to " + step.Version })],
-            [.. steps.Where(step => step.Goes).Select(step => step.Name)], answer.Output);
+        return new([.. steps.Where(step => step.Group != "to-remove").Select(step => new ProbeChoice(step.Name + "=" + step.Version, step.Name) { Detail = step.Before is null ? "new, " + step.Version : step.Before == step.Version ? step.Version : step.Before + " to " + step.Version })],
+            [.. steps.Where(step => step.Group == "to-remove").Select(step => step.Name)], answer.Output) { Switched = [.. all.Where(step => step.Group is "to-downgrade" or "to-change-vendor" or "to-change-arch").Select(step => step.Name).Distinct(StringComparer.Ordinal)] };
     }
+
+    /// <summary>What zypper would do so that every package has what it needs. It only practices, and it answers only root.</summary>
+    public static Task<PackagePlan> VerifyPlanAsync(ILinuxSystem system, CancellationToken token) => ZypperPlanAsync(system, token, "verify", []);
+
+    public static ToolCall Verify() => Zypper(["--no-refresh", "verify", .. InAdvance]);
+
+    /// <summary>The packages that are there in more than one version although only one belongs there, with how often. That is left behind when a change is cut off.</summary>
+    public static async Task<IReadOnlyList<(string Package, int Times)>> DoubledAsync(ILinuxSystem system, CancellationToken token)
+    {
+        var installed = await system.RunAsync(new("rpm", "-qa", "--queryformat", "%{NAME}.%{ARCH}|%{EPOCHNUM}|%{VERSION}-%{RELEASE}\\n") { Limit = TimeSpan.FromMinutes(2) }, token).ConfigureAwait(false);
+        if (!installed.Lines.Any()) throw new FormatException("rpm names no package.");
+        // The keys of the sources are in the list as well, and have no architecture.
+        var doubled = installed.Lines.Select(line => line.Split('|')[0]).Where(name => Package().IsMatch(name)).GroupBy(name => name, StringComparer.Ordinal).Where(package => package.Count() > 1).ToArray();
+        if (doubled.Length == 0) return [];
+        // Several kernels are meant to be there. It ends with an error when there is no such package.
+        var several = (await system.RunAsync(new("rpm", "-q", "--whatprovides", "--queryformat", "%{NAME}.%{ARCH}\\n", "multiversion(kernel)") { Expected = [] }, token).ConfigureAwait(false)).Lines.ToHashSet(StringComparer.Ordinal);
+        return [.. doubled.Where(package => !several.Contains(package.Key)).Select(package => (package.Key, package.Count()))];
+    }
+
+    /// <summary>True for a package that writes the startup file, or whose files are in it. For one that isn't installed yet nothing but the name can tell.</summary>
+    public static bool BelongsToStarting(string package) => Starting().IsMatch(package);
 
     private static string Word(XElement element, string name) => (string?)element.Attribute(name) ?? throw new FormatException("zypper names no " + name + ".");
 
@@ -143,6 +167,10 @@ internal static partial class Rpm
     [GeneratedRegex(@"^ [A-Z][A-Za-z ]*: +(\d+) packages?\r?$", RegexOptions.Multiline)]
     private static partial Regex DnfCount();
 
-    [GeneratedRegex(@"^Problem: (?:\d+: )?")]
-    private static partial Regex ProblemNumber();
+    // "Problem: 1: nothing provides ...", or "Problem: 1: Detailed information:" with the sentence on the next line, or "No provider of ... found."
+    [GeneratedRegex(@"^(?:Problem: (?:\d+: )?(?:Detailed information:\s*)?(?:- )?(?=\S)|(?=No provider of ))([^\n]+)")]
+    private static partial Regex Reason();
+
+    [GeneratedRegex(@"^(?:kernel[.-]|kmod-|ucode-|grub|shim|dracut|systemd-boot|suse-module-tools|udev|plymouth|lvm2|device-mapper|mdadm|cryptsetup|multipath-tools|btrfsprogs|e2fsprogs|xfsprogs|coreutils|kbd)")]
+    private static partial Regex Starting();
 }
