@@ -41,7 +41,7 @@ Or choose the distribution that fits the computer:
 - The Microsoft Store installer bundles the runtime too.
 - `killerbench-cli.exe` is the framework-dependent, single-file command-line tool. It requires the .NET 10 Runtime for Windows x64; the Desktop Runtime also satisfies this requirement.
 
-Release downloads include SHA-256 values in `SHA256SUMS.txt` and signed executables.
+Release downloads include signed executables and their SHA-256 values in `SHA256SUMS.txt`. That list is signed too, in `SHA256SUMS.txt.sig`, with the [Killer Tools package key](https://packages.killertools.net/killertools.gpg).
 
 ## Safety
 
