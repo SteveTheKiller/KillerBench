@@ -179,7 +179,7 @@ public partial class MainWindow
     private void OnCheckTabsWheel(object sender, System.Windows.Input.MouseWheelEventArgs e)
     {
         if (CheckTabs.Template.FindName("CheckTabScroll", CheckTabs) is not ScrollViewer scroll || scroll.ScrollableWidth <= 0) return;
-        scroll.ScrollToHorizontalOffset(scroll.HorizontalOffset - e.Delta / 2.0);
+        KillerFamily.Controls.WheelScroll.By(scroll, -e.Delta / 2.0, sideways: true);
         e.Handled = true;
     }
 

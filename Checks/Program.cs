@@ -250,6 +250,8 @@ internal static class Program
             if (args is ["--only", "content-scale"]) return IsolatedDesktop.Run("--isolated-content-scale");
             if (args is ["--isolated-check-tabs"]) return CheckTabLockChecks.Run();
             if (args is ["--only", "check-tabs"]) return IsolatedDesktop.Run("--isolated-check-tabs");
+            if (args is ["--isolated-wheel-scroll"]) return WheelScrollChecks.Run();
+            if (args is ["--only", "wheel-scroll"]) { WheelScrollChecks.Startup(); return IsolatedDesktop.Run("--isolated-wheel-scroll"); }
             if (args is ["--only", "release-updates"]) { ReleaseUpdateChecks.Run(); return 0; }
             if (args is ["--isolated-whats-new-card"]) return WhatsNewCardChecks.Run();
             if (args is ["--only", "whats-new-card"]) return IsolatedDesktop.Run("--isolated-whats-new-card");
@@ -1032,6 +1034,7 @@ internal static class Program
             RightToLeftPinChecks.Run();
             KeyboardFocusRingStyleChecks.Run();
             FilmGrainChecks.Run();
+            WheelScrollChecks.Startup();
             OutlineButtonCaptionChecks.Run();
             AppSettingsChecks.Run();
             FileDialogStringsChecks.Run();

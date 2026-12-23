@@ -6,13 +6,14 @@
 
 ### Fixed
 
-- A fast spin of the mouse wheel scrolls lists and dialogs the whole way, instead of losing turns while KillerBench is busy.
 - Pictures show their thumbnails in the file dialog's icon view again, instead of a plain icon. They are sharp on scaled displays, phone photos stand upright, and a picture that is only online isn't downloaded just to show it.
 - A long name in the file dialog ends in "..." beside the last letter shown, in every language and every list, and keeps its beginning. In icon view it gets two lines.
+- A fast spin of the mouse wheel scrolls pages and dialogs the whole way, instead of losing turns while KillerBench is busy, and each turn moves them further.
 - The heading over the Windows Update database recovery options is in the accent color, instead of black that can't be read on a dark theme.
 - A screen reader says which page is open in the sidebar, instead of calling Diagnostics selected on Home and History.
 - A line too long for the top of a card starts at its beginning in right-to-left languages. Shortcuts on a card's tiles, drive names in the file dialog's folders and the author's name in About keep their brackets, colons and quotes in place.
 - Chinese, Japanese and Korean characters in titles and headings match the size of the Latin letters beside them.
+- On the Light theme, yellow and orange text gets its gray outline as soon as the theme is chosen, instead of staying pale.
 - In Trash Polka, the footer and the buttons keep their part of the picture when the window is resized or a page scrolls.
 
 ### Changed
