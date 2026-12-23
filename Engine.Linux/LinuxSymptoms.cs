@@ -3,9 +3,6 @@ using KillerBench.Engine.Core.Symptoms;
 
 namespace KillerBench.Engine.Linux;
 
-/// <summary>What came out for one problem: the engine's own report, and the checks in the form that the scan has.</summary>
-public sealed record SymptomResult(GoalReport Report, ScanResult Scan);
-
 /// <summary>The problems people have, in their words, and the checks that can find the cause.</summary>
 public static class LinuxSymptoms
 {

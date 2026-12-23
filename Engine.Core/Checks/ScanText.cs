@@ -7,16 +7,19 @@ public static class ScanText
 {
     private const int MostItems = 20;
 
-    public static string Write(ScanResult result)
+    public static string Write(ScanResult result, ScanSubject? subject = null)
     {
         ArgumentNullException.ThrowIfNull(result);
         var text = new StringBuilder(result.System).AppendLine();
+        if (subject is not null) text.AppendLine(subject.Title);
         foreach (var area in result.Checks.GroupBy(check => check.Area))
         {
             text.AppendLine().AppendLine(area.Key);
             foreach (var check in area) Add(text, check);
         }
-        return text.AppendLine().Append(Summary(result)).ToString();
+        text.AppendLine().Append(Summary(result));
+        if (subject?.Advice is { } advice) text.AppendLine().AppendLine().Append("Next: ").Append(advice);
+        return text.ToString();
     }
 
     /// <summary>One check: how it ended, what was found and what to do next.</summary>

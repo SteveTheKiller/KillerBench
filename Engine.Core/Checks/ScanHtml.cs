@@ -26,12 +26,14 @@ public static class ScanHtml
         ul{margin:6px 0;padding-left:20px}
         """;
 
-    public static string Write(ScanResult result, string version)
+    public static string Write(ScanResult result, string version, ScanSubject? subject = null)
     {
         ArgumentNullException.ThrowIfNull(result);
         var page = new StringBuilder("<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n<title>KillerBench report</title>\n<style>\n")
             .Append(Style).Append("\n</style>\n</head>\n<body>\n<main>\n<h1>Killer<b>Bench</b></h1>\n<p>").Append(Text(result.System)).Append("<br>").Append(result.StartedUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture))
-            .Append("</p>\n<p>").Append(Text(ScanText.Summary(result))).Append("</p>\n");
+            .Append("</p>\n");
+        if (subject is not null) page.Append("<h2>").Append(Text(subject.Title)).Append("</h2>\n");
+        page.Append("<p>").Append(Text(ScanText.Summary(result))).Append("</p>\n");
         foreach (var area in result.Checks.GroupBy(check => check.Area))
         {
             page.Append("<h2>").Append(Text(area.Key)).Append("</h2>\n<table>\n");
@@ -46,7 +48,8 @@ public static class ScanHtml
             }
             page.Append("</table>\n");
         }
-        return page.Append("<p class=\"quiet\">Made on this computer by KillerBench ").Append(Text(version)).Append(". Nothing was changed and nothing was sent.</p>\n</main>\n</body>\n</html>\n").ToString();
+        if (subject?.Advice is { } advice) page.Append("<p>Next: ").Append(Text(advice)).Append("</p>\n");
+        return page.Append("<p class=\"quiet\">Made on this computer by KillerBench ").Append(Text(version)).Append(subject?.Changed == true ? ". Nothing was sent." : ". Nothing was changed and nothing was sent.").Append("</p>\n</main>\n</body>\n</html>\n").ToString();
     }
 
     private static string Text(string text) => WebUtility.HtmlEncode(text);

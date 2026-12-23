@@ -28,5 +28,51 @@ public static class WindowsBench
         return [.. area.Tools.Select(tool => WorkflowCatalog.Find(tool.Id)).OfType<WorkflowDefinition>()];
     }
 
+    /// <summary>The name of the tool that has this repair: the one with the fewest others, because the full scan has them all. Null when no tool has it.</summary>
+    public static string? HomeOf(string recipe) => Homes.GetValueOrDefault(recipe);
+
+    /// <summary>The name of the tool that goes on where a problem's own steps end, as its advice says. Null when the advice names none.</summary>
+    public static string? ToolFor(Symptom problem, RecipeDesk desk)
+    {
+        ArgumentNullException.ThrowIfNull(problem);
+        return problem.Id switch
+        {
+            "time.wrong-clock" => "time",
+            "update.stuck" => "update",
+            "devices.usb-not-detected" or "network.adapter-missing" => "device-problems",
+            "store.apps-fail" or "shell.start-menu-broken" => "app-packages",
+            "profile.corrupt-cannot-load" or "profile.temporary" => "profiles",
+            "perf.high-memory" => "vitals",
+            "perf.disk-100-percent" => "storage",
+            "network.proxy-wrong" => "network",
+            "license.not-activated" => "windows-activation",
+            "tasks.not-running" => "tasks",
+            "signin.no-user-manager" => "services",
+            "display.black-screen-after-login" => "display",
+            _ => problem.Guidance.Contains(" workflow", StringComparison.Ordinal) && WindowsProblems.Steps(problem, desk) is [var step, ..] ? HomeOf(step.Id) : null
+        };
+    }
+
+    /// <summary>The name of the area that a problem belongs to.</summary>
+    public static string AreaOf(Symptom problem)
+    {
+        ArgumentNullException.ThrowIfNull(problem);
+        return problem.Area switch
+        {
+            "Printing" or "Audio" or "Devices" => "Devices",
+            "Network" or "Remote access" => "Network",
+            "Applications" or "Installation" => "Apps",
+            "Windows Update" => "Updates",
+            "Security" => "Security",
+            "Storage" => "Storage",
+            "Performance" or "Hardware" or "Power" => "Diagnostics",
+            _ => "Repair"
+        };
+    }
+
+    private static Dictionary<string, string> Homes { get; } = WorkflowCatalog.All.Where(tool => tool.Kind != WorkflowKind.CommonProblems)
+        .Select(tool => (tool.Key, Recipes: RecipeCatalog.ForWorkflow(tool.Kind))).SelectMany(tool => tool.Recipes.Select(recipe => (recipe.Id, tool.Key, tool.Recipes.Count)))
+        .GroupBy(repair => repair.Id, StringComparer.Ordinal).ToDictionary(repair => repair.Key, repair => repair.MinBy(tool => tool.Count).Key, StringComparer.Ordinal);
+
     private static BenchArea Area(string id, params WorkflowKind[] tools) => new(id, [.. tools.Select(kind => WorkflowCatalog.All.Single(tool => tool.Kind == kind)).Select(tool => new BenchTool(tool.Key, tool.Title))]);
 }
