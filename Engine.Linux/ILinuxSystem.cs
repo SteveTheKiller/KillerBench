@@ -33,15 +33,17 @@ public interface ILinuxSystem
 public sealed record ToolCall(string Tool, params string[] Arguments)
 {
     public TimeSpan Limit { get; init; } = TimeSpan.FromSeconds(30);
-    /// <summary>The exit codes that come with a usable answer.</summary>
+    /// <summary>The exit codes that come with a usable answer. Empty for a tool that counts what it found, so the check has to look at the answer.</summary>
     public IReadOnlyList<int> Expected { get; init; } = [0];
+    /// <summary>For a tool that writes a log or a cache even when it only reads. It gets a folder of its own, which is deleted afterwards.</summary>
+    public bool LeavesNothing { get; init; }
     /// <summary>True for a tool that changes something. It is never ended from here, because half a change is worse than a slow one.</summary>
     public bool Changes { get; init; }
 
     /// <summary>Hands the answer on, or says why it can't be used.</summary>
     public ToolText Accept(ToolText answer)
     {
-        if (Expected.Contains(answer.ExitCode)) return answer;
+        if (Expected.Count == 0 || Expected.Contains(answer.ExitCode)) return answer;
         string? said = (answer.Error + "\n" + answer.Output).Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).FirstOrDefault();
         throw new IncompleteException(Tool + " couldn't answer (exit code " + answer.ExitCode + ")" + (said is null ? "." : ": " + (said.Length > 300 ? said[..300] : said)));
     }

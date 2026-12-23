@@ -95,7 +95,7 @@ internal static partial class ServiceChecks
         var time = await system.RunAsync(new("systemd-analyze", "time", "--no-pager"), token).ConfigureAwait(false);
         double seconds = StartPart().Matches(time.Output).Where(part => part.Groups[2].Value is "kernel" or "initrd" or "userspace").Sum(part => Seconds(part.Groups[1].Value));
         if (seconds <= 0) throw new FormatException(time.Output.Split('\n')[0]);
-        if (seconds < SlowStartSeconds) return Evidence.Good($"The system started in {seconds:0} seconds.");
+        if (seconds < SlowStartSeconds) return Evidence.Good($"The system started in {Say.Time(TimeSpan.FromSeconds(Math.Max(1, Math.Round(seconds))))}.");
         var found = new Evidence();
         var chain = await system.RunAsync(new("systemd-analyze", "critical-chain", "--no-pager"), token).ConfigureAwait(false);
         foreach (var step in ChainStep().Matches(chain.Output).Select(step => (Unit: step.Groups[1].Value, Took: Seconds(step.Groups[2].Value))).Where(step => step.Took >= 1).OrderByDescending(step => step.Took).Take(10))

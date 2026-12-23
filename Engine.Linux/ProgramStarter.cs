@@ -26,7 +26,11 @@ internal sealed class ProgramStarter(IReadOnlyList<string> folders)
     {
         ArgumentNullException.ThrowIfNull(call);
         token.ThrowIfCancellationRequested();
-        var process = Start(Find(call.Tool) ?? throw IncompleteException.Missing(call.Tool), call);
+        string path = Find(call.Tool) ?? throw IncompleteException.Missing(call.Tool);
+        string? own = call.LeavesNothing ? Directory.CreateTempSubdirectory("killerbench-").FullName : null;
+        Process process;
+        try { process = Start(path, call, own); }
+        catch { Forget(own); throw; }
         process.StandardInput.Close();
         var output = ReadAsync(process.StandardOutput);
         var error = ReadAsync(process.StandardError);
@@ -53,12 +57,21 @@ internal sealed class ProgramStarter(IReadOnlyList<string> folders)
             {
                 await Task.WhenAll(output, error).ConfigureAwait(false);
                 await process.WaitForExitAsync(CancellationToken.None).ConfigureAwait(false);
+                Forget(own);
                 return process.ExitCode;
             }
         }
     }
 
-    private static Process Start(string path, ToolCall call)
+    private static void Forget(string? folder)
+    {
+        if (folder is null) return;
+        try { Directory.Delete(folder, recursive: true); }
+        // It lies in the system's folder for temporary files, which is cleaned anyway.
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException) { }
+    }
+
+    private static Process Start(string path, ToolCall call, string? own)
     {
         var start = new ProcessStartInfo(path) { UseShellExecute = false, RedirectStandardInput = true, RedirectStandardOutput = true, RedirectStandardError = true, WorkingDirectory = "/" };
         foreach (string argument in call.Arguments) start.ArgumentList.Add(argument);
@@ -68,6 +81,8 @@ internal sealed class ProgramStarter(IReadOnlyList<string> folders)
         start.Environment["PATH"] = string.Join(':', SystemFolders);
         start.Environment["LC_ALL"] = "C.UTF-8";
         start.Environment["TERM"] = "dumb";
+        if (own is not null)
+            foreach (string kind in new[] { "CACHE", "STATE", "DATA" }) start.Environment["XDG_" + kind + "_HOME"] = own + "/" + kind.ToLowerInvariant();
         try { return Process.Start(start) ?? throw new IncompleteException(call.Tool + " didn't start."); }
         catch (Win32Exception error) { throw new IncompleteException(call.Tool + " didn't start: " + error.Message); }
     }

@@ -33,6 +33,11 @@ internal static class LinuxSystemChecks
         Same("/", lines[1]);
         Same("oops", answer.Error.Trim());
 
+        Script("careless", "echo \"$XDG_STATE_HOME\"; mkdir -p \"$XDG_STATE_HOME/logs\" && echo log > \"$XDG_STATE_HOME/logs/a\"; echo \"$XDG_CACHE_HOME\"");
+        string[] own = [.. (await system.RunAsync(new("careless") { LeavesNothing = true }, default)).Lines];
+        Require(own.Length == 2 && own.All(folder => folder.StartsWith(Path.GetTempPath(), StringComparison.Ordinal) && !Directory.Exists(folder)), "What a careless tool wrote is gone afterwards: " + string.Join(", ", own));
+        Require((await system.RunAsync(new("words", "x") { Expected = [] }, default)).ExitCode == 3, "A tool that counts what it found gives its number.");
+
         Require(!system.HasTool("missing"), "A missing tool isn't there.");
         Require((await WhyAsync(new("missing"))).Contains("isn't installed", StringComparison.Ordinal), "A missing tool is a reason, not an answer.");
         Require((await WhyAsync(new("words", "x"))).Contains("exit code 3", StringComparison.Ordinal), "An unexpected exit code is a reason, not an answer.");

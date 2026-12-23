@@ -1,0 +1,212 @@
+using KillerBench.Engine.Core.Checks;
+using KillerBench.Engine.Linux;
+
+/// <summary>
+/// Packages and updates. The answers of dpkg, apt-get, apt-mark, dnf, rpm and zypper were recorded on Ubuntu 26.04, Fedora 44 and
+/// openSUSE Leap 16.1. The broken ones come from the same tools, asked about an altered copy of the package list. What is
+/// handwritten says so.
+/// </summary>
+internal static class LinuxPackageChecks
+{
+    private const string AptNote = "NOTE: This is only a simulation!\n      apt-get needs root privileges for real execution.\nReading package lists...\nBuilding dependency tree...\nReading state information...\n";
+    private const string DnfCheck = "dnf check", DnfUpdates = "dnf -C --setopt=cachedir=/var/cache/libdnf5 check-upgrade --json", RpmDependencies = "rpm -Va --nofiles --nodigest --nosignature";
+    private const string ZypperUpdates = "zypper --non-interactive --no-refresh --xmlout list-updates";
+
+    internal static async Task RunAsync()
+    {
+        await UnfinishedAsync();
+        await DependenciesAsync();
+        await BusyAsync();
+        await UpdatesAsync();
+        await ListsAsync();
+        await DamagedAsync();
+        await RestartAsync();
+        await ReleaseAsync();
+        await FlatpakAndSnapAsync();
+        Console.WriteLine("PASS: Linux packages and updates on apt, dnf and zypper: each check finds its problem and stays incomplete when a part can't be read; recorded output only.");
+    }
+
+    private static RecordedLinux Apt() => new RecordedLinux().Tool("dpkg", "apt-get", "apt-mark", "rpm").File("/var/lib/dpkg/status", "").File("/proc/locks", "1: FLOCK  ADVISORY  WRITE 166 00:3d:342 0 EOF\n");
+    private static RecordedLinux Dnf() => new RecordedLinux().Tool("dnf", "dnf5", "rpm").File("/proc/locks", "");
+    private static RecordedLinux Zypper() => new RecordedLinux().Tool("zypper", "rpm").File("/proc/locks", "");
+
+    private static async Task UnfinishedAsync()
+    {
+        const string Id = "packages.unfinished";
+        LinuxSample.Is(await LinuxSample.CheckAsync(Apt().Answer("dpkg --audit", ""), Id), CheckStatus.Healthy);
+        var broken = await LinuxSample.CheckAsync(Apt().Answer("dpkg --audit", """
+            The following packages are in a mess due to serious problems during
+            installation.  They must be reinstalled for them (and any packages
+            that depend on them) to function properly:
+             tzdata               time zone and daylight-saving time data
+
+            The following packages are only half configured, probably due to problems
+            configuring them the first time.  The configuration should be retried using
+            dpkg --configure <package> or the configure menu option in dselect:
+             cups                 Common UNIX Printing System(tm) - PPD/driver support, web
+
+            """), Id);
+        LinuxSample.Is(broken, CheckStatus.Problem, "tzdata, cups");
+        LinuxSample.Require(broken.Next?.Contains("dpkg --configure -a", StringComparison.Ordinal) == true, "The command that finishes the work is shown.");
+        LinuxSample.Is(await LinuxSample.CheckAsync(Dnf(), Id), CheckStatus.NotPresent);
+        LinuxSample.Is(await LinuxSample.CheckAsync(Working(Apt()), Id), CheckStatus.Incomplete, "apt-get is working");
+    }
+
+    private static async Task DependenciesAsync()
+    {
+        const string Id = "packages.dependencies", Ask = "apt-get -s install -f";
+        LinuxSample.Is(await LinuxSample.CheckAsync(Apt().Answer(Ask, AptNote + "Solving dependencies...\n0 upgraded, 0 newly installed, 0 to remove and 1 not upgraded.\n"), Id), CheckStatus.Healthy);
+        // An unfinished package is not a missing one. The check before this one reports it.
+        LinuxSample.Is(await LinuxSample.CheckAsync(Apt().Answer(Ask, AptNote + "0 upgraded, 0 newly installed, 0 to remove and 1 not upgraded.\n2 not fully installed or removed.\nConf cups (2.4.16-1ubuntu1.6 Ubuntu:26.04/resolute-updates, Ubuntu:26.04/resolute-security [amd64])\n"), Id), CheckStatus.Healthy);
+        var missing = await LinuxSample.CheckAsync(Apt().Answer(Ask, AptNote + "Correcting dependencies... Done\nThe following NEW packages will be installed:\n  libcups2t64\n0 upgraded, 1 newly installed, 0 to remove and 1 not upgraded.\nInst libcups2t64 (2.4.16-1ubuntu1.6 Ubuntu:26.04/resolute-updates, Ubuntu:26.04/resolute-security [amd64])\nConf libcups2t64 (2.4.16-1ubuntu1.6 Ubuntu:26.04/resolute-updates, Ubuntu:26.04/resolute-security [amd64])\n"), Id);
+        LinuxSample.Is(missing, CheckStatus.Problem, "libcups2t64");
+        LinuxSample.Require(missing.Items is [{ Detail: "is missing" }], "What apt would do is said.");
+        // Handwritten after apt's own words: no way out is a problem, and a file that can't be opened is not.
+        LinuxSample.Is(await LinuxSample.CheckAsync(Apt().Answer(Ask, AptNote, 100, "E: Unmet dependencies. Try 'apt --fix-broken install' with no packages (or specify a solution).\n"), Id), CheckStatus.Problem, "Unmet dependencies");
+        LinuxSample.Is(await LinuxSample.CheckAsync(Apt().Answer(Ask, "", 100, "E: Could not open file /var/lib/dpkg/status - open (13: Permission denied)\n"), Id), CheckStatus.Incomplete, "Permission denied");
+
+        LinuxSample.Is(await LinuxSample.CheckAsync(Dnf().Answer(DnfCheck, ""), Id), CheckStatus.Healthy);
+        var fedora = await LinuxSample.CheckAsync(Dnf().Answer(DnfCheck, "libdnf5-0:5.4.1.0-1.fc44.x86_64\n missing require \"libsolv(x86-64) >= 0.7.36\"\n missing require \"libsolv.so.1()(64bit)\"\n", 1, "Check discovered 2 problem(s) in 1 package(s)\n"), Id);
+        LinuxSample.Is(fedora, CheckStatus.Problem, "libdnf5-0:5.4.1.0-1.fc44.x86_64");
+        LinuxSample.Require(fedora.Items is [{ Detail: "missing require \"libsolv(x86-64) >= 0.7.36\"" }], "The first thing that is wrong is shown.");
+        LinuxSample.Is(await LinuxSample.CheckAsync(Dnf().Answer(DnfCheck, "", 1, "Failed to load the package list"), Id), CheckStatus.Incomplete, "Failed to load");
+
+        LinuxSample.Is(await LinuxSample.CheckAsync(Zypper().Answer(RpmDependencies, ""), Id), CheckStatus.Healthy);
+        LinuxSample.Is(await LinuxSample.CheckAsync(Zypper().Answer(RpmDependencies, "Unsatisfied dependencies for zypper-1.14.101-160100.1.1.x86_64:\n\tlibzypp >= 17.38.16 is needed by (installed) zypper-1.14.101-160100.1.1.x86_64\n\tlibzypp.so.1735()(64bit) is needed by (installed) zypper-1.14.101-160100.1.1.x86_64\n", 2), Id), CheckStatus.Problem, "zypper-1.14.101-160100.1.1.x86_64");
+    }
+
+    private static async Task BusyAsync()
+    {
+        const string Id = "packages.busy";
+        LinuxSample.Is(await LinuxSample.CheckAsync(Apt(), Id), CheckStatus.Healthy);
+        LinuxSample.Is(await LinuxSample.CheckAsync(Working(Apt()), Id), CheckStatus.Information, "apt-get", "10 minutes");
+        LinuxSample.Is(await LinuxSample.CheckAsync(Working(Apt(), startedSecond: 400000), Id), CheckStatus.Problem, "apt-get", "11 hours");
+        // Btrfs gives the kernel another disk number than the file has. The program's name settles it.
+        LinuxSample.Is(await LinuxSample.CheckAsync(Working(Apt(), disk: "00:2f"), Id), CheckStatus.Information, "apt-get");
+        LinuxSample.Is(await LinuxSample.CheckAsync(Working(Apt(), disk: "00:2f", program: "postgres"), Id), CheckStatus.Healthy);
+        LinuxSample.Is(await LinuxSample.CheckAsync(Zypper().File("/run/zypp.pid", "812\n").File("/proc/812/comm", "packagekitd\n").File("/proc/812/stat", Stat(812, 442488)).File("/proc/uptime", "443088.35 1.0"), Id), CheckStatus.Information, "packagekitd");
+        // zypper leaves its file behind when it is ended the hard way.
+        LinuxSample.Is(await LinuxSample.CheckAsync(Zypper().File("/run/zypp.pid", "812\n"), Id), CheckStatus.Healthy);
+        LinuxSample.Is(await LinuxSample.CheckAsync(Apt().Deny("/proc/locks"), Id), CheckStatus.Incomplete);
+    }
+
+    /// <summary>A package manager holds the lock. The numbers are handwritten in the kernel's form.</summary>
+    private static RecordedLinux Working(RecordedLinux computer, long startedSecond = 442488, string disk = "08:30", string program = "apt-get") => computer
+        .Fact("/var/lib/dpkg/lock-frontend", new FileFacts(0, 0, computer.Now) { Inode = 27318, DeviceMajor = 8, DeviceMinor = 0x30 })
+        .File("/proc/locks", $"1: FLOCK  ADVISORY  WRITE 166 00:3d:342 0 EOF\n2: POSIX  ADVISORY  WRITE 4711 {disk}:27318 0 EOF\n2: -> POSIX  ADVISORY  WRITE 5000 {disk}:27318 0 EOF\n")
+        .File("/proc/4711/comm", program + "\n").File("/proc/4711/stat", Stat(4711, startedSecond)).File("/proc/uptime", "443088.35 6811402.03\n");
+
+    private static string Stat(int process, long startedSecond) => $"{process} (some (odd) name) S 1 {process} {process} 0 -1 4194560 1 0 0 0 1 1 0 0 20 0 1 0 {startedSecond * 100} 1 1 1";
+
+    private static async Task UpdatesAsync()
+    {
+        const string Id = "packages.updates", Ask = "apt-get -s dist-upgrade", Held = "apt-mark showhold";
+        const string None = AptNote + "Calculating upgrade...\n0 upgraded, 0 newly installed, 0 to remove and 0 not upgraded.\n";
+        const string One = AptNote + "Calculating upgrade...\nThe following packages will be upgraded:\n  linux-libc-dev\n1 upgraded, 0 newly installed, 0 to remove and 0 not upgraded.\nInst linux-libc-dev [7.0.0-48.48] (7.0.0-56.56 Ubuntu:26.04/resolute-updates [amd64])\nConf linux-libc-dev (7.0.0-56.56 Ubuntu:26.04/resolute-updates [amd64])\n";
+        LinuxSample.Is(await LinuxSample.CheckAsync(Apt().Answer(Ask, None).Answer(Held, ""), Id), CheckStatus.Healthy);
+        var waiting = await LinuxSample.CheckAsync(Apt().Answer(Ask, One).Answer(Held, ""), Id);
+        LinuxSample.Is(waiting, CheckStatus.Information, "Updates are waiting: 1");
+        LinuxSample.Require(waiting.Items is [{ Value: "linux-libc-dev", Detail: "7.0.0-56.56" }], "The update is named: " + waiting.Items.Count);
+        LinuxSample.Is(await LinuxSample.CheckAsync(Apt().Answer(Ask, One.Replace("resolute-updates [amd64]", "resolute-updates, Ubuntu:26.04/resolute-security [amd64]", StringComparison.Ordinal)).Answer(Held, ""), Id), CheckStatus.Problem, "Security updates are waiting: 1");
+        LinuxSample.Is(await LinuxSample.CheckAsync(Apt().Answer(Ask, None).Answer(Held, "curl\n"), Id), CheckStatus.Information, "held back: curl");
+
+        LinuxSample.Is(await LinuxSample.CheckAsync(Dnf().Answer(DnfUpdates, "{\n  \"upgrades\":[\n    {\n      \"name\":\"7zip\",\n      \"arch\":\"x86_64\",\n      \"evr\":\"26.06-1.fc44\",\n      \"repository\":\"updates\"\n    }\n  ]\n}\n"), Id), CheckStatus.Information, "waiting: 1");
+        LinuxSample.Is(await LinuxSample.CheckAsync(Dnf().Answer(DnfUpdates, ""), Id), CheckStatus.Healthy);
+        LinuxSample.Is(await LinuxSample.CheckAsync(Dnf().Answer(DnfUpdates, "", 1, "Cache-only enabled but no cache for repository \"fedora\""), Id), CheckStatus.Incomplete, "no cache");
+
+        const string Head = "<?xml version='1.0'?>\n<stream>\n<message type=\"info\">Loading repository data...</message>\n<message type=\"info\">Reading installed packages...</message>\n<update-status version=\"0.6\">\n<update-list>\n";
+        LinuxSample.Is(await LinuxSample.CheckAsync(Zypper().Answer(ZypperUpdates, Head + "<update kind=\"package\" name=\"crypto-policies\" edition=\"20250714.cd6043a-160100.3.1\" arch=\"noarch\" edition-old=\"20250714.cd6043a-160100.2.1\"><summary>System-wide crypto policies</summary><description>Files &amp; more</description><license/><source url=\"http://cdn.opensuse.org/\" alias=\"openSUSE:repo-oss\"/></update></update-list>\n</update-status>\n</stream>\n"), Id), CheckStatus.Information, "waiting: 1");
+        LinuxSample.Is(await LinuxSample.CheckAsync(Zypper().Answer(ZypperUpdates, Head + "</update-list>\n</update-status>\n</stream>\n"), Id), CheckStatus.Healthy);
+        LinuxSample.Is(await LinuxSample.CheckAsync(Zypper().Answer(ZypperUpdates, "Something else"), Id), CheckStatus.Incomplete);
+    }
+
+    private static async Task ListsAsync()
+    {
+        const string Id = "packages.lists";
+        static FileFacts Days(double ago) => new(0, 0, new DateTimeOffset(2026, 12, 23, 18, 0, 0, TimeSpan.Zero).AddDays(-ago));
+        static RecordedLinux Logged(RecordedLinux computer) => computer.File("/etc/machine-id", "0123\n").File("/var/log/journal/0123/system.journal", "");
+        const string Ask = "journalctl --since=@1798027200 --unit=apt-daily.service --unit=packagekit.service --unit=dnf-makecache.service --unit=dnf5-makecache.service --grep=Failed to fetch|no longer has a Release file|is not signed|NO_PUBKEY|public key is not available|Failed to download metadata|Could not resolve host --lines=3 --output=cat --no-pager --quiet";
+        LinuxSample.Is(await LinuxSample.CheckAsync(Logged(Apt()).Fact("/var/lib/apt/lists/partial", Days(9)).Fact("/var/lib/apt/periodic/update-stamp", Days(0.25)).Answer(Ask, "", 1), Id), CheckStatus.Healthy, "today");
+        LinuxSample.Is(await LinuxSample.CheckAsync(Apt().Fact("/var/lib/apt/lists/partial", Days(40)), Id), CheckStatus.Problem, "40 days");
+        LinuxSample.Is(await LinuxSample.CheckAsync(Apt().Fact("/var/lib/apt/periodic/update-stamp", Days(0.25)), Id), CheckStatus.Incomplete);
+        // Handwritten: the message.
+        LinuxSample.Is(await LinuxSample.CheckAsync(Logged(Apt()).Fact("/var/lib/apt/periodic/update-stamp", Days(0.25)).Answer(Ask, "W: Failed to fetch http://ppa.example.net/dists/resolute/InRelease  404  Not Found\n"), Id), CheckStatus.Problem, "404  Not Found");
+        LinuxSample.Is(await LinuxSample.CheckAsync(Dnf().Fact("/var/cache/libdnf5/fedora-cff72538bc9825a4/repodata/repomd.xml", Days(30)).Fact("/var/cache/libdnf5/updates-3cc07c89a20302f2/repodata/repomd.xml", Days(20)), Id), CheckStatus.Problem, "20 days");
+        LinuxSample.Is(await LinuxSample.CheckAsync(Zypper().Fact("/var/cache/zypp/raw/openSUSE:repo-oss/repodata/repomd.xml", Days(16)), Id), CheckStatus.Problem, "16 days");
+        LinuxSample.Is(await LinuxSample.CheckAsync(Zypper(), Id), CheckStatus.Problem, "never");
+    }
+
+    private static async Task DamagedAsync()
+    {
+        const string Id = "packages.damaged", Debian = "dpkg --verify", Rpm = "rpm -Va --nodeps";
+        LinuxSample.Is(await LinuxSample.CheckAsync(new RecordedLinux { IsRoot = true }.Tool("dpkg", "apt-get").File("/var/lib/dpkg/status", "").Answer(Debian, "??5?????? c /etc/sudoers\nmissing     /usr/share/doc/cups/copyright\n"), Id), CheckStatus.Healthy);
+        // Recorded from an account without rights: files it can't read are question marks.
+        LinuxSample.Is(await LinuxSample.CheckAsync(Apt().Answer(Debian, "?????????   /usr/share/chrony/chrony.keys\n????????? c /etc/sudoers\nmissing     /var/cache/cups/rss (Permission denied)\n"), Id), CheckStatus.Incomplete, "root");
+        LinuxSample.Is(await LinuxSample.CheckAsync(Apt().Answer(Debian, "??5??????   /usr/bin/lpstat\nmissing     /usr/lib/cups/backend/usb\n?????????   /usr/share/chrony/chrony.keys\n"), Id), CheckStatus.Problem, "/usr/bin/lpstat", "/usr/lib/cups/backend/usb");
+        // Handwritten after rpm's manual: a changed time alone doesn't break a program, and neither does a log file.
+        LinuxSample.Is(await LinuxSample.CheckAsync(new RecordedLinux { IsRoot = true }.Tool("dnf", "rpm").Answer(Rpm, ".......T.    /usr/bin/ls\nS.5....T.  c /etc/dnf/dnf.conf\nmissing   g /var/log/lastlog\n", 1), Id), CheckStatus.Healthy);
+        LinuxSample.Is(await LinuxSample.CheckAsync(new RecordedLinux { IsRoot = true }.Tool("dnf", "rpm").Answer(Rpm, "S.5....T.    /usr/lib64/libsolv.so.1\n", 1), Id), CheckStatus.Problem, "/usr/lib64/libsolv.so.1");
+        LinuxSample.Require(LinuxChecks.Find(Id) is { Slow: true, Access: CheckAccess.Password }, "It takes minutes, so it isn't part of a scan.");
+    }
+
+    private static async Task RestartAsync()
+    {
+        const string Id = "packages.restart", Core = "rpm -q --qf %{NAME} %{INSTALLTIME}\\n glibc systemd dbus-broker dbus-daemon linux-firmware microcode_ctl";
+        const string Reboot = "zypper needs-rebooting";
+        static RecordedLinux Kernels(RecordedLinux computer, string running, params string[] installed)
+        {
+            computer.File("/proc/sys/kernel/osrelease", running + "\n");
+            foreach (string version in installed) computer.File("/lib/modules/" + version + "/modules.dep", "").File("/boot/vmlinuz-" + version, "");
+            return computer;
+        }
+        LinuxSample.Is(await LinuxSample.CheckAsync(Kernels(Apt(), "7.0.0-56-generic", "7.0.0-9-generic", "7.0.0-56-generic"), Id), CheckStatus.Healthy);
+        LinuxSample.Is(await LinuxSample.CheckAsync(Kernels(Apt(), "7.0.0-9-generic", "7.0.0-9-generic", "7.0.0-56-generic"), Id), CheckStatus.Problem, "7.0.0-56-generic", "7.0.0-9-generic");
+        LinuxSample.Is(await LinuxSample.CheckAsync(Kernels(Apt(), "7.0.0-9-generic", "7.0.0-56-generic"), Id), CheckStatus.Problem);
+        // WSL and containers run a kernel that no package brought.
+        LinuxSample.Is(await LinuxSample.CheckAsync(Kernels(Apt(), "6.18.33.2-microsoft-standard-WSL2"), Id), CheckStatus.Healthy);
+        LinuxSample.Is(await LinuxSample.CheckAsync(Kernels(Apt(), "7.0.0-56-generic", "7.0.0-56-generic").File("/run/reboot-required", "").File("/run/reboot-required.pkgs", "libc6\nlibc6\ndbus\n"), Id), CheckStatus.Problem, "libc6, dbus");
+
+        const string Stat = "cpu  1 2 3\nbtime 1797603544\n";
+        LinuxSample.Is(await LinuxSample.CheckAsync(Kernels(Dnf(), "7.0.12-200.fc44.x86_64").File("/proc/stat", Stat).Answer(Core, "glibc 1776866075\nglibc 1776866083\nsystemd 1776866084\npackage linux-firmware is not installed\n", 1), Id), CheckStatus.Healthy);
+        LinuxSample.Is(await LinuxSample.CheckAsync(Kernels(Dnf(), "7.0.12-200.fc44.x86_64").File("/proc/stat", Stat).Answer(Core, "glibc 1797700000\nsystemd 1776866084\n"), Id), CheckStatus.Problem, "glibc");
+        LinuxSample.Is(await LinuxSample.CheckAsync(Kernels(Dnf(), "7.0.12-200.fc44.x86_64").File("/proc/stat", Stat).Answer(Core, "", 1, "cannot open Packages index"), Id), CheckStatus.Incomplete, "cannot open");
+
+        LinuxSample.Is(await LinuxSample.CheckAsync(Kernels(Zypper(), "6.12.0-160000.9-default").Answer(Reboot, "No core libraries or services have been updated since the last system boot.\nReboot is probably not necessary.\n"), Id), CheckStatus.Healthy);
+        LinuxSample.Is(await LinuxSample.CheckAsync(Kernels(Zypper(), "6.12.0-160000.9-default").Answer(Reboot, "Core libraries or services have been updated.\nReboot is required to ensure that your system benefits from these updates.\n", 102), Id), CheckStatus.Problem);
+    }
+
+    private static async Task ReleaseAsync()
+    {
+        const string Id = "packages.release", Table = "/usr/share/distro-info/ubuntu.csv";
+        const string Ubuntu = "version,codename,series,created,release,eol,eol-server,eol-esm,eol-legacy\n4.10,Warty Warthog,warty,2004-03-05,2004-10-20,2006-04-30\n26.04 LTS,Resolute Raccoon,resolute,2025-10-09,2026-04-23,2031-05-29,2031-05-29,2036-04-23,2041-04-30\n24.10,Oracular Oriole,oracular,2024-04-25,2024-10-10,2025-07-10\n";
+        static RecordedLinux System(string text) => new RecordedLinux().File("/etc/os-release", text);
+        LinuxSample.Is(await LinuxSample.CheckAsync(System("ID=ubuntu\nVERSION_CODENAME=resolute\n").File(Table, Ubuntu), Id), CheckStatus.Healthy, "2031-05-29");
+        LinuxSample.Is(await LinuxSample.CheckAsync(System("ID=ubuntu\nVERSION_CODENAME=oracular\n").File(Table, Ubuntu), Id), CheckStatus.Problem, "2025-07-10");
+        LinuxSample.Is(await LinuxSample.CheckAsync(System("ID=linuxmint\nVERSION_CODENAME=zara\nUBUNTU_CODENAME=resolute\nID_LIKE=\"ubuntu debian\"\n").File(Table, Ubuntu), Id), CheckStatus.Healthy);
+        LinuxSample.Is(await LinuxSample.CheckAsync(System("ID=debian\nVERSION_CODENAME=trixie\n").File("/usr/share/distro-info/debian.csv", "version,codename,series,created,release,eol,eol-lts,eol-elts\n13,Trixie,trixie,2023-06-10,2025-08-09,2028-08-09,2030-06-30,2035-06-30\n"), Id), CheckStatus.Healthy, "2028-08-09");
+        LinuxSample.Is(await LinuxSample.CheckAsync(System("ID=debian\nVERSION_CODENAME=trixie\n"), Id), CheckStatus.Incomplete, "distro-info-data");
+        LinuxSample.Is(await LinuxSample.CheckAsync(System("ID=fedora\nSUPPORT_END=2027-05-19\n"), Id), CheckStatus.Healthy, "2027-05-19");
+        LinuxSample.Is(await LinuxSample.CheckAsync(System("ID=fedora\nSUPPORT_END=2027-01-12\n"), Id), CheckStatus.Information, "20 days");
+        LinuxSample.Is(await LinuxSample.CheckAsync(System("ID=\"opensuse-leap\"\nVERSION_ID=\"16.1\"\n"), Id), CheckStatus.Incomplete, "doesn't say");
+    }
+
+    private static async Task FlatpakAndSnapAsync()
+    {
+        const string Own = "flatpak repair --user --dry-run", System = "flatpak repair --system --dry-run";
+        LinuxSample.Is(await LinuxSample.CheckAsync(new RecordedLinux(), "packages.flatpak"), CheckStatus.NotPresent);
+        LinuxSample.Is(await LinuxSample.CheckAsync(new RecordedLinux(), "packages.snap"), CheckStatus.NotPresent);
+        // Handwritten after flatpak's source: it was on none of the recorded systems.
+        const string Fine = "Working on the user installation at /home/person/.local/share/flatpak\n[1/2] Verifying flathub:app/org.gimp.GIMP/x86_64/stable\n[2/2] Verifying flathub:runtime/org.gnome.Platform/x86_64/49\nChecking remotes...\nPruning objects\nErasing .removed\n";
+        LinuxSample.Is(await LinuxSample.CheckAsync(new RecordedLinux().Answer(Own, Fine).Answer(System, Fine), "packages.flatpak"), CheckStatus.Healthy);
+        LinuxSample.Is(await LinuxSample.CheckAsync(new RecordedLinux().Answer(Own, Fine).Answer(System, "", 1, "error: Can't lock the system installation: Permission denied"), "packages.flatpak"), CheckStatus.Incomplete, "Permission denied");
+        LinuxSample.Is(await LinuxSample.CheckAsync(new RecordedLinux().Answer(Own, Fine.Replace("Checking remotes", "Object missing: 0a1b.file\nChecking remotes", StringComparison.Ordinal)).Answer(System, Fine), "packages.flatpak"), CheckStatus.Problem, "org.gnome.Platform");
+
+        const string List = "snap list --all", Changes = "snap changes", NoSnaps = "No snaps are installed yet. Try 'snap install hello-world'.";
+        const string Done = "ID   Status  Spawn       Ready       Summary\n1    Done    2026-10-05  2026-10-05  Initialize system state\n\n";
+        LinuxSample.Is(await LinuxSample.CheckAsync(new RecordedLinux().Answer(List, "", 0, NoSnaps).Answer(Changes, Done), "packages.snap"), CheckStatus.Healthy);
+        // Handwritten after snap's documentation.
+        const string Old = "Name    Version   Rev   Tracking       Publisher   Notes\ncore22  20260612  2010  latest/stable  canonical**  base,disabled\ncore22  20260805  2045  latest/stable  canonical**  base\n";
+        LinuxSample.Is(await LinuxSample.CheckAsync(new RecordedLinux().Answer(List, Old).Answer(Changes, Done).Fact("/var/lib/snapd/snaps/core22_2010.snap", new FileFacts(77_000_000, 0, default)), "packages.snap"), CheckStatus.Information, "77 MB");
+        LinuxSample.Is(await LinuxSample.CheckAsync(new RecordedLinux().Answer(List, Old).Answer(Changes, Done + "7    Error   2026-12-22  2026-12-22  Refresh \"firefox\" snap\n"), "packages.snap"), CheckStatus.Problem, "Refresh \"firefox\" snap");
+    }
+}
