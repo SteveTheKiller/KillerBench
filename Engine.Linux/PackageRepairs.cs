@@ -5,7 +5,8 @@ internal static class PackageRepairs
 {
     private const TestedSystems Machines = TestedSystems.Debian13 | TestedSystems.Ubuntu2604;
 
-    private const TestedSystems WithApt = Machines | TestedSystems.Ubuntu2404;
+    private const TestedSystems WithApt = Machines | TestedSystems.Ubuntu2404, Everywhere = WithApt | TestedSystems.Fedora44 | TestedSystems.Leap16;
+    private const uint KindOfFile = 0xF000, RegularFile = 0x8000;
 
     internal static IReadOnlyList<LinuxRepair> All { get; } =
     [
@@ -14,9 +15,9 @@ internal static class PackageRepairs
         new("packages.fix-dependencies", "packages.dependencies", "Fix broken dependencies", "Installs the packages in this list and nothing else. It never removes one. Settings files that you changed stay as they are. Services can start.",
             "every package has what it needs", WithApt, new(BrokenAsync, (_, _) => Apt.Change("apt-get", "install", "--fix-broken", "--yes", "--no-remove", "--option", "Dpkg::Options::=--force-confold"), NothingBrokenAsync)) { Risk = RecipeRisk.Persistent, InContainers = true, NeedsPower = true },
         new("packages.refresh-lists", "packages.lists", "Refresh the package lists", "Asks every source which packages it has now. Nothing is installed.",
-            "every source has answered", WithApt, new(OldListsAsync, (_, _) => Apt.Change("apt-get", "update", "--error-on=any"), NewListsAsync)) { InContainers = true },
+            "every source has answered", Everywhere, new(OldListsAsync, Refresh, NewListsAsync)) { InContainers = true },
         new("packages.clear-downloads", "storage.space", "Delete downloaded package files", "Deletes the files that packages were installed from. Nothing that is installed changes. To go back to an older version, it has to be downloaded again.",
-            "no downloaded package is kept", WithApt, new(DownloadsAsync, (_, _) => Apt.Change("apt-get", "clean"), NoDownloadsAsync)) { InContainers = true },
+            "no downloaded package is kept", Everywhere, new(DownloadsAsync, Clean, NoDownloadsAsync)) { InContainers = true },
         new("packages.snap-old", "packages.snap", "Remove an old Snap version", "Removes the switched-off version that you pick. The app can't go back to it any more.",
             "the old version is gone", Machines, new(OldSnapsAsync, (_, version) => new("snap", "remove", version[..version.LastIndexOf('_')], "--revision=" + version[(version.LastIndexOf('_') + 1)..]), OldSnapGoneAsync))
         {
@@ -83,17 +84,47 @@ internal static class PackageRepairs
         return Task.FromResult(lists.Value == Evidence.Problem ? Evidence.Fixable($"{lists.Detail}") : lists);
     }
 
+    // Each of them ends with an error when one source doesn't answer. dnf would leave out those that may be missing, and Fedora's may.
+    private static ToolCall Refresh(ILinuxSystem system, string nothing) => PackageManager.Of(system) switch
+    {
+        PackageKind.Dnf => Rpm.Dnf("--refresh", "--setopt=*.skip_if_unavailable=0", "makecache"),
+        PackageKind.Zypper => Rpm.Zypper("refresh"),
+        _ => Apt.Change("apt-get", "update", "--error-on=any")
+    };
+
+    private static ToolCall Clean(ILinuxSystem system, string nothing) => PackageManager.Of(system) switch
+    {
+        PackageKind.Dnf => Rpm.Dnf("clean", "packages"),
+        PackageKind.Zypper => Rpm.Zypper("clean"),
+        _ => Apt.Change("apt-get", "clean")
+    };
+
     // The tool has already said that every source answered. This looks at what it left behind.
     private static Task<PrimitiveResult> NewListsAsync(ILinuxSystem system, string nothing, CancellationToken token) =>
         Task.FromResult(PackageChecks.Refreshed(system) is not { } refreshed ? Evidence.Bad($"There are still no package lists.")
             : system.Now - refreshed < TimeSpan.FromHours(1) ? Evidence.Good($"The package lists are new.") : Evidence.Bad($"The package lists are still {Say.Time(system.Now - refreshed)} old."));
 
-    private static IReadOnlyList<long> Downloads(ILinuxSystem system) =>
-        [.. system.List("/var/cache/apt/archives").Where(name => name.EndsWith(".deb", StringComparison.Ordinal)).Select(name => system.Facts("/var/cache/apt/archives/" + name)?.Size ?? 0)];
+    // Every file of a downloaded package: apt has one folder, dnf one for each source, and zypper folders inside of folders.
+    private static IReadOnlyList<long> Downloads(ILinuxSystem system) => PackageManager.Of(system) switch
+    {
+        PackageKind.Apt => [.. Files(system, "/var/cache/apt/archives", ".deb", deeper: 0)],
+        PackageKind.Dnf => [.. system.List("/var/cache/libdnf5").SelectMany(source => Files(system, "/var/cache/libdnf5/" + source + "/packages", ".rpm", deeper: 0))],
+        _ => [.. Files(system, "/var/cache/zypp/packages", ".rpm", deeper: 6)]
+    };
+
+    private static IEnumerable<long> Files(ILinuxSystem system, string folder, string ending, int deeper)
+    {
+        foreach (string path in system.List(folder).Select(name => folder + "/" + name))
+        {
+            var file = system.Facts(path);
+            if (path.EndsWith(ending, StringComparison.Ordinal)) yield return file?.Size ?? 0;
+            else if (deeper > 0 && (file?.Mode & KindOfFile) != RegularFile) foreach (long size in Files(system, path, ending, deeper - 1)) yield return size;
+        }
+    }
 
     private static Task<PrimitiveResult> DownloadsAsync(ILinuxSystem system, CancellationToken token)
     {
-        if (PackageManager.Of(system) is not PackageKind.Apt) return Task.FromResult(Evidence.Absent($"This repair is for systems with apt."));
+        if (PackageManager.Of(system) is null) return Task.FromResult(PackageManager.Unknown);
         PackageManager.RequireIdle(system);
         var files = Downloads(system);
         return Task.FromResult(files.Count == 0 ? Evidence.Good($"No downloaded package is kept.") : Evidence.Fixable($"Downloaded packages take {Say.Size((ulong)files.Sum())}."));

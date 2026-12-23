@@ -31,7 +31,8 @@ public static class LinuxHost
     public static TestedSystems Tested(ILinuxSystem system)
     {
         ArgumentNullException.ThrowIfNull(system);
-        if (Kind(system) == HostKind.Wsl) return TestedSystems.None;
+        // A system that comes as one image, such as Fedora Silverblue, has the same name as the one that was tested and works differently.
+        if (Kind(system) == HostKind.Wsl || system.Exists("/run/ostree-booted")) return TestedSystems.None;
         var about = OsRelease.Read(system);
         string version = about.GetValueOrDefault("VERSION_ID", "");
         return about.GetValueOrDefault("ID", "") switch

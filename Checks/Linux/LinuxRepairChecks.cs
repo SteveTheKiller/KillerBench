@@ -36,6 +36,8 @@ internal static class LinuxRepairChecks
         })
             LinuxSample.Require(LinuxHost.Tested(new RecordedLinux().File("/etc/os-release", about)) == wanted, "'" + about.Replace('\n', ' ') + "' should be " + wanted + ".");
         LinuxSample.Require(LinuxHost.Tested(new RecordedLinux().File("/etc/os-release", Trixie).File("/proc/sys/kernel/osrelease", "6.18.4.1-microsoft-standard-WSL2\n")) == TestedSystems.None, "Nothing is ever repaired in WSL.");
+        // Silverblue and its relatives call themselves Fedora 44 too. Their system comes as one image, and packages can't be changed in it.
+        LinuxSample.Require(LinuxHost.Tested(new RecordedLinux().File("/etc/os-release", LinuxRpmRepairChecks.Fedora + "VARIANT_ID=silverblue\n").File("/run/ostree-booted", "")) == TestedSystems.None, "A Fedora that comes as an image is another system.");
     }
 
     private static async Task ClockAsync()

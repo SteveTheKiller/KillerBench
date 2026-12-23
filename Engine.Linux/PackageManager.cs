@@ -13,7 +13,8 @@ internal static class PackageManager
     private static readonly string[] Locks =
     [
         "/var/lib/dpkg/lock-frontend", "/var/lib/dpkg/lock", "/var/lib/apt/lists/lock", "/var/cache/apt/archives/lock",
-        "/usr/lib/sysimage/rpm/.rpm.lock", "/var/lib/rpm/.rpm.lock"
+        // dnf takes its own lock before it downloads, and the one of rpm only when it installs.
+        "/usr/lib/sysimage/libdnf5/system-repo.lock", "/usr/lib/sysimage/rpm/.rpm.lock", "/var/lib/rpm/.rpm.lock"
     ];
     private static readonly string[] Programs = ["apt", "aptitude", "aptd", "dpkg", "unattended-upgr", "synaptic", "packagekitd", "dnf", "rpm", "zypper", "y2", "mintupdate"];
 

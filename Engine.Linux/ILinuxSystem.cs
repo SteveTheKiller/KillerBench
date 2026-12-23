@@ -34,6 +34,8 @@ public interface ILinuxSystem
 /// <summary>One question to a tool, by its bare name. The tool runs in English, without a terminal and without a shell.</summary>
 public sealed record ToolCall(string Tool, params string[] Arguments)
 {
+    private static readonly string[] Reasons = ["E: ", "dpkg: error", "Failed to ", "Transaction failed", "Cache-only enabled"];
+
     public TimeSpan Limit { get; init; } = TimeSpan.FromSeconds(30);
     /// <summary>The exit codes that come with a usable answer. Empty for a tool that counts what it found, so the check has to look at the answer.</summary>
     public IReadOnlyList<int> Expected { get; init; } = [0];
@@ -47,6 +49,8 @@ public sealed record ToolCall(string Tool, params string[] Arguments)
 
     /// <summary>Goes into the tool's environment. Only fixed words of KillerBench belong here, never anything that a request brought.</summary>
     public IReadOnlyDictionary<string, string>? Settings { get; init; }
+    /// <summary>The exit codes with which a tool that changes something says that it did its work.</summary>
+    public IReadOnlyList<int> Works { get; init; } = [0];
     /// <summary>True for an answer which says that a tool that changes something stopped before it did anything.</summary>
     public Func<ToolText, bool>? Untouched { get; init; }
 
@@ -61,8 +65,10 @@ public sealed record ToolCall(string Tool, params string[] Arguments)
     internal string Failure(ToolText answer)
     {
         string[] lines = (answer.Error + "\n" + answer.Output).Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-        // apt and dpkg say harmless things first.
-        string? said = lines.FirstOrDefault(line => line.StartsWith("E: ", StringComparison.Ordinal) || line.StartsWith("dpkg: error", StringComparison.Ordinal)) ?? lines.FirstOrDefault();
+        // apt, dpkg and dnf say harmless things first.
+        int at = Math.Max(0, Array.FindIndex(lines, line => Reasons.Any(sign => line.StartsWith(sign, StringComparison.Ordinal))));
+        // Some only announce the reason and give it a line of its own.
+        string? said = lines.Length == 0 ? null : lines[at].EndsWith(':') && at + 1 < lines.Length ? lines[at] + " " + lines[at + 1] : lines[at];
         return Tool + (Changes ? " failed" : " couldn't answer") + " (exit code " + answer.ExitCode + ")" + (said is null ? "." : ": " + (said.Length > 300 ? said[..300] : said));
     }
 }
