@@ -8,6 +8,8 @@ internal static class LinuxEngineChecks
         await LinuxServiceChecks.RunAsync();
         await LinuxStorageChecks.RunAsync();
         await LinuxNetworkChecks.RunAsync();
+        await LinuxDeviceChecks.RunAsync();
+        await LinuxHealthChecks.RunAsync();
         await LinuxCommandChecks.RunAsync();
     }
 }
