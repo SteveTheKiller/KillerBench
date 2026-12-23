@@ -1,4 +1,5 @@
 using System.IO;
+using KillerBench.Engine.Core.Recipes;
 using KillerBench.Engine.Linux;
 
 /// <summary>Goes the whole way of one repair, as the window and the helper do it: the person looks, confirms what was found, and the other side looks again by itself and acts.</summary>
@@ -18,6 +19,30 @@ internal sealed class RepairSample(string scratch, string id, string? option = n
         return await AskAsync(root, new(HelperRequest.CurrentVersion, HelperTask.Repair) { Repair = id, Options = target is null ? null : Options(target), Confirmed = preview.Confirmation });
     }
 
+    /// <summary>The repair works: the tool runs once, and nothing stays open.</summary>
+    public async Task RepairedAsync(RecordedLinux person, RecordedLinux root, string change, string? target = null)
+    {
+        var answer = await RepairAsync(person, root, target);
+        LinuxSample.Require(answer.Repair is { Outcome: RecipeRunOutcome.Repaired, Uncertain: false } && root.Asked.Count(command => command == change) == 1 && Open.Count == 0, id + " should repair '" + target + "' once: " + answer.Text + answer.Repair?.Outcome + " " + answer.Repair?.Detail);
+    }
+
+    /// <summary>The tool says that it worked, and the look afterwards doesn't. The record stays open, can be looked at again, and is closed here.</summary>
+    public async Task UnprovenAsync(RecordedLinux person, RecordedLinux root, string says, string? target = null)
+    {
+        var answer = await RepairAsync(person, root, target);
+        LinuxSample.Require(answer.Repair is { Outcome: RecipeRunOutcome.NeedsAttention, Uncertain: true } && answer.Repair.Detail.Contains(says, StringComparison.Ordinal), id + " shouldn't count as repaired and should say '" + says + "': " + answer.Text + answer.Repair?.Outcome + " " + answer.Repair?.Detail);
+        LinuxSample.Require(Open is [{ } open] && open.Target == target, id + " leaves its record open.");
+        await CloseAsync(root);
+        LinuxSample.Require(Open.Count == 0, id + " can be closed after a look.");
+    }
+
+    /// <summary>The repair isn't offered here.</summary>
+    public async Task NothingAsync(RecordedLinux person, RecipeRunOutcome outcome, string why)
+    {
+        var preview = await LookAsync(person);
+        LinuxSample.Require(preview.Outcome == outcome && preview.Confirmation is null && preview.Choices is null, why + " " + id + ": " + preview.Outcome + " " + preview.Detail);
+    }
+
     /// <summary>A request from a hostile program. The fingerprint is no secret, so it fits what the program claims to have found.</summary>
     public async Task<HelperReply> LieAsync(RecordedLinux claimed, RecordedLinux root, string target) =>
         await AskAsync(root, new(HelperRequest.CurrentVersion, HelperTask.Repair) { Repair = id, Options = Options(target), Confirmed = (await LookAsync(claimed, target)).Confirmation ?? new('A', 64) });
@@ -34,8 +59,9 @@ internal sealed class RepairSample(string scratch, string id, string? option = n
     private async Task<HelperReply> AskAsync(RecordedLinux root, HelperRequest request)
     {
         // Through the same door as a real request, so what the helper would refuse to read is refused here too.
+        // What belongs to the person never goes through it.
         HelperReply reply;
-        try { reply = await new HelperTasks(root, folder).RunAsync(HelperRequest.Read(HelperRequest.ModeOf(request.Task), request.Write()), new Silent()); }
+        try { reply = await new HelperTasks(root, folder).RunAsync(LinuxRepairs.Find(id)!.Personal ? request : HelperRequest.Read(HelperRequest.ModeOf(request.Task), request.Write()), new Silent()); }
         catch (HelperRefusedException refused) { reply = HelperReply.Refused(refused.Message); }
         Open = (await new HelperTasks(root, folder).RunAsync(new(HelperRequest.CurrentVersion, HelperTask.Records), new Silent())).Records ?? [];
         return reply;

@@ -13,6 +13,7 @@ internal static class LinuxEngineChecks
         await LinuxSymptomChecks.RunAsync();
         await LinuxRepairChecks.RunAsync();
         await LinuxServiceRepairChecks.RunAsync(scratch);
+        await LinuxNetworkRepairChecks.RunAsync(scratch);
         await LinuxPersonalRepairChecks.RunAsync(scratch);
         await LinuxHelperChecks.RunAsync(scratch);
         await LinuxCommandChecks.RunAsync(scratch);

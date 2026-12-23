@@ -44,7 +44,7 @@ internal sealed class RepairCommands(ILinuxSystem system, RepairHands hands, Tex
         }
         output.WriteLine("  What it does: " + repair.Effects + (repair.Personal ? " It needs no password." : ""));
         output.WriteLine("  It counts as repaired when " + repair.Scope + ".");
-        if (repair.Undo is { } undo) output.WriteLine("  Take it back with: " + undo(repair.Choice is { } picked ? options[picked.Option] : ""));
+        if (repair.Undo?.Invoke(system, repair.Choice is { } picked ? options[picked.Option] : "") is { } undo) output.WriteLine("  Take it back with: " + undo);
         if (!execute) { output.WriteLine("Nothing was changed. Repair it with: " + Program + string.Join(' ', ["repair", id, .. options.Select(option => "--option " + ShellText.Quote(option.Key + "=" + option.Value)), "--execute"])); return 0; }
 
         var answer = await hands.AskAsync(new(HelperRequest.CurrentVersion, HelperTask.Repair) { Repair = id, Options = options.Count > 0 ? options : null, Confirmed = preview.Confirmation }, new Said(error), token).ConfigureAwait(false);

@@ -46,7 +46,8 @@ public static class LinuxScan
         {
             Items = found.Choices ?? [],
             Next = found.Next,
-            Repairs = status == CheckStatus.Problem ? await LinuxRepairs.FittingAsync(check.Id, system, token).ConfigureAwait(false) : []
+            // What someone may have switched off on purpose is only noted, and can still be switched on again.
+            Repairs = status is CheckStatus.Problem or CheckStatus.Information ? await LinuxRepairs.FittingAsync(check.Id, system, token).ConfigureAwait(false) : []
         };
     }
 

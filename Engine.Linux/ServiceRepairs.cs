@@ -16,7 +16,7 @@ internal static class ServiceRepairs
         new(LookAsync, (_, service) => new("systemctl", "restart", "--no-block", "--", service), ProofAsync))
     {
         Choice = new("service", "The name of the failed service", @"[A-Za-z0-9:_][A-Za-z0-9:_.\\@-]*\.service"),
-        Undo = service => "sudo systemctl stop " + ShellText.Quote(service),
+        Undo = (_, service) => "sudo systemctl stop " + ShellText.Quote(service),
         InContainers = true
     };
 

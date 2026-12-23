@@ -11,7 +11,7 @@ internal static class ClockRepair
         "a time server answered after the service was switched on", TestedSystems.Debian13 | TestedSystems.Ubuntu2604,
         new(NetworkChecks.ClockAsync, (_, _) => new("timedatectl", "--no-ask-password", "set-ntp", "true"), AnsweredAsync))
     {
-        Undo = _ => "sudo timedatectl set-ntp false"
+        Undo = (_, _) => "sudo timedatectl set-ntp false"
     };
 
     // Waiting is counted in looks and not read from the clock, because this repair moves the clock.

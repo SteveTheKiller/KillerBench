@@ -17,8 +17,8 @@ public sealed record RepairSteps(Func<ILinuxSystem, CancellationToken, Task<Prim
 public sealed record LinuxRepair(string Id, string Check, string Title, string Effects, string Scope, TestedSystems Systems, RepairSteps Steps)
 {
     public RepairChoice? Choice { get; init; }
-    /// <summary>The command that takes it back, for what was picked. Null when there is nothing to take back.</summary>
-    public Func<string, string>? Undo { get; init; }
+    /// <summary>The command that takes it back, for what was picked. Asked before the repair. Null when there is no way back or none is needed.</summary>
+    public Func<ILinuxSystem, string, string?>? Undo { get; init; }
     public RecipeRisk Risk { get; init; } = RecipeRisk.Reversible;
     /// <summary>True for a repair that needs nothing of the computer around a container.</summary>
     public bool InContainers { get; init; }
@@ -36,7 +36,7 @@ public static class LinuxRepairs
 {
     private const string Target = "target";
 
-    public static IReadOnlyList<LinuxRepair> All { get; } = [ServiceRepairs.Restart, ClockRepair.TurnOn, SignInRepair.MoveAside];
+    public static IReadOnlyList<LinuxRepair> All { get; } = [ServiceRepairs.Restart, .. NetworkRepairs.All, ClockRepair.TurnOn, SignInRepair.MoveAside];
 
     public static LinuxRepair? Find(string id) => All.FirstOrDefault(repair => repair.Id == id);
 

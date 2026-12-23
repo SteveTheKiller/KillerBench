@@ -21,7 +21,7 @@ internal static class NetworkChecks
         new("network.firewall", Area, "Firewall", FirewallAsync)
     ];
 
-    private static async Task<PrimitiveResult> ConnectionAsync(ILinuxSystem system, CancellationToken token)
+    internal static async Task<PrimitiveResult> ConnectionAsync(ILinuxSystem system, CancellationToken token)
     {
         using var adapters = JsonDocument.Parse((await system.RunAsync(new("ip", "-j", "addr"), token).ConfigureAwait(false)).Output);
         var ways = await WaysOutAsync(system, token).ConfigureAwait(false);
@@ -37,12 +37,7 @@ internal static class NetworkChecks
         var (device, router) = ways[0];
         if (router is not null && !await AnswersAsync(system, router, token).ConfigureAwait(false))
             return Evidence.Bad($"{device} is connected, but the router doesn't answer.", $"Restart the router. If other devices work, disconnect this computer from the network and connect it again.");
-        if (system.HasTool("nmcli"))
-        {
-            // Everything but a sign-in page is left to the other checks, because NetworkManager doesn't have to manage this adapter.
-            var manager = await system.RunAsync(new("nmcli", "-t", "-f", "CONNECTIVITY", "general") { Expected = [] }, token).ConfigureAwait(false);
-            if (manager.Output.Trim() == "portal") return Evidence.Bad($"{device} is connected, but the network wants you to sign in first.", $"Open any page in your browser. The sign-in page of the network appears.");
-        }
+        if (await WantsSignInAsync(system, token).ConfigureAwait(false)) return Evidence.Bad($"{device} is connected, but the network wants you to sign in first.", $"Open any page in your browser. The sign-in page of the network appears.");
         return router is null ? Evidence.Good($"{device} is connected.") : Evidence.Good($"{device} is connected, and the router is there.");
 
         static string Name(JsonElement adapter) => adapter.GetProperty("ifname").GetString() ?? "";
@@ -58,7 +53,11 @@ internal static class NetworkChecks
         }
     }
 
-    private static async Task<IReadOnlyList<(string Device, string? Router)>> WaysOutAsync(ILinuxSystem system, CancellationToken token)
+    // Everything else that NetworkManager says is left to the other checks, because it doesn't have to manage this adapter.
+    internal static async Task<bool> WantsSignInAsync(ILinuxSystem system, CancellationToken token) =>
+        system.HasTool("nmcli") && (await system.RunAsync(new("nmcli", "-t", "-f", "CONNECTIVITY", "general") { Expected = [] }, token).ConfigureAwait(false)).Output.Trim() == "portal";
+
+    internal static async Task<IReadOnlyList<(string Device, string? Router)>> WaysOutAsync(ILinuxSystem system, CancellationToken token)
     {
         var ways = new List<(string, string?)>();
         foreach (string[] family in new[] { Array.Empty<string>(), ["-6"] })
@@ -89,9 +88,8 @@ internal static class NetworkChecks
 
     private static async Task<PrimitiveResult> RadioAsync(ILinuxSystem system, CancellationToken token)
     {
-        var radios = system.List("/sys/class/rfkill").Select(name => "/sys/class/rfkill/" + name + "/")
-            .Select(folder => (Kind: Read(folder + "type") switch { "wlan" => "Wi-Fi", "bluetooth" => "Bluetooth", _ => "" }, Soft: Read(folder + "soft") == "1", Hard: Read(folder + "hard") == "1")).Where(radio => radio.Kind.Length > 0).ToArray();
-        if (radios.Length == 0) return Evidence.Absent($"This computer has no Wi-Fi and no Bluetooth, or their driver is missing.");
+        var radios = Radios(system);
+        if (radios.Count == 0) return Evidence.Absent($"This computer has no Wi-Fi and no Bluetooth, or their driver is missing.");
         var off = radios.Where(radio => radio.Soft || radio.Hard).ToArray();
         if (off.Length == 0) return Evidence.Good($"Nothing is switched off.");
         string names = string.Join(" and ", off.Select(radio => radio.Kind).Distinct(StringComparer.Ordinal));
@@ -100,11 +98,18 @@ internal static class NetworkChecks
         FormattableString next = hard ? $"Look for a switch on the case or an airplane key. A command can't change this." : (FormattableString)$"Turn airplane mode off, or run: rfkill unblock {(off.Length > 1 ? "all" : off[0].Kind == "Wi-Fi" ? "wifi" : "bluetooth")}";
         // Someone may want it off. It is only a problem when the computer has no other connection.
         return off.Any(radio => radio.Kind == "Wi-Fi") && (await WaysOutAsync(system, token).ConfigureAwait(false)).Count == 0 ? Evidence.Bad(says, next) : Evidence.Info(says, next);
+    }
+
+    /// <summary>Every Wi-Fi and Bluetooth radio, and whether a setting (soft) or a real switch (hard) has turned it off.</summary>
+    internal static IReadOnlyList<(string Kind, bool Soft, bool Hard)> Radios(ILinuxSystem system)
+    {
+        return [.. system.List("/sys/class/rfkill").Select(name => "/sys/class/rfkill/" + name + "/")
+            .Select(folder => (Kind: Read(folder + "type") switch { "wlan" => "Wi-Fi", "bluetooth" => "Bluetooth", _ => "" }, Soft: Read(folder + "soft") == "1", Hard: Read(folder + "hard") == "1")).Where(radio => radio.Kind.Length > 0)];
 
         string Read(string file) => system.ReadText(file).Trim();
     }
 
-    private static async Task<PrimitiveResult> NameLookupAsync(ILinuxSystem system, CancellationToken token)
+    internal static async Task<PrimitiveResult> NameLookupAsync(ILinuxSystem system, CancellationToken token)
     {
         const string Settings = "/etc/resolv.conf";
         if (system.LinkTarget(Settings) is not null && !system.Exists(Settings))

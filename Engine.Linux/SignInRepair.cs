@@ -13,7 +13,7 @@ internal static class SignInRepair
         new(LookAsync, (system, file) => new("mv", "--no-target-directory", "--backup=numbered", "--", system.Home + "/" + file, system.Home + "/" + Old(file)), ProofAsync))
     {
         Choice = new("file", "The name of the sign-in file", @"\.(X|ICE)authority"),
-        Undo = file => "mv ~/" + Old(file) + " ~/" + file,
+        Undo = (_, file) => "mv ~/" + Old(file) + " ~/" + file,
         Personal = true,
         InContainers = true
     };
