@@ -63,7 +63,8 @@ public sealed record HelperRequest(string Version, HelperTask Task)
                 if (Checks is not { Count: > 0 } names || names.Distinct(StringComparer.Ordinal).Count() != names.Count || !names.All(DeeperLook.Needs)) throw new HelperRefusedException("The helper only runs checks that need it.");
                 break;
             case HelperTask.Repair:
-                if (Repair is null || LinuxRepairs.Find(Repair) is null) throw new HelperRefusedException("There is no repair with this name.");
+                if (Repair is null || LinuxRepairs.Find(Repair) is not { } repair) throw new HelperRefusedException("There is no repair with this name.");
+                if (repair.Personal) throw new HelperRefusedException("This repair belongs to the person who asks and not to root.");
                 if (!IsFingerprint(Confirmed)) throw new HelperRefusedException("Nobody confirmed this repair.");
                 // Null can come in here although the type says otherwise.
                 if (Options?.Any(option => option.Value is null || option.Key.Length > MostCharacters || option.Value.Length > MostCharacters || (option.Key + option.Value).Any(char.IsControl)) == true) throw new HelperRefusedException("An option has a value that the helper doesn't take.");

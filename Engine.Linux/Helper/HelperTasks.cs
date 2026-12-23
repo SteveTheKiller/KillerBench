@@ -31,13 +31,14 @@ public sealed class HelperTasks(ILinuxSystem system, string folder)
 
     private RepairReview Review() => new([LinuxRepairs.Pack(system)], LinuxRepairs.Library(system), journal, store);
 
-    private IReadOnlyList<RecordAnswer> Open() => [.. store.ListOpen().Select(repair => new RecordAnswer(repair.Id, repair.State, repair.Fingerprint, repair.InUse) { Repair = repair.Identity?.RecipeId, Target = repair.Identity?.Target, StartedUtc = repair.StartedUtc })];
+    internal IReadOnlyList<RecordAnswer> Open() => [.. store.ListOpen().Select(repair => new RecordAnswer(repair.Id, repair.State, repair.Fingerprint, repair.InUse) { Repair = repair.Identity?.RecipeId, Target = repair.Identity?.Target, StartedUtc = repair.StartedUtc })];
 
     private OpenRepair Record(HelperRequest request) => store.ListOpen().FirstOrDefault(repair => repair.Id == request.Record) ?? throw new HelperRefusedException("This record isn't open any more.");
 
     private async Task<HelperReply> RepairAsync(HelperRequest request, IProgress<HelperReply> progress, CancellationToken token)
     {
         var repair = LinuxRepairs.Find(request.Repair!)!;
+        if (repair.Personal && system.IsRoot) throw new HelperRefusedException("This is about your own files and programs, not those of root. Run it without sudo.");
         if (!LinuxRepairs.IsOffered(repair, system)) throw new HelperRefusedException("This repair wasn't tried on this system, so KillerBench doesn't offer it here.");
         var recipe = LinuxRepairs.Pack(system).Recipes.Single(recipe => recipe.Id == repair.Id);
         var options = request.Options ?? [];
@@ -45,11 +46,16 @@ public sealed class HelperTasks(ILinuxSystem system, string folder)
         if (problems.Count > 0) throw new HelperRefusedException(string.Join(" ", problems));
 
         // Closed by the folder and not by a umask, because every tool that the helper starts would take the umask over.
-        if (OperatingSystem.IsWindows()) Directory.CreateDirectory(folder);
-        else Directory.CreateDirectory(folder, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+        try
+        {
+            if (OperatingSystem.IsWindows()) Directory.CreateDirectory(folder);
+            else Directory.CreateDirectory(folder, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException) { throw new HelperRefusedException("The record of the repair can't be written, so nothing was changed. " + error.Message); }
         FileStream busy;
         try { busy = new FileStream(Path.Combine(folder, "busy.lock"), FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None); }
         catch (IOException) { throw new HelperRefusedException("Another repair is running. Wait until it is finished."); }
+        catch (UnauthorizedAccessException error) { throw new HelperRefusedException("The record of the repair can't be written, so nothing was changed. " + error.Message); }
         using (busy)
         {
             progress.Report(new(HelperReplyKind.Started));

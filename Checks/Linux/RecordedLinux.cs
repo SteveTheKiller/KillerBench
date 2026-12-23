@@ -27,6 +27,7 @@ internal sealed class RecordedLinux : ILinuxSystem
     /// <summary>A link to something that isn't there.</summary>
     public RecordedLinux LostLink(string path, string target) { lost.Add(path); return Link(path, target); }
     public RecordedLinux Fact(string path, FileFacts about) { facts[path] = about; return this; }
+    public RecordedLinux Gone(string path) { texts.Remove(path); links.Remove(path); facts.Remove(path); lost.Remove(path); return this; }
     public RecordedLinux Space(string mount, DiskSpace space) { spaces[mount] = space; return this; }
     public RecordedLinux Deny(string path) { denied.Add(path); return this; }
     /// <summary>The tool is installed. Asking it something that wasn't recorded still ends the test.</summary>

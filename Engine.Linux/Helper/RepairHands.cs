@@ -1,0 +1,35 @@
+namespace KillerBench.Engine.Linux;
+
+/// <summary>
+/// Sends each request to where it belongs. What is the person's own is repaired right here, without a password and with its record
+/// in their own folder. Everything else goes to the helper, which works as root.
+/// </summary>
+public sealed class RepairHands(ILinuxSystem system, IHelper helper, string folder) : IHelper
+{
+    public static string FolderOf(ILinuxSystem system)
+    {
+        ArgumentNullException.ThrowIfNull(system);
+        return system.Home + "/.local/share/KillerBench/Repairs";
+    }
+
+    /// <summary>The person's own repairs that nothing has confirmed. Nobody has to enter a password to see them.</summary>
+    public IReadOnlyList<RecordAnswer> Own() => system.IsRoot ? [] : new HelperTasks(system, folder).Open();
+
+    public async Task<HelperAnswer> AskAsync(HelperRequest request, IProgress<HelperReply>? progress = null, CancellationToken token = default)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        bool own = request.Task switch
+        {
+            HelperTask.Repair => LinuxRepairs.Find(request.Repair ?? "") is { Personal: true },
+            HelperTask.Review or HelperTask.Close => Own().Any(record => record.Id == request.Record),
+            _ => false
+        };
+        if (!own) return await helper.AskAsync(request, progress, token).ConfigureAwait(false);
+        token.ThrowIfCancellationRequested();
+        // From here on it goes to its end. Half a repair without its proof would be worse than a few more seconds.
+        using var stop = token.Register(() => progress?.Report(new(HelperReplyKind.Progress) { Text = "The repair has started, so KillerBench finishes it first." }));
+        return new(HelperEnd.Answered) { Reply = await new HelperTasks(system, folder).RunAsync(request, progress ?? new Nobody(), CancellationToken.None).ConfigureAwait(false) };
+    }
+
+    private sealed class Nobody : IProgress<HelperReply> { public void Report(HelperReply value) { } }
+}

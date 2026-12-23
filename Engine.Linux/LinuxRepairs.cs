@@ -22,6 +22,8 @@ public sealed record LinuxRepair(string Id, string Check, string Title, string E
     public RecipeRisk Risk { get; init; } = RecipeRisk.Reversible;
     /// <summary>True for a repair that needs nothing of the computer around a container.</summary>
     public bool InContainers { get; init; }
+    /// <summary>True for what belongs to the person. It needs no password, and root can't do it for them.</summary>
+    public bool Personal { get; init; }
     /// <summary>How long the proof may take, together with everything that waits in it.</summary>
     public TimeSpan Patience { get; init; } = TimeSpan.FromMinutes(5);
 }
@@ -34,13 +36,15 @@ public static class LinuxRepairs
 {
     private const string Target = "target";
 
-    public static IReadOnlyList<LinuxRepair> All { get; } = [ServiceRepairs.Restart, ClockRepair.TurnOn];
+    public static IReadOnlyList<LinuxRepair> All { get; } = [ServiceRepairs.Restart, ClockRepair.TurnOn, SignInRepair.MoveAside];
 
     public static LinuxRepair? Find(string id) => All.FirstOrDefault(repair => repair.Id == id);
 
     public static bool IsOffered(LinuxRepair repair, ILinuxSystem system)
     {
         ArgumentNullException.ThrowIfNull(repair);
+        ArgumentNullException.ThrowIfNull(system);
+        if (repair.Personal && system.IsRoot) return false;
         try { return (repair.Systems & LinuxHost.Tested(system)) != 0 && (repair.InContainers || LinuxHost.Kind(system) == HostKind.Computer); }
         // A system that doesn't say what it is gets no repairs.
         catch (Exception error) when (IncompleteException.Explain(error) is not null) { return false; }
@@ -66,7 +70,7 @@ public static class LinuxRepairs
             PrimitiveParameter[] picked = repair.Choice is { } choice ? [new(Target, true, choice.Description)] : [];
             library.AddProbe(new RepairProbe(repair.Id + ".look", [.. picked.Select(parameter => parameter with { Required = false })], (target, token) => LookAsync(repair, system, target, token)));
             library.AddProbe(new RepairProbe(repair.Id + ".proof", picked, (target, token) => repair.Steps.Proof(system, target ?? "", token)));
-            library.AddAction(new LinuxAction(repair.Id + ".change", repair.Risk, picked, system, target => repair.Steps.Change(system, target)));
+            library.AddAction(new LinuxAction(repair, picked, system));
         }
         return library;
     }
@@ -87,7 +91,7 @@ public static class LinuxRepairs
             TargetParameter = offered && repair.Choice is not null ? Target : null,
             Verify = new(repair.Id + ".proof", picked, LinuxCheck.Expect()),
             Risk = offered ? repair.Risk : RecipeRisk.ReadOnly,
-            RequiresElevation = offered,
+            RequiresElevation = offered && !repair.Personal,
             RequiresExplicitOptions = repair.Choice is not null,
             InspectionTimeout = repair.Patience
         };
@@ -117,18 +121,18 @@ internal sealed class RepairProbe(string name, IReadOnlyList<PrimitiveParameter>
 }
 
 /// <summary>Runs one tool that changes something, once, waits for its end, and reports what is certain about it: not started, finished or failed.</summary>
-internal sealed class LinuxAction(string name, RecipeRisk risk, IReadOnlyList<PrimitiveParameter> parameters, ILinuxSystem system, Func<string, ToolCall> call) : IActionPrimitive
+internal sealed class LinuxAction(LinuxRepair repair, IReadOnlyList<PrimitiveParameter> parameters, ILinuxSystem system) : IActionPrimitive
 {
-    public string Name => name;
+    public string Name => repair.Id + ".change";
     public IReadOnlyList<PrimitiveParameter> Parameters => parameters;
-    public RecipeRisk Risk => risk;
-    public bool RequiresElevation => true;
+    public RecipeRisk Risk => repair.Risk;
+    public bool RequiresElevation => !repair.Personal;
 
     public async Task<ActionResult> ExecuteAsync(IReadOnlyDictionary<string, string> parameters, TimeSpan timeout, IProgress<string>? progress, CancellationToken token)
     {
         if (token.IsCancellationRequested) throw new ToolStartCanceledException(token);
         // Every exit code is looked at here, because a tool that failed may still have changed something.
-        var change = call(parameters.GetValueOrDefault("target", ""));
+        var change = repair.Steps.Change(system, parameters.GetValueOrDefault("target", ""));
         change = change with { Changes = true, Expected = [], Limit = timeout, TakesLong = () => progress?.Report(change.Tool + " takes longer than usual. KillerBench waits for it, because stopping it could do damage.") };
         try
         {

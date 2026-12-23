@@ -15,6 +15,7 @@ internal static class LinuxRepairCommandChecks
             await PreviewAsync(folder);
             await RepairAsync(folder);
             await PickAsync(folder);
+            await PersonalAsync(folder);
             await ReviewAsync(folder);
             await EndsAsync(folder);
             await DeeperAsync(folder);
@@ -87,6 +88,34 @@ internal static class LinuxRepairCommandChecks
         LinuxSample.Require(code == 3 && text.Contains("Restart a failed service: " + Service, StringComparison.Ordinal), "The review says which one it was: " + text);
     }
 
+    // What is the person's own needs no password, neither for the repair nor for its record.
+    private static async Task PersonalAsync(string folder)
+    {
+        var helper = new PlayedHelper(LinuxRepairChecks.Off(), Path.Combine(folder, "personal")) { End = HelperEnd.Dismissed };
+        string[] repair = ["repair", LinuxPersonalRepairChecks.SignIn, "--option", "file=.Xauthority"];
+        var (code, text, error) = await RunAsync(LinuxPersonalRepairChecks.Movable(), helper, repair);
+        LinuxSample.Require(code == 0 && text.Contains("mv ~/.Xauthority.killerbench-old ~/.Xauthority", StringComparison.Ordinal) && text.Contains("needs no password", StringComparison.Ordinal), "The preview shows the way back: " + code + text + error);
+        (code, text, error) = await RunAsync(LinuxPersonalRepairChecks.Movable(), helper, [.. repair, "--execute"]);
+        LinuxSample.Require(code == 0 && helper.Asked.Count == 0 && text.Contains("Repaired. ", StringComparison.Ordinal), "It is repaired without asking for a password: " + code + text + error);
+
+        (code, text, error) = await RunAsync(LinuxPersonalRepairChecks.Movable(moves: false), helper, [.. repair, "--execute"]);
+        LinuxSample.Require(code == 3 && helper.Asked.Count == 0 && text.Contains("killerbench-cli review", StringComparison.Ordinal), "What isn't proven leads to the review: " + code + text + error);
+        // The person's own record is shown even when they don't enter the password for the others.
+        (code, text, error) = await RunAsync(LinuxPersonalRepairChecks.Movable(), helper, "review");
+        LinuxSample.Require(code == 3 && helper.Asked.Count == 1 && text.Contains("Move a blocking sign-in file aside: .Xauthority", StringComparison.Ordinal) && error.Contains("only with the password", StringComparison.Ordinal), "The own record is listed first: " + code + text + error);
+        string look = Words(text, "review ");
+        (code, text, error) = await RunAsync(LinuxPersonalRepairChecks.Movable(), helper, look.Split(' '));
+        LinuxSample.Require(code == 3 && helper.Asked.Count == 1, "Looking at it needs none: " + code + text + error);
+        (code, text, error) = await RunAsync(LinuxPersonalRepairChecks.Movable(), helper, Words(text, "--close ").Split(' '));
+        LinuxSample.Require(code == 0 && helper.Asked.Count == 1 && text.Contains("closed", StringComparison.Ordinal), "Nor does closing it: " + code + text + error);
+
+        static string Words(string text, string part)
+        {
+            string line = text.Split('\n').Select(line => line.Trim()).Single(line => line.Contains("killerbench-cli ", StringComparison.Ordinal) && line.Contains(part, StringComparison.Ordinal));
+            return line[(line.IndexOf("killerbench-cli ", StringComparison.Ordinal) + "killerbench-cli ".Length)..];
+        }
+    }
+
     private static async Task ReviewAsync(string folder)
     {
         string own = Path.Combine(folder, "b");
@@ -155,13 +184,15 @@ internal static class LinuxRepairCommandChecks
     private static async Task<(int Code, string Text, string Error)> RunAsync(RecordedLinux computer, PlayedHelper helper, CancellationToken token, params string[] arguments)
     {
         StringWriter output = new(), error = new();
-        int code = await LinuxCommands.RunAsync(arguments, computer, helper, output, error, token);
+        int code = await LinuxCommands.RunAsync(arguments, computer, new RepairHands(computer, helper, helper.Own), output, error, token);
         return (code, output.ToString(), error.ToString());
     }
 
     /// <summary>Runs both stages of the real helper here, on the recorded computer as root sees it.</summary>
     private sealed class PlayedHelper(RecordedLinux root, string folder) : IHelper
     {
+        /// <summary>Where the person's own records are, apart from those of root.</summary>
+        public string Own => Path.Combine(folder, "own");
         public List<string> Asked { get; } = [];
         public HelperEnd End { get; init; } = HelperEnd.Answered;
         public CancellationTokenSource? Stop { get; init; }

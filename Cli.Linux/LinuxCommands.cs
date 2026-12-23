@@ -26,9 +26,9 @@ internal static class LinuxCommands
 
     private static string Version => typeof(LinuxCommands).Assembly.GetName().Version?.ToString(3) ?? "unknown";
 
-    public static async Task<int> RunAsync(string[] arguments, ILinuxSystem system, IHelper helper, TextWriter output, TextWriter error, CancellationToken token)
+    public static async Task<int> RunAsync(string[] arguments, ILinuxSystem system, RepairHands hands, TextWriter output, TextWriter error, CancellationToken token)
     {
-        var repairs = new RepairCommands(system, helper, output, error, token);
+        var repairs = new RepairCommands(system, hands, output, error, token);
         try
         {
             return arguments switch

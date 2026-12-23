@@ -6,7 +6,7 @@ using KillerBench.Engine.Linux;
 namespace KillerBench.Cli.Linux;
 
 /// <summary>Everything that needs root. As on Windows, a repair only shows what it would do until "--execute" stands behind it.</summary>
-internal sealed class RepairCommands(ILinuxSystem system, IHelper helper, TextWriter output, TextWriter error, CancellationToken token)
+internal sealed class RepairCommands(ILinuxSystem system, RepairHands hands, TextWriter output, TextWriter error, CancellationToken token)
 {
     private const string Program = "killerbench-cli ";
 
@@ -42,12 +42,12 @@ internal sealed class RepairCommands(ILinuxSystem system, IHelper helper, TextWr
             output.WriteLine("KillerBench doesn't repair this here. Nothing was changed.");
             return 3;
         }
-        output.WriteLine("  What it does: " + repair.Effects);
+        output.WriteLine("  What it does: " + repair.Effects + (repair.Personal ? " It needs no password." : ""));
         output.WriteLine("  It counts as repaired when " + repair.Scope + ".");
         if (repair.Undo is { } undo) output.WriteLine("  Take it back with: " + undo(repair.Choice is { } picked ? options[picked.Option] : ""));
         if (!execute) { output.WriteLine("Nothing was changed. Repair it with: " + Program + string.Join(' ', ["repair", id, .. options.Select(option => "--option " + ShellText.Quote(option.Key + "=" + option.Value)), "--execute"])); return 0; }
 
-        var answer = await helper.AskAsync(new(HelperRequest.CurrentVersion, HelperTask.Repair) { Repair = id, Options = options.Count > 0 ? options : null, Confirmed = preview.Confirmation }, new Said(error), token).ConfigureAwait(false);
+        var answer = await hands.AskAsync(new(HelperRequest.CurrentVersion, HelperTask.Repair) { Repair = id, Options = options.Count > 0 ? options : null, Confirmed = preview.Confirmation }, new Said(error), token).ConfigureAwait(false);
         if (answer.Reply?.Repair is not { } done)
         {
             if (answer.Kind is HelperEnd.GoesOn or HelperEnd.Lost) error.WriteLine(answer.Explain() + " See: " + Program + "review");
@@ -63,7 +63,7 @@ internal sealed class RepairCommands(ILinuxSystem system, IHelper helper, TextWr
         if (rest.Length == 0) return await RecordsAsync().ConfigureAwait(false);
         if (rest is not ([_] or [_, "--close", _]) || rest.Where((_, at) => at != 1).Any(name => name.Length != 64 || !name.All(char.IsAsciiHexDigitUpper))) throw new UsageException("The names of the open repairs come from: " + Program + "review");
         bool close = rest.Length == 3;
-        var answer = await helper.AskAsync(new(HelperRequest.CurrentVersion, close ? HelperTask.Close : HelperTask.Review) { Record = rest[0], Fingerprint = close ? rest[2] : null }, null, token).ConfigureAwait(false);
+        var answer = await hands.AskAsync(new(HelperRequest.CurrentVersion, close ? HelperTask.Close : HelperTask.Review) { Record = rest[0], Fingerprint = close ? rest[2] : null }, null, token).ConfigureAwait(false);
         if (answer.Reply is { Closed: { } closed })
         {
             output.WriteLine(closed switch
@@ -87,7 +87,7 @@ internal sealed class RepairCommands(ILinuxSystem system, IHelper helper, TextWr
     {
         string[] names = [.. own.Checks.Select(check => check.Id).Where(DeeperLook.Needs)];
         if (system.IsRoot || names.Length == 0) return own;
-        var answer = await helper.AskAsync(new(HelperRequest.CurrentVersion, HelperTask.Deeper) { Checks = names }, null, token).ConfigureAwait(false);
+        var answer = await hands.AskAsync(new(HelperRequest.CurrentVersion, HelperTask.Deeper) { Checks = names }, null, token).ConfigureAwait(false);
         if (answer.Reply?.Scan is not { } root)
         {
             error.WriteLine((answer.Reply?.Text ?? answer.Explain()) + " These are the answers without root.");
@@ -105,17 +105,31 @@ internal sealed class RepairCommands(ILinuxSystem system, IHelper helper, TextWr
 
     private async Task<int> RecordsAsync()
     {
-        var answer = await helper.AskAsync(new(HelperRequest.CurrentVersion, HelperTask.Records), null, token).ConfigureAwait(false);
-        if (answer.Reply?.Records is not { } records) return Unanswered(answer);
-        if (records.Count == 0) { output.WriteLine("No repair is open."); return 0; }
-        output.WriteLine("These repairs were started, and nothing has confirmed them:");
+        // The person's own ones come first, because they need no password.
+        var own = hands.Own();
+        List(own);
+        var answer = await hands.AskAsync(new(HelperRequest.CurrentVersion, HelperTask.Records), null, token).ConfigureAwait(false);
+        if (answer.Reply?.Records is { } others)
+        {
+            List(others);
+            if (own.Count + others.Count == 0) output.WriteLine("No repair is open.");
+            return own.Count + others.Count == 0 ? 0 : 3;
+        }
+        int unanswered = Unanswered(answer);
+        if (own.Count == 0) return unanswered;
+        error.WriteLine("Whether repairs of the system are open shows only with the password.");
+        return 3;
+    }
+
+    private void List(IReadOnlyList<RecordAnswer> records)
+    {
+        if (records.Count > 0) output.WriteLine("These repairs were started, and nothing has confirmed them:");
         foreach (var record in records)
         {
             output.WriteLine("  " + (record.Repair is null ? "A damaged record" : LinuxRepairs.Find(record.Repair)?.Title ?? record.Repair) + (record.Target is null ? "" : ": " + record.Target) + (record.StartedUtc is { } started ? FormattableString.Invariant($", started {started:yyyy-MM-dd HH:mm} UTC") : "") +
                 (record.InUse ? ", still running" : record.State == OpenRepairState.WaitsForRestart ? ", waits for a restart" : ""));
             output.WriteLine("    " + Program + "review " + record.Id);
         }
-        return 3;
     }
 
     private int Unanswered(HelperAnswer answer)
