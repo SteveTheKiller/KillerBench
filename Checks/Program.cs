@@ -252,6 +252,8 @@ internal static class Program
             if (args is ["--only", "check-tabs"]) return IsolatedDesktop.Run("--isolated-check-tabs");
             if (args is ["--isolated-rail-menu-geometry"]) return RailMenuGeometryChecks.Run();
             if (args is ["--only", "rail-menu-geometry"]) return IsolatedDesktop.Run("--isolated-rail-menu-geometry");
+            if (args is ["--isolated-machine-picture-direction"]) return MachinePictureDirectionChecks.Run();
+            if (args is ["--only", "machine-picture-direction"]) return IsolatedDesktop.Run("--isolated-machine-picture-direction");
             if (args is ["--isolated-wheel-scroll"]) return WheelScrollChecks.Run();
             if (args is ["--only", "wheel-scroll"]) { WheelScrollChecks.Startup(); return IsolatedDesktop.Run("--isolated-wheel-scroll"); }
             if (args is ["--only", "release-updates"]) { ReleaseUpdateChecks.Run(); return 0; }
@@ -719,6 +721,7 @@ internal static class Program
             window.Left = SystemParameters.VirtualScreenLeft + 100;
             window.UpdateLayout();
             RailMenuGeometryChecks.Run(window);
+            MachinePictureDirectionChecks.Marked(null);
             window.Left = SystemParameters.VirtualScreenLeft - 2000;
             var workspace = (FrameworkElement)window.FindName("ScaleHost");
             foreach (double insetScale in new[] { .7, 1d, 1.5, 2.5 })

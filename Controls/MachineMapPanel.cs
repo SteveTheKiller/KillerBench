@@ -117,7 +117,18 @@ public sealed class MachineMapPanel : Panel
         var formatted = new FormattedText(text, CultureInfo.InvariantCulture, FlowDirection.LeftToRight,
             new Typeface(new FontFamily("Segoe UI"), FontStyles.Normal, bold ? FontWeights.SemiBold : FontWeights.Normal, FontStretches.Normal),
             size, brush, VisualTreeHelper.GetDpi(this).PixelsPerDip);
-        dc.DrawText(formatted, new Point(center ? x - formatted.Width / 2 : x, y - formatted.Baseline));
+        double left = center ? x - formatted.Width / 2 : x;
+        Upright(dc, left + formatted.Width / 2, () => dc.DrawText(formatted, new Point(left, y - formatted.Baseline)));
+    }
+
+    // WPF turns the whole picture around in a right-to-left language, so the tower stands on the left. Words, and marks that
+    // only make sense one way around, are turned back about their own middle.
+    private void Upright(DrawingContext dc, double middle, Action draw)
+    {
+        bool turned = FlowDirection == FlowDirection.RightToLeft;
+        if (turned) dc.PushTransform(new ScaleTransform(-1, 1, middle, 0));
+        draw();
+        if (turned) dc.Pop();
     }
 
     protected override void OnRender(DrawingContext dc)
@@ -160,7 +171,8 @@ public sealed class MachineMapPanel : Panel
         var updates = Parts["Updates"];
         Window(dc, updates, "Windows Update");
         dc.DrawEllipse(null, Line(Blue, 4), new Point(updates.X + 34, updates.Y + 76), 18, 18);
-        dc.DrawGeometry(Blue, null, Geometry.Parse($"M{updates.X + 46},{updates.Y + 54} l8,0 l-2,10 z"));
+        // The arrow turns clockwise in every language.
+        Upright(dc, updates.X + 34, () => dc.DrawGeometry(Blue, null, Geometry.Parse($"M{updates.X + 46},{updates.Y + 54} l8,0 l-2,10 z")));
         dc.DrawRoundedRectangle(TitleBar, null, new Rect(updates.X + 64, updates.Y + 72, updates.Width - 80, 8), 4, 4);
         dc.DrawRoundedRectangle(Blue, null, new Rect(updates.X + 64, updates.Y + 72, (updates.Width - 80) * .3, 8), 4, 4);
 
@@ -185,7 +197,8 @@ public sealed class MachineMapPanel : Panel
                 g.LineTo(new Point(diagnostics.X + 12 + index * (diagnostics.Width - 24) / (ys.Length - 1), top + ys[index] * height), true, false);
         }
         trend.Freeze();
-        dc.DrawGeometry(null, Line(Orange, 3), trend);
+        // Time runs from left to right on a chart.
+        Upright(dc, diagnostics.X + diagnostics.Width / 2, () => dc.DrawGeometry(null, Line(Orange, 3), trend));
 
         // Onboarding: a setup checklist window.
         var onboarding = Parts["Onboarding"];
@@ -200,7 +213,7 @@ public sealed class MachineMapPanel : Panel
         var security = Parts["Security"];
         var shield = Geometry.Parse($"M{security.X + 19},{security.Y + 4} l14,6 v10 c0,9 -7,14 -14,17 c-7,-3 -14,-8 -14,-17 v-10 z");
         dc.DrawGeometry(Blue, null, shield);
-        dc.DrawGeometry(null, Line(Brushes.White, 2.5), Geometry.Parse($"M{security.X + 12},{security.Y + 20} l5,5 l9,-9"));
+        Upright(dc, security.X + 19, () => dc.DrawGeometry(null, Line(Brushes.White, 2.5), Geometry.Parse($"M{security.X + 12},{security.Y + 20} l5,5 l9,-9")));
     }
 
     private void DrawTower(DrawingContext dc)
