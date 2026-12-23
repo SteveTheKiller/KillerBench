@@ -1,42 +1,45 @@
+using System.Globalization;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 
 namespace KillerBench.Engine.Linux;
 
 /// <summary>Services and startup.</summary>
-internal static class ServiceChecks
+internal static partial class ServiceChecks
 {
     private const string Area = "Services and startup";
     /// <summary>Asking the log about each of a hundred failed services would take too long.</summary>
     private const int MostReasons = 10;
+    /// <summary>A service that restarted this often and did it again just now isn't settling down.</summary>
+    private const int ManyRestarts = 3, JustNowSeconds = 600;
+    /// <summary>From the kernel's start to the finished system, without the time the firmware takes.</summary>
+    private const int SlowStartSeconds = 60;
 
     public static IReadOnlyList<LinuxCheck> All { get; } =
     [
-        new("services.failed", Area, "Failed services", FailedAsync)
+        new("services.failed", Area, "Services", FailedAsync),
+        new("services.restarting", Area, "Service restarts", RestartingAsync),
+        new("services.timers", Area, "Timers", TimersAsync),
+        new("services.startup-time", Area, "Startup time", StartupTimeAsync),
+        new("services.autostart", Area, "Startup programs", AutostartAsync)
     ];
 
     // Disks and network shares that didn't mount are units too, so they show up here.
     private static async Task<PrimitiveResult> FailedAsync(ILinuxSystem system, CancellationToken token)
     {
         var found = new Evidence();
-        await found.ReadAsync(() => ReadAsync(own: false)).ConfigureAwait(false);
-        // Root has no session here, so a person's own services can only be read from their account.
-        if (!system.IsRoot) await found.ReadAsync(() => ReadAsync(own: true)).ConfigureAwait(false);
-        return found.Result(system.IsRoot ? (FormattableString)$"No system service has failed." : $"No service has failed.",
-            names => $"These didn't start or ended with an error: {names}.", $"See why with: systemctl status NAME");
-
-        async Task ReadAsync(bool own)
+        await EachScopeAsync(system, found, async own =>
         {
-            string[] scope = own ? ["--user"] : [];
-            var answer = await system.RunAsync(new("systemctl", [.. scope, "list-units", "--failed", "--output=json", "--no-pager"]), token).ConfigureAwait(false);
-            using var units = JsonDocument.Parse(answer.Output);
+            using var units = JsonDocument.Parse(await AskAsync(system, own, token, "list-units", "--failed", "--output=json", "--no-pager").ConfigureAwait(false));
             foreach (var unit in units.RootElement.EnumerateArray())
             {
-                string name = unit.GetProperty("unit").GetString() ?? throw new FormatException("A service without a name.");
-                string? about = unit.GetProperty("description").GetString();
+                string name = Text(unit, "unit"), about = Text(unit, "description");
                 string? last = found.Count < MostReasons ? await LastMessageAsync(name, own).ConfigureAwait(false) : null;
                 found.Found(own ? "user/" + name : name, name, last is null ? about : about + ". Last message: " + last);
             }
-        }
+        }).ConfigureAwait(false);
+        return found.Result(system.IsRoot ? (FormattableString)$"No system service has failed." : $"No service has failed.",
+            names => $"These didn't start or ended with an error: {names}.", $"See why with: systemctl status NAME");
 
         // Only an extra. The failed service counts with or without it.
         async Task<string?> LastMessageAsync(string unit, bool own)
@@ -50,4 +53,120 @@ internal static class ServiceChecks
             catch (IncompleteException) { return null; }
         }
     }
+
+    private static async Task<PrimitiveResult> RestartingAsync(ILinuxSystem system, CancellationToken token)
+    {
+        var found = new Evidence();
+        double uptime = double.Parse(system.ReadText("/proc/uptime").Split(' ')[0], CultureInfo.InvariantCulture);
+        await EachScopeAsync(system, found, async own =>
+        {
+            string text = await AskAsync(system, own, token, "show", "--type=service", "--property=Id,NRestarts,SubState,ExecMainStartTimestampMonotonic", "--no-pager", "*.service").ConfigureAwait(false);
+            foreach (var service in Blocks(text))
+            {
+                // The sign-in prompt of a text console starts again after every sign-out. That is how it should be.
+                if (!service.TryGetValue("Id", out string? name) || name.Contains("getty", StringComparison.Ordinal)) continue;
+                int restarts = int.Parse(service["NRestarts"], CultureInfo.InvariantCulture);
+                double started = long.Parse(service["ExecMainStartTimestampMonotonic"], CultureInfo.InvariantCulture) / 1_000_000d;
+                if (restarts >= ManyRestarts && (service["SubState"] == "auto-restart" || service["SubState"] == "running" && uptime - started < JustNowSeconds))
+                    found.Found(own ? "user/" + name : name, name, "Restarted " + restarts + " times");
+            }
+        }).ConfigureAwait(false);
+        return found.Result($"No service is caught in restarts.", names => $"These stop and start again and again: {names}.", $"See why with: journalctl -u NAME -b");
+    }
+
+    private static async Task<PrimitiveResult> TimersAsync(ILinuxSystem system, CancellationToken token)
+    {
+        var found = new Evidence();
+        await EachScopeAsync(system, found, async own =>
+        {
+            using var timers = JsonDocument.Parse(await AskAsync(system, own, token, "list-timers", "--all", "--output=json", "--no-pager").ConfigureAwait(false));
+            var jobs = timers.RootElement.EnumerateArray().Select(timer => (Timer: Text(timer, "unit"), Job: Text(timer, "activates"))).ToArray();
+            if (jobs.Length == 0) return;
+            var results = Blocks(await AskAsync(system, own, token, ["show", .. jobs.Select(job => job.Job), "--property=Id,Result", "--no-pager"]).ConfigureAwait(false))
+                .ToDictionary(block => block["Id"], block => block.GetValueOrDefault("Result", "success"), StringComparer.Ordinal);
+            foreach (var (timer, job) in jobs)
+                if (results.GetValueOrDefault(job, "success") is not "success" and var how) found.Found(own ? "user/" + timer : timer, timer, job + " ended with: " + how);
+        }).ConfigureAwait(false);
+        return found.Result($"Every job that runs on a timer ended well the last time.", names => $"The last run of these ended with an error: {names}.", $"See why with: journalctl -u NAME -b");
+    }
+
+    private static async Task<PrimitiveResult> StartupTimeAsync(ILinuxSystem system, CancellationToken token)
+    {
+        var time = await system.RunAsync(new("systemd-analyze", "time", "--no-pager"), token).ConfigureAwait(false);
+        double seconds = StartPart().Matches(time.Output).Where(part => part.Groups[2].Value is "kernel" or "initrd" or "userspace").Sum(part => Seconds(part.Groups[1].Value));
+        if (seconds <= 0) throw new FormatException(time.Output.Split('\n')[0]);
+        if (seconds < SlowStartSeconds) return Evidence.Good($"The system started in {seconds:0} seconds.");
+        var found = new Evidence();
+        var chain = await system.RunAsync(new("systemd-analyze", "critical-chain", "--no-pager"), token).ConfigureAwait(false);
+        foreach (var step in ChainStep().Matches(chain.Output).Select(step => (Unit: step.Groups[1].Value, Took: Seconds(step.Groups[2].Value))).Where(step => step.Took >= 1).OrderByDescending(step => step.Took).Take(10))
+            found.Found(step.Unit, detail: FormattableString.Invariant($"{step.Took:0} seconds"));
+        return found.Count == 0 ? Evidence.Bad($"The system needed {seconds:0} seconds to start.")
+            : found.Result($"", names => $"The system needed {seconds:0} seconds to start. It waited longest for: {names}.", $"Look at the whole order with: systemd-analyze critical-chain");
+    }
+
+    private static Task<PrimitiveResult> AutostartAsync(ILinuxSystem system, CancellationToken token)
+    {
+        var found = new Evidence();
+        // A person's own file replaces the system's file of the same name.
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        foreach (string folder in new[] { system.Home + "/.config/autostart", "/etc/xdg/autostart" })
+            found.Read(() =>
+            {
+                foreach (string file in system.List(folder).Where(name => name.EndsWith(".desktop", StringComparison.Ordinal) && seen.Add(name)))
+                    found.Read(() => Look(folder + "/" + file));
+            });
+        return Task.FromResult(found.Result($"Every startup program is there.", names => $"These are set to start with the desktop, and their program is gone: {names}.",
+            $"Remove them in the desktop's startup settings, or delete the file that is named."));
+
+        void Look(string path)
+        {
+            var entry = DesktopEntry.Read(system.ReadText(path));
+            if (entry.GetValueOrDefault("Hidden") == "true" || entry.GetValueOrDefault("X-GNOME-Autostart-enabled") == "false" || !entry.TryGetValue("Exec", out string? command)) return;
+            // A file with TryExec says itself that its program may be missing.
+            if (entry.ContainsKey("TryExec")) return;
+            string? program = DesktopEntry.Program(command);
+            if (program is not null && !Programs.Exists(system, program)) found.Found(path, entry.GetValueOrDefault("Name") ?? Path.GetFileName(path), program + " isn't there");
+        }
+    }
+
+    /// <summary>The system's services, and the person's own ones. Root has no session here, so theirs can only be read from their account.</summary>
+    private static async Task EachScopeAsync(ILinuxSystem system, Evidence found, Func<bool, Task> read)
+    {
+        await found.ReadAsync(() => read(false)).ConfigureAwait(false);
+        if (!system.IsRoot) await found.ReadAsync(() => read(true)).ConfigureAwait(false);
+    }
+
+    private static async Task<string> AskAsync(ILinuxSystem system, bool own, CancellationToken token, params string[] arguments) =>
+        (await system.RunAsync(new("systemctl", own ? ["--user", .. arguments] : arguments), token).ConfigureAwait(false)).Output;
+
+    /// <summary>The answer of "systemctl show": one block of NAME=VALUE lines for each unit.</summary>
+    internal static IEnumerable<Dictionary<string, string>> Blocks(string text)
+    {
+        foreach (string block in text.Split("\n\n", StringSplitOptions.RemoveEmptyEntries))
+        {
+            var values = new Dictionary<string, string>(StringComparer.Ordinal);
+            foreach (string line in block.Split('\n'))
+                if (line.Split('=', 2) is [var name, var value]) values[name] = value;
+            if (values.Count > 0) yield return values;
+        }
+    }
+
+    private static string Text(JsonElement element, string name) => element.GetProperty(name).GetString() ?? throw new FormatException(name + " is empty.");
+
+    /// <summary>"1min 33.504s" and "850ms", as systemd writes them.</summary>
+    private static double Seconds(string text) => text.Split(' ', StringSplitOptions.RemoveEmptyEntries).Sum(part => part switch
+    {
+        [.. var number, 'm', 's'] => double.Parse(number, CultureInfo.InvariantCulture) / 1000,
+        [.. var number, 'u', 's'] => double.Parse(number, CultureInfo.InvariantCulture) / 1_000_000,
+        [.. var number, 'm', 'i', 'n'] => double.Parse(number, CultureInfo.InvariantCulture) * 60,
+        [.. var number, 's'] => double.Parse(number, CultureInfo.InvariantCulture),
+        [.. var number, 'h'] => double.Parse(number, CultureInfo.InvariantCulture) * 3600,
+        _ => throw new FormatException("'" + part + "' is not a length of time.")
+    });
+
+    [GeneratedRegex(@"((?:\d[\d.]*(?:h|min|s|ms|us) ?)+)\((\w+)\)")]
+    private static partial Regex StartPart();
+
+    [GeneratedRegex(@"([A-Za-z0-9:_.\\@-]+) @(?:\d[\d.]*(?:h|min|s|ms|us) ?)+\+((?:\d[\d.]*(?:h|min|s|ms|us) ?)+)")]
+    private static partial Regex ChainStep();
 }
