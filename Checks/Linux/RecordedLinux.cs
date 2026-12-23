@@ -9,7 +9,8 @@ internal sealed class RecordedLinux : ILinuxSystem
     private readonly Dictionary<string, FileFacts> facts = new(StringComparer.Ordinal);
     private readonly Dictionary<string, DiskSpace> spaces = new(StringComparer.Ordinal);
     private readonly HashSet<string> denied = new(StringComparer.Ordinal);
-    private readonly HashSet<string> tools = new(StringComparer.Ordinal);
+    private readonly HashSet<string> lost = new(StringComparer.Ordinal);
+    private readonly HashSet<string> tools =new(StringComparer.Ordinal);
     private readonly Dictionary<string, Func<ToolText>> answers = new(StringComparer.Ordinal);
 
     public bool IsRoot { get; init; }
@@ -21,6 +22,8 @@ internal sealed class RecordedLinux : ILinuxSystem
 
     public RecordedLinux File(string path, string text) { texts[path] = text; return this; }
     public RecordedLinux Link(string path, string target) { links[path] = target; return this; }
+    /// <summary>A link to something that isn't there.</summary>
+    public RecordedLinux LostLink(string path, string target) { lost.Add(path); return Link(path, target); }
     public RecordedLinux Fact(string path, FileFacts about) { facts[path] = about; return this; }
     public RecordedLinux Space(string mount, DiskSpace space) { spaces[mount] = space; return this; }
     public RecordedLinux Deny(string path) { denied.Add(path); return this; }
@@ -59,7 +62,7 @@ internal sealed class RecordedLinux : ILinuxSystem
 
     public bool CanRead(string path) => !denied.Contains(path) && texts.ContainsKey(path);
 
-    public bool Exists(string path) => texts.ContainsKey(path) || links.ContainsKey(path) || facts.ContainsKey(path) || List(path).Count > 0;
+    public bool Exists(string path) => !lost.Contains(path) && (texts.ContainsKey(path) || links.ContainsKey(path) || facts.ContainsKey(path) || List(path).Count > 0);
 
     public IReadOnlyList<string> List(string folder)
     {
