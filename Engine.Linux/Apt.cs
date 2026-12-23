@@ -53,6 +53,18 @@ internal static partial class Apt
             [.. Missing().Matches(answer.Error).Select(line => line.Groups[1].Value)]);
     }
 
+    /// <summary>
+    /// The packages whose files were cut off while dpkg wrote or removed them, of all or of those that are named. Setting everything
+    /// up does nothing for them. The first ones have to be installed again, and the others were on their way out, with or without their settings.
+    /// </summary>
+    public static async Task<(IReadOnlyList<string> Install, IReadOnlyList<string> Remove, bool WithSettings)> CutOffAsync(ILinuxSystem system, CancellationToken token, params string[] names)
+    {
+        var answer = await system.RunAsync(new("dpkg-query", ["--show", @"--showformat=${db:Status-Abbrev}|${binary:Package}\n", .. names]) { Expected = [0, 1] }, token).ConfigureAwait(false);
+        // iHR|nano: what is wanted, the state, and whether it has to come again. H is half installed.
+        var cut = answer.Output.Split('\n').Select(line => line.Split('|')).Where(words => words is [[_, 'H', ..] or [_, _, 'R', ..], { Length: > 0 }]).ToLookup(words => words[0][0], words => words[1]);
+        return ([.. cut.Where(group => group.Key is not ('r' or 'p')).SelectMany(group => group)], [.. cut['r'], .. cut['p']], !cut['r'].Any());
+    }
+
     /// <summary>True when dpkg was stopped while it wrote its own list. apt does nothing until dpkg has finished that. It counts the files that apt counts.</summary>
     public static bool Interrupted(ILinuxSystem system) => system.List("/var/lib/dpkg/updates").Any(name => name.All(char.IsAsciiDigit));
 

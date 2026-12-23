@@ -13,6 +13,7 @@ internal sealed class Evidence
     private readonly List<string> unread = [];
 
     public int Count => items.Count;
+    public IEnumerable<string> Values => items.Select(item => item.Value);
 
     public void Found(string value, string? label = null, string? detail = null) => items.Add(new(value, label ?? value) { Detail = detail });
 

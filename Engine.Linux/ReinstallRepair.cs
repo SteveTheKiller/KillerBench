@@ -35,7 +35,9 @@ internal static partial class ReinstallRepair
                 owners.AddRange(line[..line.IndexOf(": /", StringComparison.Ordinal)].Split(", "));
         }
         bool everything = (LinuxHost.Tested(system) & Startup) != 0;
-        ProbeChoice[] packages = [.. owners.Where(name => everything || !ForStarting().IsMatch(name)).GroupBy(name => name, StringComparer.Ordinal).Select(package => new ProbeChoice(package.Key, package.Key) { Detail = package.Count() == 1 ? "1 file" : package.Count() + " files" })];
+        // When the power went while dpkg wrote a package, the files that it still knows can all be right.
+        var cut = (await Apt.CutOffAsync(system, token).ConfigureAwait(false)).Install;
+        ProbeChoice[] packages = [.. cut.Concat(owners).Where(name => everything || !ForStarting().IsMatch(name)).GroupBy(name => name, StringComparer.Ordinal).Select(package => new ProbeChoice(package.Key, package.Key) { Detail = cut.Contains(package.Key) ? "its files were cut off" : package.Count() == 1 ? "1 file" : package.Count() + " files" })];
         return packages.Length > 0 ? Evidence.Fixable($"Packages with damaged or missing files: {packages.Length}.", packages)
             : files.Count > 0 ? Evidence.Bad($"Files are damaged or missing: {files.Count}. KillerBench doesn't put back what they belong to on this system.") : Evidence.Good($"Every program file is as its package brought it.");
     }
@@ -46,8 +48,8 @@ internal static partial class ReinstallRepair
         if (ForStarting().IsMatch(package) && (LinuxHost.Tested(system) & Startup) == 0) return Evidence.Bad($"The computer starts with {package}. That repair wasn't tried on this system.");
         if (Apt.Interrupted(system)) return Evidence.Bad($"The package manager was interrupted while it worked. That has to be finished first.", $"Finish it with: sudo dpkg --configure -a");
         var (files, _) = await PackageChecks.DamagedFilesAsync(system, package, token).ConfigureAwait(false);
-        if (files.Count == 0) return Evidence.Good($"Every file of {package} is as it was brought.");
-        string version = await VersionAsync(system, package, token).ConfigureAwait(false);
+        var (version, whole) = await InstalledAsync(system, package, token).ConfigureAwait(false);
+        if (files.Count == 0 && whole) return Evidence.Good($"Every file of {package} is as it was brought.");
         var plan = await Apt.PlanAsync(system, token, "install", "--reinstall", package + "=" + version).ConfigureAwait(false);
         // apt leaves out the system's own architecture, as in libc6 for libc6:amd64.
         string plain = package.Split(':')[0];
@@ -55,24 +57,26 @@ internal static partial class ReinstallRepair
         if (plan.Removes.Count > 0 || plan.Installs is not [var only] || only.Value != package + "=" + version && only.Value != plain + "=" + version)
             return Evidence.Bad($"apt would change more than {package}, so KillerBench leaves it to you: {string.Join(", ", plan.Installs.Select(item => item.Label).Concat(plan.Removes))}.", $"See everything it would do, without doing it: apt-get -s install --reinstall {package}={version}");
         if (Apt.FillsBoot(system, plan.Installs)) return PackageRepairs.FullBoot(system);
-        return Evidence.Fixable($"{package} {version} has damaged or missing files: {string.Join(", ", files.Take(5).Select(file => file.Path))}{(files.Count > 5 ? " and " + (files.Count - 5) + " more" : "")}.", [new(package + "=" + version, package) { Detail = version }]);
+        return Evidence.Fixable(whole ? $"{package} {version} has damaged or missing files: {string.Join(", ", files.Take(5).Select(file => file.Path))}{(files.Count > 5 ? " and " + (files.Count - 5) + " more" : "")}."
+            : (FormattableString)$"{package} {version} was cut off while its files were written.", [new(package + "=" + version, package) { Detail = version }]);
     }
 
     private static async Task<ToolCall> ChangeAsync(ILinuxSystem system, string package, CancellationToken token) =>
-        Apt.Change("apt-get", "install", "--reinstall", "--yes", "--no-remove", "--option", "Dpkg::Options::=--force-confold", package + "=" + await VersionAsync(system, package, token).ConfigureAwait(false));
+        Apt.Change("apt-get", "install", "--reinstall", "--yes", "--no-remove", "--option", "Dpkg::Options::=--force-confold", package + "=" + (await InstalledAsync(system, package, token).ConfigureAwait(false)).Version);
 
     private static async Task<PrimitiveResult> WholeAsync(ILinuxSystem system, string package, CancellationToken token)
     {
         var (files, complete) = await PackageChecks.DamagedFilesAsync(system, package, token).ConfigureAwait(false);
         if (files.Count > 0) return Evidence.Bad($"Still damaged or missing: {string.Join(", ", files.Take(5).Select(file => file.Path))}.");
+        if (!(await InstalledAsync(system, package, token).ConfigureAwait(false)).Whole) return Evidence.Bad($"The files of {package} were cut off again.");
         return complete ? Evidence.Good($"Every file of {package} is as it was brought.") : PrimitiveResult.Unavailable("Some files can only be read as root.");
     }
 
-    private static async Task<string> VersionAsync(ILinuxSystem system, string package, CancellationToken token)
+    private static async Task<(string Version, bool Whole)> InstalledAsync(ILinuxSystem system, string package, CancellationToken token)
     {
         string about = (await system.RunAsync(new("dpkg-query", "--show", "--showformat=${db:Status-Abbrev}|${Version}", package), token).ConfigureAwait(false)).Output.Trim();
-        // The second letter is the state, and i means that it is completely installed.
-        return about.Split('|') is [['i' or 'h', 'i', ..], { Length: > 0 } version] ? version : throw new FormatException("dpkg-query says '" + about + "' about " + package + ".");
+        // The second letter is the state: i is completely installed, and H is cut off in the middle.
+        return about.Split('|') is [['i' or 'h', 'i' or 'H', ..] state, { Length: > 0 } version] ? (version, state is [_, 'i', not 'R', ..]) : throw new FormatException("dpkg-query says '" + about + "' about " + package + ".");
     }
 
     [GeneratedRegex(@"[*?\[\]\\]")]

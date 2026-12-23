@@ -41,7 +41,13 @@ internal static partial class PackageChecks
         if (found.Count == 0 && !string.IsNullOrWhiteSpace(answer.Output)) throw new FormatException(answer.Output.Trim().Split('\n')[0]);
         const string Finish = "Finish the work with: sudo dpkg --configure -a";
         if (found.Count == 0 && Apt.Interrupted(system)) return Evidence.Bad($"The package manager was interrupted while it worked. Until that is finished, nothing can be installed or removed.", $"{Finish}");
-        return found.Result($"Every package is completely installed.", names => $"These packages were left half installed: {names}.", $"{Finish}");
+        var (install, remove, withSettings) = found.Count == 0 ? ([], [], false) : await Apt.CutOffAsync(system, token, [.. found.Values]).ConfigureAwait(false);
+        var steps = new List<string>();
+        if (install.Count > 0) steps.Add("Install these again, because their files were cut off: sudo apt-get install --reinstall " + string.Join(' ', install));
+        if (remove.Count > 0) steps.Add("Finish removing these: sudo dpkg " + (withSettings ? "--purge " : "--remove ") + string.Join(' ', remove));
+        if (steps.Count == 0) steps.Add(Finish);
+        else if (install.Count + remove.Count < found.Count) steps.Add("Finish the others with: sudo dpkg --configure -a");
+        return found.Result($"Every package is completely installed.", names => $"These packages were left half installed: {names}.", $"{string.Join(". ", steps)}");
     }
 
     private static Task<PrimitiveResult> DependenciesAsync(ILinuxSystem system, CancellationToken token)

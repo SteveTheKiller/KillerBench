@@ -53,11 +53,13 @@ internal static class LinuxPackageRepairChecks
     }
 
     internal const string Verify = "dpkg --verify", Library = "/usr/lib/x86_64-linux-gnu/libfoo.so.1";
+    private const string Version = "dpkg-query --show --showformat=${db:Status-Abbrev}|${Version} libfoo1:amd64";
     /// <summary>A computer with damaged files of three packages, as root sees it.</summary>
     internal static RecordedLinux Damaged(bool root, string about = LinuxRepairChecks.Trixie) => Apt(root, about)
         .Answer(Verify, "??5??????   /usr/bin/lpstat\nmissing     /usr/lib/cups/backend/usb\n??5?????? c /etc/cups/cupsd.conf\n??5??????   " + Library + "\n??5??????   /boot/vmlinuz-6.12.121+deb13-amd64\n", 1)
         .Answer("dpkg-query --search -- /usr/bin/lpstat /usr/lib/cups/backend/usb " + Library + " /boot/vmlinuz-6.12.121+deb13-amd64", "diversion by dash from: /bin/sh\ncups-client: /usr/bin/lpstat\ncups-client, cups-old: /usr/lib/cups/backend/usb\nlibfoo1:amd64: " + Library + "\nlinux-image-6.12.121+deb13-amd64: /boot/vmlinuz-6.12.121+deb13-amd64\n")
-        .Answer(Verify + " libfoo1:amd64", "??5??????   " + Library + "\n", 1).Answer("dpkg-query --show --showformat=${db:Status-Abbrev}|${Version} libfoo1:amd64", "ii |1.4-2")
+        .Answer(LinuxPackageChecks.States.TrimEnd(), "ii |cups-client\nii |cups-old\nii |libfoo1:amd64\nrc |old-game\n")
+        .Answer(Verify + " libfoo1:amd64", "??5??????   " + Library + "\n", 1).Answer(Version, "ii |1.4-2")
         .Answer("apt-get -s install --reinstall libfoo1:amd64=1.4-2", "0 upgraded, 0 newly installed, 1 reinstalled, 0 to remove and 3 not upgraded.\nInst libfoo1 [1.4-2] (1.4-2 Debian:13.2/stable [amd64])\nConf libfoo1 (1.4-2 Debian:13.2/stable [amd64])\n");
 
     private static async Task ReinstallAsync(string scratch)
@@ -84,6 +86,11 @@ internal static class LinuxPackageRepairChecks
             var refused = await desk.LookAsync(Damaged(true).Answer(Plan, plan, exit, error), Package);
             LinuxSample.Require(refused is { Outcome: RecipeRunOutcome.NeedsAttention, Confirmation: null }, why + " Then it isn't done: " + refused.Outcome + " " + refused.Detail);
         }
+        // The power went while its files were written. dpkg then finds nothing wrong with the files that it still knows, and only its list says so.
+        static RecordedLinux CutOff(bool root) => Damaged(root).Answer(Verify, "").Answer(Verify + " " + Package, "").Answer(LinuxPackageChecks.States.TrimEnd(), "ii |cups-client\niHR|libfoo1:amd64\npH |bc\n").Answer(Version, "iHR|1.4-2");
+        LinuxSample.Require((await desk.LookAsync(CutOff(true))).Choices is [{ Value: Package, Detail: "its files were cut off" }], "It can be picked, and a removal that was cut off can't.");
+        await desk.RepairedAsync(CutOff(true), CutOff(true).Change(Again, computer => computer.Answer(Version, "ii |1.4-2")), Again, Package);
+        await desk.UnprovenAsync(CutOff(true), CutOff(true).Change(Again, _ => { }), "cut off", Package);
         // A package that isn't damaged isn't installed again, whoever asks.
         var lie = Damaged(true).Answer(Verify + " " + Package, "");
         LinuxSample.Require((await desk.LieAsync(Damaged(true), lie, Package)).Repair?.Outcome == RecipeRunOutcome.Clear, "The helper looks for itself.");
@@ -125,7 +132,7 @@ internal static class LinuxPackageRepairChecks
     private static async Task FinishAsync(string scratch)
     {
         const string Id = "packages.finish-installs", Waiting = "Setting up cups (2.4.10-3+deb13u2) ...\nProcessing triggers for man-db (2.13.1-1) ...\n";
-        static RecordedLinux Cut(bool root, string waiting = Waiting, string error = "") => Apt(root).Answer("dpkg --audit", "The following packages have been unpacked but not yet configured.\n cups                 Common UNIX Printing System(tm)\n").Answer(Dry, waiting, 0, error);
+        static RecordedLinux Cut(bool root, string waiting = Waiting, string error = "") => Apt(root).Answer("dpkg --audit", "The following packages have been unpacked but not yet configured.\n cups                 Common UNIX Printing System(tm)\n").Answer(LinuxPackageChecks.States + "cups", "iU |cups\n").Answer(Dry, waiting, 0, error);
         await using var desk = new RepairSample(scratch, Id);
         var preview = await desk.LookAsync(Cut(false));
         LinuxSample.Require(preview.Changes is [{ Value: "cups=2.4.10-3+deb13u2", Label: "cups" }, { Label: "man-db" }], "It shows every package that will be set up: " + preview.Detail);

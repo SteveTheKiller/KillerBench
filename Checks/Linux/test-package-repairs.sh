@@ -103,6 +103,14 @@ damaged() {
     sudo rm /usr/bin/hello
     fixes "a missing file" packages.reinstall --option package=hello
     [ -x /usr/bin/hello ] && pass "the file is back" || fail "the file is back"
+    echo "== A package whose files were cut off"
+    # What dpkg's list says after the power went while it wrote the files. Hitting that moment for real would be luck.
+    sudo sed -i '/^Package: hello$/,/^$/ s/^Status: .*/Status: install reinstreq half-installed/' /var/lib/dpkg/status
+    is "it is cut off" iHR "$(state hello)"
+    run $cli check packages.unfinished
+    has "the check names the command that helps" "--reinstall hello" "$out"
+    fixes "a package that was cut off" packages.reinstall --option package=hello
+    is "dpkg says so" ii "$(state hello)"
     echo x | sudo tee -a /usr/lib/kb-half/program > /dev/null
     refuses "a version that no source has" "don't have kb-half" packages.reinstall --option package=kb-half
 }

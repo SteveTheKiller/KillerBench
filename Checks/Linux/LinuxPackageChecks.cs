@@ -10,7 +10,9 @@ internal static class LinuxPackageChecks
 {
     private const string AptNote = "NOTE: This is only a simulation!\n      apt-get needs root privileges for real execution.\nReading package lists...\nBuilding dependency tree...\nReading state information...\n";
     private const string DnfCheck = "dnf check", DnfUpdates = "dnf -C --setopt=cachedir=/var/cache/libdnf5 check-upgrade --json", RpmDependencies = "rpm -Va --nofiles --nodigest --nosignature";
-    private const string ZypperUpdates = "zypper --non-interactive --no-refresh --xmlout list-updates";
+    /// <summary>dpkg's question about the states of the packages that are named behind it, or without the space at its end, of all.</summary>
+    internal const string States = @"dpkg-query --show --showformat=${db:Status-Abbrev}|${binary:Package}\n ";
+    private const string ZypperUpdates ="zypper --non-interactive --no-refresh --xmlout list-updates";
 
     internal static async Task RunAsync()
     {
@@ -45,9 +47,17 @@ internal static class LinuxPackageChecks
             dpkg --configure <package> or the configure menu option in dselect:
              cups                 Common UNIX Printing System(tm) - PPD/driver support, web
 
-            """), Id);
-        LinuxSample.Is(broken, CheckStatus.Problem, "tzdata, cups");
-        LinuxSample.Require(broken.Next?.Contains("dpkg --configure -a", StringComparison.Ordinal) == true, "The command that finishes the work is shown.");
+            The following packages are only half installed, due to problems during
+            installation.  The installation can probably be completed by retrying it;
+            the packages can be removed using dselect or dpkg --remove:
+             linux-image-6.12.90+deb13-amd64 Linux 6.12 for 64-bit PCs (signed)
+
+            """).Answer(States + "tzdata cups linux-image-6.12.90+deb13-amd64", "iHR|tzdata\niF |cups\npH |linux-image-6.12.90+deb13-amd64\n"), Id);
+        LinuxSample.Is(broken, CheckStatus.Problem, "tzdata, cups, linux-image-6.12.90+deb13-amd64");
+        // Setting everything up does nothing for a package whose files were cut off. It has to be brought again, or taken away when that is what was cut off.
+        LinuxSample.Require(broken.Next is "Install these again, because their files were cut off: sudo apt-get install --reinstall tzdata. Finish removing these: sudo dpkg --purge linux-image-6.12.90+deb13-amd64. Finish the others with: sudo dpkg --configure -a", "Each kind has its own way out: " + broken.Next);
+        var simple = await LinuxSample.CheckAsync(Apt().Answer("dpkg --audit", "The following packages have been unpacked but not yet configured.\n cups                 Common UNIX Printing System(tm)\n").Answer(States + "cups", "iU |cups\n"), Id);
+        LinuxSample.Require(simple.Next is "Finish the work with: sudo dpkg --configure -a", "Usually one command is enough: " + simple.Next);
         LinuxSample.Is(await LinuxSample.CheckAsync(Dnf(), Id), CheckStatus.NotPresent);
         LinuxSample.Is(await LinuxSample.CheckAsync(Working(Apt()), Id), CheckStatus.Incomplete, "apt-get is working");
     }
