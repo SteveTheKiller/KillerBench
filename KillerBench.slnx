@@ -5,4 +5,5 @@
   <Project Path="Engine.Windows/KillerBench.Engine.Windows.csproj" />
   <Project Path="Cli/KillerBench.Cli.csproj" />
   <Project Path="Checks/KillerBench.Checks.csproj" />
+  <Project Path="Checks/Portable/KillerBench.Checks.Portable.csproj" />
 </Solution>

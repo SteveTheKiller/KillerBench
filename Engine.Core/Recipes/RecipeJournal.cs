@@ -31,7 +31,6 @@ public sealed class MemoryRecipeJournal : IRecipeJournal
 /// <summary>Appends one JSON object per line to a file, flushing each write.</summary>
 public sealed class FileRecipeJournal(string path) : IRecipeJournal
 {
-    private static readonly JsonSerializerOptions Options = new(JsonSerializerDefaults.General) { Converters = { new System.Text.Json.Serialization.JsonStringEnumConverter() } };
     private readonly SemaphoreSlim gate = new(1, 1);
 
     public string Path { get; } = string.IsNullOrWhiteSpace(path) ? throw new ArgumentException("Journal path is required.", nameof(path)) : path;
@@ -39,7 +38,7 @@ public sealed class FileRecipeJournal(string path) : IRecipeJournal
     public async Task RecordAsync(RecipeJournalEntry entry, CancellationToken token)
     {
         ArgumentNullException.ThrowIfNull(entry);
-        string line = JsonSerializer.Serialize(entry, Options) + "\n";
+        string line = JsonSerializer.Serialize(entry, RecipeJournalJson.Default.RecipeJournalEntry) + "\n";
         await gate.WaitAsync(token).ConfigureAwait(false);
         try
         {

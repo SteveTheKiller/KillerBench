@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
@@ -8,22 +9,36 @@ public static class RecipePackJson
 {
     public const int MaximumBytes = 8 * 1024 * 1024;
 
-    public static readonly JsonSerializerOptions Options = new(JsonSerializerDefaults.General)
+    internal const string NeedsReflection = "Loading a pack keeps the defaults of values it leaves out, which takes reflection. A native build uses its built-in packs.";
+
+    /// <summary>The rules every pack, problem catalog and run report is read and written with.</summary>
+    public static JsonSerializerOptions Options
     {
-        WriteIndented = true,
-        PropertyNamingPolicy = null,
-        DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
-        UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
-        AllowDuplicateProperties = false,
-        Converters = { new JsonStringEnumConverter() }
-    };
+        [RequiresUnreferencedCode(NeedsReflection), RequiresDynamicCode(NeedsReflection)]
+        get => Reflected.Options;
+    }
+
+    [RequiresUnreferencedCode(NeedsReflection), RequiresDynamicCode(NeedsReflection)]
+    private static class Reflected
+    {
+        internal static readonly JsonSerializerOptions Options = new(JsonSerializerDefaults.General)
+        {
+            WriteIndented = true,
+            PropertyNamingPolicy = null,
+            DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
+            UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
+            AllowDuplicateProperties = false,
+            Converters = { new JsonStringEnumConverter() }
+        };
+    }
 
     public static string Serialize(RecipePack pack)
     {
         ArgumentNullException.ThrowIfNull(pack);
-        return JsonSerializer.Serialize(pack, Options);
+        return JsonSerializer.Serialize(pack, PackJson.Default.RecipePack);
     }
 
+    [RequiresUnreferencedCode(NeedsReflection), RequiresDynamicCode(NeedsReflection)]
     public static RecipePack Deserialize(string json)
     {
         ArgumentNullException.ThrowIfNull(json);
@@ -34,6 +49,7 @@ public static class RecipePackJson
         return pack ?? throw new InvalidDataException("Recipe pack JSON is empty.");
     }
 
+    [RequiresUnreferencedCode(NeedsReflection), RequiresDynamicCode(NeedsReflection)]
     public static async Task<RecipePack> LoadAsync(string path, CancellationToken token = default)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(path);

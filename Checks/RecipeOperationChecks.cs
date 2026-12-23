@@ -1,6 +1,5 @@
 using System.Diagnostics;
 using System.IO;
-using System.Reflection;
 using KillerBench.Engine.Core.Primitives;
 using KillerBench.Engine.Core.Recipes;
 
@@ -141,9 +140,11 @@ internal static class RecipeOperationChecks
 
     private static Process StartChild(string root)
     {
-        var info = new ProcessStartInfo(Environment.ProcessPath!) { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true };
-        if (string.Equals(Path.GetFileNameWithoutExtension(Environment.ProcessPath), "dotnet", StringComparison.OrdinalIgnoreCase))
-            info.ArgumentList.Add(Assembly.GetEntryAssembly()!.Location);
+        string program = Environment.ProcessPath ?? throw new Exception("The path of the running check program is unknown.");
+        var info = new ProcessStartInfo(program) { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true };
+        // Started as "dotnet checks.dll", the first argument is the program file. Built as one program there is none to pass on.
+        if (string.Equals(Path.GetFileNameWithoutExtension(program), "dotnet", StringComparison.OrdinalIgnoreCase))
+            info.ArgumentList.Add(Environment.GetCommandLineArgs()[0]);
         info.ArgumentList.Add("--recipe-operation-child");
         info.ArgumentList.Add(root);
         return Process.Start(info) ?? throw new Exception("The fixture child could not start.");

@@ -103,6 +103,10 @@ internal static class RecipePackChecks
         var restored = RecipePackJson.Deserialize(json);
         if (RecipePackJson.Serialize(restored) != json || restored.Recipes[0].Symptoms[0] != "printing.nothing-prints" || restored.Recipes[0].Rollback is null)
             throw new Exception("Recipe pack did not round-trip through JSON.");
+        var sparse = RecipePackJson.Deserialize("{\"SchemaVersion\":1,\"Id\":\"fixture\",\"Revision\":1,\"Platform\":\"Fixture\",\"Title\":\"T\",\"Recipes\":[{\"Id\":\"fixture.sparse\",\"Version\":1,\"Title\":\"T\",\"Area\":\"A\",\"VerificationScope\":\"V\"," +
+            "\"Detect\":{\"Primitive\":\"fixture.state\",\"Parameters\":{},\"Expect\":{\"Clauses\":[]}}}]}").Recipes[0];
+        if (sparse.InspectionTimeout != TimeSpan.FromMinutes(5) || sparse.ExecutionTimeout != TimeSpan.FromMinutes(30) || sparse is not { Limitations: "", Symptoms.Count: 0, Dependencies.Count: 0, Preconditions.Count: 0, Options.Count: 0 })
+            throw new Exception("A pack that leaves values out lost their defaults.");
         try { RecipePackJson.Deserialize(json.Replace("\"Revision\"", "\"Revision\": 1, \"Unknown\"")); throw new Exception("Unknown JSON property was accepted."); }
         catch (InvalidDataException) { }
         try { RecipePackJson.Deserialize("{\"SchemaVersion\":1,\"SchemaVersion\":1}"); throw new Exception("Duplicate JSON property was accepted."); }

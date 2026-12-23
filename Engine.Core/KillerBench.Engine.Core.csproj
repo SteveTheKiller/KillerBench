@@ -11,5 +11,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <!-- The Linux programs are native builds. This makes anything they can't run a build error here. -->
+    <IsAotCompatible>true</IsAotCompatible>
   </PropertyGroup>
 </Project>

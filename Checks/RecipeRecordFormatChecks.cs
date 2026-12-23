@@ -26,7 +26,6 @@ internal static class RecipeRecordFormatChecks
             await RecordsAsync(Path.Combine(root, "records"));
             await JournalAsync(Path.Combine(root, "journal.jsonl"));
             await FinishesEarlierRepairAsync(Path.Combine(root, "earlier"));
-            PackDefaults();
         }
         finally { Directory.Delete(root, true); }
         Console.WriteLine("PASS: saved repair records, their fingerprints and the journal are byte for byte what 1.2.1 writes, and a repair 1.2.1 left waiting for a restart is finished without repeating it.");
@@ -87,22 +86,6 @@ internal static class RecipeRecordFormatChecks
         Require(before.Outcome == RecipeRunOutcome.Unknown && before.ExecutionUncertain && File.Exists(file), "Before the restart the earlier repair stays open: " + before.Outcome);
         var after = await Run("boot-two");
         Require(after.Outcome == RecipeRunOutcome.Repaired && dispatches == 0 && !File.Exists(file), "After the restart the earlier repair is verified and closed: " + after.Outcome + " " + after.Detail);
-    }
-
-    private static void PackDefaults()
-    {
-        const string Minimal = "{\"SchemaVersion\":1,\"Id\":\"fixture\",\"Revision\":1,\"Platform\":\"Fixture\",\"Title\":\"T\",\"Recipes\":[{\"Id\":\"fixture.restart\",\"Version\":1,\"Title\":\"T\",\"Area\":\"A\",\"VerificationScope\":\"V\"," +
-            "\"Detect\":{\"Primitive\":\"fixture.state\",\"Parameters\":{},\"Expect\":{\"Clauses\":[{\"Operator\":\"any\",\"Value\":\"\",\"Verdict\":\"Clear\"}]}}}]}";
-        var recipe = RecipePackJson.Deserialize(Minimal).Recipes.Single();
-        Require(recipe.InspectionTimeout == TimeSpan.FromMinutes(5) && recipe.ExecutionTimeout == TimeSpan.FromMinutes(30) && recipe.Risk == RecipeRisk.ReadOnly && recipe.Limitations == "" &&
-            recipe is { Symptoms.Count: 0, Dependencies.Count: 0, Preconditions.Count: 0, Options.Count: 0 }, "A pack that leaves values out keeps their defaults.");
-        foreach (string rejected in new[] { Minimal.Replace("\"Title\":\"T\",\"Recipes\"", "\"Title\":\"T\",\"Extra\":1,\"Recipes\""), Minimal.Replace("\"Revision\":1", "\"Revision\":1,\"Revision\":2"), Minimal.Replace("\"Clear\"", "\"Fine\"") })
-        {
-            Require(rejected != Minimal, "The fixture must differ.");
-            try { RecipePackJson.Deserialize(rejected); }
-            catch (InvalidDataException) { continue; }
-            throw new Exception("A pack with an unknown, repeated or invalid value was accepted.");
-        }
     }
 
     private static RecipeOperationIdentity Pinned() => new("fixture.restart", 3, "KB-PIN", new string('A', 64));

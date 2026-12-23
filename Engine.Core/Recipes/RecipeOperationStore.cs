@@ -9,13 +9,14 @@ namespace KillerBench.Engine.Core.Recipes;
 public sealed record RecipeOperationIdentity(string RecipeId, int RecipeVersion, string Machine, string TargetHash)
 {
     // Conservatively block the recipe across targets and desired values until the earlier attempt is resolved.
-    public string Key => Digest(JsonSerializer.Serialize(new { RecipeId, Machine }));
+    public string Key => Digest(JsonSerializer.Serialize(new RecipeKeyText(RecipeId, Machine), RecipeRecordJson.Default.RecipeKeyText));
 
     public static RecipeOperationIdentity FromResolvedRecipe(RecipeDefinition recipe)
     {
         ArgumentNullException.ThrowIfNull(recipe);
         var action = recipe.Action ?? throw new ArgumentException("An action is required.", nameof(recipe));
-        string target = JsonSerializer.Serialize(new { action.Primitive, Parameters = action.Parameters.OrderBy(pair => pair.Key, StringComparer.Ordinal).ToArray() });
+        string target = JsonSerializer.Serialize(new RecipeTargetText(action.Primitive, [.. action.Parameters.OrderBy(pair => pair.Key, StringComparer.Ordinal)]),
+            RecipeRecordJson.Default.RecipeTargetText);
         return new(recipe.Id, recipe.Version, Environment.MachineName, Digest(target));
     }
 
@@ -142,7 +143,7 @@ public sealed class FileRecipeOperationStore(string directory) : IRecipeOperatio
             var prepared = DateTimeOffset.UtcNow;
             await using var stream = new FileStream(pending, FileMode.CreateNew, FileAccess.Write, FileShare.None,
                 4096, FileOptions.Asynchronous | FileOptions.WriteThrough);
-            byte[] bytes = JsonSerializer.SerializeToUtf8Bytes(new { Schema = 1, Identity = identity, PreparedUtc = prepared });
+            byte[] bytes = JsonSerializer.SerializeToUtf8Bytes(new PreparedRecipeRecord(1, identity, prepared), RecipeRecordJson.Default.PreparedRecipeRecord);
             await stream.WriteAsync(bytes, token).ConfigureAwait(false);
             await stream.FlushAsync(token).ConfigureAwait(false);
             stream.Flush(true);
@@ -168,15 +169,15 @@ public sealed class FileRecipeOperationStore(string directory) : IRecipeOperatio
             var record = document.RootElement;
             // Anything other than a complete restart record for this exact identity stays pending.
             if (record.ValueKind != JsonValueKind.Object || !record.TryGetProperty("Schema", out var schema) || schema.ValueKind != JsonValueKind.Number || schema.GetInt32() != 2 ||
-                !record.TryGetProperty("Identity", out var stored) || stored.Deserialize<RecipeOperationIdentity>() is not { } storedIdentity || storedIdentity != identity ||
+                !record.TryGetProperty("Identity", out var stored) || stored.Deserialize(RecipeRecordJson.Default.RecipeOperationIdentity) is not { } storedIdentity || storedIdentity != identity ||
                 !record.TryGetProperty("RestartRequiredBootIdentity", out var bootValue) || bootValue.ValueKind != JsonValueKind.String ||
-                string.IsNullOrWhiteSpace(bootValue.GetString()) || bootValue.GetString()!.Length > 256)
+                bootValue.GetString() is not { Length: <= 256 } boot || string.IsNullOrWhiteSpace(boot))
             { gate.Dispose(); return null; }
             var parameters = record.TryGetProperty("RecoveryParameters", out var data)
-                ? data.Deserialize<Dictionary<string, string>>() : new Dictionary<string, string>();
+                ? data.Deserialize(RecipeRecordJson.Default.DictionaryStringString) : new Dictionary<string, string>();
             if (parameters is null || parameters.Count > 32 || parameters.Any(pair => pair.Key.Length > 64 || pair.Value is null || pair.Value.Length > 256))
             { gate.Dispose(); return null; }
-            return new Recovery(gate, pending, bootValue.GetString()!, parameters);
+            return new Recovery(gate, pending, boot, parameters);
         }
         catch (Exception error) when (error is JsonException or IOException or UnauthorizedAccessException or InvalidOperationException or FormatException)
         { gate.Dispose(); return null; }
@@ -228,7 +229,7 @@ public sealed class FileRecipeOperationStore(string directory) : IRecipeOperatio
             string staged = pending + "." + Guid.NewGuid().ToString("N") + ".tmp";
             await using (var stream = new FileStream(staged, FileMode.CreateNew, FileAccess.Write, FileShare.None, 4096, FileOptions.Asynchronous | FileOptions.WriteThrough))
             {
-                byte[] bytes = JsonSerializer.SerializeToUtf8Bytes(new { Schema = 2, Identity = identity, PreparedUtc = prepared, RestartRequiredBootIdentity = bootIdentity, RecoveryParameters = recoveryParameters });
+                byte[] bytes = JsonSerializer.SerializeToUtf8Bytes(new RestartRecipeRecord(2, identity, prepared, bootIdentity, recoveryParameters), RecipeRecordJson.Default.RestartRecipeRecord);
                 await stream.WriteAsync(bytes, token).ConfigureAwait(false);
                 stream.Flush(true);
             }

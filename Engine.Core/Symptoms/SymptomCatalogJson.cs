@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
 
 namespace KillerBench.Engine.Core.Symptoms;
@@ -8,9 +9,10 @@ public static class SymptomCatalogJson
     public static string Serialize(SymptomCatalog catalog)
     {
         ArgumentNullException.ThrowIfNull(catalog);
-        return JsonSerializer.Serialize(catalog, RecipePackJson.Options);
+        return JsonSerializer.Serialize(catalog, PackJson.Default.SymptomCatalog);
     }
 
+    [RequiresUnreferencedCode(RecipePackJson.NeedsReflection), RequiresDynamicCode(RecipePackJson.NeedsReflection)]
     public static SymptomCatalog Deserialize(string json)
     {
         ArgumentNullException.ThrowIfNull(json);
@@ -21,6 +23,7 @@ public static class SymptomCatalogJson
         return catalog ?? throw new InvalidDataException("Symptom catalog JSON is empty.");
     }
 
+    [RequiresUnreferencedCode(RecipePackJson.NeedsReflection), RequiresDynamicCode(RecipePackJson.NeedsReflection)]
     public static async Task<SymptomCatalog> LoadAsync(string path, CancellationToken token = default)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(path);
