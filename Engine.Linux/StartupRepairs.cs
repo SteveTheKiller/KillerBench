@@ -51,7 +51,7 @@ internal static partial class StartupRepairs
         string stay = string.Join(", ", kept);
         if (old.Length == 0) return Evidence.Good($"No kernel is installed that isn't needed. These stay: {stay}.");
         // After an update that filled /boot, the newest one is half done. Then the other one has to be whole.
-        if (!kept.Any(kernel => Kernels.StartupFile(system, kernel) is { Whole: true })) return Evidence.Bad($"The kernels that would stay have no complete startup file, so the computer couldn't start: {stay}.", $"Create it first, with the repair boot.write-startup-file.");
+        if (!kept.Any(kernel => Kernels.StartupFile(system, kernel) is { Whole: true })) return Evidence.Bad($"The kernels that would stay have no complete startup file, so the computer couldn't start: {stay}.", $"Create the startup file of one of them first.");
         var packages = await PackagesAsync(system, old, token).ConfigureAwait(false);
         // What a person put on hold, or brought here without a package, isn't for KillerBench to take away.
         ProbeChoice[] possible = [.. old.Where(kernel => packages[kernel].Any(package => package.State[1] == 'i' && package.Name.StartsWith("linux-image-", StringComparison.Ordinal)) && packages[kernel].All(package => package.State[0] != 'h'))
@@ -109,7 +109,7 @@ internal static partial class StartupRepairs
             string[] without = WithoutFile(system);
             if (without.Length == 0) return Evidence.Good($"Every kernel has its startup file.");
             // The new file is written beside the old one and takes its place at the end.
-            if (!Kernels.HasRoomForStartupFile(system)) return Evidence.Bad($"A startup file is missing, and /boot has no room for it: {string.Join(", ", without)}.", $"Remove an old kernel first, with the repair boot.remove-kernel.");
+            if (!Kernels.HasRoomForStartupFile(system)) return Evidence.Bad($"A startup file is missing, and /boot has no room for it: {string.Join(", ", without)}.", PackageRepairs.RoomInBoot(system));
             ProbeChoice[] possible = [.. without.Where(kernel => system.Exists("/lib/modules/" + kernel + "/modules.dep")).Select(kernel => new ProbeChoice(kernel, kernel))];
             return possible.Length > 0 ? Evidence.Fixable($"Kernels without a complete startup file: {string.Join(", ", possible.Select(item => item.Label))}.", possible)
                 : Evidence.Bad($"The drivers of these kernels are missing, so a startup file wouldn't help: {string.Join(", ", without)}.", $"Install the kernel again with: sudo apt install --reinstall linux-image-{without[^1]}");
@@ -124,7 +124,7 @@ internal static partial class StartupRepairs
         if (!inside.Output.Contains("lib/modules/" + kernel + "/", StringComparison.Ordinal)) return Evidence.Bad($"The new startup file has no drivers of kernel {kernel}.", $"Don't restart with this kernel.");
         // When the menu was written without the file, it doesn't load it, and the kernel stops before it finds its disk.
         return BootChecks.Menu(system) is { } menu && BootChecks.NotStarted(system, menu.Text).Any(wrong => wrong.Kernel == kernel)
-            ? Evidence.Bad($"The startup file is complete, but the boot menu doesn't use it yet.", $"Write the menu again before the next restart, with the repair boot.write-menu.") : Evidence.Good($"The startup file of kernel {kernel} is complete.");
+            ? Evidence.Bad($"The startup file is complete, but the boot menu doesn't use it yet.", $"Write the boot menu again before the next restart.") : Evidence.Good($"The startup file of kernel {kernel} is complete.");
     }
 
     private static Task<PrimitiveResult> MenuLacksAsync(ILinuxSystem system, CancellationToken token)
@@ -139,9 +139,9 @@ internal static partial class StartupRepairs
             if (wrong.Count == 0) return Evidence.Good($"The boot menu starts every kernel.");
             // The newest kernel starts by itself. One that can't start is better off the menu than on it.
             string[] without = WithoutFile(system);
-            if (without.Length > 0) return Evidence.Bad($"These kernels have no complete startup file, and a new menu could start one of them by itself: {string.Join(", ", without)}.", $"Create the file first, with the repair boot.write-startup-file.");
+            if (without.Length > 0) return Evidence.Bad($"These kernels have no complete startup file, and a new menu could start one of them by itself: {string.Join(", ", without)}.", $"Create the startup file first.");
             // GRUB writes over the old menu, so a full disk would cut it off.
-            if (system.Space(Mounts.Read(system).Any(mount => mount.Point == "/boot") ? "/boot" : "/").Available < RoomForMenu) return Evidence.Bad($"The disk with the boot menu is full, so the menu could be cut off.", $"Remove an old kernel first, with the repair boot.remove-kernel.");
+            if (system.Space(Mounts.Read(system).Any(mount => mount.Point == "/boot") ? "/boot" : "/").Available < RoomForMenu) return Evidence.Bad($"The disk with the boot menu is full, so the menu could be cut off.", $"Make room there first.");
             return Evidence.Fixable($"Kernels that the boot menu doesn't start as it should: {string.Join(", ", wrong.Select(item => item.Kernel))}.", [.. wrong.Select(item => new ProbeChoice(item.Kernel, item.Kernel) { Detail = item.What })]);
         }
     }

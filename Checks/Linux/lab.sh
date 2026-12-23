@@ -36,6 +36,56 @@ allow() {
     printf 'polkit.addRule(function(action, subject) {\n if (action.id == "net.thekiller.killerbench.look") return polkit.Result.%s;\n if (action.id == "net.thekiller.killerbench.repair") return polkit.Result.%s;\n if (action.id == "org.freedesktop.policykit.exec") return polkit.Result.NO;\n});\n' "$1" "$2" | sudo tee $rules > /dev/null
     sleep 3
 }
+# Who asks for a repair: root by way of the password box, or with sudo in a container, which has no such box. Or the person.
+root() { if [ "$place" = container ]; then sudo "$@"; else "$@"; fi; }
+person() { "$@"; }
+who=root
+opened() { echo $(($(open) + $(open own))); }
+install() { { command -v apt-get && sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -q "$@" || command -v dnf && sudo dnf install -y -q "$@" || command -v zypper && sudo zypper --non-interactive --quiet install "$@"; } > /dev/null 2>&1; }
+finds() { run $cli check "$1"; has "$1 leads to the repair" "repair $2" "$out"; }
+fixes() {
+    local what=$1; shift
+    run $who $cli repair "$@" --execute
+    is "$what: the repair ends with 0" 0 $code
+    has "$what: it is proven" "Repaired." "$out"
+    is "$what: nothing stays open" 0 "$(opened)"
+}
+# A repair that can't help: it says why, and its record stays until a person closes it.
+stays() {
+    local what=$1 says=$2 record close; shift 2
+    run $who $cli repair "$@" --execute
+    is "$what: it isn't called repaired" 3 $code
+    has "$what: it says why" "$says" "$out"
+    run $who $cli review
+    record=$(grep -oE '[0-9A-F]{64}' <<< "$out" | head -1)
+    run $who $cli review "$record"
+    close=$(grep -oE 'review [0-9A-F]{64} --close [0-9A-F]{64}' <<< "$out")
+    # shellcheck disable=SC2086
+    run $who $cli $close
+    is "$what: a person closes it" 0 "$(opened)"
+}
+# A repair that isn't even started: it says why, and there is nothing to close.
+refuses() {
+    local what=$1 says=$2; shift 2
+    run $who $cli repair "$@" --execute
+    is "$what: nothing is started" 3 $code
+    has "$what: it says why" "$says" "$out"
+    is "$what: nothing stays open" 0 "$(opened)"
+}
+undo() { bash -c "$($cli repair "$@" | sed -n 's/.*Take it back with: //p')"; }
+
+# Makes a small package for dpkg in $debs: its name, its version, more lines about it, and what its setup script does.
+package() {
+    local work; work=$(mktemp -d); chmod 755 "$work"
+    mkdir -p "$work/DEBIAN" "$work/etc" "$work/usr/lib/$1"
+    echo "setting of $2" > "$work/etc/$1.conf"; echo "/etc/$1.conf" > "$work/DEBIAN/conffiles"
+    echo "program of $2" > "$work/usr/lib/$1/program"; (cd "$work" && md5sum "usr/lib/$1/program" > DEBIAN/md5sums)
+    printf 'Package: %s\nVersion: %s\nArchitecture: all\nMaintainer: KillerBench <lab@example.invalid>\nDescription: made by a test\n%s' "$1" "$2" "${3:-}" > "$work/DEBIAN/control"
+    printf '#!/bin/sh\nset -e\n[ "$1" = configure ] || exit 0\n%s\n' "${4:-true}" > "$work/DEBIAN/postinst"; chmod 755 "$work/DEBIAN/postinst"
+    dpkg-deb --root-owner-group --build "$work" "$debs/$1_$2.deb" > /dev/null; rm -r "$work"
+}
+# ii is completely installed, iU is unpacked, iF failed while it was set up.
+state() { dpkg-query --show --showformat='${db:Status-Abbrev}' "$1" 2> /dev/null | tr -d ' '; }
 finish() {
     sudo rm -f $rules
     [ $failures = 0 ] && echo "ALL PASS on $name, $skipped skipped" || { echo "$failures FAILED on $name, $skipped skipped"; exit 1; }

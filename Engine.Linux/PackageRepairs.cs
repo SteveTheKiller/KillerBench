@@ -46,9 +46,11 @@ internal static class PackageRepairs
             : Apt.Interrupted(system) ? Evidence.Bad($"The package manager's own list still isn't finished.") : Evidence.Good($"No package is waiting to be set up.");
     }
 
+    internal static PrimitiveResult FullBoot(ILinuxSystem system) => Evidence.Bad($"A kernel is waiting to be set up, and /boot has no room for its startup file.", RoomInBoot(system));
+
     /// <summary>The way out of a full /boot is an old kernel. With only the running and the newest one there is none, and trying again would lead in a circle.</summary>
-    internal static PrimitiveResult FullBoot(ILinuxSystem system) => Evidence.Bad($"A kernel is waiting to be set up, and /boot has no room for its startup file.",
-        Kernels.Installed(system).Count > 2 ? (FormattableString)$"Remove an old kernel first." : $"There is nothing that can be removed safely, because only the kernels that are needed are left. /boot has to become larger.");
+    internal static FormattableString RoomInBoot(ILinuxSystem system) => Kernels.Installed(system).Count > 2 ? $"Remove an old kernel first."
+        : (FormattableString)$"There is nothing that can be removed safely, because only the kernels that are needed are left. /boot has to become larger.";
 
     private static async Task<PrimitiveResult> BrokenAsync(ILinuxSystem system, CancellationToken token)
     {

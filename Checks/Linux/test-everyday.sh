@@ -4,35 +4,6 @@
 # shellcheck source=lab.sh
 . "$(dirname "$0")/lab.sh" || exit 2
 
-root() { if [ "$place" = container ]; then sudo "$@"; else "$@"; fi; }
-person() { "$@"; }
-who=root
-opened() { echo $(($(open) + $(open own))); }
-install() { { command -v apt-get && sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -q "$@" || command -v dnf && sudo dnf install -y -q "$@" || command -v zypper && sudo zypper --non-interactive --quiet install "$@"; } > /dev/null 2>&1; }
-finds() { run $cli check "$1"; has "$1 leads to the repair" "repair $2" "$out"; }
-fixes() {
-    local what=$1; shift
-    run $who $cli repair "$@" --execute
-    is "$what: the repair ends with 0" 0 $code
-    has "$what: it is proven" "Repaired." "$out"
-    is "$what: nothing stays open" 0 "$(opened)"
-}
-# A repair that can't help: it says why, and its record stays until a person closes it.
-stays() {
-    local what=$1 says=$2 record close; shift 2
-    run $who $cli repair "$@" --execute
-    is "$what: it isn't called repaired" 3 $code
-    has "$what: it says why" "$says" "$out"
-    run $who $cli review
-    record=$(grep -oE '[0-9A-F]{64}' <<< "$out" | head -1)
-    run $who $cli review "$record"
-    close=$(grep -oE 'review [0-9A-F]{64} --close [0-9A-F]{64}' <<< "$out")
-    # shellcheck disable=SC2086
-    run $who $cli $close
-    is "$what: a person closes it" 0 "$(opened)"
-}
-undo() { bash -c "$($cli repair "$@" | sed -n 's/.*Take it back with: //p')"; }
-
 service() {
     echo "== A failed service"
     printf '[Service]\nExecStart=/bin/sh -c "test -e /run/kb-ready && exec sleep 3600; exit 7"\n' | sudo tee /etc/systemd/system/kb-test.service > /dev/null

@@ -91,6 +91,7 @@ internal static class LinuxStartupRepairChecks
         LinuxSample.Require((await LinuxSample.CheckAsync(Without(false), "boot.startup-files")).Repairs is [Id], "The check names the repair.");
         await desk.NothingAsync(Computer(false, Second, Second, Newest), RecipeRunOutcome.Clear, "Every kernel has its file.");
         await desk.NothingAsync(Without(false).Space("/boot", new(500_000_000, 50_000_000, 60000, 59000)), RecipeRunOutcome.NeedsAttention, "It wouldn't fit.");
+        LinuxSample.Require((await desk.LookAsync(Without(false).Space("/boot", new(500_000_000, 50_000_000, 60000, 59000)))).Next is { } stuck && stuck.Contains("nothing that can be removed", StringComparison.Ordinal), "With only two kernels it doesn't send anyone in a circle.");
         await desk.NothingAsync(Without(false).Gone("/lib/modules/" + Newest + "/modules.dep").File("/lib/modules/" + Newest + "/build", ""), RecipeRunOutcome.NeedsAttention, "Without its drivers the file would be useless.");
 
         await desk.RepairedAsync(Without(false), Without(true).Change(Create, Written), Create, Newest);
