@@ -10,12 +10,12 @@ public sealed record LinuxCheck(string Id, string Area, string Title, Func<ILinu
     /// <summary>Takes minutes, so it runs only when it is asked for by name.</summary>
     public bool Slow { get; init; }
 
-    /// <summary>How the engine judges what the check found.</summary>
-    internal static ExpectSpec Expect(ProbeVerdict notPresent = ProbeVerdict.Information) => new(
+    /// <summary>How the engine judges what the check found. A problem that someone has can be stricter than the scan.</summary>
+    internal static ExpectSpec Expect(ProbeVerdict information = ProbeVerdict.Information, ProbeVerdict notPresent = ProbeVerdict.Information) => new(
     [
         new("equals", Evidence.Healthy, ProbeVerdict.Clear),
         new("equals", Evidence.Problem, ProbeVerdict.Attention),
-        new("equals", Evidence.Information, ProbeVerdict.Information),
+        new("equals", Evidence.Information, information),
         new("equals", Evidence.NotPresent, notPresent)
     ]);
 }

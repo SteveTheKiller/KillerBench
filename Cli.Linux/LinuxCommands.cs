@@ -13,7 +13,13 @@ internal static class LinuxCommands
           killerbench-cli scan [--area NAME]... [--json]   every check, or only those of an area
           killerbench-cli check ID... [--json]             single checks by name
           killerbench-cli checks                           the names of all checks and areas
+          killerbench-cli symptom search WORDS             find your problem, for example: no sound
+          killerbench-cli symptom run ID [--json]          look for its cause
+          killerbench-cli symptom list                     all problems it knows
+          killerbench-cli report FILE [--area NAME]...     a scan, saved as FILE.html or FILE.txt
         """;
+
+    private static string Version => typeof(LinuxCommands).Assembly.GetName().Version?.ToString(3) ?? "unknown";
 
     public static async Task<int> RunAsync(string[] arguments, ILinuxSystem system, TextWriter output, TextWriter error, CancellationToken token)
     {
@@ -22,10 +28,15 @@ internal static class LinuxCommands
             return arguments switch
             {
                 ["help" or "--help" or "-h"] => Print(output, Usage),
-                ["version" or "--version"] => Print(output, typeof(LinuxCommands).Assembly.GetName().Version?.ToString(3) ?? "unknown"),
+                ["version" or "--version"] => Print(output, Version),
                 ["checks"] => List(output),
                 ["scan", .. var rest] => await ScanAsync(rest).ConfigureAwait(false),
                 ["check", .. var rest] => await CheckAsync(rest).ConfigureAwait(false),
+                ["symptom", "list"] => Symptoms(output),
+                ["symptom", "search", _, ..] => Search(output, string.Join(' ', arguments[2..])),
+                ["symptom", "run", var id] => await SymptomAsync(id, json: false).ConfigureAwait(false),
+                ["symptom", "run", var id, "--json"] => await SymptomAsync(id, json: true).ConfigureAwait(false),
+                ["report", var file, .. var rest] => await ReportAsync(file, rest).ConfigureAwait(false),
                 _ => throw new UsageException(Usage)
             };
         }
@@ -34,15 +45,8 @@ internal static class LinuxCommands
 
         Task<int> ScanAsync(string[] rest)
         {
-            bool json = false;
-            var areas = new List<string>();
-            for (int i = 0; i < rest.Length; i++)
-            {
-                if (rest[i] == "--json") json = true;
-                else if (rest[i] == "--area" && i + 1 < rest.Length) areas.Add(FindArea(rest[++i]));
-                else throw new UsageException(Usage);
-            }
-            return ShowAsync([.. LinuxChecks.All.Where(check => !check.Slow && (areas.Count == 0 || areas.Contains(check.Area)))], json);
+            var (checks, json) = Chosen(rest);
+            return ShowAsync(checks, json);
         }
 
         Task<int> CheckAsync(string[] rest)
@@ -56,8 +60,53 @@ internal static class LinuxCommands
         {
             var result = await LinuxScan.RunAsync(checks, system, token: token).ConfigureAwait(false);
             output.WriteLine(json ? LinuxJson.Write(result) : ScanText.Write(result));
-            return result.Checks.Any(check => check.Status is CheckStatus.Problem or CheckStatus.Incomplete) ? 3 : 0;
+            return Code(result);
         }
+
+        async Task<int> SymptomAsync(string id, bool json)
+        {
+            if (LinuxSymptoms.Catalog.FindSymptom(id) is null) throw new UsageException("There is no problem named '" + id + "'. See: killerbench-cli symptom list");
+            var result = await LinuxSymptoms.RunAsync(id, system, token: token).ConfigureAwait(false);
+            token.ThrowIfCancellationRequested();
+            output.WriteLine(json ? LinuxJson.Write(result.Report) : LinuxSymptoms.Text(result));
+            return result.Report.GetExitCode();
+        }
+
+        async Task<int> ReportAsync(string file, string[] rest)
+        {
+            var (checks, json) = Chosen(rest);
+            bool page = Path.GetExtension(file).Equals(".html", StringComparison.OrdinalIgnoreCase);
+            if (json || !page && !Path.GetExtension(file).Equals(".txt", StringComparison.OrdinalIgnoreCase)) throw new UsageException("The name of the file has to end with .html or .txt.");
+            // The scan takes a while, so the common mistake is said before it.
+            if (File.Exists(file)) throw new UsageException(file + " is already there. Choose another name.");
+            var result = await LinuxScan.RunAsync(checks, system, token: token).ConfigureAwait(false);
+            try
+            {
+                // This refuses a file that has appeared in the meantime, and a link that someone put there.
+                await using var stream = new FileStream(file, FileMode.CreateNew, FileAccess.Write);
+                await using var text = new StreamWriter(stream);
+                await text.WriteAsync(page ? ScanHtml.Write(result, Version) : ScanText.Write(result) + Environment.NewLine).ConfigureAwait(false);
+            }
+            catch (Exception failed) when (failed is IOException or UnauthorizedAccessException) { throw new UsageException("The report couldn't be saved: " + failed.Message); }
+            output.WriteLine("Saved: " + file);
+            output.WriteLine(ScanText.Summary(result));
+            return Code(result);
+        }
+    }
+
+    private static int Code(ScanResult result) => result.Count(CheckStatus.Problem) + result.Count(CheckStatus.Incomplete) > 0 ? 3 : 0;
+
+    private static (IReadOnlyList<LinuxCheck> Checks, bool Json) Chosen(string[] rest)
+    {
+        bool json = false;
+        var areas = new List<string>();
+        for (int i = 0; i < rest.Length; i++)
+        {
+            if (rest[i] == "--json") json = true;
+            else if (rest[i] == "--area" && i + 1 < rest.Length) areas.Add(FindArea(rest[++i]));
+            else throw new UsageException(Usage);
+        }
+        return ([.. LinuxChecks.All.Where(check => !check.Slow && (areas.Count == 0 || areas.Contains(check.Area)))], json);
     }
 
     private static string FindArea(string name) => LinuxChecks.Areas.FirstOrDefault(area => area.StartsWith(name, StringComparison.OrdinalIgnoreCase)) ??
@@ -76,6 +125,24 @@ internal static class LinuxCommands
                     _ => ""
                 } + (check.Slow ? " (takes minutes, not part of a scan)" : ""));
         }
+        return 0;
+    }
+
+    private static int Symptoms(TextWriter output)
+    {
+        foreach (var area in LinuxSymptoms.Catalog.Symptoms.GroupBy(symptom => symptom.Area))
+        {
+            output.WriteLine(area.Key);
+            foreach (var symptom in area) output.WriteLine("  " + symptom.Id.PadRight(28) + symptom.Title);
+        }
+        return 0;
+    }
+
+    private static int Search(TextWriter output, string words)
+    {
+        var found = LinuxSymptoms.Catalog.Search(words);
+        if (found.Count == 0) { output.WriteLine("Nothing fits these words. See: killerbench-cli symptom list"); return 3; }
+        foreach (var symptom in found) output.WriteLine(symptom.Id.PadRight(28) + symptom.Title);
         return 0;
     }
 

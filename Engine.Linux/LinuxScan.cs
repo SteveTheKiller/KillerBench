@@ -29,7 +29,12 @@ public static class LinuxScan
         ArgumentNullException.ThrowIfNull(check);
         ArgumentNullException.ThrowIfNull(system);
         var found = await new LinuxProbe(check, system).ObserveAsync(new Dictionary<string, string>(), Timeout.InfiniteTimeSpan, token).ConfigureAwait(false);
-        var evaluation = Expectation.Evaluate(LinuxCheck.Expect(), found);
+        return Result(check, found, Expectation.Evaluate(LinuxCheck.Expect(), found));
+    }
+
+    /// <summary>What a check found and how it was judged, in the form that every window and report shows.</summary>
+    internal static CheckResult Result(LinuxCheck check, PrimitiveResult found, Expectation.Evaluation evaluation)
+    {
         var status = evaluation.Verdict switch
         {
             ProbeVerdict.Clear => CheckStatus.Healthy,

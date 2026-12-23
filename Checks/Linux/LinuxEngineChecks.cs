@@ -10,6 +10,7 @@ internal static class LinuxEngineChecks
         await LinuxNetworkChecks.RunAsync();
         await LinuxDeviceChecks.RunAsync();
         await LinuxHealthChecks.RunAsync();
-        await LinuxCommandChecks.RunAsync();
+        await LinuxSymptomChecks.RunAsync();
+        await LinuxCommandChecks.RunAsync(scratch);
     }
 }

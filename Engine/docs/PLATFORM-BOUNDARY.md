@@ -7,9 +7,17 @@ The KillerBench.Engine is being split into a platform-neutral core and per-platf
 - `Engine.Core/KillerBench.Engine.Core.csproj` (`net10.0`, no dependencies, warnings as errors): the platform-neutral recipe model, primitive library contract, expectation evaluator, recipe runner and journal contract. Nothing in Core references the Engine. New cross-platform work (packs, symptom triage, the goal runner) is written here first.
 - `Engine/KillerBench.Engine.csproj` (`net10.0`): the existing Windows diagnostics library. It holds evidence records, findings, catalogs, planning, option validation, journals, recovery contracts, reports, parsers for saved evidence, and the host interfaces that providers implement. Its target state is a Windows implementation of Core's primitives plus the analysis code that only makes sense for Windows evidence. Its non-host code must not reference `Microsoft.Win32`, `System.ServiceProcess`, `System.Management`, `WindowsIdentity`, `SafeHandles` or P/Invoke. Launching a bounded process through `BoundedTool` is platform-neutral and stays in core; the Windows commands that core collectors currently pass to it are data, and phase B moves them into recipe packs.
 - `Engine.Windows/KillerBench.Engine.Windows.csproj` (`net10.0`, Windows providers): every `Windows*Host`, native collector, native executor and Windows command construction. It references core and receives `InternalsVisibleTo` so shared bounded-tool helpers stay internal during the move.
-- Future `Engine.Linux` and `Engine.MacOS` projects follow the same shape. None exists yet.
+- `Engine.Linux/KillerBench.Engine.Linux.csproj` (`net10.0`, no packages, builds to native code): everything for Linux. It references only Core, never `Engine` or `Engine.Windows`. `Cli.Linux` is its command line.
+- A future `Engine.MacOS` project follows the shape of `Engine.Linux`.
 
-Both provider projects stay on `net10.0` rather than `net10.0-windows` so `killerbench-cli` keeps its current target framework.
+`Engine.Windows` stays on `net10.0` rather than `net10.0-windows` so `killerbench-cli` keeps its current target framework.
+
+## Linux
+
+- **One way to the computer.** Checks ask `ILinuxSystem` and nothing else: run a tool, read a file, list a folder, ask the kernel about a file or a disk. `LinuxSystem` is the real one. The tests use a computer made of recorded answers, so they run on any system.
+- **An unanswered question is an exception.** A missing tool, a refused file, a timeout and an unknown form all throw, and `LinuxProbe` is the one place that turns that into Incomplete. A check can't forget it.
+- **One check, three uses.** A `LinuxCheck` is a line in the scan, a probe for the recipe engine and a step in the list of problems. Results use the shared `CheckResult` from Core.
+- **Reading leaves nothing behind.** A tool that writes a log or a cache even when it only reads gets a folder of its own, which is deleted afterward (`LeavesNothing`).
 
 ## Identity scheme
 

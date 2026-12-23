@@ -14,19 +14,24 @@ public static class ScanText
         foreach (var area in result.Checks.GroupBy(check => check.Area))
         {
             text.AppendLine().AppendLine(area.Key);
-            foreach (var check in area)
-            {
-                text.Append("  ").Append(Name(check.Status).PadRight(12)).AppendLine(check.Title);
-                Add(text, check.Detail);
-                if (check.Items.Any(item => item.Detail is not null))
-                {
-                    foreach (var item in check.Items.Take(MostItems)) Add(text, "- " + item.Label + (item.Detail is null ? "" : ": " + item.Detail));
-                    if (check.Items.Count > MostItems) Add(text, "- and " + (check.Items.Count - MostItems) + " more");
-                }
-                if (check.Next is not null) Add(text, "Next: " + check.Next);
-            }
+            foreach (var check in area) Add(text, check);
         }
         return text.AppendLine().Append(Summary(result)).ToString();
+    }
+
+    /// <summary>One check: how it ended, what was found and what to do next.</summary>
+    public static void Add(StringBuilder text, CheckResult check)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        ArgumentNullException.ThrowIfNull(check);
+        text.Append("  ").Append(Name(check.Status).PadRight(12)).AppendLine(check.Title);
+        Add(text, check.Detail);
+        if (check.Items.Any(item => item.Detail is not null))
+        {
+            foreach (var item in check.Items.Take(MostItems)) Add(text, "- " + item.Label + (item.Detail is null ? "" : ": " + item.Detail));
+            if (check.Items.Count > MostItems) Add(text, "- and " + (check.Items.Count - MostItems) + " more");
+        }
+        if (check.Next is not null) Add(text, "Next: " + check.Next);
     }
 
     public static string Name(CheckStatus status) => status == CheckStatus.NotPresent ? "Not here" : status.ToString();

@@ -1,6 +1,7 @@
 using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using KillerBench.Engine.Core.Symptoms;
 
 namespace KillerBench.Engine.Linux;
 
@@ -11,8 +12,10 @@ public static class LinuxJson
     private static readonly LinuxJsonContext Context = new(new(LinuxJsonContext.Default.Options) { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping });
 
     public static string Write(ScanResult result) => JsonSerializer.Serialize(result, Context.ScanResult);
+    public static string Write(GoalReport report) => JsonSerializer.Serialize(report, Context.GoalReport);
 }
 
 [JsonSourceGenerationOptions(WriteIndented = true, UseStringEnumConverter = true, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
 [JsonSerializable(typeof(ScanResult))]
+[JsonSerializable(typeof(GoalReport))]
 internal sealed partial class LinuxJsonContext : JsonSerializerContext;
