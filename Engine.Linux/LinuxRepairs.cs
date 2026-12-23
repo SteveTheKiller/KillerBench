@@ -35,6 +35,8 @@ public sealed record LinuxRepair(string Id, string Check, string Title, string E
     public bool Personal { get; init; }
     /// <summary>True when only root sees what this is about. The helper then looks first, and a scan believes its check, because a second look would take too long or a password.</summary>
     public bool RootLooks { get; init; }
+    /// <summary>True for what does damage when the power goes in the middle. It doesn't start on a nearly empty battery.</summary>
+    public bool NeedsPower { get; init; }
     /// <summary>How long the proof may take, together with everything that waits in it.</summary>
     public TimeSpan Patience { get; init; } = TimeSpan.FromMinutes(5);
 }
@@ -149,6 +151,7 @@ internal sealed class LinuxAction(LinuxRepair repair, IReadOnlyList<PrimitivePar
     public async Task<ActionResult> ExecuteAsync(IReadOnlyDictionary<string, string> parameters, TimeSpan timeout, IProgress<string>? progress, CancellationToken token)
     {
         if (token.IsCancellationRequested) throw new ToolStartCanceledException(token);
+        if (repair.NeedsPower && Battery.NearlyEmpty(system) is { } empty) throw new ToolNotStartedException(empty);
         ToolCall change;
         try { change = await repair.Steps.Change(system, parameters.GetValueOrDefault("target", ""), token).ConfigureAwait(false); }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { throw new ToolStartCanceledException(token); }

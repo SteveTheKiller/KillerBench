@@ -58,7 +58,11 @@ internal static class LinuxStartupRepairChecks
         var needed = await desk.LookAsync(Four(false).Answer(Dry(Old), "", 0, "dpkg: dependency problems prevent removal of linux-image-" + Old + ":\n wireguard-old depends on linux-image-" + Old + ".\n\ndpkg: error processing package linux-image-" + Old + " (--purge):\n dependency problems - not removing\nErrors were encountered while processing:\n linux-image-" + Old + "\n"), Old);
         LinuxSample.Require(needed is { Outcome: RecipeRunOutcome.NeedsAttention, Confirmation: null } && needed.Detail.Contains("wireguard-old", StringComparison.Ordinal), "What something else needs stays: " + needed.Outcome + " " + needed.Detail);
 
+        LinuxSample.Require((await desk.LookAsync(Four(false).Gone("/boot/initrd.img-" + Newest), Old)).Detail.Contains("only " + Second + " can start", StringComparison.Ordinal), "Before a person confirms, it says that one kernel is left that can start.");
+        LinuxSample.Require(!(await desk.LookAsync(Four(false), Old)).Detail.Contains("can start", StringComparison.Ordinal), "With two that can start there is nothing to say.");
+
         await desk.RepairedAsync(Four(false), Four(true).Change(Purge(Old), Removed), Purge(Old), Old);
+        await desk.UnprovenAsync(Four(false), Four(true).Change(Purge(Old), computer => { Removed(computer); foreach (string other in new[] { Older, Second, Newest }) computer.Gone("/boot/initrd.img-" + other); }), "no kernel is left", Old);
         await desk.UnprovenAsync(Four(false), Four(true).Change(Purge(Old), _ => { }), Old, Old);
         await desk.UnprovenAsync(Four(false), Four(true).Change(Purge(Old), computer => { Removed(computer); computer.File(Menu, Entry(Newest) + Entry(Old)); }), "boot menu", Old);
         // Whoever asks, the helper looks for itself. Here the old one is running, and there the newest one is called old.

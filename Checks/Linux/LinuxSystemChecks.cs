@@ -76,6 +76,18 @@ internal static class LinuxSystemChecks
             catch (OperationCanceledException) { stopped = true; }
             Require(stopped, "Before its start, a repair can be canceled.");
         }
+        // The computer stays awake as long as the lock is held. When the program that holds it is gone, so is the lock.
+        string held = Path.Combine(tools, "held.txt");
+        Script("inhibit", "echo \"$*\" > \"" + held + "\"; cat > /dev/null; echo released >> \"" + held + "\"");
+        watch.Restart();
+        using (SleepLock.Take(Path.Combine(tools, "inhibit")))
+        {
+            while (!(File.Exists(held) && File.ReadAllText(held).Contains("sleep", StringComparison.Ordinal)) && watch.Elapsed < TimeSpan.FromSeconds(10)) await Task.Delay(20);
+            await Task.Delay(200);
+            Require(File.ReadAllText(held) is { } asked && asked.Contains("shutdown", StringComparison.Ordinal) && asked.Contains("--mode=block", StringComparison.Ordinal) && !asked.Contains("released", StringComparison.Ordinal), "Sleep and shutdown wait for the repair.");
+        }
+        Require(File.ReadAllText(held).Contains("released", StringComparison.Ordinal), "Afterwards the computer may sleep again.");
+        using (SleepLock.Take(Path.Combine(tools, "missing"))) { }
         // Ctrl+C in a terminal goes to every program that was started from it. A repair runs in a session of its own.
         File.CreateSymbolicLink(Path.Combine(tools, "setsid"), "/usr/bin/setsid");
         Script("session", "exec ps -o sid= -p $$");

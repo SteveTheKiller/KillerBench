@@ -15,6 +15,7 @@ internal static partial class ReinstallRepair
         Risk = RecipeRisk.Persistent,
         InContainers = true,
         RootLooks = true,
+        NeedsPower = true,
         // Looking alone reads every file of every package.
         Patience = TimeSpan.FromMinutes(25)
     };
@@ -53,7 +54,7 @@ internal static partial class ReinstallRepair
         if (plan.Refusal is not null || plan.Installs.Count == 0) return Evidence.Bad($"The sources don't have {package} {version} any more, so its files can't be put back.", $"Install the present version instead with: sudo apt-get install --only-upgrade {package}");
         if (plan.Removes.Count > 0 || plan.Installs is not [var only] || only.Value != package + "=" + version && only.Value != plain + "=" + version)
             return Evidence.Bad($"apt would change more than {package}, so KillerBench leaves it to you: {string.Join(", ", plan.Installs.Select(item => item.Label).Concat(plan.Removes))}.", $"See everything it would do, without doing it: apt-get -s install --reinstall {package}={version}");
-        if (Apt.FillsBoot(system, plan.Installs)) return PackageRepairs.FullBoot;
+        if (Apt.FillsBoot(system, plan.Installs)) return PackageRepairs.FullBoot(system);
         return Evidence.Fixable($"{package} {version} has damaged or missing files: {string.Join(", ", files.Take(5).Select(file => file.Path))}{(files.Count > 5 ? " and " + (files.Count - 5) + " more" : "")}.", [new(package + "=" + version, package) { Detail = version }]);
     }
 

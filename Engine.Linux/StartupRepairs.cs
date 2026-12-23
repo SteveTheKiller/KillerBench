@@ -16,11 +16,11 @@ internal static partial class StartupRepairs
     internal static IReadOnlyList<LinuxRepair> All { get; } =
     [
         new("boot.remove-kernel", "storage.boot", "Remove an old kernel", "Removes the kernel that you pick, with its drivers. The one that is running and the newest one stay, and there are always two left.",
-            "the kernel is gone, and so is its line in the boot menu", Machines, new(OldKernelsAsync, PurgeAsync, KernelGoneAsync) { LookAt = OldKernelAsync }) { Choice = Kernel, Risk = RecipeRisk.Destructive },
+            "the kernel is gone, and so is its line in the boot menu", Machines, new(OldKernelsAsync, PurgeAsync, KernelGoneAsync) { LookAt = OldKernelAsync }) { Choice = Kernel, Risk = RecipeRisk.Destructive, NeedsPower = true },
         new("boot.write-startup-file", "boot.startup-files", "Create the startup file of a kernel", "Creates the file with the drivers that the kernel needs until it finds its disk. Other kernels stay as they are.",
-            "the file holds the drivers of this kernel, and the boot menu uses it", Machines, new(WithoutFileAsync, (_, kernel) => new("update-initramfs", "-c", "-k", kernel), FileWorksAsync)) { Choice = Kernel, Risk = RecipeRisk.Persistent },
+            "the file holds the drivers of this kernel, and the boot menu uses it", Machines, new(WithoutFileAsync, (_, kernel) => new("update-initramfs", "-c", "-k", kernel), FileWorksAsync)) { Choice = Kernel, Risk = RecipeRisk.Persistent, NeedsPower = true },
         new("boot.write-menu", "boot.menu", "Write the boot menu again", "Writes the list of kernels and systems that you can start. A copy of the old one stays beside it.",
-            "the menu starts every kernel and still has every other system", Machines, new(MenuLacksAsync, WriteMenuAsync, MenuWorksAsync)) { Undo = (_, _) => Back, RootLooks = true }
+            "the menu starts every kernel and still has every other system", Machines, new(MenuLacksAsync, WriteMenuAsync, MenuWorksAsync)) { Undo = (_, _) => Back, RootLooks = true, NeedsPower = true }
     ];
 
     // The running and the newest one. When that is only one, or nobody knows the running one, the next newest stays too, so that there is another one to start when an update goes wrong.
@@ -74,7 +74,9 @@ internal static partial class StartupRepairs
             string? why = practice.Error.Split('\n').FirstOrDefault(line => line.Contains(" depends on ", StringComparison.Ordinal))?.Trim();
             return Evidence.Bad($"dpkg wouldn't remove kernel {kernel}{(why is null ? "" : ": " + why)}", $"See why with: dpkg --dry-run --purge {string.Join(' ', packages.Select(package => package.Name))}");
         }
-        return Evidence.Fixable($"Kernel {kernel} takes {chosen.Detail}.", [.. packages.Select(package => new ProbeChoice(package.Name + "=" + package.Version, package.Name) { Detail = package.Version })]);
+        // Only one of the others may be able to start, and a person has to know that before they agree.
+        string[] kept = Kept(system, Kernels.Installed(system)), start = [.. kept.Where(other => Kernels.StartupFile(system, other) is { Whole: true })];
+        return Evidence.Fixable($"Kernel {kernel} takes {chosen.Detail}.{(start is [var last] ? " Without it, only " + last + " can start, until " + kept.First(other => other != last) + " is finished." : "")}", [.. packages.Select(package => new ProbeChoice(package.Name + "=" + package.Version, package.Name) { Detail = package.Version })]);
     }
 
     private static async Task<ToolCall> PurgeAsync(ILinuxSystem system, string kernel, CancellationToken token)
@@ -88,6 +90,8 @@ internal static partial class StartupRepairs
         string[] left = [.. (await PackagesAsync(system, [kernel], token).ConfigureAwait(false))[kernel].Select(package => package.Name)];
         if (left.Length > 0) return Evidence.Bad($"Packages that are still there: {string.Join(", ", left)}.");
         if (Kernels.Installed(system).Contains(kernel) || Kernels.StartupFile(system, kernel) is not null) return Evidence.Bad($"The packages of kernel {kernel} are gone, but some of its files are still there.");
+        if (!Kernels.Installed(system).Any(other => Kernels.StartupFile(system, other) is { Whole: true }))
+            return Evidence.Bad($"The kernel is gone, but no kernel is left that can start.", $"Don't restart before one of them has its startup file again.");
         return BootChecks.Menu(system) is { } menu && BootChecks.Names(menu.Text, kernel) ? Evidence.Bad($"The kernel is gone, but the boot menu still lists {kernel}.", $"Write the menu again with: sudo update-grub") : Evidence.Good($"Kernel {kernel} is gone.");
     }
 

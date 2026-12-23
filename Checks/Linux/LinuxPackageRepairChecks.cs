@@ -156,6 +156,19 @@ internal static class LinuxPackageRepairChecks
         await desk.NothingAsync(Full(20_000_000), RecipeRunOutcome.NeedsAttention, "First /boot needs room.");
         LinuxSample.Require((await desk.LookAsync(Full(20_000_000))).Detail.Contains("/boot", StringComparison.Ordinal) && (await desk.LookAsync(Full(90_000_000))).Confirmation is not null, "With room for one more startup file it is offered.");
 
+        // The kernel that runs and the one that isn't finished both have to stay. Sending a person to remove an old one would lead in a circle.
+        static RecordedLinux And(RecordedLinux computer, params string[] kernels) { foreach (string kernel in kernels) computer.File("/lib/modules/" + kernel + "/modules.dep", "").Fact("/boot/vmlinuz-" + kernel, new(12_000_000, 0, default)); return computer; }
+        LinuxSample.Require((await desk.LookAsync(And(Full(20_000_000), "6.12.121+deb13-amd64"))).Next is { } stuck && stuck.Contains("nothing that can be removed", StringComparison.Ordinal), "With two kernels it says that none can go.");
+        LinuxSample.Require((await desk.LookAsync(And(Full(20_000_000), "6.12.121+deb13-amd64", "6.12.90+deb13.1-amd64"))).Next is { } first && first.Contains("Remove an old kernel first", StringComparison.Ordinal), "With three it says what comes first.");
+
+        // A battery that runs out in the middle leaves more behind than there was before.
+        static RecordedLinux Battery(string state, int percent, string scope = "") => Cut(true).Change(Finish, computer => computer.Answer(Dry, ""))
+            .File("/sys/class/power_supply/BAT0/uevent", "POWER_SUPPLY_NAME=BAT0\nPOWER_SUPPLY_TYPE=Battery\n" + scope + "POWER_SUPPLY_STATUS=" + state + "\nPOWER_SUPPLY_CAPACITY=" + percent + "\n");
+        var empty = Battery("Discharging", 12);
+        var refused = await desk.RepairAsync(Cut(false), empty);
+        LinuxSample.Require(refused.Repair is { Outcome: RecipeRunOutcome.Blocked, Uncertain: false } && refused.Repair.Detail.Contains("12 percent", StringComparison.Ordinal) && !empty.Asked.Contains(Finish) && desk.Open.Count == 0, "Nothing starts on an empty battery: " + refused.Repair?.Outcome + " " + refused.Repair?.Detail);
+        foreach (var fine in new[] { Battery("Charging", 12), Battery("Discharging", 45), Battery("Discharging", 1, "POWER_SUPPLY_SCOPE=Device\n") }) await desk.RepairedAsync(Cut(false), fine, Finish);
+
         // It failed: the reason is dpkg's own, and the record stays open.
         var failed = await desk.RepairAsync(Cut(false), Cut(true).Change(Finish, _ => { }, 1, "dpkg: error processing package cups (--configure):\n installed cups package post-installation script subprocess returned error exit status 1\nErrors were encountered while processing:\n cups\n"));
         LinuxSample.Require(failed.Repair is { Uncertain: true } && failed.Repair.Detail.Contains("error processing package cups", StringComparison.Ordinal) && desk.Open.Count == 1, "It says which package failed: " + failed.Repair?.Detail);

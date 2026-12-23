@@ -10,9 +10,9 @@ internal static class PackageRepairs
     internal static IReadOnlyList<LinuxRepair> All { get; } =
     [
         new("packages.finish-installs", "packages.unfinished", "Finish half-installed packages", "Sets up the packages that were left half installed. Settings files that you changed stay as they are. Services can start.",
-            "no package is waiting to be set up", WithApt, new(WaitingAsync, (_, _) => Apt.Change("dpkg", "--force-confold", "--configure", "-a"), NoneWaitsAsync)) { Risk = RecipeRisk.Persistent, InContainers = true },
+            "no package is waiting to be set up", WithApt, new(WaitingAsync, (_, _) => Apt.Change("dpkg", "--force-confold", "--configure", "-a"), NoneWaitsAsync)) { Risk = RecipeRisk.Persistent, InContainers = true, NeedsPower = true },
         new("packages.fix-dependencies", "packages.dependencies", "Fix broken dependencies", "Installs the packages in this list and nothing else. It never removes one. Settings files that you changed stay as they are. Services can start.",
-            "every package has what it needs", WithApt, new(BrokenAsync, (_, _) => Apt.Change("apt-get", "install", "--fix-broken", "--yes", "--no-remove", "--option", "Dpkg::Options::=--force-confold"), NothingBrokenAsync)) { Risk = RecipeRisk.Persistent, InContainers = true },
+            "every package has what it needs", WithApt, new(BrokenAsync, (_, _) => Apt.Change("apt-get", "install", "--fix-broken", "--yes", "--no-remove", "--option", "Dpkg::Options::=--force-confold"), NothingBrokenAsync)) { Risk = RecipeRisk.Persistent, InContainers = true, NeedsPower = true },
         new("packages.refresh-lists", "packages.lists", "Refresh the package lists", "Asks every source which packages it has now. Nothing is installed.",
             "every source has answered", WithApt, new(OldListsAsync, (_, _) => Apt.Change("apt-get", "update", "--error-on=any"), NewListsAsync)) { InContainers = true },
         new("packages.clear-downloads", "storage.space", "Delete downloaded package files", "Deletes the files that packages were installed from. Nothing that is installed changes. To go back to an older version, it has to be downloaded again.",
@@ -35,7 +35,7 @@ internal static class PackageRepairs
         if (ready.Count == 0 && !Apt.Interrupted(system))
             return stuck.Count == 0 ? Evidence.Good($"No package is waiting to be set up.")
                 : Evidence.Bad($"These packages can't be set up, because something they need is missing: {string.Join(", ", stuck)}.", $"See what is missing with: apt-get -s install -f");
-        if (Apt.FillsBoot(system, ready)) return FullBoot;
+        if (Apt.FillsBoot(system, ready)) return FullBoot(system);
         return Evidence.Fixable(ready.Count == 0 ? (FormattableString)$"The package manager was interrupted while it wrote its own list." : $"Packages that are waiting to be set up: {string.Join(", ", ready.Select(item => item.Label))}.", ready);
     }
 
@@ -46,7 +46,9 @@ internal static class PackageRepairs
             : Apt.Interrupted(system) ? Evidence.Bad($"The package manager's own list still isn't finished.") : Evidence.Good($"No package is waiting to be set up.");
     }
 
-    internal static PrimitiveResult FullBoot => Evidence.Bad($"A kernel is waiting to be set up, and /boot has no room for its startup file.", $"Remove an old kernel first.");
+    /// <summary>The way out of a full /boot is an old kernel. With only the running and the newest one there is none, and trying again would lead in a circle.</summary>
+    internal static PrimitiveResult FullBoot(ILinuxSystem system) => Evidence.Bad($"A kernel is waiting to be set up, and /boot has no room for its startup file.",
+        Kernels.Installed(system).Count > 2 ? (FormattableString)$"Remove an old kernel first." : $"There is nothing that can be removed safely, because only the kernels that are needed are left. /boot has to become larger.");
 
     private static async Task<PrimitiveResult> BrokenAsync(ILinuxSystem system, CancellationToken token)
     {
@@ -59,7 +61,7 @@ internal static class PackageRepairs
         if (plan.Refusal is not null) return Evidence.Bad($"apt finds no way to repair the dependencies: {plan.Refusal}", $"{See}");
         if (plan.Removes.Count > 0) return Evidence.Bad($"apt would remove these packages, so KillerBench leaves it to you: {string.Join(", ", plan.Removes)}.", $"{See}");
         if (plan.Installs.Count == 0) return plan.SetsUp ? Evidence.Bad($"Nothing is missing, but packages are waiting to be set up.", $"Finish them with: {First}") : Evidence.Good($"Every package has what it needs.");
-        if (Apt.FillsBoot(system, plan.Installs)) return FullBoot;
+        if (Apt.FillsBoot(system, plan.Installs)) return FullBoot(system);
         // The whole plan goes into the record, with the versions from before.
         return Evidence.Fixable($"Packages that apt would install: {string.Join(", ", plan.Installs.Select(item => item.Label))}.", plan.Installs) with { Raw = plan.Output };
     }

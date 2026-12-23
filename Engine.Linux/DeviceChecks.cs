@@ -197,9 +197,7 @@ internal static partial class DeviceChecks
         foreach (string name in system.List("/sys/class/power_supply"))
             found.Read(() =>
             {
-                var values = ServiceChecks.Blocks(system.ReadText("/sys/class/power_supply/" + name + "/uevent")).FirstOrDefault();
-                // A mouse and a headset have a battery of their own.
-                if (values is null || values.GetValueOrDefault("POWER_SUPPLY_TYPE") != "Battery" || values.GetValueOrDefault("POWER_SUPPLY_SCOPE") == "Device") return;
+                if (Battery.Read(system, name) is not { } values) return;
                 foreach (string unit in new[] { "ENERGY", "CHARGE" })
                 {
                     if (!values.TryGetValue("POWER_SUPPLY_" + unit + "_FULL", out string? full) || !values.TryGetValue("POWER_SUPPLY_" + unit + "_FULL_DESIGN", out string? design)) continue;
