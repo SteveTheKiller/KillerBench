@@ -197,7 +197,10 @@ internal static class LinuxStorageChecks
         static string Entry(string version) => "menuentry 'Ubuntu, with Linux " + version + "' {\n\tlinux\t/boot/vmlinuz-" + version + " root=UUID=1111 ro\n\tinitrd\t/boot/initrd.img-" + version + "\n}\n";
         LinuxSample.Is(await LinuxSample.CheckAsync(Debian("7.0.0-9-generic", "7.0.0-56-generic").File(Menu, Entry("7.0.0-56-generic") + Entry("7.0.0-9-generic")), Id), CheckStatus.Healthy);
         LinuxSample.Is(await LinuxSample.CheckAsync(Debian("7.0.0-9-generic", "7.0.0-56-generic").File(Menu, Entry("7.0.0-9-generic")), Id), CheckStatus.Problem, "7.0.0-56-generic");
-        LinuxSample.Is(await LinuxSample.CheckAsync(Debian("7.0.0-56-generic").File(Menu, "").Deny(Menu), Id), CheckStatus.Incomplete);
+        // It says which file, and leaves the way to the password to the command line and the window.
+        var closed = await LinuxSample.CheckAsync(Debian("7.0.0-56-generic").File(Menu, "").Deny(Menu), Id);
+        LinuxSample.Is(closed, CheckStatus.Incomplete, "may not read " + Menu + ".");
+        LinuxSample.Require(!closed.Detail.Contains("sudo", StringComparison.Ordinal), "It doesn't send a person to sudo: " + closed.Detail);
         const string Version = "7.0.12-200.fc44.x86_64";
         static RecordedLinux Fedora() => new RecordedLinux().Fact("/lib/modules/" + Version + "/vmlinuz", Megabytes(15)).File("/boot/grub2/grub.cfg", "blscfg\n");
         LinuxSample.Is(await LinuxSample.CheckAsync(Fedora().File("/boot/loader/entries/0123-" + Version + ".conf", "title Fedora Linux\nversion " + Version + "\nlinux /vmlinuz-" + Version + "\ninitrd /initramfs-" + Version + ".img\n"), Id), CheckStatus.Healthy);

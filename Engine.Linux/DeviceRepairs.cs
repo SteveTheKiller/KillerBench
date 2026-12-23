@@ -85,7 +85,7 @@ internal static partial class DeviceRepairs
     private static async Task<PrimitiveResult> SilentAsync(ILinuxSystem system, CancellationToken token)
     {
         var sound = await DeviceChecks.SoundAsync(system, token).ConfigureAwait(false);
-        return sound.Value == Evidence.Problem && DeviceChecks.HasSoundCard(system) && SoundUnits(system).Length > 0 ? Evidence.Fixable($"{sound.Detail}") : sound;
+        return sound.Value == Evidence.Problem && DeviceChecks.CanPlay(system) && SoundUnits(system).Length > 0 ? Evidence.Fixable($"{sound.Detail}") : sound;
     }
 
     private static async Task<PrimitiveResult> SoundAsync(ILinuxSystem system, string nothing, CancellationToken token)

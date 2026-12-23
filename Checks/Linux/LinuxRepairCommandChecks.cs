@@ -184,8 +184,16 @@ internal static class LinuxRepairCommandChecks
         var (code, text, error) = await RunAsync(person, helper, "check", Snapshots, "--deeper");
         LinuxSample.Require(helper.Asked is ["look"] && code == 0 && text.Contains("Not here", StringComparison.Ordinal), "The answer of root counts: " + code + text + error);
         // Without the password there is still the person's own answer, and it is said that it isn't the full one.
-        (code, text, error) = await RunAsync(person, new PlayedHelper(root, folder) { End = HelperEnd.Dismissed }, "check", Snapshots, "--deeper");
-        LinuxSample.Require(code == 3 && text.Contains("Incomplete", StringComparison.Ordinal) && error.Contains(Environment.NewLine + "These are the answers without root.", StringComparison.Ordinal), "Cancel leaves the first answer: " + code + text + error);
+        const string Way = "killerbench-cli check " + Snapshots + " --deeper";
+        LinuxSample.Require(!text.Contains(Way, StringComparison.Ordinal), "After the answer of root, the password isn't offered again: " + text);
+        (code, text, error) = await RunAsync(person, new PlayedHelper(root, folder) { End = HelperEnd.Dismissed, Said = "Error executing command as another user: Request dismissed" }, "check", Snapshots, "--deeper");
+        LinuxSample.Require(code == 3 && text.Contains("Incomplete", StringComparison.Ordinal) && error == "No password was entered. These are the answers without it." + Environment.NewLine, "Cancel leaves the first answer and is no error: " + code + text + error);
+        LinuxSample.Require(text.Contains(Way, StringComparison.Ordinal), "It says how to get the full answer: " + text);
+        // A real refusal keeps what the system said.
+        (_, _, error) = await RunAsync(person, new PlayedHelper(root, folder) { End = HelperEnd.NotAllowed, Said = "Not authorized." }, "check", Snapshots, "--deeper");
+        LinuxSample.Require(error.Contains("The system said: Not authorized." + Environment.NewLine + "These are the answers without root.", StringComparison.Ordinal), "A refusal says why: " + error);
+        (_, text, _) = await RunAsync(person, helper, "check", Snapshots);
+        LinuxSample.Require(text.Contains(Way, StringComparison.Ordinal) && helper.Asked is ["look"], "Without --deeper it says that there is more to see, and asks for nothing: " + text);
         // Nothing here needs root, so nobody is asked for a password.
         (code, _, _) = await RunAsync(Person(LinuxRepairChecks.Off()), helper, "check", "network.clock", "--deeper");
         LinuxSample.Require(code == 3 && helper.Asked.Count == 1, "The password is asked for only when it helps.");
@@ -243,6 +251,8 @@ internal static class LinuxRepairCommandChecks
         public string Own => Path.Combine(folder, "own");
         public List<string> Asked { get; } = [];
         public HelperEnd End { get; init; } = HelperEnd.Answered;
+        /// <summary>The words of pkexec, when there is no answer.</summary>
+        public string? Said { get; init; }
         public CancellationTokenSource? Stop { get; init; }
         public bool StopAfterStart { get; init; }
 
@@ -251,7 +261,7 @@ internal static class LinuxRepairCommandChecks
             Asked.Add(HelperRequest.ModeOf(request.Task));
             if (StopAfterStart) progress?.Report(new(HelperReplyKind.Started));
             if (Stop is not null) { await Stop.CancelAsync(); if (StopAfterStart) return new(HelperEnd.GoesOn); token.ThrowIfCancellationRequested(); }
-            if (End != HelperEnd.Answered) return new(End);
+            if (End != HelperEnd.Answered) return new(End) { Said = Said };
             LinuxHelperChecks.Placed(root);
             var (code, replies) = await StageAsync(HelperRequest.ModeOf(request.Task));
             return HelperClient.Understand(replies, code);

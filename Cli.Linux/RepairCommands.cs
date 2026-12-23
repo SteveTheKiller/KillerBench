@@ -9,6 +9,9 @@ namespace KillerBench.Cli.Linux;
 internal sealed class RepairCommands(ILinuxSystem system, RepairHands hands, TextWriter output, TextWriter error, CancellationToken token)
 {
     private const string Program = "killerbench-cli ";
+    // More names than this make a command that nobody wants to copy.
+    private const int MostNamed = 3;
+    private bool rootLooked;
 
     public int List()
     {
@@ -93,17 +96,22 @@ internal sealed class RepairCommands(ILinuxSystem system, RepairHands hands, Tex
         var answer = await hands.AskAsync(new(HelperRequest.CurrentVersion, HelperTask.Deeper) { Checks = names }, null, token).ConfigureAwait(false);
         if (answer.Reply?.Scan is not { } root)
         {
+            if (answer.Kind == HelperEnd.Dismissed) { error.WriteLine("No password was entered. These are the answers without it."); return own; }
             // What the system said may end without a period, so this gets a line of its own.
             error.WriteLine(answer.Reply?.Text ?? answer.Explain());
             error.WriteLine("These are the answers without root.");
             return own;
         }
+        rootLooked = true;
         return own with { Elapsed = own.Elapsed + root.Elapsed, Checks = [.. own.Checks.Select(check => root.Checks.FirstOrDefault(deeper => deeper.Id == check.Id) is { } deeper ? DeeperLook.Merge(check, deeper) : check)] };
     }
 
-    /// <summary>Which of the found problems KillerBench can repair here.</summary>
+    /// <summary>What can come next: the full answers with the password, and the repairs for what was found.</summary>
     public void Offer(ScanResult result)
     {
+        string[] closed = [.. result.Checks.Where(check => check.Status == CheckStatus.Incomplete && DeeperLook.Needs(check.Id)).Select(check => check.Id)];
+        if (closed.Length > 0 && !rootLooked && !system.IsRoot)
+            output.WriteLine("KillerBench may see more with your password. It asks for it with: " + Program + (closed.Length > MostNamed ? "scan" : "check " + string.Join(' ', closed)) + " --deeper");
         foreach (string id in result.Checks.SelectMany(check => check.Repairs).Distinct(StringComparer.Ordinal))
             output.WriteLine("KillerBench can repair this: " + LinuxRepairs.Find(id)?.Title + ". Look at it with: " + Program + "repair " + id);
     }

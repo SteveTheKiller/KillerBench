@@ -65,6 +65,13 @@ internal static class LinuxDeviceRepairChecks
         await desk.UnprovenAsync(Mute(), Mute().Change(Wire, _ => { }), "doesn't answer");
         await desk.NothingAsync(Mute().Answer(Outputs, Speakers).Answer(Standard, "alsa_output.pci\n"), RecipeRunOutcome.Clear, "Sound that works isn't interrupted.");
         await desk.NothingAsync(Mute().File(Cards, "--- no soundcards ---\n"), RecipeRunOutcome.NeedsAttention, "A sound card doesn't appear by starting the service again.");
+        // Nor does an output, on a card that has none.
+        RecordedLinux Outputless(string played) => Mute().File("/dev/snd/controlC0", "").File("/proc/asound/pcm", played).Answer(Outputs, """[{"index":54,"name":"auto_null","description":"Dummy Output","mute":false,"volume":{"front-left":{"value":65536}}}]""");
+        LinuxSample.Require((await LinuxSample.CheckAsync(Outputless(""), "devices.sound")).Repairs is [], "The check offers no repair that can't help.");
+        await desk.NothingAsync(Outputless(""), RecipeRunOutcome.NeedsAttention, "A card with nothing to play to stays that way.");
+        const string Played = "00-00: ALC269VC Analog : ALC269VC Analog : playback 1 : capture 1\n";
+        LinuxSample.Require((await LinuxSample.CheckAsync(Outputless(Played), "devices.sound")).Repairs is [Id], "Where there are speakers, it does.");
+        await desk.RepairedAsync(Outputless(Played), Outputless(Played).Change(Wire, Plays), Wire);
         await desk.NothingAsync(Mute().Gone(Units + "pipewire.service").Gone(Units + "pipewire-pulse.service").Gone(Units + "wireplumber.service"), RecipeRunOutcome.NeedsAttention, "A service that the session starts itself can't be started again from here.");
         LinuxSample.Require(LinuxRepairs.Find(Id) is { Personal: true }, "It needs no password.");
     }

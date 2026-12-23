@@ -138,8 +138,11 @@ internal static partial class DeviceChecks
         return [.. PausedPrinter().Matches(printers.Output).Select(paused => (paused.Groups[1].Value, paused.Groups[2].Value.Trim()))];
     }
 
-    private const string Cards = "/proc/asound/cards", Devices = "/dev/snd";
-    internal static bool HasSoundCard(ILinuxSystem system) => system.Exists(Cards) && !system.ReadText(Cards).Contains("no soundcards", StringComparison.Ordinal);
+    private const string Cards = "/proc/asound/cards", Devices = "/dev/snd", Streams = "/proc/asound/pcm";
+    private static bool HasSoundCard(ILinuxSystem system) => system.Exists(Cards) && !system.ReadText(Cards).Contains("no soundcards", StringComparison.Ordinal);
+
+    /// <summary>Whether a card has anything to play to, as the kernel lists it. Only then can starting the sound service again help.</summary>
+    internal static bool CanPlay(ILinuxSystem system) => HasSoundCard(system) && (!system.Exists(Streams) || system.ReadText(Streams).Contains("playback", StringComparison.Ordinal));
 
     internal static async Task<PrimitiveResult> SoundAsync(ILinuxSystem system, CancellationToken token)
     {
@@ -153,6 +156,8 @@ internal static partial class DeviceChecks
         if (output is null)
         {
             if (!HasSoundCard(system)) return Evidence.Bad($"The system sees no sound card.", $"Look at the check for drivers. If it finds nothing, look in the computer's firmware settings.");
+            // The kernel says this to everyone, whoever the card belongs to.
+            if (!CanPlay(system)) return Evidence.Bad($"The sound card has nothing to play to: no speakers and no headphone jack.", $"In a virtual machine, turn on sound in the machine's settings. On any other computer, look at the check for drivers.");
             // The system gives the card to the person at the screen. Everyone else has no output, and nothing is wrong with that.
             if (!system.List(Devices).Any(name => name.StartsWith("controlC", StringComparison.Ordinal) && system.CanRead(Devices + "/" + name)))
                 throw new IncompleteException("This account may not use the sound card. It belongs to whoever is signed in at the screen. Sign in there and run this check again.");

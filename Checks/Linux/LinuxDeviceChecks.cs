@@ -104,6 +104,15 @@ internal static class LinuxDeviceChecks
         LinuxSample.Is(await LinuxSample.CheckAsync(Desktop(Card, Sink("alsa_output.pci", "Speakers", false), "alsa_output.pci"), Id), CheckStatus.Healthy, "Speakers");
         LinuxSample.Is(await LinuxSample.CheckAsync(Desktop(Card, Sink("alsa_output.pci", "Speakers", true), "alsa_output.pci"), Id), CheckStatus.Information, "muted");
         LinuxSample.Is(await LinuxSample.CheckAsync(Desktop(Card, Sink("auto_null", "Dummy Output", false), "auto_null"), Id), CheckStatus.Problem, "no output");
+        // The card of a virtual machine can be there with nothing to play to, and a microphone has nothing either. No restart changes that. Recorded on SN04.
+        const string Pcm = "/proc/asound/pcm";
+        var silent = await LinuxSample.CheckAsync(Desktop(Card, Sink("auto_null", "Dummy Output", false), "auto_null").File(Pcm, ""), Id);
+        LinuxSample.Is(silent, CheckStatus.Problem, "nothing to play to");
+        LinuxSample.Require(silent.Next?.Contains("restart", StringComparison.Ordinal) == false && silent.Next.Contains("virtual machine", StringComparison.Ordinal), "A restart isn't named where it can't help: " + silent.Next);
+        LinuxSample.Is(await LinuxSample.CheckAsync(Desktop(Card, Sink("auto_null", "Dummy Output", false), "auto_null").File(Pcm, "01-00: USB Audio : USB Audio : capture 1\n"), Id), CheckStatus.Problem, "nothing to play to");
+        // The same card with speakers, and a service that hasn't found them.
+        var lost = await LinuxSample.CheckAsync(Desktop(Card, Sink("auto_null", "Dummy Output", false), "auto_null").File(Pcm, "00-00: ALC269VC Analog : ALC269VC Analog : playback 1 : capture 1\n"), Id);
+        LinuxSample.Require(lost is { Status: CheckStatus.Problem, Next: { } restart } && restart.Contains("systemctl --user restart", StringComparison.Ordinal), "There the restart can help: " + lost.Detail + " " + lost.Next);
         // Over SSH, or while the sign-in screen is up, the card belongs to someone else. Seen on Ubuntu 26.04.
         LinuxSample.Is(await LinuxSample.CheckAsync(Desktop(Card, Sink("auto_null", "Dummy Output", false), "auto_null").Deny("/dev/snd/controlC0"), Id), CheckStatus.Incomplete, "at the screen");
         LinuxSample.Is(await LinuxSample.CheckAsync(Desktop("--- no soundcards ---\n", Sink("auto_null", "Dummy Output", false), "auto_null"), Id), CheckStatus.Problem, "no sound card");

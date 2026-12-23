@@ -104,10 +104,20 @@ public sealed class IncompleteException(string message) : Exception(message)
     internal static string? Explain(Exception error) => error switch
     {
         IncompleteException => error.Message,
-        UnauthorizedAccessException => "This account isn't allowed to read everything that is needed. Try it with sudo. " + error.Message,
+        // How to get further is said by the command line and the window, because both can ask for the password.
+        UnauthorizedAccessException => "This account may not read " + ClosedPath(error.Message) + ".",
         FileNotFoundException missing => "A file that is needed isn't there: " + (missing.FileName ?? missing.Message),
         IOException => "Reading failed: " + error.Message,
         JsonException or FormatException or OverflowException or KeyNotFoundException or InvalidOperationException => "The answer has a form that KillerBench doesn't know: " + error.Message,
         _ => null
     };
+
+    // .NET says "Access to the path '/boot/grub/grub.cfg' is denied.", and the calls to the kernel say "/boot/grub/grub.cfg: Permission denied".
+    private static string ClosedPath(string message)
+    {
+        int start = message.IndexOf('/');
+        if (start < 0) return "everything that is needed";
+        int end = start > 0 && message[start - 1] == '\'' ? message.LastIndexOf('\'') : message.LastIndexOf(": ", StringComparison.Ordinal);
+        return end > start ? message[start..end] : message[start..];
+    }
 }

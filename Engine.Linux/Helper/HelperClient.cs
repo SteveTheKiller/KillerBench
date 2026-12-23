@@ -23,7 +23,8 @@ public sealed record HelperAnswer(HelperEnd Kind)
         HelperEnd.GoesOn => "KillerBench isn't waiting any longer. The repair goes on by itself, and its record tells how it ended.",
         HelperEnd.Lost => "The answer got lost, so it isn't known whether anything was changed. A repair that had started has a record.",
         _ => ""
-    } + (Said is null ? "" : " The system said: " + Said);
+    // A click on Cancel is no error, so the words of the system about it say nothing new.
+    } + (Said is null || Kind == HelperEnd.Dismissed ? "" : " The system said: " + Said);
 }
 
 /// <summary>Whoever carries out what needs root.</summary>
