@@ -9,6 +9,7 @@
 - Pictures show their thumbnails in the file dialog's icon view again, instead of a plain icon. They are sharp on scaled displays, phone photos stand upright, and a picture that is only online isn't downloaded just to show it.
 - A long name in the file dialog ends in "..." beside the last letter shown, in every language and every list, and keeps its beginning. In icon view it gets two lines.
 - A fast spin of the mouse wheel scrolls pages and dialogs the whole way, instead of losing turns while KillerBench is busy, and each turn moves them further.
+- The theme and language menus open in the page beside the sidebar, instead of on top of it.
 - The heading over the Windows Update database recovery options is in the accent color, instead of black that can't be read on a dark theme.
 - A screen reader says which page is open in the sidebar, instead of calling Diagnostics selected on Home and History.
 - A line too long for the top of a card starts at its beginning in right-to-left languages. Shortcuts on a card's tiles, drive names in the file dialog's folders and the author's name in About keep their brackets, colons and quotes in place.

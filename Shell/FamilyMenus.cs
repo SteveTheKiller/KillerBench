@@ -149,11 +149,12 @@ public partial class MainWindow
         if (sender is Border { Tag: Accent accent })
         { ThemeManager.ApplyAccent(ThemeManager.Current, accent); UpdateAccentStrip(false); e.Handled = true; }
     }
-    // Theme and language are the big rail menus, so they open in the content pane's corner
-    // whatever button opens them (FlyoutPlacement).
+    // Theme and language are the big rail menus, so they open in the page's corner beside the
+    // sidebar whatever button opens them (FlyoutPlacement). ContentPane holds the sidebar too,
+    // so FlyoutCorner stands for the page.
     private void OpenFamilyMenu(ContextMenu menu, Button anchor)
     {
-        Controls.FlyoutPlacement.UsePane(ContentPane);
+        Controls.FlyoutPlacement.UsePane(FlyoutCorner);
         Controls.FlyoutPlacement.Attach(menu, null);
         menu.IsOpen = true;
         if (SystemParameters.ClientAreaAnimation)
@@ -230,7 +231,7 @@ public partial class MainWindow
                     {
                         if (languageMenu is not { IsOpen: true } open) return;   // closed meanwhile (Esc, a click away): leave it closed
                         open.FlowDirection = LayoutDirection.Current;
-                        Controls.FlyoutPlacement.UsePane(ContentPane);
+                        Controls.FlyoutPlacement.UsePane(FlyoutCorner);
                         Controls.FlyoutPlacement.Attach(open, null);
                         // A popup works out its place again whenever an offset changes.
                         open.HorizontalOffset = 1;

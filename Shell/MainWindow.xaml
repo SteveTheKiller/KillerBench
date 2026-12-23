@@ -151,8 +151,9 @@
         <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
         <!-- One left column of side tabs: Home, every area and History, with the five app buttons pinned underneath.
              It crosses the gap and runs 1px over the page's left line, so the open tab and its page read as one sheet.
-             It stops where the activity log starts, so a tab never stands beside the log. -->
-        <Border x:Name="LeftPanel" Grid.Column="0" Grid.ColumnSpan="2" Grid.RowSpan="2" Panel.ZIndex="3" Width="175" Margin="0,0,-1,0" HorizontalAlignment="Left" Background="Transparent">
+             It stops where the activity log starts, so a tab never stands beside the log. The margin carries it over the
+             gap: spanning both columns made WPF widen the gap under the narrow sidebar and push the page off the window. -->
+        <Border x:Name="LeftPanel" Grid.Column="0" Grid.RowSpan="2" Panel.ZIndex="3" Width="175" Margin="0,0,-9,0" HorizontalAlignment="Left" Background="Transparent">
           <DockPanel>
             <Border DockPanel.Dock="Bottom" Height="34"/>
             <bench:SidebarTabButton x:Name="SidebarHistory" DockPanel.Dock="Bottom" Style="{StaticResource SideNavButton}" Click="OnSidebarHistory" AutomationProperties.Name="{DynamicResource Str_Workspace_History}" ToolTip="{DynamicResource Str_Workspace_History}" Margin="0,0,0,4">
@@ -1422,6 +1423,9 @@
         </Border>
         </Grid>
 </Border>
+        <!-- Where the rail's flyouts take their corner (FamilyMenus.cs): the page or the output beside the sidebar, and
+             the activity log's foot while it is open, so a picker stays beside the buttons that open it. -->
+        <Border x:Name="FlyoutCorner" Grid.Column="2" Grid.ColumnSpan="3" Grid.Row="1" Grid.RowSpan="2" IsHitTestVisible="False" Focusable="False"/>
         <Border x:Name="ActivityPanel" Grid.Column="2" Grid.ColumnSpan="3" Grid.Row="2" Style="{StaticResource Panel}" Background="{DynamicResource ContentPaneBrush}" Height="124" Margin="0,4,0,0">
 <Grid><Border IsHitTestVisible="False" CornerRadius="{DynamicResource PanelCornerRadius}" Background="{DynamicResource GrainTileBrush}" Opacity="{DynamicResource GrainOpacity}"/>
 <Border Padding="14,10">

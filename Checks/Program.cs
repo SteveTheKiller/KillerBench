@@ -250,6 +250,8 @@ internal static class Program
             if (args is ["--only", "content-scale"]) return IsolatedDesktop.Run("--isolated-content-scale");
             if (args is ["--isolated-check-tabs"]) return CheckTabLockChecks.Run();
             if (args is ["--only", "check-tabs"]) return IsolatedDesktop.Run("--isolated-check-tabs");
+            if (args is ["--isolated-rail-menu-geometry"]) return RailMenuGeometryChecks.Run();
+            if (args is ["--only", "rail-menu-geometry"]) return IsolatedDesktop.Run("--isolated-rail-menu-geometry");
             if (args is ["--isolated-wheel-scroll"]) return WheelScrollChecks.Run();
             if (args is ["--only", "wheel-scroll"]) { WheelScrollChecks.Startup(); return IsolatedDesktop.Run("--isolated-wheel-scroll"); }
             if (args is ["--only", "release-updates"]) { ReleaseUpdateChecks.Run(); return 0; }
@@ -717,23 +719,6 @@ internal static class Program
             window.Left = SystemParameters.VirtualScreenLeft + 100;
             window.UpdateLayout();
             RailMenuGeometryChecks.Run(window);
-            foreach (string railMenuName in new[] { "ThemeButton", "LangButton" })
-            {
-                var anchor = (Button)window.FindName(railMenuName);
-                anchor.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-                window.Dispatcher.Invoke(() => { }, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
-                var menu = anchor.ContextMenu;
-                menu.UpdateLayout();
-                Require(menu.IsOpen && menu.Placement == System.Windows.Controls.Primitives.PlacementMode.Custom,
-                    railMenuName + " uses the family pane placement");
-                var card = (FrameworkElement)VisualTreeHelper.GetChild(VisualTreeHelper.GetChild(menu, 0), 0);
-                var pane = (FrameworkElement)window.FindName("ContentPane");
-                Point cardOrigin = card.PointToScreen(new Point());
-                Point paneOrigin = pane.PointToScreen(new Point());
-                Require(Math.Abs(cardOrigin.X - paneOrigin.X - 8 * VisualTreeHelper.GetDpi(window).DpiScaleX) <= 2,
-                    railMenuName + " visible card starts eight layout units inside the content pane: " + cardOrigin + ", pane " + paneOrigin);
-                menu.IsOpen = false;
-            }
             window.Left = SystemParameters.VirtualScreenLeft - 2000;
             var workspace = (FrameworkElement)window.FindName("ScaleHost");
             foreach (double insetScale in new[] { .7, 1d, 1.5, 2.5 })
