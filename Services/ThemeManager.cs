@@ -60,7 +60,9 @@ namespace KillerBench.Services
         /// </summary>
         internal static void SetUiLanguage(string language)
         {
-            bool changed = UiFontStack.ScaledFor(language) != UiFontStack.ScaledFor(UiLanguage);
+            // Traditional Chinese shares the Latin stack but not its caption gap.
+            bool changed = UiFontStack.ScaledFor(language) != UiFontStack.ScaledFor(UiLanguage) ||
+                           UiFontStack.ToolbarCaptionUnderGap(language) != UiFontStack.ToolbarCaptionUnderGap(UiLanguage);
             UiLanguage = language;
             if (!changed) return;
             KillerSansUiStack = UiStack(language);
@@ -138,8 +140,28 @@ namespace KillerBench.Services
             _current = theme; _darkAccent = dark; _lightAccent = light; _blackAccent = black; _se98Accent = se98;
         }
 
-        public static Theme Current => _current;
+        // A theme shown for now in place of the saved one and never saved: Black while a Linux desktop asks for high contrast.
+        private static Theme? _standIn;
+
+        public static Theme Current => _standIn ?? _current;
+        /// <summary>The theme the user picked, which a stand-in shows over. Pickers mark this one.</summary>
+        public static Theme Saved => _current;
         public static Accent AccentChoiceFor(Theme t) => AccentFor(t);
+
+        /// <summary>Shows a theme without saving it, or with null goes back to the saved one.</summary>
+        public static void StandIn(Theme? theme)
+        {
+            if (_standIn == theme) return;
+            _standIn = theme;
+            Reload();
+        }
+
+        /// <summary>Publishes the theme on show again, as after a change to what it is built from, and saves nothing.</summary>
+        public static void Reload()
+        {
+            LoadDict(Current);
+            ThemeChanged?.Invoke();
+        }
 
         private static Accent AccentFor(Theme t) =>
             t == Theme.Light ? _lightAccent
@@ -228,12 +250,13 @@ namespace KillerBench.Services
             // SE98Accent is the spelling some apps once wrote.
             _se98Accent  = Enum.TryParse<Accent>(GetSetting("98SEAccent") ?? GetSetting("SE98Accent"), out var wa) && Enum.IsDefined(typeof(Accent), wa) ? wa : _se98Accent;
             _trashPolkaAccent = Enum.TryParse<Accent>(GetSetting(ThemeAccentRules.SettingKey("TrashPolka")), out var ta) && Enum.IsDefined(typeof(Accent), ta) ? ta : _trashPolkaAccent;
-            LoadDict(_current);
+            LoadDict(Current);
         }
 
         public static void Apply(Theme theme)
         {
             _current = theme;
+            _standIn = null;   // a theme picked by hand shows, contrast or not
             // Persist the FILE name, not the enum name, so the stored value reads "98SE" the
             // same way every other app in the family writes it.
             SetSetting(ThemeKey, ThemeFileName(theme));
@@ -249,11 +272,7 @@ namespace KillerBench.Services
             else if (family == Theme.TrashPolka) { _trashPolkaAccent = accent; SetSetting(ThemeAccentRules.SettingKey("TrashPolka"), accent.ToString()); }
             else                            { _darkAccent  = accent; SetSetting("DarkAccent",  accent.ToString()); }
 
-            if (_current == family)
-            {
-                LoadDict(_current);
-                ThemeChanged?.Invoke();
-            }
+            if (Current == family) Reload();
         }
 
         /// <summary>Publishes a theme as MergedDictionaries[0]. The accent defaults to the one saved
