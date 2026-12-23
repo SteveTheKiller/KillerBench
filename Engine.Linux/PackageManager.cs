@@ -76,6 +76,9 @@ internal static class Kernels
     public static IReadOnlyList<string> Installed(ILinuxSystem system) =>
         [.. system.List("/lib/modules").Where(version => system.Exists("/boot/vmlinuz-" + version) || system.Exists("/lib/modules/" + version + "/vmlinuz")).Order(Comparer<string>.Create(Compare))];
 
+    /// <summary>Where the startup file (initramfs) of a kernel can be: Debian and Ubuntu, Fedora, openSUSE.</summary>
+    public static IReadOnlyList<string> StartupFiles(string version) => ["/boot/initrd.img-" + version, "/boot/initramfs-" + version + ".img", "/boot/initrd-" + version];
+
     /// <summary>Compares the numbers in a version as numbers, so 7.0.0-9 comes before 7.0.0-56.</summary>
     public static int Compare(string left, string right)
     {

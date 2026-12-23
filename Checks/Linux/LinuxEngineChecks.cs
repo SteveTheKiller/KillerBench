@@ -6,6 +6,7 @@ internal static class LinuxEngineChecks
         await LinuxSystemChecks.RunAsync(scratch);
         await LinuxPackageChecks.RunAsync();
         await LinuxServiceChecks.RunAsync();
+        await LinuxStorageChecks.RunAsync();
         await LinuxCommandChecks.RunAsync();
     }
 }
