@@ -46,16 +46,21 @@ internal static partial class BootChecks
         if (Menu(system) is not { } menu) return Task.FromResult(Evidence.Absent($"This computer doesn't use the boot menu GRUB."));
         var found = new Evidence();
         foreach (var (kernel, what) in NotStarted(system, menu.Text)) found.Found(kernel, detail: what);
-        return Task.FromResult(found.Result($"The boot menu starts every kernel.", names => $"The boot menu doesn't start these kernels as it should: {names}.",
-            system.HasTool("update-grub") ? $"Write the menu again with: sudo update-grub" : (FormattableString)$"Write the menu again with: sudo grub2-mkconfig -o {menu.Path}"));
+        FormattableString next = $"Write the menu again with: {(system.HasTool("update-grub") ? "sudo update-grub" : "sudo grub2-mkconfig -o " + menu.Path)}";
+        // Fedora's menu only says that there is a file for each kernel. Writing the menu again leaves those files as they are.
+        if (menu.Text.Contains(SmallFiles, StringComparison.Ordinal))
+            next = $"Put {(found.Count == 1 ? "it" : "every kernel")} on the menu with: sudo kernel-install {(found.Values.FirstOrDefault() is { } kernel && found.Count == 1 ? "add " + kernel + " /lib/modules/" + kernel + "/vmlinuz" : "add-all")}";
+        return Task.FromResult(found.Result($"The boot menu starts every kernel.", names => $"The boot menu doesn't start these kernels as it should: {names}.", next));
     }
+
+    private const string SmallFiles = "blscfg";
 
     /// <summary>GRUB's menu, with the small files that it reads for each kernel. Null when this computer doesn't use GRUB.</summary>
     internal static (string Path, string Text)? Menu(ILinuxSystem system)
     {
         if (new[] { "/boot/grub/grub.cfg", "/boot/grub2/grub.cfg" }.FirstOrDefault(system.Exists) is not { } file) return null;
         string menu = system.ReadText(file);
-        if (menu.Contains("blscfg", StringComparison.Ordinal))
+        if (menu.Contains(SmallFiles, StringComparison.Ordinal))
             menu += string.Concat(system.List("/boot/loader/entries").Where(entry => entry.EndsWith(".conf", StringComparison.Ordinal)).Select(entry => "\n" + system.ReadText("/boot/loader/entries/" + entry)));
         return (file, menu);
     }

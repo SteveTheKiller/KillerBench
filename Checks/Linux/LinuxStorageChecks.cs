@@ -201,7 +201,13 @@ internal static class LinuxStorageChecks
         const string Version = "7.0.12-200.fc44.x86_64";
         static RecordedLinux Fedora() => new RecordedLinux().Fact("/lib/modules/" + Version + "/vmlinuz", Megabytes(15)).File("/boot/grub2/grub.cfg", "blscfg\n");
         LinuxSample.Is(await LinuxSample.CheckAsync(Fedora().File("/boot/loader/entries/0123-" + Version + ".conf", "title Fedora Linux\nversion " + Version + "\nlinux /vmlinuz-" + Version + "\ninitrd /initramfs-" + Version + ".img\n"), Id), CheckStatus.Healthy);
-        LinuxSample.Is(await LinuxSample.CheckAsync(Fedora().File("/boot/loader/entries/0123-7.0.1-200.fc44.x86_64.conf", "linux /vmlinuz-7.0.1-200.fc44.x86_64\n"), Id), CheckStatus.Problem, Version);
+        var lost = await LinuxSample.CheckAsync(Fedora().File("/boot/loader/entries/0123-7.0.1-200.fc44.x86_64.conf", "linux /vmlinuz-7.0.1-200.fc44.x86_64\n"), Id);
+        LinuxSample.Is(lost, CheckStatus.Problem, Version);
+        // Fedora's menu only says that there is a file for each kernel. Writing the menu again doesn't bring one of those back.
+        LinuxSample.Require(lost.Next?.EndsWith("sudo kernel-install add " + Version + " /lib/modules/" + Version + "/vmlinuz", StringComparison.Ordinal) == true, "It names what adds a kernel there: " + lost.Next);
+        LinuxSample.Require((await LinuxSample.CheckAsync(Fedora().Fact("/lib/modules/7.0.14-200.fc44.x86_64/vmlinuz", Megabytes(15)), Id)).Next?.EndsWith("sudo kernel-install add-all", StringComparison.Ordinal) == true, "For several there is one command.");
+        // openSUSE writes the kernels into the menu itself.
+        LinuxSample.Require((await LinuxSample.CheckAsync(new RecordedLinux().Fact("/lib/modules/6.12.0-160000.9-default/vmlinuz", Megabytes(15)).File("/boot/grub2/grub.cfg", "menuentry 'openSUSE'\n"), Id)).Next?.EndsWith("sudo grub2-mkconfig -o /boot/grub2/grub.cfg", StringComparison.Ordinal) == true, "There the menu is written again.");
         LinuxSample.Is(await LinuxSample.CheckAsync(Fedora().Deny("/boot/loader/entries"), Id), CheckStatus.Incomplete);
     }
 
