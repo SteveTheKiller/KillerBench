@@ -288,22 +288,42 @@ internal static partial class PackageChecks
     {
         if (!system.HasTool("flatpak")) return Evidence.Absent($"Flatpak isn't installed.");
         var found = new Evidence();
-        if (!system.IsRoot) await found.ReadAsync(() => LookAsync("--user")).ConfigureAwait(false);
-        await found.ReadAsync(() => LookAsync("--system")).ConfigureAwait(false);
+        if (!system.IsRoot) await found.ReadAsync(() => LookAsync(own: true)).ConfigureAwait(false);
+        await found.ReadAsync(() => LookAsync(own: false)).ConfigureAwait(false);
         return found.Result($"Every Flatpak app is complete.", names => $"These Flatpak apps are damaged: {names}.", $"Repair them with: flatpak repair --user, or for the whole system: sudo flatpak repair");
 
-        async Task LookAsync(string scope)
+        async Task LookAsync(bool own)
         {
-            var answer = await system.RunAsync(new("flatpak", "repair", scope, "--dry-run") { Limit = TimeSpan.FromMinutes(10) }, token).ConfigureAwait(false);
-            string app = "Flatpak";
-            // It names the app first and then what is wrong with it.
-            foreach (string line in answer.Lines)
-            {
-                if (line.StartsWith('[') && line.Split(' ') is [_, _, var name, ..]) app = name.Trim('.', '\u2026');
-                else if (line.StartsWith("Object ", StringComparison.Ordinal) || line.Contains("missing", StringComparison.OrdinalIgnoreCase) || line.Contains("invalid", StringComparison.OrdinalIgnoreCase)) found.Found(app, detail: line);
-            }
+            foreach (var app in await DamagedFlatpaksAsync(system, own, token).ConfigureAwait(false)) found.Found(app.Value, app.Label, app.Detail);
         }
     }
+
+    /// <summary>The damaged Flatpak apps of the person or of the system. Reads only, but it reads every file of every app.</summary>
+    internal static async Task<IReadOnlyList<ProbeChoice>> DamagedFlatpaksAsync(ILinuxSystem system, bool own, CancellationToken token)
+    {
+        // Without a store there is no app. Flatpak would make one now, and for the one of the system it would ask for a password.
+        if (!system.Exists((own ? system.Home + "/.local/share" : "/var/lib") + "/flatpak/repo/config")) return [];
+        string scope = own ? "--user" : "--system";
+        var run = await system.RunAsync(new("flatpak", "repair", scope, "--dry-run") { Limit = TimeSpan.FromMinutes(10) }, token).ConfigureAwait(false);
+        if (!run.Lines.Any(line => line.StartsWith("Checking remotes", StringComparison.Ordinal))) throw new FormatException("flatpak repair.");
+        // It names the damage on the error channel and ends with 0.
+        var damaged = FlatpakToDelete().Matches(run.Error).Select(app => new ProbeChoice(app.Groups[1].Value, app.Groups[1].Value) { Detail = app.Groups[2].Value == "missing" ? "Files of it are missing." : "Files of it are damaged." }).ToList();
+        // After a repair that couldn't download, the app is no longer in the store. Then nothing looks at it any more.
+        var seen = FlatpakVerified().Matches(run.Output).Select(app => app.Groups[1].Value).ToHashSet(StringComparer.Ordinal);
+        foreach (string line in (await system.RunAsync(new("flatpak", "list", scope, "--columns=ref"), token).ConfigureAwait(false)).Lines)
+        {
+            string name = line[(line.StartsWith("app/", StringComparison.Ordinal) ? 4 : line.StartsWith("runtime/", StringComparison.Ordinal) ? 8 : 0)..];
+            if (name.Count(letter => letter == '/') != 2) throw new FormatException("flatpak list.");
+            if (!seen.Contains(name)) damaged.Add(new(name.Split('/')[0], name.Split('/')[0]) { Detail = "It has to be downloaded again." });
+        }
+        return damaged;
+    }
+
+    [GeneratedRegex(@"^Dry run: Deleting ref (?:[^:\s]+:)?(?:app|runtime)/([^/\s]+)/\S+ due to (missing|invalid|\d+)", RegexOptions.Multiline)]
+    private static partial Regex FlatpakToDelete();
+
+    [GeneratedRegex(@"^\[\d+/\d+\] Verifying (?:[^:\s]+:)?(?:app|runtime)/([^\s\u2026]+?)(?:\u2026|\.{3})?\s*$", RegexOptions.Multiline)]
+    private static partial Regex FlatpakVerified();
 
     private static async Task<PrimitiveResult> SnapAsync(ILinuxSystem system, CancellationToken token)
     {

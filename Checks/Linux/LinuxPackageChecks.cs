@@ -189,16 +189,32 @@ internal static class LinuxPackageChecks
         LinuxSample.Is(await LinuxSample.CheckAsync(System("ID=\"opensuse-leap\"\nVERSION_ID=\"16.1\"\n"), Id), CheckStatus.Incomplete, "doesn't say");
     }
 
+    // Handwritten after flatpak's source (app/flatpak-builtins-repair.c): it was on none of the recorded systems.
+    internal const string OwnApps = "flatpak repair --user --dry-run", SystemApps = "flatpak repair --system --dry-run", OwnList = "flatpak list --user --columns=ref", SystemList = "flatpak list --system --columns=ref";
+    internal const string FlatpakRun = "Working on the user installation at /home/person/.local/share/flatpak\n[1/2] Verifying flathub:app/org.gimp.GIMP/x86_64/stable\u2026\n[2/2] Verifying flathub:runtime/org.gnome.Platform/x86_64/49\u2026\nChecking remotes...\n";
+    internal const string FlatpakDamage = "Object missing: 0a1b.file\nCommit should be marked partial: 77aa\nDry run: Deleting ref flathub:runtime/org.gnome.Platform/x86_64/49 due to missing objects\n";
+    internal static RecordedLinux Flatpaks(RecordedLinux? computer = null)
+    {
+        computer ??= new();
+        const string Listed = "org.gimp.GIMP/x86_64/stable\norg.gnome.Platform/x86_64/49\n";
+        return computer.File(computer.Home + "/.local/share/flatpak/repo/config", "").File("/var/lib/flatpak/repo/config", "").Answer(OwnApps, FlatpakRun).Answer(SystemApps, FlatpakRun).Answer(OwnList, Listed).Answer(SystemList, Listed);
+    }
+
     private static async Task FlatpakAndSnapAsync()
     {
-        const string Own = "flatpak repair --user --dry-run", System = "flatpak repair --system --dry-run";
         LinuxSample.Is(await LinuxSample.CheckAsync(new RecordedLinux(), "packages.flatpak"), CheckStatus.NotPresent);
         LinuxSample.Is(await LinuxSample.CheckAsync(new RecordedLinux(), "packages.snap"), CheckStatus.NotPresent);
-        // Handwritten after flatpak's source: it was on none of the recorded systems.
-        const string Fine = "Working on the user installation at /home/person/.local/share/flatpak\n[1/2] Verifying flathub:app/org.gimp.GIMP/x86_64/stable\n[2/2] Verifying flathub:runtime/org.gnome.Platform/x86_64/49\nChecking remotes...\nPruning objects\nErasing .removed\n";
-        LinuxSample.Is(await LinuxSample.CheckAsync(new RecordedLinux().Answer(Own, Fine).Answer(System, Fine), "packages.flatpak"), CheckStatus.Healthy);
-        LinuxSample.Is(await LinuxSample.CheckAsync(new RecordedLinux().Answer(Own, Fine).Answer(System, "", 1, "error: Can't lock the system installation: Permission denied"), "packages.flatpak"), CheckStatus.Incomplete, "Permission denied");
-        LinuxSample.Is(await LinuxSample.CheckAsync(new RecordedLinux().Answer(Own, Fine.Replace("Checking remotes", "Object missing: 0a1b.file\nChecking remotes", StringComparison.Ordinal)).Answer(System, Fine), "packages.flatpak"), CheckStatus.Problem, "org.gnome.Platform");
+        // Without a store there is no app. Asking anyway would make one, or bring up a password box.
+        LinuxSample.Is(await LinuxSample.CheckAsync(new RecordedLinux().Tool("flatpak"), "packages.flatpak"), CheckStatus.Healthy);
+        LinuxSample.Is(await LinuxSample.CheckAsync(Flatpaks(), "packages.flatpak"), CheckStatus.Healthy);
+        LinuxSample.Is(await LinuxSample.CheckAsync(Flatpaks().Answer(SystemApps, "", 1, "error: Can't lock the system installation: Permission denied"), "packages.flatpak"), CheckStatus.Incomplete, "Permission denied");
+        // It names the damage on the error channel and still ends with 0.
+        var damaged = await LinuxSample.CheckAsync(Flatpaks().Answer(OwnApps, FlatpakRun, 0, FlatpakDamage), "packages.flatpak");
+        LinuxSample.Is(damaged, CheckStatus.Problem, "org.gnome.Platform");
+        LinuxSample.Require(damaged.Items.Count == 1, "Only the damaged app is named: " + damaged.Detail);
+        // A repair that couldn't download takes the app out of the store. The dry run finds nothing then, and the app is still broken.
+        LinuxSample.Is(await LinuxSample.CheckAsync(Flatpaks().Answer(OwnApps, FlatpakRun.Replace("[1/2] Verifying flathub:app/org.gimp.GIMP/x86_64/stable\u2026\n", "", StringComparison.Ordinal)), "packages.flatpak"), CheckStatus.Problem, "org.gimp.GIMP");
+        LinuxSample.Is(await LinuxSample.CheckAsync(Flatpaks().Answer(OwnApps, "Something else\n"), "packages.flatpak"), CheckStatus.Incomplete);
 
         const string List = "snap list --all", Changes = "snap changes", NoSnaps = "No snaps are installed yet. Try 'snap install hello-world'.";
         const string Done = "ID   Status  Spawn       Ready       Summary\n1    Done    2026-10-05  2026-10-05  Initialize system state\n\n";
