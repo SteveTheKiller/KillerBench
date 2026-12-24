@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
@@ -9,15 +8,12 @@ using System.Windows.Media.Animation;
 using KillerBench.Controls;
 using KillerBench.Engine;
 using KillerBench.Services;
-using KillerFamily.Windowing;
 
 namespace KillerBench.Shell;
 
 public partial class MainWindow
 {
     private readonly List<TextEvidence> sources = [];
-    private sealed record WorkflowSourceIdentity(Guid Id);
-    private readonly System.Runtime.CompilerServices.ConditionalWeakTable<TextEvidence, WorkflowSourceIdentity> workflowSourceIdentities = [];
     private readonly Queue<SessionActivityEntry> activity = new();
     private bool shellReady;
     private double appScale = 1;
@@ -26,15 +22,7 @@ public partial class MainWindow
         GrainTexture.Apply(this);
         Shell.SidebarChrome.WireEdgeFades(SourcesList, SourceFadeTop, SourceFadeBottom);
         InitializeShortcuts();
-        SourceInitialized += (_, _) => { RefreshWindowEdge(force: true); DwmChrome.SetThemeBorder(this); };
-        LocationChanged += (_, _) => RefreshWindowEdge();
-        SizeChanged += (_, _) => RefreshWindowEdge();
-        // Windows 11 snap layouts flyout on the maximize button. Attached after WindowChrome's
-        // hook, so it answers WM_NCHITTEST first.
-        SourceInitialized += (_, _) => SnapLayouts.Attach(this, MaximizeButton);
-        // Before the first show: a default size larger than this monitor's work area is shrunk
-        // to fit and the window moved onto it.
-        SourceInitialized += (_, _) => WorkAreaFit.Fit(this);
+        InitializeWindowFrame();
         StateChanged += (_, _) =>
         {
             RefreshWindowEdge();
@@ -67,78 +55,9 @@ public partial class MainWindow
     {
         ThemeStatus.Text = "v" + AppInfo.Version;
         RefreshWindowEdge(force: true);
-        DwmChrome.SetThemeBorder(this);
-    }
-    // Last (maximized, snapped, fills screen) applied, so the per-pixel moves of a drag cost a compare.
-    private (bool, bool, bool)? windowEdgeState;
-    // Square and edged by the family rule (kit DwmChrome.ShowsClientEdge): rounded with Windows'
-    // own outline while floating, square with the 1px edge on a half or quarter snap, where Windows
-    // draws no outline, and no edge when the window fills the screen. A snap leaves WindowState at
-    // Normal, so this also runs on every move and resize.
-    private void RefreshWindowEdge(bool force = false)
-    {
-        bool maximized = WindowState == WindowState.Maximized;
-        bool snapped = DwmChrome.IsSnapped(this, out bool fillsScreen);
-        if (!force && windowEdgeState == (maximized, snapped, fillsScreen)) return;
-        windowEdgeState = (maximized, snapped, fillsScreen);
-        bool nativeCorners = DwmChrome.SetRoundedCorners(this,
-            !maximized && !snapped && ThemeManager.Current != Theme.SE98);
-        if (DwmChrome.ShowsClientEdge(maximized, snapped, fillsScreen, floatingEdge: !nativeCorners))
-            WindowEdgeBorder.SetResourceReference(Border.BorderBrushProperty, "AppBorderBrush");
-        else WindowEdgeBorder.BorderBrush = Brushes.Transparent;
+        ApplyThemeBorder();
     }
     private static string ThemeLabel(Theme theme) => theme == Theme.SE98 ? "98SE" : theme.ToString();
-
-    private void RegisterSource(TextEvidence item)
-    {
-        WorkflowSourceIdentity? identity = workflowSummaries.TryGetValue(item, out _) || pageReports.TryGetValue(item, out _)
-            ? workflowSourceIdentities.GetValue(item, _ => new(Guid.NewGuid())) : null;
-        int old = sources.FindIndex(source => identity is not null
-            ? workflowSourceIdentities.TryGetValue(source, out var previous) && previous.Id == identity.Id
-            : source.Source == item.Source && !workflowSourceIdentities.TryGetValue(source, out _));
-        if (old >= 0) { sources.RemoveAt(old); SourcesList.Items.RemoveAt(old); }
-        if (sources.Count >= (capture is null ? 12 : Capture.MaximumSources + 1))
-        {
-            int remove = sources.FindIndex(source => source.Source != "Synthetic demonstration");
-            if (remove < 0) remove = 0;
-            sources.RemoveAt(remove);
-            SourcesList.Items.RemoveAt(remove);
-            Report(Controls.LocalizedText.Get("Str_Ui_SourceRemoved"));
-        }
-        sources.Add(item);
-        SourcesList.Items.Add(new ListBoxItem
-        {
-            Content = new TextBlock { Text = item.Source == "Synthetic demonstration" ? Controls.LocalizedText.Get("Str_Content_Load_sample") : Path.GetFileName(item.Source), TextTrimming = TextTrimming.CharacterEllipsis },
-            ToolTip = identity is null ? item.Source : item.Source + "\nResult ID: " + identity.Id, Tag = item
-        });
-        SourcesList.SelectedIndex = sources.Count - 1;
-        SessionLabel.Text = Controls.LocalizedText.Format("Str_Session_SourceCount", sources.Count);
-        RefreshSessionHistory();
-    }
-
-    private void OnSourceSelected(object sender, SelectionChangedEventArgs e)
-    {
-        if (SourcesList.SelectedItem is not ListBoxItem { Tag: TextEvidence selected }) return;
-        evidence = selected;
-        ModeLabel.SetResourceReference(System.Windows.Controls.TextBlock.TextProperty,
-            selected.Source == "Synthetic demonstration" ? "Str_Text_SAMPLE_MODE" : "Str_Mode_Imported");
-        if (capture is not null && (selected.Source == "Windows Update capture" || capture.Sources.Any(s => ReferenceEquals(s.Evidence, selected))))
-            ModeLabel.SetResourceReference(System.Windows.Controls.TextBlock.TextProperty, "Str_Mode_Imported");
-        if (workflowSummaries.TryGetValue(selected, out var demoWorkflow) && demoWorkflow.Machine == DemoWorkflow.MachineName)
-            ModeLabel.Text = Controls.LocalizedText.Get("Str_Mode_Ended");
-        SearchBox.Clear();
-        bool page = pageReports.TryGetValue(selected, out var pageReport);
-        if (page) ModeLabel.Text = Controls.LocalizedText.Get("Str_Mode_Ended");
-        else if (!workflowSummaries.TryGetValue(selected, out _)) ClearWorkflowReport();
-        ShowEvidence();
-        if (pageReport is not null) RenderPageReport(pageReport);
-        if (workflowSummaries.TryGetValue(selected, out var workflow))
-        {
-            if (workflowReportTitles.TryGetValue(selected, out var reportTitle)) RenderNamedWorkflowReport(workflow, reportTitle);
-            else RenderWorkflowReport(workflow);
-        }
-        if (SourceDetails.Visibility == Visibility.Visible) SetDetailsOpen(true);
-    }
 
     private void Report(string message)
     {
@@ -162,17 +81,12 @@ public partial class MainWindow
     {
         SetOutputOpen(TerminalPanel.Visibility != Visibility.Visible);
     }
-    private void SetDetailsOpen(bool _) => DetailsPanel.Visibility = Visibility.Collapsed;
     private void OnToggleActivity(object sender, RoutedEventArgs e)
     {
         ActivityPanel.Visibility = ActivityPanel.Visibility == Visibility.Visible ? Visibility.Collapsed : Visibility.Visible;
         ActivityButton.Tag = ActivityPanel.Visibility == Visibility.Visible ? "on" : null;
         RefreshSidebarWidth();
     }
-    private void OnSourceTab(object sender, RoutedEventArgs e)
-    { RepairPanel.Visibility = Visibility.Collapsed; SourceDetails.Visibility = Visibility.Visible; DisplaySettings.Visibility = Visibility.Collapsed; FindingsPanel.Visibility = Visibility.Collapsed; }
-    private void OnDisplayTab(object sender, RoutedEventArgs e)
-    { RepairPanel.Visibility = Visibility.Collapsed; SourceDetails.Visibility = Visibility.Collapsed; DisplaySettings.Visibility = Visibility.Visible; FindingsPanel.Visibility = Visibility.Collapsed; }
     private void OnSearchKey(object sender, KeyEventArgs e)
     { if (e.Key == Key.Enter) { ShowEvidence(); e.Handled = true; } }
     private void OnCaptionDrag(object sender, MouseButtonEventArgs e)
@@ -213,23 +127,6 @@ public partial class MainWindow
         if (target is null) return false;
         SetAppScale(target.Value);
         return true;
-    }
-
-    private bool zeroKeyDown;
-
-    /// <summary>Windows keeps Ctrl+Shift+0 for switching the input language and takes its key-down,
-    /// so only the key-up arrives. The missing press is raised then, and goes where a press would.</summary>
-    private void InitializeSizeResetKey()
-    {
-        AddHandler(Keyboard.PreviewKeyDownEvent, new KeyEventHandler((_, e) => zeroKeyDown |= e.Key == Key.D0), handledEventsToo: true);
-        AddHandler(Keyboard.PreviewKeyUpEvent, new KeyEventHandler((_, e) =>
-        {
-            if (e.Key != Key.D0) return;
-            if (!zeroKeyDown && Keyboard.Modifiers == (ModifierKeys.Control | ModifierKeys.Shift))
-                (e.OriginalSource as IInputElement ?? this).RaiseEvent(
-                    new KeyEventArgs(e.KeyboardDevice, e.InputSource, e.Timestamp, Key.D0) { RoutedEvent = Keyboard.PreviewKeyDownEvent });
-            zeroKeyDown = false;
-        }), handledEventsToo: true);
     }
 
     private void SetAppScale(double scale)

@@ -9,7 +9,7 @@ namespace KillerBench.Controls;
 // Storage on the drives, Network on the Ethernet port and Wi-Fi card, BitLocker on the TPM chip, and the
 // software areas as windows and icons on the screen. Each part stays a real ListBoxItem, so selection,
 // keyboard focus and screen readers keep working. Below MinDrawnWidth the items stack as a plain list.
-public sealed class MachineMapPanel : Panel
+public sealed class MachineMapPanel : DrawnPanel
 {
     public static readonly DependencyProperty PartProperty = DependencyProperty.RegisterAttached("Part", typeof(string),
         typeof(MachineMapPanel), new FrameworkPropertyMetadata(string.Empty, FrameworkPropertyMetadataOptions.AffectsParentArrange));

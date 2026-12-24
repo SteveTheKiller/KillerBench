@@ -116,11 +116,11 @@ namespace KillerBench.Shell
 
         /// <summary>The layer to preview while modifiers are held, so holding Alt+Shift shows the
         /// Alt+Shift tab. Ctrl wins over Alt, so AltGr (reported as Ctrl+Alt) previews a Ctrl layer.</summary>
-        internal static KsLayer For(System.Windows.Input.ModifierKeys m)
+        internal static KsLayer For(ModifierKeys m)
         {
-            bool ctrl = m.HasFlag(System.Windows.Input.ModifierKeys.Control);
-            bool shift = m.HasFlag(System.Windows.Input.ModifierKeys.Shift);
-            bool alt = m.HasFlag(System.Windows.Input.ModifierKeys.Alt);
+            bool ctrl = m.HasFlag(ModifierKeys.Control);
+            bool shift = m.HasFlag(ModifierKeys.Shift);
+            bool alt = m.HasFlag(ModifierKeys.Alt);
             return ctrl && alt && shift ? KsLayer.CtrlAltShift
                  : ctrl && shift ? KsLayer.CtrlShift
                  : ctrl ? KsLayer.Ctrl

@@ -4,7 +4,7 @@ using System.Windows.Media;
 namespace KillerBench.Controls;
 
 /// <summary>Draws the technical illustrations used in the workstation map.</summary>
-public sealed class AreaIllustration : FrameworkElement
+public sealed class AreaIllustration : DrawnElement
 {
     private const double CanvasSize = 100;
 

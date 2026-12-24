@@ -7,7 +7,7 @@ namespace KillerBench.Controls;
 /// Overview gauge. The outer arc is the share of checks that actually ran; the inner ring carries the
 /// worst finding's color. The two never combine into a single health figure.
 /// </summary>
-public sealed class CoverageGauge : FrameworkElement
+public sealed class CoverageGauge : DrawnElement
 {
     public static readonly DependencyProperty PercentProperty = DependencyProperty.Register(
         nameof(Percent), typeof(double), typeof(CoverageGauge),

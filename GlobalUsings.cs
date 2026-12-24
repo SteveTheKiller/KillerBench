@@ -41,3 +41,6 @@ global using KillerBench.Engine.Windows.SystemHealth;
 global using KillerBench.Engine.Windows.Updates;
 global using KillerBench.Engine.Windows.Validation;
 global using KillerBench.Engine.Windows.Workflows;
+// The Linux window compiles the same files, and there these two are classes of their own (Linux/Kit/Compat/Drawn.cs, Linux/DrawnPanel.cs).
+global using DrawnElement = System.Windows.FrameworkElement;
+global using DrawnPanel = System.Windows.Controls.Panel;

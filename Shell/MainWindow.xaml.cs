@@ -17,7 +17,7 @@ public partial class MainWindow : Window
     {
         Controls.TextInputMenu.Register();
         InitializeComponent();
-        InitializeSizeResetKey();   // Shell/Workbench.cs
+        InitializeSizeResetKey();   // Shell/WindowFrame.cs
         // Footer links click through FooterLink's Click event, which XAML can't attach on a static class,
         // so they are wired here: release on the link, Enter, Space and UI Automation's Invoke all open them.
         KillerFamily.Controls.FooterLink.AddClickHandler(ThemeStatus, VersionLabel_Click);

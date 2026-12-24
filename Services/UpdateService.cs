@@ -21,6 +21,10 @@ namespace KillerBench.Services
     /// </summary>
     internal static partial class UpdateService
     {
+#if WINDOWS
+        // The exe swap, the installers and the publisher's signature are Windows'. Linux keeps the check, the
+        // download and the checksum below, and adds its own ways in its kit (Linux/Kit/LinuxUpdate.cs).
+
         /// <summary>How this copy updates. The default swaps this exe for the released one. An app
         /// that installs through its own installer, or runs behind a portable launcher, describes
         /// that in <see cref="ChooseUpdateTarget"/> (KillerBench's installer and launcher modes).</summary>
@@ -60,6 +64,7 @@ namespace KillerBench.Services
             ChooseUpdateTarget(target);
             return target;
         }
+#endif
 
         /// <summary>Latest release page, used as the fallback whenever an automatic step fails.</summary>
         internal static string ReleasesUrl =>
@@ -243,6 +248,7 @@ namespace KillerBench.Services
             return i > start && Regex.IsMatch(json.Substring(start, i - start), "^(true|false|null|-?(0|[1-9][0-9]*)(\\.[0-9]+)?([eE][+-]?[0-9]+)?)\\z");
         }
 
+#if WINDOWS
         /// <summary>Downloads the released exe for <paramref name="tag"/>, checks it against the
         /// published SHA256SUMS.txt and writes it to a temp file, whose path is returned. Throws if
         /// the download fails, the checksum entry is missing, or the hash does not match: an update
@@ -261,6 +267,7 @@ namespace KillerBench.Services
             return await DownloadVerifiedAsync(http, new Uri(exeUrl), new Uri(sumsUrl), target.Asset, target.IsPackage,
                 tag, Path.GetTempPath(), MaximumDownloadBytes, DownloadDeadline).ConfigureAwait(false);
         }
+#endif
 
         /// <summary>The largest installer or exe the update will download; the releases are far smaller.</summary>
         internal const long MaximumDownloadBytes = 400L * 1024 * 1024;
@@ -269,6 +276,7 @@ namespace KillerBench.Services
         /// the response headers, so a slow link has this long to finish the body.</summary>
         internal static readonly TimeSpan DownloadDeadline = TimeSpan.FromMinutes(10);
 
+#if WINDOWS
         /// <summary>Fetches the checksum list, streams the release into a new file under
         /// <paramref name="directory"/> and verifies it. The file exists only when every check passed;
         /// a refused download (<see cref="UpdateVerificationException"/>) is told apart from a
@@ -307,6 +315,7 @@ namespace KillerBench.Services
             UpdateImagePublication.RememberVerified(path, actual, signer);
             return path;
         }
+#endif
 
         internal static async Task<string> DownloadMetadataAsync(HttpClient http, Uri url, TimeSpan deadline)
         {
@@ -358,6 +367,7 @@ namespace KillerBench.Services
             return true;
         }
 
+#if WINDOWS
         /// <summary>Starts a helper that waits for this process to exit, swaps
         /// <paramref name="newExe"/> over the running exe and relaunches it. Throws if the helper
         /// cannot be started, including when the user declines the UAC prompt (Win32 1223) - the
@@ -564,6 +574,7 @@ namespace KillerBench.Services
                 catch { /* In use or protected: a later sweep gets it. */ }
             }
         }
+#endif
 
         /// <summary>Deletes a downloaded update that will not be installed.</summary>
         internal static void DiscardDownload(string? path)
@@ -571,6 +582,7 @@ namespace KillerBench.Services
             try { if (path is not null && File.Exists(path)) File.Delete(path); } catch { }
         }
 
+#if WINDOWS
         /// <summary>True if this process can create a file in <paramref name="dir"/>. Decides whether
         /// the swap needs elevating: Program Files installs are not writable by a normal user,
         /// per-user installs under LOCALAPPDATA always are.</summary>
@@ -585,6 +597,7 @@ namespace KillerBench.Services
             }
             catch { return false; }
         }
+#endif
     }
 
     /// <summary>A downloaded update was refused: its checksum is missing or wrong, or it is not signed
