@@ -47,6 +47,7 @@ public static class LinuxScan
         return new(check.Id, check.Area, check.Title, status, status == CheckStatus.Incomplete ? found.Error ?? evaluation.Detail : evaluation.Detail)
         {
             Items = found.Choices ?? [],
+            Disks = found.Disks,
             Next = found.Next
         };
     }

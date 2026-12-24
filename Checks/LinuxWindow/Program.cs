@@ -5,6 +5,7 @@
     ("search", SearchChecks.RunAsync),
     ("fill", FillChecks.RunAsync),
     ("repair", RepairChecks.RunAsync),
+    ("deeper", RepairChecks.RunDeeperAsync),
     ("shell", ShellChecks.RunAsync),
 ];
 var chosen = args is ["--only", var only] ? checks.Where(check => check.Name == only).ToArray() : checks;

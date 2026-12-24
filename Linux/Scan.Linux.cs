@@ -25,6 +25,8 @@ internal sealed record PageReport(string Key, Func<string> Name, ScanResult Scan
     public Symptom? Problem { get; init; }
     /// <summary>The repair, when the report is about a look at one or about the repair itself.</summary>
     public RepairRun? Repair { get; init; }
+    /// <summary>The answers of root are in it, so nobody is asked for the password again.</summary>
+    public bool Deeper { get; init; }
     /// <summary>Its title and what to try next, for the text and for the file that is saved.</summary>
     public ScanSubject Subject => new(Title, Problem?.Guidance, Repair?.Changed == true) { Stopped = Stopped };
     public string Raw => ScanText.Write(Scan, Subject);
@@ -198,13 +200,15 @@ public partial class MainWindow
     {
         session.Add(report);
         if (session.Count > MostReports) session.RemoveAt(0);
-        foreach (var check in report.Plan)
+        // Root answers for some checks of a report that can be an old one. The others may have been checked since, so they stay as they are.
+        foreach (var check in report.Plan.Where(check => !report.Deeper || DeeperLook.Needs(check.Id)))
         {
             // An answer from before a run that was cut off is older than what nobody read now, so it doesn't stand in for it.
             if (report.Scan.Checks.FirstOrDefault(result => result.Id == check.Id) is { } result) { latest[check.Id] = result; cutOff.Remove(check.Id); }
-            else { latest.Remove(check.Id); cutOff.Add(check.Id); }
+            else if (!report.Deeper) { latest.Remove(check.Id); cutOff.Add(check.Id); }
         }
-        foreach (var area in ToolCategories.Where(area => report.Plan.Any(area.Has))) looked[area] = report.Scan.StartedUtc;
+        foreach (var area in ToolCategories.Where(area => report.Plan.Any(area.Has)))
+            if (!report.Deeper || !looked.ContainsKey(area)) looked[area] = report.Scan.StartedUtc;
         RefreshMap();
         RefreshSessionHistory();
         if (show)
@@ -255,7 +259,7 @@ public partial class MainWindow
         {
             AddRepairActions(host, report, run);
             // The check that ran again can still offer the repair whose end nobody knows. That one has to be looked into first.
-            host.Children.Add(BuildResultsTable(report.Table.Rows, name => name, detail => detail, offer: row => Offers(row, run.IsOpen ? run.Repair : null)));
+            host.Children.Add(BuildResultsTable(report.Table.Rows, name => name, detail => detail, offer: row => Offers(report, row, run.IsOpen ? run.Repair : null)));
             return;
         }
         var again = ResultsButton(LocalizedText.Get("Str_Results_CheckAgain"), "OutlineButton");
@@ -270,7 +274,7 @@ public partial class MainWindow
             await RunProblemAsync(problem);
         };
         host.Children.Add(new WrapPanel { Margin = new Thickness(0, 4, 0, 12), Children = { again } });
-        if (report.Scan.Checks.Count > 0) host.Children.Add(BuildResultsTable(report.Table.Rows, name => name, detail => detail, offer: row => Offers(row)));
+        if (report.Scan.Checks.Count > 0) host.Children.Add(BuildResultsTable(report.Table.Rows, name => name, detail => detail, offer: row => Offers(report, row)));
         if (report.Problem is not { Guidance.Length: > 0 } asked) return;
         host.Children.Add(Heading(LocalizedText.Get("Str_Report_NextStep"), 13));
         host.Children.Add(Body(asked.Guidance, 13, new Thickness(0, 0, 0, 12)));
@@ -328,12 +332,16 @@ public partial class MainWindow
     private void ShowAreaEvidence()
     {
         if (!Idle || SystemAreas.SelectedItem is not ToolCategory area) return;
+        // The sidebar marks the area whose summary is open, and the page behind it is that area's too.
+        SelectAreaTab();
+        MarkArea(area);
         AreaTitle.Text = area.Title;
         SelectedAreaArt.Id = area.Id;
         AreaDescription.Text = area.Description;
         AreaReviewCards.Children.Clear();
         AreaCoverageChart.Children.Clear();
         AreaCoverageChart.ColumnDefinitions.Clear();
+        AreaMetricChart.Children.Clear();
         AreaMetricChart.Visibility = Visibility.Collapsed;
         bool recorded = area.Score is not null;
         AreaCoverageChart.Visibility = AreaDetailActions.Visibility = AreaStateChart.Visibility = AreaStateLegend.Visibility = recorded ? Visibility.Visible : Visibility.Collapsed;
@@ -347,6 +355,9 @@ public partial class MainWindow
             AddAreaCoverage("Str_Report_Incomplete", score.Unknown, score.Total, 2);
             BuildAreaStateChart(score);
             var report = AreaReport(area);
+            foreach (var disk in report.Scan.Checks.Where(check => check.Status != CheckStatus.Incomplete).SelectMany(check => check.Disks ?? []).Where(disk => disk.Total > 0).Take(6))
+                AreaMetricChart.Children.Add(SpaceBar(LocalizedText.Format("Str_Area_SpaceUsed", disk.Name, Say.Size(disk.Used), Say.Size(disk.Total)), (double)disk.Used / disk.Total, disk.IsFull ? "WarnBrush" : "OkBrush"));
+            if (AreaMetricChart.Children.Count > 0) AreaMetricChart.Visibility = Visibility.Visible;
             CheckResult[] review = [.. report.Table.Rows.Where(row => row.Status is CheckStatus.Problem or CheckStatus.Incomplete)];
             foreach (var row in review.Take(2)) AreaReviewCards.Children.Add(ReviewCard(row.Title, LocalizedText.Get(StateWord(row)), row.Detail));
             if (review.Length == 0) AreaReviewCards.Children.Add(AreaCard(Body(Words(report).Explain, 13, new Thickness(0))));

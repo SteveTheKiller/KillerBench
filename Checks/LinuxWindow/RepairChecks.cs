@@ -32,6 +32,18 @@ internal static class RepairChecks
         }
     }
 
+    internal static async Task RunDeeperAsync(RealWindow real)
+    {
+        string folder = Directory.CreateTempSubdirectory("kb-deeper-").FullName;
+        var before = Desk.Current;
+        try { await DeeperAsync(real, folder); }
+        finally
+        {
+            Desk.Current = before;
+            Directory.Delete(folder, true);
+        }
+    }
+
     // Nothing to pick, one password, and Home knows about it afterward.
     private static async Task ClockAsync(RealWindow real, string folder)
     {
@@ -493,6 +505,88 @@ internal static class RepairChecks
     // The window shows whatever goes wrong as unknown, so a question that nobody recorded would look like a finding.
     private static void Recorded(params RecordedLinux[] computers) => Same("", string.Join("; ", computers.SelectMany(computer => computer.Missing)), "questions that weren't recorded");
 
+    // What this account can't read, root can. The row that says so has a button, and one password is enough for the whole report.
+    private static async Task DeeperAsync(RealWindow real, string folder)
+    {
+        const string Look = "Look with your password";
+        RecordedLinux Closed() => Person(LinuxRepairChecks.Off()).File("/etc/snapper/configs/root", "").Fail("snapper --machine-readable csv --iso --config root list --columns number,date", "No permissions.");
+        var person = Closed();
+        var helper = Behind(person, LinuxRepairChecks.Off(), folder);
+        await CheckAsync(real, "Storage", "Snapshots");
+        Contains(Texts(real), "Couldn't check", "what the account can't read");
+        Same(0, helper.Asked.Count, "questions for the password before the click");
+        real.Shoot("r30-closed");
+
+        // Without the password the answer stays, and so does the button.
+        helper.End = HelperEnd.Dismissed;
+        real.Click(In(real, Look));
+        await real.Until(() => helper.Asked.Count == 1 && Shown(real, Look), "the same report again");
+        Contains(Texts(real), "Couldn't check", "the answer without the password");
+        Contains(real.Named<TextBlock>("StatusLabel").Text ?? "", "No password was entered", "the footer");
+        // Something that nobody expected leaves the report too, and says what it was.
+        (helper.End, helper.Breaks) = (HelperEnd.Answered, new InvalidOperationException("The helper broke."));
+        real.Click(In(real, Look));
+        await real.Until(() => helper.Asked.Count == 2 && Shown(real, Look), "the same report after a failure");
+        Contains(real.Named<TextBlock>("StatusLabel").Text ?? "", "The helper broke.", "the footer after a failure");
+        helper.Breaks = null;
+
+        // Esc while the password box is open stops the question.
+        var box = new TaskCompletionSource();
+        helper.PasswordBox = box.Task;
+        real.Click(In(real, Look));
+        await real.Until(() => helper.Asked.Count == 3, "the password box");
+        Contains(real.Named<TextBox>("EvidenceBox").Text ?? "", "Your system asks for your password.", "what it says meanwhile");
+        real.Shoot("r31-asking");
+        real.Press(Avalonia.Input.Key.Escape);
+        await real.Until(() => Shown(real, Look), "the report after Esc");
+        helper.PasswordBox = Task.CompletedTask;
+
+        // With it, the answer of root counts, and nobody is asked a second time.
+        real.Click(In(real, Look));
+        await real.Until(() => helper.Asked.Count == 4 && real.Named<Button>("OverviewCheckButton").IsEnabled && !Shown(real, Look), "the answer of root. It says: " + Texts(real));
+        True(!Texts(real).Contains("Couldn't check", StringComparison.Ordinal), "nothing is unknown anymore: " + Texts(real));
+        Same("look,look,look,look", string.Join(",", helper.Asked), "what the password was asked for");
+        Same("NotPresent", string.Join(",", Newest(real).Scan.Checks.Select(check => check.Status)), "the newest report in History");
+        real.Shoot("r32-root");
+
+        // Where nothing can ask for the password there is no button, and the command in the text is the way.
+        helper = new PlayedHelper(LinuxRepairChecks.Off(), folder) { Hindrance = HelperEnd.NoPasswordBox };
+        Desk.Current = new RealDesk(Closed(), helper, helper.Own);
+        await CheckAsync(real, "Storage", "Snapshots");
+        True(!Shown(real, Look), "no button without a password box");
+
+        // In the full scan one password answers for every row. In a problem the check's own page has the full answer.
+        Desk.Current = new DemoDesk { Pace = TimeSpan.Zero };
+        real.Click(real.Named<Button>("SidebarHome"));
+        real.Click(real.Named<Button>("OverviewCheckButton"));
+        await Report(real);
+        real.Click(In(real, Look));
+        await real.Until(() => !Shown(real, Look) && Texts(real).Contains("Package lists", StringComparison.Ordinal), "the scan with the boot menu in it");
+        Same(45, Newest(real).Scan.Checks.Count, "checks in the scan");
+        Same("Clear", Tone(real, "Startup"), "the color of starting up");
+        // The same button in an older report brings news about the boot menu and nothing else. What was checked since then stays as it is on Home.
+        Desk.Current = new DemoDesk { Pace = TimeSpan.Zero };
+        real.Click(real.Named<Button>("SidebarHome"));
+        real.Click(real.Named<Button>("OverviewCheckButton"));
+        await Report(real);
+        await Desk.Current.AskAsync(new(HelperRequest.CurrentVersion, HelperTask.Repair) { Repair = "packages.refresh-lists", Confirmed = "demo" }, new Progress<HelperReply>(), default);
+        await CheckAsync(real, "Updates", "Package lists");
+        // A check that takes minutes was left unknown further up, so the area isn't clear. It has nothing to repair anymore, and that is what counts here.
+        string updates = Tone(real, "Updates");
+        True(updates != "Fixable", "the color of updates after the repair: " + updates);
+        OpenFromHistory(real, 1);
+        real.Click(In(real, Look));
+        await real.Until(() => !Shown(real, Look) && real.Named<Button>("OverviewCheckButton").IsEnabled, "the older scan with the boot menu in it");
+        Same(updates + ",Clear", Tone(real, "Updates") + "," + Tone(real, "Startup"), "updates stay as they were checked last, and starting up is known");
+        Desk.Current = new DemoDesk { Pace = TimeSpan.Zero };
+        await SearchChecks.Open(real, real.Window.FindControl<ListBox>("TitleSearchResults") ?? throw new Exception("There is no list."), "doesn't start properly", "The computer doesn't start properly");
+        real.Click(real.Named<Button>("MainGo"));
+        await Report(real);
+        real.Click(In(real, Look));
+        await real.Until(() => Heading(real) == "Boot menu, Startup" && Texts(real).Contains("Clear", StringComparison.Ordinal), "the boot menu's own page. It is " + Heading(real) + ": " + Texts(real));
+        Recorded(person);
+    }
+
     // ---- The window ----
 
     /// <summary>Opens a check from its area and runs it.</summary>
@@ -522,7 +616,11 @@ internal static class RepairChecks
         real.Settle();
         var row = history.ContainerFromIndex(index) ?? throw new Exception("History doesn't show row " + index + ".");
         real.Click(row);
-        real.Click(row.GetVisualDescendants().OfType<Button>().First(button => button.Name == "HistoryFullReport"));
+        // A scan has more checks than the page is high, and its buttons stand under them.
+        var full = row.GetVisualDescendants().OfType<Button>().First(button => button.Name == "HistoryFullReport");
+        full.BringIntoView();
+        real.Settle();
+        real.Click(full);
     }
 
     // The unfinished repairs at the top of History.

@@ -91,7 +91,7 @@ internal sealed class RepairCommands(ILinuxSystem system, RepairHands hands, Tex
     /// <summary>Asks root for the answers that this account can't get, and puts both together.</summary>
     public async Task<ScanResult> DeeperAsync(ScanResult own)
     {
-        string[] names = [.. own.Checks.Select(check => check.Id).Where(DeeperLook.Needs)];
+        string[] names = DeeperLook.In(own);
         if (system.IsRoot || names.Length == 0) return own;
         var answer = await hands.AskAsync(new(HelperRequest.CurrentVersion, HelperTask.Deeper) { Checks = names }, null, token).ConfigureAwait(false);
         if (answer.Reply?.Scan is not { } root)
@@ -103,13 +103,13 @@ internal sealed class RepairCommands(ILinuxSystem system, RepairHands hands, Tex
             return own;
         }
         rootLooked = true;
-        return own with { Elapsed = own.Elapsed + root.Elapsed, Checks = [.. own.Checks.Select(check => root.Checks.FirstOrDefault(deeper => deeper.Id == check.Id) is { } deeper ? DeeperLook.Merge(check, deeper) : check)] };
+        return DeeperLook.Merge(own, root);
     }
 
     /// <summary>What can come next: the full answers with the password, and the repairs for what was found.</summary>
     public void Offer(ScanResult result)
     {
-        string[] closed = [.. result.Checks.Where(check => check.Status == CheckStatus.Incomplete && DeeperLook.Needs(check.Id)).Select(check => check.Id)];
+        string[] closed = [.. result.Checks.Where(DeeperLook.IsClosed).Select(check => check.Id)];
         if (closed.Length > 0 && !rootLooked && !system.IsRoot)
             output.WriteLine("KillerBench may see more with your password. It asks for it with: " + Program + (closed.Length > MostNamed ? "scan" : "check " + string.Join(' ', closed)) + " --deeper");
         foreach (string id in result.Checks.SelectMany(check => check.Repairs).Distinct(StringComparer.Ordinal))

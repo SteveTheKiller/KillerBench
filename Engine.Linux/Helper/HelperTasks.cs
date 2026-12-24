@@ -152,6 +152,24 @@ public static class DeeperLook
 {
     public static bool Needs(string check) => check is not null && LinuxChecks.Find(check) is { Access: not CheckAccess.Anyone };
 
+    /// <summary>The checks of a scan that root is asked about, all of them with one password.</summary>
+    public static string[] In(ScanResult own)
+    {
+        ArgumentNullException.ThrowIfNull(own);
+        return [.. own.Checks.Select(check => check.Id).Where(Needs)];
+    }
+
+    /// <summary>True when this account couldn't get the answer and root may.</summary>
+    public static bool IsClosed(CheckResult check) => check is { Status: CheckStatus.Incomplete } && Needs(check.Id);
+
+    /// <summary>A scan with the answers of root in it.</summary>
+    public static ScanResult Merge(ScanResult own, ScanResult root)
+    {
+        ArgumentNullException.ThrowIfNull(own);
+        ArgumentNullException.ThrowIfNull(root);
+        return own with { Elapsed = own.Elapsed + root.Elapsed, Checks = [.. own.Checks.Select(check => root.Checks.FirstOrDefault(deeper => deeper.Id == check.Id) is { } deeper ? Merge(check, deeper) : check)] };
+    }
+
     /// <summary>Root sees the whole computer and nothing of the person's own. So a problem that the person has stays, and an answer that root doesn't have changes nothing.</summary>
     public static CheckResult Merge(CheckResult own, CheckResult root)
     {

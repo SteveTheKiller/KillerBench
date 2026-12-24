@@ -11,7 +11,7 @@ public static class ShellText
 }
 
 /// <summary>Sizes and lengths of time in words.</summary>
-internal static class Say
+public static class Say
 {
     /// <summary>In thousands, as file managers and disk makers count.</summary>
     public static string Size(ulong bytes)

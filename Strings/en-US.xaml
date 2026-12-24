@@ -269,6 +269,8 @@
   <sys:String x:Key="Str_Repair_StepProof">Check again</sys:String>
   <sys:String x:Key="Str_Repair_Proven">It counts as repaired when {0}.</sys:String>
   <sys:String x:Key="Str_Repair_Password">Your system asks for your password. KillerBench never sees it.</sys:String>
+  <sys:String x:Key="Str_Deeper_Look">Look with your password</sys:String>
+  <sys:String x:Key="Str_Deeper_None">No password was entered, so the answers are the same as before.</sys:String>
   <sys:String x:Key="Str_Repair_NoPassword">This is your own, so it needs no password.</sys:String>
   <sys:String x:Key="Str_Repair_ChooseDetail">Choose below which one you mean. That changes nothing yet.</sys:String>
   <sys:String x:Key="Str_Repair_Changes">Everything that changes</sys:String>

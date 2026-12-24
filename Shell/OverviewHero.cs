@@ -68,6 +68,26 @@ public partial class MainWindow
         AreaCoverageChart.Children.Add(stack);
     }
 
+    /// <summary>How full a drive is, in words and as a bar.</summary>
+    private static StackPanel SpaceBar(string text, double fraction, string brush)
+    {
+        var row = new StackPanel { Margin = new Thickness(0, 0, 0, 10) };
+        System.Windows.Automation.AutomationProperties.SetName(row, text);
+        row.Children.Add(Body(text, 12, new Thickness(0, 0, 0, 4), "TextBrush"));
+        var bar = new Grid { Height = 10 };
+        bar.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(fraction, GridUnitType.Star) });
+        bar.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1 - fraction, GridUnitType.Star) });
+        var track = new Border { Opacity = .18, CornerRadius = new CornerRadius(3) };
+        track.SetResourceReference(Border.BackgroundProperty, "MutedTextBrush");
+        Grid.SetColumnSpan(track, 2);
+        bar.Children.Add(track);
+        var fill = new Border { CornerRadius = new CornerRadius(3) };
+        fill.SetResourceReference(Border.BackgroundProperty, brush);
+        bar.Children.Add(fill);
+        row.Children.Add(bar);
+        return row;
+    }
+
     // One stacked bar of check states, split from the same score as the gauge and the counts above.
     private void BuildAreaStateChart(OverviewScore score) => FillStateChart(AreaStateChart, AreaStateLegend, score);
 

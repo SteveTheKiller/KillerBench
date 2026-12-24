@@ -64,11 +64,14 @@ public partial class MainWindow
     private MoreGroup AreaGroup(ToolCategory area, params IEnumerable<string> except) =>
         new(LocalizedText.Format("Str_More_Area", area.Title), [.. area.Tools.Where(tool => !except.Contains(tool.Id, StringComparer.Ordinal)).Select(CheckItem)]);
 
-    /// <summary>For an area itself: all of its checks, its problems, and then other problems.</summary>
+    /// <summary>The repairs that this system is offered and that belong to an area, in the order of its checks.</summary>
+    private static LinuxRepair[] RepairsIn(ToolCategory area) => [.. area.Tools.SelectMany(tool => Desk.Current.Repairs.Where(repair => repair.Check == tool.Id))];
+
+    /// <summary>For an area itself: all of its checks and repairs, its problems, and then other problems.</summary>
     private MoreGroup[] InArea(ToolCategory area)
     {
         var here = LinuxSymptoms.Index.In(area.Name);
-        return [new("", [.. area.Tools.Select(CheckItem)]) { Whole = true }, ProblemGroup(LocalizedText.Get("Str_Search_Problems"), here), MoreProblems(here)];
+        return [new("", [.. area.Tools.Select(CheckItem)]) { Whole = true }, new(LocalizedText.Get("Str_Advanced_Repairs"), [.. RepairsIn(area).Select(RepairItem)]) { Whole = true }, ProblemGroup(LocalizedText.Get("Str_Search_Problems"), here), MoreProblems(here)];
     }
 
     /// <summary>The rest of the area's problems, then those of the other areas. None that stands on the page already.</summary>

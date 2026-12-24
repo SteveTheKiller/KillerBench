@@ -66,6 +66,8 @@ internal class DemoDesk : Desk
     internal override async Task<HelperAnswer> AskAsync(HelperRequest request, IProgress<HelperReply> progress, CancellationToken token)
     {
         await Task.Delay(Pace, token).ConfigureAwait(false);
+        if (request.Task == HelperTask.Deeper)
+            return new(HelperEnd.Answered) { Reply = new(HelperReplyKind.Scan) { Scan = new(SystemName, DateTimeOffset.UtcNow, Pace, [.. (request.Checks ?? []).Select(LinuxChecks.Find).OfType<LinuxCheck>().Select(AsRoot)]) } };
         if (request.Task != HelperTask.Repair || LinuxRepairs.Find(request.Repair ?? "") is not { } repair) return new(HelperEnd.Answered) { Reply = HelperReply.Refused("The demo has no records.") };
         progress.Report(new(HelperReplyKind.Progress) { Text = repair.Title });
         mended.Add(repair.Check);
@@ -73,6 +75,8 @@ internal class DemoDesk : Desk
     }
 
     internal override Task<(IReadOnlyList<RecordAnswer> Own, bool System)> OpenRepairsAsync() => Task.FromResult<(IReadOnlyList<RecordAnswer>, bool)>(([], false));
+
+    private CheckResult AsRoot(LinuxCheck check) => check.Id == "boot.menu" ? new(check.Id, check.Area, check.Title, CheckStatus.Healthy, "Every kernel in the boot menu is there.") : Result(check);
 
     protected virtual CheckResult Result(LinuxCheck check)
     {
@@ -91,7 +95,7 @@ internal class DemoDesk : Desk
             "packages.snap" => Is(CheckStatus.Healthy, "Snap works, and no old versions take up room."),
             "services.failed" => Is(CheckStatus.Problem, "These didn't start or ended with an error: cups.service.", "To see why cups.service failed, run: systemctl status cups.service", "services.restart") with { Items = [new("cups.service", "cups.service") { Detail = "CUPS Scheduler" }] },
             "services.startup-time" => Is(CheckStatus.Healthy, "The system started in 19 seconds."),
-            "storage.space" => Is(CheckStatus.Problem, "These are almost full: / (3 percent free).", "See what takes the room, for example with the program Disk Usage, and empty the trash."),
+            "storage.space" => Is(CheckStatus.Problem, "These are almost full: / (3 percent free).", "See what takes the room, for example with the program Disk Usage, and empty the trash.") with { Disks = [new("/", 485_000_000_000, 500_000_000_000) { IsFull = true }, new("/home", 319_000_000_000, 931_000_000_000)] },
             "storage.boot" => Is(CheckStatus.Healthy, "/boot has 1.1 GB free. A kernel takes 190 MB."),
             "storage.health" => Is(CheckStatus.Healthy, "Every drive says it is healthy."),
             "storage.raid" => Is(CheckStatus.NotPresent, "This computer uses neither RAID nor LVM."),

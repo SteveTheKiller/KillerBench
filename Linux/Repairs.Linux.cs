@@ -141,23 +141,28 @@ public partial class MainWindow
 
     // ---- The report ----
 
-    /// <summary>One button for each repair that fits what the check found.</summary>
-    private StackPanel? Offers(CheckResult row, LinuxRepair? except = null)
+    /// <summary>One button for each repair that fits what the check found, and one for looking with the password where this account couldn't.</summary>
+    private StackPanel? Offers(PageReport report, CheckResult row, LinuxRepair? except = null)
     {
-        LinuxRepair[] repairs = [.. row.Repairs.Where(id => id != except?.Id).Select(LinuxRepairs.Find).OfType<LinuxRepair>()];
-        if (repairs.Length == 0) return null;
         var buttons = new StackPanel();
-        foreach (var repair in repairs)
+        foreach (var repair in row.Repairs.Where(id => id != except?.Id).Select(LinuxRepairs.Find).OfType<LinuxRepair>())
         {
-            // The column is narrow, so a long name takes two lines.
-            var button = ResultsButton("", "OutlineButton");
-            button.Content = new TextBlock { Text = repair.Title, TextWrapping = TextWrapping.Wrap };
-            if (buttons.Children.Count > 0) button.Margin = new Thickness(0, 4, 0, 0);
-            System.Windows.Automation.AutomationProperties.SetName(button, repair.Title);
+            var button = OfferButton(repair.Title);
             button.Click += (_, _) => FollowOffer(repair);
             buttons.Children.Add(button);
         }
-        return buttons;
+        if (DeeperOffer(report, row) is { } look) buttons.Children.Add(look);
+        foreach (var next in buttons.Children.Skip(1)) next.Margin = new Thickness(0, 4, 0, 0);
+        return buttons.Children.Count > 0 ? buttons : null;
+    }
+
+    /// <summary>The column is narrow, so a long name takes two lines.</summary>
+    private Button OfferButton(string name)
+    {
+        var button = ResultsButton("", "OutlineButton");
+        button.Content = new TextBlock { Text = name, TextWrapping = TextWrapping.Wrap };
+        System.Windows.Automation.AutomationProperties.SetName(button, name);
+        return button;
     }
 
     // The headline is about the repair. The check that ran again can still show something else.

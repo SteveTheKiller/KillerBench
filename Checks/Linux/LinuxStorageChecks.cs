@@ -43,6 +43,8 @@ internal static class LinuxStorageChecks
         var full = await LinuxSample.CheckAsync(Mounted(Root + "95 80 8:33 / /mnt/my\\040disk rw - xfs /dev/sdc1 rw\n").Space("/", new(100 * GB, 3 * GB, 6_000_000, 5_000_000)).Space("/mnt/my disk", new(4000 * GB, 90 * GB, 0, 0)), Id);
         LinuxSample.Is(full, CheckStatus.Problem, "/");
         LinuxSample.Require(full.Items is [{ Value: "/", Detail: "3 GB of 100 GB free" }], "Only the full disk is named: " + full.Items.Count);
+        // The bars in the window show every disk that was read, the full ones first.
+        LinuxSample.Require(full.Disks is [{ Name: "/", Total: 100 * GB, Used: 97 * GB, IsFull: true }, { Name: "/mnt/my disk", Total: 4000 * GB, Used: 3910 * GB, IsFull: false }], "Every disk says how full it is: " + string.Join(", ", full.Disks ?? []));
         var files = await LinuxSample.CheckAsync(Mounted(Root).Space("/", new(100 * GB, 60 * GB, 6_000_000, 1200)), Id);
         LinuxSample.Is(files, CheckStatus.Problem);
         LinuxSample.Require(files.Items[0].Detail?.Contains("no room for more files", StringComparison.Ordinal) == true, "A disk can be full of files: " + files.Items[0].Detail);

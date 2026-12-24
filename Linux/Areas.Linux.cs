@@ -77,7 +77,7 @@ public sealed class CheckTab : INotifyPropertyChanged
     public bool IsArea { get; private init; }
     /// <summary>What Start check runs on this page. Null on an area's own tab, which only lists its checks, and for a repair, which has a look of its own.</summary>
     internal IReadOnlyList<LinuxCheck>? Checks { get; private init; }
-    /// <summary>The check whose area the page stands in. A problem stands where its first check does, a repair where the check that offers it does, and the full scan nowhere.</summary>
+    /// <summary>The check whose area the page stands in. A problem stands where its first check does, a repair where the check that offers it does. The full scan has none.</summary>
     internal LinuxCheck? Home { get; private init; }
     /// <summary>The repair that this page is about.</summary>
     internal LinuxRepair? Repair { get; private init; }
@@ -125,6 +125,8 @@ public partial class MainWindow
 
     private ToolCategory? CurrentArea => CategoryList.SelectedItem as ToolCategory;
     private static ToolCategory AreaOf(LinuxCheck check) => ToolCategories.Single(area => area.Has(check));
+    /// <summary>The area that a page stands in. The full scan looks at everything and stands in Diagnostics, as on Windows.</summary>
+    private static ToolCategory HomeOf(CheckTab tab) => tab.Home is { } home ? AreaOf(home) : ToolCategories.Single(area => area.Id == "Diagnostics");
 
     private void InitializeNavigation()
     {
@@ -187,6 +189,17 @@ public partial class MainWindow
         OpenSelectedAreaFromSidebar();
     }
 
+    /// <summary>Marks an area in the sidebar without opening its page.</summary>
+    private void MarkArea(ToolCategory area)
+    {
+        if (ReferenceEquals(CurrentArea, area)) return;
+        synchronizingNavigation = true;
+        try { CategoryList.SelectedItem = area; }
+        finally { synchronizingNavigation = false; }
+        ShowCurrentArea();
+        areaTab?.Refresh();
+    }
+
     /// <summary>The page's head and what the area lists.</summary>
     private void ShowCurrentArea()
     {
@@ -196,15 +209,13 @@ public partial class MainWindow
         if (CheckTabs.SelectedItem is CheckTab { IsArea: true }) ShowTabMore();
     }
 
-    /// <summary>A check or a problem is the heading of its own page, with its area under it. On the area's own tab the area is the heading.
-    /// The full scan stands in no area.</summary>
+    /// <summary>A check or a problem is the heading of its own page, with its area under it. On the area's own tab the area is the heading.</summary>
     private void ShowPageHeading()
     {
         if (CurrentArea is not { } area) return;
         var page = CheckTabs.SelectedItem is CheckTab { IsArea: false } tab ? tab : null;
         CategoryTitle.Text = page?.Title ?? area.Title;
-        CategoryDescription.Text = page is null ? area.Description : page.Home is null ? "" : area.Title;
-        CategoryDescription.Visibility = CategoryDescription.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+        CategoryDescription.Text = page is null ? area.Description : area.Title;
     }
 
     private void OpenCheck(BenchTool tool)
@@ -251,15 +262,7 @@ public partial class MainWindow
         ToolScroll.Visibility = Visibility.Collapsed;
         if (!tab.IsArea)
         {
-            // The full scan belongs to no area, so the sidebar stays where it is.
-            if (tab.Home is { } home && AreaOf(home) is var area && !ReferenceEquals(CurrentArea, area))
-            {
-                synchronizingNavigation = true;
-                try { CategoryList.SelectedItem = area; }
-                finally { synchronizingNavigation = false; }
-                ShowCurrentArea();
-                areaTab?.Refresh();
-            }
+            MarkArea(HomeOf(tab));
             BuildCheckPage(tab);
         }
         else ShowTabMore();

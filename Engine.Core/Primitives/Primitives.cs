@@ -12,6 +12,9 @@ public sealed record PrimitiveResult(bool Complete, string? Value, string Raw, s
     /// <summary>What a list probe found to pick from. Null means that this probe doesn't list anything.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyList<ProbeChoice>? Choices { get; init; }
+    /// <summary>How full each disk is. Null means that this probe doesn't measure that.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<DiskRoom>? Disks { get; init; }
     /// <summary>What a person can do about it. Null when there is nothing to say.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Next { get; init; }

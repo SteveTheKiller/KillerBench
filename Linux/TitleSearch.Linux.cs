@@ -1,4 +1,4 @@
-// The title bar's search on Linux: areas, checks, problems in a person's words, and this session's reports. Shell/TitleSearch.cs does this for Windows.
+// The title bar's search on Linux: areas, checks, repairs, problems in a person's words, and this session's reports. Shell/TitleSearch.cs does this for Windows.
 using System.Globalization;
 using System.Windows.Input;
 using Avalonia.Controls.Templates;
@@ -16,9 +16,10 @@ public sealed record SearchDestination(string Title, string Detail = "", string 
 {
     internal ToolCategory? Area { get; init; }
     internal BenchTool? Check { get; init; }
+    internal LinuxRepair? Repair { get; init; }
     internal Symptom? Problem { get; init; }
     internal PageReport? Report { get; init; }
-    internal bool IsHeading => Area is null && Check is null && Problem is null && Report is null;
+    internal bool IsHeading => Area is null && Check is null && Repair is null && Problem is null && Report is null;
 }
 
 public partial class MainWindow
@@ -82,7 +83,8 @@ public partial class MainWindow
         var rows = new List<SearchDestination>();
         bool more = false;
         Add("Str_Search_Areas", ToolCategories.Where(area => Matches(area.Title) || Matches(area.Description)).Select(area => new SearchDestination(area.Title, area.Description, area.Id) { Area = area }));
-        Add("Str_Shell_Tools", ToolCategories.SelectMany(area => area.Tools.Where(check => Matches(check.Title)), (area, check) => new SearchDestination(check.Title, area.Title, area.Id) { Check = check }));
+        Add("Str_Shell_Tools", ToolCategories.SelectMany(area => area.Tools.Where(check => Matches(check.Title)), (area, check) => new SearchDestination(check.Title, area.Title, area.Id) { Check = check })
+            .Concat(ToolCategories.SelectMany(area => RepairsIn(area).Where(repair => Matches(repair.Title)), (area, repair) => new SearchDestination(repair.Title, area.Title, area.Id) { Repair = repair })));
         Add("Str_Search_Problems", LinuxSymptoms.Catalog.Search(words, MostHits + 1).Select(problem => new SearchDestination(problem.Title, problem.Description, AreaOf(LinuxSymptoms.Checks(problem.Id)[0]).Id) { Problem = problem }));
         Add("Str_Text_Evidence", Enumerable.Reverse(session).Where(report => Matches(report.Title) || Matches(report.Raw))
             .Select(report => new SearchDestination(report.Title, report.Scan.StartedUtc.ToLocalTime().ToString("t", CultureInfo.CurrentCulture) + ", " + Words(report).Headline, "Diagnostics") { Report = report }));
@@ -123,6 +125,7 @@ public partial class MainWindow
         {
             ShowToolsWorkspace();
             if (chosen.Problem is { } problem) OpenProblem(problem);
+            else if (chosen.Repair is { } repair) OpenRepair(repair);
             else if (chosen.Check is { } check) OpenCheck(check);
             // Coming back lands on the page. Its last report is one button away there.
             SetOutputOpen(false);

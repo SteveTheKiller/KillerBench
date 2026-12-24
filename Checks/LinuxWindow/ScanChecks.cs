@@ -35,14 +35,26 @@ internal static class ScanChecks
         await Report(real);
         var rows = Texts(real);
         Contains(rows, "3 problems found", "the headline");
+        Same("Diagnostics", (real.Named<ListBox>("CategoryList").SelectedItem as ToolCategory)?.Id, "the area that the full scan stands in, as on Windows");
         True(rows.IndexOf("Package lists") < rows.IndexOf("Clock"), "problems come first");
         real.Shoot("4-full-scan");
         real.Click(real.Named<Button>("SidebarHome"));
         real.Shoot("5-home-after");
 
+        // An area's summary shows how full every disk is, and says it to a screen reader in words.
+        var found = Part<ListBox>(real, "TitleSearchResults");
+        await SearchChecks.Open(real, found, "disks", "Storage");
+        var bars = real.Named<StackPanel>("AreaMetricChart");
+        True(bars.IsEffectivelyVisible, "the bars of the disks");
+        Same("Storage", (real.Named<ListBox>("CategoryList").SelectedItem as ToolCategory)?.Id, "the area that the sidebar marks while its summary is open");
+        Same("/: 485 GB used of 500 GB,/home: 319 GB used of 931 GB", string.Join(",", bars.Children.Select(Avalonia.Automation.AutomationProperties.GetName)), "what the bars say");
+        real.Shoot("5b-disks");
+        await SearchChecks.Open(real, found, "memory, crashes", "Diagnostics");
+        True(!bars.IsVisible, "an area without disks has no bars");
+
         // One check has a page of its own, with a sentence about it.
         real.Click(Row(real.Named<ListBox>("CategoryList"), "Storage"));
-        var tab = (Control)real.Named<ListBox>("CheckTabs").ContainerFromIndex(0)!;
+        var tab = RowAt(real.Named<ListBox>("CheckTabs"), 0);
         True(tab.GetVisualDescendants().OfType<TextBlock>().Single(text => text.Name == "TabIcon").IsVisible, "the area's tab has its icon");
         True(!tab.GetVisualDescendants().OfType<Button>().Single().IsVisible, "the area's tab can't be closed");
         Same("Startup: Startup files, the boot menu, Secure Boot, and how the last shutdown went.", ToolTip.GetTip(Row(map, "Startup"))?.ToString(), "what the power supply says");
@@ -77,7 +89,7 @@ internal static class ScanChecks
         real.Click(real.Named<Button>("SidebarHistory"));
         var history = real.Named<ListBox>("SessionHistory");
         Same(4, history.ItemCount, "runs in History");
-        real.Click(history.ContainerFromIndex(1)!);
+        real.Click(RowAt(history, 1));
         real.Shoot("11-history");
 
         // What a person saves is the whole file or none of it.
@@ -113,7 +125,11 @@ internal static class ScanChecks
     }
 
     internal static string Texts(RealWindow real) => string.Join("\n", real.Named<StackPanel>("ReportContent").GetVisualDescendants().OfType<TextBlock>().Select(text => text.Text));
-    private static ToolCategory Area(Control row) => (ToolCategory)row.DataContext!;
+    private static ToolCategory Area(Control row) => row.DataContext as ToolCategory ?? throw new Exception("The row isn't an area.");
+    /// <summary>A part by its name. The search's list and the menus are in windows of their own, so they are found like this.</summary>
+    internal static T Part<T>(RealWindow real, string name) where T : Control => real.Window.FindControl<T>(name) ?? throw new Exception("There is no " + name + ".");
+    /// <summary>A row by its place. A list only has the rows that can be seen.</summary>
+    internal static Control RowAt(ListBox list, int index) => list.ContainerFromIndex(index) ?? throw new Exception(list.Name + " doesn't show row " + index + ".");
     internal static Control Row(ListBox list, string id) => list.ContainerFromItem(list.Items.OfType<ToolCategory>().Single(area => area.Id == id)) ?? throw new Exception("No row for " + id + ".");
     /// <summary>A check in the open area's own list.</summary>
     internal static Button Button(RealWindow real, string title) => real.Named<StackPanel>("AreaMore").GetVisualDescendants().OfType<Button>()

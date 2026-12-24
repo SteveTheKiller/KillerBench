@@ -10,6 +10,9 @@ public sealed record CheckResult(string Id, string Area, string Title, CheckStat
 {
     /// <summary>The single things that were found, such as each failed service.</summary>
     public IReadOnlyList<ProbeChoice> Items { get; init; } = [];
+    /// <summary>How full each disk is, the full ones first. Null for a check that doesn't measure that.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<DiskRoom>? Disks { get; init; }
     /// <summary>What a person can do about it. Null when there is nothing to do.</summary>
     public string? Next { get; init; }
     /// <summary>The names of the repairs that KillerBench offers for this here.</summary>

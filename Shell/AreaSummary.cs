@@ -82,27 +82,12 @@ public partial class MainWindow
                      .Take(6))
         {
             string text = LocalizedText.Format("Str_Area_SpaceUsed", metric.Label.TrimEnd(':'),FormatBytes(metric.Value), FormatBytes(metric.Maximum));
-            var row = new StackPanel { Margin = new Thickness(0, 0, 0, 10) };
-            System.Windows.Automation.AutomationProperties.SetName(row, text);
-            row.Children.Add(Body(text, 12, new Thickness(0, 0, 0, 4), "TextBrush"));
-            double fraction = metric.Value / metric.Maximum;
-            var bar = new Grid { Height = 10 };
-            bar.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(fraction, GridUnitType.Star) });
-            bar.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1 - fraction, GridUnitType.Star) });
-            var track = new Border { Opacity = .18, CornerRadius = new CornerRadius(3) };
-            track.SetResourceReference(Border.BackgroundProperty, "MutedTextBrush");
-            Grid.SetColumnSpan(track, 2);
-            bar.Children.Add(track);
-            var fill = new Border { CornerRadius = new CornerRadius(3) };
-            fill.SetResourceReference(Border.BackgroundProperty, check.EffectiveState switch
+            host.Children.Add(SpaceBar(text, metric.Value / metric.Maximum, check.EffectiveState switch
             {
                 CheckState.Repairable => "DangerRed",
                 CheckState.Attention => "WarnBrush",
                 _ => "OkBrush",
-            });
-            bar.Children.Add(fill);
-            row.Children.Add(bar);
-            host.Children.Add(row);
+            }));
         }
         host.Visibility = host.Children.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
     }

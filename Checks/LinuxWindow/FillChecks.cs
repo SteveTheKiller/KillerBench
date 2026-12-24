@@ -67,12 +67,11 @@ internal static class FillChecks
                 Lists(real, area, "From Home, the area ", "AreaEvidencePanel", "AreaSummaryMore");
             }
 
-            // The full scan belongs to no area, so nothing stands under its name.
+            // The full scan stands in Diagnostics, as on Windows.
             real.Click(real.Named<Button>("SidebarHome"));
             real.Click(real.Named<Button>("OverviewCheckButton"));
             await Report(real);
-            Same("Full system scan", real.Named<TextBlock>("CategoryTitle").Text, "the heading of the full scan");
-            True(!real.Named<TextBlock>("CategoryDescription").IsVisible, "the full scan names no area");
+            Same("Full system scan, Diagnostics", Heading(real), "the heading of the full scan and the area under it");
             Fills(real, "The full scan's report", "ReportScroll", "ReportMore");
 
             // Once an area was checked, its results come first, and what else it has stands under them.
@@ -128,17 +127,22 @@ internal static class FillChecks
 
     private static void Lists(RealWindow real, ToolCategory area, string page, string scroll, string host)
     {
-        Fills(real, page + area.Id, scroll, host);
-        Same(string.Join(", ", area.Tools.Select(check => check.Title)),
-            string.Join(", ", Groups(real, host)[0].Cards.Children.Where(card => card.IsVisible).SelectMany(card => card.GetVisualDescendants().OfType<Button>()).Select(AutomationProperties.GetName)),
-            page + area.Id + " lists");
+        string[] repairs = [.. area.Tools.SelectMany(check => Desk.Current.Repairs.Where(repair => repair.Check == check.Id)).Select(repair => repair.Title)];
+        Fills(real, page + area.Id, scroll, host, own: repairs.Length > 0 ? 2 : 1);
+        Same(string.Join(", ", area.Tools.Select(check => check.Title)), Shown(0), page + area.Id + " lists");
+        if (repairs.Length == 0) return;
+        Same("Repairs", Groups(real, host)[1].Title, "what comes after the checks of " + area.Id);
+        Same(string.Join(", ", repairs), Shown(1), page + area.Id + " repairs");
+
+        string Shown(int group) => string.Join(", ", Groups(real, host)[group].Cards.Children.Where(card => card.IsVisible).SelectMany(card => card.GetVisualDescendants().OfType<Button>()).Select(AutomationProperties.GetName));
     }
 
     private static string Heading(RealWindow real) => real.Named<TextBlock>("CategoryTitle").Text + ", " + real.Named<TextBlock>("CategoryDescription").Text;
 
     // ---- What is measured ----
 
-    private static void Fills(RealWindow real, string page, string scrollName, string hostName)
+    // The first groups can be the page's own, which are shown whole. Of the rest, only what fits.
+    private static void Fills(RealWindow real, string page, string scrollName, string hostName, int own = 1)
     {
         foreach (var size in Sizes)
         {
@@ -154,7 +158,7 @@ internal static class FillChecks
             int hidden = cards.Count(card => !card.IsVisible);
             True(free <= scroll.Viewport.Height / 6 + 1 || hidden == 0, at + free.ToString("0") + " of " + scroll.Viewport.Height.ToString("0") + " are empty while " + hidden + " cards are left out");
             True(free < scroll.Viewport.Height / 3, at + "more than a third is empty, " + free.ToString("0") + " of " + scroll.Viewport.Height.ToString("0"));
-            foreach (var card in cards.Where(card => card.IsVisible && !groups[0].Cards.Children.Contains(card)))
+            foreach (var card in cards.Where(card => card.IsVisible && !groups.Take(own).Any(group => group.Cards.Children.Contains(card))))
                 True(card.TranslatePoint(default, scroll) is { } place && place.Y < scroll.Bounds.Height, at + "no card of a later group is out of sight");
             foreach (var (title, panel) in groups)
                 foreach (var row in panel.Children.Where(card => card.IsVisible).GroupBy(card => Math.Round(card.Bounds.Y)))

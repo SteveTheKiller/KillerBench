@@ -32,6 +32,7 @@ internal static partial class StorageChecks
         var disks = Mounts.Disks(system).Where(disk => disk.Point != "/boot" && !disk.Options.Contains("ro", StringComparer.Ordinal)).ToArray();
         if (disks.Length == 0) return Task.FromResult(Evidence.Absent($"No disk of this computer is mounted here."));
         var found = new Evidence();
+        var rooms = new List<DiskRoom>();
         string main = "";
         foreach (var disk in disks)
             found.Read(() =>
@@ -39,10 +40,13 @@ internal static partial class StorageChecks
                 var space = system.Space(disk.Point);
                 if (disk.Point == "/") main = " The system disk has " + Say.Size(space.Available) + " free.";
                 string room = Say.Size(space.Available) + " of " + Say.Size(space.Total) + " free";
+                int before = found.Count;
                 if (space.Available < space.Total * LowShare && space.Available < LowBytes) found.Found(disk.Point, detail: room);
                 else if (space.FileEntries > 0 && space.FreeFileEntries < space.FileEntries * FewEntriesShare) found.Found(disk.Point, detail: room + ", but almost no room for more files");
+                rooms.Add(new(disk.Point, space.Total - Math.Min(space.Available, space.Total), space.Total) { IsFull = found.Count > before });
             });
-        return Task.FromResult(found.Result($"Every disk has room left.{main}", names => $"These are almost full: {names}.", $"See what takes the room, for example with the program Disk Usage, and empty the trash."));
+        var result = found.Result($"Every disk has room left.{main}", names => $"These are almost full: {names}.", $"See what takes the room, for example with the program Disk Usage, and empty the trash.");
+        return Task.FromResult(result with { Disks = rooms.Count > 0 ? [.. rooms.OrderByDescending(room => room.IsFull)] : null });
     }
 
     private static Task<PrimitiveResult> BootSpaceAsync(ILinuxSystem system, CancellationToken token)
