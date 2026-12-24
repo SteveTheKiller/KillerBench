@@ -386,6 +386,8 @@
                   <Button x:Name="HistoryOpenCaptureButton" Content="{DynamicResource Str_OpenCapture}" Click="OnOpenCapture"/>
                 </StackPanel>
               </Grid>
+              <!-- Repairs that were cut off (OpenRepairsView.cs). Nothing stands here while none is open. -->
+              <StackPanel x:Name="OpenRepairs" Margin="0,0,0,2" Visibility="Collapsed"/>
               <TextBlock x:Name="HistoryEmpty" Text="{DynamicResource Str_Workspace_SessionEmpty}" TextWrapping="Wrap" Foreground="{DynamicResource MutedTextBrush}"/>
             </StackPanel>
             <!-- One bordered row per result, the same row face the area pages use for their checks. -->

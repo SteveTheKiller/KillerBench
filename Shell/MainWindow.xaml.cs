@@ -155,6 +155,7 @@ public partial class MainWindow : Window
         SystemAreas.Items.Refresh();
         SymptomChips.Items.Refresh();
         RefreshSessionHistory();
+        if (OpenRepairs.IsVisible) BuildOpenRepairs();
         UpdateMainActionLabel();
         RefreshRecipeSelectionText();
         RefreshUpdateActions();

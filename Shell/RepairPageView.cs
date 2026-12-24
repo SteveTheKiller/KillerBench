@@ -68,6 +68,7 @@ public partial class MainWindow
         {
             RecipeRunOutcome.Repaired => (L("Str_Results_Fixed"), L("Str_Results_FixedDetail"), "StatusClearTextBrush"),
             RecipeRunOutcome.RestartRequired => (L("Str_Recipe_RestartRequired"), L("Str_Report_RestartThenRerun"), "StatusLookTextBrush"),
+            _ when look.OpenBefore => (L("Str_Review_StillOpen"), L("Str_Review_StillOpenDetail"), "StatusLookTextBrush"),
             _ when look.Changed => (L("Str_Recipe_VerificationIncomplete"), L("Str_Ui_UnverifiedResult"), "StatusLookTextBrush"),
             RecipeRunOutcome.RepairAvailable => (L("Str_Recipe_RepairAvailable"), WrongStart(look.Recipe) ?? L(look.Targets.Count > 1 ? "Str_Repair_SeveralDetail" : "Str_Results_CanFixAll"), "StatusFixTextBrush"),
             RecipeRunOutcome.Clear => (L("Str_Repair_Nothing"), L("Str_Repair_NothingDetail"), "StatusClearTextBrush"),
@@ -99,6 +100,13 @@ public partial class MainWindow
             actions.Children.Add(fix);
             BuildRepairConfirm(confirm, actions, look);
             host.Children.Add(confirm);
+        }
+        // Nobody knows how it ended, so it doesn't run again before a person has looked at its record.
+        if (look.OpenBefore || look is { Changed: true, Outcome: RecipeRunOutcome.Unknown } && !App.DemoMode)
+        {
+            var records = ResultsButton(LocalizedText.Get("Str_Review_Title"), "PrimaryButton");
+            records.Click += (_, _) => SelectPage("History");
+            actions.Children.Add(records);
         }
         var again = ResultsButton(LocalizedText.Get("Str_Results_CheckAgain"), "OutlineButton");
         again.Click += async (_, _) => await RunRepairFromReportAsync(look);

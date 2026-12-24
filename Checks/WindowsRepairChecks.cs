@@ -113,6 +113,8 @@ internal static class WindowsRepairChecks
         using var unsure = new FakeDesk((_, _) => FakeDesk.Says("3", "3 files")) { Elevated = true, Change = (_, _) => new ActionResult(true, false, "", "The spooler did not start again.") };
         var open = await WindowsRepairs.FixAsync("printing.spool-clear", unsure.Desk).ConfigureAwait(false);
         Require(open is { Outcome: RecipeRunOutcome.Unknown, Changed: true } && open.Scan.Checks[0].Status == CheckStatus.Incomplete && unsure.Desk.Store.ListOpen().Count == 1, "An unproven repair stays open: " + Rows(open));
+        foreach (var again in new[] { await WindowsRepairs.LookAsync("printing.spool-clear", unsure.Desk).ConfigureAwait(false), await WindowsRepairs.FixAsync("printing.spool-clear", unsure.Desk).ConfigureAwait(false) })
+            Require(again is { OpenBefore: true, Changed: false } && Rows(again) == "Incomplete It was started before, and nothing has confirmed how it ended. Nothing was changed now." && unsure.Changed.Count == 1, "It doesn't run again, and says why: " + Rows(again));
     }
 
     private static async Task Refusals()

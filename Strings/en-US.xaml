@@ -257,6 +257,21 @@
   <sys:String x:Key="Str_Repair_SeveralDetail">There is more than one. Fix it asks which one you mean.</sys:String>
   <sys:String x:Key="Str_Repair_Which">Choose which one</sys:String>
   <sys:String x:Key="Str_Repair_UnknownDetail">The table below says what got in the way. Nothing was changed.</sys:String>
+  <!-- Repairs that were cut off, at the top of History. -->
+  <sys:String x:Key="Str_Review_Title">Unfinished repairs</sys:String>
+  <sys:String x:Key="Str_Review_Hint">These repairs were started, and nothing has confirmed how they ended. The same repair doesn't run again until its record is closed.</sys:String>
+  <sys:String x:Key="Str_Review_Started">Started {0}.</sys:String>
+  <sys:String x:Key="Str_Review_InUse">It is still running.</sys:String>
+  <sys:String x:Key="Str_Review_Waits">Restart Windows, and then check it again.</sys:String>
+  <sys:String x:Key="Str_Review_Unknown">Damaged record</sys:String>
+  <sys:String x:Key="Str_Review_Damaged">This record can't be read any more, so nobody can tell what was being repaired.</sys:String>
+  <sys:String x:Key="Str_Review_Confirmed">The repair is confirmed, and its record is closed.</sys:String>
+  <sys:String x:Key="Str_Review_Close">Close the record</sys:String>
+  <sys:String x:Key="Str_Review_CloseNote">Closing repairs nothing. Afterwards the same repair can run again.</sys:String>
+  <sys:String x:Key="Str_Review_Closed">{0}: the record is closed.</sys:String>
+  <sys:String x:Key="Str_Review_NotClosed">{0}: the record has changed or is in use, so it stays open. Check it again.</sys:String>
+  <sys:String x:Key="Str_Review_StillOpen">This repair is still open from before</sys:String>
+  <sys:String x:Key="Str_Review_StillOpenDetail">Nothing has confirmed how it ended the last time. Look at it again in History and close its record there.</sys:String>
   <sys:String x:Key="Str_Repair_StartNormally">Start KillerBench normally for this one</sys:String>
   <sys:String x:Key="Str_Repair_StartNormallyDetail">This repair belongs to the person who is signed in. Close KillerBench and start it again from that account, without administrator rights.</sys:String>
   <sys:String x:Key="Str_Search_NoMatches">No matches</sys:String>

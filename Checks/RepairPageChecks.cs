@@ -179,7 +179,7 @@ internal static class RepairPageChecks
         ClickReport(window, "Fix now");
         Finish(window);
         Same("nobody knows how it ended", "Verification incomplete", Report(window).ElementAtOrDefault(0));
-        Same("and it isn't started again", "Check again", Buttons(window));
+        Same("and it isn't started again", "Unfinished repairs, Check again", Buttons(window));
 
         desk.Answer = (_, _) => null;
         Open(window, "disabled network adapter", "Enable a disabled network adapter");

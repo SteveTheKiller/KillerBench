@@ -107,6 +107,7 @@ public partial class MainWindow
         if (page == "Overview") ShowAreaEvidence();
         else if (page == "History")
         {
+            ShowOpenRepairs();
             if (SessionHistory.SelectedItem is SessionEntry) OnHistorySelected(sender, e);
             else if (SessionHistory.Items.Count > 0) SessionHistory.SelectedIndex = SessionHistory.Items.Count - 1;
             else SetOutputView();

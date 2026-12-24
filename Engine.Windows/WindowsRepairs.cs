@@ -146,10 +146,14 @@ public static class WindowsRepairs
         var run = await new RecipeRunner(desk.Library, desk.OpenJournal("repair"), desk.Store).RunAsync(recipe, options, token).ConfigureAwait(false);
         var row = WindowsProblems.Row(recipe, run);
         if (target is not null) row = row with { Title = target.Label };
+        bool before = run.ExecutionUncertain && run.Action?.Dispatched != true;
+        // The runner says in its own words that an earlier try is open. What it says about a restart is clear enough.
+        if (before && !desk.Store.ListOpen().Any(open => open.State == OpenRepairState.WaitsForRestart && open.Identity?.RecipeId == recipe.Id))
+            row = row with { Detail = "It was started before, and nothing has confirmed how it ended. Nothing was changed now." };
         return new(recipe, new(Environment.MachineName, started, watch.Elapsed, [row]), run.EffectiveOutcome)
         {
             Changed = run.Action?.Dispatched == true,
-            OpenBefore = run.ExecutionUncertain && run.Action?.Dispatched != true,
+            OpenBefore = before,
             Raw = Text(recipe, run.EffectiveOutcome, [run.Detail, .. run.Probes.Select(probe => probe.Result.Raw).Distinct(StringComparer.Ordinal), run.Action?.Raw ?? "", run.Action?.Error ?? ""])
         };
     }
