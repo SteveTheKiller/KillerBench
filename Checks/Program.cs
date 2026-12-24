@@ -256,6 +256,7 @@ internal static class Program
             if (args is ["--only", "windows-problems"]) { WindowsProblemChecks.RunAsync().GetAwaiter().GetResult(); return 0; }
             if (args is ["--only", "windows-repairs"]) { WindowsRepairChecks.RunAsync().GetAwaiter().GetResult(); return 0; }
             if (args is ["--only", "windows-reviews"]) { WindowsReviewChecks.RunAsync().GetAwaiter().GetResult(); return 0; }
+            if (args is ["--only", "plain-words"]) { PlainWordsChecks.Run(); return 0; }
             // The small engine under the command line, shared by every system.
             if (args is ["--only", "recipe-engine"])
             {
@@ -1073,6 +1074,7 @@ internal static class Program
             WindowsProblemChecks.RunAsync().GetAwaiter().GetResult();
             WindowsRepairChecks.RunAsync().GetAwaiter().GetResult();
             WindowsReviewChecks.RunAsync().GetAwaiter().GetResult();
+            PlainWordsChecks.Run();
             RecipeRecordFormatChecks.RunAsync(scratch).GetAwaiter().GetResult();
             RecipeEngineChecks.RunAsync(scratch).GetAwaiter().GetResult();
             LinuxEngineChecks.RunAsync(scratch).GetAwaiter().GetResult();
@@ -2465,7 +2467,7 @@ internal static class Program
                 "Console retains the raw live output after a report is created");
             ((TextBox)window.FindName("SearchBox")).Text = "no matching report text";
             typeof(KillerBench.Shell.MainWindow).GetMethod("ShowEvidence", flags)!.Invoke(window, null);
-            Require(outcomeLabel.Text.Contains("Needs attention") && outcomeLabel.Text.Contains("0 matching report lines"),
+            Require(outcomeLabel.Text.Contains("Needs attention") && outcomeLabel.Text.Contains("0 report lines shown"),
                 "Filtering does not replace the recorded workflow outcome");
             ((TextBox)window.FindName("SearchBox")).Clear();
             typeof(KillerBench.Shell.MainWindow).GetMethod("ShowEvidence", flags)!.Invoke(window, null);

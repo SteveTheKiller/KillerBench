@@ -30,9 +30,9 @@ public sealed class WindowsSecureChannelProbe : IProbePrimitive
         if (result.ExitCode != 0 || text.StartsWith("Error", StringComparison.Ordinal)) return PrimitiveResult.Unavailable("Secure channel could not be tested: " + (text.Length > 0 ? text : result.Error.Trim()));
         return text switch
         {
-            "NotDomainJoined" => new PrimitiveResult(true, text, raw) { Detail = "This PC is not joined to an Active Directory domain." },
-            "True" => new PrimitiveResult(true, text, raw) { Detail = "The secure channel to the domain is valid." },
-            "False" => new PrimitiveResult(true, text, raw) { Detail = "The secure channel to the domain is broken. Domain sign-in with cached credentials may still work until the cache expires." },
+            "NotDomainJoined" => new PrimitiveResult(true, text, raw) { Detail = "This computer doesn't belong to a domain, so this can't be the cause." },
+            "True" => new PrimitiveResult(true, text, raw) { Detail = "The domain trusts this computer." },
+            "False" => new PrimitiveResult(true, text, raw) { Detail = "The domain no longer trusts this computer. You may still be able to sign in, because Windows remembers earlier sign-ins." },
             _ => PrimitiveResult.Unavailable("Secure channel output was not recognized.")
         };
     }
@@ -64,10 +64,10 @@ public sealed class WindowsEntraStatusProbe : IProbePrimitive
         string raw = "AzureAdJoined: " + joined + "\nDomainJoined: " + domain + (prt is null ? "" : "\nAzureAdPrt: " + prt);
         string value = joined + "/" + (prt ?? "NONE");
         string detail = joined == "YES"
-            ? (prt == "YES" ? "The device is joined to Microsoft Entra and the current user has a primary refresh token." :
-               prt == "NO" ? "The device is joined to Microsoft Entra but the current user has no primary refresh token; cloud sign-in and single sign-on will fail until it is refreshed." :
-               "The device is joined to Microsoft Entra; the user token state was not reported (the SSO section only appears for the signed-in user).")
-            : "The device is not joined to Microsoft Entra" + (domain == "YES" ? " (domain joined)." : ".");
+            ? (prt == "YES" ? "This computer belongs to your organization (Microsoft Entra), and you are signed in to it." :
+               prt == "NO" ? "This computer belongs to your organization (Microsoft Entra), but your sign-in to it is missing. Until it's back, programs keep asking you to sign in." :
+               "This computer belongs to your organization (Microsoft Entra). Whether you are signed in to it only shows when KillerBench runs in your own account.")
+            : domain == "YES" ? "This computer belongs to a domain, but not to Microsoft Entra." : "This computer isn't joined to an organization with Microsoft Entra.";
         return new PrimitiveResult(true, value, raw) { Detail = detail };
     }
 
@@ -113,11 +113,11 @@ public sealed class WindowsGroupPolicyAgeProbe : IProbePrimitive
         if (result.Truncated) return new PrimitiveResult(false, null, raw, "Group Policy output was truncated.") { Truncated = true, TimedOut = result.TimedOut };
         if (result.TimedOut) return new PrimitiveResult(false, null, raw, "Group Policy state read timed out.") { TimedOut = true };
         string text = result.Output.Trim();
-        if (result.ExitCode != 0) return PrimitiveResult.Unavailable("Group Policy state could not be read (exit " + result.ExitCode + "); administrator access is required for computer policy history.");
-        if (text == "NotDomainJoined") return new PrimitiveResult(true, text, raw) { Detail = "This PC is not domain joined; domain Group Policy does not apply." };
-        if (text == "NeverApplied") return new PrimitiveResult(true, text, raw) { Detail = "No computer Group Policy application has been recorded." };
+        if (result.ExitCode != 0) return PrimitiveResult.Unavailable("The company's settings for this computer (Group Policy) couldn't be read, error " + result.ExitCode + ". That needs administrator rights.");
+        if (text == "NotDomainJoined") return new PrimitiveResult(true, text, raw) { Detail = "This computer doesn't belong to a domain, so no company settings are sent to it that way." };
+        if (text == "NeverApplied") return new PrimitiveResult(true, text, raw) { Detail = "The company's settings for this computer (Group Policy) never arrived." };
         if (double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out double hours) && hours >= 0 && hours < 24 * 3650)
-            return new PrimitiveResult(true, hours.ToString(CultureInfo.InvariantCulture), raw) { Detail = "Computer Group Policy was last applied " + hours.ToString("0.#", CultureInfo.InvariantCulture) + " hours ago." };
+            return new PrimitiveResult(true, hours.ToString(CultureInfo.InvariantCulture), raw) { Detail = "The company's settings for this computer (Group Policy) last arrived " +hours.ToString("0.#", CultureInfo.InvariantCulture) + " hours ago." };
         return PrimitiveResult.Unavailable("Group Policy state output was not recognized.");
     }
 }

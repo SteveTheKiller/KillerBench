@@ -43,11 +43,11 @@ internal static class OpenRepairChecks
 
         int changed = desk.Changed.Count;
         Click(window, "Check again");
-        Expect(Lines(window, "OpenRepairs").Contains("Spool files exist.", StringComparison.Ordinal) && Lines(window, "OpenRepairs").Contains("Needs a look", StringComparison.Ordinal), "The answer stands under it: " + Lines(window, "OpenRepairs"));
+        Expect(Lines(window, "OpenRepairs").Contains("Documents are waiting to be printed.",StringComparison.Ordinal) && Lines(window, "OpenRepairs").Contains("Needs a look", StringComparison.Ordinal), "The answer stands under it: " + Lines(window, "OpenRepairs"));
         Same("then it can be closed", "Check again, Close the record", Words(window));
         files = "0";
         Click(window, "Check again");
-        Expect(Lines(window, "OpenRepairs").Contains("Clear", StringComparison.Ordinal) && !Lines(window, "OpenRepairs").Contains("Spool files exist.", StringComparison.Ordinal), "Only the last answer counts: " + Lines(window, "OpenRepairs"));
+        Expect(Lines(window, "OpenRepairs").Contains("Clear", StringComparison.Ordinal) && !Lines(window, "OpenRepairs").Contains("Documents are waiting to be printed.",StringComparison.Ordinal), "Only the last answer counts: " + Lines(window, "OpenRepairs"));
         Expect(desk.Changed.Count == changed && desk.Desk.Store.ListOpen().Count == 1, "Looking repairs nothing and closes nothing.");
         Expect(Named<ListBox>(window, "SessionHistory").Items.Count == 0, "It isn't a result of its own.");
     }

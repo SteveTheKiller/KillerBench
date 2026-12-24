@@ -9,10 +9,7 @@ public sealed record RepairRecipe(string Id, int Version, string Title, RepairKi
     public bool CanAutoExecute => !DiagnosticOnly && !RequiresExplicitOptions;
     public string Area => GetArea(Id);
     public RepairRecoveryContract RecoveryContract => RepairRecoveryCatalog.For(Action);
-    public string Effects => DiagnosticOnly ? "Diagnostic only. This recipe does not execute a repair." :
-        RequiresExplicitOptions ? "Explicit repair options and confirmation are required. " + Repairs.Plan(Action).Effects :
-        Action == RepairKind.PrintQueues ? "Resumes only exact paused local queues with fresh visible waiting print jobs. Jobs, idle intentional pauses and remote printer connections are preserved. Physical printing remains unverified." :
-        Repairs.Plan(Action).Effects;
+    public string Effects => Repairs.Plan(Action).Effects;
     public TimeSpan InspectionTimeout { get; init; } = TimeSpan.FromMinutes(65);
     public TimeSpan ExecutionTimeout { get; init; } = TimeSpan.FromHours(3);
 

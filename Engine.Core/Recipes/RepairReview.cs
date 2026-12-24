@@ -42,7 +42,7 @@ public sealed class RepairReview(IReadOnlyList<RecipePack> packs, PrimitiveLibra
             values.TryAdd(option, target);
         var problems = RecipeOptions.Resolve(recipe, values, out var resolved);
         if (problems.Count > 0)
-            return new(repair, "The record keeps only a fingerprint of what the repair was given, so that has to be entered again. " + string.Join(" ", problems));
+            return new(repair, "The record doesn't show what the repair was given, so that has to be entered again. " + string.Join(" ", problems));
         var entered = RecipeOperationIdentity.FromResolvedRecipe(RecipeOptions.Apply(recipe, resolved));
         // A named target already says what was repaired. Without one, only the right values can lead to the right check.
         if (identity.Target is null && entered.TargetHash != identity.TargetHash)

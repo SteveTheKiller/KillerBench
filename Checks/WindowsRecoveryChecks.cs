@@ -24,7 +24,7 @@ internal static class WindowsRecoveryChecks
         var plan = Repairs.Plan(RepairKind.WindowsRecoveryEnvironment);
         Require(plan.Steps.Count == 2 && plan.Steps[0].Tool == "reagentc.exe" && plan.Steps[0].Arguments.SequenceEqual(["/enable"]) &&
             plan.Steps[1].Tool == "reagentc.exe" && plan.Steps[1].Arguments.SequenceEqual(["/info"]) && !plan.Steps[0].Verification && plan.Steps[1].Verification &&
-            plan.Effects.Contains("No image is downloaded", StringComparison.Ordinal),
+            plan.Effects.Contains("downloads nothing", StringComparison.Ordinal),
             "Recovery repair plan enables the existing configuration and verifies without replacing its image");
         var verified = new RepairResult("Fixture", RepairKind.WindowsRecoveryEnvironment, DateTimeOffset.UtcNow,
             "fixture", "fixture", [new(plan.Steps[0], new(0, "REAGENTC.EXE: Operation Successful.", "", false)),

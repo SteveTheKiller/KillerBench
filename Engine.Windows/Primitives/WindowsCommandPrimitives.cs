@@ -122,7 +122,7 @@ public sealed class WindowsProcessRunningProbe : IProbePrimitive
 /// </summary>
 public sealed class WindowsExplorerStartAction(Func<bool>? elevated = null) : IActionPrimitive
 {
-    private const string ElevatedRefusal = "KillerBench is running as administrator, so an Explorer it starts would run elevated. Nothing was started. Start Explorer normally from your desktop session.";
+    private const string ElevatedRefusal = "KillerBench is running as administrator, and Windows Explorer would then get administrator rights too. So nothing was started. Open KillerBench without administrator rights and try again.";
     private readonly Func<bool> elevated = elevated ?? KillerBench.Engine.SystemHealth.WindowsState.IsAdministrator;
 
     public string Name => "explorer.start";

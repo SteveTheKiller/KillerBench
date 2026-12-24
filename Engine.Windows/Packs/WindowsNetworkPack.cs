@@ -13,18 +13,18 @@ public static class WindowsNetworkPack
     public static RecipePack Build() => new(RecipePack.CurrentSchemaVersion, PackId, 1, WindowsPrimitiveLibrary.Platform, "Windows network adapters",
     [
         new RecipeDefinition("network.disabled-adapters", 1, "Disabled physical network adapters", "Network",
-            "Administrative state of physical adapters only; link, driver and connectivity are not tested",
+            "Whether each network adapter is turned on, not whether it connects",
             new ProbeSpec("netadapter.disabled-physical", new Dictionary<string, string>(), new ExpectSpec(
             [
                 new ExpectClause("equals", "0", ProbeVerdict.Clear),
-                new ExpectClause("any", "", ProbeVerdict.Attention) { Detail = "At least one physical adapter is disabled. The evidence names it; the adapter enable recipe can turn it back on with the adapter option, or enable it from Network Connections. A driver problem code shows in the Device Problems workflow instead." }
+                new ExpectClause("any", "", ProbeVerdict.Attention) { Detail = "At least one network adapter is turned off. Somebody may have done that on purpose. If not, turn it on again here or in Network Connections." }
             ])) { Name = "Physical adapters" })
         {
             Symptoms = ["network.adapter-missing"],
-            Limitations = "A disabled adapter can be intentional, so the enable step is a separate explicit recipe."
+            Limitations = "An adapter can be turned off on purpose, so KillerBench only turns one on when you choose it."
         },
         new RecipeDefinition("network.adapter-enable", 1, "Enable a disabled network adapter", "Network",
-            "The named physical adapter reports an enabled administrative state; link and connectivity are not tested",
+            "The adapter is turned on",
             new ProbeSpec("netadapter.admin-status", AdapterTarget, new ExpectSpec(
             [
                 new ExpectClause("equals", "Up", ProbeVerdict.Clear),
@@ -34,15 +34,15 @@ public static class WindowsNetworkPack
         {
             Symptoms = ["network.adapter-missing"],
             Options = [AdapterOption],
-            Action = new ActionSpec("netadapter.enable", AdapterTarget) { Timeout = TimeSpan.FromSeconds(30), Effects = "Runs Enable-NetAdapter for the named physical adapter. An adapter that is already enabled is left alone." },
+            Action = new ActionSpec("netadapter.enable", AdapterTarget) { Timeout = TimeSpan.FromSeconds(30), Effects = "Turns on the network adapter you choose. If it is already on, nothing happens.\nCommand: Enable-NetAdapter" },
             Verify = new ProbeSpec("netadapter.admin-status", AdapterTarget, ExpectSpec.ClearWhenEquals("Up", ProbeVerdict.Attention)) { Name = "Adapter status" },
             Risk = RecipeRisk.Reversible,
             RequiresElevation = true,
             RequiresExplicitOptions = true,
-            Limitations = "Only the administrative state is verified; link, driver and connectivity are not."
+            Limitations = "KillerBench only checks that the adapter is on. Whether it connects can also depend on its driver, the cable or the Wi-Fi network."
         },
         new RecipeDefinition("network.wifi-power-saving", 1, "Wireless adapter power saving", "Network",
-            "The adapter's power management setting; roaming, driver and access point behavior are untested",
+            "Windows keeps the adapter powered",
             new ProbeSpec("netadapter.power-saving", AdapterTarget, new ExpectSpec(
             [
                 new ExpectClause("equals", "Disabled", ProbeVerdict.Clear),
@@ -54,29 +54,29 @@ public static class WindowsNetworkPack
             Symptoms = ["network.wifi-drops"],
             Options = [AdapterOption with { Default = "Wi-Fi", Required = false }],
             Action = new ActionSpec("netadapter.power-saving-disable", AdapterTarget)
-                { Timeout = TimeSpan.FromSeconds(30), Effects = "Sets AllowComputerToTurnOffDevice to Disabled on the named adapter. Battery life on laptops may drop slightly." },
+                { Timeout = TimeSpan.FromSeconds(30), Effects = "Windows no longer turns this adapter off to save power. The battery of a laptop may last a little less long.\nSetting: AllowComputerToTurnOffDevice is set to Disabled" },
             Risk = RecipeRisk.Persistent,
             RequiresElevation = true,
             RequiresExplicitOptions = true,
-            Limitations = "The adapter option defaults to Wi-Fi; a renamed adapter needs its exact name."
+            Limitations = "Wi-Fi can also drop because of the driver, the router or the distance to it, and KillerBench doesn't check those."
         },
         new RecipeDefinition("network.winhttp-proxy-reset", 1, "Reset the WinHTTP proxy", "Network",
-            "The machine-wide WinHTTP proxy reads back as direct access; browser, per-user and PAC settings are untested",
+            "Windows services connect without a proxy server",
             new ProbeSpec("winhttp.proxy", new Dictionary<string, string>(), new ExpectSpec(
             [
                 new ExpectClause("equals", "Direct", ProbeVerdict.Clear),
-                new ExpectClause("equals", "Proxy", ProbeVerdict.Repairable) { Detail = "A machine-wide WinHTTP proxy is set. Managed networks sometimes set one on purpose, so confirm it is wrong before resetting. The evidence names the server so it can be restored with netsh winhttp set proxy." },
+                new ExpectClause("equals", "Proxy", ProbeVerdict.Repairable) { Detail = "Windows services go through a proxy server that is set for the whole computer. A company or school may have set it on purpose, so only remove it if you know that it's wrong. Write down its name from the technical details first, because you need it to set it again with netsh winhttp set proxy." },
                 new ExpectClause("any", "", ProbeVerdict.Unknown)
             ])) { Name = "WinHTTP proxy" })
         {
             Symptoms = ["network.proxy-wrong"],
             Action = new ActionSpec("winhttp.proxy-reset", new Dictionary<string, string>())
-                { Timeout = TimeSpan.FromSeconds(30), Effects = "Runs netsh winhttp reset proxy so Windows services use direct access. Browser and per-user proxy settings are left alone." },
+                { Timeout = TimeSpan.FromSeconds(30), Effects = "Windows services, such as Windows Update, connect directly instead of through a proxy server. In a network that needs the proxy, they can't connect anymore. The proxy settings of your browser and your account stay as they are.\nCommand: netsh winhttp reset proxy" },
             Verify = new ProbeSpec("winhttp.proxy", new Dictionary<string, string>(), ExpectSpec.ClearWhenEquals("Direct", ProbeVerdict.Attention)) { Name = "WinHTTP proxy" },
             Risk = RecipeRisk.Persistent,
             RequiresElevation = true,
             RequiresExplicitOptions = true,
-            Limitations = "The prior proxy server is journaled in the detect evidence; there is no automatic rollback."
+            Limitations = "KillerBench can't undo this by itself, but it writes down which proxy server was set before."
         }
     ]);
 }

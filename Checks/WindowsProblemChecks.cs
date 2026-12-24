@@ -20,7 +20,7 @@ internal static class WindowsProblemChecks
         using var bench = NoInternet();
         var result = await WindowsProblems.RunAsync("network.no-internet", bench.Desk, elevated: true).ConfigureAwait(false);
         Same("every step once, in the order of the walk",
-            "Healthy DHCP Client runs. | Problem DNS Client is disabled by policy. | Incomplete Evidence is incomplete: This test doesn't answer that. | Information Network List Service starts when it is needed. | Problem IP Helper is stopped.",
+            "Healthy DHCP Client runs. | Problem DNS Client is disabled by policy. | Incomplete This couldn't be checked: This test doesn't answer that. | Information Network List Service starts when it is needed. | Problem IP Helper is stopped.",
             string.Join(" | ", result.Scan.Checks.Select(row => row.Status + " " + row.Detail)));
         var fixable = result.Scan.Checks[^1];
         Same("what can be put right names its repair", "network.ip-helper", string.Join(",", fixable.Repairs));
@@ -44,8 +44,6 @@ internal static class WindowsProblemChecks
             Require(WindowsBench.List.Areas.Any(area => area.Id == WindowsBench.AreaOf(problem)), problem.Id + " stands in an area of the window.");
             string advice = WindowsProblems.Advice(problem);
             Require(advice.Length > 0 && !advice.Contains("symptom run", StringComparison.Ordinal) && !advice.Contains("--", StringComparison.Ordinal), problem.Id + ": the advice has no command line in it: " + advice);
-            // The two about Fast Startup name a check that doesn't exist. Their repair has its own page.
-            Require(!advice.Contains(" workflow", StringComparison.Ordinal) || advice.Contains("Power workflow", StringComparison.Ordinal) || WindowsBench.ToolFor(problem, bench.Desk) is { } tool && WorkflowCatalog.Find(tool) is not null, problem.Id + ": the check that the advice names can be opened.");
             if (problem.Id == "time.wrong-clock") Same("the clock has only advice, and it opens the time check", "0 time", steps.Count + " " + WindowsBench.ToolFor(problem, bench.Desk));
         }
     }

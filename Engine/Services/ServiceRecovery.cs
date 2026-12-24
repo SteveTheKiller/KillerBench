@@ -60,16 +60,16 @@ public static partial class ServiceRecovery
         ArgumentNullException.ThrowIfNull(dependencies);
         if (check.State != CheckState.Repairable) return check;
         if (!complete || dependencies.Count > 64 || dependencies.Any(d => d is null || !ValidDependencyName(d.Name) || d.Startup is not (0 or 1 or 2 or 3 or 4)))
-            return check with { State = CheckState.Unknown, Repair = null, Detail = "Service dependency configuration is incomplete. No automatic start selected." };
+            return check with { State = CheckState.Unknown, Repair = null, Detail = "The service isn't running, and KillerBench can't see every other service it needs. So KillerBench doesn't start it." };
         string? target = check.Repair is { } repair ? ServiceName(repair) : null;
         if (target is null || dependencies.Any(d => string.Equals(d.Name, target, StringComparison.OrdinalIgnoreCase)) ||
             dependencies.Select(d => d.Name).Distinct(StringComparer.OrdinalIgnoreCase).Count() != dependencies.Count)
-            return check with { State = CheckState.Unknown, Repair = null, Detail = "Service dependencies contain a self-reference, duplicate identity or unsupported target. No automatic start selected." };
+            return check with { State = CheckState.Unknown, Repair = null, Detail = "The service isn't running, and the list of other services it needs is damaged. So KillerBench doesn't start it." };
         var disabled = dependencies.Where(d => d.Startup == 4).Select(d => d.Name).ToArray();
         return disabled.Length == 0 ? check : check with
         {
             State = CheckState.Attention, Repair = null,
-            Detail = "Disabled service dependencies: " + string.Join(", ", disabled) + ". Startup settings are preserved; review the configuration before retrying."
+            Detail = "The service can't start, because it needs a service that is disabled: " + string.Join(", ", disabled) + ". Somebody may have disabled it on purpose, so KillerBench doesn't change that."
         };
     }
 
@@ -199,12 +199,12 @@ public static partial class ServiceRecovery
         demandStartAuthorized &= IsDemandStartKind(kind);
         string? expected = ServiceName(kind);
         if (expected is null || !MatchesService(result, expected))
-            return new(kind.ToString(), CheckState.Unknown, "Service evidence does not identify the requested supported service. No repair selected.", Evidence: result);
+            return new(kind.ToString(), CheckState.Unknown, "Windows didn't answer about this service, so nobody knows whether it runs.", Evidence: result);
         if (startup is not (2 or 3))
-            return new(kind.ToString(), CheckState.Attention, "Service missing, disabled, or configuration unavailable. No startup setting will be changed.", Evidence: result);
+            return new(kind.ToString(), CheckState.Attention, "The service is missing or disabled, or its settings can't be read. Somebody may have disabled it on purpose, so KillerBench doesn't change that.", Evidence: result);
         if (startup == 3 && State(result) == 1 && !demandStartAuthorized)
             return new(kind.ToString(), CheckState.Information,
-                "Demand-start service is stopped. This can be normal when idle, so a stopped state alone does not authorize an automatic start. Startup settings are preserved.", Evidence: result);
+                "The service isn't running. That can be normal, because Windows only starts it when something needs it. So KillerBench doesn't start it by itself.", Evidence: result);
         if (State(result) == 1)
         {
             var fields = ExitCodeLineRegex().Matches(result.Output);
@@ -215,45 +215,45 @@ public static partial class ServiceRecovery
                     !uint.TryParse(field.Groups[1].Value, out uint code) ||
                     (field.Groups[2].Success && (!uint.TryParse(field.Groups[2].Value, System.Globalization.NumberStyles.HexNumber,
                         System.Globalization.CultureInfo.InvariantCulture, out uint hex) || hex != code)))
-                    return new(kind.ToString(), CheckState.Unknown, "Service exit-code evidence is ambiguous. No automatic start selected.", Evidence: result);
+                    return new(kind.ToString(), CheckState.Unknown, "The service isn't running, and what Windows says about the reason can't be read. So KillerBench doesn't start it.", Evidence: result);
                 if (code == 1077)
                     return new WorkflowCheck(kind.ToString(), CheckState.Repairable,
-                        demandStartAuthorized ? "A focused current feature check requires this stopped demand-start service. The selected recovery flow can start it after dependency checks without changing startup settings." :
-                        "Automatic service is stopped and reports no start attempt since this boot (1077). The selected recovery flow can start it after dependency checks without changing startup settings.", kind, result)
+                        demandStartAuthorized ? "The service isn't running, and what you are looking into needs it. KillerBench can start it without changing any settings." :
+                        "The service should run, but nothing has started it since Windows started (1077). KillerBench can start it without changing any settings.", kind, result)
                         { DemandStartAuthorized = demandStartAuthorized };
                 string? review = code switch
                 {
-                    2 or 3 => "Review the configured executable and required paths with the component owner. Do not download or replace files solely from this code.",
-                    5 => "Review the service account and required resource permissions. No permissions or security controls are changed.",
-                    193 => "Review the configured executable format and component installation. No executable is replaced.",
-                    1053 or 1070 => "Review Service Control Manager events and the component's startup logs for a timeout or stalled start. Check dependency readiness and resource pressure before retrying. Service timeout settings are preserved.",
-                    1064 or 1067 => "Review the component's application events and crash evidence for an exception or unexpected process exit. Preserve crash dumps and check recent component changes before retrying. No crash data or configuration is removed.",
-                    1057 or 1069 => "Review the configured service account, logon rights and account status with its owner. No credentials are requested or changed.",
-                    1058 => "Review disabled service or associated-device configuration with its owner. Startup types and device settings are preserved.",
-                    1059 => "Review circular service dependencies with the component owner. Dependency registrations are preserved.",
-                    1068 => "Review the dependency service or group that failed to start, including its own exit evidence. Dependency configuration is preserved.",
-                    1072 => "Service removal is pending. Let the owning installer or administrator finish that operation before collecting fresh evidence. No service is recreated.",
-                    1075 => "Review missing or deletion-pending dependencies. Dependency registrations are preserved.",
-                    1079 => "Review the service account against other services sharing its process with the component owner. Service identities and credentials are preserved.",
-                    1066 => "Review the service-specific exit code in the raw evidence and the component's own logs.",
+                    2 or 3 => "A file or folder of the service can't be found. Repair or reinstall the program it belongs to. Don't download single files for it from the Internet.",
+                    5 => "Windows denied the service access to something. Look at the account it runs with, and at what that account may do.",
+                    193 => "The program file of the service is damaged or made for another kind of Windows. Repair or reinstall the program it belongs to.",
+                    1053 or 1070 => "The service took too long to start. The computer may be very busy, or another service it needs isn't ready. The Windows event log says more.",
+                    1064 or 1067 => "The service crashed. The Windows event log says more. Think of what was installed or updated lately, and keep the crash files for whoever looks into it.",
+                    1057 or 1069 => "The service couldn't sign in with its account. The password may have changed, or the account is locked or may not run services.",
+                    1058 => "The service or a device it belongs to is disabled. Somebody may have done that on purpose.",
+                    1059 => "The service needs another service that in turn needs this one, so neither can start. Ask the maker of the program it belongs to.",
+                    1068 => "Another service that this one needs didn't start. Look at that one first.",
+                    1072 => "The service is about to be removed. Let the installer finish, or restart Windows, and look again.",
+                    1075 => "Another service that this one needs is missing or about to be removed.",
+                    1079 => "The service runs with another account than the services it shares a process with. Ask the maker of the program it belongs to.",
+                    1066 => "The service gave a reason of its own. Its number is in the technical details, and the program's own log may explain it.",
                     0 => null,
-                    _ => "Review Service Control Manager events and the component's logs for this reported failure. This code has no specific recovery mapping; service configuration is preserved."
+                    _ => "The Windows event log and the program's own log may say why."
                 };
                 if (review is not null)
                     return new(kind.ToString(), CheckState.Attention,
-                        $"Stopped service reports Win32 exit code {code}. This describes its reported exit, not a confirmed current cause. " +
-                        review + " Automatic start is deferred pending review of this evidence.", Evidence: result);
+                        $"The service isn't running, and the last thing it reported was error {code}. " +
+                        review + " KillerBench doesn't start it before somebody has looked into this.", Evidence: result);
             }
         }
         return State(result) switch
         {
-            4 => new(kind.ToString(), CheckState.Clear, "Service is running. This does not verify the complete feature.", Evidence: result),
+            4 => new(kind.ToString(), CheckState.Clear, "The service is running. Whether everything that needs it works isn't checked here.", Evidence: result),
             1 => new WorkflowCheck(kind.ToString(), CheckState.Repairable,
-                demandStartAuthorized ? "A focused current feature check requires this stopped demand-start service. This recovery can start it without changing its startup type." :
-                "Automatic service is stopped. This selected recovery flow can start it without changing its startup type.", kind, result)
+                demandStartAuthorized ? "The service isn't running, and what you are looking into needs it. KillerBench can start it without changing any settings." :
+                "The service should run, but it has stopped. KillerBench can start it without changing any settings.", kind, result)
                 { DemandStartAuthorized = demandStartAuthorized },
-            2 or 3 or 5 or 6 or 7 => new(kind.ToString(), CheckState.Attention, "Service is transitioning or paused. No automatic start selected; retry after it settles.", Evidence: result),
-            _ => new(kind.ToString(), CheckState.Unknown, "Service state could not be recognized. No repair selected.", Evidence: result)
+            2 or 3 or 5 or 6 or 7 => new(kind.ToString(), CheckState.Attention, "The service is paused, or it is starting or stopping right now. Wait a moment and look again.", Evidence: result),
+            _ => new(kind.ToString(), CheckState.Unknown, "What Windows says about this service can't be read, so nobody knows whether it runs.", Evidence: result)
         };
     }
 
@@ -268,7 +268,7 @@ public static partial class ServiceRecovery
         using var key = root.OpenSubKey(@"SYSTEM\CurrentControlSet\Services\" + service);
         var result = await BoundedTool.RunAsync(new("sc.exe", ["query", service], true), TimeSpan.FromSeconds(15), token: token).ConfigureAwait(false);
         if (!MatchesService(result, service))
-            return new(kind.ToString(), CheckState.Unknown, "The service query did not identify the requested service. No repair selected.", Evidence: result);
+            return new(kind.ToString(), CheckState.Unknown, "Windows didn't answer about this service, so nobody knows whether it runs.", Evidence: result);
         var check = Interpret(kind, result, key?.GetValue("Start") as int?, demandStartAuthorized);
         if (check.State != CheckState.Repairable || key is null) return check;
         var graph = ServiceDependencyGraph.Read(service, dependency =>
@@ -296,10 +296,10 @@ public static partial class ServiceRecovery
         check = check with { ServiceDependencies = snapshot };
         var assessed = check.State == CheckState.Repairable && graph.TargetStartup != 2 && !(graph.TargetStartup == 3 && check.DemandStartAuthorized)
             ? check with { State = CheckState.Unknown, Repair = null,
-                Detail = "Target startup configuration changed or could not be confirmed during dependency inspection. No automatic start selected." }
+                Detail = "The settings of the service changed while KillerBench looked at them, or can't be read. So KillerBench doesn't start it." }
             : check.State == CheckState.Repairable && graph.TargetDelayedAutoStart && !graph.DelayedStartWindowElapsed
             ? check with { State = CheckState.Attention, Repair = null,
-                Detail = "Delayed automatic service is still inside the configured startup window. No automatic start selected; retry after Windows finishes delayed service startup." }
+                Detail = "Windows starts this service a little later than the others, and its startup window isn't over yet. Look again in a few minutes." }
             : AssessDependencies(check, snapshot.Dependencies, snapshot.Complete);
         return graph.Issues.Count == 0 ? assessed : assessed with { Detail = assessed.Detail + "\n" + string.Join("\n", graph.Issues) };
     }

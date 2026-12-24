@@ -36,7 +36,7 @@ public sealed class WindowsTopMemoryProbe : IProbePrimitive
         foreach (var pair in top) raw.Append(pair.Key).Append(' ').Append((pair.Value / 1048576.0).ToString("0", CultureInfo.InvariantCulture)).Append(" MB\n");
         double percent = top[0].Value * 100.0 / total;
         return Task.FromResult(new PrimitiveResult(true, percent.ToString("0.0", CultureInfo.InvariantCulture), raw.ToString())
-        { Detail = "Largest working set: " + top[0].Key + " at " + (top[0].Value / 1048576.0).ToString("0", CultureInfo.InvariantCulture) + " MB (" + percent.ToString("0.0", CultureInfo.InvariantCulture) + "% of physical memory)." });
+        { Detail = "The program that uses the most memory is " + top[0].Key + ", with " + (top[0].Value / 1048576.0).ToString("0", CultureInfo.InvariantCulture) + " MB (" + percent.ToString("0.0", CultureInfo.InvariantCulture) + "% of all of it)." });
     }
 
     private static IReadOnlyDictionary<string, long> ReadProcessWorkingSets()
@@ -110,7 +110,7 @@ public sealed partial class WindowsDiskBusyProbe : IProbePrimitive
         if (values.Count == 0) return PrimitiveResult.Unavailable("typeperf output held no samples.");
         double average = Math.Min(100, values.Average());
         return new PrimitiveResult(true, average.ToString("0.0", CultureInfo.InvariantCulture), raw)
-        { Detail = "Physical disks averaged " + average.ToString("0", CultureInfo.InvariantCulture) + "% busy over " + values.Count + " sample(s)." };
+        { Detail = "The disks were busy " + average.ToString("0", CultureInfo.InvariantCulture) + "% of the time. KillerBench looked " + values.Count + " times." };
     }
 }
 
@@ -169,15 +169,15 @@ public sealed partial class WindowsVssWritersProbe : IProbePrimitive
         for (int i = 0; i < names.Count; i++)
         {
             if (!int.TryParse(states[i].Groups[1].Value, out int state) || state is < 1 or > 15)
-                return new PrimitiveResult(false, null, raw, "A VSS writer reported an unknown state; backup health is unavailable.");
+                return new PrimitiveResult(false, null, raw, "One part of Windows (a VSS writer) reports a state that KillerBench doesn't know, so nobody knows whether backups work.");
             if (state >= 6) failed++;
             else if (state >= 2) active++;
             summary.Append(names[i].Groups[1].Value).Append(": ").Append(states[i].Groups[2].Value).Append('\n');
         }
         return new PrimitiveResult(true, failed > 0 ? failed.ToString(CultureInfo.InvariantCulture) : active > 0 ? "InProgress" : "0", summary.ToString())
-        { Detail = failed > 0 ? failed + " of " + names.Count + " VSS writers report a documented failure. Review the backup and writer event logs before taking action."
-            : active > 0 ? active + " VSS writer(s) are participating in backup activity. Allow the backup to finish and check again."
-            : "All " + names.Count + " VSS writers are stable." };
+        { Detail = failed > 0 ? "Parts of Windows that report an error when they get ready for a backup (VSS writers): " + failed + " of " + names.Count + "."
+            : active > 0 ? "A backup is running right now. Let it finish and look again."
+            : "Every part of Windows is ready for a backup. KillerBench looked at " + names.Count + "." };
     }
 }
 
@@ -211,7 +211,7 @@ public sealed partial class WindowsShadowStorageProbe : IProbePrimitive
         if (result.TimedOut) return new PrimitiveResult(false, null, raw, "vssadmin timed out.") { TimedOut = true };
         if (result.ExitCode != 0) return PrimitiveResult.Unavailable("vssadmin exited with " + result.ExitCode + "; administrator access is required.");
         if (result.Output.Contains("No items found", StringComparison.OrdinalIgnoreCase))
-            return new PrimitiveResult(true, "0", raw) { Detail = "No shadow storage associations exist." };
+            return new PrimitiveResult(true, "0", raw) { Detail = "No drive has space set aside for shadow copies, so there are no restore points either." };
         var used = UsedStoragePattern().Matches(result.Output);
         var maximum = MaximumStoragePattern().Matches(result.Output);
         if (used.Count == 0 || used.Count != maximum.Count) return PrimitiveResult.Unavailable("vssadmin output did not pair used and maximum storage for every association.");
@@ -229,7 +229,7 @@ public sealed partial class WindowsShadowStorageProbe : IProbePrimitive
             summary.Append("association ").Append(i + 1).Append(": ").Append(unbounded ? "unbounded" : percent + "% of maximum").Append('\n');
         }
         return new PrimitiveResult(true, highest.ToString(CultureInfo.InvariantCulture), summary.ToString())
-        { Detail = "Highest shadow storage use is " + highest + "% of its maximum across " + used.Count + " association(s)." };
+        { Detail = "The space for shadow copies is " + highest + "% full. If there are several drives, that is the fullest one." };
     }
 
     private static bool Bytes(string text, out double bytes)

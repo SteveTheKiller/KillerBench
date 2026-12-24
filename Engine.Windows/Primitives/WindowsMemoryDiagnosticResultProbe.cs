@@ -17,7 +17,7 @@ public sealed class WindowsMemoryDiagnosticResultProbe : IProbePrimitive
     {
         token.ThrowIfCancellationRequested();
         if (!long.TryParse(parameters.GetValueOrDefault("afterRecordId"), NumberStyles.None, CultureInfo.InvariantCulture, out long baseline) || baseline <= 0)
-            return PrimitiveResult.Unavailable("The original scheduling event watermark is unavailable. Review Memory Diagnostic results before retrying.");
+            return PrimitiveResult.Unavailable("KillerBench no longer knows when the memory test was planned, so it can't tell which result belongs to it. Look for MemoryDiagnostics-Results in Event Viewer.");
         try
         {
             var result = await run(["qe", "System", "/q:*[System[Provider[@Name='Microsoft-Windows-MemoryDiagnostics-Results']]]", "/rd:true", "/c:1", "/f:xml"], token).ConfigureAwait(false);
@@ -25,17 +25,17 @@ public sealed class WindowsMemoryDiagnosticResultProbe : IProbePrimitive
             return system is null || (string?)system.Element(system.Name.Namespace + "Provider")?.Attribute("Name") != "Microsoft-Windows-MemoryDiagnostics-Results" ||
                 !long.TryParse(system.Element(system.Name.Namespace + "EventRecordID")?.Value, out long id) ||
                 !int.TryParse(system.Element(system.Name.Namespace + "EventID")?.Value, out int eventId)
-                ? PrimitiveResult.Unavailable("No matching Memory Diagnostic completion event is available.") : Interpret(baseline, id, eventId);
+                ? PrimitiveResult.Unavailable("Windows hasn't reported a result of the memory test yet.") : Interpret(baseline, id, eventId);
         }
         catch (Exception error) when (error is XmlException or UnauthorizedAccessException or IOException or System.ComponentModel.Win32Exception)
-        { return PrimitiveResult.Unavailable("Memory Diagnostic completion evidence is unavailable."); }
+        { return PrimitiveResult.Unavailable("The result of the memory test couldn't be read."); }
     }
 
     public static PrimitiveResult Interpret(long baseline, long completionRecordId, int eventId) =>
         baseline <= 0 || completionRecordId <= baseline || eventId is not (1101 or 1102 or 1201 or 1202)
-            ? PrimitiveResult.Unavailable("The available event does not establish completion after this scheduling request.")
+            ? PrimitiveResult.Unavailable("The latest result is from an earlier memory test, not from this one.")
             : new PrimitiveResult(true, "completed", "MemoryDiagnostics-Results event " + eventId.ToString(CultureInfo.InvariantCulture))
-            { Detail = eventId is 1102 or 1202 ? "The scheduled test completed and reported memory errors. Investigate the hardware; memory was not repaired." : "The scheduled test completed and reported no memory errors within its test coverage." };
+            { Detail = eventId is 1102 or 1202 ? "The test found memory errors. Nothing was repaired: the memory has to be tested stick by stick and replaced." : "The test found no memory errors. It can miss errors that only show up now and then." };
 
     internal static async Task<long?> LatestSystemRecordIdAsync(CancellationToken token)
     {

@@ -52,7 +52,11 @@ public static class WindowsBench
             "tasks.not-running" => "tasks",
             "signin.no-user-manager" => "services",
             "display.black-screen-after-login" => "display",
-            _ => problem.Guidance.Contains(" workflow", StringComparison.Ordinal) && WindowsProblems.Steps(problem, desk) is [var step, ..] ? HomeOf(step.Id) : null
+            // What is left to do about these is outside KillerBench, or a repair of their own that stands beside the table.
+            "printing.nothing-prints" or "printing.printer-offline" or "network.wifi-missing" or "network.wired-auth" or "network.shares-unreachable" or "network.wifi-drops" or "audio.no-sound" or
+            "signin.credential-prompts-repeat" or "signin.group-policy-not-applying" or "signin.entra-join-broken" or "backup.vss-writer-failed" or "devices.problem-code" or
+            "storage.usb-drive-not-mounting" or "store.package-corrupt" => null,
+            _ => WindowsProblems.Steps(problem, desk) is [var step, ..] ? HomeOf(step.Id) : null
         };
     }
 

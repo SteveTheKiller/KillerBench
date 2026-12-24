@@ -10,7 +10,7 @@ internal static class OrcaCacheResetChecks
         var recipe = RecipeCatalog.All.Single(item => item.Id == "applications.outlook-cache-reset");
         Require(recipe.Action == RepairKind.OrcaCacheReset && recipe.RequiresExplicitOptions && !recipe.CanAutoExecute &&
             recipe.RecoveryContract == RepairRecoveryContract.OrcaCacheState &&
-            Repairs.Plan(recipe.Action).Steps.Count == 0 && Repairs.Plan(recipe.Action).Effects.Contains("generic recipe runner never", StringComparison.Ordinal),
+            Repairs.Plan(recipe.Action).Steps.Count == 0 && Repairs.Plan(recipe.Action).Effects.Contains("never runs by itself", StringComparison.Ordinal),
             "Outlook cache retention is a focused option-dependent recipe with an exact recovery contract");
 
         var invalid = await OrcaCacheReset.RunAsync(

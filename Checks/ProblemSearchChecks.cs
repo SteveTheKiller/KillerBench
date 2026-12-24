@@ -121,8 +121,8 @@ internal static class ProblemSearchChecks
         Same("headline", "2 problems found", lines.ElementAtOrDefault(0));
         Same("explanation", "KillerBench can fix 1 of them. The rest need a look from you.", lines.ElementAtOrDefault(1));
         Expect(lines.ElementAtOrDefault(2)?.StartsWith("No Internet access, checked at ", StringComparison.Ordinal) == true, "It says what was checked and when: " + lines.ElementAtOrDefault(2));
-        Expect(lines.Any(line => line.Contains("run the Network workflow", StringComparison.Ordinal)), "The next step is in the report.");
-        Same("rows", "Can fix | IP Helper is stopped.\nNeeds a look | DNS Client is disabled by policy.\nCouldn't check | Evidence is incomplete: This test doesn't answer that.\nClear | DHCP Client runs.\nInformation | Network List Service starts when it is needed.", Rows(window));
+        Expect(lines.Any(line => line.Contains("the check Network looks at", StringComparison.Ordinal)), "The next step is in the report.");
+        Same("rows", "Can fix | IP Helper is stopped.\nNeeds a look | DNS Client is disabled by policy.\nCouldn't check | This couldn't be checked: This test doesn't answer that.\nClear | DHCP Client runs.\nInformation | Network List Service starts when it is needed.", Rows(window));
         Same("buttons", "Review Network repair, Check again", Buttons(window));
     }
 
@@ -214,7 +214,7 @@ internal static class ProblemSearchChecks
     {
         Open(window, "clock is wrong", "Clock is wrong");
         Expect(!Named<Button>(window, "MainGo").IsVisible, "There is nothing to start where nothing can be checked.");
-        Expect(Lines(window, "PageBody").Contains("CMOS battery", StringComparison.Ordinal), "The advice is on the page.");
+        Expect(Lines(window, "PageBody").Contains("its small battery is empty", StringComparison.Ordinal), "The advice is on the page.");
         Click(Find<Button>(Named<Panel>(window, "PageBody")).Single());
         Pump(150);
         Expect(Tab(window) is { Workflow.Kind: WorkflowKind.TimeService }, "Its button opens the check that the advice names.");

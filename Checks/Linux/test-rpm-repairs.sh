@@ -50,7 +50,7 @@ damaged() {
 
     # The lists are here and the package isn't, so it has to stop before it changes anything.
     sudo cp /etc/resolv.conf /run/kb-resolv.conf; echo "nameserver 127.0.0.1" | sudo tee /etc/resolv.conf > /dev/null
-    refuses "without the internet" "not dispatched" packages.reinstall --option "package=cups.$arch"
+    refuses "without the internet" "didn't start" packages.reinstall --option "package=cups.$arch"
     sudo cp /run/kb-resolv.conf /etc/resolv.conf
     has "nothing was changed" "$file" "$(rpm -V --nodeps cups)"
 

@@ -60,15 +60,15 @@ internal static class RepairChecks
             ServiceRecovery.Interpret(RepairKind.Workstation, stoppedWorkstation, 2).Repair == RepairKind.Workstation,
             "SMB client recovery preserves disabled configuration and recognizes an enabled stopped service");
         Require(RecipeCatalog.ForWorkflow(WorkflowKind.Network).Any(recipe => recipe.Id == "network.workstation") &&
-            Repairs.Plan(RepairKind.Workstation).Effects.Contains("signing, encryption and guest-access policy"),
+            Repairs.Plan(RepairKind.Workstation).Effects.Contains("the security settings for shared folders stay as they are"),
             "SMB client recipe is reachable and describes preserved security settings");
         Require(ServiceRecovery.ServiceName(RepairKind.NetworkLocationAwareness) == "NlaSvc" &&
             RecipeCatalog.ForWorkflow(WorkflowKind.Network).Any(recipe => recipe.Id == "network.location-awareness") &&
-            Repairs.Plan(RepairKind.NetworkLocationAwareness).Effects.Contains("different existing firewall profile"),
+            Repairs.Plan(RepairKind.NetworkLocationAwareness).Effects.Contains("another firewall profile"),
             "Network Location Awareness recovery is reachable and describes its network-category effect");
         Require(ServiceRecovery.ServiceName(RepairKind.NetworkListService) == "netprofm" &&
             RecipeCatalog.ForWorkflow(WorkflowKind.Network).Single(recipe => recipe.Id == "network.list-service").Dependencies.SequenceEqual(["network.location-awareness"]) &&
-            Repairs.Plan(RepairKind.NetworkListService).Effects.Contains("different existing firewall profile"),
+            Repairs.Plan(RepairKind.NetworkListService).Effects.Contains("another firewall profile"),
             "Network List Service recovery requires Network Location Awareness and describes its network-category effect");
         foreach (var kind in Enum.GetValues<RepairKind>().Where(k => ServiceRecovery.ServiceName(k) is not null))
         {

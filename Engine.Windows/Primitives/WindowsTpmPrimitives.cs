@@ -24,7 +24,7 @@ public sealed class WindowsTpmStatusProbe : IProbePrimitive
         bool present = parts[0] == "True", ready = parts[1] == "True";
         string raw = "present=" + parts[0] + ";ready=" + parts[1] + ";enabled=" + parts[2] + ";owned=" + parts[3];
         return !present ? new PrimitiveResult(true, "Absent", raw) { Detail = "No TPM is visible to Windows. It may be missing or turned off in the firmware settings." }
-            : ready ? new PrimitiveResult(true, "Ready", raw) { Detail = "The TPM is present and ready for BitLocker and Windows Hello." }
+            : ready ? new PrimitiveResult(true, "Ready", raw) { Detail = "The security chip (TPM) is ready for BitLocker and Windows Hello." }
             : new PrimitiveResult(true, "NotReady", raw) { Detail = "The TPM is present but not ready. Windows can usually provision it without clearing it." };
     });
 }

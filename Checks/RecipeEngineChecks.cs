@@ -35,7 +35,7 @@ internal static class RecipeEngineChecks
         Same("The earlier repair is waiting for a restart. Restart " + named + ", then run this again; KillerBench verifies it without repeating it.",
             (await bench.RunAsync(recipe)).Detail);
         bench.Boot = "boot-two";
-        Same(opening + " restarted, but verification did not confirm the earlier repair: Observed value 'repairable'. The action was not repeated and the record stays open; review before retrying.",
+        Same(opening + " restarted, but it isn't certain that the earlier repair worked: KillerBench found: repairable. KillerBench didn't repeat the repair, and it stays open. Review it before you try again.",
             (await bench.RunAsync(recipe)).Detail);
 
         var unsaved = new Bench { State = "repairable", Act = bench.Act, System = system, Store = new RestartRefusingStore() };

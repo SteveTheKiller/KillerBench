@@ -22,7 +22,7 @@ public sealed class WindowsProblemDevicesProbe : IProbePrimitive
     {
         foreach (string line in lines) if (line.Split('|').Length < 4) return PrimitiveResult.Unavailable("Device inventory line was not recognized.");
         return new PrimitiveResult(true, lines.Length.ToString(CultureInfo.InvariantCulture), string.Join("\n", lines))
-        { Detail = lines.Length == 0 ? "Every present device reports OK." : lines.Length + " present device(s) report a problem; the evidence lists instance ids." };
+        { Detail = lines.Length == 0 ? "Windows reports no problem with any connected device." : "Devices with a problem: " + lines.Length + ". The technical details name them." };
     });
 }
 
@@ -120,7 +120,7 @@ public sealed partial class WindowsUnletteredVolumesProbe : IProbePrimitive
     {
         foreach (string line in lines) if (!VolumeLinePattern().IsMatch(line)) return PrimitiveResult.Unavailable("Volume inventory line was not recognized.");
         return new PrimitiveResult(true, lines.Length.ToString(CultureInfo.InvariantCulture), string.Join("\n", lines))
-        { Detail = lines.Length == 0 ? "Every formatted data volume has a drive letter." : lines.Length + " formatted volume(s) have no drive letter; the evidence lists disk, partition, size, file system and the partition fingerprint." };
+        { Detail = lines.Length == 0 ? "Every drive that is formatted has a drive letter." : "Drives without a drive letter: " + lines.Length + ". The technical details name them." };
     });
 }
 
@@ -148,7 +148,7 @@ public sealed class WindowsPartitionLetterProbe : IProbePrimitive
     public static PrimitiveResult Interpret(ToolResult result) => WindowsNetAdapterPrimitives.Lines(result, "Get-Partition", lines =>
         lines.Length == 1 && (lines[0] == "none" || lines[0] is [>= 'A' and <= 'Z'])
             ? new PrimitiveResult(true, lines[0], lines[0])
-                { Detail = lines[0] == "none" ? "The selected partition has no drive letter." : "The selected partition has drive letter " + lines[0] + "." }
+                { Detail = lines[0] == "none" ? "This drive has no drive letter." : "This drive has the letter " + lines[0] + "." }
             : PrimitiveResult.Unavailable("Partition letter output was not recognized."));
 }
 
@@ -219,7 +219,7 @@ public sealed partial class WindowsAppxStatusProbe : IProbePrimitive
 
     public static PrimitiveResult Interpret(ToolResult result) => WindowsNetAdapterPrimitives.Lines(result, "Get-AppxPackage", lines =>
         lines.Length == 1 && PackageStatusPattern().IsMatch(lines[0])
-            ? new PrimitiveResult(true, lines[0], lines[0]) { Detail = "The package reports " + lines[0] + "." }
+            ? new PrimitiveResult(true, lines[0], lines[0]) { Detail = "Windows says this about the app: " + lines[0] + "." }
             : PrimitiveResult.Unavailable("Package status output was not recognized."));
 }
 

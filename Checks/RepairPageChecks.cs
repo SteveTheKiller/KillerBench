@@ -48,7 +48,7 @@ internal static class RepairPageChecks
         Pump(100);
         Same("coming back", "Assign a drive letter, Storage", Heading(window));
         string page = Lines(window, "PageBody");
-        Expect(page.Contains("A letter already in use is refused.", StringComparison.Ordinal) && page.Contains("Only the fingerprinted partition is judged and changed", StringComparison.Ordinal), "The page says what it does and where that ends: " + page);
+        Expect(page.Contains("it never takes a letter that is in use.\nCommand: Set-Partition", StringComparison.Ordinal) && page.Contains("Only the drive you choose is changed.", StringComparison.Ordinal), "The page says what it does and where that ends: " + page);
         Expect(Named<Button>(window, "MainGo").IsVisible && Find<Button>(Named<Panel>(window, "PageBody")).Any() is false, "It starts with a look, and there is no way to repair before that.");
 
         Search(window, "drive letter");
@@ -96,7 +96,7 @@ internal static class RepairPageChecks
         choices[0].SelectedIndex = 1;
         Pump(50);
         string card = Lines(window, "ReportContent");
-        Expect(card.Contains("14.9 GB, exFAT, no drive letter.", StringComparison.Ordinal) && card.Contains("A letter already in use is refused.", StringComparison.Ordinal), "It says what was picked and what will change.");
+        Expect(card.Contains("14.9 GB, exFAT, no drive letter.", StringComparison.Ordinal) && card.Contains("it never takes a letter that is in use.",StringComparison.Ordinal), "It says what was picked and what will change.");
         ClickReport(window, "Cancel");
         Same("Cancel goes back", "Fix it, Check again", Buttons(window));
         Expect(desk.Changed.Count == 0, "And changes nothing.");

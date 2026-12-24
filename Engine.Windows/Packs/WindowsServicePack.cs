@@ -37,8 +37,7 @@ public static class WindowsServicePack
     {
         ArgumentNullException.ThrowIfNull(recipe);
         ArgumentNullException.ThrowIfNull(included);
-        if (!IsServiceStart(recipe.Action)) throw new ArgumentException("Only plain service-start recipes convert to the service pack.", nameof(recipe));
-        string service = ServiceRecovery.ServiceName(recipe.Action)!;
+        if (ServiceRecovery.ServiceName(recipe.Action) is not { } service || !IsServiceStart(recipe.Action)) throw new ArgumentException("Only plain service-start recipes convert to the service pack.", nameof(recipe));
         var target = new Dictionary<string, string> { ["name"] = service };
         var expect = new ExpectSpec(
         [
@@ -59,7 +58,7 @@ public static class WindowsServicePack
             RequiresElevation = true,
             InspectionTimeout = recipe.InspectionTimeout,
             ExecutionTimeout = recipe.ExecutionTimeout,
-            Limitations = "Verification covers the service running state only; feature operation is not proven."
+            Limitations = "This only shows whether the service runs, not whether everything that needs it works."
         };
     }
 }

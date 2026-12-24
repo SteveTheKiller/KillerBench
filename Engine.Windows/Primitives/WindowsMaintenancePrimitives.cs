@@ -436,10 +436,10 @@ public sealed partial class WindowsWakeTimersProbe : IProbePrimitive
         if (result.TimedOut) return new PrimitiveResult(false, null, raw, "powercfg timed out.") { TimedOut = true };
         if (result.ExitCode != 0) return PrimitiveResult.Unavailable("powercfg exited with " + result.ExitCode + "; administrator access is required.");
         if (NoWakeTimersPattern().IsMatch(result.Output))
-            return new PrimitiveResult(true, "0", raw) { Detail = "No active wake timers." };
+            return new PrimitiveResult(true, "0", raw) { Detail = "Nothing is set to wake the computer from sleep." };
         var owners = WakeTimerOwnerPattern().Matches(result.Output);
         if (owners.Count == 0) return PrimitiveResult.Unavailable("powercfg output was not recognized.");
         return new PrimitiveResult(true, owners.Count.ToString(CultureInfo.InvariantCulture), string.Join("\n", owners.Select(match => match.Groups[1].Value)))
-        { Detail = owners.Count + " active wake timer(s) can wake the PC from sleep." };
+        { Detail = "Things that can wake the computer from sleep: " + owners.Count + "." };
     }
 }

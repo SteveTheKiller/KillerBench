@@ -82,7 +82,7 @@ internal static class RecipeChecks
         var storageRecipe = RecipeCatalog.All.Single(recipe => recipe.Id == "storage.filesystem");
         Require(storageRecipe.Version == 2 && storageRecipe.RequiresExplicitOptions && !storageRecipe.CanAutoExecute &&
             !storageRecipe.DiagnosticOnly && storageRecipe.RecoveryContract == RepairRecoveryContract.FileSystemState &&
-            storageRecipe.Effects.Contains("Explicit repair options") && storageRecipe.Effects.Contains("generic recipe runner never"),
+            storageRecipe.Effects.Contains("never runs by itself"),
             "Filesystem repair is a first-class option-dependent recipe that generic automatic recovery cannot execute");
         var optionHost = new Host { State = CheckState.Repairable };
         var optionResults = await RecipeEngine.RunAsync([storageRecipe], true, folder, optionHost);
@@ -98,7 +98,7 @@ internal static class RecipeChecks
         Require(optimizationRecipe.RequiresExplicitOptions && !optimizationRecipe.CanAutoExecute &&
             !optimizationRecipe.DiagnosticOnly && optimizationRecipe.RecoveryContract == RepairRecoveryContract.VolumeOptimizationState &&
             Repairs.Plan(RepairKind.VolumeOptimization).Steps.Count == 0 &&
-            Repairs.Plan(RepairKind.VolumeOptimization).Effects.Contains("generic recipe runner never") &&
+            Repairs.Plan(RepairKind.VolumeOptimization).Effects.Contains("never runs by itself") &&
             RecipeCatalog.ForWorkflow(WorkflowKind.Storage).Any(recipe => recipe.Id == optimizationRecipe.Id),
             "Volume optimization is an option-dependent Storage recipe with a separate guarded coordinator");
         var optimizationHost = new Host { State = CheckState.Repairable };
@@ -109,7 +109,7 @@ internal static class RecipeChecks
         Require(restorePointRecipe.RequiresExplicitOptions && !restorePointRecipe.CanAutoExecute &&
             !restorePointRecipe.DiagnosticOnly && restorePointRecipe.RecoveryContract == RepairRecoveryContract.SystemRestorePointState &&
             Repairs.Plan(RepairKind.SystemRestorePoint).Steps.Count == 0 &&
-            Repairs.Plan(RepairKind.SystemRestorePoint).Effects.Contains("generic recipe runner never") &&
+            Repairs.Plan(RepairKind.SystemRestorePoint).Effects.Contains("never runs by itself") &&
             RecipeCatalog.ForWorkflow(WorkflowKind.SystemRestore).Any(recipe => recipe.Id == restorePointRecipe.Id),
             "Restore-point creation is an option-dependent System Restore recipe with a separate guarded coordinator");
         var restorePointHost = new Host { State = CheckState.Repairable };
@@ -120,7 +120,7 @@ internal static class RecipeChecks
         Require(computerNameRecipe.RequiresExplicitOptions && !computerNameRecipe.CanAutoExecute &&
             !computerNameRecipe.DiagnosticOnly && computerNameRecipe.RecoveryContract == RepairRecoveryContract.ComputerNameState &&
             Repairs.Plan(RepairKind.ComputerRename).Steps.Count == 0 &&
-            Repairs.Plan(RepairKind.ComputerRename).Effects.Contains("generic recipe runner never") &&
+            Repairs.Plan(RepairKind.ComputerRename).Effects.Contains("never runs by itself") &&
             RecipeCatalog.ForWorkflow(WorkflowKind.ComputerName).Single().Id == computerNameRecipe.Id &&
             RecipeCatalog.ForWorkflow(WorkflowKind.CommonProblems).All(recipe => recipe.Id != computerNameRecipe.Id),
             "Standalone computer rename is a focused option-dependent recipe with a separate guarded coordinator");
@@ -132,7 +132,7 @@ internal static class RecipeChecks
         Require(searchIndexRecipe.RequiresExplicitOptions && !searchIndexRecipe.CanAutoExecute &&
             !searchIndexRecipe.DiagnosticOnly && searchIndexRecipe.RecoveryContract == RepairRecoveryContract.SearchIndexState &&
             Repairs.Plan(RepairKind.SearchIndexRebuild).Steps.Count == 0 &&
-            Repairs.Plan(RepairKind.SearchIndexRebuild).Effects.Contains("generic recipe runner never") &&
+            Repairs.Plan(RepairKind.SearchIndexRebuild).Effects.Contains("never runs by itself") &&
             RecipeCatalog.ForWorkflow(WorkflowKind.Search).Any(recipe => recipe.Id == searchIndexRecipe.Id),
             "Search index rebuild is an option-dependent Search recipe with a separate guarded coordinator");
         var searchChecks = new Queue<CheckState>([CheckState.Clear, CheckState.Repairable]);
@@ -150,7 +150,7 @@ internal static class RecipeChecks
         Require(bitLockerResumeRecipe.RequiresExplicitOptions && !bitLockerResumeRecipe.CanAutoExecute &&
             !bitLockerResumeRecipe.DiagnosticOnly && bitLockerResumeRecipe.RecoveryContract == RepairRecoveryContract.BitLockerProtectionState &&
             Repairs.Plan(RepairKind.BitLockerProtectionResume).Steps.Count == 0 &&
-            Repairs.Plan(RepairKind.BitLockerProtectionResume).Effects.Contains("generic recipe runner never") &&
+            Repairs.Plan(RepairKind.BitLockerProtectionResume).Effects.Contains("never runs by itself") &&
             RecipeCatalog.ForWorkflow(WorkflowKind.BitLocker).Any(recipe => recipe.Id == bitLockerResumeRecipe.Id),
             "BitLocker protection resume is an option-dependent security recipe with a separate guarded coordinator");
         var bitLockerResumeHost = new Host { State = CheckState.Repairable };
@@ -161,7 +161,7 @@ internal static class RecipeChecks
         Require(bitLockerBackupRecipe.RequiresExplicitOptions && !bitLockerBackupRecipe.CanAutoExecute &&
             !bitLockerBackupRecipe.DiagnosticOnly && bitLockerBackupRecipe.RecoveryContract == RepairRecoveryContract.BitLockerRecoveryBackupState &&
             Repairs.Plan(RepairKind.BitLockerRecoveryBackup).Steps.Count == 0 &&
-            Repairs.Plan(RepairKind.BitLockerRecoveryBackup).Effects.Contains("generic recipe runner never") &&
+            Repairs.Plan(RepairKind.BitLockerRecoveryBackup).Effects.Contains("never runs by itself") &&
             RecipeCatalog.ForWorkflow(WorkflowKind.BitLocker).Any(recipe => recipe.Id == bitLockerBackupRecipe.Id) &&
             RecipeCatalog.ForWorkflow(WorkflowKind.CommonProblems).All(recipe => recipe.Id != bitLockerBackupRecipe.Id),
             "BitLocker recovery backup is an option-dependent security recipe with a separate guarded coordinator");
@@ -174,7 +174,7 @@ internal static class RecipeChecks
             !hibernationRecipe.DiagnosticOnly && hibernationRecipe.Area == "Power" &&
             hibernationRecipe.RecoveryContract == RepairRecoveryContract.HibernationState &&
             Repairs.Plan(RepairKind.HibernationDisable).Steps.Count == 0 &&
-            Repairs.Plan(RepairKind.HibernationDisable).Effects.Contains("generic recipe runner never") &&
+            Repairs.Plan(RepairKind.HibernationDisable).Effects.Contains("never runs by itself") &&
             RecipeCatalog.ForWorkflow(WorkflowKind.Debloat).Any(recipe => recipe.Id == hibernationRecipe.Id) &&
             RecipeCatalog.ForWorkflow(WorkflowKind.CommonProblems).All(recipe => recipe.Id != hibernationRecipe.Id),
             "Hibernation disablement is a focused option-dependent power recipe with a separate guarded coordinator");
@@ -187,7 +187,7 @@ internal static class RecipeChecks
             !powerPlanRecipe.DiagnosticOnly && powerPlanRecipe.Area == "Power" &&
             powerPlanRecipe.RecoveryContract == RepairRecoveryContract.PowerPlanState &&
             Repairs.Plan(RepairKind.HighPerformancePowerPlan).Steps.Count == 0 &&
-            Repairs.Plan(RepairKind.HighPerformancePowerPlan).Effects.Contains("generic recipe runner never") &&
+            Repairs.Plan(RepairKind.HighPerformancePowerPlan).Effects.Contains("never runs by itself") &&
             RecipeCatalog.ForWorkflow(WorkflowKind.Debloat).Any(recipe => recipe.Id == powerPlanRecipe.Id) &&
             RecipeCatalog.ForWorkflow(WorkflowKind.CommonProblems).All(recipe => recipe.Id != powerPlanRecipe.Id),
             "High performance activation is a focused option-dependent recipe with a separate guarded coordinator");
@@ -200,7 +200,7 @@ internal static class RecipeChecks
             !powerTimerRecipe.DiagnosticOnly && powerTimerRecipe.Area == "Power" &&
             powerTimerRecipe.RecoveryContract == RepairRecoveryContract.PowerTimerState &&
             Repairs.Plan(RepairKind.PowerTimers).Steps.Count == 0 &&
-            Repairs.Plan(RepairKind.PowerTimers).Effects.Contains("generic recipe runner never") &&
+            Repairs.Plan(RepairKind.PowerTimers).Effects.Contains("never runs by itself") &&
             RecipeCatalog.ForWorkflow(WorkflowKind.Debloat).Any(recipe => recipe.Id == powerTimerRecipe.Id) &&
             RecipeCatalog.ForWorkflow(WorkflowKind.CommonProblems).All(recipe => recipe.Id != powerTimerRecipe.Id),
             "Power timers are a focused option-dependent recipe with a separate guarded coordinator");
@@ -212,7 +212,7 @@ internal static class RecipeChecks
         Require(updateStoreRecipe.RequiresExplicitOptions && !updateStoreRecipe.CanAutoExecute &&
             !updateStoreRecipe.DiagnosticOnly && updateStoreRecipe.RecoveryContract == RepairRecoveryContract.UpdateDataStoreState &&
             Repairs.Plan(RepairKind.UpdateDataStoreReset).Steps.Count == 0 &&
-            Repairs.Plan(RepairKind.UpdateDataStoreReset).Effects.Contains("generic recipe runner never") &&
+            Repairs.Plan(RepairKind.UpdateDataStoreReset).Effects.Contains("never runs by itself") &&
             updateStoreRecipe.Dependencies.SequenceEqual(["update.service", "update.transfers", "update.cryptography"]) &&
             RecipeCatalog.ForWorkflow(WorkflowKind.WindowsUpdate).Any(recipe => recipe.Id == updateStoreRecipe.Id) &&
             RecipeCatalog.ForWorkflow(WorkflowKind.CommonProblems).All(recipe => recipe.Id != updateStoreRecipe.Id),
@@ -225,7 +225,7 @@ internal static class RecipeChecks
         Require(bitsRetryRecipe.RequiresExplicitOptions && !bitsRetryRecipe.CanAutoExecute &&
             !bitsRetryRecipe.DiagnosticOnly && bitsRetryRecipe.RecoveryContract == RepairRecoveryContract.BitsJobState &&
             Repairs.Plan(RepairKind.BitsJobRetry).Steps.Count == 0 &&
-            Repairs.Plan(RepairKind.BitsJobRetry).Effects.Contains("generic recipe runner never") &&
+            Repairs.Plan(RepairKind.BitsJobRetry).Effects.Contains("never runs by itself") &&
             bitsRetryRecipe.Dependencies.SequenceEqual(["update.transfers"]) &&
             RecipeCatalog.ForWorkflow(WorkflowKind.BackgroundTransfers).Any(recipe => recipe.Id == bitsRetryRecipe.Id) &&
             RecipeCatalog.ForWorkflow(WorkflowKind.CommonProblems).All(recipe => recipe.Id != bitsRetryRecipe.Id),
@@ -238,7 +238,7 @@ internal static class RecipeChecks
         Require(timeSourceRecipe.RequiresExplicitOptions && !timeSourceRecipe.CanAutoExecute &&
             !timeSourceRecipe.DiagnosticOnly && timeSourceRecipe.RecoveryContract == RepairRecoveryContract.TimeSourceState &&
             Repairs.Plan(RepairKind.TimeSourceConfiguration).Steps.Count == 0 &&
-            Repairs.Plan(RepairKind.TimeSourceConfiguration).Effects.Contains("generic recipe runner never") &&
+            Repairs.Plan(RepairKind.TimeSourceConfiguration).Effects.Contains("never runs by itself") &&
             RecipeCatalog.ForWorkflow(WorkflowKind.TimeService).Any(recipe => recipe.Id == timeSourceRecipe.Id) &&
             RecipeCatalog.ForWorkflow(WorkflowKind.CommonProblems).All(recipe => recipe.Id != timeSourceRecipe.Id),
             "Windows Time source configuration is a focused option-dependent recipe with a separate guarded coordinator");
@@ -250,7 +250,7 @@ internal static class RecipeChecks
         Require(firewallRecipe.RequiresExplicitOptions && !firewallRecipe.CanAutoExecute && !firewallRecipe.DiagnosticOnly &&
             firewallRecipe.RecoveryContract == RepairRecoveryContract.FirewallProfileState &&
             Repairs.Plan(RepairKind.FirewallProfiles).Steps.Count == 0 &&
-            Repairs.Plan(RepairKind.FirewallProfiles).Effects.Contains("generic recipe runner never") &&
+            Repairs.Plan(RepairKind.FirewallProfiles).Effects.Contains("never runs by itself") &&
             RecipeCatalog.ForWorkflow(WorkflowKind.Network).Any(recipe => recipe.Id == firewallRecipe.Id),
             "Firewall profile enablement is an option-dependent Network recipe with a separate guarded coordinator");
         var firewallHost = new Host { State = CheckState.Repairable };
@@ -265,7 +265,7 @@ internal static class RecipeChecks
         Require(defaultPrinterRecipe.RequiresExplicitOptions && !defaultPrinterRecipe.CanAutoExecute && !defaultPrinterRecipe.DiagnosticOnly &&
             defaultPrinterRecipe.RecoveryContract == RepairRecoveryContract.DefaultPrinterState &&
             Repairs.Plan(RepairKind.DefaultPrinter).Steps.Count == 0 &&
-            Repairs.Plan(RepairKind.DefaultPrinter).Effects.Contains("generic recipe runner never") &&
+            Repairs.Plan(RepairKind.DefaultPrinter).Effects.Contains("never runs by itself") &&
             RecipeCatalog.ForWorkflow(WorkflowKind.Printing).Any(recipe => recipe.Id == defaultPrinterRecipe.Id),
             "Default-printer selection is an option-dependent Printing recipe with a separate guarded coordinator");
         var printerHost = new Host { State = CheckState.Repairable };
@@ -277,7 +277,7 @@ internal static class RecipeChecks
             printJobRecipe.Area == "Printing" && printJobRecipe.Dependencies.SequenceEqual(["printing.spooler"]) &&
             printJobRecipe.RecoveryContract == RepairRecoveryContract.PrintJobState &&
             Repairs.Plan(RepairKind.PrintJobCancellation).Steps.Count == 0 &&
-            Repairs.Plan(RepairKind.PrintJobCancellation).Effects.Contains("generic recipe runner never") &&
+            Repairs.Plan(RepairKind.PrintJobCancellation).Effects.Contains("never runs by itself") &&
             RecipeCatalog.ForWorkflow(WorkflowKind.Printing).Any(recipe => recipe.Id == printJobRecipe.Id) &&
             RecipeCatalog.ForWorkflow(WorkflowKind.CommonProblems).Any(recipe => recipe.Id == printJobRecipe.Id),
             "Exact stuck-job cancellation is an option-dependent Printing recipe with a separate guarded coordinator");
@@ -290,7 +290,7 @@ internal static class RecipeChecks
             !installerRegistrationRecipe.DiagnosticOnly &&
             installerRegistrationRecipe.RecoveryContract == RepairRecoveryContract.InstallerRegistrationState &&
             Repairs.Plan(RepairKind.InstallerRegistration).Steps.Count == 0 &&
-            Repairs.Plan(RepairKind.InstallerRegistration).Effects.Contains("generic recipe runner never") &&
+            Repairs.Plan(RepairKind.InstallerRegistration).Effects.Contains("never runs by itself") &&
             RecipeCatalog.ForWorkflow(WorkflowKind.Installer).Any(recipe => recipe.Id == installerRegistrationRecipe.Id),
             "Installer registration is an option-dependent Installation recipe with a separate guarded coordinator");
         var registrationHost = new Host { State = CheckState.Repairable };
@@ -301,7 +301,7 @@ internal static class RecipeChecks
         Require(msiProductRecipe.RequiresExplicitOptions && !msiProductRecipe.CanAutoExecute && !msiProductRecipe.DiagnosticOnly &&
             msiProductRecipe.RecoveryContract == RepairRecoveryContract.MsiProductState &&
             Repairs.Plan(RepairKind.MsiProduct).Steps.Count == 0 &&
-            Repairs.Plan(RepairKind.MsiProduct).Effects.Contains("generic recipe runner never") &&
+            Repairs.Plan(RepairKind.MsiProduct).Effects.Contains("never runs by itself") &&
             RecipeCatalog.ForWorkflow(WorkflowKind.Installer).Any(recipe => recipe.Id == msiProductRecipe.Id),
             "Exact MSI product repair is an option-dependent Installation recipe with a separate guarded coordinator");
         var msiHost = new Host { State = CheckState.Repairable };

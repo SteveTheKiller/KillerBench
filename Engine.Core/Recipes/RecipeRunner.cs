@@ -138,7 +138,7 @@ public sealed class RecipeRunner(PrimitiveLibrary library, IRecipeJournal journa
                 {
                     using var restart = await operationStore.TryOpenRestartRecoveryAsync(RecipeOperationIdentity.FromResolvedRecipe(recipe), token).ConfigureAwait(false);
                     if (restart is null)
-                        return Result(RecipeRunOutcome.Unknown, "A prior operation for this recipe is unresolved. Current detection is read-only evidence and cannot establish that the earlier operation has stopped. No new repair was dispatched; operation-specific recovery review is required.", uncertain: true);
+                        return Result(RecipeRunOutcome.Unknown, "An earlier repair of this is unresolved: it was cut off, or its result isn't certain. KillerBench only looked and changed nothing. Review the earlier repair before you start a new one.", uncertain: true);
                     if (!HasRestarted(restart, options))
                         return Result(RecipeRunOutcome.Unknown, "The earlier repair is waiting for a restart. Restart " + library.SystemName + ", then run this again; KillerBench verifies it without repeating it.", uncertain: true);
                     var recoveryProbe = recipe.RestartVerify ?? recipe.Verify ?? recipe.Detect;
@@ -151,11 +151,11 @@ public sealed class RecipeRunner(PrimitiveLibrary library, IRecipeJournal journa
                     var afterRestart = await ProbeAsync("verify", recoveryProbe, recipe.InspectionTimeout, token).ConfigureAwait(false);
                     probes.Add(afterRestart);
                     if (afterRestart.Evaluation.Verdict is not (ProbeVerdict.Clear or ProbeVerdict.Information))
-                        return Result(RecipeRunOutcome.NeedsAttention, char.ToUpperInvariant(library.SystemName[0]) + library.SystemName[1..] + " restarted, but verification did not confirm the earlier repair: " + afterRestart.Evaluation.Detail +
-                            " The action was not repeated and the record stays open; review before retrying.", uncertain: true);
+                        return Result(RecipeRunOutcome.NeedsAttention, char.ToUpperInvariant(library.SystemName[0]) + library.SystemName[1..] + " restarted, but it isn't certain that the earlier repair worked: " + afterRestart.Evaluation.Detail +
+                            " KillerBench didn't repeat the repair, and it stays open. Review it before you try again.", uncertain: true);
                     await RecordAsync(recipe, RecipeJournalStage.Verified, "Verified after the restart without repeating the action: " + afterRestart.Evaluation.Detail, afterRestart.Result.Raw).ConfigureAwait(false);
                     await restart.CompleteAsync(token).ConfigureAwait(false);
-                    return Result(RecipeRunOutcome.Repaired, "Verified after the restart: " + recipe.VerificationScope + ". " + afterRestart.Evaluation.Detail + " The action was not repeated. " + recipe.Limitations);
+                    return Result(RecipeRunOutcome.Repaired, "Verified after the restart: " + recipe.VerificationScope + ". " + afterRestart.Evaluation.Detail + " KillerBench didn't repeat the repair. " + recipe.Limitations);
                 }
                 switch (detect.Evaluation.Verdict)
                 {
@@ -182,7 +182,7 @@ public sealed class RecipeRunner(PrimitiveLibrary library, IRecipeJournal journa
 
                 operation = await operationStore.TryBeginAsync(RecipeOperationIdentity.FromResolvedRecipe(recipe), token).ConfigureAwait(false);
                 if (operation is null)
-                    return Result(RecipeRunOutcome.Unknown, "A previous operation for this recipe is active or unresolved. No repair was dispatched. Read-only inspection does not clear this barrier; operation-specific recovery review is required.", uncertain: true);
+                    return Result(RecipeRunOutcome.Unknown, "An earlier repair of this is still running or unresolved, so KillerBench didn't start another one. Review the earlier repair first.", uncertain: true);
 
                 foreach (var precondition in recipe.Preconditions)
                 {
@@ -192,7 +192,7 @@ public sealed class RecipeRunner(PrimitiveLibrary library, IRecipeJournal journa
                     if (outcome.Evaluation.Verdict is not (ProbeVerdict.Clear or ProbeVerdict.Information))
                     {
                         await RecordAsync(recipe, RecipeJournalStage.PreconditionsChecked, "Blocked by " + (precondition.Name ?? precondition.Primitive) + ": " + outcome.Evaluation.Detail, outcome.Result.Raw).ConfigureAwait(false);
-                        return Result(RecipeRunOutcome.Blocked, "Prerequisite " + (precondition.Name ?? precondition.Primitive) + " is not satisfied: " + outcome.Evaluation.Detail + " No change was made.");
+                        return Result(RecipeRunOutcome.Blocked, "Something stands in the way of this repair (" + (precondition.Name ?? precondition.Primitive) + "): " + outcome.Evaluation.Detail + " No change was made.");
                     }
                 }
                 foreach (var option in recipe.Options)
@@ -217,7 +217,7 @@ public sealed class RecipeRunner(PrimitiveLibrary library, IRecipeJournal journa
                     await RecordAsync(recipe, RecipeJournalStage.Completed, "Skipped before dispatch: " + recheck.Evaluation.Detail, recheck.Result.Raw).ConfigureAwait(false);
                     return recheck.Evaluation.Verdict is ProbeVerdict.Clear or ProbeVerdict.Information
                         ? Result(RecipeRunOutcome.Clear, "The condition cleared before the repair ran. No change was made.")
-                        : Result(RecipeRunOutcome.Unknown, "Fresh evidence no longer authorizes the repair: " + recheck.Evaluation.Detail + " No change was made.");
+                        : Result(RecipeRunOutcome.Unknown, "This has changed since KillerBench first looked, so it didn't repair anything: " + recheck.Evaluation.Detail + " No change was made.");
                 }
 
                 if (options.StillConfirmed is { } confirmed && !confirmed(recheck.Result))
@@ -265,13 +265,13 @@ public sealed class RecipeRunner(PrimitiveLibrary library, IRecipeJournal journa
                 if (!await RecordAfterDispatchAsync(RecipeJournalStage.Dispatched,
                     (actionResult.Dispatched ? "Dispatched" : "Not dispatched") + (actionResult.Succeeded ? ", reported success." : ", reported failure. ") + (actionResult.Error ?? ""),
                     actionResult.Raw).ConfigureAwait(false))
-                    return Result(RecipeRunOutcome.Unknown, "The journal could not be saved after the action. Stop further repairs and inspect the current state before retrying.", actionResult, uncertain: true, journalFailure: true);
+                    return Result(RecipeRunOutcome.Unknown, UnsavedRecord, actionResult, uncertain: true, journalFailure: true);
                 if (!actionResult.Dispatched)
-                    return Result(RecipeRunOutcome.Blocked, "The repair was not dispatched: " + (actionResult.Error ?? "the provider declined.") + " No change was made.", actionResult);
+                    return Result(RecipeRunOutcome.Blocked, "The repair didn't start: " + (actionResult.Error ?? "nothing says why.") + " No change was made.", actionResult);
                 if (actionResult.TimedOut)
-                    return Result(RecipeRunOutcome.Unknown, "The repair timed out; the change may still be in progress. Verification was not attempted.", actionResult, uncertain: true);
+                    return Result(RecipeRunOutcome.Unknown, "The repair took too long and may still be changing something, so its result wasn't checked.", actionResult, uncertain: true);
                 if (!actionResult.Succeeded)
-                    return Result(RecipeRunOutcome.Unknown, "The repair reported a failure; its final state is uncertain. Review the current state before retrying: " + (actionResult.Error ?? "no failure detail was provided."), actionResult, uncertain: true);
+                    return Result(RecipeRunOutcome.Unknown, "The repair reported an error, so it isn't certain what it changed. Look at the current state before you try again: " + (actionResult.Error ?? "nothing says what went wrong."), actionResult, uncertain: true);
                 if (actionResult.RestartRequired)
                 {
                     // The barrier stays; recording the boot is what lets a run after the restart verify instead of staying blocked.
@@ -287,25 +287,27 @@ public sealed class RecipeRunner(PrimitiveLibrary library, IRecipeJournal journa
                 var verify = await ProbeAsync("verify", recipe.Verify ?? recipe.Detect, recipe.InspectionTimeout, token).ConfigureAwait(false);
                 probes.Add(verify);
                 if (!await RecordAfterDispatchAsync(RecipeJournalStage.Verified, verify.Evaluation.Verdict + ": " + verify.Evaluation.Detail, verify.Result.Raw).ConfigureAwait(false))
-                    return Result(RecipeRunOutcome.Unknown, "The journal could not be saved after the action. Stop further repairs and inspect the current state before retrying.", actionResult, uncertain: true, journalFailure: true);
+                    return Result(RecipeRunOutcome.Unknown, UnsavedRecord, actionResult, uncertain: true, journalFailure: true);
                 if (verify.Evaluation.Verdict is ProbeVerdict.Clear or ProbeVerdict.Information)
                 {
                     if (!await RecordAfterDispatchAsync(RecipeJournalStage.Completed, "Repaired and verified within scope: " + recipe.VerificationScope, null).ConfigureAwait(false))
-                        return Result(RecipeRunOutcome.Unknown, "The journal could not be saved after the action. Stop further repairs and inspect the current state before retrying.", actionResult, uncertain: true, journalFailure: true);
+                        return Result(RecipeRunOutcome.Unknown, UnsavedRecord, actionResult, uncertain: true, journalFailure: true);
                     verifiedOperation = true;
                     return Result(RecipeRunOutcome.Repaired, "Verified: " + recipe.VerificationScope + ". " + recipe.Limitations, actionResult);
                 }
                 return Result(RecipeRunOutcome.NeedsAttention,
-                    "The repair ran but verification did not confirm the expected state: " + verify.Evaluation.Detail + " Review before retrying.",
+                    "The repair ran, but the result isn't what it should be: " + verify.Evaluation.Detail + " Look into it before you try again.",
                     actionResult, uncertain: true);
             }
             catch (OperationCanceledException) when (token.IsCancellationRequested)
             {
                 bool uncertain = dispatchAttempted && dispatchedAction is not { Dispatched: false };
-                return Result(RecipeRunOutcome.Canceled, "Canceled. Review the journal before retrying; a dispatched change may have completed.", dispatchedAction, uncertain);
+                return Result(RecipeRunOutcome.Canceled, "Canceled. If the repair had already started, it may have changed something, so look at the current state before you try again.", dispatchedAction, uncertain);
             }
         }
     }
+
+    private const string UnsavedRecord = "The repair ran, but KillerBench couldn't write down what it did. Don't start another repair before you have looked at the current state.";
 
     private string? ReadBootIdentity(RecipeRunOptions options) =>
         (options.BootIdentity ?? library.BootIdentity)?.Invoke();

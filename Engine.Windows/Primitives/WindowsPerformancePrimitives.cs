@@ -31,7 +31,7 @@ public sealed class WindowsTopCpuProbe : IProbePrimitive
         foreach (var item in usage) raw.Append(item.Name).Append(' ').Append(item.Percent.ToString("0.0", CultureInfo.InvariantCulture)).Append("%\n");
         var top = usage[0];
         return new PrimitiveResult(true, top.Percent.ToString("0.0", CultureInfo.InvariantCulture), raw.ToString())
-        { Detail = "Busiest process over " + seconds + " s: " + top.Name + " at " + top.Percent.ToString("0.0", CultureInfo.InvariantCulture) + "% of total CPU." };
+        { Detail = "The busiest program was " + top.Name + ". It used " + top.Percent.ToString("0.0", CultureInfo.InvariantCulture) + "% of the processor. KillerBench watched for " + seconds + " s." };
     }
 
     private static Dictionary<(int Id, string Name), TimeSpan> Sample()
@@ -145,7 +145,7 @@ public sealed class WindowsExplorerRestartAction(Func<bool>? elevated = null) : 
     {
         if (!OperatingSystem.IsWindows()) return new ActionResult(false, false, "", "Explorer restart requires Windows.");
         if (elevated())
-            return new ActionResult(false, false, "", "KillerBench is running as administrator, so a restarted Explorer would run elevated. Nothing was ended or started. Start Explorer normally from your desktop session.");
+            return new ActionResult(false, false, "", "KillerBench is running as administrator, and Windows Explorer would then get administrator rights too. So nothing was closed or started. Open KillerBench without administrator rights and try again.");
         int ended = 0;
         bool killAttempted = false;
         try

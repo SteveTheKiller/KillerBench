@@ -13,14 +13,14 @@ public static class Expectation
         ArgumentNullException.ThrowIfNull(expect);
         ArgumentNullException.ThrowIfNull(result);
         if (!result.Complete || result.TimedOut || result.Truncated || !string.IsNullOrEmpty(result.Error))
-            return new(ProbeVerdict.Unknown, "Evidence is incomplete" + (string.IsNullOrEmpty(result.Error) ? "." : ": " + result.Error), null);
+            return new(ProbeVerdict.Unknown, "This couldn't be checked" + (string.IsNullOrEmpty(result.Error) ? "." : ": " + result.Error), null);
         foreach (var clause in expect.Clauses)
         {
             if (clause is null) continue;
             if (Matches(clause, result.Value))
                 return new(clause.Verdict, clause.Detail ?? result.Detail ?? Describe(clause, result.Value), clause);
         }
-        return new(ProbeVerdict.Unknown, "Observed value '" + (result.Value ?? "<absent>") + "' matched no expectation clause.", null);
+        return new(ProbeVerdict.Unknown, "KillerBench doesn't know what this means: " + (result.Value ?? "nothing") + ".", null);
     }
 
     public static bool Matches(ExpectClause clause, string? value)
@@ -51,9 +51,8 @@ public static class Expectation
 
     private static string Describe(ExpectClause clause, string? value) => clause.Operator switch
     {
-        "any" => "Observed value '" + (value ?? "<absent>") + "'.",
-        "absent" => "The observed item is absent.",
-        "present" => "The observed item is present.",
-        _ => "Observed value '" + (value ?? "<absent>") + "' " + clause.Operator + " '" + clause.Value + "'."
+        "absent" => "It isn't there.",
+        "present" => "It is there: " + value + ".",
+        _ => "KillerBench found: " + (value ?? "nothing") + "."
     };
 }

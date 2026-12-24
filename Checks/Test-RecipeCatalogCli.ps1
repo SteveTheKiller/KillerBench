@@ -29,9 +29,9 @@ foreach ($argument in @('', 'common-problems', 'update', 'files', 'vitals', 'bac
     if ($recipes.Count -ne $expected) { throw "Unexpected scope count: $argument" }
     foreach ($recipe in $recipes) {
         if (-not $recipe.Id -or -not $recipe.VerificationScope -or -not $recipe.Effects -or [TimeSpan]::Parse($recipe.InspectionTimeout).TotalMinutes -ne 65) { throw 'Missing recipe metadata.' }
-        if ($recipe.DiagnosticOnly -and $recipe.Effects -notmatch 'does not execute a repair') { throw 'Diagnostic-only effects are misleading.' }
-        if ($recipe.Id -eq 'network.workstation' -and $recipe.Effects -notmatch 'credentials') { throw 'Service effects lost their preservation scope.' }
-        if ($recipe.Id -eq 'printing.paused-queues' -and $recipe.Effects -notmatch 'waiting print jobs') { throw 'Print effects lost their job-release warning.' }
+        if ($recipe.DiagnosticOnly -and $recipe.Effects -notmatch 'Nothing is repaired') { throw 'Diagnostic-only effects are misleading.' }
+        if ($recipe.Id -eq 'network.workstation' -and $recipe.Effects -notmatch 'Passwords') { throw 'Service effects lost their preservation scope.' }
+        if ($recipe.Id -eq 'printing.paused-queues' -and $recipe.Effects -notmatch 'documents start printing') { throw 'Print effects lost their job-release warning.' }
     }
     if ($argument -in @('common-problems', 'update')) {
         $files = $recipes | Where-Object Id -eq 'windows.system-files'

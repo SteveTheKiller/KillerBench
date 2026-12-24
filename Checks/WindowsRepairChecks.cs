@@ -48,7 +48,7 @@ internal static class WindowsRepairChecks
         }
         using var stuck = new FakeDesk((_, _) => FakeDesk.Says("Minimal", "safeboot Minimal")) { Elevated = true };
         var found = await WindowsRepairs.LookAsync("boot.safeboot-clear", stuck.Desk).ConfigureAwait(false);
-        Same("a repair without a target", "RepairAvailable Problem The current boot entry is set to boot into Safe Mode every time.", found.Outcome + " " + Rows(found));
+        Same("a repair without a target", "RepairAvailable Problem Windows is set to start in Safe Mode every time.", found.Outcome + " " + Rows(found));
         using var fine = new FakeDesk((_, _) => FakeDesk.Says("Direct", "Direct access (no proxy server).")) { Elevated = true };
         Same("nothing to repair", "Clear", (await WindowsRepairs.LookAsync("network.winhttp-proxy-reset", fine.Desk).ConfigureAwait(false)).Outcome.ToString());
     }
@@ -58,7 +58,7 @@ internal static class WindowsRepairChecks
         await List("network.adapter-enable", [("netadapter.disabled-physical", "Ethernet|Up|Up\nWi-Fi|Disabled|Down")],
             "Healthy Ethernet: The adapter is on. | Problem Wi-Fi: The adapter is turned off.", "Wi-Fi {adapter=Wi-Fi}").ConfigureAwait(false);
         await List("network.wifi-power-saving", [("list.wireless", "WLAN|Enabled|Intel Wi-Fi 6E\nWi-Fi 2|Unreadable|USB adapter")],
-            "Problem WLAN: Windows may turn the adapter off to save power, which can drop connections after idle or sleep. | Incomplete Wi-Fi 2: The power saving of this adapter couldn't be read.", "WLAN {adapter=WLAN}").ConfigureAwait(false);
+            "Problem WLAN: Windows may turn this adapter off to save power, and then the connection drops after a pause or after sleep. | Incomplete Wi-Fi 2: The power saving of this adapter couldn't be read.", "WLAN {adapter=WLAN}").ConfigureAwait(false);
         await List("network.wifi-power-saving", [("list.wireless", "")], "Information Wireless adapter power saving: This computer has no wireless adapter that is switched on.", "").ConfigureAwait(false);
         await List("network.mtu-set", [("list.interfaces", "Ethernet|IPv4|1500\nOffice VPN|IPv6|1200")],
             "Information Ethernet, IPv4: The MTU is 1500 bytes. | Problem Office VPN, IPv6: The MTU is 1200 bytes. IPv6 and many VPNs need at least 1280.",
@@ -71,7 +71,7 @@ internal static class WindowsRepairChecks
             "Problem Disk 2, partition 1: 931.5 GB, NTFS, no drive letter. | Problem Disk 3, partition 2: 14.9 GB, exFAT, no drive letter.",
             "Disk 2, partition 1 {disk=2,fingerprint=0A1B2C3D4E5F,partition=1}; Disk 3, partition 2 {disk=3,fingerprint=AABBCCDDEEFF,partition=2}").ConfigureAwait(false);
         await List("apps.foxit-auto-update-off", [("registry.subkeys", "Foxit PDF Editor 12.0;Foxit PDF Reader;Updater"), ("registry.value HKCU,Software\\Foxit Software\\Foxit PDF Editor 12.0\\plugins\\Updater,UpdateMode", "2"), ("registry.value", "0")],
-            "Problem Foxit PDF Editor 12.0: Foxit downloads and installs updates automatically. Turning this off also stops security updates until someone updates Foxit by hand. | Healthy Foxit PDF Reader: Foxit will not download or install updates automatically for this account.",
+            "Problem Foxit PDF Editor 12.0: Foxit downloads and installs updates by itself. If you turn that off, security updates stop too, until somebody updates Foxit by hand. | Healthy Foxit PDF Reader: Foxit doesn't download or install updates by itself in your account.",
             "Foxit PDF Editor 12.0 {product=Foxit PDF Editor 12.0}").ConfigureAwait(false);
 
         // A long list would bury the one line that matters. What is fine can still be picked, because an app that won't start can look fine to Windows.

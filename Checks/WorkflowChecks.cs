@@ -532,35 +532,35 @@ internal static class WorkflowChecks
         var ipHelperPlan = Repairs.Plan(RepairKind.IpHelper);
         Require(ipHelperPlan.Steps.Count == 2 && ipHelperPlan.Steps[0].Arguments.SequenceEqual(["start", "iphlpsvc"]) &&
             ipHelperPlan.Steps[1].Arguments.SequenceEqual(["query", "iphlpsvc"]) && ipHelperPlan.Steps[1].Verification &&
-            ipHelperPlan.Effects.Contains("Preserves transition configuration", StringComparison.Ordinal),
+            ipHelperPlan.Effects.Contains("KillerBench changes no settings",StringComparison.Ordinal),
             "IP Helper recovery starts and verifies only the exact service while declaring preserved settings");
         var bluetoothPlan = Repairs.Plan(RepairKind.BluetoothSupport);
         Require(WorkflowCatalog.Find("bluetooth")?.Kind == WorkflowKind.Bluetooth &&
             Workflows.Scopes(WorkflowKind.Bluetooth).SequenceEqual([RepairKind.BluetoothSupport]) &&
             bluetoothPlan.Steps.Count == 2 && bluetoothPlan.Steps[0].Arguments.SequenceEqual(["start", "bthserv"]) &&
             bluetoothPlan.Steps[1].Arguments.SequenceEqual(["query", "bthserv"]) && bluetoothPlan.Steps[1].Verification &&
-            bluetoothPlan.Effects.Contains("Preserves pairings", StringComparison.Ordinal),
+            bluetoothPlan.Effects.Contains("All pairings stay", StringComparison.Ordinal),
             "Bluetooth recovery is an isolated exact-service workflow with preserved pairing settings");
         var cameraPlan = Repairs.Plan(RepairKind.CameraFrameServer);
         Require(WorkflowCatalog.Find("camera")?.Kind == WorkflowKind.Camera &&
             Workflows.Scopes(WorkflowKind.Camera).SequenceEqual([RepairKind.CameraFrameServer]) &&
             cameraPlan.Steps.Count == 2 && cameraPlan.Steps[0].Arguments.SequenceEqual(["start", "FrameServer"]) &&
             cameraPlan.Steps[1].Arguments.SequenceEqual(["query", "FrameServer"]) && cameraPlan.Steps[1].Verification &&
-            cameraPlan.Effects.Contains("Preserves camera privacy settings", StringComparison.Ordinal),
+            cameraPlan.Effects.Contains("Your privacy settings for the camera stay", StringComparison.Ordinal),
             "Camera recovery is an isolated exact-service workflow with preserved privacy settings");
         var smartCardPlan = Repairs.Plan(RepairKind.SmartCardService);
         Require(WorkflowCatalog.Find("smart-card")?.Kind == WorkflowKind.SmartCard &&
             Workflows.Scopes(WorkflowKind.SmartCard).SequenceEqual([RepairKind.SmartCardService]) &&
             smartCardPlan.Steps.Count == 2 && smartCardPlan.Steps[0].Arguments.SequenceEqual(["start", "SCardSvr"]) &&
             smartCardPlan.Steps[1].Arguments.SequenceEqual(["query", "SCardSvr"]) && smartCardPlan.Steps[1].Verification &&
-            smartCardPlan.Effects.Contains("Preserves certificates, PINs, credentials", StringComparison.Ordinal),
+            smartCardPlan.Effects.Contains("Certificates and PINs stay as they are", StringComparison.Ordinal),
             "Smart-card recovery is an isolated exact-service workflow with preserved credential material");
         var biometricPlan = Repairs.Plan(RepairKind.BiometricService);
         Require(WorkflowCatalog.Find("biometric")?.Kind == WorkflowKind.Biometric &&
             Workflows.Scopes(WorkflowKind.Biometric).SequenceEqual([RepairKind.BiometricService]) &&
             biometricPlan.Steps.Count == 2 && biometricPlan.Steps[0].Arguments.SequenceEqual(["start", "WbioSrvc"]) &&
             biometricPlan.Steps[1].Arguments.SequenceEqual(["query", "WbioSrvc"]) && biometricPlan.Steps[1].Verification &&
-            biometricPlan.Effects.Contains("Preserves biometric templates, Windows Hello data", StringComparison.Ordinal),
+            biometricPlan.Effects.Contains("What you set up for it stays", StringComparison.Ordinal),
             "Biometric recovery is an isolated exact-service workflow that preserves enrolled identity data");
         var fileSharingPlan = Repairs.Plan(RepairKind.ServerService);
         Require(WorkflowCatalog.Find("file-sharing")?.Kind == WorkflowKind.FileSharing &&
@@ -568,7 +568,7 @@ internal static class WorkflowChecks
             ServiceRecovery.ServiceName(RepairKind.ServerService) == "LanmanServer" &&
             fileSharingPlan.Steps.Count == 2 && fileSharingPlan.Steps[0].Arguments.SequenceEqual(["start", "LanmanServer"]) &&
             fileSharingPlan.Steps[1].Arguments.SequenceEqual(["query", "LanmanServer"]) && fileSharingPlan.Steps[1].Verification &&
-            fileSharingPlan.Effects.Contains("Preserves shares, permissions, SMB signing and encryption settings", StringComparison.Ordinal),
+            fileSharingPlan.Effects.Contains("can be reached by others right away, with the permissions they already have", StringComparison.Ordinal),
             "File-sharing recovery is an isolated exact-service workflow with preserved shares and security settings");
         var taskSchedulerPlan = Repairs.Plan(RepairKind.TaskSchedulerService);
         Require(WorkflowCatalog.Find("task-scheduler-service")?.Kind == WorkflowKind.TaskSchedulerService &&
@@ -576,8 +576,8 @@ internal static class WorkflowChecks
             ServiceRecovery.ServiceName(RepairKind.TaskSchedulerService) == "Schedule" &&
             taskSchedulerPlan.Steps.Count == 2 && taskSchedulerPlan.Steps[0].Arguments.SequenceEqual(["start", "Schedule"]) &&
             taskSchedulerPlan.Steps[1].Arguments.SequenceEqual(["query", "Schedule"]) && taskSchedulerPlan.Steps[1].Verification &&
-            taskSchedulerPlan.Effects.Contains("Existing enabled tasks can begin running", StringComparison.Ordinal) &&
-            taskSchedulerPlan.Effects.Contains("Preserves every task definition", StringComparison.Ordinal) &&
+            taskSchedulerPlan.Effects.Contains("Scheduled tasks can start right away, also those that were missed", StringComparison.Ordinal) &&
+            taskSchedulerPlan.Effects.Contains("No task is changed", StringComparison.Ordinal) &&
             Workflows.Preview(WorkflowKind.TaskSchedulerService).Contains("runtime results and missed-run counts", StringComparison.Ordinal) &&
             Workflows.Preview(WorkflowKind.TaskSchedulerService).Contains("cannot authorize a service start", StringComparison.Ordinal),
             "Task Scheduler recovery is an isolated evidence-backed service workflow with explicit missed-task effects and preserved definitions");
@@ -713,7 +713,7 @@ internal static class WorkflowChecks
             string service = ServiceRecovery.ServiceName(repair)!;
             Require(plan.Steps.Count == 2 && plan.Steps[0].Arguments.SequenceEqual(["start", service]) &&
                 plan.Steps[1].Arguments.SequenceEqual(["query", service]) && plan.Steps[1].Verification &&
-                plan.Effects.Contains("Preserves", StringComparison.Ordinal) && plan.Effects.Contains("Verification covers stable service running state only", StringComparison.Ordinal),
+                plan.Effects.Contains("changes no settings", StringComparison.Ordinal) && plan.Effects.Contains("only checks that the service keeps running", StringComparison.Ordinal),
                 "Focused recovery plans start and verify only their exact service with explicit preservation limits: " + repair);
         }
         Require(WorkflowCatalog.Find("storage-spaces")?.Kind == WorkflowKind.StorageSpaces &&
@@ -775,8 +775,8 @@ internal static class WorkflowChecks
             eventSystemPlan.Steps[1].Arguments.SequenceEqual(["query", "EventSystem"]) && eventSystemPlan.Steps[1].Verification &&
             sensPlan.Steps.Count == 2 && sensPlan.Steps[0].Arguments.SequenceEqual(["start", "SENS"]) &&
             sensPlan.Steps[1].Arguments.SequenceEqual(["query", "SENS"]) && sensPlan.Steps[1].Verification &&
-            eventSystemPlan.Effects.Contains("Preserves COM+ catalogs, subscriptions", StringComparison.Ordinal) &&
-            sensPlan.Effects.Contains("after the COM+ Event System prerequisite is verified", StringComparison.Ordinal),
+            eventSystemPlan.Effects.Contains("KillerBench changes no settings", StringComparison.Ordinal) &&
+            sensPlan.Effects.Contains("The service COM+ Event System has to run first", StringComparison.Ordinal),
             "System notification recovery plans start and verify only their exact services");
         var coreServiceKinds = new[] { RepairKind.PowerService, RepairKind.PlugAndPlayService, RepairKind.UserManagerService,
             RepairKind.GroupPolicyClientService, RepairKind.NetworkStoreInterfaceService, RepairKind.RpcEndpointMapperService,
@@ -803,7 +803,7 @@ internal static class WorkflowChecks
             string service = ServiceRecovery.ServiceName(repair)!;
             Require(plan.Steps.Count == 2 && plan.Steps[0].Arguments.SequenceEqual(["start", service]) &&
                 plan.Steps[1].Arguments.SequenceEqual(["query", service]) && plan.Steps[1].Verification &&
-                plan.Effects.Contains("Preserves", StringComparison.Ordinal) && plan.Effects.Contains("Verification covers stable service running state only", StringComparison.Ordinal),
+                plan.Effects.Contains("changes no settings", StringComparison.Ordinal) && plan.Effects.Contains("only checks that the service keeps running", StringComparison.Ordinal),
                 "Core service recovery starts and verifies only its exact service: " + repair);
         }
         var notificationHost = new Host { State = CheckState.Repairable };
@@ -824,7 +824,7 @@ internal static class WorkflowChecks
             Workflows.Scopes(WorkflowKind.EventLog).SequenceEqual([RepairKind.WindowsEventLog, RepairKind.EventChannelEnable]) &&
             eventLogPlan.Steps.Count == 2 && eventLogPlan.Steps[0].Arguments.SequenceEqual(["start", "EventLog"]) &&
             eventLogPlan.Steps[1].Arguments.SequenceEqual(["query", "EventLog"]) && eventLogPlan.Steps[1].Verification &&
-            eventChannelPlan.Steps.Count == 0 && eventChannelPlan.Effects.Contains("one exact supported channel", StringComparison.Ordinal) &&
+            eventChannelPlan.Steps.Count == 0 && eventChannelPlan.Effects.Contains("You choose one of the logs", StringComparison.Ordinal) &&
             RepairRecoveryCatalog.For(RepairKind.EventChannelEnable) == RepairRecoveryContract.EventChannelState,
             "Event Log workflow keeps service recovery separate from exact-channel guarded enablement");
         var clean = new Host();

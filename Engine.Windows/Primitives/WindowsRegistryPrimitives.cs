@@ -84,7 +84,7 @@ public sealed class WindowsRegistryValueProbe : IProbePrimitive
                 if (data is null) return Task.FromResult(new PrimitiveResult(true, null, "value absent") { Detail = "The registry value does not exist." });
                 var kind = key.GetValueKind(name);
                 string? rendered = WindowsRegistryPrimitives.Render(data, kind);
-                return Task.FromResult(new PrimitiveResult(true, rendered, kind + ": " + rendered) { Detail = name + " is " + rendered + " (" + kind + ")." });
+                return Task.FromResult(new PrimitiveResult(true, rendered, kind + ": " + rendered) { Detail = name + " is set to " + rendered + "." });
             }
             catch (Exception exception) when (exception is System.Security.SecurityException or UnauthorizedAccessException or IOException)
             {
@@ -147,7 +147,7 @@ public sealed class WindowsRegistrySetDwordAction : IActionPrimitive
         if (!WindowsRegistryPrimitives.TryOpen(parameters, true, out var key, out string error)) return Task.FromResult(new ActionResult(false, false, "", error));
         using (key)
         {
-            if (key is null) return Task.FromResult(new ActionResult(false, false, "", "The registry key does not exist; this primitive does not create keys."));
+            if (key is null) return Task.FromResult(new ActionResult(false, false, "", "Windows has no place for this setting yet (its registry key is missing), and KillerBench doesn't create one."));
             string name = parameters["name"];
             bool attempted = false, wrote = false;
             try
@@ -197,7 +197,7 @@ public sealed class WindowsRegistrySetStringAction : IActionPrimitive
         if (!WindowsRegistryPrimitives.TryOpen(parameters, true, out var key, out string error)) return Task.FromResult(new ActionResult(false, false, "", error));
         using (key)
         {
-            if (key is null) return Task.FromResult(new ActionResult(false, false, "", "The registry key does not exist; this primitive does not create keys."));
+            if (key is null) return Task.FromResult(new ActionResult(false, false, "", "Windows has no place for this setting yet (its registry key is missing), and KillerBench doesn't create one."));
             string name = parameters["name"];
             bool attempted = false, wrote = false;
             try

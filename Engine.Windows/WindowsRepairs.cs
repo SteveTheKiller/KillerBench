@@ -227,8 +227,8 @@ public static class WindowsRepairs
         reader.Inform = true;
         return ([.. (await reader.LinesAsync("list.wireless").ConfigureAwait(false)).Select(line => line.Split('|')).Select(parts => parts[1] switch
         {
-            "Enabled" => new RepairTarget(parts[0], CheckStatus.Problem, "Windows may turn the adapter off to save power, which can drop connections after idle or sleep.", One("adapter", parts[0])),
-            "Disabled" => new RepairTarget(parts[0], CheckStatus.Healthy, "Windows keeps the adapter powered.", One("adapter", parts[0])) { CanPick = false },
+            "Enabled" => new RepairTarget(parts[0], CheckStatus.Problem, "Windows may turn this adapter off to save power, and then the connection drops after a pause or after sleep.", One("adapter", parts[0])),
+            "Disabled" => new RepairTarget(parts[0], CheckStatus.Healthy, "Windows doesn't turn this adapter off to save power.", One("adapter", parts[0])) { CanPick = false },
             "Unsupported" => new RepairTarget(parts[0], CheckStatus.Information, "This adapter has no power saving that could be turned off.", One("adapter", parts[0])) { CanPick = false },
             _ => new RepairTarget(parts[0], CheckStatus.Incomplete, "The power saving of this adapter couldn't be read.", One("adapter", parts[0])) { CanPick = false }
         })], "This computer has no wireless adapter that is switched on.");
