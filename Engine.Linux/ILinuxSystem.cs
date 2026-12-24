@@ -65,8 +65,9 @@ public sealed record ToolCall(string Tool, params string[] Arguments)
     internal string Failure(ToolText answer)
     {
         string[] lines = (answer.Error + "\n" + answer.Output).Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-        // Package managers say harmless things first.
-        int at = Math.Max(0, Array.FindIndex(lines, line => Reasons.Any(sign => line.StartsWith(sign, StringComparison.Ordinal))));
+        // Package managers say harmless things first, and GRUB names the settings files that it reads.
+        int at = Array.FindIndex(lines, line => Reasons.Any(sign => line.StartsWith(sign, StringComparison.Ordinal)));
+        if (at < 0) at = Math.Max(0, Array.FindIndex(lines, line => !line.StartsWith("Sourcing file ", StringComparison.Ordinal)));
         // Some only announce the reason and give it a line of its own.
         string? said = lines.Length == 0 ? null : lines[at].EndsWith(':') && at + 1 < lines.Length ? lines[at] + " " + lines[at + 1] : lines[at];
         // Another sentence can follow.

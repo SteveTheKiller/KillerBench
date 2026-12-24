@@ -138,7 +138,9 @@ internal static class LinuxStartupRepairChecks
         foreach (var (why, says, root) in new[]
         {
             ("Windows would be gone.", "Windows Boot Manager", Keeps(Lacks(true, Windows, Both()))), ("The new menu lacks it too.", Newest, Keeps(Lacks(true, "", Entry(Second)))),
-            ("The practice run failed.", "bad substitution", Keeps(Lacks(true).Answer(Practice, "", 1, "/etc/default/grub: 12: bad substitution\n"))), ("There is no copy.", "No space left", Lacks(true).Change(Keep, _ => { }, 1, "cp: error writing: No space left on device\n"))
+            ("The practice run failed.", "bad substitution", Keeps(Lacks(true).Answer(Practice, "", 1, "/etc/default/grub: 12: bad substitution\n"))),
+            // Ubuntu's says first which settings it reads.
+            ("The settings have a mistake.", "Syntax error", Keeps(Lacks(true).Answer(Practice, "", 2, "Sourcing file `/etc/default/grub'\n/usr/sbin/grub-mkconfig: 163: /etc/default/grub: Syntax error: end of file unexpected (expecting \")\")\n"))), ("There is no copy.", "No space left", Lacks(true).Change(Keep, _ => { }, 1, "cp: error writing: No space left on device\n"))
         })
         {
             root.Change(Write, _ => throw new InvalidOperationException("The menu was written."));
