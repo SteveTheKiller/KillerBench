@@ -162,6 +162,14 @@ public static class DeeperLook
     /// <summary>True when this account couldn't get the answer and root may.</summary>
     public static bool IsClosed(CheckResult check) => check is { Status: CheckStatus.Incomplete } && Needs(check.Id);
 
+    /// <summary>The checks where this account's own answer counts beside root's. In a scan from earlier it has to be read again first, or something that was put right since comes back as a problem.</summary>
+    public static string[] Again(ScanResult own, ScanResult root)
+    {
+        ArgumentNullException.ThrowIfNull(own);
+        ArgumentNullException.ThrowIfNull(root);
+        return [.. own.Checks.Where(check => root.Checks.FirstOrDefault(deeper => deeper.Id == check.Id) is { } deeper && (check.Status == CheckStatus.Problem || deeper.Status == CheckStatus.Incomplete)).Select(check => check.Id)];
+    }
+
     /// <summary>A scan with the answers of root in it.</summary>
     public static ScanResult Merge(ScanResult own, ScanResult root)
     {

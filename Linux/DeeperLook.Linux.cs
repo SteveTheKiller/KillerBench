@@ -31,15 +31,26 @@ public partial class MainWindow
         BeginRun(stop, report.Key, report.Title, null);
         AppendOutput(LocalizedText.Get("Str_Repair_Password"));
         HelperAnswer? answer = null;
+        ScanResult? full = null;
         string? wrong = null;
-        try { answer = await Desk.Current.AskAsync(new(HelperRequest.CurrentVersion, HelperTask.Deeper) { Checks = DeeperLook.In(report.Scan) }, new Progress<HelperReply>(), stop.Token); }
-        catch (OperationCanceledException) { }
+        try
+        {
+            answer = await Desk.Current.AskAsync(new(HelperRequest.CurrentVersion, HelperTask.Deeper) { Checks = DeeperLook.In(report.Scan) }, new Progress<HelperReply>(), stop.Token);
+            if (answer.Reply?.Scan is { } root)
+            {
+                // The report can be an old one, so both halves of an answer are read now.
+                LinuxCheck[] again = [.. DeeperLook.Again(report.Scan, root).Select(LinuxChecks.Find).OfType<LinuxCheck>()];
+                var now = again.Length == 0 ? null : await Desk.Current.ScanAsync(again, new Progress<CheckResult>(), stop.Token);
+                full = DeeperLook.Merge(report.Scan with { Checks = [.. report.Scan.Checks.Select(old => now?.Checks.FirstOrDefault(result => result.Id == old.Id) ?? old)] }, root);
+            }
+        }
+        catch (OperationCanceledException) { answer = null; }
         catch (Exception error) { wrong = error.Message; }
         EndRun(null);
-        if (answer?.Reply?.Scan is { } root) { Register(report with { Scan = DeeperLook.Merge(report.Scan, root), Deeper = true }, show: true); return; }
-        // The answers from before are still right, so they come back, and the footer says why there is nothing new.
+        if (full is not null) { Register(report with { Scan = full, Deeper = true }, show: true); return; }
+        // The report from before comes back, and the footer says why there is nothing new. Stop can come before the password or after it.
         ShowReport(report);
-        string why = wrong ?? (answer is null or { Kind: HelperEnd.Dismissed } ? LocalizedText.Get("Str_Deeper_None") : answer.Reply?.Text ?? answer.Explain());
+        string why = wrong ?? (answer is null ? LocalizedText.Get("Str_Repair_StoppedDetail") : answer.Kind == HelperEnd.Dismissed ? LocalizedText.Get("Str_Deeper_None") : answer.Reply?.Text ?? answer.Explain());
         SetScanLight("incomplete", why);
         Report(why);
     }

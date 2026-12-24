@@ -165,6 +165,12 @@ internal static class LinuxHelperChecks
             (CheckStatus.Incomplete, CheckStatus.Healthy, "root"), (CheckStatus.Incomplete, CheckStatus.Problem, "root"), (CheckStatus.Healthy, CheckStatus.Incomplete, "own"), (CheckStatus.Problem, CheckStatus.Healthy, "own"), (CheckStatus.Problem, CheckStatus.Problem, "root")
         })
             LinuxSample.Require(DeeperLook.Merge(Result(own, "own"), Result(root, "root")).Detail == wanted, own + " and " + root + " should give the answer of " + wanted + ".");
+        // In a scan from earlier, what this account said counts only after it was read again. Where root's answer stands alone, nothing has to be.
+        static ScanResult Scan(params (string Id, CheckStatus Status)[] checks) => new("Debian 13", DateTimeOffset.UnixEpoch, TimeSpan.Zero, [.. checks.Select(check => new CheckResult(check.Id, "b", "c", check.Status, ""))]);
+        string[] again = DeeperLook.Again(
+            Scan(("mended", CheckStatus.Problem), ("closed", CheckStatus.Incomplete), ("unread", CheckStatus.Healthy), ("fine", CheckStatus.Healthy), ("elsewhere", CheckStatus.Problem)),
+            Scan(("mended", CheckStatus.Healthy), ("closed", CheckStatus.Healthy), ("unread", CheckStatus.Incomplete), ("fine", CheckStatus.Healthy)));
+        LinuxSample.Require(again.SequenceEqual(["mended", "unread"]), "What has to be read again: " + string.Join(", ", again));
         // Root doesn't know the repairs that belong to the person.
         var both = DeeperLook.Merge(Result(CheckStatus.Problem, "own") with { Repairs = ["own.repair", "shared.repair"] }, Result(CheckStatus.Problem, "root") with { Repairs = ["shared.repair", "root.repair"] });
         LinuxSample.Require(both.Repairs.Order(StringComparer.Ordinal).SequenceEqual(["own.repair", "root.repair", "shared.repair"]), "The repairs of both are offered: " + string.Join(", ", both.Repairs));

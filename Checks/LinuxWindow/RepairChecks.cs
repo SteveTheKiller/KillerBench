@@ -2,6 +2,7 @@ using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.VisualTree;
 using KillerBench;
+using KillerBench.Engine.Core.Checks;
 using KillerBench.Engine.Linux;
 using KillerBench.Shell;
 using static ScanChecks;
@@ -539,6 +540,8 @@ internal static class RepairChecks
         real.Shoot("r31-asking");
         real.Press(Avalonia.Input.Key.Escape);
         await real.Until(() => Shown(real, Look), "the report after Esc");
+        // It may have been stopped after the password was typed, so it says nothing about that.
+        Contains(real.Named<TextBlock>("StatusLabel").Text ?? "", "It was stopped.", "the footer after Esc");
         helper.PasswordBox = Task.CompletedTask;
 
         // With it, the answer of root counts, and nobody is asked a second time.
@@ -564,19 +567,25 @@ internal static class RepairChecks
         await real.Until(() => !Shown(real, Look) && Texts(real).Contains("Package lists", StringComparison.Ordinal), "the scan with the boot menu in it");
         Same(45, Newest(real).Scan.Checks.Count, "checks in the scan");
         Same("Clear", Tone(real, "Startup"), "the color of starting up");
-        // The same button in an older report brings news about the boot menu and nothing else. What was checked since then stays as it is on Home.
-        Desk.Current = new DemoDesk { Pace = TimeSpan.Zero };
+        // The same button in an older report brings news about the boot menu. What was put right since then stays right on Home, also where root is asked again.
+        var flatpak = new BrokenFlatpak { Pace = TimeSpan.Zero };
+        Desk.Current = flatpak;
         real.Click(real.Named<Button>("SidebarHome"));
         real.Click(real.Named<Button>("OverviewCheckButton"));
         await Report(real);
+        Contains(Texts(real), "Flatpak lost some files.", "what the older scan found");
+        flatpak.Broken = false;
+        await CheckAsync(real, "Updates", "Flatpak");
         await Desk.Current.AskAsync(new(HelperRequest.CurrentVersion, HelperTask.Repair) { Repair = "packages.refresh-lists", Confirmed = "demo" }, new Progress<HelperReply>(), default);
         await CheckAsync(real, "Updates", "Package lists");
         // A check that takes minutes was left unknown further up, so the area isn't clear. It has nothing to repair anymore, and that is what counts here.
         string updates = Tone(real, "Updates");
         True(updates != "Fixable", "the color of updates after the repair: " + updates);
-        OpenFromHistory(real, 1);
+        OpenFromHistory(real, 2);
+        Contains(Texts(real), "Flatpak lost some files.", "the older scan");
         real.Click(In(real, Look));
         await real.Until(() => !Shown(real, Look) && real.Named<Button>("OverviewCheckButton").IsEnabled, "the older scan with the boot menu in it");
+        True(!Texts(real).Contains("Flatpak lost some files.", StringComparison.Ordinal), "the row says what is so now");
         Same(updates + ",Clear", Tone(real, "Updates") + "," + Tone(real, "Startup"), "updates stay as they were checked last, and starting up is known");
         Desk.Current = new DemoDesk { Pace = TimeSpan.Zero };
         await SearchChecks.Open(real, real.Window.FindControl<ListBox>("TitleSearchResults") ?? throw new Exception("There is no list."), "doesn't start properly", "The computer doesn't start properly");
@@ -585,6 +594,14 @@ internal static class RepairChecks
         real.Click(In(real, Look));
         await real.Until(() => Heading(real) == "Boot menu, Startup" && Texts(real).Contains("Clear", StringComparison.Ordinal), "the boot menu's own page. It is " + Heading(real) + ": " + Texts(real));
         Recorded(person);
+    }
+
+    /// <summary>A computer whose Flatpak is broken until it is put right.</summary>
+    private sealed class BrokenFlatpak : DemoDesk
+    {
+        internal bool Broken { get; set; } = true;
+        protected override CheckResult Result(LinuxCheck check) =>
+            check.Id == "packages.flatpak" && Broken ? new(check.Id, check.Area, check.Title, CheckStatus.Problem, "Flatpak lost some files.") : base.Result(check);
     }
 
     // ---- The window ----
