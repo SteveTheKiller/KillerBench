@@ -74,7 +74,7 @@ public partial class MainWindow
             RecipeRunOutcome.Clear => (L("Str_Repair_Nothing"), L("Str_Repair_NothingDetail"), "StatusClearTextBrush"),
             RecipeRunOutcome.NeedsAttention => (L("Str_Results_OneProblem"), L("Str_Results_CantFix"), "StatusLookTextBrush"),
             RecipeRunOutcome.Canceled => (L("Str_Recipe_Stopped"), LocalizedText.Format("Str_Ui_Stopped", title), "TextBrush"),
-            _ => (L("Str_Recipe_Unknown"), L("Str_Repair_UnknownDetail"), "TextBrush")
+            _ => (L("Str_Recipe_Unknown"), WrongStart(look.Recipe) ?? L("Str_Repair_UnknownDetail"), "TextBrush")
         };
     }
 

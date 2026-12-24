@@ -111,6 +111,7 @@ internal sealed class MaintenanceDirectoryScope : IDisposable
             if (status == 0) return handle;
             handle?.Dispose();
             if (status is 0xC0000034 or 0xC000003A) throw new DirectoryNotFoundException("The selected maintenance directory does not exist.");
+            if (status == 0xC0000022) throw new IOException("Windows denied access to it.");
             throw new IOException("The maintenance directory child could not be pinned. NT status " + status.ToString("X8"));
         }
         finally { Marshal.FreeHGlobal(unicode); Marshal.FreeHGlobal(text); }

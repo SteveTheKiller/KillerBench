@@ -199,6 +199,12 @@ internal static class RepairPageChecks
         Same("it was found", "Repair available", Report(window).ElementAtOrDefault(0));
         Expect(Report(window).ElementAtOrDefault(1)?.StartsWith("Run KillerBench as administrator", StringComparison.Ordinal) == true, "And how to repair it: " + Report(window).ElementAtOrDefault(1));
         Same("without the rights it isn't offered", "Check again", Buttons(window));
+        // Windows doesn't let this one be looked at without the rights either.
+        desk.Answer = (_, _) => PrimitiveResult.Unavailable("Access is denied.");
+        Open(window, "fast startup", "Disable Fast Startup");
+        Start(window);
+        Same("it can't be told", "Could not determine", Report(window).ElementAtOrDefault(0));
+        Expect(Report(window).ElementAtOrDefault(1)?.StartsWith("Run KillerBench as administrator", StringComparison.Ordinal) == true, "And the report says what would help: " + Report(window).ElementAtOrDefault(1));
 
         desk.Elevated = desk.OtherAccount = true;
         int seen = desk.Seen.Count;

@@ -82,9 +82,9 @@ public sealed class WindowsServiceRunningProbe : IProbePrimitive
         if (result.TimedOut) return new PrimitiveResult(false, null, raw, "Service observation timed out.") { TimedOut = true };
         if (result.Truncated) return new PrimitiveResult(false, null, raw, "Service observation output was truncated.") { Truncated = true };
         if (result.ExitCode == 0 && ServiceRecovery.MatchesService(result, service) && ServiceRecovery.State(result) == 4)
-            return new PrimitiveResult(true, "Running", raw);
+            return new PrimitiveResult(true, "Running", raw) { Detail = "The " + service + " service is running." };
         if (ServiceRecovery.MatchesService(result with { ExitCode = 0, Error = "" }, service) && ServiceRecovery.State(result with { ExitCode = 0, Error = "" }) is { } state)
-            return new PrimitiveResult(true, state == 4 ? "NotStable" : "NotRunning", raw);
+            return new PrimitiveResult(true, state == 4 ? "NotStable" : "NotRunning", raw) { Detail = "The " + service + (state == 4 ? " service doesn't stay running." : " service isn't running.") };
         return PrimitiveResult.Unavailable(string.IsNullOrWhiteSpace(result.Error) ? "Service state could not be recognized." : result.Error.Trim());
     }
 }

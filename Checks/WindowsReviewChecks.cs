@@ -17,6 +17,9 @@ internal static class WindowsReviewChecks
         await AfterARestart().ConfigureAwait(false);
         await Damaged().ConfigureAwait(false);
         await Stopped().ConfigureAwait(false);
+        // What a person reads about the spooler comes from this look at the real one, which changes nothing.
+        var spooler = await new KillerBench.Engine.Windows.Primitives.WindowsServiceRunningProbe().ObserveAsync(new Dictionary<string, string> { ["name"] = "Spooler" }, TimeSpan.FromSeconds(15), default).ConfigureAwait(false);
+        Require(spooler.Complete && spooler.Detail?.StartsWith("The Spooler service ", StringComparison.Ordinal) == true, "The look says in a sentence how the service is: " + spooler.Value + ", " + spooler.Detail);
         Console.WriteLine("PASS: a repair that was cut off is recognized by what it was working on, looked at again, confirmed after a restart, and closed only by a person.");
     }
 
