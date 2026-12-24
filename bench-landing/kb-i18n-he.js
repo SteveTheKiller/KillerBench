@@ -18,7 +18,7 @@ Object.assign(I18N["he"] || (I18N["he"] = {}), {
   "shortcut_Str_ExportReport": "ייצוא דוח",
   "shortcut_Str_ExportActivityHint": "ייצוא פעילות ההפעלה שנשמרה כ-TXT, CSV או HTML (עד 150 רשומות)",
   "shortcut_Str_AutomationProperties_Name_Filter_evidence": "סינון ראיות",
-  "shortcut_Str_Search_All": "חיפוש כלים וראיות",
+  "shortcut_Str_Search_All": "חיפוש בעיות, כלים וראיות",
   "shortcut_Str_Settings_Title": "הגדרות היישום",
   "shortcut_Str_Theme_FilmGrain": "גרגר פילם",
   "shortcut_Str_KS_ThisList": "קיצורי מקלדת",

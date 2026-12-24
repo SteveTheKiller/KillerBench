@@ -226,6 +226,144 @@
   ]
   });
 
+  add(["win_problems", "win_repairs", "win_open"], {
+  "ar": [
+    "يعثر البحث أيضًا على المشكلات اليومية، مثل طابعة غير متصلة أو شبكة Wi-Fi تنقطع باستمرار. اكتب ما المشكلة وافتح النتيجة في علامة تبويب خاصة بها. هناك يكتفي KillerBench بالنظر: يعرض ما فحصه، ويذكر السبب عندما يجده، ويقترح الإصلاح المناسب.",
+    "تعرض صفحة المجال إصلاحاتها أسفل فحوصاتها. وهي للأشياء التي ليس لها فحص خاص بها، مثل إفراغ قائمة انتظار الطباعة بالكامل أو إعطاء محرك أقراص حرفه. ينظر الإصلاح أولًا، ويقول ما الذي سيغيّره، ولا يغيّره إلا بعد أن تضغط <strong>إصلاح الآن</strong>.",
+    "الإصلاح الذي انقطع أو ينتظر إعادة التشغيل يظهر في أعلى المحفوظات تحت <strong>إصلاحات غير مكتملة</strong>. ينظر <strong>فحص مرة أخرى</strong> إليه من دون إصلاح أي شيء. ويسمح <strong>إغلاق السجل</strong> بتشغيل الإصلاح نفسه مرة أخرى."
+  ],
+  "bn": [
+    "অনুসন্ধান দৈনন্দিন সমস্যাও খুঁজে পায়, যেমন অফলাইন প্রিন্টার বা বারবার কেটে যাওয়া Wi-Fi। কী সমস্যা তা টাইপ করুন এবং মিলটি তার নিজস্ব ট্যাবে খুলুন। KillerBench সেখানে শুধু দেখে: কী পরীক্ষা করেছে তার তালিকা দেয়, কারণ পেলে তা জানায়, এবং মানানসই মেরামতের প্রস্তাব দেয়।",
+    "এলাকার পাতায় পরীক্ষাগুলোর নিচে তার মেরামতগুলো থাকে। যেসব কাজের নিজস্ব পরীক্ষা নেই সেগুলো তাদের জন্য, যেমন পুরো প্রিন্ট সারি খালি করা বা একটি ড্রাইভকে তার অক্ষর দেওয়া। মেরামত আগে দেখে, কী বদলাবে তা বলে, এবং আপনি <strong>এখনই ঠিক করুন</strong> চাপার পরেই তা বদলায়।",
+    "যে মেরামত মাঝপথে থেমে গেছে বা পুনরায় চালুর অপেক্ষায় আছে, তা ইতিহাসের উপরে <strong>অসমাপ্ত মেরামত</strong> শিরোনামের নিচে থাকে। <strong>আবার পরীক্ষা করুন</strong> কিছু মেরামত না করেই সেটি দেখে। <strong>রেকর্ড বন্ধ করুন</strong> একই মেরামত আবার চলতে দেয়।"
+  ],
+  "cs": [
+    "Hledání najde i každodenní problémy, například tiskárnu, která je offline, nebo Wi-Fi, která stále vypadává. Napište, co nefunguje, a otevřete výsledek na vlastní kartě. KillerBench se tam jen dívá: vypíše, co zkontroloval, pojmenuje příčinu, když ji najde, a nabídne vhodnou opravu.",
+    "Stránka oblasti má pod kontrolami své opravy. Jsou pro věci, které nemají vlastní kontrolu, například vyprázdnění celé tiskové fronty nebo přidělení písmene jednotce. Oprava se nejdřív podívá, řekne, co by změnila, a změní to, až když stisknete <strong>Opravit teď</strong>.",
+    "Oprava, která byla přerušena nebo čeká na restart, stojí nahoře v Historii pod nadpisem <strong>Nedokončené opravy</strong>. <strong>Zkontrolovat znovu</strong> se na ni podívá, aniž by něco opravilo. <strong>Uzavřít záznam</strong> umožní spustit stejnou opravu znovu."
+  ],
+  "de": [
+    "Die Suche findet auch alltägliche Probleme, etwa einen Drucker, der offline ist, oder WLAN, das immer wieder abbricht. Geben Sie ein, was nicht geht, und öffnen Sie den Treffer in seinem eigenen Tab. KillerBench sieht dort nur nach: Es listet auf, was es geprüft hat, nennt die Ursache, wenn es eine findet, und bietet die passende Reparatur an.",
+    "Eine Bereichsseite zeigt unter ihren Prüfungen ihre Reparaturen. Sie sind für Dinge, die keine eigene Prüfung haben, etwa die ganze Druckwarteschlange zu leeren oder einem Laufwerk seinen Buchstaben zu geben. Eine Reparatur sieht zuerst nach, sagt, was sie ändern würde, und ändert es erst, wenn Sie <strong>Jetzt beheben</strong> drücken.",
+    "Eine Reparatur, die unterbrochen wurde oder auf einen Neustart wartet, steht oben im Verlauf unter <strong>Offene Reparaturen</strong>. <strong>Erneut prüfen</strong> sieht nach, ohne etwas zu reparieren. Mit <strong>Eintrag schließen</strong> kann dieselbe Reparatur wieder laufen."
+  ],
+  "es": [
+    "La búsqueda también encuentra problemas cotidianos, como una impresora sin conexión o una red Wi-Fi que se corta. Escribe qué falla y abre el resultado en su propia pestaña. Allí KillerBench solo mira: enumera lo que comprobó, nombra la causa cuando la encuentra y ofrece la reparación adecuada.",
+    "La página de un área muestra sus reparaciones debajo de sus comprobaciones. Son para cosas que no tienen una comprobación propia, como vaciar toda la cola de impresión o asignar su letra a una unidad. Una reparación primero mira, dice qué cambiaría y solo lo cambia cuando pulsas <strong>Arreglar ahora</strong>.",
+    "Una reparación que se interrumpió o que espera un reinicio aparece arriba en Historial, bajo <strong>Reparaciones sin terminar</strong>. <strong>Comprobar de nuevo</strong> la mira sin reparar nada. <strong>Cerrar el registro</strong> permite volver a ejecutar la misma reparación."
+  ],
+  "fa": [
+    "جست‌وجو مشکل‌های روزمره را هم پیدا می‌کند، مانند چاپگری که آفلاین است یا Wi-Fi که مدام قطع می‌شود. بنویسید چه چیزی خراب است و نتیجه را در زبانهٔ خودش باز کنید. KillerBench آنجا فقط نگاه می‌کند: آنچه را بررسی کرده فهرست می‌کند، اگر علت را پیدا کند نام می‌برد و تعمیر مناسب را پیشنهاد می‌دهد.",
+    "صفحهٔ هر حوزه تعمیرهایش را زیر بررسی‌هایش نشان می‌دهد. آن‌ها برای کارهایی هستند که بررسی جداگانه ندارند، مانند خالی کردن کل صف چاپ یا دادن حرف به یک درایو. تعمیر اول نگاه می‌کند، می‌گوید چه چیزی را تغییر می‌دهد و فقط وقتی <strong>اکنون رفع شود</strong> را بزنید آن را تغییر می‌دهد.",
+    "تعمیری که نیمه‌کاره مانده یا منتظر راه‌اندازی مجدد است، بالای تاریخچه زیر <strong>تعمیرهای ناتمام</strong> می‌آید. <strong>بررسی دوباره</strong> بدون تعمیر چیزی به آن نگاه می‌کند. <strong>بستن سابقه</strong> اجازه می‌دهد همان تعمیر دوباره اجرا شود."
+  ],
+  "fr": [
+    "La recherche trouve aussi les problèmes du quotidien, comme une imprimante hors ligne ou un Wi-Fi qui coupe sans cesse. Tapez ce qui ne va pas et ouvrez le résultat dans son propre onglet. KillerBench ne fait qu’y regarder : il liste ce qu’il a vérifié, nomme la cause quand il la trouve et propose la réparation adaptée.",
+    "La page d’un domaine affiche ses réparations sous ses vérifications. Elles servent à ce qui n’a pas de vérification propre, comme vider toute la file d’impression ou donner sa lettre à un lecteur. Une réparation regarde d’abord, dit ce qu’elle changerait et ne le change qu’après un clic sur <strong>Corriger maintenant</strong>.",
+    "Une réparation interrompue, ou qui attend un redémarrage, se trouve en haut de l’historique sous <strong>Réparations inachevées</strong>. <strong>Vérifier à nouveau</strong> la regarde sans rien réparer. <strong>Fermer la fiche</strong> permet de relancer la même réparation."
+  ],
+  "he": [
+    "החיפוש מוצא גם בעיות יומיומיות, כמו מדפסת לא מקוונת או Wi-Fi שמתנתק שוב ושוב. יש להקליד מה לא עובד ולפתוח את התוצאה בכרטיסייה משלה. שם KillerBench רק מסתכל: הוא מפרט מה בדק, מציין את הסיבה כשהוא מוצא אותה ומציע את התיקון המתאים.",
+    "דף של תחום מציג את התיקונים שלו מתחת לבדיקות שלו. הם מיועדים לדברים שאין להם בדיקה משלהם, כמו ריקון כל תור ההדפסה או מתן אות לכונן. תיקון קודם כול מסתכל, אומר מה הוא ישנה ומשנה רק אחרי לחיצה על <strong>לתקן עכשיו</strong>.",
+    "תיקון שנקטע, או שממתין להפעלה מחדש, מופיע בראש ההיסטוריה תחת <strong>תיקונים שלא הסתיימו</strong>. <strong>בדיקה חוזרת</strong> מסתכלת עליו בלי לתקן דבר. <strong>סגירת הרשומה</strong> מאפשרת לאותו תיקון לפעול שוב."
+  ],
+  "hi": [
+    "खोज रोज़मर्रा की समस्याएँ भी ढूँढती है, जैसे ऑफ़लाइन प्रिंटर या बार-बार कटने वाला Wi-Fi। लिखें कि क्या गड़बड़ है और नतीजे को उसके अपने टैब में खोलें। KillerBench वहाँ केवल देखता है: उसने क्या जाँचा इसकी सूची देता है, कारण मिलने पर उसे बताता है और उपयुक्त मरम्मत की पेशकश करता है।",
+    "क्षेत्र का पेज अपनी जाँचों के नीचे अपनी मरम्मतें दिखाता है। ये उन चीज़ों के लिए हैं जिनकी अपनी कोई जाँच नहीं है, जैसे पूरी प्रिंट कतार खाली करना या किसी ड्राइव को उसका अक्षर देना। मरम्मत पहले देखती है, बताती है कि वह क्या बदलेगी, और <strong>अभी ठीक करें</strong> दबाने के बाद ही उसे बदलती है।",
+    "जो मरम्मत बीच में रुक गई या पुनः आरंभ की प्रतीक्षा में है, वह इतिहास में सबसे ऊपर <strong>अधूरी मरम्मतें</strong> के नीचे रहती है। <strong>फिर से जाँचें</strong> कुछ भी मरम्मत किए बिना उसे देखता है। <strong>रिकॉर्ड बंद करें</strong> उसी मरम्मत को दोबारा चलने देता है।"
+  ],
+  "hu": [
+    "A keresés a mindennapi hibákat is megtalálja, például az offline nyomtatót vagy a folyton megszakadó Wi-Fi-t. Írja be, mi a baj, és nyissa meg a találatot a saját lapján. A KillerBench ott csak megnézi: felsorolja, mit ellenőrzött, megnevezi az okot, ha megtalálja, és felajánlja a megfelelő javítást.",
+    "A területek oldala az ellenőrzések alatt sorolja fel a javításokat. Ezek olyan dolgokhoz valók, amelyeknek nincs saját ellenőrzésük, például a teljes nyomtatási sor kiürítéséhez vagy egy meghajtó betűjelének megadásához. A javítás először megnézi a helyzetet, megmondja, mit változtatna meg, és csak a <strong>Javítás most</strong> megnyomása után változtatja meg.",
+    "A megszakadt vagy újraindításra váró javítás az Előzmények tetején áll, a <strong>Befejezetlen javítások</strong> alatt. Az <strong>Újraellenőrzés</strong> megnézi, de semmit sem javít. A <strong>Bejegyzés lezárása</strong> után ugyanaz a javítás újra futhat."
+  ],
+  "id": [
+    "Pencarian juga menemukan masalah sehari-hari, seperti printer yang offline atau Wi-Fi yang terus terputus. Ketik apa yang bermasalah dan buka hasilnya di tabnya sendiri. Di sana KillerBench hanya melihat: ia mencantumkan apa yang diperiksa, menyebutkan penyebabnya jika ditemukan, dan menawarkan perbaikan yang cocok.",
+    "Halaman area menampilkan perbaikannya di bawah pemeriksaannya. Perbaikan itu untuk hal yang tidak punya pemeriksaan sendiri, seperti mengosongkan seluruh antrean cetak atau memberi huruf pada sebuah drive. Perbaikan melihat lebih dulu, menyebutkan apa yang akan diubah, dan baru mengubahnya setelah Anda menekan <strong>Perbaiki sekarang</strong>.",
+    "Perbaikan yang terputus, atau yang menunggu mulai ulang, ada di bagian atas Riwayat di bawah <strong>Perbaikan yang belum selesai</strong>. <strong>Periksa lagi</strong> melihatnya tanpa memperbaiki apa pun. <strong>Tutup catatan</strong> membuat perbaikan yang sama bisa berjalan lagi."
+  ],
+  "it": [
+    "La ricerca trova anche i problemi di tutti i giorni, come una stampante offline o un Wi-Fi che cade di continuo. Scrivi che cosa non va e apri il risultato nella sua scheda. Lì KillerBench si limita a guardare: elenca ciò che ha controllato, indica la causa quando la trova e propone la riparazione adatta.",
+    "La pagina di un’area elenca le sue riparazioni sotto i controlli. Servono per ciò che non ha un controllo proprio, come svuotare tutta la coda di stampa o dare la lettera a un’unità. Una riparazione prima guarda, dice che cosa cambierebbe e lo cambia solo dopo che premi <strong>Risolvi ora</strong>.",
+    "Una riparazione interrotta, o in attesa di un riavvio, si trova in cima alla Cronologia sotto <strong>Riparazioni in sospeso</strong>. <strong>Controlla di nuovo</strong> la guarda senza riparare nulla. <strong>Chiudi la scheda</strong> permette di eseguire di nuovo la stessa riparazione."
+  ],
+  "ja": [
+    "検索では、オフラインのプリンターや頻繁に切れる Wi-Fi など、日常的な問題も見つかります。困っていることを入力し、結果を専用のタブで開いてください。KillerBench はそこでは調べるだけです。チェックした内容を一覧にし、原因が見つかれば示し、合う修復を提案します。",
+    "領域のページでは、チェックの下に修復が並びます。印刷キューをすべて空にする、ドライブに文字を割り当てるなど、専用のチェックがない作業のためのものです。修復はまず状態を調べ、何を変更するかを示し、<strong>今すぐ修正</strong>を押した後にだけ変更します。",
+    "途中で止まった修復や再起動を待っている修復は、履歴の一番上の<strong>未完了の修復</strong>に表示されます。<strong>もう一度チェック</strong>は、何も修復せずに状態を調べます。<strong>記録を閉じる</strong>と、同じ修復をもう一度実行できます。"
+  ],
+  "kk": [
+    "Іздеу күнделікті ақауларды да табады, мысалы желіден тыс принтерді немесе үзіле беретін Wi-Fi желісін. Ненің дұрыс еместігін жазып, нәтижені өз қойындысында ашыңыз. KillerBench онда тек қарайды: нені тексергенін тізіп шығады, себебін тапса атайды және сәйкес жөндеуді ұсынады.",
+    "Сала беті тексерулерінің астында жөндеулерін көрсетеді. Олар өз тексеруі жоқ нәрселерге арналған, мысалы бүкіл басып шығару кезегін босату немесе дискіге әріп беру. Жөндеу алдымен қарайды, нені өзгертетінін айтады және сіз <strong>Қазір түзету</strong> пәрменін басқаннан кейін ғана өзгертеді.",
+    "Үзіліп қалған немесе қайта іске қосуды күтіп тұрған жөндеу «Тарих» бөлімінің жоғарғы жағында, <strong>Аяқталмаған жөндеулер</strong> астында тұрады. <strong>Қайта тексеру</strong> оны ештеңе жөндемей қарайды. <strong>Жазбаны жабу</strong> дәл сол жөндеуді қайта іске қосуға мүмкіндік береді."
+  ],
+  "ko": [
+    "검색은 오프라인 프린터나 자꾸 끊기는 Wi-Fi 같은 일상적인 문제도 찾습니다. 무엇이 문제인지 입력하고 결과를 별도 탭에서 여세요. KillerBench는 그곳에서 살펴보기만 합니다. 검사한 항목을 나열하고, 원인을 찾으면 알려 주고, 알맞은 복구를 제안합니다.",
+    "영역 페이지에는 검사 아래에 복구가 나열됩니다. 인쇄 대기열을 모두 비우거나 드라이브에 문자를 지정하는 것처럼 전용 검사가 없는 작업을 위한 것입니다. 복구는 먼저 살펴보고, 무엇을 바꿀지 알려 주며, <strong>지금 해결</strong>을 누른 뒤에만 바꿉니다.",
+    "중간에 끊겼거나 다시 시작을 기다리는 복구는 기록 맨 위의 <strong>끝나지 않은 복구</strong>에 표시됩니다. <strong>다시 검사</strong>는 아무것도 복구하지 않고 살펴봅니다. <strong>기록 닫기</strong>를 누르면 같은 복구를 다시 실행할 수 있습니다."
+  ],
+  "nb": [
+    "Søket finner også hverdagsproblemer, som en skriver som er frakoblet, eller Wi-Fi som stadig faller ut. Skriv hva som er galt, og åpne treffet i sin egen fane. KillerBench bare ser etter der: Det lister opp hva det sjekket, oppgir årsaken når den finnes, og tilbyr reparasjonen som passer.",
+    "En områdeside viser reparasjonene under kontrollene. De er for ting som ikke har en egen kontroll, som å tømme hele utskriftskøen eller gi en stasjon bokstaven sin. En reparasjon ser etter først, sier hva den ville endret, og endrer det først når du trykker <strong>Fiks nå</strong>.",
+    "En reparasjon som ble avbrutt, eller som venter på en omstart, står øverst i Historikk under <strong>Uferdige reparasjoner</strong>. <strong>Sjekk igjen</strong> ser på den uten å reparere noe. <strong>Lukk oppføringen</strong> lar den samme reparasjonen kjøre igjen."
+  ],
+  "pl": [
+    "Wyszukiwanie znajduje też codzienne problemy, takie jak drukarka w trybie offline albo ciągle zrywające się Wi-Fi. Wpisz, co nie działa, i otwórz wynik na osobnej karcie. KillerBench tylko tam patrzy: wymienia, co sprawdził, podaje przyczynę, gdy ją znajdzie, i proponuje pasującą naprawę.",
+    "Strona obszaru pokazuje naprawy pod kontrolami. Są przeznaczone do rzeczy, które nie mają własnej kontroli, takich jak opróżnienie całej kolejki wydruku albo nadanie dyskowi litery. Naprawa najpierw sprawdza, mówi, co by zmieniła, i zmienia to dopiero po naciśnięciu <strong>Napraw teraz</strong>.",
+    "Naprawa, która została przerwana lub czeka na ponowne uruchomienie, znajduje się na górze Historii pod nagłówkiem <strong>Niedokończone naprawy</strong>. <strong>Sprawdź ponownie</strong> ogląda ją, niczego nie naprawiając. <strong>Zamknij wpis</strong> pozwala uruchomić tę samą naprawę ponownie."
+  ],
+  "pt": [
+    "A busca também encontra problemas do dia a dia, como uma impressora offline ou um Wi-Fi que vive caindo. Digite o que está errado e abra o resultado em sua própria guia. Ali o KillerBench só olha: lista o que verificou, diz a causa quando a encontra e oferece o reparo adequado.",
+    "A página de uma área lista os reparos abaixo das verificações. Eles servem para o que não tem uma verificação própria, como esvaziar toda a fila de impressão ou dar a letra a uma unidade. Um reparo olha primeiro, diz o que mudaria e só muda depois que você clica em <strong>Corrigir agora</strong>.",
+    "Um reparo que foi interrompido, ou que espera uma reinicialização, fica no topo do Histórico em <strong>Reparos inacabados</strong>. <strong>Verificar de novo</strong> olha para ele sem reparar nada. <strong>Fechar o registro</strong> permite executar o mesmo reparo outra vez."
+  ],
+  "ru": [
+    "Поиск находит и повседневные проблемы, например принтер не в сети или постоянно обрывающийся Wi-Fi. Введите, что не так, и откройте результат в отдельной вкладке. Там KillerBench только смотрит: перечисляет, что проверил, называет причину, если находит ее, и предлагает подходящее исправление.",
+    "На странице области под проверками перечислены ее исправления. Они нужны для того, у чего нет своей проверки, например чтобы очистить всю очередь печати или назначить диску букву. Исправление сначала смотрит, говорит, что оно изменит, и меняет это только после нажатия <strong>Исправить сейчас</strong>.",
+    "Исправление, которое было прервано или ждет перезагрузки, стоит вверху раздела «История» под заголовком <strong>Незавершенные исправления</strong>. <strong>Проверить снова</strong> смотрит на него, ничего не исправляя. <strong>Закрыть запись</strong> позволяет снова запустить то же исправление."
+  ],
+  "sl": [
+    "Iskanje najde tudi vsakdanje težave, na primer tiskalnik brez povezave ali Wi-Fi, ki se stalno prekinja. Vpišite, kaj je narobe, in odprite zadetek na svojem zavihku. KillerBench tam samo pogleda: našteje, kaj je preveril, pove vzrok, če ga najde, in ponudi ustrezno popravilo.",
+    "Stran področja pod preverjanji našteje svoja popravila. Namenjena so stvarem, ki nimajo svojega preverjanja, na primer praznjenju celotne tiskalne vrste ali dodelitvi črke pogonu. Popravilo najprej pogleda, pove, kaj bi spremenilo, in to spremeni šele, ko pritisnete <strong>Popravi zdaj</strong>.",
+    "Popravilo, ki je bilo prekinjeno ali čaka na vnovični zagon, stoji na vrhu Zgodovine pod naslovom <strong>Nedokončana popravila</strong>. <strong>Preveri znova</strong> ga pogleda, ne da bi kaj popravilo. <strong>Zapri zapis</strong> omogoči, da se isto popravilo znova zažene."
+  ],
+  "sv": [
+    "Sökningen hittar även vardagliga problem, som en skrivare som är offline eller Wi-Fi som ständigt bryts. Skriv vad som är fel och öppna träffen på en egen flik. KillerBench tittar bara där: det listar vad det kontrollerade, anger orsaken när den hittas och erbjuder den reparation som passar.",
+    "En områdessida visar sina reparationer under kontrollerna. De är till för sådant som inte har någon egen kontroll, som att tömma hela utskriftskön eller ge en enhet dess bokstav. En reparation tittar först, säger vad den skulle ändra och ändrar det först när du trycker på <strong>Åtgärda nu</strong>.",
+    "En reparation som avbröts, eller som väntar på en omstart, står överst i Historik under <strong>Oavslutade reparationer</strong>. <strong>Kontrollera igen</strong> tittar på den utan att reparera något. <strong>Stäng posten</strong> gör att samma reparation kan köras igen."
+  ],
+  "tr": [
+    "Arama, çevrimdışı bir yazıcı ya da sürekli kopan Wi-Fi gibi günlük sorunları da bulur. Neyin yanlış olduğunu yazın ve sonucu kendi sekmesinde açın. KillerBench orada yalnızca bakar: neleri kontrol ettiğini listeler, nedeni bulursa söyler ve uygun onarımı önerir.",
+    "Bir alan sayfası, onarımlarını kontrollerinin altında listeler. Bunlar, tüm yazdırma kuyruğunu boşaltmak ya da bir sürücüye harf vermek gibi kendi kontrolü olmayan işler içindir. Onarım önce bakar, neyi değiştireceğini söyler ve ancak <strong>Şimdi düzelt</strong> düğmesine bastıktan sonra değiştirir.",
+    "Yarıda kesilen veya yeniden başlatma bekleyen bir onarım, Geçmiş'in en üstünde <strong>Tamamlanmamış onarımlar</strong> altında durur. <strong>Tekrar kontrol et</strong> hiçbir şeyi onarmadan ona bakar. <strong>Kaydı kapat</strong> aynı onarımın yeniden çalışmasını sağlar."
+  ],
+  "uk": [
+    "Пошук знаходить і повсякденні проблеми, наприклад принтер не в мережі або Wi-Fi, що постійно обривається. Введіть, що не так, і відкрийте результат в окремій вкладці. Там KillerBench лише дивиться: перелічує, що перевірив, називає причину, якщо знаходить її, і пропонує відповідне виправлення.",
+    "На сторінці області під перевірками перелічено її виправлення. Вони потрібні для того, що не має власної перевірки, наприклад щоб очистити всю чергу друку або призначити диску літеру. Виправлення спочатку дивиться, каже, що воно змінить, і змінює це лише після натискання <strong>Виправити зараз</strong>.",
+    "Виправлення, яке було перервано або чекає на перезапуск, стоїть угорі розділу «Історія» під заголовком <strong>Незавершені виправлення</strong>. <strong>Перевірити знову</strong> дивиться на нього, нічого не виправляючи. <strong>Закрити запис</strong> дає змогу знову запустити те саме виправлення."
+  ],
+  "ur": [
+    "تلاش روزمرہ کے مسائل بھی ڈھونڈتی ہے، جیسے آف لائن پرنٹر یا بار بار کٹنے والا Wi-Fi۔ لکھیں کہ کیا خرابی ہے اور نتیجہ اس کے اپنے ٹیب میں کھولیں۔ KillerBench وہاں صرف دیکھتا ہے: جو جانچا اس کی فہرست دیتا ہے، وجہ ملے تو بتاتا ہے، اور موزوں مرمت پیش کرتا ہے۔",
+    "حصے کا صفحہ اپنی جانچوں کے نیچے اپنی مرمتیں دکھاتا ہے۔ یہ ان چیزوں کے لیے ہیں جن کی اپنی کوئی جانچ نہیں، جیسے پوری پرنٹ قطار خالی کرنا یا کسی ڈرائیو کو اس کا حرف دینا۔ مرمت پہلے دیکھتی ہے، بتاتی ہے کہ وہ کیا بدلے گی، اور <strong>ابھی درست کریں</strong> دبانے کے بعد ہی اسے بدلتی ہے۔",
+    "جو مرمت بیچ میں رک گئی یا ری اسٹارٹ کی منتظر ہے، وہ تاریخ میں سب سے اوپر <strong>نامکمل مرمتیں</strong> کے تحت ہوتی ہے۔ <strong>دوبارہ جانچیں</strong> کچھ مرمت کیے بغیر اسے دیکھتا ہے۔ <strong>ریکارڈ بند کریں</strong> اسی مرمت کو دوبارہ چلنے دیتا ہے۔"
+  ],
+  "vi": [
+    "Tìm kiếm cũng tìm được các sự cố thường ngày, như máy in ngoại tuyến hay Wi-Fi liên tục bị ngắt. Nhập điều đang gặp trục trặc và mở kết quả trong thẻ riêng. Ở đó KillerBench chỉ xem: liệt kê những gì đã kiểm tra, nêu nguyên nhân khi tìm thấy và đề xuất cách sửa phù hợp.",
+    "Trang của một lĩnh vực liệt kê các sửa chữa bên dưới các kiểm tra. Chúng dành cho những việc không có kiểm tra riêng, như xóa toàn bộ hàng đợi in hay gán ký tự cho một ổ đĩa. Một sửa chữa sẽ xem trước, cho biết sẽ thay đổi gì và chỉ thay đổi sau khi bạn nhấn <strong>Sửa bây giờ</strong>.",
+    "Sửa chữa bị gián đoạn hoặc đang chờ khởi động lại nằm ở đầu Lịch sử, dưới mục <strong>Sửa chữa chưa hoàn tất</strong>. <strong>Kiểm tra lại</strong> xem nó mà không sửa gì. <strong>Đóng bản ghi</strong> cho phép chạy lại cùng một sửa chữa."
+  ],
+  "zh-cn": [
+    "搜索也能找到日常问题，例如打印机脱机或 Wi-Fi 经常断开。输入出了什么问题，然后在单独的标签页中打开结果。KillerBench 在那里只查看：列出检查过的内容，找到原因时会指出，并提供合适的修复。",
+    "领域页面在检查下方列出其修复。它们用于没有单独检查的事项，例如清空整个打印队列或为驱动器分配盘符。修复会先查看，说明将更改什么，只有在你按下<strong>立即修复</strong>后才会更改。",
+    "中断的修复或等待重启的修复，会显示在历史记录顶部的<strong>未完成的修复</strong>下。<strong>重新检查</strong>只查看，不修复任何内容。<strong>关闭记录</strong>后，同一修复可以再次运行。"
+  ],
+  "zh": [
+    "搜尋也能找到日常問題，例如印表機離線或 Wi-Fi 經常斷線。輸入出了什麼問題，然後在單獨的分頁中開啟結果。KillerBench 在那裡只查看：列出檢查過的內容，找到原因時會指出，並提供合適的修復。",
+    "領域頁面在檢查下方列出其修復。它們用於沒有單獨檢查的事項，例如清空整個列印佇列或為磁碟機指派代號。修復會先查看，說明將變更什麼，只有在你按下<strong>立即修正</strong>後才會變更。",
+    "中斷的修復或等待重新啟動的修復，會顯示在歷程記錄頂端的<strong>未完成的修復</strong>下。<strong>重新檢查</strong>只查看，不修復任何內容。<strong>關閉記錄</strong>後，同一項修復可以再次執行。"
+  ]
+  });
+
   add(["win_finish", "win_topic"], {
   "ar": ["عند انتهائه، يحل <strong>التقرير المقروء</strong> محلها.", "يشرح <a href=\"#workspace\">مساحة العمل</a> الأقسام والمخرجات والاختصارات."],
   "bn": ["শেষ হলে তার জায়গায় <strong>পাঠযোগ্য রিপোর্ট</strong> আসে।", "<a href=\"#workspace\">ওয়ার্কস্পেস</a> বিভাগ, আউটপুট ও শর্টকাট ব্যাখ্যা করে।"],

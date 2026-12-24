@@ -18,7 +18,7 @@ Object.assign(I18N["ur"] || (I18N["ur"] = {}), {
   "shortcut_Str_ExportReport": "رپورٹ برآمد کریں",
   "shortcut_Str_ExportActivityHint": "محفوظ رکھی گئی سیشن سرگرمی کو TXT، CSV یا HTML میں برآمد کریں (زیادہ سے زیادہ 150 اندراجات)",
   "shortcut_Str_AutomationProperties_Name_Filter_evidence": "شواہد فلٹر کریں",
-  "shortcut_Str_Search_All": "ٹولز اور شواہد تلاش کریں",
+  "shortcut_Str_Search_All": "مسائل، ٹولز، شواہد تلاش کریں",
   "shortcut_Str_Settings_Title": "ایپ کی ترتیبات",
   "shortcut_Str_Theme_FilmGrain": "فلمی دانے",
   "shortcut_Str_KS_ThisList": "کی بورڈ شارٹ کٹس",

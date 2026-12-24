@@ -18,7 +18,7 @@ Object.assign(I18N["id"] || (I18N["id"] = {}), {
   "shortcut_Str_ExportReport": "Ekspor laporan",
   "shortcut_Str_ExportActivityHint": "Ekspor aktivitas sesi yang disimpan sebagai TXT, CSV, atau HTML (hingga 150 entri)",
   "shortcut_Str_AutomationProperties_Name_Filter_evidence": "Saring bukti",
-  "shortcut_Str_Search_All": "Cari alat dan bukti",
+  "shortcut_Str_Search_All": "Cari masalah, alat, bukti",
   "shortcut_Str_Settings_Title": "Pengaturan Aplikasi",
   "shortcut_Str_Theme_FilmGrain": "Butiran Film",
   "shortcut_Str_KS_ThisList": "Pintasan keyboard",

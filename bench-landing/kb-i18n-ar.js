@@ -18,7 +18,7 @@ Object.assign(I18N["ar"] || (I18N["ar"] = {}), {
   "shortcut_Str_ExportReport": "تصدير التقرير",
   "shortcut_Str_ExportActivityHint": "تصدير نشاط الجلسة المحتفظ به بصيغة TXT أو CSV أو HTML (حتى 150 إدخالًا)",
   "shortcut_Str_AutomationProperties_Name_Filter_evidence": "تصفية الأدلة",
-  "shortcut_Str_Search_All": "البحث في الأدوات والأدلة",
+  "shortcut_Str_Search_All": "البحث في المشكلات والأدوات والأدلة",
   "shortcut_Str_Settings_Title": "إعدادات التطبيق",
   "shortcut_Str_Theme_FilmGrain": "حبيبات الفيلم",
   "shortcut_Str_KS_ThisList": "اختصارات لوحة المفاتيح",

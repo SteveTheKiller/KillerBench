@@ -18,7 +18,7 @@ Object.assign(I18N["fa"] || (I18N["fa"] = {}), {
   "shortcut_Str_ExportReport": "صادر کردن گزارش",
   "shortcut_Str_ExportActivityHint": "فعالیت نگه‌داری‌شده نشست را به‌صورت TXT، CSV یا HTML صادر کنید (تا 150 ورودی)",
   "shortcut_Str_AutomationProperties_Name_Filter_evidence": "فیلتر شواهد",
-  "shortcut_Str_Search_All": "جست‌وجوی ابزارها و شواهد",
+  "shortcut_Str_Search_All": "جست‌وجوی مشکل‌ها، ابزارها و شواهد",
   "shortcut_Str_Settings_Title": "تنظیمات برنامه",
   "shortcut_Str_Theme_FilmGrain": "دانه فیلم",
   "shortcut_Str_KS_ThisList": "میان‌برهای صفحه‌کلید",
