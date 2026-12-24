@@ -110,6 +110,11 @@ internal static class Program
                 LocaleWiringChecks.Run();
                 return 0;
             }
+            if (args is ["--only", "windows-mtu"])
+            {
+                WindowsMtuDispatchChecks.RunAsync().GetAwaiter().GetResult();
+                return 0;
+            }
             if (args is ["--only", "right-to-left-pins"])
             {
                 RightToLeftPinChecks.Run();

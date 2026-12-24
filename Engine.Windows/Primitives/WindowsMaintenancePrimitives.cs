@@ -337,15 +337,22 @@ public sealed class WindowsInterfaceMtuProbe : IProbePrimitive
             : PrimitiveResult.Unavailable("MTU output was not recognized."));
 }
 
-/// <summary>Sets the MTU of one interface through Set-NetIPInterface with a persistent store.</summary>
+/// <summary>
+/// Sets the MTU of one interface, first the stored value and then the active one. Windows has no stored entry for an interface that nobody
+/// ever changed. Set-NetIPInterface only changes an entry that exists, so the stored value goes through netsh, which also makes one.
+/// </summary>
 public sealed class WindowsInterfaceMtuSetAction : IActionPrimitive
 {
     private readonly Func<string, CancellationToken, string[], Task<ToolResult>> runCommand;
+    private readonly Func<string[], CancellationToken, Task<ToolResult>> runNetsh;
 
-    public WindowsInterfaceMtuSetAction() : this(WindowsNetAdapterPrimitives.RunAsync) { }
+    public WindowsInterfaceMtuSetAction() : this(WindowsNetAdapterPrimitives.RunAsync, (arguments, token) => NativeTool.RunAsync("netsh.exe", arguments, token: token)) { }
 
-    public WindowsInterfaceMtuSetAction(Func<string, CancellationToken, string[], Task<ToolResult>> runCommand) =>
+    public WindowsInterfaceMtuSetAction(Func<string, CancellationToken, string[], Task<ToolResult>> runCommand, Func<string[], CancellationToken, Task<ToolResult>> runNetsh)
+    {
         this.runCommand = runCommand ?? throw new ArgumentNullException(nameof(runCommand));
+        this.runNetsh = runNetsh ?? throw new ArgumentNullException(nameof(runNetsh));
+    }
 
     public string Name => "netip.mtu-set";
     public IReadOnlyList<PrimitiveParameter> Parameters { get; } =
@@ -353,13 +360,22 @@ public sealed class WindowsInterfaceMtuSetAction : IActionPrimitive
     public RecipeRisk Risk => RecipeRisk.Persistent;
     public bool RequiresElevation => true;
     private const string Script = "$ErrorActionPreference='Stop';$ProgressPreference='SilentlyContinue';" +
-        "& { param([string]$name,[string]$family,[int]$mtu,[string]$store) Set-NetIPInterface -InterfaceAlias $name -AddressFamily $family -NlMtuBytes $mtu -PolicyStore $store -ErrorAction Stop; 'Set' }";
+        "& { param([string]$name,[string]$family,[int]$mtu) Set-NetIPInterface -InterfaceAlias $name -AddressFamily $family -NlMtuBytes $mtu -PolicyStore ActiveStore -ErrorAction Stop; 'Set' }";
+    // netsh takes a name or a number, and an interface can be named "7".
+    private const string NumberScript = "$ErrorActionPreference='Stop';$ProgressPreference='SilentlyContinue';" +
+        "& { param([string]$name,[string]$family) $i=@(Get-NetIPInterface -InterfaceAlias $name -AddressFamily $family -ErrorAction Stop); if($i.Count -ne 1){throw 'Exact interface not found.'}; [string]$i[0].InterfaceIndex }";
 
     public async Task<ActionResult> ExecuteAsync(IReadOnlyDictionary<string, string> parameters, TimeSpan timeout, IProgress<string>? progress, CancellationToken token)
     {
         ArgumentNullException.ThrowIfNull(parameters);
         if (!OperatingSystem.IsWindows()) return new ActionResult(false, false, "", "Interface changes require Windows.");
         string name = parameters["name"], family = parameters.GetValueOrDefault("family") ?? "IPv6", mtu = parameters["mtu"];
+        ToolResult found;
+        try { found = await runCommand(NumberScript, token, [name, family]).ConfigureAwait(false); }
+        catch (OperationCanceledException) { return new ActionResult(false, false, "", "Stopped before the MTU was changed."); }
+        catch (Exception error) when (error is IOException or System.ComponentModel.Win32Exception or InvalidOperationException) { return new ActionResult(false, false, "", "The interface could not be read: " + error.Message); }
+        if (found.ExitCode != 0 || found.TimedOut || found.Truncated || !uint.TryParse(found.Output.Trim(), NumberStyles.None, CultureInfo.InvariantCulture, out uint number))
+            return new ActionResult(false, false, (found.Output + "\n" + found.Error).Trim(), "The interface could not be read, so its MTU was not changed.");
         var evidence = new List<string>();
         bool dispatched = false;
         foreach (string store in new[] { "PersistentStore", "ActiveStore" })
@@ -371,7 +387,8 @@ public sealed class WindowsInterfaceMtuSetAction : IActionPrimitive
             ToolResult result;
             try
             {
-                result = await runCommand(Script, token, [name, family, mtu, store]).ConfigureAwait(false);
+                result = store == "ActiveStore" ? await runCommand(Script, token, [name, family, mtu]).ConfigureAwait(false)
+                    : await runNetsh(["interface", family.ToLowerInvariant(), "set", "subinterface", number.ToString(CultureInfo.InvariantCulture), "mtu=" + mtu, "store=persistent"], token).ConfigureAwait(false);
             }
             catch (OperationCanceledException)
             {
@@ -384,7 +401,7 @@ public sealed class WindowsInterfaceMtuSetAction : IActionPrimitive
             evidence.Add(result.Output + (string.IsNullOrWhiteSpace(result.Error) ? "" : "\n" + result.Error));
             if (result.TimedOut)
                 return new ActionResult(true, false, string.Join("\n", evidence), store + " timed out; its completion is unknown.") { TimedOut = true };
-            if (result.ExitCode != 0 || result.Truncated || result.Output.Trim() != "Set")
+            if (result.ExitCode != 0 || result.Truncated || store == "ActiveStore" && result.Output.Trim() != "Set")
                 return new ActionResult(true, false, string.Join("\n", evidence), store + " was not confirmed complete; reconcile native state before another write.");
             evidence.Add(store + ": completed.");
         }
