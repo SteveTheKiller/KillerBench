@@ -1,7 +1,10 @@
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
+using System.Windows.Media;
+using KillerBench.Services;
 using KillerBench.Shell;
+using KillerFamily.Accessibility;
 using static BenchWindow;
 
 /// <summary>The repairs that no check has, in the window: where they are found, that they look first, and that only what a person confirmed is changed.</summary>
@@ -15,6 +18,7 @@ internal static class RepairPageChecks
         return BenchWindow.Run(desk, window =>
         {
             InItsArea(window, desk);
+            SmallHeadings(window);
             Looks(window, desk);
             Asks(window, desk);
             FixesThatOne(window, desk);
@@ -53,6 +57,42 @@ internal static class RepairPageChecks
         Open(window, "drive letter", "Assign a drive letter");
         Expect(Named<ListBox>(window, "CheckTabs").Items.Cast<CheckTab>().Count(tab => tab.Title == "Assign a drive letter") == 1, "And opens the same tab.");
         Expect(desk.Seen.Count == 0 && desk.Changed.Count == 0, "Up to here nothing was read.");
+    }
+
+    // Trash Polka's own red is hard to read on its ink at this size, so the small headings are lighter there. The page's title stays red,
+    // and every other theme and accent keeps one color for both. Under a Windows contrast theme all of them take the system's color.
+    private static void SmallHeadings(MainWindow window)
+    {
+        Color Of(TextBlock text) => ((SolidColorBrush)text.Foreground).Color;
+        string Colors()
+        {
+            Pump(50);
+            var small = Find<TextBlock>(Named<Panel>(window, "PageBody")).Concat(Find<TextBlock>(Named<Panel>(window, "PageMore"))).Where(text => text is { FontSize: 13, IsVisible: true, Margin.Bottom: 5 or 6 } && text.FontWeight == FontWeights.SemiBold).ToArray();
+            Expect(small.Length >= 5,"The page has small headings: " + string.Join(", ", small.Select(text => text.Text)));
+            return Of(Named<TextBlock>(window, "CategoryTitle")) + " and " + string.Join(", ", small.Select(Of).Distinct());
+        }
+        var (theme, accent) = (ThemeManager.Current, ThemeManager.AccentChoiceFor(Theme.TrashPolka));
+        try
+        {
+            ThemeManager.Apply(Theme.TrashPolka);
+            foreach (var one in Enum.GetValues<Accent>())
+            {
+                ThemeManager.ApplyAccent(Theme.TrashPolka, one);
+                string own = ((SolidColorBrush)window.FindResource("PrimaryBrush")).Color.ToString();
+                Same("the title and the small headings of Trash Polka in " + one, one == Accent.Red ? "#FFD7263D and #FFFF5A63" : own + " and " + own, Colors());
+            }
+            ThemeManager.ApplyAccent(Theme.TrashPolka, Accent.Red);
+            HighContrastResources.Refresh(true, Brushes.White, Brushes.Black, Brushes.Navy, Brushes.White);
+            try { Same("both under a contrast theme", Brushes.Navy + " and " + Brushes.Navy, Colors()); }
+            finally { HighContrastResources.Refresh(false, Brushes.White, Brushes.Black, Brushes.Navy, Brushes.White); }
+            foreach (var other in Enum.GetValues<Theme>().Where(one => one != Theme.TrashPolka))
+            {
+                ThemeManager.Apply(other);
+                string own = ((SolidColorBrush)window.FindResource("PrimaryBrush")).Color.ToString();
+                Same("the title and the small headings of " + other, own + " and " + own, Colors());
+            }
+        }
+        finally { ThemeManager.ApplyAccent(Theme.TrashPolka, accent); ThemeManager.Apply(theme); Pump(50); }
     }
 
     private static void Looks(MainWindow window, FakeDesk desk)

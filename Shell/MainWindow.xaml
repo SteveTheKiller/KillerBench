@@ -36,6 +36,13 @@
         <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
         <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBoxItem"><Border Padding="{TemplateBinding Padding}" Background="Transparent"><ContentPresenter/></Border></ControlTemplate></Setter.Value></Setter>
       </Style>
+      <Style x:Key="SmallHeading" TargetType="TextBlock">
+        <Setter Property="Foreground" Value="{DynamicResource SmallHeadingBrush}"/>
+        <Style.Triggers>
+          <!-- A Windows contrast theme replaces PrimaryBrush and not this color. -->
+          <Trigger Property="a11y:HighContrastResources.IsActive" Value="True"><Setter Property="Foreground" Value="{DynamicResource PrimaryBrush}"/></Trigger>
+        </Style.Triggers>
+      </Style>
       <!-- Sidebar tab: the same face as an area's, so Home, the areas and History read as one column of tabs. -->
       <Style x:Key="SideNavButton" TargetType="Button">
         <Setter Property="Height" Value="32"/><Setter Property="Padding" Value="11,0"/><Setter Property="FontSize" Value="13"/><Setter Property="Cursor" Value="Hand"/>

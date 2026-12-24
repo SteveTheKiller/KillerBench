@@ -1,9 +1,11 @@
 using Avalonia.Automation;
 using Avalonia.Controls;
+using Avalonia.Media;
 using Avalonia.VisualTree;
 using KillerBench;
 using KillerBench.Engine.Core.Checks;
 using KillerBench.Engine.Linux;
+using KillerBench.Services;
 using KillerBench.Shell;
 using static ScanChecks;
 
@@ -17,6 +19,7 @@ internal static class RepairChecks
         var before = Desk.Current;
         try
         {
+            SmallHeadings(real);
             await ClockAsync(real, Path.Combine(folder, "clock"));
             await PickAsync(real, Path.Combine(folder, "pick"));
             await EndsAsync(real, Path.Combine(folder, "ends"));
@@ -43,6 +46,43 @@ internal static class RepairChecks
             Desk.Current = before;
             Directory.Delete(folder, true);
         }
+    }
+
+    // Trash Polka's own red is hard to read on its ink at this size, so the small headings are lighter there, as on Windows. The page's
+    // title stays red, and every other theme and accent keeps one color for both.
+    private static void SmallHeadings(RealWindow real)
+    {
+        real.Click(Row(real.Named<ListBox>("CategoryList"), "Network"));
+        real.Named<ListBox>("CheckTabs").SelectedIndex = 0;
+        real.Settle();
+        real.Click(Button(real, "Turn on clock sync"));
+        Color Of(TextBlock text) => text.Foreground is ISolidColorBrush brush ? brush.Color : throw new Exception("\"" + text.Text + "\" has no plain color.");
+        string Shown()
+        {
+            real.Settle();
+            var small = new[] { "PageBody", "PageMore" }.SelectMany(host => real.Named<StackPanel>(host).GetVisualDescendants().OfType<TextBlock>())
+                .Where(text => text.IsEffectivelyVisible && text is { FontSize: 13, FontWeight: FontWeight.SemiBold, Margin.Bottom: 5 or 6 }).ToArray();
+            True(small.Length >= 4,"the page has small headings: " + string.Join(", ", small.Select(text => text.Text)));
+            return Of(real.Named<TextBlock>("CategoryTitle")) + " and " + string.Join(", ", small.Select(Of).Distinct());
+        }
+        var (theme, accent) = (ThemeManager.Current, ThemeManager.AccentChoiceFor(Theme.TrashPolka));
+        try
+        {
+            foreach (var one in Enum.GetValues<Theme>())
+            {
+                ThemeManager.Apply(one);
+                foreach (var color in one == Theme.TrashPolka ? Enum.GetValues<Accent>() : [accent])
+                {
+                    if (one == Theme.TrashPolka) ThemeManager.ApplyAccent(one, color);
+                    bool red = one == Theme.TrashPolka && color == Accent.Red;
+                    real.Settle();
+                    var title = Of(real.Named<TextBlock>("CategoryTitle"));
+                    Same(red ? Color.Parse("#D7263D") + " and " + Color.Parse("#FF5A63") : title + " and " + title, Shown(), "the title and the small headings of " + one + " in " + color);
+                    if (red) real.Shoot("r0-headings");
+                }
+            }
+        }
+        finally { ThemeManager.ApplyAccent(Theme.TrashPolka, accent); ThemeManager.Apply(theme); real.Settle(); }
     }
 
     // Nothing to pick, one password, and Home knows about it afterward.

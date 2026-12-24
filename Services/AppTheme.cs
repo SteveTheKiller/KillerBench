@@ -74,6 +74,9 @@ namespace KillerBench.Services
             ThemeManager.Mirror(d, "ReportMetricBrush", "PaneBrush");
             // A closed sidebar tab's title. Windows 98 wrote every tab's title in black, and gray is hard to read on its gray.
             ThemeManager.Mirror(d, "SideTabTextBrush", theme == Theme.SE98 ? "TextBrush" : "MutedTextBrush");
+            // The small headings on a page. Trash Polka's own red is hard to read on its ink at that size, so they are lighter there.
+            if (theme == Theme.TrashPolka && accent == Accent.Red) d["SmallHeadingBrush"] = Frozen(Color.FromRgb(0xFF, 0x5A, 0x63));
+            ThemeManager.Mirror(d, "SmallHeadingBrush", "PrimaryBrush");
             // The room for the search box's icon. A text box counts its padding twice, except on 98SE, which takes only what one side has over the other.
             d["TitleSearchPadding"] = theme == Theme.SE98 ? new Thickness(26, 5, 8, 5) : new Thickness(12, 0, 4, 0);
             ApplyConsoleTokens(d);
