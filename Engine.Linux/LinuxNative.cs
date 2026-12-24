@@ -51,7 +51,7 @@ internal static partial class LinuxNative
     internal static DiskSpace SpaceOf(string mountPoint)
     {
         if (ReadSpace(mountPoint, out var space) != 0) throw Failed(mountPoint);
-        return new(space.Blocks * space.FragmentSize, space.AvailableBlocks * space.FragmentSize, space.Files, space.AvailableFiles);
+        return new(space.Blocks * space.FragmentSize, space.AvailableBlocks * space.FragmentSize, space.Files, space.AvailableFiles) { Free = space.FreeBlocks * space.FragmentSize };
     }
 
     internal static FileFacts? FactsOf(string path)

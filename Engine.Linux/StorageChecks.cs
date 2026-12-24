@@ -43,7 +43,7 @@ internal static partial class StorageChecks
                 int before = found.Count;
                 if (space.Available < space.Total * LowShare && space.Available < LowBytes) found.Found(disk.Point, detail: room);
                 else if (space.FileEntries > 0 && space.FreeFileEntries < space.FileEntries * FewEntriesShare) found.Found(disk.Point, detail: room + ", but almost no room for more files");
-                rooms.Add(new(disk.Point, space.Total - Math.Min(space.Available, space.Total), space.Total) { IsFull = found.Count > before });
+                rooms.Add(new(disk.Point, space.Total - Math.Min(space.Free, space.Total), space.Total) { IsFull = found.Count > before });
             });
         var result = found.Result($"Every disk has room left.{main}", names => $"These are almost full: {names}.", $"See what takes the room, for example with the program Disk Usage, and empty the trash.");
         return Task.FromResult(result with { Disks = rooms.Count > 0 ? [.. rooms.OrderByDescending(room => room.IsFull)] : null });

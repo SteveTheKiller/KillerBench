@@ -90,7 +90,11 @@ public sealed record FileFacts(long Size, uint Owner, DateTimeOffset Modified)
 }
 
 /// <summary>Room on a file system. Available is what a normal account can still use. FileEntries is 0 where the file system has no limit.</summary>
-public sealed record DiskSpace(ulong Total, ulong Available, ulong FileEntries, ulong FreeFileEntries);
+public sealed record DiskSpace(ulong Total, ulong Available, ulong FileEntries, ulong FreeFileEntries)
+{
+    /// <summary>What no file uses. It is more than what is available where the disk keeps some of it for root.</summary>
+    public ulong Free { get => Math.Max(field, Available); init; }
+}
 
 /// <summary>A question that couldn't be answered. The message is shown to the person.</summary>
 public sealed class IncompleteException(string message) : Exception(message)
