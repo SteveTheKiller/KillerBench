@@ -19,8 +19,7 @@ public sealed class HelperTasks(ILinuxSystem system, string folder)
             {
                 HelperTask.Deeper => new(HelperReplyKind.Scan) { Scan = await LinuxScan.RunAsync([.. (request.Checks ?? []).Select(name => LinuxChecks.Find(name) ?? throw new HelperRefusedException("There is no check with this name."))], system, token: token).ConfigureAwait(false) },
                 HelperTask.Records => new(HelperReplyKind.Records) { Records = Open() },
-                // A repair that waited for a restart and is proven now is closed by the look itself, so what is still open comes after it.
-                HelperTask.Review => new(HelperReplyKind.Review) { Text = (await Review().CheckAsync(Record(request), token: token).ConfigureAwait(false)).Detail, Records = [.. Open().Where(open => open.Id == request.Record)] },
+                HelperTask.Review => await ReviewAsync(request, token).ConfigureAwait(false),
                 HelperTask.Close => new(HelperReplyKind.Closed) { Closed = await Review().CloseAsync(Record(request) with { Fingerprint = request.Fingerprint ?? throw new HelperRefusedException("That isn't the name of a repair record.") }, token).ConfigureAwait(false) },
                 HelperTask.Preview => new(HelperReplyKind.Preview) { Preview = await PreviewAsync(request, token).ConfigureAwait(false) },
                 HelperTask.Repair => await RepairAsync(request, progress, token).ConfigureAwait(false),
@@ -35,6 +34,26 @@ public sealed class HelperTasks(ILinuxSystem system, string folder)
     internal IReadOnlyList<RecordAnswer> Open() => [.. store.ListOpen().Select(repair => new RecordAnswer(repair.Id, repair.State, repair.Fingerprint, repair.InUse) { Repair = repair.Identity?.RecipeId, Target = repair.Identity?.Target, StartedUtc = repair.StartedUtc })];
 
     private OpenRepair Record(HelperRequest request) => store.ListOpen().FirstOrDefault(repair => repair.Id == request.Record) ?? throw new HelperRefusedException("This record isn't open anymore.");
+
+    // Looks at an open repair again. Its record is open because the proof was missing, so the proof is what counts now, and not the first look.
+    private async Task<HelperReply> ReviewAsync(HelperRequest request, CancellationToken token)
+    {
+        var record = Record(request);
+        var seen = await Review().CheckAsync(record, token: token).ConfigureAwait(false);
+        var (status, text) = (CheckStatus.Incomplete, seen.Detail);
+        if (seen.Now is { Outcome: RecipeRunOutcome.Repaired }) status = CheckStatus.Healthy;
+        // While it waits for a restart, what is seen now can still change.
+        else if (seen.Now is not null && record.State != OpenRepairState.WaitsForRestart && record.Identity is { } identity && LinuxRepairs.Find(identity.RecipeId) is { } repair)
+        {
+            var proof = new RepairProbe(repair.Id, [], (target, stop) => repair.Steps.Proof(system, target ?? "", stop));
+            var found = await proof.ObserveAsync(identity.Target is { } target ? new Dictionary<string, string> { ["target"] = target } : [], repair.Patience, token).ConfigureAwait(false);
+            var evaluation = Expectation.Evaluate(LinuxCheck.Expect(), found);
+            status = LinuxScan.StatusOf(found, evaluation);
+            text = status == CheckStatus.Incomplete ? found.Error ?? evaluation.Detail : evaluation.Detail;
+        }
+        // A repair that waited for a restart and is proven now is closed by the look itself, so what is still open comes after it.
+        return new(HelperReplyKind.Review) { Text = text, Status = status, Records = [.. Open().Where(open => open.Id == request.Record)] };
+    }
 
     // Without anything picked yet, it lists what can be.
     private async Task<RepairPreview> PreviewAsync(HelperRequest request, CancellationToken token)

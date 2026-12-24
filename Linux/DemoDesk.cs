@@ -72,6 +72,8 @@ internal class DemoDesk : Desk
         return new(HelperEnd.Answered) { Reply = new(HelperReplyKind.Repair) { Repair = new(repair.Id, RecipeRunOutcome.Repaired, "Verified: " + repair.Scope + ".", false) } };
     }
 
+    internal override Task<(IReadOnlyList<RecordAnswer> Own, bool System)> OpenRepairsAsync() => Task.FromResult<(IReadOnlyList<RecordAnswer>, bool)>(([], false));
+
     protected virtual CheckResult Result(LinuxCheck check)
     {
         CheckResult Is(CheckStatus status, string detail, string? next = null, params string[] repairs) =>

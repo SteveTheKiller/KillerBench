@@ -109,6 +109,7 @@ public partial class MainWindow : Window
         RefreshCheckTabTitles();
         ShowCurrentArea();
         RefreshSessionHistory();
+        BuildOpenRepairs();
         if (CheckTabs.SelectedItem is CheckTab open) BuildCheckPage(open);
         RefreshWorkflowReportLanguage();
         RefreshWorkspaceToolbarLanguage();

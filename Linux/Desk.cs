@@ -35,6 +35,9 @@ internal abstract class Desk
 
     /// <summary>Asks for something that may need the password: a repair, or its record.</summary>
     internal abstract Task<HelperAnswer> AskAsync(HelperRequest request, IProgress<HelperReply> progress, CancellationToken token);
+
+    /// <summary>The person's own repairs that nothing has confirmed, which need no password, and whether there may be some of the system.</summary>
+    internal abstract Task<(IReadOnlyList<RecordAnswer> Own, bool System)> OpenRepairsAsync();
 }
 
 /// <summary>The computer that the window runs on. The checks give it a recorded one, with a helper whose password box is played.</summary>
@@ -70,4 +73,6 @@ internal sealed class RealDesk(ILinuxSystem? computer = null, IHelper? helper = 
 
     internal override Task<HelperAnswer> AskAsync(HelperRequest request, IProgress<HelperReply> progress, CancellationToken token) =>
         Task.Run(() => parts.Value.Hands.AskAsync(request, progress, token), CancellationToken.None);
+
+    internal override Task<(IReadOnlyList<RecordAnswer> Own, bool System)> OpenRepairsAsync() => Task.Run(() => (parts.Value.Hands.Own(), parts.Value.Hands.MayHaveSystemRecords()));
 }

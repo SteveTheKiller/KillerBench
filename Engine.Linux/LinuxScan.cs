@@ -43,19 +43,21 @@ public static class LinuxScan
     /// <summary>The same without asking which repairs fit, for a look that was stopped.</summary>
     internal static CheckResult Row(LinuxCheck check, PrimitiveResult found, Expectation.Evaluation evaluation)
     {
-        var status = evaluation.Verdict switch
-        {
-            ProbeVerdict.Clear => CheckStatus.Healthy,
-            ProbeVerdict.Attention or ProbeVerdict.Repairable => CheckStatus.Problem,
-            ProbeVerdict.Information => found.Value == Evidence.NotPresent ? CheckStatus.NotPresent : CheckStatus.Information,
-            _ => CheckStatus.Incomplete
-        };
+        var status = StatusOf(found, evaluation);
         return new(check.Id, check.Area, check.Title, status, status == CheckStatus.Incomplete ? found.Error ?? evaluation.Detail : evaluation.Detail)
         {
             Items = found.Choices ?? [],
             Next = found.Next
         };
     }
+
+    internal static CheckStatus StatusOf(PrimitiveResult found, Expectation.Evaluation evaluation) => evaluation.Verdict switch
+    {
+        ProbeVerdict.Clear => CheckStatus.Healthy,
+        ProbeVerdict.Attention or ProbeVerdict.Repairable => CheckStatus.Problem,
+        ProbeVerdict.Information => found.Value == Evidence.NotPresent ? CheckStatus.NotPresent : CheckStatus.Information,
+        _ => CheckStatus.Incomplete
+    };
 
     /// <summary>The name the system gives itself, such as "Debian GNU/Linux 13 (trixie)".</summary>
     public static string SystemName(ILinuxSystem system)

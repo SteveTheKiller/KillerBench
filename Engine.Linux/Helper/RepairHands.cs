@@ -33,6 +33,9 @@ public sealed class RepairHands(ILinuxSystem system, IHelper helper, string fold
 
     public HelperAnswer? Missing() => helper.Missing();
 
+    /// <summary>True when the system's own repairs may have left open records, which only root can read. Until the first repair, their folder isn't there.</summary>
+    public bool MayHaveSystemRecords() => system.Exists(HelperPlace.Records);
+
     /// <summary>The command that takes the repair back. It is asked for before the repair. Null when there is no way back or none is needed.</summary>
     public string? Undo(LinuxRepair repair, IReadOnlyDictionary<string, string> options)
     {

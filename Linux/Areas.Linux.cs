@@ -287,6 +287,7 @@ public partial class MainWindow
         RefreshPageVisibility();
         if (page == "Overview") ShowAreaEvidence();
         else SetOutputView();
+        if (page == "History") _ = ShowOpenRepairsAsync();
         // A page switch always lands on the page; details swap in only when something on it is chosen.
         SetOutputOpen(false);
     }

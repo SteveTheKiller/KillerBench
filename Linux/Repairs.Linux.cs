@@ -92,6 +92,8 @@ public partial class MainWindow
         // Said only when it is certain that nothing had started.
         catch (OperationCanceledException) { }
         catch (Exception error) { answer = new(HelperEnd.Lost) { Said = error.Message }; }
+        // It can have left a record or closed one, so the list from before isn't believed anymore.
+        systemRecords = null;
         var run = found with { Fixing = true, Answer = answer };
         var (plan, after) = await CheckAfterAsync(run, stop.Token);
         var report = await RepairReportAsync(run, started, plan, after);

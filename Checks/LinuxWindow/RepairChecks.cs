@@ -22,6 +22,8 @@ internal static class RepairChecks
             await ReinstallAsync(real, Path.Combine(folder, "reinstall"));
             await EveryChangeAsync(real, Path.Combine(folder, "changes"));
             await OwnAsync(real, Path.Combine(folder, "own"));
+            await SystemRecordsAsync(real, Path.Combine(folder, "records"));
+            await OwnRecordsAsync(real, Path.Combine(folder, "own-records"));
         }
         finally
         {
@@ -350,6 +352,128 @@ internal static class RepairChecks
         Recorded(person);
     }
 
+    // Records of the system's repairs belong to root. The window says that they may be there, and asks for the password only when somebody wants to see them.
+    private static async Task SystemRecordsAsync(RealWindow real, string folder)
+    {
+        const string Clock = "Turn on clock sync", Locked = "Repairs of the system that were cut off show only with your password.";
+        var person = Person(LinuxRepairChecks.Off());
+        var root = LinuxRepairChecks.Off().Change(LinuxRepairChecks.Switch, LinuxRepairChecks.SwitchedOn);
+        var helper = Behind(person, root, folder);
+        real.Click(real.Named<Button>("SidebarHistory"));
+        await Listed(real, () => !real.Named<StackPanel>("OpenRepairs").IsVisible, "nothing about unfinished repairs where nothing was ever repaired");
+
+        await CheckAsync(real, "Network", "Clock");
+        real.Click(In(real, Clock));
+        await Shows(real, "Repair available");
+        real.Click(In(real, "Fix it"));
+        // From the first repair on, the helper's folder is there, and nobody but root can look inside.
+        person.Fact(HelperPlace.Records, new(0, 0, default) { Mode = 0x41C0 });
+        real.Click(In(real, "Fix now"));
+        await Shows(real, "Verification incomplete");
+        real.Click(In(real, "Unfinished repairs"));
+        await Listed(real, () => Records(real).Contains(Locked, StringComparison.Ordinal), "the line about the system's repairs");
+        Same("repair", string.Join(",", helper.Asked), "questions for the password after opening History");
+        real.Shoot("r17-locked");
+
+        helper.End = HelperEnd.Dismissed;
+        real.Click(Record(real, "Show them"));
+        await Listed(real, () => Records(real).Contains("No password was entered", StringComparison.Ordinal), "why they still don't show");
+        helper.End = HelperEnd.Answered;
+        real.Click(Record(real, "Show them"));
+        await Listed(real, () => Records(real).Contains(Clock, StringComparison.Ordinal), "the open repair");
+        Same("repair,look,look", string.Join(",", helper.Asked), "questions for the password for the list");
+        Contains(Records(real), "Looking at one of the system and closing it both ask for your password.", "what it says before the next question for the password");
+        Contains(Records(real), "Started ", "when it was started");
+        True(RecordOrNull(real, "Close the record: " + Clock) is null && RecordOrNull(real, "Show them") is null, "a record can't be closed before somebody has looked at it: " + Records(real));
+        real.Shoot("r18-listed");
+
+        // Esc while the password box is open leaves everything as it is.
+        var typed = new TaskCompletionSource();
+        helper.PasswordBox = typed.Task;
+        real.Click(Record(real, "Check again: " + Clock));
+        await Listed(real, () => RecordOrNull(real, "Stop: " + Clock) is not null, "the look that can be stopped");
+        real.Press(Avalonia.Input.Key.Escape);
+        await Listed(real, () => RecordOrNull(real, "Check again: " + Clock) is { IsEnabled: true }, "the card after Esc");
+        True(RecordOrNull(real, "Close the record: " + Clock) is null, "a look that was stopped has seen nothing");
+        helper.PasswordBox = Task.CompletedTask;
+
+        real.Click(Record(real, "Check again: " + Clock));
+        await Listed(real, () => RecordOrNull(real, "Close the record: " + Clock) is not null, "what the look said");
+        Contains(Records(real), "no time server answered", "what is still missing");
+        Contains(Records(real), "Closing repairs nothing. Afterwards the same repair can run again.", "what closing does");
+        real.Shoot("r19-reviewed");
+
+        // Somebody leaves and comes back. The list is still there, and nobody types a password again for it. The look is out of date.
+        real.Click(real.Named<Button>("SidebarHome"));
+        int asked = helper.Asked.Count;
+        real.Click(real.Named<Button>("SidebarHistory"));
+        await Listed(real, () => RecordOrNull(real, "Check again: " + Clock) is not null, "the list after coming back");
+        True(helper.Asked.Count == asked && RecordOrNull(real, "Close the record: " + Clock) is null, "coming back asks for nothing and looks at nothing");
+        root.File("/run/systemd/timesync/synchronized", "");
+        real.Click(Record(real, "Check again: " + Clock));
+        await Listed(real, () => RecordOrNull(real, "Close the record: " + Clock) is not null, "the second look");
+        Contains(Records(real), "Clear\n", "a repair that worked after all");
+        real.Shoot("r20-worked");
+        real.Click(Record(real, "Close the record: " + Clock));
+        await Listed(real, () => Records(real).Contains("No repair is open.", StringComparison.Ordinal), "the list after closing");
+        Contains(real.Named<TextBlock>("StatusLabel").Text ?? "", Clock + ": the record is closed.", "the footer after closing");
+        Same("repair", helper.Asked[^1], "the permission for closing");
+        Same(1, root.Asked.Count(command => command == LinuxRepairChecks.Switch), "changes during all of this");
+        Recorded(person, root);
+
+        // A record that was closed on the command line meanwhile, or changed.
+        person = Person(LinuxRepairChecks.Off());
+        person.Fact(HelperPlace.Records, new(0, 0, default) { Mode = 0x41C0 });
+        root = LinuxRepairChecks.Off().Change(LinuxRepairChecks.Switch, LinuxRepairChecks.SwitchedOn);
+        folder += "-2";
+        helper = Behind(person, root, folder);
+        await CheckAsync(real, "Network", "Clock");
+        real.Click(In(real, Clock));
+        await Shows(real, "Repair available");
+        real.Click(In(real, "Fix it"));
+        real.Click(In(real, "Fix now"));
+        await Shows(real, "Verification incomplete");
+        real.Click(In(real, "Unfinished repairs"));
+        // After a repair the old list isn't believed anymore.
+        await Listed(real, () => Records(real).Contains(Locked, StringComparison.Ordinal), "the line about the system's repairs after another repair");
+        real.Click(Record(real, "Show them"));
+        await Listed(real, () => RecordOrNull(real, "Check again: " + Clock) is not null, "the open repair");
+        Directory.Delete(Path.Combine(folder, "records"), true);
+        real.Click(Record(real, "Check again: " + Clock));
+        await Listed(real, () => Records(real).Contains("This record isn't open anymore.", StringComparison.Ordinal) && RecordOrNull(real, "Check again: " + Clock) is null, "a record that somebody else closed");
+        Recorded(person, root);
+    }
+
+    // The person's own records need no password at any step, and one that can't be read says so and can only be closed.
+    private static async Task OwnRecordsAsync(RealWindow real, string folder)
+    {
+        const string Title = "Move a blocking sign-in file aside: .Xauthority";
+        var person = Person(LinuxPersonalRepairChecks.Movable(moves: false));
+        var helper = Behind(person, new RecordedLinux(), folder);
+        await CheckAsync(real, "Diagnostics", "Sign-in files");
+        real.Click(In(real, "Move a blocking sign-in file aside"));
+        await real.Until(() => Shown(real, "Fix it"), "the look at the file");
+        real.Click(In(real, "Fix it"));
+        real.Click(In(real, "Fix now"));
+        await Shows(real, "Verification incomplete");
+        await File.WriteAllTextAsync(Path.Combine(helper.Own, "records", new string('C', 64) + ".pending.json"), "?");
+        real.Click(In(real, "Unfinished repairs"));
+        await Listed(real, () => RecordOrNull(real, "Check again: " + Title) is not null, "the person's own open repair");
+        True(!Records(real).Contains("password", StringComparison.Ordinal), "nothing says that a password is needed: " + Records(real));
+        Contains(Records(real), "This record can't be read anymore, so nobody can tell what was being repaired.", "a damaged record");
+        True(RecordOrNull(real, "Check again: Damaged record") is null, "a damaged record can't be looked at");
+        real.Click(Record(real, "Check again: " + Title));
+        await Listed(real, () => RecordOrNull(real, "Close the record: " + Title) is not null, "the look without a password");
+        Contains(Records(real), "~/.Xauthority still belongs to another account.", "what the look said");
+        real.Shoot("r21-own-records");
+        real.Click(Record(real, "Close the record: Damaged record"));
+        await Listed(real, () => !Records(real).Contains("Damaged record", StringComparison.Ordinal), "the damaged record after closing");
+        real.Click(Record(real, "Close the record: " + Title));
+        await Listed(real, () => !real.Named<StackPanel>("OpenRepairs").IsVisible, "nothing left when everything is closed");
+        Same(0, helper.Asked.Count, "questions for the password for the person's own records");
+        Recorded(person);
+    }
+
     // ---- The computers ----
 
     private static RecordedLinux Person(RecordedLinux computer)
@@ -400,6 +524,13 @@ internal static class RepairChecks
         real.Click(row);
         real.Click(row.GetVisualDescendants().OfType<Button>().First(button => button.Name == "HistoryFullReport"));
     }
+
+    // The unfinished repairs at the top of History.
+    private static string Records(RealWindow real) => string.Join("\n", real.Named<StackPanel>("OpenRepairs").GetVisualDescendants().OfType<TextBlock>().Select(text => text.Text));
+    private static Button? RecordOrNull(RealWindow real, string name) => real.Named<StackPanel>("OpenRepairs").GetVisualDescendants().OfType<Button>().FirstOrDefault(button => button.IsEffectivelyVisible && AutomationProperties.GetName(button) == name);
+    private static Button Record(RealWindow real, string name) => RecordOrNull(real, name) ?? throw new Exception("There is no button " + name + ": " + Records(real));
+    private static Task Listed(RealWindow real, Func<bool> so, string what) => real.Until(() => real.Named<ListBox>("WorkspaceNavigation").IsEnabled == !IsLooking(real) && so(), what + ". It says: " + Records(real));
+    private static bool IsLooking(RealWindow real) => real.Named<StackPanel>("OpenRepairs").GetVisualDescendants().OfType<Button>().Any(button => (AutomationProperties.GetName(button) ?? "").StartsWith("Stop: ", StringComparison.Ordinal));
 
     private static Button? Find(RealWindow real, string name) => real.Named<StackPanel>("ReportContent").GetVisualDescendants().OfType<Button>()
         .FirstOrDefault(button => button.IsEffectivelyVisible && (AutomationProperties.GetName(button) == name || button.Content is string text && text == name));

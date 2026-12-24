@@ -293,6 +293,11 @@
   <sys:String x:Key="Str_Review_Started">Started {0}.</sys:String>
   <sys:String x:Key="Str_Review_InUse">It is still running.</sys:String>
   <sys:String x:Key="Str_Review_Waits">Restart Windows, and then check it again.</sys:String>
+  <sys:String x:Key="Str_Review_RestartFirst">Restart the computer, and then check it again.</sys:String>
+  <sys:String x:Key="Str_Review_Locked">Repairs of the system that were cut off show only with your password.</sys:String>
+  <sys:String x:Key="Str_Review_Show">Show them</sys:String>
+  <sys:String x:Key="Str_Review_Asks">Looking at one of the system and closing it both ask for your password.</sys:String>
+  <sys:String x:Key="Str_Review_None">No repair is open.</sys:String>
   <sys:String x:Key="Str_Review_Unknown">Damaged record</sys:String>
   <sys:String x:Key="Str_Review_Damaged">This record can't be read anymore, so nobody can tell what was being repaired.</sys:String>
   <sys:String x:Key="Str_Review_Confirmed">The repair is confirmed, and its record is closed.</sys:String>

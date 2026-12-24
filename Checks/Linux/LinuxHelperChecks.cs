@@ -131,6 +131,11 @@ internal static class LinuxHelperChecks
         if (list.Records is not [{ Repair: Clock, State: OpenRepairState.NotConfirmed, Id.Length: 64, Fingerprint.Length: 64 } record]) throw new Exception("The open repair is listed.");
         var review = await tasks.RunAsync(new(HelperRequest.CurrentVersion, HelperTask.Review) { Record = record.Id }, new Heard());
         LinuxSample.Require(review.Kind == HelperReplyKind.Review && review.Text is { Length: > 0 } && review.Records is [{ } seen] && seen == record && Open(folder).Count == 1, "Looking at it again closes nothing and says which record it saw.");
+        // The service is on, as it was right after the repair. What was missing is the answer of a time server, so that is what the look is about.
+        LinuxSample.Require(review is { Status: CheckStatus.Problem, Text: { } missing } && missing.Contains("no time server", StringComparison.Ordinal), "The look says what is still missing: " + review.Status + " " + review.Text);
+        silent.File("/run/systemd/timesync/synchronized", "");
+        review = await tasks.RunAsync(new(HelperRequest.CurrentVersion, HelperTask.Review) { Record = record.Id }, new Heard());
+        LinuxSample.Require(review is { Status: CheckStatus.Healthy, Records: [{ }] } && silent.Asked.Count(command => command == Switch) == 1, "It worked after all, nothing was done again, and a person still closes the record: " + review.Status + " " + review.Text);
         var wrong = await tasks.RunAsync(new(HelperRequest.CurrentVersion, HelperTask.Close) { Record = record.Id, Fingerprint = Hash }, new Heard());
         LinuxSample.Require(wrong.Closed == CloseRepairOutcome.Changed && Open(folder).Count == 1, "Only the record that someone saw can be closed.");
         var closed = await tasks.RunAsync(new(HelperRequest.CurrentVersion, HelperTask.Close) { Record = record.Id, Fingerprint = record.Fingerprint }, new Heard());

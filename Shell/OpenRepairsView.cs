@@ -1,7 +1,6 @@
 using System.IO;
 using System.Security;
 using System.Windows;
-using System.Windows.Automation;
 using System.Windows.Controls;
 using KillerBench.Controls;
 using KillerBench.Engine.Core.Checks;
@@ -44,11 +43,7 @@ public partial class MainWindow
     private Border OpenRepairCard(OpenRepair repair)
     {
         string title = OpenRepairTitle(repair);
-        var body = new StackPanel();
-        var name = Body(title, 13, new Thickness(0, 0, 0, 2));
-        name.FontWeight = FontWeights.SemiBold;
-        body.Children.Add(name);
-        body.Children.Add(Body(string.Join(" ", new[]
+        string about = string.Join(" ", new[]
         {
             repair.StartedUtc is { } started ? LocalizedText.Format("Str_Review_Started", started.ToLocalTime().ToString("g")) : null,
             repair.InUse ? LocalizedText.Get("Str_Review_InUse") : repair.State switch
@@ -57,42 +52,22 @@ public partial class MainWindow
                 OpenRepairState.Unreadable => LocalizedText.Get("Str_Review_Damaged"),
                 _ => null
             }
-        }.OfType<string>()), 12, new Thickness(0), "MutedTextBrush"));
-
+        }.OfType<string>());
         var seen = rechecks.GetValueOrDefault(repair.Id);
-        if (seen is not null)
+        return Review(new(title, about)
         {
-            var answer = BuildResultsTable([seen.Row], row => row.Length > 0 ? row : title, detail => detail);
-            answer.Margin = new Thickness(0, 10, 0, 0);
-            body.Children.Add(answer);
-            if (seen.Confirmed) body.Children.Add(Body(LocalizedText.Get("Str_Review_Confirmed"), 13, new Thickness(0, 8, 0, 0), StatusBrush("StatusClearTextBrush")));
-        }
-        if (seen is { Confirmed: true } || repair.InUse) return AreaCard(body);
-
-        var actions = new WrapPanel { Margin = new Thickness(0, 10, 0, 0) };
-        void Add(string key, RoutedEventHandler click, bool enabled = true)
-        {
-            var button = ResultsButton(LocalizedText.Get(key), "OutlineButton");
-            button.Margin = new Thickness(0, 0, 8, 0);
-            button.IsEnabled = enabled;
-            AutomationProperties.SetName(button, LocalizedText.Get(key) + ": " + title);
-            button.Click += click;
-            actions.Children.Add(button);
-        }
-        if (recheckRunning == repair.Id) Add("Str_Main_Stop", (_, _) => readCancellation?.Cancel());
-        else
-        {
-            bool free = recheckRunning is null;
-            if (repair.State != OpenRepairState.Unreadable) Add("Str_Results_CheckAgain", async (_, _) => await CheckOpenRepairAsync(repair), free);
+            Answer = seen is null ? null : ReviewAnswer(seen.Row, title),
+            Confirmed = seen is { Confirmed: true },
+            InUse = repair.InUse,
+            Running = recheckRunning == repair.Id,
+            Free = recheckRunning is null,
+            CanLook = repair.State != OpenRepairState.Unreadable,
             // Nobody can look at a damaged record, so that one can be closed right away.
-            if (seen is not null || repair.State == OpenRepairState.Unreadable)
-            {
-                Add("Str_Review_Close", async (_, _) => await CloseOpenRepairAsync(repair), free);
-                body.Children.Add(Body(LocalizedText.Get("Str_Review_CloseNote"), 12, new Thickness(0, 8, 0, 0), "MutedTextBrush"));
-            }
-        }
-        body.Children.Add(actions);
-        return AreaCard(body);
+            CanClose = seen is not null || repair.State == OpenRepairState.Unreadable,
+            Look = async () => await CheckOpenRepairAsync(repair),
+            Close = async () => await CloseOpenRepairAsync(repair),
+            Stop = () => readCancellation?.Cancel()
+        });
     }
 
     private string OpenRepairTitle(OpenRepair repair) => WindowsReviews.TitleOf(repair, Desk) ?? repair.Identity?.RecipeId ?? LocalizedText.Get("Str_Review_Unknown");

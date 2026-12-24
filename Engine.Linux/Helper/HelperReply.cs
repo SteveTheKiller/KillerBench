@@ -28,6 +28,8 @@ public sealed record HelperReply(HelperReplyKind Kind)
     public RepairPreview? Preview { get; init; }
     public RepairAnswer? Repair { get; init; }
     public CloseRepairOutcome? Closed { get; init; }
+    /// <summary>How the thing that was repaired stands now, for a review.</summary>
+    public CheckStatus? Status { get; init; }
 
     public static HelperReply Refused(string why) => new(HelperReplyKind.Refused) { Text = why };
 }
