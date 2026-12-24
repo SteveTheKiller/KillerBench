@@ -56,7 +56,8 @@ internal static class LinuxNetworkRepairChecks
     private static async Task ReconnectAsync(string scratch)
     {
         const string Id = "network.reconnect", Devices = "nmcli --terse --fields DEVICE,TYPE,STATE device", Sessions = "loginctl list-sessions --no-legend --no-pager", Adapters = "ip -j addr";
-        const string All = "systemctl restart NetworkManager.service", One = "nmcli --wait 30 device connect -- enp1s0";
+        // nmcli takes "--" for the name of an adapter and fails. Seen on Debian 13.
+        const string All = "systemctl restart NetworkManager.service", One = "nmcli --wait 30 device connect enp1s0";
         const string Way = """[{"dst":"default","gateway":"192.168.1.1","dev":"enp1s0"}]""", Ping = "ping -c 1 -W 2 192.168.1.1", Reach = "nmcli -t -f CONNECTIVITY general";
         const string Cable = """[{"ifname":"enp1s0","flags":["UP","LOWER_UP"],"addr_info":[]}]""";
         RecordedLinux Cut(bool root = false) => Silent(root).Answer(Reach, "none\n").Answer(Route, "[]").Answer(Adapters, Cable).File("/sys/class/net/enp1s0/device/vendor", "").Answer(Devices, "-x:ethernet:disconnected\nenp1s0:ethernet:disconnected\nwlp2s0:wifi:unavailable\ndocker0:bridge:unmanaged\nlo:loopback:connected (externally)\n")
