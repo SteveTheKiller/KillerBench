@@ -116,6 +116,8 @@ internal static class Program
     [STAThread]
     public static void Main(string[] args)
     {
+        // Asked by the package checks on a computer without a screen, so it comes before everything that belongs to a window.
+        if (args is ["--version"]) { Console.WriteLine(typeof(Program).Assembly.GetName().Version?.ToString(3)); return; }
         App.Args = args;
         Startup.Defaults();
         if (OperatingSystem.IsLinux()) BindTextShaper();   // before anything looks for a font

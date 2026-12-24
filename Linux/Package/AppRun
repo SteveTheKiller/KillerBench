@@ -1,0 +1,7 @@
+#!/bin/sh
+# The AppImage starts this. The programs and their libraries sit together, as in /opt/KillerBench.
+# "KillerBench-x86_64.AppImage cli scan" is the command line, and so is a link to the AppImage that is called killerbench-cli.
+here=$(dirname "$(readlink -f "$0")")/usr/lib/killerbench
+if [ "${ARGV0##*/}" = killerbench-cli ]; then exec "$here/killerbench-cli" "$@"; fi
+if [ "$1" = cli ]; then shift; exec "$here/killerbench-cli" "$@"; fi
+exec "$here/KillerBench" "$@"
