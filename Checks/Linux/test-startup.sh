@@ -49,10 +49,12 @@ case $step in
     [ "$(kernels | wc -l)" -ge 3 ] || { fail "a third kernel can't be installed"; finish; }
     kernels | tail -3 | xargs > $notes/kernels
     # One machine has a swap disk that can become /boot. The other one gets a small disk in a file, only while step 2 runs.
-    swap=$(swapon --show=NAME,TYPE --noheadings | awk '$2 == "partition" { print $1; exit }')
+    # Debian keeps these tools out of a normal account's path.
+    swap=$(sudo swapon --show=NAME,TYPE --noheadings | awk '$2 == "partition" { print $1; exit }')
     if [ -n "$swap" ]; then
         sudo swapoff "$swap"; sudo sed -i -E '/\sswap\s/d' /etc/fstab; echo RESUME=none | sudo tee /etc/initramfs-tools/conf.d/resume > /dev/null
-        sudo mkfs.ext4 -q -F "$swap"; sudo umount /boot/efi; sudo mount "$swap" /mnt; sudo cp -a /boot/. /mnt/; sudo umount /mnt
+        # Without the part that ext4 keeps for root. apt runs as root, so for it the disk would never be full.
+        sudo mkfs.ext4 -q -F -m 0 "$swap"; sudo umount /boot/efi; sudo mount "$swap" /mnt; sudo cp -a /boot/. /mnt/; sudo umount /mnt
         sudo mv /boot /boot.before; sudo mkdir /boot
         echo "UUID=$(sudo blkid -s UUID -o value "$swap") /boot ext4 defaults 0 2" | sudo tee -a /etc/fstab > /dev/null
         sudo systemctl daemon-reload; sudo mount /boot; sudo mkdir -p /boot/efi; sudo mount /boot/efi
@@ -66,7 +68,7 @@ case $step in
     echo "== /boot is full and the newest kernel is half installed: $old, $running, $newest"
     image=
     if ! mountpoint -q /boot; then
-        image=/var/tmp/kb-boot.img; truncate -s $(($(sudo du -sxm /boot | cut -f1) + 300))M $image; mkfs.ext4 -q -F $image
+        image=/var/tmp/kb-boot.img; truncate -s $(($(sudo du -sxm /boot | cut -f1) + 300))M $image; sudo mkfs.ext4 -q -F -m 0 $image
         sudo mount -o loop $image /mnt; sudo cp -ax /boot/. /mnt/; sudo umount /mnt; sudo mount -o loop $image /boot
     fi
     size() { stat -c %s "$1"; }
@@ -136,7 +138,7 @@ case $step in
     is "the menu stays as it was" "$before" "$(sum)"
     sudo sed -i '/osprober-efi-7A1B-2C3D/,/^}/d' $menu
     sudo cp /etc/default/grub $notes/grub; echo 'GRUB_TIMEOUT=$(' | sudo tee -a /etc/default/grub > /dev/null; before=$(sum)
-    refuses "a mistake in GRUB's settings" "grub-mkconfig failed" boot.write-menu
+    refuses "a mistake in GRUB's settings" "/etc/default/grub: Syntax error" boot.write-menu
     is "the menu stays as it was" "$before" "$(sum)"
     sudo cp $notes/grub /etc/default/grub
     fixes "the menu" boot.write-menu
