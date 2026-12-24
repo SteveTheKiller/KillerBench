@@ -3,6 +3,7 @@ using System.ComponentModel;
 using System.Windows.Input;
 using KillerBench.Controls;
 using KillerBench.Engine.Core.Checks;
+using KillerBench.Engine.Core.Symptoms;
 using KillerBench.Engine.Linux;
 using KillerBench.Services;
 using Avalonia.VisualTree;
@@ -63,7 +64,8 @@ public sealed class CheckTab : INotifyPropertyChanged
     private CheckTab(string key, Func<string> title, Func<string> icon) => (Key, this.title, this.icon) = (key, title, icon);
 
     internal static CheckTab ForArea(Func<string> title, Func<string> icon) => new("area", title, icon) { IsArea = true };
-    internal static CheckTab ForCheck(string key, LinuxCheck check) => new(key, () => check.Title, () => "") { Checks = [check] };
+    internal static CheckTab ForCheck(string key, LinuxCheck check) => new(key, () => check.Title, () => "") { Checks = [check], Home = check };
+    internal static CheckTab ForProblem(string key, Symptom problem) => new(key, () => problem.Title, () => "") { Checks = LinuxSymptoms.Checks(problem.Id), Home = LinuxSymptoms.Checks(problem.Id)[0], Problem = problem };
     internal const string FullScan = "scan";
     /// <summary>Everything that doesn't take minutes.</summary>
     internal static CheckTab ForFullScan() => new(FullScan, () => LocalizedText.Get("Str_Workflow_CommonProblems"), () => "") { Checks = [.. LinuxChecks.All.Where(check => !check.Slow)] };
@@ -72,6 +74,10 @@ public sealed class CheckTab : INotifyPropertyChanged
     public bool IsArea { get; private init; }
     /// <summary>What Start check runs on this page. Null on an area's own tab, which only lists its checks.</summary>
     internal IReadOnlyList<LinuxCheck>? Checks { get; private init; }
+    /// <summary>The check whose area the page stands in. A problem stands where its first check does, and the full scan nowhere.</summary>
+    internal LinuxCheck? Home { get; private init; }
+    /// <summary>The problem in a person's words that this page looks into.</summary>
+    internal Symptom? Problem { get; private init; }
     public string Title => title();
     public string Icon => icon();
     public string CloseName => LocalizedText.Get("Str_Content_Close") + ": " + Title;
@@ -113,6 +119,7 @@ public partial class MainWindow
     private ToolCategory? homeScanPart;
 
     private ToolCategory? CurrentArea => CategoryList.SelectedItem as ToolCategory;
+    private static ToolCategory AreaOf(LinuxCheck check) => ToolCategories.Single(area => area.Has(check));
 
     private void InitializeNavigation()
     {
@@ -179,11 +186,19 @@ public partial class MainWindow
     private void ShowCurrentArea()
     {
         if (CurrentArea is not { } area) return;
-        CategoryTitle.Text = area.Title;
         ToolArt.Id = area.Id;
-        CategoryDescription.Text = area.Description;
+        ShowPageHeading();
         if (!ReferenceEquals(AreaCheckList.ItemsSource, area.Tools)) AreaCheckList.ItemsSource = area.Tools;
         AreaRepairs.Visibility = Visibility.Collapsed;
+    }
+
+    /// <summary>A problem is the heading of its own page, with its area under it. Everywhere else the area is the heading.</summary>
+    private void ShowPageHeading()
+    {
+        if (CurrentArea is not { } area) return;
+        string? page = CheckTabs.SelectedItem is CheckTab { Problem: not null } tab ? tab.Title : null;
+        CategoryTitle.Text = page ?? area.Title;
+        CategoryDescription.Text = page is null ? area.Description : area.Title;
     }
 
     private void OnAreaCheckOpen(object? sender, RoutedEventArgs e)
@@ -201,6 +216,13 @@ public partial class MainWindow
     {
         PageBody.Children.Clear();
         if (tab.Checks is not { } checks) return;
+        if (tab.Problem is { } problem)
+        {
+            PageBody.Children.Add(Body(problem.Description, 13, new Thickness(0, 0, 0, 14)));
+            PageBody.Children.Add(Heading(LocalizedText.Get("Str_Problem_Checked"), 13));
+            foreach (var step in checks) PageBody.Children.Add(Body("•  " + step.Title, 13, new Thickness(0, 0, 0, 4)));
+            return;
+        }
         if (checks is [var only]) { PageBody.Children.Add(Body(only.About, 13, new Thickness(0))); return; }
         PageBody.Children.Add(Heading(LocalizedText.Get("Str_Problem_Checked"), 15));
         foreach (var area in ToolCategories)
@@ -226,10 +248,10 @@ public partial class MainWindow
         AreaCheckScroll.Visibility = tab.IsArea ? Visibility.Visible : Visibility.Collapsed;
         PageScroll.Visibility = tab.IsArea ? Visibility.Collapsed : Visibility.Visible;
         ToolScroll.Visibility = Visibility.Collapsed;
-        if (tab.Checks is { } checks)
+        if (tab.Checks is not null)
         {
             // The full scan belongs to no area, so the sidebar stays where it is.
-            if (checks is [var check] && ToolCategories.Single(category => category.Has(check)) is var area && !ReferenceEquals(CurrentArea, area))
+            if (tab.Home is { } home && AreaOf(home) is var area && !ReferenceEquals(CurrentArea, area))
             {
                 synchronizingNavigation = true;
                 try { CategoryList.SelectedItem = area; }
@@ -239,6 +261,7 @@ public partial class MainWindow
             }
             BuildCheckPage(tab);
         }
+        ShowPageHeading();
         RefreshCheckActions();
         if (e.AddedItems.Count > 0) { AreaCheckScroll.ScrollToTop(); PageScroll.ScrollToTop(); }
         if (idle && !(tab.ShowingReport && OpenTabReport(tab))) SetOutputOpen(false);

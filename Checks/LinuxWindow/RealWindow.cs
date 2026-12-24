@@ -107,12 +107,13 @@ internal sealed class RealWindow
         Settle();
     }
 
-    /// <summary>Saves what the window shows, to look at, when KILLERBENCH_WINDOW_SHOTS names a folder.</summary>
-    internal void Shoot(string name)
+    /// <summary>Saves what the window shows, to look at, when KILLERBENCH_WINDOW_SHOTS names a folder. A menu or a list that
+    /// drops down has a window of its own, and any part of it names that one.</summary>
+    internal void Shoot(string name, Visual? within = null)
     {
         if (Environment.GetEnvironmentVariable("KILLERBENCH_WINDOW_SHOTS") is not { Length: > 0 } folder) return;
         Settle();
         Directory.CreateDirectory(folder);
-        Window.CaptureRenderedFrame()?.Save(Path.Combine(folder, name + ".png"), Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
+        (within is null ? Window : TopLevel.GetTopLevel(within))?.CaptureRenderedFrame()?.Save(Path.Combine(folder, name + ".png"), Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
     }
 }

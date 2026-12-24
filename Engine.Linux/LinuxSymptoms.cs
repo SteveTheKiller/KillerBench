@@ -102,6 +102,10 @@ public static class LinuxSymptoms
     public static RecipePack Pack { get; } = BuildPack();
     public static SymptomCatalog Catalog { get; } = BuildCatalog();
 
+    /// <summary>The checks that look for the cause of one problem, in their order.</summary>
+    public static IReadOnlyList<LinuxCheck> Checks(string id) =>
+        [.. Problems.Single(problem => problem.Id == id).Steps.Select(step => LinuxChecks.Find(step.Check)).OfType<LinuxCheck>()];
+
     public static PrimitiveLibrary Library(ILinuxSystem system)
     {
         var library = new PrimitiveLibrary(Platform);
@@ -117,7 +121,12 @@ public static class LinuxSymptoms
         var report = await new GoalRunner(Catalog, [Pack], Library(system), new MemoryRecipeJournal()).RunAsync(id, new GoalRunOptions { Progress = progress }, token).ConfigureAwait(false);
         var checks = new List<CheckResult>();
         foreach (var step in report.Steps)
-            if (step.Recipe?.Probes is [.., var probe] && LinuxChecks.Find(probe.Probe.Primitive) is { } check) checks.Add(await LinuxScan.ResultAsync(check, system, probe.Result, probe.Evaluation, token).ConfigureAwait(false));
+        {
+            if (step.Recipe?.Probes is not [.., var probe] || LinuxChecks.Find(probe.Probe.Primitive) is not { } check) continue;
+            try { checks.Add(await LinuxScan.ResultAsync(check, system, probe.Result, probe.Evaluation, token).ConfigureAwait(false)); }
+            // Someone who stops the look still gets everything that was read until then.
+            catch (OperationCanceledException) when (token.IsCancellationRequested) { checks.Add(LinuxScan.Row(check, probe.Result, probe.Evaluation)); }
+        }
         return new(report, new(LinuxScan.SystemName(system), started, report.Elapsed, checks));
     }
 

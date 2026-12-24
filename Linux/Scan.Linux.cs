@@ -5,6 +5,7 @@ using System.Windows.Input;
 using KillerBench.Controls;
 using KillerBench.Engine.Core;
 using KillerBench.Engine.Core.Checks;
+using KillerBench.Engine.Core.Symptoms;
 using KillerBench.Engine.Linux;
 using KillerBench.Services;
 using KillerFamily.Compat;
@@ -13,13 +14,18 @@ namespace KillerBench.Shell;
 
 /// <summary>What a run came to. Key is the tab or the area it belongs to.</summary>
 /// <param name="Name">Its title in the language of the moment.</param>
-/// <param name="Plan">The checks it was to run. "Check again" runs them once more.</param>
+/// <param name="Plan">The checks it was to run. "Check again" runs them once more. Empty for a problem: its checks are judged for the
+/// problem and not for the computer, so no area is scored by them.</param>
 internal sealed record PageReport(string Key, Func<string> Name, ScanResult Scan, IReadOnlyList<LinuxCheck> Plan)
 {
     public bool Stopped { get; init; }
     public string Title => Name();
     public ResultsTable Table => ResultsTable.From(Scan.Checks, stopped: Stopped);
-    public string Raw => ScanText.Write(Scan, new(Title));
+    /// <summary>The problem that was looked into, when it was one.</summary>
+    public Symptom? Problem { get; init; }
+    /// <summary>Its title and what to try next, for the text and for the file that is saved.</summary>
+    public ScanSubject Subject => new(Title, Problem?.Guidance);
+    public string Raw => ScanText.Write(Scan, Subject);
 }
 
 /// <summary>One line of a report in History: a check, how it stands, and the color that goes with it.</summary>
@@ -50,7 +56,8 @@ public partial class MainWindow
 
     private async void OnMainGo(object? sender, RoutedEventArgs e)
     {
-        if (CheckTabs.SelectedItem is CheckTab { Checks: { } checks } tab) await RunChecksAsync(tab.Key, () => tab.Title, checks);
+        if (CheckTabs.SelectedItem is CheckTab { Problem: { } problem }) await RunProblemAsync(problem);
+        else if (CheckTabs.SelectedItem is CheckTab { Checks: { } checks } tab) await RunChecksAsync(tab.Key, () => tab.Title, checks);
     }
 
     private async void OnOverviewCheck(object? sender, RoutedEventArgs e)
@@ -92,6 +99,35 @@ public partial class MainWindow
         if (part is not null && WorkspaceNavigation.SelectedIndex == 0 && TerminalPanel.Visibility != Visibility.Visible) ShowHome();
     }
 
+    private static string ProblemKey(Symptom problem) => "problem " + problem.Id;
+
+    private void OpenProblem(Symptom problem) => OpenPage(ProblemKey(problem), key => CheckTab.ForProblem(key, problem));
+
+    /// <summary>Looks for the cause of a problem and shows the report under its tab.</summary>
+    private async Task RunProblemAsync(Symptom problem)
+    {
+        if (!Idle) return;
+        using var stop = new CancellationTokenSource();
+        var started = DateTimeOffset.UtcNow;
+        BeginRun(stop, ProblemKey(problem), problem.Title, null);
+        var progress = new Progress<string>(AppendOutput);
+        PageReport report;
+        try
+        {
+            var result = await Desk.Current.LookAsync(problem, progress, stop.Token);
+            report = new(ProblemKey(problem), () => problem.Title, result.Scan, []) { Problem = problem, Stopped = result.Stopped };
+        }
+        catch (Exception error)
+        {
+            // Nobody expected this, so nothing is known, and it isn't called fine.
+            AppendOutput(error.Message);
+            string system = await Task.Run(() => Desk.Current.SystemName);
+            report = new(ProblemKey(problem), () => problem.Title, new(system, started, DateTimeOffset.UtcNow - started, []), []) { Problem = problem, Stopped = true };
+        }
+        EndRun(null);
+        Register(report, show: true);
+    }
+
     private void BeginRun(CancellationTokenSource stop, string key, string title, ToolCategory? part)
     {
         readCancellation = stop;
@@ -129,6 +165,8 @@ public partial class MainWindow
         // A run that began on Home keeps the machine live, so its part can pulse. Clicks on it wait.
         SystemAreas.IsEnabled = !busy || homeScanPart is not null;
         CancelButton.IsEnabled = busy;
+        TitleSearchBox.IsEnabled = !busy;
+        if (busy) CloseTitleSearch();
         RefreshCheckActions();
     }
 
@@ -182,6 +220,9 @@ public partial class MainWindow
     private static (string Headline, string Explain, string Tone) Words(PageReport report)
     {
         var table = report.Table;
+        // Somebody has this problem, so "everything checked out" would be the wrong thing to say to them.
+        if (report.Problem is not null && table.Verdict == ResultsVerdict.AllGood)
+            return (LocalizedText.Get("Str_Problem_NoCause"), LocalizedText.Get("Str_Problem_NoCauseDetail"), "StatusClearTextBrush");
         return VerdictWords(table, table.Rows.Count(row => row.CanFix), report.Title);
     }
 
@@ -205,9 +246,20 @@ public partial class MainWindow
         AddVerdict(host, Words(report), report.Title, report.Scan.StartedUtc);
         var again = ResultsButton(LocalizedText.Get("Str_Results_CheckAgain"), "OutlineButton");
         again.Margin = new Thickness(0, 0, 8, 6);
-        again.Click += async (_, _) => await RunChecksAsync(report.Key, report.Name, report.Plan);
+        again.Click += async (_, _) =>
+        {
+            if (report.Problem is not { } problem) { await RunChecksAsync(report.Key, report.Name, report.Plan); return; }
+            if (!Idle) return;
+            // From History the page isn't open, and what runs always shows under its own tab.
+            ShowToolsWorkspace();
+            OpenProblem(problem);
+            await RunProblemAsync(problem);
+        };
         host.Children.Add(new WrapPanel { Margin = new Thickness(0, 4, 0, 12), Children = { again } });
         if (report.Scan.Checks.Count > 0) host.Children.Add(BuildResultsTable(report.Table.Rows, name => name, detail => detail));
+        if (report.Problem is not { Guidance.Length: > 0 } asked) return;
+        host.Children.Add(Heading(LocalizedText.Get("Str_Report_NextStep"), 13));
+        host.Children.Add(Body(asked.Guidance, 13, new Thickness(0, 0, 0, 12)));
     }
 
     /// <summary>The report's text with numbered lines, and only those that have the filter's word.</summary>
@@ -392,7 +444,7 @@ public partial class MainWindow
         };
         if (picker.ShowDialog(this) != true) return;
         var scan = report.Scan with { Checks = report.Table.Rows };
-        await SaveAsync(picker.FileName, picker.FilterIndex == 1 ? ScanHtml.Write(scan, AppInfo.Version, new(report.Title)) : report.Raw + Environment.NewLine, kind);
+        await SaveAsync(picker.FileName, picker.FilterIndex == 1 ? ScanHtml.Write(scan, AppInfo.Version, report.Subject) : report.Raw + Environment.NewLine, kind);
     }
 
     private async void OnExportActivity(object? sender, RoutedEventArgs e)

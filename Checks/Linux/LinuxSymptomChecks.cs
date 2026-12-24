@@ -18,6 +18,8 @@ internal static class LinuxSymptomChecks
         LinuxSample.Require(LinuxSymptoms.Pack.Recipes.All(recipe => recipe.DiagnosticOnly), "Nothing here repairs anything.");
         string[] unused = [.. LinuxChecks.All.Where(check => !check.Slow && !LinuxSymptoms.Pack.Recipes.Any(recipe => recipe.Detect.Primitive == check.Id && recipe.Symptoms.Count > 0)).Select(check => check.Id)];
         LinuxSample.Require(unused.Length == 0, "Every check of the scan helps with some problem: " + string.Join(", ", unused));
+        // A window asks which checks a problem looks at before it looks.
+        LinuxSample.Require(LinuxSymptoms.Checks("clock.wrong").Select(check => check.Id).SequenceEqual(["network.clock", "network.names"]), "The checks of a problem are known in their order.");
         // The advice is the same for everyone, so it can't leave a gap for a name.
         foreach (var problem in catalog.Symptoms) LinuxSample.Require(!problem.Guidance.Split(' ').Any(word => word is "NAME" or "FILE" or "NUMBER"), problem.Id + " leaves a gap in its advice: " + problem.Guidance);
         Search(catalog);
@@ -55,6 +57,12 @@ internal static class LinuxSymptomChecks
         Ends(mute, GoalOutcome.Unresolved, 3);
         LinuxSample.Require(mute.Scan.Checks[0].Status == CheckStatus.Incomplete, "A check that couldn't run is incomplete.");
 
+        // Stopped at the third check: what the first two found stays, and nothing is called fine. This service has a repair, which isn't looked up anymore.
+        using var stop = new CancellationTokenSource();
+        var halfway = await LinuxSymptoms.RunAsync("start.missing-program", new RecordedLinux().File("/etc/os-release", LinuxRepairChecks.Trixie)
+            .Answer("systemctl list-units --failed --output=json --no-pager", """[{"unit":"cups.service","load":"loaded","active":"failed","sub":"failed","description":"CUPS Scheduler"}]""").Answer("systemctl --user list-units --failed --output=json --no-pager", "[]"), new StopAt("Timers", stop), stop.Token);
+        LinuxSample.Require(halfway is { Stopped: true, Scan.Checks: [{ Id: "services.autostart" }, { Id: "services.failed", Status: CheckStatus.Problem }] }, "A look that was stopped keeps what it read: " + halfway.Report.Outcome + ", " + string.Join(", ", halfway.Scan.Checks.Select(check => check.Id + " " + check.Status)));
+
         // A muted output is only a note in the scan. For someone who hears nothing, it is the cause.
         var muted = new RecordedLinux().File("/proc/asound/cards", " 0 [PCH ]: HDA-Intel\n").Answer("pactl --format=json list sinks", """[{"name":"a","description":"Speakers","mute":true,"volume":{"mono":{"value":65536}}}]""").Answer("pactl get-default-sink", "a\n");
         LinuxSample.Is(await LinuxSample.CheckAsync(muted, "devices.sound"), CheckStatus.Information);
@@ -73,6 +81,12 @@ internal static class LinuxSymptomChecks
         LinuxSample.Require(text.StartsWith("No sound", StringComparison.Ordinal) && text.Contains("muted", StringComparison.Ordinal) && !text.Contains("not conclusive", StringComparison.Ordinal), "The text says what was found: " + text);
         LinuxSample.Require(LinuxSymptoms.Text(fine).Contains("Fine: Clock, Name lookup", StringComparison.Ordinal), "What is fine takes one line: " + LinuxSymptoms.Text(fine));
         LinuxSample.Require(LinuxJson.Write(sound.Report).Contains("\"SymptomId\": \"sound.none\"", StringComparison.Ordinal), "The result can be written as JSON.");
+    }
+
+    /// <summary>Stops the look when it gets to a check.</summary>
+    private sealed class StopAt(string check, CancellationTokenSource stop) : IProgress<string>
+    {
+        public void Report(string line) { if (line.StartsWith(check, StringComparison.Ordinal)) stop.Cancel(); }
     }
 
     private static void Ends(SymptomResult result, GoalOutcome outcome, int exit) =>

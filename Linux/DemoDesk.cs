@@ -1,4 +1,5 @@
 using KillerBench.Engine.Core.Checks;
+using KillerBench.Engine.Core.Symptoms;
 using KillerBench.Engine.Linux;
 
 namespace KillerBench;
@@ -23,6 +24,23 @@ internal class DemoDesk : Desk
             progress.Report(result);
         }
         return new(SystemName, started, DateTimeOffset.UtcNow - started, results);
+    }
+
+    internal override async Task<SymptomResult> LookAsync(Symptom problem, IProgress<string> progress, CancellationToken token)
+    {
+        var started = DateTimeOffset.UtcNow;
+        var results = new List<CheckResult>();
+        try
+        {
+            foreach (var check in LinuxSymptoms.Checks(problem.Id))
+            {
+                progress.Report(check.Title);
+                await Task.Delay(Pace, token).ConfigureAwait(false);
+                results.Add(Result(check));
+            }
+        }
+        catch (OperationCanceledException) { }
+        return new(new(problem.Id, problem.Title, token.IsCancellationRequested ? GoalOutcome.Canceled : GoalOutcome.NeedsHuman, "Demo.", []), new(SystemName, started, DateTimeOffset.UtcNow - started, results));
     }
 
     protected virtual CheckResult Result(LinuxCheck check)

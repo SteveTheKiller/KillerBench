@@ -1,0 +1,158 @@
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Controls.Presenters;
+using Avalonia.Controls.Primitives;
+using Avalonia.Input;
+using Avalonia.VisualTree;
+using KillerBench;
+using KillerBench.Engine.Core.Symptoms;
+using KillerBench.Engine.Linux;
+using KillerBench.Shell;
+using static ScanChecks;
+
+/// <summary>A problem is found by a person's words, opens in its own tab, only looks, and says what to try next. The search also finds areas, checks and reports.</summary>
+internal static class SearchChecks
+{
+    internal static async Task RunAsync(RealWindow real)
+    {
+        // The list is in a window of its own, so it is reached by its name and not through the main window.
+        var list = real.Window.FindControl<ListBox>("TitleSearchResults")!;
+        real.Click(real.Named<Button>("SidebarHome"));
+        string tones = Tones(real);
+
+        // Headings stand between the rows, and neither the arrow keys nor Enter ever land on one.
+        await Search(real, list, "sound");
+        // Reports of the checks that ran before in this window come last.
+        Same("Diagnostic areas,Devices,Tools,Sound,Problems,No sound", string.Join(",", Rows(list).TakeWhile(row => row.Title != "Evidence").Select(row => row.Title)), "what \"sound\" finds");
+        var box = real.Named<TextBox>("TitleSearchBox");
+        var card = real.Window.FindControl<Border>("TitleSearchCard")!;
+        True(Math.Abs(At(card, real).Y - At(box, real).Y - box.Bounds.Height) <= 1, "the list starts right under the box: " + At(card, real) + ", " + At(box, real));
+        double typed = At(box.GetVisualDescendants().OfType<TextPresenter>().First(), real).X, hint = At(real.Named<TextBlock>("TitleSearchHint"), real).X;
+        True(Math.Abs(typed - hint) <= 2, "typed words start where the hint does, beside the magnifier: " + typed + ", " + hint);
+        real.Shoot("20-search");
+        real.Press(Key.Down);
+        Same("Devices", Chosen(list), "the first row");
+        real.Press(Key.Down);
+        Same("Sound", Chosen(list), "the next one, past the heading");
+        real.Press(Key.Down);
+        Same("No sound", Chosen(list), "the one after that, past the next heading");
+        real.Shoot("21-search-row", list);
+        real.Press(Key.Enter);
+
+        // The problem has a tab, is the heading of its page, and stands in the area of its first check.
+        Same("No sound", Tab(real).Title, "the open tab");
+        Same("No sound, Devices", real.Named<TextBlock>("CategoryTitle").Text + ", " + real.Named<TextBlock>("CategoryDescription").Text, "the heading and the area under it");
+        Contains(Page(real), "Nothing plays, or the sound settings show no device.", "the problem's sentence");
+        Contains(Page(real), "•  Sound", "the checks it looks at");
+        real.Shoot("22-problem");
+        real.Click(real.Named<Button>("MainGo"));
+        await Report(real);
+        Contains(Texts(real), "1 problem found", "the headline");
+        Contains(Texts(real), "Choose the right output in the sound settings, and check the volume on the speaker itself.", "what to try next");
+        real.Shoot("23-problem-report");
+
+        // Nothing found is no cause found. Someone who has the problem doesn't hear that all is well.
+        await Open(real, list, "wrong time", "The time is wrong");
+        real.Click(real.Named<Button>("MainGo"));
+        await Report(real);
+        Contains(Texts(real), "No cause found", "the headline when everything is fine");
+        True(!Texts(real).Contains("Everything checked out", StringComparison.OrdinalIgnoreCase), "nobody is told that all is well: " + Texts(real));
+        real.Shoot("24-no-cause");
+
+        // A look that is stopped keeps what it read and finds nobody innocent. Nothing can be searched meanwhile.
+        var held = new HeldDesk();
+        var before = Desk.Current;
+        Desk.Current = held;
+        try
+        {
+            real.Click(real.Named<StackPanel>("ReportContent").GetVisualDescendants().OfType<Button>().First(button => button.Content is "Check again"));
+            await real.Until(() => held.Waiting, "the second check of the problem");
+            True(!real.Named<TextBox>("TitleSearchBox").IsEnabled && Tab(real).IsRunning, "the search waits, and the tab says that it runs");
+            real.Press(Key.Escape);
+            await Report(real);
+            True(!Texts(real).Contains("No cause found", StringComparison.Ordinal), "a stopped look doesn't say that there is no cause: " + Texts(real));
+            Contains(Texts(real), "Clock", "what was read before the stop");
+            real.Shoot("25-stopped-look");
+        }
+        finally { Desk.Current = before; }
+
+        // Its checks are judged for the problem, so no area of the computer is scored by them.
+        Same(tones, Tones(real), "the colors of the areas");
+
+        // An area, a check, and a report of this session.
+        await Open(real, list, "memory, crashes", "Diagnostics");
+        True(real.Named<TextBlock>("AreaTitle") is { IsEffectivelyVisible: true, Text: "Diagnostics" }, "an area opens its summary");
+        await Open(real, list, "drive health", "Drive health");
+        Same("Drive health", Tab(real).Title, "a check opens its tab");
+        Same("Storage", real.Named<TextBlock>("CategoryTitle").Text, "the area is the heading there");
+        // The report is found by the advice in it.
+        await Open(real, list, "check the volume", "No sound");
+        Contains(real.Named<TextBox>("EvidenceBox").Text ?? "", "check the volume", "the line of the report");
+        True(!(real.Named<TextBox>("EvidenceBox").Text ?? "").Contains("Drivers", StringComparison.Ordinal), "only lines with the word are shown");
+
+        // Nonsense finds nothing and says so. Esc closes the list.
+        await Search(real, list, "quantum");
+        Same("No matches", real.Window.FindControl<TextBlock>("TitleSearchStatus")!.Text, "nothing found");
+        real.Press(Key.Escape);
+        await StaysClosed(real, "after Esc in the box");
+        await Search(real, list, "sound");
+        real.Press(Key.Down);
+        real.Press(Key.Escape);
+        await StaysClosed(real, "after Esc in the list");
+        True(box.IsFocused, "Esc in the list goes back to the box");
+        box.Text = "";
+        real.Named<TextBox>("SearchBox").Text = "";
+        real.Settle();
+    }
+
+    private static async Task Search(RealWindow real, ListBox list, string words)
+    {
+        var box = real.Named<TextBox>("TitleSearchBox");
+        box.Focus();
+        box.Text = "";
+        real.Settle();
+        box.Text = words;
+        await real.Until(() => real.Window.FindControl<Popup>("TitleSearchPopup")!.IsOpen && list.ItemsSource is not null, "the answer to \"" + words + "\"");
+        real.Settle();
+    }
+
+    private static async Task Open(RealWindow real, ListBox list, string words, string title)
+    {
+        await Search(real, list, words);
+        int at = Rows(list).ToList().FindIndex(row => row.Title == title && row.ArtId.Length > 0);
+        if (at >= 0) list.ScrollIntoView(at);
+        real.Settle();
+        real.Click(list.ContainerFromIndex(at) ?? throw new Exception("\"" + words + "\" doesn't find " + title + ": " + string.Join(", ", Rows(list).Select(row => row.Title))));
+        await StaysClosed(real, "after a row was chosen");
+    }
+
+    /// <summary>Longer than the search waits after the last key. A list that closes gives the box its focus back, and that must not start a new search.</summary>
+    private static async Task StaysClosed(RealWindow real, string when)
+    {
+        for (int i = 0; i < 20; i++) { real.Settle(); await Task.Delay(20); }
+        True(!real.Window.FindControl<Popup>("TitleSearchPopup")!.IsOpen, "the list stays closed " + when);
+    }
+
+    private static Point At(Visual part, RealWindow real) => part.TranslatePoint(default, real.Window) ?? throw new Exception("It has no place in the window.");
+
+    private static IEnumerable<SearchDestination> Rows(ListBox list) => list.Items.OfType<SearchDestination>();
+    private static string? Chosen(ListBox list) => (list.SelectedItem as SearchDestination)?.Title;
+    private static CheckTab Tab(RealWindow real) => (CheckTab)real.Named<ListBox>("CheckTabs").SelectedItem!;
+    private static string Page(RealWindow real) => string.Join("\n", real.Named<StackPanel>("PageBody").GetVisualDescendants().OfType<TextBlock>().Select(text => text.Text));
+    private static string Tones(RealWindow real) => string.Join(",", real.Named<ListBox>("SystemAreas").Items.OfType<ToolCategory>().Select(area => area.Id + " " + area.Tone));
+
+    /// <summary>Answers the first check of a problem and then waits until it is stopped, as the engine does.</summary>
+    private sealed class HeldDesk : DemoDesk
+    {
+        internal bool Waiting { get; private set; }
+        internal override async Task<SymptomResult> LookAsync(Symptom problem, IProgress<string> progress, CancellationToken token)
+        {
+            var started = DateTimeOffset.UtcNow;
+            var first = Result(LinuxSymptoms.Checks(problem.Id)[0]);
+            Waiting = true;
+            try { await Task.Delay(Timeout.Infinite, token); }
+            catch (OperationCanceledException) { }
+            return new(new(problem.Id, problem.Title, GoalOutcome.Canceled, "", []), new(SystemName, started, DateTimeOffset.UtcNow - started, [first]));
+        }
+    }
+}

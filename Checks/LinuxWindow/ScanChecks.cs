@@ -106,18 +106,18 @@ internal static class ScanChecks
         }
     }
 
-    private static async Task Report(RealWindow real)
+    internal static async Task Report(RealWindow real)
     {
         await real.Until(() => real.Named<Button>("OverviewCheckButton").IsEnabled && real.Named<StackPanel>("ReportContent") is { IsEffectivelyVisible: true, Children.Count: > 0 }, "a report");
         real.Settle();
     }
 
-    private static string Texts(RealWindow real) => string.Join("\n", real.Named<StackPanel>("ReportContent").GetVisualDescendants().OfType<TextBlock>().Select(text => text.Text));
+    internal static string Texts(RealWindow real) => string.Join("\n", real.Named<StackPanel>("ReportContent").GetVisualDescendants().OfType<TextBlock>().Select(text => text.Text));
     private static ToolCategory Area(Control row) => (ToolCategory)row.DataContext!;
     private static Control Row(ListBox list, string id) => list.ContainerFromItem(list.Items.OfType<ToolCategory>().Single(area => area.Id == id)) ?? throw new Exception("No row for " + id + ".");
     private static Button Button(RealWindow real, string title) => real.Window.GetVisualDescendants().OfType<Button>().FirstOrDefault(button => button.IsEffectivelyVisible && button.DataContext is BenchTool tool && tool.Title == title) ?? throw new Exception("No button for " + title + ".");
 
-    private static void True(bool so, string what) { if (!so) throw new Exception("Not so: " + what); }
-    private static void Same<T>(T wanted, T found, string what) { if (!Equals(wanted, found)) throw new Exception($"{what}: wanted {wanted}, found {found}"); }
-    private static void Contains(string text, string part, string what) { if (!text.Contains(part, StringComparison.Ordinal)) throw new Exception($"{what}: \"{part}\" isn't in: {text}"); }
+    internal static void True(bool so, string what) { if (!so) throw new Exception("Not so: " + what); }
+    internal static void Same<T>(T wanted, T found, string what) { if (!Equals(wanted, found)) throw new Exception($"{what}: wanted {wanted}, found {found}"); }
+    internal static void Contains(string text, string part, string what) { if (!text.Contains(part, StringComparison.Ordinal)) throw new Exception($"{what}: \"{part}\" isn't in: {text}"); }
 }

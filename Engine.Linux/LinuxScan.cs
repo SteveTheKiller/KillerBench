@@ -35,6 +35,14 @@ public static class LinuxScan
     /// <summary>What a check found and how it was judged, in the form that every window and report shows.</summary>
     internal static async Task<CheckResult> ResultAsync(LinuxCheck check, ILinuxSystem system, PrimitiveResult found, Expectation.Evaluation evaluation, CancellationToken token)
     {
+        var row = Row(check, found, evaluation);
+        // What someone may have switched off on purpose is only noted, and can still be switched on again.
+        return row.Status is CheckStatus.Problem or CheckStatus.Information ? row with { Repairs = await LinuxRepairs.FittingAsync(check.Id, system, token).ConfigureAwait(false) } : row;
+    }
+
+    /// <summary>The same without asking which repairs fit, for a look that was stopped.</summary>
+    internal static CheckResult Row(LinuxCheck check, PrimitiveResult found, Expectation.Evaluation evaluation)
+    {
         var status = evaluation.Verdict switch
         {
             ProbeVerdict.Clear => CheckStatus.Healthy,
@@ -45,9 +53,7 @@ public static class LinuxScan
         return new(check.Id, check.Area, check.Title, status, status == CheckStatus.Incomplete ? found.Error ?? evaluation.Detail : evaluation.Detail)
         {
             Items = found.Choices ?? [],
-            Next = found.Next,
-            // What someone may have switched off on purpose is only noted, and can still be switched on again.
-            Repairs = status is CheckStatus.Problem or CheckStatus.Information ? await LinuxRepairs.FittingAsync(check.Id, system, token).ConfigureAwait(false) : []
+            Next = found.Next
         };
     }
 
