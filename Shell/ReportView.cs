@@ -45,6 +45,7 @@ public partial class MainWindow
         ReportContent.Children.Add(toggle);
         ReportContent.Children.Add(details);
         BuildTechnicalReport(details, result, title, reportTitle, demo);
+        ShowMore(ReportMore, ReportScroll, AfterTool(WorkflowCatalog.All.Single(check => check.Kind == result.Kind).Key));
     }
 
     private void BuildTechnicalReport(StackPanel ReportContent, WorkflowResult result, string? title, string reportTitle, bool demo)

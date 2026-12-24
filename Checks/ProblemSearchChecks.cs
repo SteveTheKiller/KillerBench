@@ -215,9 +215,9 @@ internal static class ProblemSearchChecks
         Open(window, "clock is wrong", "Clock is wrong");
         Expect(!Named<Button>(window, "MainGo").IsVisible, "There is nothing to start where nothing can be checked.");
         Expect(Lines(window, "PageBody").Contains("its small battery is empty", StringComparison.Ordinal), "The advice is on the page.");
-        Click(Find<Button>(Named<Panel>(window, "PageBody")).Single());
+        Click(Find<Button>(Named<Panel>(window, "PageMore")).First());
         Pump(150);
-        Expect(Tab(window) is { Workflow.Kind: WorkflowKind.TimeService }, "Its button opens the check that the advice names.");
+        Expect(Tab(window) is { Workflow.Kind: WorkflowKind.TimeService }, "Its first card opens the check that the advice names.");
         Open(window, "foxit", "Foxit keeps updating itself");
         Expect(!Named<Button>(window, "MainGo").IsVisible, "A repair that wants a value first can't be looked at from here.");
         var tabs = Named<ListBox>(window, "CheckTabs");

@@ -115,6 +115,7 @@ public partial class MainWindow
         reportAvailable = true;
         rebuildReport = () => BuildPageReport(report);
         ReportContent.Children.Clear();
+        ShowReportMore(report);
         var host = new StackPanel();
         ReportContent.Children.Add(host);
         AddVerdict(host, PageVerdict(report), report.Title, report.Scan.StartedUtc);

@@ -158,6 +158,7 @@ public partial class MainWindow
     {
         if (tab.Problem is { } problem) BuildProblemPage(problem);
         else if (tab.Repair is { } repair) BuildRepairPage(repair);
+        ShowTabMore();
     }
 
     /// <summary>The area tab only lists checks, so it has nothing to start, and neither has a problem that comes with nothing but

@@ -38,6 +38,8 @@ public partial class MainWindow
             rebuildReport = null;
             rawView = false;
             ReportContent.Children.Clear();
+            // A log file belongs to no check, so nothing here goes with it.
+            ShowMore(ReportMore, ReportScroll);
             ReportContent.Children.Add(Heading(Controls.LocalizedText.Get("Str_Ui_ImportedReport"), 15));
             ReportContent.Children.Add(Body(FindingsSummary.Text + "\n" + report.Limitation, 12, new Thickness(0, 0, 0, 12)));
         }

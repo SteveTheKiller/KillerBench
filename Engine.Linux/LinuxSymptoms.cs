@@ -106,6 +106,9 @@ public static class LinuxSymptoms
     public static IReadOnlyList<LinuxCheck> Checks(string id) =>
         [.. Problems.Single(problem => problem.Id == id).Steps.Select(step => LinuxChecks.Find(step.Check)).OfType<LinuxCheck>()];
 
+    /// <summary>The same list from the other side: which problems lead to a check, and which ones are alike. A problem stands in the area of its first check.</summary>
+    public static ProblemIndex Index { get; } = new([.. Catalog.Symptoms.Select(problem => new ProblemLinks(problem, Checks(problem.Id)[0].Area, [.. Checks(problem.Id).Select(check => check.Id)]))]);
+
     public static PrimitiveLibrary Library(ILinuxSystem system, IProgress<string>? progress = null)
     {
         var library = new PrimitiveLibrary(Platform);

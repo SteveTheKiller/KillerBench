@@ -31,6 +31,15 @@ public static partial class WindowsProblems
         return recipe.Options.Any(option => option.Required && option.Default is null);
     }
 
+    /// <summary>What a step looks at, in one or two sentences, for the page that lists it before anything is read.</summary>
+    public static string About(RecipeDefinition step)
+    {
+        ArgumentNullException.ThrowIfNull(step);
+        if (ToolTexts.Steps.TryGetValue(step.Id, out string? about)) return about;
+        return RecipeCatalog.All.FirstOrDefault(own => own.Id == step.Id) is { } service && Repairs.ServiceName(service.Action) is { } name
+            ? "Looks whether the service " + name + " runs. If it has stopped, KillerBench can start it." : "";
+    }
+
     /// <summary>What a person can do next. The command line's own commands stand in brackets there, and a window has buttons for them.</summary>
     public static string Advice(Symptom problem)
     {

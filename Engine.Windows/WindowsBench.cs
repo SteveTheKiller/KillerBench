@@ -77,10 +77,21 @@ public static class WindowsBench
         };
     }
 
+    /// <summary>The list of problems from the other side: which ones lead to a check or a repair, and which ones are alike. A problem has to do with
+    /// its steps, with the checks that have them, and with the check that its advice names.</summary>
+    public static ProblemIndex Problems(RecipeDesk desk)
+    {
+        ArgumentNullException.ThrowIfNull(desk);
+        return new([.. desk.Problems.Symptoms.Select(problem => new ProblemLinks(problem, AreaOf(problem), [.. WindowsProblems.Steps(problem, desk).SelectMany(step => new[] { step.Id, HomeOf(step.Id) })
+            .Append(ToolFor(problem, desk)).OfType<string>().Distinct(StringComparer.Ordinal)]))]);
+    }
+
     private static Dictionary<string, string> Homes { get; } = WorkflowCatalog.All.Where(tool => tool.Kind != WorkflowKind.CommonProblems)
         .Select(tool => (tool.Key, Recipes: RecipeCatalog.ForWorkflow(tool.Kind))).SelectMany(tool => tool.Recipes.Select(recipe => (recipe.Id, tool.Key, tool.Recipes.Count)))
         .GroupBy(repair => repair.Id, StringComparer.Ordinal).ToDictionary(repair => repair.Key, repair => repair.MinBy(tool => tool.Count).Key, StringComparer.Ordinal);
 
-    private static BenchArea Area(string id, params WorkflowKind[] tools) => new(id, [.. tools.Select(kind => WorkflowCatalog.All.Single(tool => tool.Kind == kind)).Select(tool => new BenchTool(tool.Key, tool.Title)),
-        .. Repairs(id).Select(repair => new BenchTool(repair, WindowsPacks.All().SelectMany(pack => pack.Recipes).Single(recipe => recipe.Id == repair).Title))]);
+    private static BenchArea Area(string id, params WorkflowKind[] tools) => new(id, [.. tools.Select(kind => WorkflowCatalog.All.Single(tool => tool.Kind == kind)).Select(tool => Tool(tool.Key, tool.Title)),
+        .. Repairs(id).Select(repair => Tool(repair, WindowsPacks.All().SelectMany(pack => pack.Recipes).Single(recipe => recipe.Id == repair).Title))]);
+
+    private static BenchTool Tool(string id, string title) => new(id, title) { About = ToolTexts.About.GetValueOrDefault(id, "") };
 }

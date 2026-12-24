@@ -226,7 +226,7 @@ internal static class RepairPageChecks
     {
         // Nothing can be looked at here before it is said which product is meant, so the problem's page leads there.
         Open(window, "foxit", "Foxit keeps updating itself");
-        Click(Find<Button>(Named<Panel>(window, "PageBody")).Single(button => button.Content is "Turn off Foxit automatic updates..."));
+        Click(Find<Button>(Named<Panel>(window, "PageMore")).Single(card => System.Windows.Automation.AutomationProperties.GetName(card) == "Turn off Foxit automatic updates"));
         Pump(150);
         Expect(Tab(window) is { Title: "Turn off Foxit automatic updates" }, "A problem's page opens the repair that its advice names.");
 

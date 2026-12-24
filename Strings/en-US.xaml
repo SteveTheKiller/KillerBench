@@ -257,6 +257,24 @@
   <sys:String x:Key="Str_Repair_SeveralDetail">There is more than one. Fix it asks which one you mean.</sys:String>
   <sys:String x:Key="Str_Repair_Which">Choose which one</sys:String>
   <sys:String x:Key="Str_Repair_UnknownDetail">The table below says what got in the way. Nothing was changed.</sys:String>
+  <!-- What a page says before it runs, and what it leads on to. -->
+  <sys:String x:Key="Str_Problem_Otherwise">If nothing turns up</sys:String>
+  <sys:String x:Key="Str_Repair_Steps">How it goes</sys:String>
+  <sys:String x:Key="Str_Repair_StepLook">Look</sys:String>
+  <sys:String x:Key="Str_Repair_StepLookHint">Start check shows whether there is anything to do. It changes nothing.</sys:String>
+  <sys:String x:Key="Str_Repair_StepChoose">Choose</sys:String>
+  <sys:String x:Key="Str_Repair_StepChooseHint">If there is more than one, you say which one you mean.</sys:String>
+  <sys:String x:Key="Str_Repair_StepConfirm">Confirm</sys:String>
+  <sys:String x:Key="Str_Repair_StepConfirmHint">You see what will change. Nothing happens before you select Fix now.</sys:String>
+  <sys:String x:Key="Str_Repair_StepProof">Check again</sys:String>
+  <sys:String x:Key="Str_More_Fixes">What KillerBench can fix here</sys:String>
+  <sys:String x:Key="Str_More_Helps">Problems this helps with</sys:String>
+  <sys:String x:Key="Str_More_Similar">Similar problems</sys:String>
+  <sys:String x:Key="Str_More_Checks">Checks that go further</sys:String>
+  <sys:String x:Key="Str_More_Area">More in {0}</sys:String>
+  <sys:String x:Key="Str_More_AreaProblems">Other problems in {0}</sys:String>
+  <sys:String x:Key="Str_More_Problems">More problems</sys:String>
+  <sys:String x:Key="Str_More_Saved">Results from before</sys:String>
   <!-- Repairs that were cut off, at the top of History. -->
   <sys:String x:Key="Str_Review_Title">Unfinished repairs</sys:String>
   <sys:String x:Key="Str_Review_Hint">These repairs were started, and nothing has confirmed how they ended. The same repair doesn't run again until its record is closed.</sys:String>

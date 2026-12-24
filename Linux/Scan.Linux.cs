@@ -166,6 +166,7 @@ public partial class MainWindow
         SystemAreas.IsEnabled = !busy || homeScanPart is not null;
         CancelButton.IsEnabled = busy;
         TitleSearchBox.IsEnabled = !busy;
+        EnableMore(!busy);
         if (busy) CloseTitleSearch();
         RefreshCheckActions();
     }
@@ -241,6 +242,7 @@ public partial class MainWindow
         reportAvailable = true;
         rebuildReport = () => { ShowEvidence(); BuildReport(report); };
         ReportContent.Children.Clear();
+        ShowReportMore(report);
         var host = new StackPanel();
         ReportContent.Children.Add(host);
         AddVerdict(host, Words(report), report.Title, report.Scan.StartedUtc);
@@ -341,7 +343,7 @@ public partial class MainWindow
         else
         {
             AreaState.SetResourceReference(TextBlock.TextProperty, "Str_Workspace_NotChecked");
-            foreach (var check in area.Tools.Take(3)) AreaReviewCards.Children.Add(ChoiceCard(check.Title, () => { ShowToolsWorkspace(); OpenCheck(check); }));
+            foreach (var check in area.Tools.Take(3)) AreaReviewCards.Children.Add(MoreCard(CheckItem(check)));
         }
         SetAreaEvidenceMode(true);
         ReportPane.Visibility = ConsolePane.Visibility = StartGuide.Visibility = ConsoleSearchPanel.Visibility = Visibility.Collapsed;
@@ -420,6 +422,8 @@ public partial class MainWindow
         SessionHistory.ItemsSource = rows;
         SessionHistory.SelectedItem = rows.FirstOrDefault(row => ReferenceEquals(row.Report, selected));
         HistoryEmpty.Visibility = rows.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
+        ShowHistoryMore();
+        ShowTabMore();
     }
 
     // The row opens in place with its outcome and checks. The full report opens from the row's own buttons.

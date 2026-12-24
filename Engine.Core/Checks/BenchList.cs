@@ -1,7 +1,11 @@
 namespace KillerBench.Engine.Core.Checks;
 
 /// <summary>One thing that can be opened and run. Its name stays the same in every language and version.</summary>
-public sealed record BenchTool(string Id, string Title);
+public sealed record BenchTool(string Id, string Title)
+{
+    /// <summary>What it is for, in one sentence.</summary>
+    public string About { get; init; } = "";
+}
 
 /// <summary>One part of the computer with its tools, in the order in which they are shown. The first one stands for the area.</summary>
 public sealed record BenchArea(string Id, IReadOnlyList<BenchTool> Tools);

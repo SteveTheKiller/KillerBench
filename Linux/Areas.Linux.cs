@@ -23,6 +23,8 @@ public sealed class ToolCategory(string id, string name, string title, char glyp
     internal void Refresh() => PropertyChanged?.Invoke(this, new(""));
 
     public string Id => id;
+    /// <summary>What the engine calls it.</summary>
+    internal string Name => name;
     public string Title => title.StartsWith("Str_", StringComparison.Ordinal) ? LocalizedText.Get(title) : title;
     /// <summary>What it is about, in one sentence.</summary>
     public string Description => id switch
@@ -38,7 +40,7 @@ public sealed class ToolCategory(string id, string name, string title, char glyp
     /// <summary>What a part of the machine says about itself on Home.</summary>
     public string Hint => Title + ": " + Description;
     public string Icon { get; } = glyph.ToString();
-    public IReadOnlyList<BenchTool> Tools { get; } = [.. LinuxChecks.All.Where(check => check.Area == name).Select(check => new BenchTool(check.Id, check.Title))];
+    public IReadOnlyList<BenchTool> Tools { get; } = [.. LinuxChecks.All.Where(check => check.Area == name).Select(check => new BenchTool(check.Id, check.Title) { About = check.About })];
     /// <summary>What a look at the whole area runs. The checks that take minutes run only when someone starts them by name.</summary>
     internal IReadOnlyList<LinuxCheck> Scan { get; } = [.. LinuxChecks.All.Where(check => check.Area == name && !check.Slow)];
     internal bool Has(LinuxCheck check) => check.Area == name;
@@ -208,7 +210,7 @@ public partial class MainWindow
 
     private void OpenCheck(BenchTool tool)
     {
-        if (LinuxChecks.Find(tool.Id) is { } check) OpenPage("check " + check.Id, key => CheckTab.ForCheck(key, check));
+        if (LinuxChecks.Find(tool.Id) is { } check) OpenPage(CheckKey + check.Id, key => CheckTab.ForCheck(key, check));
     }
 
     /// <summary>What a page says before its check runs: which checks it starts, by area.</summary>
@@ -216,22 +218,20 @@ public partial class MainWindow
     {
         PageBody.Children.Clear();
         if (tab.Checks is not { } checks) return;
+        ShowTabMore();
         if (tab.Problem is { } problem)
         {
             PageBody.Children.Add(Body(problem.Description, 13, new Thickness(0, 0, 0, 14)));
             PageBody.Children.Add(Heading(LocalizedText.Get("Str_Problem_Checked"), 13));
-            foreach (var step in checks) PageBody.Children.Add(Body("•  " + step.Title, 13, new Thickness(0, 0, 0, 4)));
+            PageBody.Children.Add(Facts(checks.Select(step => (step.Title, step.About))));
+            if (problem.Guidance.Length == 0) return;
+            PageBody.Children.Add(Heading(LocalizedText.Get("Str_Problem_Otherwise"), 13));
+            PageBody.Children.Add(Body(problem.Guidance, 13, new Thickness(0, 0, 0, 4)));
             return;
         }
-        if (checks is [var only]) { PageBody.Children.Add(Body(only.About, 13, new Thickness(0))); return; }
-        PageBody.Children.Add(Heading(LocalizedText.Get("Str_Problem_Checked"), 15));
-        foreach (var area in ToolCategories)
-        {
-            string[] names = [.. checks.Where(area.Has).Select(check => check.Title)];
-            if (names.Length == 0) continue;
-            PageBody.Children.Add(Body(area.Title, 13, new Thickness(0, 10, 0, 2)));
-            PageBody.Children.Add(Body(string.Join(", ", names), 12, new Thickness(0), "MutedTextBrush"));
-        }
+        if (checks is [var only]) { PageBody.Children.Add(Body(only.About, 13, new Thickness(0, 0, 0, 4))); return; }
+        PageBody.Children.Add(Heading(LocalizedText.Get("Str_Problem_Checked"), 13));
+        PageBody.Children.Add(Facts(ToolCategories.Where(area => checks.Any(area.Has)).Select(area => (area.Title, string.Join(", ", checks.Where(area.Has).Select(check => check.Title))))));
     }
 
     private void OnCheckTabSelected(object? sender, SelectionChangedEventArgs e)

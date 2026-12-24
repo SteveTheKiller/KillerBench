@@ -114,8 +114,8 @@ internal static class ScanChecks
 
     internal static string Texts(RealWindow real) => string.Join("\n", real.Named<StackPanel>("ReportContent").GetVisualDescendants().OfType<TextBlock>().Select(text => text.Text));
     private static ToolCategory Area(Control row) => (ToolCategory)row.DataContext!;
-    private static Control Row(ListBox list, string id) => list.ContainerFromItem(list.Items.OfType<ToolCategory>().Single(area => area.Id == id)) ?? throw new Exception("No row for " + id + ".");
-    private static Button Button(RealWindow real, string title) => real.Window.GetVisualDescendants().OfType<Button>().FirstOrDefault(button => button.IsEffectivelyVisible && button.DataContext is BenchTool tool && tool.Title == title) ?? throw new Exception("No button for " + title + ".");
+    internal static Control Row(ListBox list, string id) => list.ContainerFromItem(list.Items.OfType<ToolCategory>().Single(area => area.Id == id)) ?? throw new Exception("No row for " + id + ".");
+    internal static Button Button(RealWindow real, string title) => real.Window.GetVisualDescendants().OfType<Button>().FirstOrDefault(button => button.IsEffectivelyVisible && button.DataContext is BenchTool tool && tool.Title == title) ?? throw new Exception("No button for " + title + ".");
 
     internal static void True(bool so, string what) { if (!so) throw new Exception("Not so: " + what); }
     internal static void Same<T>(T wanted, T found, string what) { if (!Equals(wanted, found)) throw new Exception($"{what}: wanted {wanted}, found {found}"); }

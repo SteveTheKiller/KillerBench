@@ -95,6 +95,7 @@ public partial class MainWindow
         else if (page == "History")
         {
             ShowOpenRepairs();
+            _ = ReadSavedResultsAsync();
             if (SessionHistory.SelectedItem is SessionEntry) OnHistorySelected(sender, e);
             else if (SessionHistory.Items.Count > 0) SessionHistory.SelectedIndex = SessionHistory.Items.Count - 1;
             else SetOutputView();
@@ -112,6 +113,7 @@ public partial class MainWindow
         SystemAreas.SelectedIndex = 0;
         SystemAreas.ItemContainerGenerator.StatusChanged += (_, _) => LabelMachineParts();
         OverviewScroll.LayoutUpdated += (_, _) => FitSystemMap();
+        ShowHistoryMore();
     }
 
     private static T? FindChild<T>(DependencyObject parent) where T : DependencyObject
@@ -148,6 +150,8 @@ public partial class MainWindow
                 : System.IO.Path.GetFileName(source.Source)) { Summary = source.Source }).ToArray();
         SessionHistory.SelectedItem = SessionHistory.Items.Cast<SessionEntry>().FirstOrDefault(entry => ReferenceEquals(entry.Evidence, selected));
         HistoryEmpty.Visibility = sources.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+        ShowHistoryMore();
+        ShowTabMore();
     }
 
     // Information has no tone of its own in reports; on a dark row it needs the text color to show at all.
@@ -301,6 +305,7 @@ public partial class MainWindow
         // A Home scan keeps the map live so its part can pulse; RunSymptom ignores clicks until it finishes.
         SystemAreas.IsEnabled = !busy || homeScanPart is not null;
         SessionHistory.IsEnabled = !busy;
+        EnableMore(!busy);
     }
 
     private void SetAreaEvidenceMode(bool area)

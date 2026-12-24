@@ -21,11 +21,23 @@ public partial class MainWindow
         if (Desk.Recipe(repair.Id) is not { Action: { } action } recipe) return;
         PageBody.Children.Add(Heading(LocalizedText.Get("Str_Results_ConfirmTitle"), 13));
         PageBody.Children.Add(Body(action.Effects, 13, new Thickness(0, 0, 0, 14)));
+        PageBody.Children.Add(Heading(LocalizedText.Get("Str_Repair_Steps"), 13));
+        PageBody.Children.Add(Facts(RepairSteps(recipe)));
         PageBody.Children.Add(Heading(LocalizedText.Get("Str_Report_ScopeAndLimits"), 13));
         PageBody.Children.Add(Body(recipe.Limitations, 13, new Thickness(0, 0, 0, 14)));
         if (WrongStart(recipe) is not { } why) return;
         PageBody.Children.Add(Heading(LocalizedText.Get("Str_Report_NextStep"), 13));
         PageBody.Children.Add(Body(why, 13, new Thickness(0)));
+    }
+
+    // What happens from the first look to the proof. Only a repair that has to be told which one asks for it.
+    private static IEnumerable<(string Title, string About)> RepairSteps(RecipeDefinition recipe)
+    {
+        static (string, string) Step(string name, string about) => (LocalizedText.Get(name), LocalizedText.Get(about));
+        yield return Step("Str_Repair_StepLook", "Str_Repair_StepLookHint");
+        if (WindowsProblems.NeedsValue(recipe)) yield return Step("Str_Repair_StepChoose", "Str_Repair_StepChooseHint");
+        yield return Step("Str_Repair_StepConfirm", "Str_Repair_StepConfirmHint");
+        yield return Step("Str_Repair_StepProof", "Str_Results_ConfirmNote");
     }
 
     // How KillerBench has to be started for this repair. Null when it is fine as it is.

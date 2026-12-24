@@ -49,6 +49,9 @@ public static class Repairs
         return new(kind, title, RepairEffects.Of(kind), steps);
     }
 
+    /// <summary>The service that a repair starts, as Windows names it. Null when it does something else.</summary>
+    public static string? ServiceName(RepairKind kind) => RepairEffects.ServiceName(kind);
+
     private static (string Title, IReadOnlyList<RepairStep> Steps) Commands(RepairKind kind) => kind switch
     {
         RepairKind.ComponentStore => ("Repair component store",

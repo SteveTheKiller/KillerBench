@@ -48,14 +48,19 @@ internal sealed class RealWindow
 
     internal MainWindow Window { get; } = Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime { MainWindow: MainWindow window } ? window : throw new Exception("The app has no main window.");
 
+    /// <summary>How high the window opened by itself.</summary>
+    internal double FirstHeight { get; private set; }
+
     internal static Task Run(Func<RealWindow, Task> check) => Session.Dispatch(async () =>
     {
         if (shared is not { } real)
         {
             Control.LoadedEvent.AddClassHandler<TopLevel>((top, _) => { if (!Tops.Contains(top)) Tops.Add(top); });
             real = new RealWindow();
-            (real.Window.Width, real.Window.Height) = (1200, 800);
             real.Window.Show();
+            real.Settle();
+            real.FirstHeight = real.Window.Height;
+            (real.Window.Width, real.Window.Height) = (1200, 800);
             real.Settle();
             shared = real;
         }

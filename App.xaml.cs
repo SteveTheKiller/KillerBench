@@ -84,6 +84,7 @@ public partial class App : Application
         if (TryRunUninstall(e)) return;
         // The main window is created here instead of through StartupUri, so the installer and
         // uninstall hand-offs can exit without one.
+        if (!DemoMode) Shell.MainWindow.SavedResults = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "KillerBench", "Workflows");
         new MainWindow().Show();
     }
     protected override void OnExit(ExitEventArgs e)

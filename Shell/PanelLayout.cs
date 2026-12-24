@@ -71,6 +71,7 @@ public partial class MainWindow
         reportAvailable = false;
         rebuildReport = null;
         ReportContent.Children.Clear();
+        ShowMore(ReportMore, ReportScroll);
         SetOutputView();
     }
 

@@ -32,18 +32,15 @@ public partial class MainWindow
         if (CanLook(problem))
         {
             PageBody.Children.Add(Heading(LocalizedText.Get("Str_Problem_Checked"), 13));
-            foreach (var step in WindowsProblems.Steps(problem, Desk).Where(step => !WindowsProblems.NeedsValue(step)))
-                PageBody.Children.Add(Body("•  " + step.Title, 13, new Thickness(0, 0, 0, 4)));
+            PageBody.Children.Add(Facts(WindowsProblems.Steps(problem, Desk).Where(step => !WindowsProblems.NeedsValue(step)).Select(step => (step.Title, WindowsProblems.About(step)))));
+            if (WindowsProblems.Advice(problem) is not { Length: > 0 } advice) return;
+            PageBody.Children.Add(Heading(LocalizedText.Get("Str_Problem_Otherwise"), 13));
+            PageBody.Children.Add(Body(advice, 13, new Thickness(0, 0, 0, 4)));
             return;
         }
         PageBody.Children.Add(Heading(LocalizedText.Get("Str_Report_NextStep"), 13));
-        PageBody.Children.Add(Body(WindowsProblems.Advice(problem), 13, new Thickness(0, 0, 0, 10)));
-        foreach (var open in RepairButtons(WindowsProblems.Steps(problem, Desk).Select(step => step.Id), "OutlineButton"))
-        {
-            open.Margin = new Thickness(0, 0, 0, 6);
-            PageBody.Children.Add(open);
-        }
-        if (ProblemToolButton(problem) is { } tool) PageBody.Children.Add(tool);
+        // The repairs and the check it names stand under it as cards, with what they do (MorePages.cs).
+        PageBody.Children.Add(Body(WindowsProblems.Advice(problem), 13, new Thickness(0, 0, 0, 4)));
     }
 
     private async Task RunProblemAsync(CheckTab tab, Symptom problem)
@@ -84,10 +81,19 @@ public partial class MainWindow
         return button;
     }
 
+    private static WorkflowDefinition[] HomesOfRepairs(PageReport report) =>
+        [.. report.Scan.Checks.SelectMany(row => row.Repairs).Select(WindowsBench.HomeOf).OfType<string>().Distinct(StringComparer.Ordinal).Select(WorkflowCatalog.Find).OfType<WorkflowDefinition>()];
+
+    /// <summary>What the buttons of a problem's report open.</summary>
+    private string[] ToolsNamedIn(PageReport report, Symptom problem)
+    {
+        string[] found = [.. HomesOfRepairs(report).Select(home => home.Key), .. report.Scan.Checks.SelectMany(row => row.Repairs).Concat(report.Offers).Where(WindowsRepairs.All.Contains)];
+        return found.Length > 0 || report.Stopped || WindowsBench.ToolFor(problem, Desk) is not { } tool ? found : [tool];
+    }
+
     private IEnumerable<Button> ProblemButtons(PageReport report, Symptom problem)
     {
-        var homes = report.Scan.Checks.SelectMany(row => row.Repairs).Select(WindowsBench.HomeOf).OfType<string>().Distinct(StringComparer.Ordinal)
-            .Select(WorkflowCatalog.Find).OfType<WorkflowDefinition>().ToArray();
+        var homes = HomesOfRepairs(report);
         foreach (var home in homes)
         {
             string title = LocalizedText.Workflow(home.Kind);

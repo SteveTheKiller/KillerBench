@@ -20,6 +20,11 @@ internal static class LinuxSymptomChecks
         LinuxSample.Require(unused.Length == 0, "Every check of the scan helps with some problem: " + string.Join(", ", unused));
         // A window asks which checks a problem looks at before it looks.
         LinuxSample.Require(LinuxSymptoms.Checks("clock.wrong").Select(check => check.Id).SequenceEqual(["network.clock", "network.names"]), "The checks of a problem are known in their order.");
+        // And from a check back to the problems that lead to it, for the check's own page. The slow check is the only one that none leads to.
+        foreach (var check in LinuxChecks.All) LinuxSample.Require(check.Slow || LinuxSymptoms.Index.For(check.Id).Count > 0, check.Id + " knows the problems it helps with.");
+        LinuxSample.Require(LinuxSymptoms.Index.For("network.clock")[0].Id == "clock.wrong", "The clock's first problem is the wrong time.");
+        foreach (var problem in catalog.Symptoms)
+            LinuxSample.Require(LinuxSymptoms.Index.In(LinuxSymptoms.Checks(problem.Id)[0].Area).Contains(problem), problem.Id + " stands in the area of its first check.");
         // The advice is the same for everyone, so it can't leave a gap for a name.
         foreach (var problem in catalog.Symptoms) LinuxSample.Require(!problem.Guidance.Split(' ').Any(word => word is "NAME" or "FILE" or "NUMBER"), problem.Id + " leaves a gap in its advice: " + problem.Guidance);
         Search(catalog);

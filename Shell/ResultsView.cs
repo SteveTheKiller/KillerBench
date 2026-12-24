@@ -11,15 +11,20 @@ namespace KillerBench.Shell;
 // and a table with one row for every check. The full technical report sits under a toggle below it.
 public partial class MainWindow
 {
+    // The note about what this computer can do stands in the technical report, not between the checks.
+    private static ResultsTable CheckTable(WorkflowResult result) =>
+        WorkflowTable.From(result with { Checks = [.. result.Checks.Where(check => check.EffectiveState != CheckState.Information || check.Name != NativeCapabilityCheckName)] });
+
+    // Counts what Fix will actually repair, the same list the confirm step shows.
+    private static (string Headline, string Explain, string Tone) CheckVerdict(WorkflowResult result, string title) => VerdictWords(CheckTable(result), RunnableRepairs(result).Length, title);
+
     private void BuildResultsVerdict(StackPanel host, WorkflowResult result, string reportTitle, bool demo)
     {
-        // The note about what this computer can do stands in the technical report, not between the checks.
-        var table = WorkflowTable.From(result with { Checks = [.. result.Checks.Where(check => check.EffectiveState != CheckState.Information || check.Name != NativeCapabilityCheckName)] });
+        var table = CheckTable(result);
         var fixes = RunnableRepairs(result);
         bool canFix = fixes.Length > 0;
-        // Count what Fix will actually repair, the same list the confirm step shows.
         int fixableCount = fixes.Length;
-        AddVerdict(host, VerdictWords(table, fixableCount, reportTitle), reportTitle, result.StartedUtc);
+        AddVerdict(host, CheckVerdict(result, reportTitle), reportTitle, result.StartedUtc);
 
         // One row of actions. Fix is the loud one; everything else is a quiet way to the right tool.
         var actions = new WrapPanel { Margin = new Thickness(0, 4, 0, 12) };

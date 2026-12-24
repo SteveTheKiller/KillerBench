@@ -28,6 +28,7 @@
 ### Changed
 
 - What a repair will do is said in everyday words before you confirm it, with what can go wrong, instead of in terms only a developer knows. The same goes for what a check says about a Windows service.
+- Problem pages, repair pages, their reports and History use the whole page. They say what each step looks at and lead on to the checks, similar problems and earlier results that fit, instead of leaving most of the page empty.
 - Home, the areas and History are tabs down the left, and the open one runs into its page like the tabs along the top, instead of a filled button. The activity log opens beside the app buttons, under the tabs.
 - Right-clicking a text box opens the same kind of card as the other menus, with Undo and Redo on it.
 - The ring around the control the keyboard is on is a solid line with thin black and white edges, instead of a dotted one, and a mouse click hides it. The 98SE theme keeps the dots.

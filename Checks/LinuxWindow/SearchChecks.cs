@@ -44,7 +44,7 @@ internal static class SearchChecks
         Same("No sound", Tab(real).Title, "the open tab");
         Same("No sound, Devices", real.Named<TextBlock>("CategoryTitle").Text + ", " + real.Named<TextBlock>("CategoryDescription").Text, "the heading and the area under it");
         Contains(Page(real), "Nothing plays, or the sound settings show no device.", "the problem's sentence");
-        Contains(Page(real), "•  Sound", "the checks it looks at");
+        Contains(Page(real), "\nSound\nLooks where the sound goes and whether it is muted.", "the checks it looks at, each with its sentence");
         real.Shoot("22-problem");
         real.Click(real.Named<Button>("MainGo"));
         await Report(real);
@@ -83,7 +83,7 @@ internal static class SearchChecks
         finally { Desk.Current = before; }
 
         // Check again on a report that was opened from History looks into the same problem, under its own tab.
-        int looks = real.Named<ListBox>("SessionHistory").ItemCount;
+        int looks = real.Window.FindControl<ListBox>("SessionHistory")!.ItemCount;
         real.Click(real.Named<Button>("SidebarHistory"));
         var history = real.Named<ListBox>("SessionHistory");
         int sound = history.Items.OfType<SessionReport>().ToList().FindIndex(row => row.Report!.Problem?.Id == "sound.none");
@@ -137,7 +137,7 @@ internal static class SearchChecks
         real.Settle();
     }
 
-    private static async Task Open(RealWindow real, ListBox list, string words, string title)
+    internal static async Task Open(RealWindow real, ListBox list, string words, string title)
     {
         await Search(real, list, words);
         int at = Rows(list).ToList().FindIndex(row => row.Title == title && row.ArtId.Length > 0);
@@ -156,7 +156,8 @@ internal static class SearchChecks
 
     private static Point At(Visual part, RealWindow real) => part.TranslatePoint(default, real.Window) ?? throw new Exception("It has no place in the window.");
 
-    private static SessionReport Newest(RealWindow real) => real.Named<ListBox>("SessionHistory").Items.OfType<SessionReport>().Last();
+    // The list knows its rows before anyone has opened History.
+    private static SessionReport Newest(RealWindow real) => real.Window.FindControl<ListBox>("SessionHistory")!.Items.OfType<SessionReport>().Last();
     private static IEnumerable<SearchDestination> Rows(ListBox list) => list.Items.OfType<SearchDestination>();
     private static string? Chosen(ListBox list) => (list.SelectedItem as SearchDestination)?.Title;
     private static CheckTab Tab(RealWindow real) => (CheckTab)real.Named<ListBox>("CheckTabs").SelectedItem!;

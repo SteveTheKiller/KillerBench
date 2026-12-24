@@ -45,32 +45,30 @@ public partial class MainWindow
         return AreaCard(content);
     }
 
-    /// <summary>A 38px button for a check, with a chevron that points to the check on the area page.</summary>
-    private static Border ChoiceCard(string text, Action open)
+    /// <summary>A card that opens something: its name, what it is about, how it went the last time, and a chevron.</summary>
+    private static Border MoreCard(MoreItem item)
     {
-        var button = new Button
-        {
-            HorizontalContentAlignment = HorizontalAlignment.Stretch,
-            Padding = new Thickness(12, 0, 12, 0),
-            MinHeight = 38,
-            ToolTip = LocalizedText.Get("Str_Area_ChooseChecks")
-        };
+        var button = new Button { HorizontalContentAlignment = HorizontalAlignment.Stretch, VerticalContentAlignment = VerticalAlignment.Stretch, Padding = new Thickness(12, 0, 12, 0), MinHeight = 38 };
         var row = new DockPanel();
         var chevron = new TextBlock { FontFamily = new FontFamily("Segoe MDL2 Assets"), FontSize = 11, VerticalAlignment = VerticalAlignment.Center, IsHitTestVisible = false };
         SideArrow.SetGlyph(chevron, "\uE76C");
         chevron.SetResourceReference(TextBlock.ForegroundProperty, "MutedTextBrush");
         DockPanel.SetDock(chevron, Dock.Right);
         row.Children.Add(chevron);
-        var name = Body(text, 13, new Thickness(0));
+        var lines = new StackPanel { Margin = new Thickness(0, 8, 8, 8), VerticalAlignment = VerticalAlignment.Top };
+        var name = Body(item.Title, 13, new Thickness(0));
         name.FontWeight = FontWeights.SemiBold;
-        name.VerticalAlignment = VerticalAlignment.Center;
-        row.Children.Add(name);
+        lines.Children.Add(name);
+        if (item.About.Length > 0) lines.Children.Add(Body(item.About, 12, new Thickness(0, 2, 0, 0), "MutedTextBrush"));
+        if (item.State is { } state) lines.Children.Add(Body(state, 11, new Thickness(0, 4, 0, 0), item.Tone));
+        row.Children.Add(lines);
         button.Content = row;
         button.SetResourceReference(StyleProperty, "AreaChoiceButton");
         button.SetResourceReference(FontFamilyProperty, "UiFont");
-        System.Windows.Automation.AutomationProperties.SetName(button, text);
-        button.Click += (_, _) => open();
-        return AreaCard(button, new Thickness(0), 6);
+        System.Windows.Automation.AutomationProperties.SetName(button, item.Title);
+        System.Windows.Automation.AutomationProperties.SetHelpText(button, (item.About + " " + item.State).Trim());
+        button.Click += (_, _) => item.Open();
+        return AreaCard(button, new Thickness(0), CardGap);
     }
 
     private static Border AreaCard(UIElement content) => AreaCard(content, new Thickness(14), 10);

@@ -66,7 +66,7 @@ public partial class MainWindow
         {
             AreaState.SetResourceReference(TextBlock.TextProperty, "Str_Workspace_NotChecked");
             foreach (var kind in area.Tools.Take(3))
-                AreaReviewCards.Children.Add(ChoiceCard(LocalizedText.Workflow(kind), () => OpenAreaTool(kind)));
+                AreaReviewCards.Children.Add(MoreCard(CheckItem(WorkflowCatalog.All.Single(check => check.Kind == kind)) with { Open = () => OpenAreaTool(kind) }));
         }
         SetAreaEvidenceMode(true);
         ReportPane.Visibility = ConsolePane.Visibility = StartGuide.Visibility = ConsoleSearchPanel.Visibility = Visibility.Collapsed;

@@ -33,7 +33,8 @@ public partial class MainWindow : Window
         WorkspaceNavigation.SelectedIndex = 0;
         ActivityPanel.Visibility = Visibility.Collapsed;
         SetOutputOpen(false);
-        FitInitialOverviewHeight();
+        // As high as the Windows window opens. That one measures Home first, and here Home has no machine to measure before it is shown.
+        Height = 793;
         Report(LocalizedText.Get("Str_Welcome_Status"));
         LocaleManager.LocaleChanged += RefreshLanguage;
         Closed += (_, _) => { LocaleManager.LocaleChanged -= RefreshLanguage; readCancellation?.Cancel(); };
@@ -108,6 +109,7 @@ public partial class MainWindow : Window
         RefreshCheckTabTitles();
         ShowCurrentArea();
         RefreshSessionHistory();
+        if (CheckTabs.SelectedItem is CheckTab open) BuildCheckPage(open);
         RefreshWorkflowReportLanguage();
         RefreshWorkspaceToolbarLanguage();
         QueueTitleSearch();

@@ -252,7 +252,7 @@ internal static class Program
                 return 0;
             }
             // The areas and the results table that every window reads.
-            if (args is ["--only", "bench-list"]) { BenchListChecks.Run(); WindowsBenchChecks.Run(); return 0; }
+            if (args is ["--only", "bench-list"]) { BenchListChecks.Run(); WindowsBenchChecks.Run(); ProblemIndexChecks.Run(); return 0; }
             if (args is ["--only", "windows-problems"]) { WindowsProblemChecks.RunAsync().GetAwaiter().GetResult(); return 0; }
             if (args is ["--only", "windows-repairs"]) { WindowsRepairChecks.RunAsync().GetAwaiter().GetResult(); return 0; }
             if (args is ["--only", "windows-reviews"]) { WindowsReviewChecks.RunAsync().GetAwaiter().GetResult(); return 0; }
@@ -292,6 +292,8 @@ internal static class Program
             if (args is ["--only", "check-tabs"]) return IsolatedDesktop.Run("--isolated-check-tabs");
             if (args is ["--isolated-problem-search"]) return ProblemSearchChecks.Run();
             if (args is ["--only", "problem-search"]) return IsolatedDesktop.Run("--isolated-problem-search");
+            if (args is ["--isolated-page-fill"]) return PageFillChecks.Run();
+            if (args is ["--only", "page-fill"]) return IsolatedDesktop.Run("--isolated-page-fill");
             if (args is ["--isolated-repair-pages"]) return RepairPageChecks.Run();
             if (args is ["--only", "repair-pages"]) return IsolatedDesktop.Run("--isolated-repair-pages");
             if (args is ["--isolated-open-repairs"]) return OpenRepairChecks.Run();
@@ -1071,6 +1073,7 @@ internal static class Program
             AggregateCancellationChecks.RunAsync(scratch).GetAwaiter().GetResult();
             BenchListChecks.Run();
             WindowsBenchChecks.Run();
+            ProblemIndexChecks.Run();
             WindowsProblemChecks.RunAsync().GetAwaiter().GetResult();
             WindowsRepairChecks.RunAsync().GetAwaiter().GetResult();
             WindowsReviewChecks.RunAsync().GetAwaiter().GetResult();

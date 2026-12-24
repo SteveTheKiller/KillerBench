@@ -12,6 +12,9 @@ internal static class RepairEffects
         ? "Starts the service " + service.Name + " and the services it needs. " + service.Then + " KillerBench changes no settings, and afterward it only checks that the service keeps running. " + service.Try
         : Other(kind);
 
+    /// <summary>The name of the service that a repair starts, as Windows shows it. Null for a repair that isn't a plain service start.</summary>
+    public static string? ServiceName(RepairKind kind) => Service(kind)?.Name;
+
     /// <summary>What starting a service sets off, and how a person can see whether it helped. Null for a repair that isn't a plain service start.</summary>
     private static (string Name, string Then, string Try)? Service(RepairKind kind) => kind switch
     {

@@ -46,14 +46,19 @@ public partial class MainWindow
     {
         if (readCancellation is not null) return;
         var picker = new Controls.FileDialog(Controls.FileDialogMode.Open) { Title = Controls.LocalizedText.Get("Str_Advanced_OpenWorkflow"), Filter = Controls.LocalizedText.Get("Str_Advanced_Workflows") + " (JSON)|*.json", CheckFileExists = true };
-        if (picker.ShowDialog(this) != true) return;
+        if (picker.ShowDialog(this) == true) await OpenSavedWorkflowAsync(picker.FileName);
+    }
+
+    private async Task OpenSavedWorkflowAsync(string file)
+    {
+        if (readCancellation is not null) return;
         using var stop = new CancellationTokenSource(TimeSpan.FromSeconds(15));
         readCancellation = stop;
         SetCaptureBusy(true);
         Report(Controls.LocalizedText.Format("Str_Ui_Reading", Controls.LocalizedText.Get("Str_Advanced_Workflows")));
         try
         {
-            var review = await Task.Run(() => WorkflowJournalReview.ReadAsync(picker.FileName, stop.Token), stop.Token);
+            var review = await Task.Run(() => WorkflowJournalReview.ReadAsync(file, stop.Token), stop.Token);
             stop.Token.ThrowIfCancellationRequested();
             ShowSavedWorkflow(review);
             Report(Controls.LocalizedText.Get("Str_Ui_SavedWorkflow"));
