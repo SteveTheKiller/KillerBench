@@ -107,7 +107,7 @@ internal static class RepairPageChecks
         };
         desk.Change = (_, _) =>
         {
-            Expect((bool)Field(window, "repairRunning")!, "While it repairs, the window can't be closed or updated.");
+            Expect(Field(window, "repairRunning") is true, "While it repairs, the window can't be closed or updated.");
             lettered = true;
             return new(true, true, "Assigned");
         };
@@ -147,7 +147,7 @@ internal static class RepairPageChecks
         ClickReport(window, "Fix now");
         Finish(window);
         Same("only what was picked is changed", "volume.assign-letter 3,AABBCCDDEEFF,H,2", string.Join(";", desk.Changed));
-        Expect(!(bool)Field(window, "repairRunning")!, "Afterwards the window can be closed again.");
+        Expect(Field(window, "repairRunning") is false, "Afterwards the window can be closed again.");
         Same("headline", "Fixed", Report(window).ElementAtOrDefault(0));
         Expect(Rows(window).StartsWith("Clear | ", StringComparison.Ordinal), "The row is proven: " + Rows(window));
         Same("nothing is left to fix", "Check again", Buttons(window));
@@ -283,7 +283,7 @@ internal static class RepairPageChecks
 
     private static void Demo(MainWindow window, FakeDesk desk)
     {
-        var mode = typeof(KillerBench.App).GetProperty("DemoMode")!;
+        var mode = typeof(KillerBench.App).GetProperty("DemoMode") ?? throw new MissingMemberException("App.DemoMode");
         mode.SetValue(null, true);
         desk.Elevated = false;
         try
