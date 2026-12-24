@@ -138,9 +138,9 @@ public partial class MainWindow
     // ---- The report ----
 
     /// <summary>One button for each repair that fits what the check found.</summary>
-    private StackPanel? Offers(CheckResult row)
+    private StackPanel? Offers(CheckResult row, LinuxRepair? except = null)
     {
-        LinuxRepair[] repairs = [.. row.Repairs.Select(LinuxRepairs.Find).OfType<LinuxRepair>()];
+        LinuxRepair[] repairs = [.. row.Repairs.Where(id => id != except?.Id).Select(LinuxRepairs.Find).OfType<LinuxRepair>()];
         if (repairs.Length == 0) return null;
         var buttons = new StackPanel();
         foreach (var repair in repairs)
@@ -200,7 +200,7 @@ public partial class MainWindow
             BuildRepairConfirm(confirm, actions, run);
         }
         // Nobody knows how it ended, so it doesn't run again before a person has looked at its record.
-        if (run.End is RepairEnd.Unproven or RepairEnd.OpenBefore or RepairEnd.Restart)
+        if (run.IsOpen)
         {
             var records = ResultsButton(LocalizedText.Get("Str_Review_Title"), "PrimaryButton");
             records.Click += (_, _) => { if (Idle) WorkspaceNavigation.SelectedIndex = 2; };

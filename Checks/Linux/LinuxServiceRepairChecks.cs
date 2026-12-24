@@ -6,7 +6,7 @@ using KillerBench.Engine.Linux;
 internal static class LinuxServiceRepairChecks
 {
     private const string Id = "services.restart", Failed = "systemctl list-units --failed --output=json --no-pager", OwnFailed = "systemctl --user list-units --failed --output=json --no-pager";
-    private const string Restart = "systemctl restart --no-block -- cups.service";
+    internal const string Restart = "systemctl restart --no-block -- cups.service";
     private static readonly string Cups = State("cups.service");
 
     internal static async Task RunAsync(string scratch)
@@ -92,7 +92,8 @@ internal static class LinuxServiceRepairChecks
     private static string Unit(string name, string about) => $$"""{"unit":"{{name}}","load":"loaded","active":"failed","sub":"failed","description":"{{about}}"}""";
     private static string About(string name, string? names = null, string can = "yes", string refuses = "no") => $"Id={name}\nNames={names ?? name}\nCanStart={can}\nRefuseManualStart={refuses}\n";
 
-    private static RecordedLinux System(RecordedLinux computer, string? more)
+    /// <summary>A computer on which the printer service failed, three units that are never restarted, and one more if it is named.</summary>
+    internal static RecordedLinux System(RecordedLinux computer, string? more)
     {
         string[] units = [Unit("cups.service", "CUPS Scheduler"), Unit("gdm.service", "GNOME Display Manager"), Unit("dbus-broker.service", "D-Bus"), Unit("mnt-nas.mount", "/mnt/nas"), .. more is null ? [] : new[] { Unit(more, "Another one") }];
         string[] about = [About("cups.service"), About("gdm.service", "gdm.service display-manager.service"), About("dbus-broker.service", "dbus-broker.service dbus.service"), .. more is null ? [] : new[] { About(more) }];

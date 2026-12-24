@@ -15,12 +15,18 @@ internal sealed class PlayedHelper(RecordedLinux root, string folder) : IHelper
     public bool StopAfterStart { get; init; }
     /// <summary>What keeps this system from asking for a password at all.</summary>
     public HelperEnd? Hindrance { get; init; }
+    /// <summary>While this isn't done, the password box is open and nothing has started.</summary>
+    public Task PasswordBox { get; set; } = Task.CompletedTask;
+    /// <summary>Something that nobody expected.</summary>
+    public Exception? Breaks { get; set; }
 
     public HelperAnswer? Missing() => Hindrance is { } why ? new(why) : null;
 
     public async Task<HelperAnswer> AskAsync(HelperRequest request, IProgress<HelperReply>? progress = null, CancellationToken token = default)
     {
         Asked.Add(HelperRequest.ModeOf(request.Task));
+        await PasswordBox.WaitAsync(token);
+        if (Breaks is not null) throw Breaks;
         if (StopAfterStart) progress?.Report(new(HelperReplyKind.Started));
         if (Stop is not null) { await Stop.CancelAsync(); if (StopAfterStart) return new(HelperEnd.GoesOn); token.ThrowIfCancellationRequested(); }
         if (End != HelperEnd.Answered) return new(End) { Said = Said };

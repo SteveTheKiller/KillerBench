@@ -39,6 +39,9 @@ internal sealed record RepairRun(LinuxRepair Repair, IReadOnlyDictionary<string,
     /// <summary>True as soon as something may be different, also when nobody knows how it ended.</summary>
     public bool Changed => End is RepairEnd.Repaired or RepairEnd.Restart or RepairEnd.Unproven;
 
+    /// <summary>True while its record waits for somebody to look at it.</summary>
+    public bool IsOpen => End is RepairEnd.Unproven or RepairEnd.OpenBefore or RepairEnd.Restart;
+
     /// <summary>True while what was found stands and can be confirmed. Somebody who only closed the password box can go on from there.</summary>
     public bool CanFix => Preview?.Confirmation is not null && (!Fixing || Answer is null or { Kind: HelperEnd.Dismissed or HelperEnd.NotAllowed });
 
@@ -58,7 +61,7 @@ internal sealed record RepairRun(LinuxRepair Repair, IReadOnlyDictionary<string,
         RepairEnd.Unproven when Answer?.Reply?.Repair?.Outcome == RecipeRunOutcome.NeedsAttention => CheckStatus.Problem,
         RepairEnd.Restart => CheckStatus.Information,
         _ => CheckStatus.Incomplete
-    }, Detail)
+    }, Detail.Trim())
     {
         CanFix = CanFix || End == RepairEnd.Choose,
         Items = Preview?.Choices ?? Preview?.Changes ?? [],

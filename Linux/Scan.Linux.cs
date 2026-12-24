@@ -254,7 +254,8 @@ public partial class MainWindow
         if (report.Repair is { } run)
         {
             AddRepairActions(host, report, run);
-            host.Children.Add(BuildResultsTable(report.Table.Rows, name => name, detail => detail, offer: Offers));
+            // The check that ran again can still offer the repair whose end nobody knows. That one has to be looked into first.
+            host.Children.Add(BuildResultsTable(report.Table.Rows, name => name, detail => detail, offer: row => Offers(row, run.IsOpen ? run.Repair : null)));
             return;
         }
         var again = ResultsButton(LocalizedText.Get("Str_Results_CheckAgain"), "OutlineButton");
@@ -269,7 +270,7 @@ public partial class MainWindow
             await RunProblemAsync(problem);
         };
         host.Children.Add(new WrapPanel { Margin = new Thickness(0, 4, 0, 12), Children = { again } });
-        if (report.Scan.Checks.Count > 0) host.Children.Add(BuildResultsTable(report.Table.Rows, name => name, detail => detail, offer: Offers));
+        if (report.Scan.Checks.Count > 0) host.Children.Add(BuildResultsTable(report.Table.Rows, name => name, detail => detail, offer: row => Offers(row)));
         if (report.Problem is not { Guidance.Length: > 0 } asked) return;
         host.Children.Add(Heading(LocalizedText.Get("Str_Report_NextStep"), 13));
         host.Children.Add(Body(asked.Guidance, 13, new Thickness(0, 0, 0, 12)));
