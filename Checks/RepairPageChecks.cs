@@ -40,7 +40,13 @@ internal static class RepairPageChecks
         Click(Find<Button>(list).Single());
         Pump(150);
         Expect(Tab(window) is { Title: "Assign a drive letter", IsArea: false, Workflow: null }, "It opens in a tab of its own.");
-        Same("the area stays", "Storage", Named<TextBlock>(window, "CategoryTitle").Text);
+        Same("the page's heading and the area under it", "Assign a drive letter, Storage", Heading(window));
+        Named<ListBox>(window, "CheckTabs").SelectedIndex = 0;
+        Pump(100);
+        Expect(Heading(window).StartsWith("Storage, ", StringComparison.Ordinal) && !Heading(window).EndsWith("Storage", StringComparison.Ordinal), "The area's own tab has the area's heading and its sentence: " + Heading(window));
+        Named<ListBox>(window, "CheckTabs").SelectedIndex = 1;
+        Pump(100);
+        Same("coming back", "Assign a drive letter, Storage", Heading(window));
         string page = Lines(window, "PageBody");
         Expect(page.Contains("A letter already in use is refused.", StringComparison.Ordinal) && page.Contains("Only the fingerprinted partition is judged and changed", StringComparison.Ordinal), "The page says what it does and where that ends: " + page);
         Expect(Named<Button>(window, "MainGo").IsVisible && Find<Button>(Named<Panel>(window, "PageBody")).Any() is false, "It starts with a look, and there is no way to repair before that.");

@@ -148,6 +148,7 @@ public partial class MainWindow
             if (idle && !(tab.ShowingReport && OpenTabReport(tab))) SetOutputOpen(false);
         }
         finally { switchingCheckTab = false; }
+        ShowPageHeading();
         RefreshCheckResultsButton();
         FitPageCorner();
         CheckTabs.ScrollIntoView(tab);

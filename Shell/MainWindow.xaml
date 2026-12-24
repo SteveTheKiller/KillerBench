@@ -123,7 +123,7 @@
                   <ListBox.ItemTemplate><DataTemplate>
                     <Grid>
                       <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                      <icons:AreaIllustration Id="{Binding ArtId}" Width="30" Height="30" Margin="0,0,10,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
+                      <icons:AreaIllustration Id="{Binding ArtId}" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Width="30" Height="30" Margin="0,0,10,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
                       <StackPanel Grid.Column="1" VerticalAlignment="Center"><TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap"/><TextBlock Text="{Binding Detail}" TextWrapping="Wrap" FontSize="11" Opacity="0.75" Margin="0,3,0,0"/></StackPanel>
                     </Grid>
                   </DataTemplate></ListBox.ItemTemplate>

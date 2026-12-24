@@ -95,9 +95,8 @@ public partial class MainWindow
         {
             var category = ToolCategories.Single(c => c.Tools.Contains(workflow.Kind));
             CategoryList.SelectedItem = category;
-            CategoryTitle.Text = category.Title;
             ToolArt.Id = category.Id;
-            CategoryDescription.Text = category.Description;
+            ShowPageHeading();
             AdvancedTools.Visibility = category.Id == "Updates" ? Visibility.Visible : Visibility.Collapsed;
             KnowledgeTools.Visibility = category.Id is "Diagnostics" or "Devices" ? Visibility.Visible : Visibility.Collapsed;
             CodeLookupLabel.SetResourceReference(TextBlock.TextProperty,
@@ -112,6 +111,15 @@ public partial class MainWindow
             CategoryWorkflow.SelectedItem = workflow;
         }
         finally { synchronizingNavigation = false; }
+    }
+
+    /// <summary>A problem or a repair is the heading of its own page, with its area under it. Everywhere else the area is the heading.</summary>
+    private void ShowPageHeading()
+    {
+        if (CurrentArea is not { } area) return;
+        string? page = CheckTabs.SelectedItem is CheckTab { PageArea: not null } tab ? tab.Title : null;
+        CategoryTitle.Text = page ?? area.Title;
+        CategoryDescription.Text = page is null ? area.Description : area.Title;
     }
 
     private void OnLookupErrorCode(object sender, RoutedEventArgs e)

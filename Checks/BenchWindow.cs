@@ -89,6 +89,9 @@ internal static class BenchWindow
 
     internal static string Lines(MainWindow window, string name) => string.Join("\n", Find<TextBlock>(Named<Panel>(window, name)).Select(text => text.Text));
 
+    /// <summary>The big heading of a page and the small line under it.</summary>
+    internal static string Heading(MainWindow window) => Named<TextBlock>(window, "CategoryTitle").Text + ", " + Named<TextBlock>(window, "CategoryDescription").Text;
+
     internal static string Text(object item, string property) => item.GetType().GetProperty(property, Any)?.GetValue(item) as string ?? "";
 
     internal static T Named<T>(MainWindow window, string name) where T : class => window.FindName(name) as T ?? throw new InvalidOperationException("FAILED: the window has no " + name + ".");

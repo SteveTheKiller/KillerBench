@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media;
 using KillerBench.Services;
 using KillerBench.Shell;
 using static BenchWindow;
@@ -75,6 +76,16 @@ internal static class ProblemSearchChecks
         var results = Named<ListBox>(window, "TitleSearchResults");
         var problem = results.Items.Cast<object>().FirstOrDefault(item => Text(item, "Title") == "No Internet access");
         Expect(problem is not null && Text(problem, "Group") == "Problems" && Text(problem, "ArtId") == "Network", "The search lists the problem under Problems, with the picture of its area.");
+        foreach (var theme in Enum.GetValues<Theme>())
+        {
+            ThemeManager.Apply(theme);
+            results.SelectedItem = problem;
+            Pump(60);
+            foreach (var row in Find<ListBoxItem>(results))
+                Expect(Find<KillerBench.Controls.AreaIllustration>(row).Single().Stroke is SolidColorBrush picture && row.Foreground is SolidColorBrush text && picture.Color == text.Color,
+                    theme + ": the picture has the color of the row's text" + (row.IsSelected ? ", also in the selected row." : "."));
+        }
+        ThemeManager.Apply(Theme.Dark);
         Search(window, "print queue stuck");
         Expect(results.Items.Cast<object>().Any(item => Text(item, "Title") == "Nothing prints"), "A problem is also found by other words for it.");
         Search(window, "printing");
@@ -84,7 +95,7 @@ internal static class ProblemSearchChecks
         Expect(Named<ListBox>(window, "WorkspaceNavigation").SelectedItem is ListBoxItem { Tag: "Tools" }, "A problem opens on the Tools page.");
         Same("the open tab", "No Internet access", Tab(window)?.Title);
         Expect(Tab(window) is { IsArea: false, Workflow: null }, "It is neither the area's tab nor a check's.");
-        Same("the page stands in its area", "Network", Named<TextBlock>(window, "CategoryTitle").Text);
+        Same("the page's heading and the area under it", "No Internet access, Network", Heading(window));
         Expect(!Named<UIElement>(window, "ToolScroll").IsVisible && !Named<UIElement>(window, "AreaCheckScroll").IsVisible, "Neither the options of a check nor the area's list show under it.");
         string page = Lines(window, "PageBody");
         Expect(page.Contains("DHCP Client", StringComparison.Ordinal) && page.Contains("IP Helper", StringComparison.Ordinal), "The page says what will be checked: " + page);
@@ -126,10 +137,11 @@ internal static class ProblemSearchChecks
         tabs.SelectedItem = problem;
         Pump(150);
         Expect(Named<UIElement>(window, "TerminalPanel").IsVisible && Report(window).FirstOrDefault() == "2 problems found", "Coming back to the problem brings its report back.");
-        Same("and its area", "Network", Named<TextBlock>(window, "CategoryTitle").Text);
+        Same("and its heading", "No Internet access, Network", Heading(window));
         Invoke(window, "RefreshLanguage");
         Pump(100);
         Expect(Tab(window) == problem && Report(window).FirstOrDefault() == "2 problems found", "A change of language keeps the tab and the report.");
+        Same("and the heading", "No Internet access, Network", Heading(window));
         Open(window, "no internet", "No Internet access");
         Expect(Tab(window) == problem && tabs.Items.Cast<CheckTab>().Count(tab => tab.Title == "No Internet access") == 1, "Searching for it again doesn't open it twice.");
         Expect(Named<Button>(window, "CheckResultsButton").IsVisible, "Its report can be opened from its page.");
