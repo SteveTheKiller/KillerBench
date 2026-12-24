@@ -22,6 +22,7 @@ internal static class ShellChecks
         await WhatsNewAsync(real);
         await TitleBarAsync(real);
         await MenusAsync(real);
+        await TipsAsync(real);
         await SettingsAsync(real);
         await SavingAsync(real);
     }
@@ -123,6 +124,40 @@ internal static class ShellChecks
 
     // ---- The sidebar's menus ----
 
+    /// <summary>Rests on a button until its tooltip is there, and says where the pointer and the tooltip are.</summary>
+    private static async Task<(Point Pointer, Rect Tip)> RestAsync(RealWindow real, Button on)
+    {
+        real.Window.MouseMove(new Point(600, 300));
+        await real.Until(() => !RealWindow.Shown<ToolTip>().Any(), "the last tooltip to go");
+        var at = on.TranslatePoint(new Rect(on.Bounds.Size).Center, real.Window) ?? throw new Exception(on.Name + " has no place in the window.");
+        real.Window.MouseMove(at);
+        await real.Until(() => ToolTip.GetIsOpen(on) && RealWindow.Shown<ToolTip>().Any(), "the tooltip of " + on.Name);
+        var tip = RealWindow.Shown<ToolTip>().Single();
+        return (at, new Rect(tip.TranslatePoint(default, real.Window) ?? throw new Exception("The tooltip of " + on.Name + " has no place in the window."), tip.Bounds.Size));
+    }
+
+    /// <summary>A tooltip stands below the pointer, or above it where there is no room, and never over the button it belongs to,
+    /// because it would take the press that is meant for the button.</summary>
+    private static async Task TipsAsync(RealWindow real)
+    {
+        const RawInputModifiers Zoom = RawInputModifiers.Control | RawInputModifiers.Shift;
+        foreach (int steps in new[] { 0, 4 })
+        {
+            for (int i = 0; i < steps; i++) real.Press(Key.OemPlus, Zoom);
+            string size = Preferences.Get("AppScale") + " of its size: ";
+            var (pointer, tip) = await RestAsync(real, real.Named<Button>("SidebarHome"));
+            True(tip.Top > pointer.Y, size + "Home's tooltip is below the pointer. Pointer " + pointer + ", tooltip " + tip);
+            foreach (string name in new[] { "ActivityButton", "ShortcutButton", "LangButton", "ThemeButton", "SettingsButton" })
+            {
+                (pointer, tip) = await RestAsync(real, real.Named<Button>(name));
+                True(tip.Bottom < pointer.Y, size + "the tooltip of " + name + " is above the pointer. Pointer " + pointer + ", tooltip " + tip);
+            }
+            real.Press(Key.D0, Zoom);
+        }
+        real.Window.MouseMove(new Point(600, 300));
+        await real.Until(() => !RealWindow.Shown<ToolTip>().Any(), "the last tooltip to go");
+    }
+
     private static async Task MenusAsync(RealWindow real)
     {
         T[] Items<T>() where T : Control => [.. RealWindow.Shown<T>().Where(item => item.FindAncestorOfType<ContextMenu>() is not null)];
@@ -130,6 +165,8 @@ internal static class ShellChecks
         async Task Away() { Press(RealWindow.Shown<ContextMenu>().Select(menu => TopLevel.GetTopLevel(menu)).First() ?? real.Window, Key.Escape); await real.Until(() => !RealWindow.Shown<ContextMenu>().Any(), "a menu to go away"); }
 
         // A language shows at once, the menu stays open so that two can be compared, and the window turns for those that read from the right.
+        // The button's tooltip is open when it is pressed, as it is for somebody who rests on it first.
+        await RestAsync(real, real.Named<Button>("LangButton"));
         real.Click(real.Named<Button>("LangButton"));
         await real.Until(() => Items<RadioButton>().Length > 0, "the languages");
         Same(28, Items<RadioButton>().Length, "languages");
@@ -364,7 +401,7 @@ internal static class ShellChecks
 
             // One that can't be replaced stays whole, the footer says so, and nothing half-written is left beside it.
             await File.WriteAllTextAsync(mine, "mine");
-            using (new FileStream(mine, FileMode.Open, FileAccess.Read, FileShare.Read))
+            using (Closed(mine))
             {
                 await Save("mine.html", answers: true);
                 await real.Until(() => Footer().Contains("isn't allowed to write to " + folder, StringComparison.Ordinal), "the footer to say that it didn't work. It says: " + Footer());
@@ -392,6 +429,17 @@ internal static class ShellChecks
     }
 
     // ---- Helpers ----
+
+    /// <summary>Keeps a file from being replaced: held open on Windows, and in a folder that takes no changes on Linux, where an open file can be replaced.</summary>
+    private static IDisposable Closed(string file)
+    {
+        if (OperatingSystem.IsWindows()) return new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.Read);
+        string folder = Path.GetDirectoryName(file) ?? throw new Exception(file + " has no folder.");
+        var before = File.GetUnixFileMode(folder);
+        File.SetUnixFileMode(folder, UnixFileMode.UserRead | UnixFileMode.UserExecute);
+        return new Again(() => { if (!OperatingSystem.IsWindows()) File.SetUnixFileMode(folder, before); });
+    }
+    private sealed class Again(Action end) : IDisposable { public void Dispose() => end(); }
 
     private static Control Named(RealWindow real, string name) => real.Named<Control>(name);
     private static object? Focused(RealWindow real) => real.Window.FocusManager?.GetFocusedElement();
