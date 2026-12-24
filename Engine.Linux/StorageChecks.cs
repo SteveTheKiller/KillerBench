@@ -57,7 +57,7 @@ internal static partial class StorageChecks
         return Task.FromResult(free >= needed ? Evidence.Good($"/boot has {Say.Size(free)} free. A kernel takes {Say.Size(needed)}.")
             : Evidence.Bad($"/boot has only {Say.Size(free)} free. A kernel takes {Say.Size(needed)}, so the next one won't fit.", PackageManager.Of(system) switch
             {
-                PackageKind.Apt => $"Remove kernels that aren't needed any more with: sudo apt autoremove --purge",
+                PackageKind.Apt => $"Remove kernels that aren't needed anymore with: sudo apt autoremove --purge",
                 PackageKind.Dnf => $"Remove old kernels with: sudo dnf remove --oldinstallonly --limit=2",
                 PackageKind.Zypper => $"Remove old kernels with: sudo zypper purge-kernels",
                 _ => (FormattableString)$"Remove old kernels."

@@ -85,7 +85,7 @@ public static class LinuxSymptoms
         new("storage.cant-save", "Disks", "Files can't be saved or opened", "Programs report a read-only disk, an input/output error or missing rights.", ["read-only", "can't save", "input/output error", "permission denied", "corrupt files"],
             ["storage.errors", "storage.space", "storage.health", "system.hardware-errors", "system.sign-in-files", "storage.raid"],
             "Copy what matters to another disk before you try anything else."),
-        new("storage.missing", "Disks", "A disk or a network folder is missing", "It was there before and isn't shown any more.", ["disk missing", "drive not showing", "mount", "network share", "nas", "usb drive"],
+        new("storage.missing", "Disks", "A disk or a network folder is missing", "It was there before and isn't shown anymore.", ["disk missing", "drive not showing", "mount", "network share", "nas", "usb drive"],
             ["storage.fstab", "services.failed", "storage.health", "storage.raid", "devices.drivers", "network.connection"],
             "Try another cable and another connector. For a network folder, check that the other computer is on."),
         new("clock.wrong", "Computer", "The time is wrong", "The clock is off by minutes or by hours.", ["wrong time", "clock", "date wrong", "time zone", "clock is wrong"],

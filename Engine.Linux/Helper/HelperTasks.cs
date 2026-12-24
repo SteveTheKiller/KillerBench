@@ -34,7 +34,7 @@ public sealed class HelperTasks(ILinuxSystem system, string folder)
 
     internal IReadOnlyList<RecordAnswer> Open() => [.. store.ListOpen().Select(repair => new RecordAnswer(repair.Id, repair.State, repair.Fingerprint, repair.InUse) { Repair = repair.Identity?.RecipeId, Target = repair.Identity?.Target, StartedUtc = repair.StartedUtc })];
 
-    private OpenRepair Record(HelperRequest request) => store.ListOpen().FirstOrDefault(repair => repair.Id == request.Record) ?? throw new HelperRefusedException("This record isn't open any more.");
+    private OpenRepair Record(HelperRequest request) => store.ListOpen().FirstOrDefault(repair => repair.Id == request.Record) ?? throw new HelperRefusedException("This record isn't open anymore.");
 
     // Without anything picked yet, it lists what can be.
     private async Task<RepairPreview> PreviewAsync(HelperRequest request, CancellationToken token)

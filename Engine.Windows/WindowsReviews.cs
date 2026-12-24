@@ -35,7 +35,7 @@ public static class WindowsReviews
                 var (targets, unreadable) = await WindowsRepairs.EverythingAsync(recipe, desk, token).ConfigureAwait(false);
                 var fits = targets.SelectMany(target => WindowsRepairs.Fillings(recipe, target).Select(values => (target.Label, Values: values))).FirstOrDefault(pair => Fits(recipe, pair.Values, identity));
                 if (fits.Values is null)
-                    return Row(CheckStatus.Incomplete, unreadable is null ? "What this repair was working on isn't on this computer any more, or it has another name now. Look at it yourself before you close the record."
+                    return Row(CheckStatus.Incomplete, unreadable is null ? "What this repair was working on isn't on this computer anymore, or it has another name now. Look at it yourself before you close the record."
                         : "What this repair was working on can't be told, because this list couldn't be read: " + unreadable);
                 label = fits.Label;
                 values = fits.Values;

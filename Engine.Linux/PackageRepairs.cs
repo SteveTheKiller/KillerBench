@@ -19,7 +19,7 @@ internal static class PackageRepairs
             "every source has answered", Everywhere, new(OldListsAsync, Refresh, NewListsAsync)) { InContainers = true },
         new("packages.clear-downloads", "storage.space", "Delete downloaded package files", "Deletes the files that packages were installed from. Nothing that is installed changes. To go back to an older version, it has to be downloaded again.",
             "no downloaded package is kept", Everywhere, new(DownloadsAsync, Clean, NoDownloadsAsync)) { InContainers = true },
-        new("packages.snap-old", "packages.snap", "Remove an old Snap version", "Removes the switched-off version that you pick. The app can't go back to it any more.",
+        new("packages.snap-old", "packages.snap", "Remove an old Snap version", "Removes the switched-off version that you pick. The app can't go back to it anymore.",
             "the old version is gone", Machines, new(OldSnapsAsync, (_, version) => new("snap", "remove", version[..version.LastIndexOf('_')], "--revision=" + version[(version.LastIndexOf('_') + 1)..]), OldSnapGoneAsync))
         {
             Choice = new("version", "The name and number of the old version", @"[a-z0-9][a-z0-9-]*(_[a-z0-9]{1,10})?_x?\d+"),

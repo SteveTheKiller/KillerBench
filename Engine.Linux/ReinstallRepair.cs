@@ -104,7 +104,7 @@ internal static partial class ReinstallRepair
     private static PrimitiveResult Twice(ILinuxSystem system, string package, IReadOnlyList<string> versions) => Evidence.Bad($"{package} is installed {versions.Count} times, because a change was cut off: {string.Join(", ", versions)}.",
         PackageManager.Of(system) == PackageKind.Dnf ? (FormattableString)$"Put one whole package in their place with: sudo dnf reinstall {Rpm.Exact(package, versions[0])}" : $"See how it is put in order, without doing it: sudo zypper verify --dry-run");
 
-    private static PrimitiveResult NotOffered(string package, string version, string command) => Evidence.Bad($"The sources don't have {package} {version} any more, so its files can't be put back.", $"Install the present version instead with: {command}");
+    private static PrimitiveResult NotOffered(string package, string version, string command) => Evidence.Bad($"The sources don't have {package} {version} anymore, so its files can't be put back.", $"Install the present version instead with: {command}");
 
     private static PrimitiveResult More(string tool, string package, PackagePlan plan, string command) =>
         Evidence.Bad($"{tool} would change more than {package}, so KillerBench leaves it to you: {string.Join(", ", plan.Installs.Select(item => item.Label).Concat(plan.Removes))}.", $"See everything it would do, without doing it: {command}");

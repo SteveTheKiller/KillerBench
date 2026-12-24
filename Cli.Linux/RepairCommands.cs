@@ -76,7 +76,7 @@ internal sealed class RepairCommands(ILinuxSystem system, RepairHands hands, Tex
             {
                 CloseRepairOutcome.Closed => "The record is closed. The repair can run again.",
                 CloseRepairOutcome.InUse => "The repair is still running, so its record stays open.",
-                _ => "The record isn't the one you looked at any more, so it stays open. Look at it again with: " + Program + "review " + rest[0]
+                _ => "The record isn't the one you looked at anymore, so it stays open. Look at it again with: " + Program + "review " + rest[0]
             });
             return closed == CloseRepairOutcome.Closed ? 0 : 3;
         }
