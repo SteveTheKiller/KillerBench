@@ -103,9 +103,10 @@ names() {
         local known; known=$(awk '/^nameserver/ { print $2; exit }' /etc/resolv.conf)
         install systemd-resolved || { skip "systemd-resolved can't be installed"; return; }
         sudo mkdir -p /etc/systemd/resolved.conf.d; printf '[Resolve]\nDNS=%s\n' "$known" | sudo tee /etc/systemd/resolved.conf.d/kb-test.conf > /dev/null
-        sudo systemctl restart systemd-resolved.service
     fi
-    sudo systemctl start systemd-resolved.service; sleep 2
+    # Ubuntu doesn't let it remember that a name wasn't found.
+    sudo mkdir -p /etc/systemd/resolved.conf.d; printf '[Resolve]\nCache=yes\n' | sudo tee /etc/systemd/resolved.conf.d/zz-kb-test.conf > /dev/null
+    sudo systemctl restart systemd-resolved.service; sleep 2
     local iface; iface=$(ip route show default | awk '{ print $5; exit }')
     # A DNS server that says "no such name" as long as /run/kb-nx is there, and lets everyone remember that for ten minutes.
     # systemd-resolved remembers nothing that comes from 127.0.0.1, so it answers on the address in the network.
