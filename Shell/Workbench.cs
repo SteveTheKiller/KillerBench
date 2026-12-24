@@ -13,14 +13,12 @@ namespace KillerBench.Shell;
 
 public partial class MainWindow
 {
-    private readonly List<TextEvidence> sources = [];
     private readonly Queue<SessionActivityEntry> activity = new();
     private bool shellReady;
     private double appScale = 1;
     private void InitializeShell()
     {
         GrainTexture.Apply(this);
-        Shell.SidebarChrome.WireEdgeFades(SourcesList, SourceFadeTop, SourceFadeBottom);
         InitializeShortcuts();
         InitializeWindowFrame();
         StateChanged += (_, _) =>
@@ -30,7 +28,7 @@ public partial class MainWindow
         };
         ThemeManager.ThemeChanged += RefreshTheme;
         Closed += (_, _) => ThemeManager.ThemeChanged -= RefreshTheme;
-        SizeSlider.Value = ReadNumber("ConsoleSize", 14, 12, 24);
+        InitializeSources();
         appScale = ReadNumber("AppScale", 1, 0.7, 2.5);
         ApplyAppScale(appScale);
         InitializePanels();
@@ -45,12 +43,6 @@ public partial class MainWindow
         double.TryParse(Preferences.Get(key), NumberStyles.Float, CultureInfo.InvariantCulture, out double value) && double.IsFinite(value)
             ? Math.Clamp(value, min, max) : fallback;
 
-    private void SaveDisplayPreferences()
-    {
-        if (!shellReady) return;
-        Preferences.Set("ConsoleSize", SizeSlider.Value.ToString(CultureInfo.InvariantCulture));
-    }
-
     private void RefreshTheme()
     {
         ThemeStatus.Text = "v" + AppInfo.Version;
@@ -62,7 +54,7 @@ public partial class MainWindow
     private void Report(string message)
     {
         StatusLabel.Text = message;
-        activity.Enqueue(new(App.ScreenshotMode ? DemoWorkflow.ScreenshotStartedUtc : DateTimeOffset.Now, message));
+        activity.Enqueue(new(ActivityTime, message));
         while (activity.Count > 150) activity.Dequeue();
         ActivityLog.Text = string.Join("\n", activity.Select(entry => $"{entry.Time:HH:mm:ss}  {entry.Message}"));
         ActivityLog.ScrollToEnd();
@@ -148,7 +140,7 @@ public partial class MainWindow
         ToolScroll.HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled;
         OutputScroll.HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled;
         UpdateScaledWorkspaceWidths();
-        EvidenceBox.FontSize = SizeSlider.Value;
+        EvidenceBox.FontSize = ConsoleSize;
         EvidenceBox.TextWrapping = TextWrapping.Wrap;
         EvidenceBox.HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled;
         ActivityLog.TextWrapping = TextWrapping.Wrap;

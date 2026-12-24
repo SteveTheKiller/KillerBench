@@ -26,9 +26,9 @@ public sealed class ChoiceLabelConverter : IValueConverter
 {
     public static ChoiceLabelConverter Instance { get; } = new();
 
-    public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+    public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
         => value is Enum choice ? LocalizedText.Choice(choice) : value?.ToString() ?? "";
 
-    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
+    public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
         => Binding.DoNothing;
 }

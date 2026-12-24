@@ -8,8 +8,23 @@ namespace KillerBench.Shell;
 // The session's evidence: captured files, the reports of the checks and the reports of the pages, in one list.
 public partial class MainWindow
 {
+    private readonly List<TextEvidence> sources = [];
     private sealed record WorkflowSourceIdentity(Guid Id);
     private readonly System.Runtime.CompilerServices.ConditionalWeakTable<TextEvidence, WorkflowSourceIdentity> workflowSourceIdentities = [];
+
+    private double ConsoleSize => SizeSlider.Value;
+
+    private void InitializeSources()
+    {
+        SidebarChrome.WireEdgeFades(SourcesList, SourceFadeTop, SourceFadeBottom);
+        SizeSlider.Value = ReadNumber("ConsoleSize", 14, 12, 24);
+    }
+
+    private void SaveDisplayPreferences()
+    {
+        if (!shellReady) return;
+        Services.Preferences.Set("ConsoleSize", ConsoleSize.ToString(System.Globalization.CultureInfo.InvariantCulture));
+    }
 
     private void RegisterSource(TextEvidence item)
     {

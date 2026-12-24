@@ -25,9 +25,7 @@ public partial class MainWindow
         // Mouse gestures from Controls/AltDrag.cs: list-only rows with no keycap of their own.
         new("Alt+drag", "Str_Shortcuts_MoveWindow", KsCat.View),
         new("Alt+right-drag", "Str_Shortcuts_ResizeWindow", KsCat.View),
-        new("Ctrl+O", "Str_Shortcuts_OpenEvidence", KsCat.File, "O"),
-        new("Ctrl+Shift+O", "Str_OpenCapture", KsCat.File, "O"),
-        new("Ctrl+S", "Str_SaveCapture", KsCat.File, "S"),
+        .. KsCaptureRows,
         new("Ctrl+E", "Str_ExportReport", KsCat.File, "E"),
         new("Ctrl+Shift+E", "Str_ExportActivityHint", KsCat.File, "E"),
         new("Ctrl+F", "Str_AutomationProperties_Name_Filter_evidence", KsCat.Nav, "F"),
@@ -59,15 +57,11 @@ public partial class MainWindow
                     else WorkspaceNavigation.SelectedIndex = target;
                 });
         }
-        // The capture actions live on the Session sources card, whose tiles show these chords.
-        BindShortcutCommand(WorkbenchCommands.OpenCapture, "Str_OpenCapture", () => OpenCaptureEnabled, OnOpenCapture);
-        BindShortcutCommand(WorkbenchCommands.SaveCapture, "Str_SaveCapture", () => SaveCaptureEnabled, OnSaveCapture);
+        BindCaptureShortcuts();
         BindAction(WorkbenchCommands.ExportReport, "Str_ExportReport", ExportReportButton, OnExportReport);
         BindAction(WorkbenchCommands.ExportActivity, "Str_ExportActivityHint", ExportActivityButton, OnExportActivity);
         BindAction(WorkbenchCommands.FindEvidence, "Str_AutomationProperties_Name_Filter_evidence", SearchBox,
             (_, _) => { ShowRawOutput(); SearchBox.Focus(); SearchBox.SelectAll(); });
-        SetShortcutHint(HistoryOpenCaptureButton, "Str_OpenCapture");
-        SetShortcutHint(OverviewOpenCaptureButton, "Str_OpenCapture");
     }
 
     private void BindAction(RoutedUICommand command, string labelKey, UIElement control, RoutedEventHandler execute)

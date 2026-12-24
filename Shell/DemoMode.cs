@@ -4,6 +4,9 @@ namespace KillerBench.Shell;
 
 public partial class MainWindow
 {
+    /// <summary>The time a line of the activity log gets. The site's pictures always show the same one.</summary>
+    private static DateTimeOffset ActivityTime => App.ScreenshotMode ? DemoWorkflow.ScreenshotStartedUtc : DateTimeOffset.Now;
+
     private void LockScreenshotPresentation()
     {
         ZoomViewport.IsHitTestVisible = false;

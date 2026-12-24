@@ -1,4 +1,5 @@
 using System.Windows;
+using System.Windows.Controls;
 using KillerBench.Services;
 
 namespace KillerBench.Shell;
@@ -23,7 +24,7 @@ public partial class MainWindow
     }
 
     // Family active-view mark: the theme's selection pair, set locally so hover cannot clear it.
-    private static void MarkViewButton(System.Windows.Controls.Button button, bool active)
+    private static void MarkViewButton(Button button, bool active)
     {
         if (active)
         {
@@ -35,6 +36,47 @@ public partial class MainWindow
         button.ClearValue(BackgroundProperty);
         button.ClearValue(ForegroundProperty);
         button.Tag = null;
+    }
+
+    private bool reportAvailable;
+    // Builds the readable report that is shown once more, so a language change can show it in the new language.
+    private Action? rebuildReport;
+
+    // The right sidebar holds all output: the readable report and the raw technical log.
+    private void OnConsoleView(object sender, RoutedEventArgs e)
+    {
+        if (AreaEvidencePanel.Visibility != Visibility.Visible) ShowRawOutput();
+    }
+
+    private void OnReportView(object sender, RoutedEventArgs e)
+    {
+        if (AreaEvidencePanel.Visibility == Visibility.Visible) return;
+        rawView = false;
+        SetOutputView();
+    }
+
+    private void SetOutputView()
+    {
+        if (AreaEvidencePanel is not null) SetAreaEvidenceMode(false);
+        if (rawView || reportAvailable) SetOutputOpen(true);
+        ReportPane.Visibility = !rawView && reportAvailable ? Visibility.Visible : Visibility.Collapsed;
+        ConsolePane.Visibility = rawView ? Visibility.Visible : Visibility.Collapsed;
+        ConsoleSearchPanel.Visibility = ConsolePane.Visibility;
+        RefreshOutputButtons();
+    }
+
+    private void ClearWorkflowReport()
+    {
+        reportAvailable = false;
+        rebuildReport = null;
+        ReportContent.Children.Clear();
+        SetOutputView();
+    }
+
+    // Rebuilds the visible report in the current language without changing the output view.
+    private void RefreshWorkflowReportLanguage()
+    {
+        if (reportAvailable) rebuildReport?.Invoke();
     }
 
     private void ShowRawOutput()

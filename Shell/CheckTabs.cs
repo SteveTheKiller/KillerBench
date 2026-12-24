@@ -1,4 +1,3 @@
-using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
@@ -67,35 +66,12 @@ internal sealed class CheckTab : INotifyPropertyChanged
 // then runs instead. A run's report swaps in under its tab.
 public partial class MainWindow
 {
-    private readonly ObservableCollection<CheckTab> checkTabs = [];
-    private CheckTab? areaTab;
-    private CheckTab? runningCheckTab;
     // Set while a tab click moves MainWorkflow, so the change is not taken for a new check being opened.
     private bool switchingCheckTab;
     // Set while browsing (an area in the sidebar, a Home area summary) moves MainWorkflow to the area's first check.
     private bool browsingArea;
 
     private ToolCategory? CurrentArea => CategoryList.SelectedItem as ToolCategory;
-
-    private void InitializeCheckTabs()
-    {
-        areaTab = CheckTab.ForArea(() => CurrentArea?.Title ?? string.Empty, () => CurrentArea?.Icon ?? string.Empty);
-        checkTabs.Add(areaTab);
-        CheckTabs.ItemsSource = checkTabs;
-        CheckTabs.SelectedItem = areaTab;
-        ApplyCheckTabCorners();
-        // Every run turns Stop on and off itself, so the area tab follows the button rather than each run.
-        CancelButton.IsEnabledChanged += (_, _) => RefreshCheckActions();
-        // The row's offset changes at the next layout, so the page's corner is fitted once it has.
-        CheckTabs.AddHandler(ScrollViewer.ScrollChangedEvent, new ScrollChangedEventHandler((_, _) => FitPageCorner()));
-        ThemeManager.ThemeChanged += OnCheckTabThemeChanged;
-        Closed += (_, _) => ThemeManager.ThemeChanged -= OnCheckTabThemeChanged;
-    }
-
-    private void OnCheckTabThemeChanged() =>
-        Dispatcher.BeginInvoke(new Action(ApplyCheckTabCorners), System.Windows.Threading.DispatcherPriority.Loaded);
-
-    private bool OnToolsPage => WorkspaceNavigation.SelectedItem is ListBoxItem { Tag: "Tools" };
 
     /// <summary>Keeps the active tab on the check MainWorkflow holds: browsing lands on the area's tab, and any other
     /// change of check opens that check's tab or brings its open tab forward.</summary>
@@ -107,13 +83,6 @@ public partial class MainWindow
         if (switchingCheckTab) return;
         if (browsingArea || MainWorkflow.SelectedItem is not WorkflowDefinition workflow) SelectAreaTab();
         else OpenCheckTab(workflow);
-    }
-
-    private void SelectAreaTab()
-    {
-        if (areaTab is null) return;
-        areaTab.Refresh();
-        CheckTabs.SelectedItem = areaTab;
     }
 
     private void OpenCheckTab(WorkflowDefinition workflow)
@@ -190,14 +159,6 @@ public partial class MainWindow
         else if (tab.Repair is { } repair) BuildRepairPage(repair);
     }
 
-    /// <summary>Opens a page that isn't a check, or brings its open tab forward.</summary>
-    private void OpenPage(string key, Func<string, CheckTab> make)
-    {
-        var tab = checkTabs.FirstOrDefault(open => open.Key == key);
-        if (tab is null) checkTabs.Add(tab = make(key));
-        CheckTabs.SelectedItem = tab;
-    }
-
     /// <summary>The area tab only lists checks, so it has nothing to start, and neither has a problem that comes with nothing but
     /// advice. Stop stays up there while a run is on.</summary>
     private void RefreshCheckActions()
@@ -205,27 +166,6 @@ public partial class MainWindow
         bool idle = CheckTabs.SelectedItem is CheckTab { IsArea: true } || CheckTabs.SelectedItem is CheckTab { Problem: { } problem } && !CanLook(problem);
         MainGo.Visibility = idle ? Visibility.Collapsed : Visibility.Visible;
         CancelButton.Visibility = idle && !CancelButton.IsEnabled ? Visibility.Collapsed : Visibility.Visible;
-    }
-
-    private void OnCheckTabClose(object sender, RoutedEventArgs e)
-    {
-        e.Handled = true;
-        if (sender is not FrameworkElement { DataContext: CheckTab { IsArea: false } tab }) return;
-        int index = checkTabs.IndexOf(tab);
-        if (index < 0) return;
-        // Closing the active tab opens the one after it, or the one before it at the end of the row.
-        if (Equals(CheckTabs.SelectedItem, tab))
-            CheckTabs.SelectedItem = checkTabs[index + 1 < checkTabs.Count ? index + 1 : index - 1];
-        checkTabs.Remove(tab);
-        if (ReferenceEquals(runningCheckTab, tab)) runningCheckTab = null;
-    }
-
-    // A long row of tabs scrolls sideways under the wheel instead of trimming the labels.
-    private void OnCheckTabsWheel(object sender, System.Windows.Input.MouseWheelEventArgs e)
-    {
-        if (CheckTabs.Template.FindName("CheckTabScroll", CheckTabs) is not ScrollViewer scroll || scroll.ScrollableWidth <= 0) return;
-        KillerFamily.Controls.WheelScroll.By(scroll, -e.Delta / 2.0, sideways: true);
-        e.Handled = true;
     }
 
     private void MarkRunningCheckTab(bool running)
@@ -237,11 +177,6 @@ public partial class MainWindow
         if (runningCheckTab is not null) runningCheckTab.IsRunning = true;
         // The report is registered just after the run ends, so the report button looks once that has happened.
         if (!running) Dispatcher.BeginInvoke(new Action(RefreshCheckResultsButton), System.Windows.Threading.DispatcherPriority.Background);
-    }
-
-    private void RefreshCheckTabTitles()
-    {
-        foreach (var tab in checkTabs) tab.Refresh();
     }
 
     private TextEvidence? LatestCheckSource(WorkflowKind kind) =>
@@ -278,41 +213,5 @@ public partial class MainWindow
         else RenderWorkflowReport(result);
         SetOutputView();
         return true;
-    }
-
-    /// <summary>A tab's top corners follow the theme's panel corner, at least 8px as KillerScan's are, and square on a
-    /// flat theme. The bottom corners stay square, since that is where the tab opens into the page.</summary>
-    private void ApplyCheckTabCorners()
-    {
-        double panel = TryFindResource("PanelCornerRadius") is CornerRadius corner ? corner.TopLeft : 6;
-        double top = panel > 0 ? Math.Max(panel, 8) : 0;
-        Resources["CheckTabCornerRadius"] = new CornerRadius(top, top, 0, 0);
-        FitPageCorner();
-    }
-
-    /// <summary>The page squares its top-left corner while a tab runs straight into it there: the first check tab
-    /// above it, at the page's left edge, or the sidebar's Home tab beside it.</summary>
-    private void FitPageCorner()
-    {
-        if (ToolCard is null || TerminalPanel is null || OverviewPage is null || CheckTabs is null) return;
-        double panel = TryFindResource("PanelCornerRadius") is CornerRadius corner ? corner.TopLeft : 6;
-        bool scrolled = CheckTabs.Template?.FindName("CheckTabScroll", CheckTabs) is ScrollViewer { HorizontalOffset: > 0.5 };
-        bool joined = CheckTabs.Visibility == Visibility.Visible ? CheckTabs.SelectedIndex == 0 && !scrolled
-            : Controls.SideTabFace.GetIsOpen(SidebarHome);
-        foreach (var page in new[] { ToolCard, TerminalPanel, OverviewPage })
-        {
-            if (joined)
-            {
-                var square = new CornerRadius(0, panel, panel, panel);
-                page.CornerRadius = square;
-                if (page.Child is Grid { Children.Count: > 0 } layers && layers.Children[0] is Border grain) grain.CornerRadius = square;
-            }
-            else
-            {
-                page.ClearValue(Border.CornerRadiusProperty);
-                if (page.Child is Grid { Children.Count: > 0 } layers && layers.Children[0] is Border grain)
-                    grain.SetResourceReference(Border.CornerRadiusProperty, "PanelCornerRadius");
-            }
-        }
     }
 }

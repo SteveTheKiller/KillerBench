@@ -26,7 +26,6 @@ public partial class MainWindow
 
     private readonly DispatcherTimer titleSearchDelay = new() { Interval = TimeSpan.FromMilliseconds(160) };
     private CancellationTokenSource? titleSearchCancellation;
-    private bool titleSearchReady;
     private int titleSearchVersion;
 
     private bool CanSearchWorkspace => !App.ScreenshotMode && WorkspaceNavigation.IsEnabled &&
@@ -45,43 +44,11 @@ public partial class MainWindow
             TitleSearchBox.IsEnabled = WorkspaceNavigation.IsEnabled && !App.ScreenshotMode;
             if (!TitleSearchBox.IsEnabled) CloseTitleSearch();
         };
-        SizeChanged += (_, _) => ReflowCaption();
-        LogoBar.SizeChanged += (_, _) => ReflowCaption();
-        CaptionButtons.SizeChanged += (_, _) => ReflowCaption();
-        Loaded += (_, _) => ReflowCaption();
         Deactivated += (_, _) => CloseTitleSearch();
-        ThemeManager.ThemeChanged += ReflowCaption;
-        Closed += (_, _) => { ThemeManager.ThemeChanged -= ReflowCaption; CloseTitleSearch(); };
+        Closed += (_, _) => CloseTitleSearch();
         AboutOverlay.IsVisibleChanged += (_, _) => { if (AboutOverlay.IsVisible) CloseTitleSearch(); };
         ShortcutsOverlay.IsVisibleChanged += (_, _) => { if (ShortcutsOverlay.IsVisible) CloseTitleSearch(); };
-        ReflowCaption();
-    }
-
-    private void ReflowCaption()
-    {
-        if (!titleSearchReady || !double.IsFinite(ActualWidth) || ActualWidth < 1) return;
-        // The box is as wide as its hint needs, which is different in every language, as long as the title bar has the room.
-        TitleSearchHint.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
-        double hint = Math.Ceiling(TitleSearchHint.DesiredSize.Width) + 2, room = ActualWidth - LogoBar.ActualWidth - CaptionButtons.ActualWidth - 76;
-        TitleSearchHint.InvalidateMeasure();
-        TitleSearchHost.Width = Math.Max(Math.Clamp(ActualWidth * .21, 150, 240), Math.Min(hint, room));
-        double budget = Math.Max(184, ActualWidth - LogoBar.ActualWidth - CaptionButtons.ActualWidth - TitleSearchHost.Width - 76);
-        WorkspaceNavigation.MaxWidth = budget;
-        RestoreToolbarCaptions();
-        CompactWorkspaceToolbarButtons();
-        // The shared engine sheds captions only when necessary, retaining every destination.
-        ShedToolbarCaptions(() =>
-        {
-            double width = 0;
-            foreach (var (button, _, _) in ToolbarItems())
-            {
-                button.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
-                width += button.DesiredSize.Width + 4;
-            }
-            return width <= budget;
-        });
-        TitleSearchCard.Width = Math.Min(464, Math.Max(300, ActualWidth - 44));
-        CompactWorkspaceToolbarButtons();
+        InitializeCaption();
     }
 
     private void OnTitleSearchChanged(object sender, TextChangedEventArgs e)

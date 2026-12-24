@@ -2,6 +2,7 @@ using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using KillerBench.Engine;
+using KillerBench.Services;
 
 namespace KillerBench.Shell;
 
@@ -9,6 +10,23 @@ public partial class MainWindow
 {
     private CaptureSession? capture;
     private string? capturePath;
+
+    /// <summary>The keys for logs and captures. The Linux window has neither (Linux/MainWindow.Linux.cs).</summary>
+    private static KsBinding[] KsCaptureRows =>
+    [
+        new("Ctrl+O", "Str_Shortcuts_OpenEvidence", KsCat.File, "O"),
+        new("Ctrl+Shift+O", "Str_OpenCapture", KsCat.File, "O"),
+        new("Ctrl+S", "Str_SaveCapture", KsCat.File, "S"),
+    ];
+
+    private void BindCaptureShortcuts()
+    {
+        // The capture actions live on the Session sources card, whose tiles show these chords.
+        BindShortcutCommand(WorkbenchCommands.OpenCapture, "Str_OpenCapture", () => OpenCaptureEnabled, OnOpenCapture);
+        BindShortcutCommand(WorkbenchCommands.SaveCapture, "Str_SaveCapture", () => SaveCaptureEnabled, OnSaveCapture);
+        SetShortcutHint(HistoryOpenCaptureButton, "Str_OpenCapture");
+        SetShortcutHint(OverviewOpenCaptureButton, "Str_OpenCapture");
+    }
 
     private static WorkflowResult BuildCaptureWorkflowReport(CaptureSession session, DiagnosticFinding[] findings,
         bool partial)

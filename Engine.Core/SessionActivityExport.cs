@@ -1,7 +1,7 @@
 using System.Net;
 using System.Text;
 
-namespace KillerBench.Engine.Infrastructure;
+namespace KillerBench.Engine.Core;
 
 public sealed record SessionActivityEntry(DateTimeOffset Time, string Message);
 public enum SessionActivityFormat { Text, Csv, Html }
