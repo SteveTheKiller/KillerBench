@@ -127,6 +127,7 @@ public partial class MainWindow : Window
             ApplyWelcomeText();
             if (statusWasWelcome) StatusLabel.Text = welcomeStatus;
         }
+        RefreshFooterLanguage();
         ReflowCaption();
         CategoryList.Items.Refresh();
         CategoryWorkflow.Items.Refresh();

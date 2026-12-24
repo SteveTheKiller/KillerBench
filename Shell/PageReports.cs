@@ -80,9 +80,8 @@ public partial class MainWindow
         if (OnToolsPage && checkTabs.FirstOrDefault(tab => tab.Key == report.Key) is { } own) CheckTabs.SelectedItem = own;
         RenderPageReport(report);
         SetOutputView();
-        var (headline, _, _) = PageVerdict(report);
-        Report(report.Title + ": " + headline);
-        SetScanLight(report.Repair is { } look ? RepairLight(look) : report.Table.Verdict switch { ResultsVerdict.Problems => "attention", ResultsVerdict.Incomplete => "incomplete", _ => "ready" }, headline);
+        Report(() => report.Title + ": " + PageVerdict(report).Headline);
+        SetScanLight(report.Repair is { } look ? RepairLight(look) : report.Table.Verdict switch { ResultsVerdict.Problems => "attention", ResultsVerdict.Incomplete => "incomplete", _ => "ready" }, () => PageVerdict(report).Headline);
     }
 
     private TextEvidence? LatestPageSource(string key) => sources.LastOrDefault(source => pageReports.TryGetValue(source, out var report) && report.Key == key);

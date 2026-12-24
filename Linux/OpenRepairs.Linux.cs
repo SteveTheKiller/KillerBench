@@ -143,8 +143,8 @@ public partial class MainWindow
             recordLooks[record.Id] = new(record, Row(status), Seen: false, Confirmed: false);
         }
         await ReadOwnRecordsAsync();
-        Report(LocalizedText.Of(About(title, said)));
-        SetScanLight(status switch { CheckStatus.Problem => "attention", CheckStatus.Incomplete => "incomplete", _ => "ready" }, LocalizedText.Of(said));
+        Report(() => LocalizedText.Of(About(title, said)));
+        SetScanLight(status switch { CheckStatus.Problem => "attention", CheckStatus.Incomplete => "incomplete", _ => "ready" }, () => LocalizedText.Of(said));
         BuildOpenRepairs();
 
         CheckResult Row(CheckStatus stands) => new(record.Id, "", title, stands, said);
@@ -156,23 +156,24 @@ public partial class MainWindow
     private async Task CloseRecordAsync(RecordAnswer record)
     {
         if (!MayRun()) return;
-        string title = RecordTitle(record), said;
+        string title = RecordTitle(record);
+        Func<string> said;
         var seen = recordLooks.GetValueOrDefault(record.Id)?.Record ?? record;
         var answer = await AskAboutRecordsAsync(record.Id, new(HelperRequest.CurrentVersion, HelperTask.Close) { Record = record.Id, Fingerprint = seen.Fingerprint });
         if (answer?.Reply?.Closed is { } closed)
         {
-            said = LocalizedText.Format(closed == CloseRepairOutcome.Closed ? "Str_Review_Closed" : "Str_Review_NotClosed", LocalizedText.Of(title));
+            said = () => LocalizedText.Format(closed == CloseRepairOutcome.Closed ? "Str_Review_Closed" : "Str_Review_NotClosed", LocalizedText.Of(title));
             recordLooks.Remove(record.Id);
             if (closed == CloseRepairOutcome.Closed) Replace(record, null);
         }
         else
         {
-            said = About(title, answer is null ? LocalizedText.Get("Str_Repair_StoppedDetail") : answer.Reply?.Text ?? answer.Explain());
+            string why = About(title, answer is null ? LocalizedText.Get("Str_Repair_StoppedDetail") : answer.Reply?.Text ?? answer.Explain());
+            said = () => LocalizedText.Of(why);
             // Without an answer nobody knows whether it was closed.
-            if (answer is { Kind: HelperEnd.Answered or HelperEnd.GoesOn or HelperEnd.Lost }) Forget(record, said);
+            if (answer is { Kind: HelperEnd.Answered or HelperEnd.GoesOn or HelperEnd.Lost }) Forget(record, why);
         }
         await ReadOwnRecordsAsync();
-        said = LocalizedText.Of(said);
         Report(said);
         SetScanLight(answer?.Reply?.Closed == CloseRepairOutcome.Closed ? "ready" : "incomplete", said);
         BuildOpenRepairs();

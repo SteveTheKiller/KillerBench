@@ -57,11 +57,27 @@ public partial class MainWindow
     {
         // .NET adds the name of a parameter to what an option that can't be used says about itself. Only a developer can read that.
         if (message.EndsWith("')", StringComparison.Ordinal) && message.LastIndexOf(" (Parameter '", StringComparison.Ordinal) is > 0 and var end) message = message[..end];
+        footerLine = null;
         StatusLabel.Text = message;
         activity.Enqueue(new(ActivityTime, message));
         while (activity.Count > 150) activity.Dequeue();
         ActivityLog.Text = string.Join("\n", activity.Select(entry => $"{entry.Time:HH:mm:ss}  {entry.Message}"));
         ActivityLog.ScrollToEnd();
+    }
+
+    // How the footer's line and its light are said, for those that can be said again. The activity keeps what was said at the time.
+    private Func<string>? footerLine, footerLight;
+
+    private void Report(Func<string> line)
+    {
+        Report(line());
+        footerLine = line;
+    }
+
+    private void RefreshFooterLanguage()
+    {
+        if (footerLine is { } line) StatusLabel.Text = line();
+        if (footerLight is { } light) NameScanLight(light());
     }
 
     private static void AnimateWidth(FrameworkElement panel, double target)

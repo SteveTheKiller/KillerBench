@@ -45,6 +45,7 @@ internal static partial class LanguageChecks
     private static async Task FitsAsync(RealWindow real)
     {
         var cut = new List<string>();
+        bool closer = false;
         var before = Desk.Current;
         Desk.Current = new TalkingDesk();
         try
@@ -52,6 +53,14 @@ internal static partial class LanguageChecks
             foreach (var locale in Enum.GetValues<Locale>())
             {
                 LocaleManager.Apply(locale);
+                real.Settle();
+                // The footer still says how the look at the repair ended, and does it in this language.
+                if (closer)
+                {
+                    Same(LocalizedText.Of("Restart a failed service") + ": " + LocalizedText.Get("Str_Recipe_RepairAvailable"), real.Named<TextBlock>("StatusLabel").Text, "the footer in " + locale);
+                    Same(LocalizedText.Get("Str_Recipe_RepairAvailable"), AutomationProperties.GetName(real.Named<Border>("ScanLight")), "the footer's light in " + locale);
+                }
+                closer = false;
                 real.Click(real.Named<Button>("SidebarHome"));
                 Page("home");
                 // The scan of the language before is still there, and its line follows.
@@ -66,17 +75,17 @@ internal static partial class LanguageChecks
                 var updates = real.Named<ListBox>("CategoryList").Items.OfType<ToolCategory>().Single(area => area.Id == "Updates");
                 OpenArea(real, updates);
                 Page("area");
-                real.Click(Button(real, LocalizedText.Of(updates.Tools[0].Title)));
+                Tile(LocalizedText.Of(updates.Tools[0].Title));
                 Page("check");
                 OpenArea(real, updates);
-                real.Click(Button(real, LocalizedText.Of(LinuxSymptoms.Index.In(updates.Name)[0].Title)));
+                Tile(LocalizedText.Of(LinuxSymptoms.Index.In(updates.Name)[0].Title));
                 Page("problem");
                 real.Click(real.Named<Button>("SidebarHome"));
                 real.Click(real.Named<Button>("OverviewCheckButton"));
                 await Report(real);
                 Page("report");
                 OpenArea(real, real.Named<ListBox>("CategoryList").Items.OfType<ToolCategory>().Single(area => area.Id == "Repair"));
-                real.Click(Button(real, LocalizedText.Of("Restart a failed service")));
+                Tile(LocalizedText.Of("Restart a failed service"));
                 Page("repair");
                 real.Click(real.Named<Button>("MainGo"));
                 await Report(real);
@@ -86,8 +95,19 @@ internal static partial class LanguageChecks
                 Page("look");
                 real.Click(InReport(real, LocalizedText.Get("Str_Results_Fix")));
                 Page("confirm");
+                closer = true;
                 real.Click(real.Named<Button>("SidebarHistory"));
                 Page("history");
+
+                // One that lies further down can only be clicked after the page was scrolled to it.
+                void Tile(string title)
+                {
+                    var tile = Button(real, title);
+                    tile.BringIntoView();
+                    real.Settle();
+                    real.Click(tile);
+                    True(real.Named<ListBox>("CheckTabs").SelectedIndex > 0, title + " opens in its own tab in " + locale);
+                }
 
                 void Page(string name)
                 {

@@ -226,9 +226,8 @@ public partial class MainWindow
             ShowReport(report);
         }
         RefreshCheckResultsButton();
-        string headline = Words(report).Headline;
-        Report(report.Title + ": " + headline);
-        SetScanLight(report.Repair is { } run ? RepairLight(run) : report.Table.Verdict switch { ResultsVerdict.Problems => "attention", ResultsVerdict.Incomplete => "incomplete", _ => "ready" }, headline);
+        Report(() => report.Title + ": " + Words(report).Headline);
+        SetScanLight(report.Repair is { } run ? RepairLight(run) : report.Table.Verdict switch { ResultsVerdict.Problems => "attention", ResultsVerdict.Incomplete => "incomplete", _ => "ready" }, () => Words(report).Headline);
     }
 
     // ---- The report ----
