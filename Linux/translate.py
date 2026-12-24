@@ -55,7 +55,7 @@ def page(e):
         if x.tagName=='DataTrigger' and x.getAttribute('Binding') in TAB_STATES: x.setAttribute('Value',TAB_STATES[x.getAttribute('Binding')])
         # Contrast shows as the Black theme here, so its own colors aren't needed.
         if x.tagName=='Trigger' and x.getAttribute('Property')=='a11y:HighContrastResources.IsActive': drop(x)
-        if x.tagName=='MultiDataTrigger' and any('HighContrastResources.IsActive' in c.getAttribute('Binding') for c in x.getElementsByTagName('Condition')): drop(x)
+        if x.tagName in('MultiTrigger','MultiDataTrigger') and any('HighContrastResources.IsActive' in c.getAttribute('Binding')+c.getAttribute('Property') for c in x.getElementsByTagName('Condition')): drop(x)
         # The window tells the drawing which part each row is, because a style can only set a property whose type it knows.
         if x.tagName=='Setter' and x.getAttribute('Property')=='icons:MachineMapPanel.Part': drop(x)
         if x.tagName=='ResourceDictionary' and 'OverlayScrollViewer' in x.getAttribute('Source'): drop(x.parentNode)

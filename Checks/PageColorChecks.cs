@@ -1,5 +1,7 @@
+using System.IO;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Media;
 using KillerBench.Controls;
 using KillerBench.Engine.Windows;
@@ -22,8 +24,15 @@ internal static class PageColorChecks
             var pages = Named<ListBox>(window, "WorkspaceNavigation");
             var mode = typeof(KillerBench.App).GetProperty("DemoMode") ?? throw new MissingMemberException("App.DemoMode");
             pages.SelectedIndex = 1;
-            Named<ListBox>(window, "CategoryList").SelectedIndex = 3;
+            var areas = Named<ListBox>(window, "CategoryList");
+            areas.SelectedIndex = 3;
             Look(window, "an area", "", "Devices", "glyph Devices");
+            // The entry of the sidebar that was pressed has the keyboard until something on the page takes it.
+            Keyed(window, areas.ItemContainerGenerator.ContainerFromIndex(3) as ListBoxItem);
+            Look(window, "an area's entry in the sidebar", "", "Devices in the sidebar", "icon E772");
+            Keyed(window, Named<Button>(window, "SidebarHistory"));
+            Look(window, "History's entry in the sidebar", "", "History in the sidebar", "icon E81C");
+            Keyboard.ClearFocus();
             Open(window, "foxit", "Turn off Foxit automatic updates");
             Look(window, "a repair", "", "Turn off Foxit automatic updates", "glyph Apps", "Here's what the fix will do", "How it goes", "More in Apps");
             Open(window, "full system scan", "Full system scan");
@@ -31,8 +40,23 @@ internal static class PageColorChecks
             tab.IsRunning = true;
             Look(window, "a check that runs", "", "tab Full system scan", "Full system scan", "glyph Diagnostics");
             tab.IsRunning = false;
+            Named<Expander>(window, "RecipeSelectionPanel").IsExpanded = true;
+            Named<CheckBox>(window, "CustomizeRecipes").IsChecked = true;
+            Look(window, "the list to choose checks from", "", "Full system scan", "Windows Update", "Network", "Storage");
+            Named<Expander>(window, "RecipeSelectionPanel").IsExpanded = false;
+            Open(window, "available updates", "Available updates");
+            Unfold(window);
+            Named<Border>(window, "UpdateStoreRecoveryPanel").Visibility = Visibility.Visible;
+            Look(window, "the updates' settings", "", "Available updates", LocalizedText.Get("Str_Update_DatabaseRecovery"));
             Summary(window);
             Look(window, "an area opened from Home", "", "Diagnostics", "glyph Diagnostics", "Choose checks");
+            Log(window);
+            Look(window, "a log file", "", "Servicing source files reported missing");
+            pages.SelectedIndex = 0;
+            Invoke(window, "ShowHome");
+            Invoke(window, "SetAppScale", 2.5);
+            Look(window, "Home as a list", "", "glyph Repair", "glyph Storage");
+            Invoke(window, "SetAppScale", 1.0);
 
             mode.SetValue(null, true);
             try
@@ -61,6 +85,35 @@ internal static class PageColorChecks
         var parts = Named<ListBox>(window, "SystemAreas");
         parts.SelectedItem = parts.Items.Cast<object>().Single(part => Text(part, "Id") == "Diagnostics");
         Invoke(window, "ShowAreaEvidence");
+    }
+
+    private static void Keyed(MainWindow window, Control? entry)
+    {
+        window.Activate();
+        entry?.Focus();
+        Pump(50);
+        Expect(entry is { IsKeyboardFocusWithin: true }, "an entry of the sidebar takes the keyboard");
+    }
+
+    private static void Unfold(MainWindow window)
+    {
+        for (int i = 0; i < 3; i++)
+            foreach (var more in Find<Expander>(window).Where(one => one is { IsVisible: true, IsExpanded: false }).ToArray()) { more.IsExpanded = true; Pump(20); }
+    }
+
+    private static void Log(MainWindow window)
+    {
+        string folder = Directory.CreateTempSubdirectory("page-colors-").FullName, file = Path.Combine(folder, "CBS.log");
+        try
+        {
+            File.WriteAllText(file, "2026-09-01 10:00:00, Error CBS Failed to resolve package 0x800f081f\n");
+            Named<TextBox>(window, "PathBox").Text = file;
+            var open = Named<Button>(window, "OpenButton");
+            Click(open);
+            for (int i = 0; i < 200 && !open.IsEnabled; i++) Pump(20);
+            Expect(open.IsEnabled, "a log file opens");
+        }
+        finally { Directory.Delete(folder, true); }
     }
 
     private static void Look(MainWindow window, string page, string still, params string[] lighter)
@@ -95,7 +148,9 @@ internal static class PageColorChecks
         bool Is(Brush? brush) => brush is SolidColorBrush solid && solid.Color.ToString() == color;
         return [.. Find<UIElement>(window).Where(one => one.IsVisible).Select(one => one switch
         {
-            TextBlock { Text.Length: > 0 } text when Is(text.Foreground) => (text.Name == "TabTitle" ? "tab " : "") + text.Text,
+            Glyph { Text.Length: > 0 } icon when Is(icon.Foreground) => "icon " + ((int)icon.Text[0]).ToString("X4"),
+            TextBlock { Text.Length: > 0 } text when Is(text.Foreground) => (text.Name == "TabTitle" ? "tab " : "") + text.Text +
+                (text.Name is "CategoryText" or "SidebarHomeText" or "SidebarHistoryText" ? " in the sidebar" : ""),
             AreaIllustration glyph when Is(glyph.Stroke) => "glyph " + glyph.Id,
             _ => ""
         }).Where(one => one.Length > 0).Distinct()];

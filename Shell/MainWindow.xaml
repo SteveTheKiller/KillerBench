@@ -66,7 +66,8 @@
             <!-- A Windows contrast theme replaces TextBrush and not the quieter title color. -->
             <Trigger Property="a11y:HighContrastResources.IsActive" Value="True"><Setter Property="Foreground" Value="{DynamicResource TextBrush}"/></Trigger>
             <Trigger Property="icons:SideTabFace.IsOpen" Value="True"><Setter Property="Foreground" Value="{DynamicResource TextBrush}"/></Trigger>
-            <Trigger Property="IsKeyboardFocused" Value="True"><Setter Property="Foreground" Value="{DynamicResource PrimaryBrush}"/></Trigger>
+            <Trigger Property="IsKeyboardFocused" Value="True"><Setter Property="Foreground" Value="{DynamicResource PageHeadingBrush}"/></Trigger>
+            <MultiTrigger><MultiTrigger.Conditions><Condition Property="IsKeyboardFocused" Value="True"/><Condition Property="a11y:HighContrastResources.IsActive" Value="True"/></MultiTrigger.Conditions><Setter Property="Foreground" Value="{DynamicResource PrimaryBrush}"/></MultiTrigger>
           </ControlTemplate.Triggers>
         </ControlTemplate></Setter.Value></Setter>
       </Style>
@@ -214,7 +215,8 @@
                   <ControlTemplate.Triggers>
                     <Trigger Property="a11y:HighContrastResources.IsActive" Value="True"><Setter Property="Foreground" Value="{DynamicResource TextBrush}"/></Trigger>
                     <Trigger Property="icons:SideTabFace.IsOpen" Value="True"><Setter Property="Foreground" Value="{DynamicResource TextBrush}"/></Trigger>
-                    <Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter Property="Foreground" Value="{DynamicResource PrimaryBrush}"/></Trigger>
+                    <Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter Property="Foreground" Value="{DynamicResource PageHeadingBrush}"/></Trigger>
+                    <MultiTrigger><MultiTrigger.Conditions><Condition Property="IsKeyboardFocusWithin" Value="True"/><Condition Property="a11y:HighContrastResources.IsActive" Value="True"/></MultiTrigger.Conditions><Setter Property="Foreground" Value="{DynamicResource PrimaryBrush}"/></MultiTrigger>
                   </ControlTemplate.Triggers>
                 </ControlTemplate></Setter.Value></Setter>
               </Style></ListBox.ItemContainerStyle>
@@ -368,7 +370,7 @@
                   <Border x:Name="AreaBadge" DockPanel.Dock="Right" VerticalAlignment="Top" MinWidth="22" Padding="6,1" Margin="8,0,0,0" CornerRadius="{DynamicResource ControlCornerRadius}" Background="{DynamicResource PaneBorderBrush}" Visibility="Collapsed">
                     <TextBlock Text="{Binding Badge}" FontSize="11" FontWeight="SemiBold" HorizontalAlignment="Center" Foreground="{DynamicResource BackgroundBrush}"/>
                   </Border>
-                  <icons:AreaIllustration x:Name="AreaArt" Id="{Binding Id}" Stroke="{DynamicResource PrimaryBrush}" Width="48" Height="48" DockPanel.Dock="Left" Margin="0,0,12,0" IsHitTestVisible="False"/>
+                  <icons:AreaIllustration x:Name="AreaArt" Id="{Binding Id}" Style="{StaticResource PageGlyph}" Width="48" Height="48" DockPanel.Dock="Left" Margin="0,0,12,0" IsHitTestVisible="False"/>
                   <StackPanel VerticalAlignment="Center">
                     <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="14" TextWrapping="Wrap"/>
                     <TextBlock Text="{Binding EvidenceState}" TextWrapping="Wrap" FontSize="11" Opacity="0.75" Margin="0,5,0,0"/>
@@ -807,7 +809,7 @@
               <TextBlock Text="{DynamicResource Str_Update_Boundary}" Foreground="{DynamicResource MutedTextBrush}" TextWrapping="Wrap" Margin="0,4,0,0"/>
               <Border x:Name="UpdateStoreRecoveryPanel" Visibility="Collapsed" BorderBrush="{DynamicResource PaneBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="7" Margin="0,7,0,2">
                 <StackPanel>
-                  <TextBlock Text="{DynamicResource Str_Update_DatabaseRecovery}" Foreground="{DynamicResource PrimaryBrush}" FontFamily="{DynamicResource UiFont}" FontSize="10"/>
+                  <TextBlock Text="{DynamicResource Str_Update_DatabaseRecovery}" Style="{StaticResource PageHeading}" FontFamily="{DynamicResource UiFont}" FontSize="10"/>
                   <TextBlock x:Name="UpdateStoreRecoveryStatus" TextWrapping="Wrap" Margin="0,3,0,4"/>
                   <CheckBox x:Name="UpdateStoreRecoveryConsent" Content="{DynamicResource Str_Update_DatabaseRecoveryConsent}" Checked="OnUpdateStoreRecoveryConsentChanged" Unchecked="OnUpdateStoreRecoveryConsentChanged"/>
                   <WrapPanel Margin="0,4,0,0">
@@ -1123,7 +1125,7 @@
                     <GroupStyle>
                       <GroupStyle.HeaderTemplate>
                         <DataTemplate>
-                          <TextBlock Text="{Binding Name}" FontFamily="{DynamicResource UiFont}" FontSize="11" Foreground="{DynamicResource PrimaryBrush}" Margin="2,7,2,3"/>
+                          <TextBlock Text="{Binding Name}" FontFamily="{DynamicResource UiFont}" FontSize="11" Style="{StaticResource PageHeading}" Margin="2,7,2,3"/>
                         </DataTemplate>
                       </GroupStyle.HeaderTemplate>
                     </GroupStyle>

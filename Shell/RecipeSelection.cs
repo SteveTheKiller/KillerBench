@@ -186,7 +186,7 @@ public partial class MainWindow
         label.SetBinding(System.Windows.Controls.TextBlock.TextProperty,
             new Binding("Name") { Converter = new AdvancedCatalogConverter(AdvancedCatalogCaption.GroupTitle) });
         label.SetResourceReference(System.Windows.Controls.TextBlock.FontFamilyProperty, "UiFont");
-        label.SetResourceReference(System.Windows.Controls.TextBlock.ForegroundProperty, "PrimaryBrush");
+        label.SetResourceReference(FrameworkElement.StyleProperty, "PageHeading");
         label.SetValue(System.Windows.Controls.TextBlock.FontSizeProperty, 11.0);
         label.SetValue(FrameworkElement.MarginProperty, new Thickness(2, 7, 2, 3));
         RecipeSelectionList.GroupStyle[0].HeaderTemplate = new DataTemplate { VisualTree = label };

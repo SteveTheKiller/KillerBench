@@ -16,6 +16,15 @@ internal static class ColorChecks
         var found = Part<ListBox>(real, "TitleSearchResults");
         real.Click(Row(real.Named<ListBox>("CategoryList"), "Network"));
         Look(real, "area", "", "Network", "glyph Network");
+        // The entry of the sidebar that was pressed has the keyboard until something on the page takes it.
+        LookAt(real, "area-entry", "", Row(real.Named<ListBox>("CategoryList"), "Network"), "Network in the sidebar", "icon E968");
+        LookAt(real, "home-entry", "", real.Named<Button>("SidebarHome"), "Home in the sidebar", "icon E80F");
+        real.Click(real.Named<Button>("SidebarHome"));
+        const Avalonia.Input.RawInputModifiers Zoom = Avalonia.Input.RawInputModifiers.Control | Avalonia.Input.RawInputModifiers.Shift;
+        for (int i = 0; i < 30; i++) real.Press(Avalonia.Input.Key.OemPlus, Zoom);
+        Look(real, "home-list", "", "glyph Network", "glyph Storage");
+        real.Press(Avalonia.Input.Key.D0, Zoom);
+        real.Click(Row(real.Named<ListBox>("CategoryList"), "Network"));
         real.Click(Button(real, "Turn on clock sync"));
         Look(real, "repair", "", "Turn on clock sync", "glyph Network", "Here's what the fix will do", "How it goes", "Problems this helps with");
         await SearchChecks.Open(real, found, "memory, crashes", "Diagnostics");
@@ -46,7 +55,9 @@ internal static class ColorChecks
         Look(real, "history", "", "History", "glyph History");
     }
 
-    private static void Look(RealWindow real, string page, string still, params string[] lighter)
+    private static void Look(RealWindow real, string page, string still, params string[] lighter) => LookAt(real, page, still, null, lighter);
+
+    private static void LookAt(RealWindow real, string page, string still, Control? keyed, params string[] lighter)
     {
         string light = Color.Parse("#FF5A63").ToString(), red = Color.Parse("#D7263D").ToString();
         var (theme, accent) = (ThemeManager.Current, ThemeManager.AccentChoiceFor(Theme.TrashPolka));
@@ -58,13 +69,13 @@ internal static class ColorChecks
                 foreach (var color in one == Theme.TrashPolka ? Enum.GetValues<Accent>() : [accent])
                 {
                     if (one == Theme.TrashPolka) ThemeManager.ApplyAccent(one, color);
-                    // An entry of the sidebar has the accent's color while it has the keyboard, as on Windows. That isn't on the page.
-                    real.Window.FocusManager?.Focus(null);
+                    // An entry of the sidebar has this color too while it has the keyboard, as on Windows, so only the looks at an entry leave it there.
+                    if (keyed is null) real.Window.FocusManager?.Focus(null); else True(keyed.Focus(), page + " takes the keyboard");
                     real.Settle();
                     bool polka = one == Theme.TrashPolka && color == Accent.Red;
                     string look = page + " in " + one + " " + color, own = (real.Window.FindResource("PrimaryBrush") as ISolidColorBrush)?.Color.ToString() ?? "nothing";
                     if (polka) real.Shoot("polka-" + page);
-                    Same("", string.Join(" | ", lighter.Except(In(real, polka ? light : own))), look + ", what doesn't have the color for titles");
+                    Same("", string.Join(" | ", lighter.Except(In(real, polka ? light : own))), look + ", what doesn't have the color for titles. These have it: " + string.Join(" | ", In(real, polka ? light : own)) + ". Missing");
                     Same(polka ? still : "", string.Join(" | ", In(real, polka ? red : light)), look + ", what has the other red");
                 }
             }
@@ -78,7 +89,9 @@ internal static class ColorChecks
         bool Is(IBrush? brush) => brush is ISolidColorBrush solid && solid.Color.ToString() == color;
         return [.. real.Window.GetVisualDescendants().OfType<Control>().Where(one => one.IsEffectivelyVisible).Select(one => one switch
         {
-            TextBlock { Text.Length: > 0 } text when Is(text.Foreground) => (text.Name == "TabTitle" ? "tab " : "") + text.Text,
+            TextBlock { Text: [>= '\uE000' and <= '\uF8FF'] } icon when Is(icon.Foreground) => "icon " + ((int)icon.Text[0]).ToString("X4"),
+            TextBlock { Text.Length: > 0 } text when Is(text.Foreground) => (text.Name == "TabTitle" ? "tab " : "") + text.Text +
+                (text.Name is "CategoryText" or "SidebarHomeText" ? " in the sidebar" : ""),
             AreaIllustration glyph when Is(glyph.Stroke) => "glyph " + glyph.Id,
             _ => ""
         }).Where(one => one.Length > 0).Distinct()];
