@@ -49,9 +49,11 @@ namespace KillerBench.Features.About
             string message = _host.Loc(failure switch
             {
                 System.ComponentModel.Win32Exception { NativeErrorCode: 1223 } => "Str_About_UpdateElevationCanceled",
+#if WINDOWS
                 KillerBench.Services.UpdateHelperException { ExitCode: KillerFamily.Deployment.InstallerExitCodes.Busy } => "Str_About_UpdateBusy",
                 KillerBench.Services.UpdateHelperException { ExitCode: KillerFamily.Deployment.InstallerExitCodes.DiskFull } => "Str_About_UpdateDiskFull",
                 KillerBench.Services.UpdateHelperException { ExitCode: KillerFamily.Deployment.InstallerExitCodes.SecurityRejected } => "Str_About_UpdateSecurityRejected",
+#endif
                 _ => "Str_About_UpdateHandoffFailed"
             });
             _host.UpdateText = message;

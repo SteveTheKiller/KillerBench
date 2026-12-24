@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media;
 using KillerBench.Services;
 
 namespace KillerBench.Shell;
@@ -103,10 +104,10 @@ public partial class MainWindow
         if (open != wasOpen && IsVisible && System.Windows.SystemParameters.ClientAreaAnimation)
         {
             // Opening slides what is on the page and not the page, which is joined to its sidebar tab.
-            var shown = open ? TerminalPanel.Child : ContentPane;
-            var slide = new System.Windows.Media.TranslateTransform();
-            shown.RenderTransform = slide;
-            slide.BeginAnimation(System.Windows.Media.TranslateTransform.XProperty,
+            var slide = new TranslateTransform();
+            if (open && TerminalPanel.Child is { } details) details.RenderTransform = slide;
+            else ContentPane.RenderTransform = slide;
+            slide.BeginAnimation(TranslateTransform.XProperty,
                 new System.Windows.Media.Animation.DoubleAnimation(open ? 28 : -28, 0, TimeSpan.FromMilliseconds(150)));
         }
     }
@@ -116,8 +117,8 @@ public partial class MainWindow
     // Clicking the item that is already selected still opens its details, since SelectionChanged won't fire.
     private void OnReopenSelected(object sender, System.Windows.Input.MouseButtonEventArgs e)
     {
-        if (sender is not System.Windows.Controls.ListBox list || e.OriginalSource is not DependencyObject source) return;
-        if (System.Windows.Controls.ItemsControl.ContainerFromElement(list, source) is not System.Windows.Controls.ListBoxItem { IsSelected: true }) return;
+        if (sender is not ListBox list || e.OriginalSource is not DependencyObject source) return;
+        if (ItemsControl.ContainerFromElement(list, source) is not ListBoxItem { IsSelected: true }) return;
         if (TerminalPanel.Visibility == Visibility.Visible) return;
         if (list != SessionHistory) ShowAreaEvidence();
     }

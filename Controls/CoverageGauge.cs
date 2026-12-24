@@ -25,10 +25,10 @@ public sealed class CoverageGauge : DrawnElement
         nameof(ToneBrush), typeof(Brush), typeof(CoverageGauge),
         new FrameworkPropertyMetadata(Brushes.Gray, FrameworkPropertyMetadataOptions.AffectsRender));
 
-    public double Percent { get => (double)GetValue(PercentProperty); set => SetValue(PercentProperty, value); }
-    public Brush TrackBrush { get => (Brush)GetValue(TrackBrushProperty); set => SetValue(TrackBrushProperty, value); }
-    public Brush CoverageBrush { get => (Brush)GetValue(CoverageBrushProperty); set => SetValue(CoverageBrushProperty, value); }
-    public Brush ToneBrush { get => (Brush)GetValue(ToneBrushProperty); set => SetValue(ToneBrushProperty, value); }
+    public double Percent { get => GetValue(PercentProperty) is double percent ? percent : 0; set => SetValue(PercentProperty, value); }
+    public Brush? TrackBrush { get => GetValue(TrackBrushProperty) as Brush; set => SetValue(TrackBrushProperty, value); }
+    public Brush? CoverageBrush { get => GetValue(CoverageBrushProperty) as Brush; set => SetValue(CoverageBrushProperty, value); }
+    public Brush? ToneBrush { get => GetValue(ToneBrushProperty) as Brush; set => SetValue(ToneBrushProperty, value); }
 
     protected override void OnRender(DrawingContext dc)
     {
@@ -37,15 +37,15 @@ public sealed class CoverageGauge : DrawnElement
         var center = new Point(ActualWidth / 2, ActualHeight / 2);
         double outerThickness = size * 0.075, innerThickness = size * 0.03;
         double outer = size / 2 - outerThickness / 2, inner = outer - outerThickness - innerThickness;
-        dc.DrawEllipse(null, new Pen(TrackBrush, outerThickness), center, outer, outer);
+        if (TrackBrush is { } track) dc.DrawEllipse(null, new Pen(track, outerThickness), center, outer, outer);
         double fraction = Math.Clamp(Percent / 100, 0, 1);
-        if (fraction >= 1)
-            dc.DrawEllipse(null, new Pen(CoverageBrush, outerThickness), center, outer, outer);
-        else if (fraction > 0)
-            dc.DrawGeometry(null, new Pen(CoverageBrush, outerThickness) { StartLineCap = PenLineCap.Flat, EndLineCap = PenLineCap.Flat },
+        if (CoverageBrush is { } coverage && fraction >= 1)
+            dc.DrawEllipse(null, new Pen(coverage, outerThickness), center, outer, outer);
+        else if (CoverageBrush is { } part && fraction > 0)
+            dc.DrawGeometry(null, new Pen(part, outerThickness) { StartLineCap = PenLineCap.Flat, EndLineCap = PenLineCap.Flat },
                 Arc(center, outer, fraction));
-        if (inner > 0)
-            dc.DrawEllipse(null, new Pen(ToneBrush, innerThickness), center, inner, inner);
+        if (ToneBrush is { } tone && inner > 0)
+            dc.DrawEllipse(null, new Pen(tone, innerThickness), center, inner, inner);
     }
 
     // Clockwise from twelve o'clock.

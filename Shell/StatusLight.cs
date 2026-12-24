@@ -1,6 +1,4 @@
 using System.Windows;
-using System.Windows.Media;
-using System.Windows.Media.Animation;
 
 namespace KillerBench.Shell;
 
@@ -40,18 +38,5 @@ public partial class MainWindow
         // run's own reset, so clear it here too, or a later Run would repair with options nobody approved.
         try { await RunWorkflowAsync(); }
         finally { RepairConsent.IsChecked = false; }
-    }
-
-    private void SetScanLight(string state, string detail)
-    {
-        ScanLight.BeginAnimation(OpacityProperty, null);
-        ScanLight.Opacity = 1;
-        string color = state switch { "running" => "#E0A317", "attention" => "#D0453A", "incomplete" => "#E0A317", _ => "#3FA95F" };
-        ScanLight.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString(color));
-        ScanLight.Tag = state;
-        ScanLight.ToolTip = detail;
-        System.Windows.Automation.AutomationProperties.SetName(ScanLight, detail);
-        if (state == "running" && SystemParameters.ClientAreaAnimation)
-            ScanLight.BeginAnimation(OpacityProperty, new DoubleAnimation(1, 0.35, TimeSpan.FromMilliseconds(650)) { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever });
     }
 }

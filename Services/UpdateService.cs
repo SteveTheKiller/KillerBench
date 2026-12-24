@@ -79,12 +79,16 @@ namespace KillerBench.Services
         internal static string ReleaseUrl(string version) =>
             $"https://github.com/{AppInfo.GitHubRepo}/releases/tag/v{version}";
 
+        /// <summary>Tests answer for GitHub with this. Null, always outside tests, is the network.</summary>
+        internal static HttpMessageHandler? Handler { get; set; }
+
         private static HttpClient NewClient(int timeoutSeconds)
         {
 #if NETFRAMEWORK
             ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
 #endif
-            var http = new HttpClient { Timeout = TimeSpan.FromSeconds(timeoutSeconds) };
+            var http = Handler is null ? new HttpClient() : new HttpClient(Handler, disposeHandler: false);
+            http.Timeout = TimeSpan.FromSeconds(timeoutSeconds);
             http.DefaultRequestHeaders.UserAgent.ParseAdd($"{AppInfo.DisplayName}-UpdateCheck");
             return http;
         }

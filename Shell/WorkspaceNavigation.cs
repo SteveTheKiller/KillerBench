@@ -221,41 +221,6 @@ public partial class MainWindow
         RefreshOverviewHero(OverviewScore.From(latest));
     }
 
-    private void RefreshOverviewHero(OverviewScore score)
-    {
-        OverviewGauge.Percent = score.CheckedPercent;
-        string percent = score.CheckedPercent.ToString(System.Globalization.CultureInfo.CurrentCulture) + "%";
-        // In a right-to-left window the sign lands left of the number, as Arabic writes it. Hebrew writes it on the right.
-        OverviewPercent.Text = Services.LocaleManager.Current == Services.Locale.HeIL ? Services.BidiText.LeftToRight(percent) : percent;
-        OverviewGauge.SetResourceReference(Controls.CoverageGauge.ToneBrushProperty, score.Tone switch
-        {
-            OverviewTone.Clear => "OkBrush",
-            OverviewTone.Review => "WarnBrush",
-            OverviewTone.Fixable => "DangerRed",
-            OverviewTone.Incomplete => "MutedTextBrush",
-            _ => "PaneBorderBrush"
-        });
-        if (score.Total == 0)
-        {
-            // Before any check the question and its one hint line are the whole header; the result lines replace the hint later.
-            SymptomHint.Visibility = Visibility.Visible;
-            OverviewHeadline.Visibility = OverviewDetail.Visibility = OverviewChips.Visibility = Visibility.Collapsed;
-            return;
-        }
-        SymptomHint.Visibility = Visibility.Collapsed;
-        OverviewHeadline.Visibility = Visibility.Visible;
-        OverviewHeadline.Text = score.NeedsAttention > 0 ? Controls.LocalizedText.Format("Str_Overview_HeadlineReview", score.NeedsAttention)
-            : Controls.LocalizedText.Get(score.Unknown > 0 ? "Str_Overview_HeadlineIncomplete" : "Str_Overview_HeadlineClear");
-        OverviewDetail.Text = Controls.LocalizedText.Format("Str_Overview_Coverage", score.Ran, score.Total);
-        OverviewDetail.Visibility = Visibility.Visible;
-        OverviewChips.Children.Clear();
-        AddOverviewChip("Str_Overview_Fixable", score.Fixable, "DangerRed");
-        AddOverviewChip("Str_Overview_Review", score.NeedsAttention - score.Fixable, "WarnBrush");
-        AddOverviewChip("Str_Overview_Unknown", score.Unknown, "MutedTextBrush");
-        AddOverviewChip("Str_Overview_Fine", score.Ran - score.NeedsAttention, "OkBrush");
-        OverviewChips.Visibility = Visibility.Visible;
-    }
-
     private void OnReviewArea(object sender, RoutedEventArgs e)
     {
         if (SystemAreas.SelectedItem is not ToolCategory area) return;

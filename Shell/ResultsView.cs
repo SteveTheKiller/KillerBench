@@ -55,40 +55,8 @@ public partial class MainWindow
 
         if (table.Rows.Count > 0) host.Children.Add(BuildResultsTable(table.Rows, DisplayReportCheckName, detail =>
             result.Kind is WorkflowKind.Profiles or WorkflowKind.BitLocker ? LocalizeBitLockerResultText(LocalizeProfileResultText(detail))
-            : result.Kind == WorkflowKind.AppPackages ? LocalizePackageReviewText(detail) : detail));
-    }
-
-    private static (string Headline, string Explain, string Tone) VerdictWords(ResultsTable table, int fixable, string title)
-    {
-        int problems = table.Count(CheckStatus.Problem), unknown = table.Count(CheckStatus.Incomplete);
-        return table.Verdict switch
-        {
-            ResultsVerdict.Problems => (
-                problems == 1 ? LocalizedText.Get("Str_Results_OneProblem") : LocalizedText.Format("Str_Results_Problems", problems),
-                fixable == 0 ? LocalizedText.Get("Str_Results_CantFix")
-                    : fixable < problems ? LocalizedText.Format("Str_Results_CanFixSome", fixable)
-                    : LocalizedText.Get(problems == 1 ? "Str_Results_CanFixAll" : "Str_Results_CanFixAllMany"),
-                fixable > 0 ? "StatusFixTextBrush" : "StatusLookTextBrush"),
-            ResultsVerdict.Fixed => (LocalizedText.Get("Str_Results_Fixed"), LocalizedText.Get("Str_Results_FixedDetail"), "StatusClearTextBrush"),
-            ResultsVerdict.Incomplete => (
-                LocalizedText.Get("Str_Results_Incomplete"),
-                unknown == 0 ? LocalizedText.Format("Str_Ui_Stopped", title)
-                    : unknown == 1 ? LocalizedText.Get("Str_Results_IncompleteDetailOne") : LocalizedText.Format("Str_Results_IncompleteDetail", unknown),
-                "TextBrush"),
-            _ => (LocalizedText.Get("Str_Results_AllGood"), LocalizedText.Format("Str_Results_AllGoodDetail", table.Count(CheckStatus.Healthy)), "StatusClearTextBrush")
-        };
-    }
-
-    // The verdict is a line of type on the pane, not a box. Its tone is in the words.
-    private static void AddVerdict(StackPanel host, (string Headline, string Explain, string Tone) words, string title, DateTimeOffset startedUtc)
-    {
-        var big = Body(words.Headline, 17, new Thickness(0, 0, 0, 2));
-        big.FontWeight = FontWeights.SemiBold;
-        big.SetResourceReference(TextBlock.ForegroundProperty, StatusBrush(words.Tone));
-        host.Children.Add(big);
-        host.Children.Add(Body(words.Explain, 13, new Thickness(0, 0, 0, 2)));
-        host.Children.Add(Body(LocalizedText.Format("Str_Results_Checked", title,
-            startedUtc.ToLocalTime().ToString("t", CultureInfo.CurrentCulture)), 12, new Thickness(0, 0, 0, 6), "MutedTextBrush"));
+            : result.Kind == WorkflowKind.AppPackages ? LocalizePackageReviewText(detail) : detail,
+            row => row.Repairs is [var repair] && Enum.TryParse<RepairKind>(repair, out var kind) ? Repairs.Plan(kind).Effects : null));
     }
 
     // Fix asks once, in place: what will change, then Fix now or Cancel. Nothing runs until Fix now.
@@ -127,80 +95,6 @@ public partial class MainWindow
         row.Children.Add(cancel);
         body.Children.Add(row);
         confirm.Children.Add(AreaCard(body));
-    }
-
-    // Every check the run made, one row each, in the family table look: a header strip and striped rows.
-    // The state word carries the tone. The last column appears only when a row has a next step to name.
-    private static Grid BuildResultsTable(IReadOnlyList<CheckResult> rows, Func<string, string> name, Func<string, string> detail)
-    {
-        bool steps = rows.Any(row => row.Next is not null);
-        var table = new Grid { Tag = "ResultsTable", Margin = new Thickness(0, 0, 0, 8) };
-        table.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto, MinWidth = 96 });
-        table.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1.2, GridUnitType.Star) });
-        table.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(2.6, GridUnitType.Star) });
-        if (steps) table.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1.3, GridUnitType.Star) });
-
-        table.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-        var header = RowFace(table, 0, "TableHeaderBrush");
-        header.BorderThickness = new Thickness(0, 0, 0, 1);
-        header.SetResourceReference(Border.BorderBrushProperty, "HeaderLineBrush");
-        string[] titles = ["Str_Results_ColumnStatus", "Str_Results_ColumnCheck", "Str_Results_ColumnResult", "Str_Report_NextStep"];
-        for (int column = 0; column < table.ColumnDefinitions.Count; column++)
-            Cell(table, 0, column, LocalizedText.Get(titles[column]), 11, "MutedTextBrush");
-
-        for (int index = 0; index < rows.Count; index++)
-        {
-            var result = rows[index];
-            int row = index + 1;
-            table.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-            RowFace(table, row, index % 2 == 0 ? "TableRowBrush" : "GridRowAltBrush");
-            (string state, string brush) = result.Status switch
-            {
-                CheckStatus.Problem when result.CanFix => (LocalizedText.Get("Str_Results_StateFix"), "StatusFixTextBrush"),
-                CheckStatus.Problem => (LocalizedText.Get("Str_Results_StateLook"), "StatusLookTextBrush"),
-                CheckStatus.Incomplete => (LocalizedText.Get("Str_Results_StateUnknown"), "StatusQuietTextBrush"),
-                CheckStatus.Healthy => (LocalizedText.Choice(CheckState.Clear), "StatusClearTextBrush"),
-                _ => (LocalizedText.Choice(CheckState.Information), "StatusQuietTextBrush")
-            };
-            var status = Cell(table, row, 0, state, 12, StatusBrush(brush));
-            status.TextWrapping = TextWrapping.NoWrap;
-            status.FontWeight = FontWeights.SemiBold;
-            Cell(table, row, 1, name(result.Title), 12.5, "TextBrush").FontWeight = FontWeights.SemiBold;
-            Cell(table, row, 2, detail(result.Detail), 12.5, "TextBrush");
-            if (result.Next is { } next)
-                Cell(table, row, 3, next, 12.5, "TextBrush").ToolTip = result.Repairs is [var repair] && Enum.TryParse<RepairKind>(repair, out var kind) ? Repairs.Plan(kind).Effects : null;
-        }
-        return table;
-    }
-
-    // The status colors are worked out against the theme's pane. Windows' high contrast replaces that pane, so there
-    // the words take its text color.
-    private static string StatusBrush(string brush) => SystemParameters.HighContrast ? "TextBrush" : brush;
-
-    private static Border RowFace(Grid table, int row, string brush)
-    {
-        var face = new Border();
-        face.SetResourceReference(Border.BackgroundProperty, brush);
-        Grid.SetRow(face, row);
-        Grid.SetColumnSpan(face, table.ColumnDefinitions.Count);
-        table.Children.Add(face);
-        return face;
-    }
-
-    private static TextBlock Cell(Grid table, int row, int column, string text, double size, string brush)
-    {
-        var cell = Body(text, size, new Thickness(8, 6, 8, 6), brush);
-        Grid.SetRow(cell, row);
-        Grid.SetColumn(cell, column);
-        table.Children.Add(cell);
-        return cell;
-    }
-
-    private static Button ResultsButton(string text, string style)
-    {
-        var button = new Button { Content = text, HorizontalAlignment = HorizontalAlignment.Left };
-        button.SetResourceReference(StyleProperty, style);
-        return button;
     }
 
     // The exact repairs this result offers, from repairable checks and recipes that found a repair.

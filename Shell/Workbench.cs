@@ -14,7 +14,6 @@ namespace KillerBench.Shell;
 public partial class MainWindow
 {
     private readonly Queue<SessionActivityEntry> activity = new();
-    private bool shellReady;
     private double appScale = 1;
     private void InitializeShell()
     {
@@ -35,9 +34,12 @@ public partial class MainWindow
         InitializeSidebar();
         OutputScroll.SizeChanged += (_, _) => UpdateScaledWorkspaceWidths();
         ToolScroll.SizeChanged += (_, _) => UpdateScaledWorkspaceWidths();
-        shellReady = true;
+        ShellReady();
         RefreshTheme();
     }
+
+    /// <summary>The window is built. A setting that changes from here on was changed by a person.</summary>
+    partial void ShellReady();
 
     private static double ReadNumber(string key, double fallback, double min, double max) =>
         double.TryParse(Preferences.Get(key), NumberStyles.Float, CultureInfo.InvariantCulture, out double value) && double.IsFinite(value)
@@ -49,7 +51,7 @@ public partial class MainWindow
         RefreshWindowEdge(force: true);
         ApplyThemeBorder();
     }
-    private static string ThemeLabel(Theme theme) => theme == Theme.SE98 ? "98SE" : theme.ToString();
+    private static string ThemeLabel(Theme theme) => theme == Services.Theme.SE98 ? "98SE" : theme.ToString();
 
     private void Report(string message)
     {
@@ -87,7 +89,7 @@ public partial class MainWindow
         if (e.ClickCount == 2) OnMaximize(sender, e);
         else if (e.LeftButton == MouseButtonState.Pressed) DragMove();
     }
-    private static bool FindButtonAncestor(DependencyObject item)
+    private static bool FindButtonAncestor(DependencyObject? item)
     {
         while (item is not null)
         {
@@ -142,7 +144,7 @@ public partial class MainWindow
         UpdateScaledWorkspaceWidths();
         EvidenceBox.FontSize = ConsoleSize;
         EvidenceBox.TextWrapping = TextWrapping.Wrap;
-        EvidenceBox.HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled;
+        ScrollViewer.SetHorizontalScrollBarVisibility(EvidenceBox, ScrollBarVisibility.Disabled);
         ActivityLog.TextWrapping = TextWrapping.Wrap;
         TextOptions.SetTextFormattingMode(ScaleHost, appScale == 1 ? TextFormattingMode.Display : TextFormattingMode.Ideal);
         TextOptions.SetTextRenderingMode(ScaleHost, appScale == 1 ? TextRenderingMode.Auto : TextRenderingMode.Grayscale);

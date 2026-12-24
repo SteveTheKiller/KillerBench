@@ -13,8 +13,8 @@ public partial class MainWindow
     private void RailMenu_Opening(object sender, ContextMenuEventArgs e)
     {
         e.Handled = true;
-        if (sender == LangButton) OnLanguages(sender, e);
-        else OnThemes(sender, e);
+        if (sender == LangButton) OnLanguages(sender, new RoutedEventArgs());
+        else OnThemes(sender, new RoutedEventArgs());
     }
 
     private bool syncingTheme;
@@ -56,7 +56,7 @@ public partial class MainWindow
         if (ThemeFlyout.IsOpen) { ThemeFlyout.IsOpen = false; return; }
         syncingTheme = true;
         foreach (RadioButton radio in ThemeSubmenu.Children.OfType<RadioButton>())
-            radio.IsChecked = Enum.TryParse<Theme>((string)radio.Tag, out var theme) && theme == ThemeManager.Current;
+            radio.IsChecked = Enum.TryParse<Theme>(radio.Tag as string, out var theme) && theme == ThemeManager.Current;
         syncingTheme = false;
         FilmGrainCheck.IsChecked = FilmGrain.Enabled;
         FilmGrainCheck.ToolTip = KillerFamily.Layout.ShortcutHints.WithHint(Resource("Str_Theme_FilmGrain"), "Alt+Shift+G");
@@ -100,14 +100,14 @@ public partial class MainWindow
             dots[i].SetResourceReference(FrameworkElement.ToolTipProperty, "Str_Accent_" + accent);
             // Each pill shows its accent the way a selection does (KillerNotes): the palette's own
             // SelectionBg gradient. 98SE keeps its flat Win98 swatches.
-            dots[i].Background = ThemeManager.Current == Theme.SE98
+            dots[i].Background = ThemeManager.Current == Services.Theme.SE98
                 ? (accent == Accent.Yellow
                     ? new SolidColorBrush((Color)ColorConverter.ConvertFromString("#EAD900"))
-                    : (Brush)colors["PrimaryBrush"])
-                : (Brush)colors["SelectionBg"];
+                    : colors["PrimaryBrush"] as Brush)
+                : colors["SelectionBg"] as Brush;
             if (dots[i].RenderTransform is not ScaleTransform)
             {
-                dots[i].RenderTransformOrigin = new Point(0.5, 0.5);
+                dots[i].RenderTransformOrigin = GradientPoint.At(0.5, 0.5);
                 dots[i].RenderTransform = new ScaleTransform();
                 dots[i].MouseEnter += (_, _) => RingAccentStrip();
                 dots[i].MouseLeave += (_, _) => RingAccentStrip();
@@ -129,7 +129,7 @@ public partial class MainWindow
         foreach (var dot in dots)
         {
             dot.BorderBrush = dot.IsMouseOver || (dot.Tag is Accent accent && accent == chosen) ? ring : Brushes.Transparent;
-            bool pop = dot.IsMouseOver && ThemeManager.Current != Theme.SE98;
+            bool pop = dot.IsMouseOver && ThemeManager.Current != Services.Theme.SE98;
             if (dot.RenderTransform is ScaleTransform scale)
             {
                 scale.BeginAnimation(ScaleTransform.ScaleXProperty,
@@ -139,7 +139,7 @@ public partial class MainWindow
             }
         }
     }
-    private void OnAccentKey(object sender, KeyEventArgs e)
+    private void OnAccentKey(object? sender, KeyEventArgs e)
     {
         if ((e.Key is Key.Enter or Key.Space) && sender is Border { Tag: Accent accent })
         { ThemeManager.ApplyAccent(ThemeManager.Current, accent); UpdateAccentStrip(false); e.Handled = true; }
@@ -178,7 +178,7 @@ public partial class MainWindow
             IsHitTestVisible = false,
             OpacityMask = new LinearGradientBrush
             {
-                StartPoint = new Point(0, 0), EndPoint = new Point(0, 1),
+                StartPoint = GradientPoint.At(0, 0), EndPoint = GradientPoint.At(0, 1),
                 GradientStops =
                 {
                     new GradientStop(Colors.Transparent, 0),

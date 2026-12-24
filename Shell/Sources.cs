@@ -20,6 +20,9 @@ public partial class MainWindow
         SizeSlider.Value = ReadNumber("ConsoleSize", 14, 12, 24);
     }
 
+    private bool shellReady;
+    partial void ShellReady() => shellReady = true;
+
     private void SaveDisplayPreferences()
     {
         if (!shellReady) return;

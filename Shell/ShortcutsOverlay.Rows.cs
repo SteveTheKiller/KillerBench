@@ -49,8 +49,8 @@ public partial class MainWindow
         for (int index = 0; index < destinations.Length; index++)
         {
             int target = index;
-            var item = (ListBoxItem)WorkspaceNavigation.Items[index];
-            BindAction(destinations[index], "Str_Workspace_" + item.Tag, (Button)item.Content,
+            if (WorkspaceNavigation.Items[index] is not ListBoxItem { Content: Button button } item) continue;
+            BindAction(destinations[index], "Str_Workspace_" + item.Tag, button,
                 (_, _) =>
                 {
                     if (WorkspaceNavigation.SelectedIndex == target && target == 0) ShowAreaEvidence();
@@ -64,7 +64,7 @@ public partial class MainWindow
             (_, _) => { ShowRawOutput(); SearchBox.Focus(); SearchBox.SelectAll(); });
     }
 
-    private void BindAction(RoutedUICommand command, string labelKey, UIElement control, RoutedEventHandler execute)
+    private void BindAction(RoutedUICommand command, string labelKey, FrameworkElement control, RoutedEventHandler execute)
     {
         BindShortcutCommand(command, labelKey, () => control.IsEnabled, execute);
         if (control is MenuItem menu) menu.InputGestureText = ShortcutKeys(labelKey);
@@ -82,8 +82,7 @@ public partial class MainWindow
             (_, e) => { e.CanExecute = Available(); e.Handled = true; }));
     }
 
-    private static void SetShortcutHint(UIElement control, string labelKey) =>
-        ToolTipService.SetToolTip(control, CreateShortcutHint(labelKey));
+    private static void SetShortcutHint(FrameworkElement control, string labelKey) => control.ToolTip = CreateShortcutHint(labelKey);
 
     private static TextBlock CreateShortcutHint(string labelKey)
     {
@@ -96,8 +95,11 @@ public partial class MainWindow
         var tip = new TextBlock();
         var label = new System.Windows.Documents.Run();
         label.SetResourceReference(System.Windows.Documents.Run.TextProperty, tipKey);
-        tip.Inlines.Add(label);
-        tip.Inlines.Add(new System.Windows.Documents.Run(" (" + ShortcutKeys(labelKey) + ")"));
+        if (tip.Inlines is { } words)
+        {
+            words.Add(label);
+            words.Add(new System.Windows.Documents.Run { Text = " (" + ShortcutKeys(labelKey) + ")" });
+        }
         return tip;
     }
 

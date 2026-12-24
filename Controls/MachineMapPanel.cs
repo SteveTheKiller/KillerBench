@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using KillerBench.Services;
 
 namespace KillerBench.Controls;
 
@@ -12,14 +13,14 @@ namespace KillerBench.Controls;
 public sealed class MachineMapPanel : DrawnPanel
 {
     public static readonly DependencyProperty PartProperty = DependencyProperty.RegisterAttached("Part", typeof(string),
-        typeof(MachineMapPanel), new FrameworkPropertyMetadata(string.Empty, FrameworkPropertyMetadataOptions.AffectsParentArrange));
-    public static string GetPart(DependencyObject element) => (string)element.GetValue(PartProperty);
+        typeof(MachineMapPanel), new FrameworkPropertyMetadata(string.Empty, (item, _) => (VisualTreeHelper.GetParent(item) as UIElement)?.InvalidateArrange()));
+    public static string GetPart(DependencyObject element) => element.GetValue(PartProperty) as string ?? "";
     public static void SetPart(DependencyObject element, string value) => element.SetValue(PartProperty, value);
 
     // True while the panel draws the machine, so item templates can hide their list text and show only the glow.
     public static readonly DependencyProperty IsDrawnProperty = DependencyProperty.RegisterAttached("IsDrawn", typeof(bool),
         typeof(MachineMapPanel), new FrameworkPropertyMetadata(false));
-    public static bool GetIsDrawn(DependencyObject element) => (bool)element.GetValue(IsDrawnProperty);
+    public static bool GetIsDrawn(DependencyObject element) => element.GetValue(IsDrawnProperty) is true;
     public static void SetIsDrawn(DependencyObject element, bool value) => element.SetValue(IsDrawnProperty, value);
 
     private const double DesignWidth = 740, DesignHeight = 430, MinDrawnWidth = 460;
@@ -58,7 +59,7 @@ public sealed class MachineMapPanel : DrawnPanel
     private Vector offset;
     private bool drawn;
 
-    private static Rect Placed(Rect design) => design.X < Tower.X ? Rect.Offset(design, 0, MonitorDrop) : design;
+    private static Rect Placed(Rect design) => design.X < Tower.X ? new Rect(design.X, design.Y + MonitorDrop, design.Width, design.Height) : design;
 
     private Rect ToView(Rect design) => new(offset.X + design.X * scale, offset.Y + design.Y * scale, design.Width * scale, design.Height * scale);
 
@@ -108,7 +109,12 @@ public sealed class MachineMapPanel : DrawnPanel
         CpuLid = Solid(0xFFC9C8C1), CpuBase = Solid(0xFF9A9A94), Paper = Solid(0xFFF1F1EE), TitleBar = Solid(0xFFDCDCD6), Ink = Solid(0xFF222222),
         Blue = Solid(0xFF2A6FD6), Orange = Solid(0xFFD65A2A), UsbBlue = Solid(0xFF2B5FBF), Lens = Solid(0xFF24344A), Taskbar = Solid(0xFF0B0F15),
         Dark = Solid(0xFF111111), Ram = Solid(0xFF20201E), RamChip = Solid(0xFF2E2D2A), NvmeBoard = Solid(0xFF173A2A), Blade = Solid(0xFF666666);
-    private static readonly Brush ScreenFill = Freeze(new LinearGradientBrush(Color.FromRgb(0x1D, 0x2A, 0x3A), Color.FromRgb(0x0F, 0x16, 0x20), 45));
+    private static readonly Brush ScreenFill = Freeze(new LinearGradientBrush
+    {
+        // 45 degrees across the screen, over a length of one.
+        StartPoint = GradientPoint.At(0, 0), EndPoint = GradientPoint.At(Math.Sqrt(.5), Math.Sqrt(.5)),
+        GradientStops = { new GradientStop(Color.FromRgb(0x1D, 0x2A, 0x3A), 0), new GradientStop(Color.FromRgb(0x0F, 0x16, 0x20), 1) },
+    });
     private static Brush Freeze(Brush brush) { brush.Freeze(); return brush; }
     private static Pen Line(Brush brush, double thickness) { var pen = new Pen(brush, thickness); pen.Freeze(); return pen; }
 
@@ -126,9 +132,12 @@ public sealed class MachineMapPanel : DrawnPanel
     private void Upright(DrawingContext dc, double middle, Action draw)
     {
         bool turned = FlowDirection == FlowDirection.RightToLeft;
-        if (turned) dc.PushTransform(new ScaleTransform(-1, 1, middle, 0));
+        if (!turned) { draw(); return; }
+        dc.PushTransform(new TranslateTransform(2 * middle, 0));
+        dc.PushTransform(new ScaleTransform(-1, 1));
         draw();
-        if (turned) dc.Pop();
+        dc.Pop();
+        dc.Pop();
     }
 
     protected override void OnRender(DrawingContext dc)

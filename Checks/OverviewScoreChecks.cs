@@ -1,3 +1,4 @@
+using KillerBench.Engine.Core.Checks;
 using KillerBench.Engine.Workflows;
 
 internal static class OverviewScoreChecks
@@ -39,6 +40,14 @@ internal static class OverviewScoreChecks
             "A run that was stopped never colors its area as clear.");
         Require(OverviewScore.From([Result() with { Status = "Stopped; checks or verification may be incomplete" }]).Tone == OverviewTone.Incomplete,
             "A run that was stopped before its first check is incomplete.");
+
+        // The checks of the neutral list, as the Linux window scores them.
+        static CheckResult Row(CheckStatus status) => new("fixture", "Fixture area", "Fixture check", status, "Fixture detail");
+        var plain = OverviewScore.From([Row(CheckStatus.Healthy), Row(CheckStatus.Information), Row(CheckStatus.NotPresent), Row(CheckStatus.Problem),
+            Row(CheckStatus.Problem) with { Repairs = ["fixture-repair"] }, Row(CheckStatus.Incomplete)]);
+        Require(plain == new OverviewScore(6, 1, 2, 1) && plain.Tone == OverviewTone.Fixable, "A neutral result must count the same way as a Windows check.");
+        Require(OverviewScore.From([Row(CheckStatus.Healthy)], stopped: true) == new OverviewScore(2, 1, 0, 0) &&
+            OverviewScore.From(new List<CheckResult>(), stopped: true).Tone == OverviewTone.Incomplete, "A neutral run that was stopped is never clear.");
 
         Console.WriteLine("PASS: overview score keeps coverage and findings separate.");
     }

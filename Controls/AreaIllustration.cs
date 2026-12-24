@@ -18,23 +18,23 @@ public sealed class AreaIllustration : DrawnElement
 
     public string Id
     {
-        get => (string)GetValue(IdProperty);
+        get => GetValue(IdProperty) as string ?? "";
         set => SetValue(IdProperty, value);
     }
 
-    public Brush Stroke
+    public Brush? Stroke
     {
-        get => (Brush)GetValue(StrokeProperty);
+        get => GetValue(StrokeProperty) as Brush;
         set => SetValue(StrokeProperty, value);
     }
 
     protected override void OnRender(DrawingContext drawingContext)
     {
         base.OnRender(drawingContext);
-        Draw(drawingContext, Id, new Rect(RenderSize), Stroke);
+        Draw(drawingContext, Id, new Rect(0, 0, ActualWidth, ActualHeight), Stroke);
     }
 
-    public static void Draw(DrawingContext dc, string id, Rect bounds, Brush stroke)
+    public static void Draw(DrawingContext dc, string id, Rect bounds, Brush? stroke)
     {
         if (bounds.IsEmpty || bounds.Width <= 0 || bounds.Height <= 0 ||
             !double.IsFinite(bounds.X) || !double.IsFinite(bounds.Y) ||
@@ -57,10 +57,12 @@ public sealed class AreaIllustration : DrawnElement
             LineJoin = PenLineJoin.Round
         };
 
-        dc.PushTransform(new MatrixTransform(scale, 0, 0, scale, left, top));
+        dc.PushTransform(new TranslateTransform(left, top));
+        dc.PushTransform(new ScaleTransform(scale, scale));
         dc.DrawGeometry(null, pen, illustration);
         if (isWorkstation)
             dc.DrawGeometry(stroke, null, WorkstationScreen);
+        dc.Pop();
         dc.Pop();
     }
 

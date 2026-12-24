@@ -6,6 +6,7 @@ global using KillerBench.Engine.Automation;
 global using KillerBench.Engine.Backup;
 global using KillerBench.Engine.BitLocker;
 global using KillerBench.Engine.Cleanup;
+global using KillerBench.Engine.Core.Checks;
 global using KillerBench.Engine.Core.Primitives;
 global using KillerBench.Engine.Core.Recipes;
 global using KillerBench.Engine.Core.Symptoms;

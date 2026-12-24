@@ -278,20 +278,6 @@ public partial class MainWindow
     private static bool HasNetworkOptions(WorkflowResult result) =>
         result.Kind == WorkflowKind.Network && result.Summary.ReviewItems > 0;
 
-    private static TextBlock Heading(string text, double size)
-    {
-        var block = new TextBlock { Text = text, FontSize = size, FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 5) };
-        block.SetResourceReference(TextBlock.ForegroundProperty, "PrimaryBrush");
-        return block;
-    }
-
-    private static TextBlock Body(string text, double size, Thickness margin, string brush = "TextBrush")
-    {
-        var block = new TextBlock { Text = text, FontSize = size, TextWrapping = TextWrapping.Wrap, Margin = margin };
-        block.SetResourceReference(TextBlock.ForegroundProperty, brush);
-        return block;
-    }
-
     private static string DescribeRecipeOutcome(RecipeResult recipe) => LocalizedText.Get(recipe.EffectiveOutcome switch
     {
         RecipeOutcome.Repaired when recipe.Repair is not null && Repairs.IsVerified(recipe.Repair) => "Str_Recipe_RepairedVerified",
