@@ -33,7 +33,7 @@ internal static class SharedKitChecks
                 {
                     if (entry.Value is not Style style || !typeof(ButtonBase).IsAssignableFrom(style.TargetType)
                         || style.TargetType.IsAbstract) continue;
-                    var button = (ButtonBase)Activator.CreateInstance(style.TargetType)!;
+                    var button = Activator.CreateInstance(style.TargetType) as ButtonBase ?? throw new Exception(style.TargetType.Name + " isn't a button.");
                     button.Style = style;
                     button.Content = "Test";
                     host.Content = button;
@@ -55,9 +55,9 @@ internal static class SharedKitChecks
 
     private static int CalibrateDetector(ContentControl host, Window window)
     {
-        string retained = Environment.GetEnvironmentVariable("KILLERBENCH_PICKER_EVIDENCE") ?? Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "scratch", "KillerBench-shadow-checks-" + Guid.NewGuid().ToString("N"));
-        Directory.CreateDirectory(retained);
+        // Pictures only for whoever asks for them.
+        string? retained = Environment.GetEnvironmentVariable("KILLERBENCH_PICKER_EVIDENCE");
+        if (retained is not null) Directory.CreateDirectory(retained);
         var caption = new TextBlock { Text = "Detector calibration", Foreground = Brushes.Black };
         var button = new Button { Content = caption, Background = Brushes.White, Width = 220, Height = 64 };
         host.Content = button;
@@ -86,6 +86,7 @@ internal static class SharedKitChecks
 
         void SaveCalibration(string name)
         {
+            if (retained is null) return;
             var bitmap = new RenderTargetBitmap((int)Math.Ceiling(window.ActualWidth), (int)Math.Ceiling(window.ActualHeight), 96, 96, PixelFormats.Pbgra32);
             bitmap.Render(window);
             var encoder = new PngBitmapEncoder();

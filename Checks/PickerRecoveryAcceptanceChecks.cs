@@ -13,6 +13,7 @@ internal static class PickerRecoveryAcceptanceChecks
     internal static void Run(KillerBench.Shell.MainWindow window)
     {
         IsolatedDesktop.Verify();
+        bool asked = Environment.GetEnvironmentVariable("KILLERBENCH_PICKER_SCRATCH") is not null || Environment.GetEnvironmentVariable("KILLERBENCH_PICKER_EVIDENCE") is not null;
         string scratch = Environment.GetEnvironmentVariable("KILLERBENCH_PICKER_SCRATCH") ?? Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "scratch", "KillerBench-picker-acceptance-" + Guid.NewGuid().ToString("N"));
         string retained = Environment.GetEnvironmentVariable("KILLERBENCH_PICKER_EVIDENCE") ?? Path.Combine(scratch, "retained");
@@ -109,6 +110,8 @@ internal static class PickerRecoveryAcceptanceChecks
             dialog.Close();
         });
         Require(CanOpenExclusive(invalidPreview), "A failed preview decode must not retain the image file after another preview loads and the picker closes.");
+        // The pictures stay only for whoever asked for them, and after a failure.
+        if (!asked) Directory.Delete(scratch, true);
         Console.WriteLine("PASS: 2 completion-bounded picker recovery cases (delayed Enter and failed thumbnail), plus a valid/invalid/valid preview sequence and post-close exclusive-access observation. Failed-preview completion has no public signal. Captures: " + retained);
     }
 
