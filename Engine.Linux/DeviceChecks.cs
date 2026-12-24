@@ -170,17 +170,20 @@ internal static partial class DeviceChecks
 
     private sealed record SoundOutput(string Name, bool Muted, bool Silent);
 
+    // It answers at once or not at all.
+    private static readonly TimeSpan SoundAnswers = TimeSpan.FromSeconds(5);
+
     // The service makes this one up when there is no other, so that programs have something to play to.
     private const string MadeUpOutput = "auto_null";
 
     private static async Task<(bool Answers, SoundOutput? Output)> PulseOutputAsync(ILinuxSystem system, CancellationToken token)
     {
-        var outputs = await system.RunAsync(new("pactl", "--format=json", "list", "sinks") { Expected = [0, 1] }, token).ConfigureAwait(false);
+        var outputs = await system.RunAsync(new("pactl", "--format=json", "list", "sinks") { Expected = [0, 1], Limit = SoundAnswers }, token).ConfigureAwait(false);
         if (outputs.ExitCode == 1) return (false, null);
         using var list = JsonDocument.Parse(outputs.Output);
         var real = list.RootElement.EnumerateArray().Where(output => output.GetProperty("name").GetString() != MadeUpOutput).ToArray();
         if (real.Length == 0) return (true, null);
-        string standard = (await system.RunAsync(new("pactl", "get-default-sink"), token).ConfigureAwait(false)).Output.Trim();
+        string standard = (await system.RunAsync(new("pactl", "get-default-sink") { Limit = SoundAnswers }, token).ConfigureAwait(false)).Output.Trim();
         var used = real.FirstOrDefault(output => output.GetProperty("name").GetString() == standard) is { ValueKind: JsonValueKind.Object } chosen ? chosen : real[0];
         return (true, new(used.GetProperty("description").GetString() ?? "", used.GetProperty("mute").GetBoolean(), used.GetProperty("volume").EnumerateObject().All(side => side.Value.GetProperty("value").GetInt64() == 0)));
     }
@@ -188,13 +191,13 @@ internal static partial class DeviceChecks
     private static async Task<(bool Answers, SoundOutput? Output)> WireOutputAsync(ILinuxSystem system, CancellationToken token)
     {
         const string Used = "@DEFAULT_AUDIO_SINK@";
-        var node = await system.RunAsync(new("wpctl", "inspect", Used) { Expected = [0, 2] }, token).ConfigureAwait(false);
+        var node = await system.RunAsync(new("wpctl", "inspect", Used) { Expected = [0, 2], Limit = SoundAnswers }, token).ConfigureAwait(false);
         if (node.ExitCode == 2) return (false, null);
         var values = NodeValue().Matches(node.Output).ToDictionary(line => line.Groups[1].Value, line => line.Groups[2].Value, StringComparer.Ordinal);
         if (!values.TryGetValue("node.name", out string? name)) throw new FormatException("wpctl inspect.");
         if (name == MadeUpOutput) return (true, null);
         // It ends with 0 even when it can't tell the volume.
-        var volume = NodeVolume().Match((await system.RunAsync(new("wpctl", "get-volume", Used), token).ConfigureAwait(false)).Output);
+        var volume = NodeVolume().Match((await system.RunAsync(new("wpctl", "get-volume", Used) { Limit = SoundAnswers }, token).ConfigureAwait(false)).Output);
         if (!volume.Success) throw new FormatException("wpctl get-volume.");
         return (true, new(values.GetValueOrDefault("node.description") ?? name, volume.Groups[2].Success, double.Parse(volume.Groups[1].Value, CultureInfo.InvariantCulture) == 0));
     }

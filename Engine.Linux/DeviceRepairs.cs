@@ -28,7 +28,7 @@ internal static partial class DeviceRepairs
             Choice = new("job", "The name of the print job", PrinterName + @"-\d+"),
             InContainers = true
         },
-        new("devices.sound-restart", "devices.sound", "Restart sound", "Starts your own sound service again. Whatever plays stops for a moment.",
+        new("devices.sound-restart", "devices.sound", "Restart sound", "Starts your own sound service again. Whatever plays stops, and it can take a minute until the service answers.",
             "the sound service answers and has an output. Whether you hear it is for you to say", Machines, new(SilentAsync, (system, _) => new("systemctl", ["--user", "restart", .. SoundUnits(system)]), SoundAsync)) { Personal = true }
     ];
 
@@ -90,10 +90,15 @@ internal static partial class DeviceRepairs
 
     private static async Task<PrimitiveResult> SoundAsync(ILinuxSystem system, string nothing, CancellationToken token)
     {
-        for (int look = 0; ; look++)
+        // A service that was dead first waits for the desktop, and the desktop waits for it. Until both give up after about 75 seconds, no question gets an answer.
+        for (int answers = 0, silences = 0; ;)
         {
-            var sound = await DeviceChecks.SoundAsync(system, token).ConfigureAwait(false);
-            if (sound.Value != Evidence.Problem || look == 5) return sound;
+            try
+            {
+                var sound = await DeviceChecks.SoundAsync(system, token).ConfigureAwait(false);
+                if (sound.Value != Evidence.Problem || ++answers > 5) return sound;
+            }
+            catch (IncompleteException) when (++silences < 18) { }
             await system.WaitAsync(Pause, token).ConfigureAwait(false);
         }
     }

@@ -63,6 +63,11 @@ internal static class LinuxDeviceRepairChecks
         await desk.RepairedAsync(Older(), Older().Change(Pulse, Plays), Pulse);
         await desk.RepairedAsync(Mute().File(Units + "pulseaudio.service", ""), Mute().File(Units + "pulseaudio.service", "").Change(Wire, Plays), Wire);
         await desk.UnprovenAsync(Mute(), Mute().Change(Wire, _ => { }), "doesn't answer");
+        // A service that was really dead answers after 73 seconds, because it and the desktop first wait for each other. Its output comes a moment later. Measured on Ubuntu 26.04.
+        const string Hung = "pactl didn't answer within 5 seconds.", MadeUp = """[{"index":34,"name":"auto_null","description":"Dummy Output","mute":false,"volume":{"front-left":{"value":65536}}}]""";
+        RecordedLinux Slow() => Mute().File("/dev/snd/controlC0", "");
+        await desk.RepairedAsync(Slow(), Slow().Change(Wire, computer => computer.Fail(Outputs, Hung).AfterWaiting(11, later => Plays(later.Answer(Outputs, MadeUp)))), Wire);
+        await desk.UnprovenAsync(Slow(), Slow().Change(Wire, computer => computer.Fail(Outputs, Hung)), Hung);
         await desk.NothingAsync(Mute().Answer(Outputs, Speakers).Answer(Standard, "alsa_output.pci\n"), RecipeRunOutcome.Clear, "Sound that works isn't interrupted.");
         await desk.NothingAsync(Mute().File(Cards, "--- no soundcards ---\n"), RecipeRunOutcome.NeedsAttention, "A sound card doesn't appear by starting the service again.");
         // Nor does an output, on a card that has none.
