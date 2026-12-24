@@ -67,6 +67,8 @@ public partial class App : Application
             desktop.Exit += (_, _) => Preferences.Save();
         }
         base.OnFrameworkInitializationCompleted();
+        // A copy from a folder or an AppImage has no package that tells the desktop its name and icon.
+        if (OperatingSystem.IsLinux() && !DemoMode) _ = Task.Run(MenuEntry.Keep);
     }
 }
 

@@ -8,6 +8,7 @@
     ("deeper", RepairChecks.RunDeeperAsync),
     ("shell", ShellChecks.RunAsync),
     ("update", UpdateChecks.RunAsync),
+    ("menu-entry", MenuEntryChecks.RunAsync),
 ];
 var chosen = args is ["--only", var only] ? checks.Where(check => check.Name == only).ToArray() : checks;
 if (chosen.Length == 0) { Console.Error.WriteLine("There is no check with that name. There are: " + string.Join(", ", checks.Select(check => check.Name))); return 2; }

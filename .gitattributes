@@ -3,3 +3,5 @@
 # The Linux package scripts run under bash, which stops at a carriage return.
 *.sh text eol=lf
 *.policy text eol=lf
+*.desktop text eol=lf
+AppRun text eol=lf

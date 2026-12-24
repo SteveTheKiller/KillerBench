@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=KillerBench
+GenericName=Diagnostics and Repair
+Comment=Finds out what is wrong with this computer and repairs it
+Exec=/opt/KillerBench/KillerBench
+Icon=killerbench
+Terminal=false
+Categories=System;Utility;
+Keywords=diagnose;repair;problem;disk;service;update;network;sound;printer;
+StartupWMClass=KillerBench

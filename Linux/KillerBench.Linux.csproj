@@ -42,6 +42,9 @@
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="..\CHANGELOG.md" LogicalName="CHANGELOG.md" />
+    <!-- What a copy without a package writes for the desktop, see MenuEntry.cs. -->
+    <EmbeddedResource Include="Package\KillerBench.desktop" LogicalName="KillerBench.desktop" />
+    <EmbeddedResource Include="..\Assets\AppIcon.ico" LogicalName="AppIcon.ico" />
     <AssemblyMetadata Include="ReleaseDate" Value="$(ReleaseDate)" />
     <InternalsVisibleTo Include="KillerBench.Linux.Checks" />
   </ItemGroup>
