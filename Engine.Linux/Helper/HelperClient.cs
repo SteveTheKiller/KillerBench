@@ -12,11 +12,13 @@ public sealed record HelperAnswer(HelperEnd Kind)
     public HelperReply? Reply { get; init; }
     /// <summary>What the system said when there is no reply.</summary>
     public string? Said { get; init; }
+    /// <summary>The command that gets the part that is missing. Null when none is known for this system.</summary>
+    public string? Install { get; init; }
 
     /// <summary>What a person reads when there is no reply.</summary>
     public string Explain() => Kind switch
     {
-        HelperEnd.NotInstalled => "The part of KillerBench that works as root isn't installed. It comes with KillerBench's package for this system.",
+        HelperEnd.NotInstalled => "The part of KillerBench that works as root isn't installed. It comes with KillerBench's package." + (Install is null ? "" : " To install it, run this in a terminal:\n" + Install),
         HelperEnd.NoPasswordBox => "This system has no pkexec, which asks for the password. Run the command line with sudo instead.",
         HelperEnd.Dismissed => "No password was entered, so nothing was changed.",
         HelperEnd.NotAllowed => "The system didn't give the permission, so nothing was changed.",

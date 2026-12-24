@@ -32,7 +32,7 @@ internal static class LinuxRepairCommandChecks
         var helper = new PlayedHelper(LinuxRepairChecks.Works(), folder);
         var (code, text, error) = await RunAsync(computer, helper, "repair", Clock);
         LinuxSample.Require(code == 0 && error.Length == 0 && helper.Asked.Count == 0, "Looking at a repair needs no password: " + code + text + error);
-        foreach (string part in new[] { "Turn on clock sync", "is switched off", "The clock can jump", "sudo timedatectl set-ntp false", "Nothing was changed", "killerbench-cli repair " + Clock + " --execute" })
+        foreach (string part in new[] { "Turn on clock sync", "is switched off", "The clock can jump", "sudo timedatectl set-ntp false", "sudo timedatectl set-ntp true", "Nothing was changed", "killerbench-cli repair " + Clock + " --execute" })
             LinuxSample.Require(text.Contains(part, StringComparison.Ordinal), "The preview says '" + part + "': " + text);
 
         (code, text, _) = await RunAsync(computer, helper, "repair", "list");
@@ -163,6 +163,14 @@ internal static class LinuxRepairCommandChecks
             var (code, text, error) = await RunAsync(Person(LinuxRepairChecks.Off()), new PlayedHelper(LinuxRepairChecks.Works(), folder) { End = end }, "repair", Clock, "--execute");
             LinuxSample.Require(code == wanted && error.Contains(part, StringComparison.OrdinalIgnoreCase) && !text.Contains("Repaired", StringComparison.Ordinal), end + " ends with " + wanted + ": " + code + text + error);
             LinuxSample.Require(end != HelperEnd.Lost || !(text + error).Contains("nothing was changed", StringComparison.OrdinalIgnoreCase), "A lost repair is never called no change: " + error);
+        }
+        // The command line of a copy without its package says how to get that, and how to do it without.
+        const string Install = "sudo apt update && sudo apt install killerbench";
+        foreach (var (repair, command) in new[] { (Clock, "sudo timedatectl set-ntp true"), ("boot.write-menu", "sudo update-grub") })
+        {
+            var debian = Person(LinuxRepairChecks.Off()).Tool("dpkg", "apt-get").File("/var/lib/dpkg/status", "");
+            var (code, text, error) = await RunAsync(debian, new PlayedHelper(LinuxRepairChecks.Works(), folder) { End = HelperEnd.NotInstalled }, "repair", repair, "--execute");
+            LinuxSample.Require(code == 1 && error.Contains(Install, StringComparison.Ordinal) && error.Contains(command, StringComparison.Ordinal), repair + " leads to the package and to the command: " + code + text + error);
         }
         // Ctrl+C before and after the start.
         foreach (bool started in new[] { false, true })

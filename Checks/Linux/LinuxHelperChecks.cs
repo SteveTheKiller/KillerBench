@@ -21,6 +21,7 @@ internal static class LinuxHelperChecks
             await ReviewAsync(Path.Combine(folder, "review"));
             await LookAsync(Path.Combine(folder, "look"));
             await ProgramAsync(Path.Combine(folder, "program"));
+            await WithoutPackageAsync(Path.Combine(folder, "loose"));
         }
         finally { if (Directory.Exists(folder)) Directory.Delete(folder, recursive: true); }
         Answers();
@@ -222,6 +223,41 @@ internal static class LinuxHelperChecks
             int code = await HelperProgram.RunAsync(args, computer, new MemoryStream(input), output, folder, job);
             return (code, [.. output.ToString().Split('\n', StringSplitOptions.RemoveEmptyEntries).Select(line => Read(line.TrimEnd('\r')))]);
         }
+    }
+
+    // A copy from a folder or an AppImage has no helper, on purpose: a program that a normal account can change must never start as root.
+    // So it says how to get the package. The commands are those of the README.
+    private static async Task WithoutPackageAsync(string folder)
+    {
+        const string Repo = "https://packages.killertools.net/killertools";
+        static RecordedLinux Apt() => new RecordedLinux().Tool("dpkg", "apt-get").File("/var/lib/dpkg/status", "");
+        foreach (var (computer, command) in new (RecordedLinux, string?)[]
+        {
+            (Apt(), $"sudo wget -nv -NP /usr/share/keyrings {Repo}.gpg && sudo wget -nv -NP /etc/apt/sources.list.d {Repo}.sources && sudo apt update && sudo apt install killerbench"),
+            (Apt().File("/etc/apt/sources.list.d/killertools.sources", ""), "sudo apt update && sudo apt install killerbench"),
+            (new RecordedLinux().Tool("dnf"), $"sudo curl -fsSL -o /etc/yum.repos.d/killertools.repo {Repo}.repo && sudo dnf install killerbench"),
+            (new RecordedLinux().Tool("dnf").File("/etc/yum.repos.d/killertools.repo", ""), "sudo dnf install killerbench"),
+            (new RecordedLinux().Tool("zypper"), $"sudo zypper addrepo -f {Repo}.repo && sudo zypper refresh && sudo zypper install killerbench"),
+            (new RecordedLinux().Tool("zypper").File("/etc/zypp/repos.d/killertools.repo", ""), "sudo zypper refresh && sudo zypper install killerbench"),
+            // A system that comes as one image takes no package this way, and on others there is none to take.
+            (new RecordedLinux().Tool("dnf").File("/run/ostree-booted", ""), null),
+            (new RecordedLinux(), null),
+        })
+        {
+            var hands = new RepairHands(computer, new HelperClient(computer), folder);
+            var missing = hands.Missing();
+            LinuxSample.Require(missing is { Kind: HelperEnd.NotInstalled } && missing.Install == command, "How to get the package: " + missing?.Install);
+            LinuxSample.Require(missing?.Explain().EndsWith(command is null ? "It comes with KillerBench's package." : "To install it, run this in a terminal:\n" + command, StringComparison.Ordinal) == true, "What a person reads: " + missing?.Explain());
+            var asked = await hands.AskAsync(new(HelperRequest.CurrentVersion, HelperTask.Records));
+            LinuxSample.Require(asked.Kind == HelperEnd.NotInstalled && asked.Install == command, "The same when it was asked anyway: " + asked.Install);
+            LinuxSample.Require(computer.Asked.Count == 0, "Nothing was started: " + string.Join(", ", computer.Asked));
+        }
+        // Where only root can look, there is no finding that could name the command. So it is there without one, unless something has to be picked first.
+        var debian = Apt().File("/etc/os-release", LinuxRepairChecks.Trixie);
+        var loose = new RepairHands(debian, new HelperClient(debian), folder);
+        string? Yourself(string id) => loose.Yourself(LinuxRepairs.Find(id) ?? throw new Exception("There is no repair named " + id + "."), new Dictionary<string, string>());
+        LinuxSample.Require(Yourself("boot.write-menu") == "Or do it yourself with: sudo update-grub", "Without a look: " + Yourself("boot.write-menu"));
+        LinuxSample.Require(Yourself("packages.reinstall") is null, "Nobody knows yet which package it is.");
     }
 
     // What the window makes of the answers.

@@ -28,6 +28,8 @@ public sealed record LinuxRepair(string Id, string Check, string Title, string E
     public RepairChoice? Choice { get; init; }
     /// <summary>The command that takes it back, for what was picked. Asked before the repair. Null when there is no way back or none is needed.</summary>
     public Func<ILinuxSystem, string, string?>? Undo { get; init; }
+    /// <summary>What a person types to do the same, for what was picked. Null where the look names the command itself, and for what needs no password, because that works from every copy.</summary>
+    public Func<ILinuxSystem, string, string>? ByHand { get; init; }
     public RecipeRisk Risk { get; init; } = RecipeRisk.Reversible;
     /// <summary>True for a repair that needs nothing of the computer around a container.</summary>
     public bool InContainers { get; init; }
@@ -62,6 +64,15 @@ public static class LinuxRepairs
         // A system that doesn't say what it is gets no repairs.
         catch (Exception error) when (IncompleteException.Explain(error) is not null) { return false; }
     }
+
+    /// <summary>The sentence with the command that does the same. Null as long as something has to be picked for it, and where none is known.</summary>
+    internal static string? Yourself(LinuxRepair repair, ILinuxSystem system, IReadOnlyDictionary<string, string> options)
+    {
+        string? picked = repair.Choice is { } choice ? options.GetValueOrDefault(choice.Option) : "";
+        return picked is not null && repair.ByHand?.Invoke(system, picked) is { } command ? ByCommand(command) : null;
+    }
+
+    internal static string ByCommand(string command) => "Or do it yourself with: " + command;
 
     /// <summary>True when only root can look what this repair would do here. Ask it only about a repair that is offered.</summary>
     internal static bool OnlyRootLooks(LinuxRepair repair, ILinuxSystem system) => (repair.RootLooks & LinuxHost.Tested(system)) != 0;

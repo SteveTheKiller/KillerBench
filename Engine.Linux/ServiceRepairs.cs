@@ -17,6 +17,7 @@ internal static class ServiceRepairs
     {
         Choice = new("service", "The name of the failed service", @"[A-Za-z0-9:_][A-Za-z0-9:_.\\@-]*\.service"),
         Undo = (_, service) => "sudo systemctl stop " + ShellText.Quote(service),
+        ByHand = (_, service) => "sudo systemctl restart " + ShellText.Quote(service),
         InContainers = true
     };
 

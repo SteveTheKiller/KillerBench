@@ -12,22 +12,37 @@ internal static class PackageRepairs
     internal static IReadOnlyList<LinuxRepair> All { get; } =
     [
         new("packages.finish-installs", "packages.unfinished", "Finish half-installed packages", "Sets up the packages that were left half installed. Settings files that you changed stay as they are. Services can start.",
-            "no package is waiting to be set up", WithApt, new(WaitingAsync, (_, _) => Apt.Change("dpkg", "--force-confold", "--configure", "-a"), NoneWaitsAsync)) { Risk = RecipeRisk.Persistent, InContainers = true, NeedsPower = true },
+            "no package is waiting to be set up", WithApt, new(WaitingAsync, (_, _) => Apt.Change("dpkg", "--force-confold", "--configure", "-a"), NoneWaitsAsync)) { Risk = RecipeRisk.Persistent, InContainers = true, NeedsPower = true, ByHand = (_, _) => "sudo dpkg --configure -a" },
         new("packages.fix-dependencies", "packages.dependencies", "Fix broken dependencies", "Installs the packages in this list and nothing else. It never removes one. Settings files that you changed stay as they are. Services can start.",
-            "every package has what it needs", WithApt | TestedSystems.Leap16, new(BrokenAsync, Fit, NothingBrokenAsync)) { Risk = RecipeRisk.Persistent, InContainers = true, NeedsPower = true, RootLooks = TestedSystems.Leap16 },
+            "every package has what it needs", WithApt | TestedSystems.Leap16, new(BrokenAsync, Fit, NothingBrokenAsync)) { Risk = RecipeRisk.Persistent, InContainers = true, NeedsPower = true, RootLooks = TestedSystems.Leap16,
+            ByHand = (system, _) => PackageManager.Of(system) == PackageKind.Zypper ? "sudo zypper verify" : "sudo apt-get install -f" },
         new("packages.refresh-lists", "packages.lists", "Refresh the package lists", "Asks every source which packages it has now. Nothing is installed.",
-            "every source has answered", Everywhere, new(OldListsAsync, Refresh, NewListsAsync)) { InContainers = true },
+            "every source has answered", Everywhere, new(OldListsAsync, Refresh, NewListsAsync)) { InContainers = true, ByHand = (system, _) => "sudo " + PackageManager.Of(system) switch
+            {
+                PackageKind.Dnf => "dnf --refresh makecache",
+                PackageKind.Zypper => "zypper refresh",
+                _ => "apt-get update"
+            } },
         new("packages.clear-downloads", "storage.space", "Delete downloaded package files", "Deletes the files that packages were installed from. Nothing that is installed changes. To go back to an older version, it has to be downloaded again.",
-            "no downloaded package is kept", Everywhere, new(DownloadsAsync, Clean, NoDownloadsAsync)) { InContainers = true },
+            "no downloaded package is kept", Everywhere, new(DownloadsAsync, Clean, NoDownloadsAsync)) { InContainers = true, ByHand = (system, _) => "sudo " + PackageManager.Of(system) switch
+            {
+                PackageKind.Dnf => "dnf clean packages",
+                PackageKind.Zypper => "zypper clean",
+                _ => "apt-get clean"
+            } },
         new("packages.snap-old", "packages.snap", "Remove an old Snap version", "Removes the switched-off version that you pick. The app can't go back to it anymore.",
-            "the old version is gone", Machines, new(OldSnapsAsync, (_, version) => new("snap", "remove", version[..version.LastIndexOf('_')], "--revision=" + version[(version.LastIndexOf('_') + 1)..]), OldSnapGoneAsync))
+            "the old version is gone", Machines, new(OldSnapsAsync, (_, version) => new("snap", OldSnap(version)), OldSnapGoneAsync))
         {
+            ByHand = (_, version) => "sudo snap " + string.Join(' ', OldSnap(version)),
             Choice = new("version", "The name and number of the old version", @"[a-z0-9][a-z0-9-]*(_[a-z0-9]{1,10})?_x?\d+"),
             Risk = RecipeRisk.Destructive
         },
         Flatpaks("packages.flatpak-repair-own", "Repair your own Flatpak apps", own: true),
         Flatpaks("packages.flatpak-repair", "Repair the Flatpak apps of the system", own: false)
     ];
+
+    // An app and its number, such as firefox_4173. The name of a second copy has an underscore too.
+    private static string[] OldSnap(string version) => ["remove", version[..version.LastIndexOf('_')], "--revision=" + version[(version.LastIndexOf('_') + 1)..]];
 
     private static async Task<PrimitiveResult> WaitingAsync(ILinuxSystem system, CancellationToken token)
     {
@@ -159,6 +174,7 @@ internal static class PackageRepairs
         "every app is complete again", Machines, new((system, token) => DamagedAsync(system, own, token), (_, _) => new("flatpak", "repair", own ? "--user" : "--system"), async (system, _, token) => Judge(await PackageChecks.DamagedFlatpaksAsync(system, own, token).ConfigureAwait(false))))
     {
         Personal = own,
+        ByHand = own ? null : (_, _) => "sudo flatpak repair",
         Risk = RecipeRisk.Persistent,
         // Looking alone reads every file of every app.
         Patience = TimeSpan.FromMinutes(25)

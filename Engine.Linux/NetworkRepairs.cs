@@ -14,23 +14,27 @@ internal static class NetworkRepairs
             "a name on the internet is found", Machines,
             new(LinkAsync, (_, _) => new("ln", "--symbolic", "--no-target-directory", "--backup=simple", "--suffix=.killerbench-old", "--", "../" + Stub, Settings), NamesAsync))
         {
-            Undo = (system, _) => system.LinkTarget(Settings) is null ? null : "sudo mv --no-target-directory " + OldSettings + " " + Settings
+            Undo = (system, _) => system.LinkTarget(Settings) is null ? null : "sudo mv --no-target-directory " + OldSettings + " " + Settings,
+            // The b keeps what was there before, with a ~ behind its name.
+            ByHand = (_, _) => "sudo ln -sTb ../" + Stub + " " + Settings
         },
         new("network.dns-cache", "network.names", "Clear the DNS cache", "Forgets all looked-up names. Each one is asked for again when it is needed.",
-            "a name on the internet is found", Machines, new(CacheAsync, (_, _) => new("resolvectl", "flush-caches"), NamesAsync)),
+            "a name on the internet is found", Machines, new(CacheAsync, (_, _) => new("resolvectl", "flush-caches"), NamesAsync)) { ByHand = (_, _) => "sudo resolvectl flush-caches" },
         new("network.reconnect", "network.connection", "Reconnect the network", "Connects the adapter that you pick again, or all of them. The connection is gone for a few seconds. No settings change.",
             "the router answers and a name on the internet is found", Machines,
             // nmcli doesn't know "--". No name on the list can be taken for an option, because none may start with a dash.
             new(ConnectionAsync, (_, what) => what == Service ? new("systemctl", "restart", "NetworkManager.service") : new("nmcli", "--wait", "30", "device", "connect", what), ConnectedAsync))
         {
             Choice = new("what", "The name of the network adapter, or " + Service + " for all of them", @"[A-Za-z0-9_][A-Za-z0-9_.-]{0,14}"),
+            ByHand = (_, what) => what == Service ? "sudo systemctl restart " + Service : "sudo nmcli device connect " + ShellText.Quote(what),
             Patience = TimeSpan.FromMinutes(10)
         },
         new("network.radio-on", "network.radio", "Turn Wi-Fi or Bluetooth back on", "Clears the switch in the software. It can't move a real switch or key on the computer.",
             "the kernel reports it as switched on", Machines, new(RadioAsync, (_, what) => new("rfkill", "unblock", what), RadioOnAsync))
         {
             Choice = new("what", "wifi or bluetooth", "wifi|bluetooth"),
-            Undo = (_, what) => "sudo rfkill block " + what
+            Undo = (_, what) => "sudo rfkill block " + what,
+            ByHand = (_, what) => "sudo rfkill unblock " + what
         }
     ];
 

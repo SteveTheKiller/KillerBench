@@ -16,6 +16,7 @@ internal static partial class ReinstallRepair
         Risk = RecipeRisk.Persistent,
         InContainers = true,
         RootLooks = PackageRepairs.Everywhere,
+        ByHand = (system, package) => Command(system) + package,
         NeedsPower = true,
         // Looking alone reads every file of every package.
         Patience = TimeSpan.FromMinutes(25)

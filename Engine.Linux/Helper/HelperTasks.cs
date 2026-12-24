@@ -133,7 +133,8 @@ public sealed record RepairPreview(RecipeRunOutcome Outcome, string Detail)
         // Without the permission to repair, the runner only looks. The records belong to root, so an open one shows when the helper is asked.
         var look = await new RecipeRunner(LinuxRepairs.Library(system), new MemoryRecipeJournal(), new MemoryRecipeOperationStore()).RunAsync(recipe, new() { Options = options }, token).ConfigureAwait(false);
         bool offered = look is { Outcome: RecipeRunOutcome.RepairAvailable, Choices: null, Probes.Count: > 0 };
-        return new(look.Outcome,look.Probes.Count > 0 ? look.Probes[^1].Evaluation.Detail : look.Detail) { Next = look.Probes.Count > 0 ? look.Probes[^1].Result.Next : null, Choices = look.Choices?.Items,
+        string? next = look.Probes.Count > 0 ? look.Probes[^1].Result.Next : null;
+        return new(look.Outcome, look.Probes.Count > 0 ? look.Probes[^1].Evaluation.Detail : look.Detail) { Next = next ?? (offered ? LinuxRepairs.Yourself(repair, system, options) : null), Choices = look.Choices?.Items,
             Changes = offered && (repair.Choice is null || repair.Steps.LookAt is not null) && look.Probes[^1].Result.Choices is { Count: > 0 } changes ? changes : null,
             Confirmation = offered ? Fingerprint(recipe, options, look.Probes[^1].Result) : null };
     }

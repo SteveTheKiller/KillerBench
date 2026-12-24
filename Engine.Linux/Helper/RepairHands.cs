@@ -31,7 +31,10 @@ public sealed class RepairHands(ILinuxSystem system, IHelper helper, string fold
         return !system.IsRoot && !repair.Personal;
     }
 
-    public HelperAnswer? Missing() => helper.Missing();
+    public HelperAnswer? Missing() => helper.Missing() is { } missing ? WithInstall(missing) : null;
+
+    // A copy from a folder or an AppImage has no helper, and this is how a person gets it.
+    private HelperAnswer WithInstall(HelperAnswer answer) => answer.Kind == HelperEnd.NotInstalled ? answer with { Install = HelperPlace.InstallCommand(system) } : answer;
 
     /// <summary>True when the system's own repairs may have left open records, which only root can read. Until the first repair, their folder isn't there.</summary>
     public bool MayHaveSystemRecords() => system.Exists(HelperPlace.Records);
@@ -44,13 +47,21 @@ public sealed class RepairHands(ILinuxSystem system, IHelper helper, string fold
         return repair.Undo?.Invoke(system, repair.Choice is { } choice ? options.GetValueOrDefault(choice.Option, "") : "");
     }
 
+    /// <summary>How to do it without KillerBench. A look says it too, so this is for a repair that couldn't be looked at.</summary>
+    public string? Yourself(LinuxRepair repair, IReadOnlyDictionary<string, string> options)
+    {
+        ArgumentNullException.ThrowIfNull(repair);
+        ArgumentNullException.ThrowIfNull(options);
+        return LinuxRepairs.Yourself(repair, system, options);
+    }
+
     /// <summary>Looks what a repair would do. Only where root is needed for that, and the repair is offered at all, a password is asked for.</summary>
     public async Task<HelperAnswer> PreviewAsync(LinuxRepair repair, Dictionary<string, string> options, CancellationToken token = default)
     {
         ArgumentNullException.ThrowIfNull(repair);
         ArgumentNullException.ThrowIfNull(options);
         if (AsksToLook(repair))
-            return await helper.AskAsync(new(HelperRequest.CurrentVersion, HelperTask.Preview) { Repair = repair.Id, Options = options.Count > 0 ? options : null }, null, token).ConfigureAwait(false);
+            return WithInstall(await helper.AskAsync(new(HelperRequest.CurrentVersion, HelperTask.Preview) { Repair = repair.Id, Options = options.Count > 0 ? options : null }, null, token).ConfigureAwait(false));
         return new(HelperEnd.Answered) { Reply = new(HelperReplyKind.Preview) { Preview = await RepairPreview.LookAsync(repair.Id, options, system, token).ConfigureAwait(false) } };
     }
 
@@ -63,7 +74,7 @@ public sealed class RepairHands(ILinuxSystem system, IHelper helper, string fold
             HelperTask.Review or HelperTask.Close => Own().Any(record => record.Id == request.Record),
             _ => false
         };
-        if (!own) return await helper.AskAsync(request, progress, token).ConfigureAwait(false);
+        if (!own) return WithInstall(await helper.AskAsync(request, progress, token).ConfigureAwait(false));
         token.ThrowIfCancellationRequested();
         // From here on it goes to its end. Half a repair without its proof would be worse than a few more seconds.
         using var stop = token.Register(() => progress?.Report(new(HelperReplyKind.Progress) { Text = "The repair has started, so KillerBench finishes it first." }));

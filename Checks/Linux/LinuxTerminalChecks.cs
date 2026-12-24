@@ -51,6 +51,9 @@ internal static partial class LinuxTerminalChecks
         string close = "killerbench-cli review " + new string('A', 64);
         Wrapped(80, "    " + close, close);
         Wrapped(120, "    " + close, "    " + close);
+        // How to get the package stands on a line of its own.
+        const string Install = "sudo zypper addrepo -f https://packages.killertools.net/killertools.repo && sudo zypper refresh && sudo zypper install killerbench";
+        Wrapped(80, Install, Install);
     }
 
     private static void Languages()
@@ -97,7 +100,7 @@ internal static partial class LinuxTerminalChecks
     // A command is known by its first word, so a new one has to be on the list, or it would be broken in the middle.
     private static void EveryCommandIsKnown([CallerFilePath] string here = "")
     {
-        string sources = Path.GetFullPath(Path.Combine(Path.GetDirectoryName(here)!, "..", ".."));
+        string sources = Path.GetFullPath(Path.Combine(here, "..", "..", ".."));
         string[] files = [.. new[] { "Engine.Linux", "Cli.Linux" }.SelectMany(folder => Directory.EnumerateFiles(Path.Combine(sources, folder), "*.cs", SearchOption.AllDirectories)).Where(file => !file.Replace('\\', '/').Contains("/obj/", StringComparison.Ordinal))];
         string[] first = [.. files.SelectMany(File.ReadLines).Where(line => !line.TrimStart().StartsWith("//", StringComparison.Ordinal)).SelectMany(line => Leads().Matches(line)).Select(lead => lead.Groups[1].Value).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal)];
         LinuxSample.Require(first.Length > 12, "The commands in the texts are found: " + string.Join(", ", first));

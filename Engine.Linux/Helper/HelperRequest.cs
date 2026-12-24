@@ -50,7 +50,7 @@ public sealed record HelperRequest(string Version, HelperTask Task)
 
     private void Check(string mode)
     {
-        if (Version != CurrentVersion) throw new HelperRefusedException("The window and the helper are not the same version. Close KillerBench and open it again.");
+        if (Version != CurrentVersion) throw new HelperRefusedException("The window and the helper are not the same version. Close KillerBench and open the installed one from the menu.");
         if (!Enum.IsDefined(Task)) throw new HelperRefusedException("The helper doesn't know this task.");
         if (ModeOf(Task) != mode) throw new HelperRefusedException("The permission that was given isn't the one for this task.");
         Only(Checks is not null, HelperTask.Deeper);

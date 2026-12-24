@@ -20,12 +20,14 @@ internal static partial class DeviceRepairs
         {
             Choice = new("printer", "The name of the paused printer", PrinterName),
             Undo = (_, printer) => "sudo cupsdisable " + ShellText.Quote(printer),
+            ByHand = (_, printer) => "sudo cupsenable " + ShellText.Quote(printer),
             InContainers = true
         },
         new("devices.print-job-cancel", "devices.printing", "Cancel a stuck print job", "Removes the document that you pick from the list. It has to be printed again.",
             "the job is gone from the list", Everywhere, new(JobsAsync, (_, job) => new("cancel", job), CanceledAsync))
         {
             Choice = new("job", "The name of the print job", PrinterName + @"-\d+"),
+            ByHand = (_, job) => "sudo cancel " + ShellText.Quote(job),
             InContainers = true
         },
         new("devices.sound-restart", "devices.sound", "Restart sound", "Starts your own sound service again. Whatever plays stops, and it can take a minute until the service answers.",

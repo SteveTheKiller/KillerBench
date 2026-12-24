@@ -31,7 +31,7 @@ internal sealed class RepairCommands(ILinuxSystem system, RepairHands hands, Tex
 
         var looked = await hands.PreviewAsync(repair, options, token).ConfigureAwait(false);
         token.ThrowIfCancellationRequested();
-        if (looked.Reply?.Preview is not { } preview) return Unanswered(looked);
+        if (looked.Reply?.Preview is not { } preview) return Unanswered(looked, hands.Yourself(repair, options));
         output.WriteLine(repair.Title);
         output.WriteLine("  Found: " + preview.Detail);
         if (preview.Outcome == RecipeRunOutcome.Clear) { output.WriteLine("There is nothing to repair."); return 0; }
@@ -51,13 +51,18 @@ internal sealed class RepairCommands(ILinuxSystem system, RepairHands hands, Tex
         foreach (var item in preview.Changes ?? []) output.WriteLine("    " + item.Label.PadRight(40) + "  " + item.Detail);
         output.WriteLine("  It counts as repaired when " + repair.Scope + ".");
         if (hands.Undo(repair, options) is { } undo) output.WriteLine("  Take it back with: " + undo);
-        if (!execute) { output.WriteLine("Nothing was changed. Repair it with: " + Program + string.Join(' ', ["repair", id, .. options.Select(option => "--option " + ShellText.Quote(option.Key + "=" + option.Value)), "--execute"])); return 0; }
+        if (!execute)
+        {
+            output.WriteLine("Nothing was changed. Repair it with: " + Program + string.Join(' ', ["repair", id, .. options.Select(option => "--option " + ShellText.Quote(option.Key + "=" + option.Value)), "--execute"]));
+            if (preview.Next is not null) output.WriteLine(preview.Next);
+            return 0;
+        }
 
         var answer = await hands.AskAsync(new(HelperRequest.CurrentVersion, HelperTask.Repair) { Repair = id, Options = options.Count > 0 ? options : null, Confirmed = preview.Confirmation }, new Said(error), token).ConfigureAwait(false);
         if (answer.Reply?.Repair is not { } done)
         {
             if (answer.Kind is HelperEnd.GoesOn or HelperEnd.Lost) error.WriteLine(answer.Explain() + " See: " + Program + "review");
-            return answer.Kind switch { HelperEnd.GoesOn => 130, HelperEnd.Lost => 3, _ => Unanswered(answer) };
+            return answer.Kind switch { HelperEnd.GoesOn => 130, HelperEnd.Lost => 3, _ => Unanswered(answer, preview.Next) };
         }
         output.WriteLine((done.Outcome == RecipeRunOutcome.Repaired ? "Repaired. " : "") + done.Detail);
         if (done.Uncertain) output.WriteLine("Look at it again with: " + Program + "review");
@@ -145,9 +150,10 @@ internal sealed class RepairCommands(ILinuxSystem system, RepairHands hands, Tex
         }
     }
 
-    private int Unanswered(HelperAnswer answer)
+    private int Unanswered(HelperAnswer answer, string? yourself = null)
     {
         error.WriteLine(answer.Reply?.Text ?? answer.Explain());
+        if (answer.Kind == HelperEnd.NotInstalled && yourself is not null) error.WriteLine(yourself);
         return answer.Kind == HelperEnd.Dismissed ? 130 : 1;
     }
 

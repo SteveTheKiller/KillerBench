@@ -110,6 +110,6 @@ internal static partial class TerminalText
     private static partial Regex Beside();
 
     // A command starts behind a colon, or it is the whole line. It ends with its sentence or before the text beside it, and marks for the direction of writing may stand before it.
-    [GeneratedRegex(@"(?:^(?=killerbench-cli )|: +|：)(?<command>[\u200E\u200F\u2066-\u2069]*(?:apt|apt-get|cancel|cat|configfile|coredumpctl|dnf|dpkg|flatpak|fwupdmgr|journalctl|killerbench-cli|lpstat|mv|rfkill|rpm|snap|sudo|systemctl|systemd-analyze|zypper) .*?(?:(?=  |$)|(?<!\.)[.,;،؛۔।](?= |$)|[。，、；]))")]
+    [GeneratedRegex(@"(?:^(?=(?:killerbench-cli|sudo) )|: +|：)(?<command>[\u200E\u200F\u2066-\u2069]*(?:apt|apt-get|cancel|cat|configfile|coredumpctl|dnf|dpkg|flatpak|fwupdmgr|journalctl|killerbench-cli|lpstat|mv|rfkill|rpm|snap|sudo|systemctl|systemd-analyze|zypper) .*?(?:(?=  |$)|(?<!\.)[.,;،؛۔।](?= |$)|[。，、；]))")]
     private static partial Regex Command();
 }

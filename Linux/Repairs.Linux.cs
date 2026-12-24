@@ -27,7 +27,17 @@ public partial class MainWindow
         PageBody.Children.Add(Facts(RepairSteps(repair)));
         if (NoWay(repair) is not { } why) return;
         PageBody.Children.Add(Heading(LocalizedText.Get("Str_Report_NextStep"), 13));
-        PageBody.Children.Add(Body(why, 13, new Thickness(0, 0, 0, 4)));
+        PageBody.Children.Add(Body(why.Explain(), 13, new Thickness(0, 0, 0, 4)));
+        if (why.Install is { } command) PageBody.Children.Add(CopyButton(command));
+    }
+
+    /// <summary>Puts a command on the clipboard. It stands under the text that shows it, because it is too long to type.</summary>
+    private static Button CopyButton(string command)
+    {
+        var copy = ResultsButton(LocalizedText.Get("Str_About_CopyCommand"), "OutlineButton");
+        copy.Margin = new Thickness(0, 4, 8, 6);
+        copy.Click += (_, _) => KillerFamily.Compat.Clipboard.SetText(command);
+        return copy;
     }
 
     // From the first look to the proof. It says beforehand where the password is asked for.
@@ -41,7 +51,7 @@ public partial class MainWindow
     }
 
     /// <summary>Why this repair can't be done from here, although it is offered on this system. Null when it can.</summary>
-    private static string? NoWay(LinuxRepair repair) => Desk.Current.AsksToRepair(repair) ? Desk.Current.NoHelper : null;
+    private static HelperAnswer? NoWay(LinuxRepair repair) => Desk.Current.AsksToRepair(repair) ? Desk.Current.NoHelper : null;
 
     // ---- Running ----
 
@@ -176,11 +186,12 @@ public partial class MainWindow
             RepairEnd.Restart => (L("Str_Recipe_RestartRequired"), L("Str_Repair_RestartDetail"), "StatusLookTextBrush"),
             RepairEnd.OpenBefore => (L("Str_Review_StillOpen"), L("Str_Review_StillOpenDetail"), "StatusLookTextBrush"),
             RepairEnd.Unproven => (L("Str_Recipe_VerificationIncomplete"), L("Str_Repair_UnprovenDetail"), "StatusLookTextBrush"),
-            RepairEnd.Ready => (L("Str_Recipe_RepairAvailable"), NoWay(run.Repair) ?? L("Str_Results_CanFixAll"), "StatusFixTextBrush"),
+            RepairEnd.Ready => (L("Str_Recipe_RepairAvailable"), NoWay(run.Repair)?.Explain() ?? L("Str_Results_CanFixAll"), "StatusFixTextBrush"),
             RepairEnd.Choose => (L("Str_Recipe_RepairAvailable"), L("Str_Repair_ChooseDetail") + (Desk.Current.AsksToLook(run.Repair) ? " " + L("Str_Repair_Password") : ""), "StatusFixTextBrush"),
             RepairEnd.Nothing => (L("Str_Repair_Nothing"), L("Str_Repair_NothingDetail"), "StatusClearTextBrush"),
             RepairEnd.NotHere => (L("Str_Results_OneProblem"), L("Str_Results_CantFix"), "StatusLookTextBrush"),
             RepairEnd.NotDone => (L("Str_Recipe_Stopped"), L("Str_Repair_UnknownDetail"), "TextBrush"),
+            _ when run.Answer is { Kind: HelperEnd.NotInstalled } missing => (L("Str_Recipe_Unknown"), missing.Explain(), "TextBrush"),
             _ => (L(run.Answer is null ? "Str_Recipe_Stopped" : "Str_Recipe_Unknown"), L("Str_Repair_UnknownDetail"), "TextBrush")
         };
     }
@@ -209,6 +220,8 @@ public partial class MainWindow
             actions.Children.Add(fix);
             BuildRepairConfirm(confirm, actions, run);
         }
+        // Also where already the look needs the part that isn't installed.
+        if (newest && run.End is RepairEnd.Ready or RepairEnd.Unknown && NoWay(run.Repair)?.Install is { } command) actions.Children.Add(CopyButton(command));
         // Nobody knows how it ended, so it doesn't run again before a person has looked at its record.
         if (run.IsOpen)
         {

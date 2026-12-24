@@ -28,7 +28,7 @@ internal abstract class Desk
     internal abstract bool AsksToRepair(LinuxRepair repair);
 
     /// <summary>Why nothing that needs the password can be done on this computer. Null when it can.</summary>
-    internal abstract string? NoHelper { get; }
+    internal abstract HelperAnswer? NoHelper { get; }
 
     /// <summary>Looks what a repair would do. It changes nothing.</summary>
     internal abstract Task<RepairRun> LookAsync(LinuxRepair repair, IReadOnlyDictionary<string, string> options, CancellationToken token);
@@ -62,13 +62,14 @@ internal sealed class RealDesk(ILinuxSystem? computer = null, IHelper? helper = 
     internal override IReadOnlyList<LinuxRepair> Repairs => parts.Value.Repairs;
     internal override bool AsksToLook(LinuxRepair repair) => parts.Value.Hands.AsksToLook(repair);
     internal override bool AsksToRepair(LinuxRepair repair) => parts.Value.Hands.AsksToRepair(repair);
-    internal override string? NoHelper => parts.Value.Hands.Missing()?.Explain();
+    internal override HelperAnswer? NoHelper => parts.Value.Hands.Missing();
 
     internal override Task<RepairRun> LookAsync(LinuxRepair repair, IReadOnlyDictionary<string, string> options, CancellationToken token) => Task.Run(async () =>
     {
         var hands = parts.Value.Hands;
         var answer = await hands.PreviewAsync(repair, new(options, StringComparer.Ordinal), token).ConfigureAwait(false);
-        return new RepairRun(repair, options) { Answer = answer, Preview = answer.Reply?.Preview, Undo = answer.Reply?.Preview?.Confirmation is null ? null : hands.Undo(repair, options) };
+        return new RepairRun(repair, options) { Answer = answer, Preview = answer.Reply?.Preview, Undo = answer.Reply?.Preview?.Confirmation is null ? null : hands.Undo(repair, options),
+            Yourself = answer.Kind == HelperEnd.NotInstalled ? hands.Yourself(repair, options) : null };
     }, CancellationToken.None);
 
     internal override Task<HelperAnswer> AskAsync(HelperRequest request, IProgress<HelperReply> progress, CancellationToken token) =>

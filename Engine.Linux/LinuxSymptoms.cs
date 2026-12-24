@@ -69,7 +69,7 @@ public static class LinuxSymptoms
             "Dim the screen, and look in the System Monitor for a program that works all the time."),
         new("programs.crash", "Programs", "Programs close by themselves", "A program disappears or reports that it stopped.", ["program crashes", "app crash", "segfault", "closes itself", "stopped unexpectedly"],
             [Notes("system.crashes"), "system.memory", "packages.dependencies", "packages.restart", "devices.graphics", Notes("system.blocked"), "storage.errors"],
-            "To see whether its files are damaged, which takes minutes, run: killerbench-cli check packages.damaged"),
+            "To see whether its files are damaged, run the check \"Program files\" (packages.damaged). It takes a few minutes."),
         new("programs.wont-open", "Programs", "A program doesn't open", "You start it and nothing happens.", ["program won't start", "app won't open", "nothing happens", "flatpak", "snap", "appimage"],
             [Notes("system.crashes"), "packages.unfinished", "packages.dependencies", "packages.flatpak", "packages.snap", "storage.space", Notes("system.blocked"), "system.sign-in-files"],
             "Start it from a terminal. What it writes there usually names the reason."),

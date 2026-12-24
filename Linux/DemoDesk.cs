@@ -51,7 +51,7 @@ internal class DemoDesk : Desk
     internal override IReadOnlyList<LinuxRepair> Repairs { get; } = [.. LinuxRepairs.All.Where(repair => (repair.Systems & TestedSystems.Ubuntu2604) != 0)];
     internal override bool AsksToLook(LinuxRepair repair) => (repair.RootLooks & TestedSystems.Ubuntu2604) != 0;
     internal override bool AsksToRepair(LinuxRepair repair) => !repair.Personal;
-    internal override string? NoHelper => null;
+    internal override HelperAnswer? NoHelper => null;
 
     internal override async Task<RepairRun> LookAsync(LinuxRepair repair, IReadOnlyDictionary<string, string> options, CancellationToken token)
     {
@@ -100,7 +100,7 @@ internal class DemoDesk : Desk
             "storage.health" => Is(CheckStatus.Healthy, "Every drive says it is healthy."),
             "storage.raid" => Is(CheckStatus.NotPresent, "This computer uses neither RAID nor LVM."),
             "storage.snapshots" => Is(CheckStatus.NotPresent, "No snapshot program is installed."),
-            "boot.menu" => Is(CheckStatus.Incomplete, "The boot menu can only be read by an administrator.", "Look with: sudo killerbench-cli check boot.menu"),
+            "boot.menu" => Is(CheckStatus.Incomplete, "This account may not read /boot/grub/grub.cfg."),
             "boot.last-shutdown" => Is(CheckStatus.Healthy, "The computer was shut down properly the last time."),
             "network.connection" => Is(CheckStatus.Healthy, "enp3s0 is connected, and the router is there."),
             "network.names" => Is(CheckStatus.Healthy, "Names on the internet are found."),

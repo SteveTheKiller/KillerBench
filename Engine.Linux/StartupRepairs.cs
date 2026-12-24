@@ -18,9 +18,9 @@ internal static partial class StartupRepairs
         new("boot.remove-kernel", "storage.boot", "Remove an old kernel", "Removes the kernel that you pick, with its drivers. The one that is running and the newest one stay, and there are always two left.",
             "the kernel is gone, and so is its line in the boot menu", Machines, new(OldKernelsAsync, PurgeAsync, KernelGoneAsync) { LookAt = OldKernelAsync }) { Choice = Kernel, Risk = RecipeRisk.Destructive, NeedsPower = true },
         new("boot.write-startup-file", "boot.startup-files", "Create the startup file of a kernel", "Creates the file with the drivers that the kernel needs until it finds its disk. Other kernels stay as they are.",
-            "the file holds the drivers of this kernel, and the boot menu uses it", Machines, new(WithoutFileAsync, (_, kernel) => new("update-initramfs", "-c", "-k", kernel), FileWorksAsync)) { Choice = Kernel, Risk = RecipeRisk.Persistent, NeedsPower = true },
+            "the file holds the drivers of this kernel, and the boot menu uses it", Machines, new(WithoutFileAsync, (_, kernel) => new("update-initramfs", "-c", "-k", kernel), FileWorksAsync)) { Choice = Kernel, Risk = RecipeRisk.Persistent, NeedsPower = true, ByHand = (_, kernel) => "sudo update-initramfs -c -k " + kernel },
         new("boot.write-menu", "boot.menu", "Write the boot menu again", "Writes the list of kernels and systems that you can start. A copy of the old one stays beside it. If the new one doesn't start anything, press c in GRUB and type: configfile $prefix/grub.cfg.killerbench",
-            "the menu starts every kernel and still has every other system", Machines, new(MenuLacksAsync, WriteMenuAsync, MenuWorksAsync)) { Undo = (_, _) => Back, RootLooks = Machines, NeedsPower = true }
+            "the menu starts every kernel and still has every other system", Machines, new(MenuLacksAsync, WriteMenuAsync, MenuWorksAsync)) { Undo = (_, _) => Back, RootLooks = Machines, NeedsPower = true, ByHand = (_, _) => "sudo update-grub" }
     ];
 
     // The running and the newest one. When that is only one, or nobody knows the running one, the next newest stays too, so that there is another one to start when an update goes wrong.
@@ -76,7 +76,9 @@ internal static partial class StartupRepairs
         }
         // Only one of the others may be able to start, and a person has to know that before they agree.
         string[] kept = Kept(system, Kernels.Installed(system)), start = [.. kept.Where(other => Kernels.StartupFile(system, other) is { Whole: true })];
-        return Evidence.Fixable($"Kernel {kernel} takes {chosen.Detail}.{(start is [var last] ? " Without it, only " + last + " can start, until " + kept.First(other => other != last) + " is finished." : "")}", [.. packages.Select(package => new ProbeChoice(package.Name + "=" + package.Version, package.Name) { Detail = package.Version })]);
+        return Evidence.Fixable($"Kernel {kernel} takes {chosen.Detail}.{(start is [var last] ? " Without it, only " + last + " can start, until " + kept.First(other => other != last) + " is finished." : "")}", [.. packages.Select(package => new ProbeChoice(package.Name + "=" + package.Version, package.Name) { Detail = package.Version })])
+            // Not apt-get, which can bring another package in for one that goes.
+            with { Next = LinuxRepairs.ByCommand("sudo dpkg --purge " + string.Join(' ', packages.Select(package => package.Name))) };
     }
 
     private static async Task<ToolCall> PurgeAsync(ILinuxSystem system, string kernel, CancellationToken token)

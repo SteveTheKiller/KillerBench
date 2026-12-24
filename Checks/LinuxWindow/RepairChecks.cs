@@ -119,6 +119,7 @@ internal static class RepairChecks
         real.Shoot("r5-choose");
         real.Click(In(real, Cups));
         await real.Until(() => Shown(real, "Fix it"), "the closer look at " + Cups);
+        Contains(Texts(real), "Or do it yourself with: sudo systemctl restart " + Cups, "the command for the one that was picked");
         real.Click(In(real, "Fix it"));
         foreach (string part in new[] { "•  " + Cups, "Starts the service that you pick again.", "sudo systemctl stop " + Cups }) Contains(Texts(real), part, "what a person confirms");
         True(!Texts(real).Contains("•  " + Other, StringComparison.Ordinal), "the other one isn't part of it");
@@ -148,7 +149,7 @@ internal static class RepairChecks
         {
             var root = LinuxRepairChecks.Off().Change(LinuxRepairChecks.Switch, change ?? (computer => { LinuxRepairChecks.SwitchedOn(computer); computer.File("/run/systemd/timesync/synchronized", ""); }));
             var helper = new PlayedHelper(root, Path.Combine(folder, (++turn).ToString())) { Hindrance = hindrance };
-            Desk.Current = new RealDesk(Person(LinuxRepairChecks.Off()), helper, helper.Own);
+            Desk.Current = new RealDesk(Person(LinuxRepairChecks.Off().Tool("dpkg", "apt-get").File("/var/lib/dpkg/status", "")), helper, helper.Own);
             return (helper, root);
         }
         async Task LookAsync()
@@ -194,11 +195,39 @@ internal static class RepairChecks
         // Without the helper everything can be read, the reason stands there, and nothing can be started.
         (box, _) = Off(hindrance: HelperEnd.NotInstalled);
         await LookAsync();
+        const string Install = "sudo apt update && sudo apt install killerbench";
         Contains(Texts(real), "The part of KillerBench that works as root isn't installed.", "why it can't be repaired from here");
+        Contains(Texts(real), Install, "how to get that part");
         Contains(Texts(real), "sudo timedatectl set-ntp true", "the way that is left");
         True(!Shown(real, "Fix it"), "nothing can be started without the helper");
-        Same(0, box.Asked.Count, "questions for the password without the helper");
+        await CopiedAsync(In(real, "Copy command"));
         real.Shoot("r10-no-helper");
+        // The page says the same before anybody has looked.
+        real.Named<ListBox>("CheckTabs").SelectedIndex = 0;
+        real.Settle();
+        await SearchChecks.Open(real, Part<ListBox>(real, "TitleSearchResults"), "Turn on clock sync", "Turn on clock sync");
+        var page = real.Named<StackPanel>("PageBody");
+        Contains(string.Join("\n", page.GetVisualDescendants().OfType<TextBlock>().Select(text => text.Text)), Install, "how to get that part, on the repair's page");
+        await CopiedAsync(page.GetVisualDescendants().OfType<Button>().Single(button => button.Content as string == "Copy command"));
+        real.Shoot("r10-no-helper-page");
+        Same(0, box.Asked.Count, "questions for the password without the helper");
+        // Here already the look needs root, so nothing was found out. Both ways are still there.
+        box.End = HelperEnd.NotInstalled;
+        await SearchChecks.Open(real, Part<ListBox>(real, "TitleSearchResults"), "Write the boot menu again", "Write the boot menu again");
+        real.Click(real.Named<Button>("MainGo"));
+        await real.Until(() => Texts(real).Contains("Or do it yourself with: sudo update-grub", StringComparison.Ordinal), "the command without a look: " + Texts(real));
+        Same(1, Texts(real).Split(Install).Length - 1, "how often it says how to get that part, after a look that couldn't be done");
+        await CopiedAsync(In(real, "Copy command"));
+        real.Shoot("r10-no-helper-look");
+
+        async Task CopiedAsync(Button copy)
+        {
+            var board = real.Window.Clipboard ?? throw new Exception("There is no clipboard.");
+            await Avalonia.Input.Platform.ClipboardExtensions.SetTextAsync(board, "");
+            real.Click(copy);
+            string text = await Avalonia.Input.Platform.ClipboardExtensions.TryGetTextAsync(board) ?? "";
+            True(text.EndsWith(Install, StringComparison.Ordinal) && text.StartsWith("sudo ", StringComparison.Ordinal) && !text.Contains('\n'), "the command is what gets copied: " + text);
+        }
 
         // Meanwhile somebody else did it.
         (_, root) = Off();

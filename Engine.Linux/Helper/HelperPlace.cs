@@ -21,6 +21,24 @@ public static class HelperPlace
         if (Weakness(system) is { } weak) throw new HelperRefusedException("The helper doesn't work, because others can change " + weak + ". Install the package again.");
     }
 
+    /// <summary>The one line that installs KillerBench's package, for a copy that came without one. It sets up the Killer Tools repo first where that isn't there yet,
+    /// so the updates come with those of the system. Null on a system that comes as one image, and on one without a package manager that KillerBench knows.</summary>
+    public static string? InstallCommand(ILinuxSystem system)
+    {
+        ArgumentNullException.ThrowIfNull(system);
+        const string Repo = "https://packages.killertools.net/killertools";
+        if (system.Exists("/run/ostree-booted")) return null;
+        return PackageManager.Of(system) switch
+        {
+            // wget, because a fresh Ubuntu desktop has no curl.
+            PackageKind.Apt => (system.Exists("/etc/apt/sources.list.d/killertools.sources") ? "" : $"sudo wget -nv -NP /usr/share/keyrings {Repo}.gpg && sudo wget -nv -NP /etc/apt/sources.list.d {Repo}.sources && ")
+                + "sudo apt update && sudo apt install killerbench",
+            PackageKind.Dnf => (system.Exists("/etc/yum.repos.d/killertools.repo") ? "" : $"sudo curl -fsSL -o /etc/yum.repos.d/killertools.repo {Repo}.repo && ") + "sudo dnf install killerbench",
+            PackageKind.Zypper => (system.Exists("/etc/zypp/repos.d/killertools.repo") ? "" : $"sudo zypper addrepo -f {Repo}.repo && ") + "sudo zypper refresh && sudo zypper install killerbench",
+            _ => null
+        };
+    }
+
     private static string? Weakness(ILinuxSystem system)
     {
         for (string path = Program; ; path = path[..Math.Max(1, path.LastIndexOf('/'))])

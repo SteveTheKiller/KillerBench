@@ -21,8 +21,51 @@ internal static class LinuxRepairChecks
             LinuxSample.Require(valid.IsValid, "The repairs are valid recipes: " + string.Join(" ", valid.Issues.Select(issue => issue.ToString())));
         }
         LinuxSample.Require(LinuxRepairs.All.All(repair => LinuxChecks.Find(repair.Check) is not null), "Every repair belongs to a check.");
+        ByHand();
         await ClockAsync();
         Console.WriteLine("PASS: the Linux repair is offered only where it was tried, runs once, and is called repaired only after a time server answered; recorded computer only.");
+    }
+
+    // What a person types to do the same. It leaves out what only a program needs, so the tool still asks before it does more than one thing.
+    private static void ByHand()
+    {
+        var apt = new RecordedLinux().Tool("dpkg", "apt-get").File("/var/lib/dpkg/status", "");
+        var dnf = new RecordedLinux().Tool("dnf");
+        var zypper = new RecordedLinux().Tool("zypper");
+        foreach (var (computer, id, picked, command) in new[]
+        {
+            (apt, "services.restart", "getty@tty1.service", "sudo systemctl restart getty@tty1.service"),
+            (apt, "services.restart", @"dev-disk\x2dby.service", @"sudo systemctl restart 'dev-disk\x2dby.service'"),
+            (apt, "network.dns-link", "", "sudo ln -sTb ../run/systemd/resolve/stub-resolv.conf /etc/resolv.conf"),
+            (apt, "network.dns-cache", "", "sudo resolvectl flush-caches"),
+            (apt, "network.reconnect", "NetworkManager", "sudo systemctl restart NetworkManager"),
+            (apt, "network.reconnect", "enp1s0", "sudo nmcli device connect enp1s0"),
+            (apt, "network.radio-on", "wifi", "sudo rfkill unblock wifi"),
+            (apt, "devices.printer-resume", "Bob's", @"sudo cupsenable 'Bob'\''s'"),
+            (apt, "devices.print-job-cancel", "Office_HP-12", "sudo cancel Office_HP-12"),
+            (apt, "system.log-shrink", "500M", "sudo journalctl --rotate --vacuum-size=500M"),
+            (apt, "storage.crash-files", "apport", "sudo find /var/crash -mindepth 1 -maxdepth 1 -type f -name '*.crash' -delete"),
+            (apt, "packages.finish-installs", "", "sudo dpkg --configure -a"),
+            (apt, "packages.fix-dependencies", "", "sudo apt-get install -f"),
+            (zypper, "packages.fix-dependencies", "", "sudo zypper verify"),
+            (apt, "packages.refresh-lists", "", "sudo apt-get update"),
+            (dnf, "packages.refresh-lists", "", "sudo dnf --refresh makecache"),
+            (zypper, "packages.refresh-lists", "", "sudo zypper refresh"),
+            (apt, "packages.clear-downloads", "", "sudo apt-get clean"),
+            (dnf, "packages.clear-downloads", "", "sudo dnf clean packages"),
+            (zypper, "packages.clear-downloads", "", "sudo zypper clean"),
+            (apt, "packages.snap-old", "my-app_two_x1", "sudo snap remove my-app_two --revision=x1"),
+            (apt, "packages.flatpak-repair", "", "sudo flatpak repair"),
+            (apt, "packages.reinstall", "libfoo1:amd64", "sudo apt-get install --reinstall libfoo1:amd64"),
+            (dnf, "packages.reinstall", "glibc.x86_64", "sudo dnf reinstall glibc.x86_64"),
+            (zypper, "packages.reinstall", "glibc.x86_64", "sudo zypper install --force glibc.x86_64"),
+            (apt, "boot.write-startup-file", "6.12.130+deb13-amd64", "sudo update-initramfs -c -k 6.12.130+deb13-amd64"),
+            (apt, "boot.write-menu", "", "sudo update-grub")
+        })
+        {
+            var repair = LinuxRepairs.Find(id) ?? throw new Exception("There is no repair named " + id + ".");
+            LinuxSample.Require(repair.ByHand?.Invoke(computer, picked) == command, "By hand, " + id + " is '" + command + "': " + repair.ByHand?.Invoke(computer, picked));
+        }
     }
 
     private static void TestedSystemsAreExact()

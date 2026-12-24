@@ -21,6 +21,7 @@ internal static class SpaceRepairs
             "the finished parts of the log are below the size you picked", Everywhere, new(LogAsync, (_, size) => new("journalctl", "--rotate", "--vacuum-size=" + size), LogShrunkAsync))
         {
             Choice = new("size", "The size that stays", string.Join('|', LogSizes.Select(size => size.Value))),
+            ByHand = (_, size) => "sudo journalctl --rotate --vacuum-size=" + size,
             Risk = RecipeRisk.Destructive,
             InContainers = true
         },
@@ -28,6 +29,7 @@ internal static class SpaceRepairs
             "no crash file is left there", Everywhere, new(CrashFilesAsync, (_, from) => ClearCall(from), CrashFilesGoneAsync))
         {
             Choice = new("from", "Who kept the files", string.Join('|', CrashFolders.Select(folder => folder.Value))),
+            ByHand = (_, from) => "sudo find " + string.Join(' ', ClearCall(from).Arguments.Select(ShellText.Quote)),
             Risk = RecipeRisk.Destructive,
             InContainers = true
         },
@@ -81,7 +83,7 @@ internal static class SpaceRepairs
     {
         var (_, _, folder, start, end) = CrashFolders.First(folder => folder.Value == from);
         return [.. system.List(folder).Where(name => name.StartsWith(start, StringComparison.Ordinal) && name.EndsWith(end, StringComparison.Ordinal) && system.LinkTarget(folder + "/" + name) is null)
-            .Select(name => system.Facts(folder + "/" + name)).Where(file => file is not null && (file.Mode & KindOfFile) == RegularFile).Select(file => file!.Size)];
+            .Select(name => system.Facts(folder + "/" + name)).OfType<FileFacts>().Where(file => (file.Mode & KindOfFile) == RegularFile).Select(file => file.Size)];
     }
 
     private static string Leftovers(string what) => what == "trash" ? "/.local/share/Trash" : "/.cache/thumbnails";

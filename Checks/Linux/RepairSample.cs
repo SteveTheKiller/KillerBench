@@ -7,10 +7,19 @@ internal sealed class RepairSample(string scratch, string id, string? option = n
 {
     private readonly string folder = Path.Combine(scratch, "linux-repair-" + id + "-" + Guid.NewGuid().ToString("N"));
 
+    private readonly bool personal = LinuxRepairs.Find(id) is { Personal: true };
+
     /// <summary>The records that nothing has confirmed.</summary>
     public IReadOnlyList<RecordAnswer> Open { get; private set; } = [];
 
-    public Task<RepairPreview> LookAsync(RecordedLinux person, string? target = null) => RepairPreview.LookAsync(id, Options(target), person);
+    public async Task<RepairPreview> LookAsync(RecordedLinux person, string? target = null)
+    {
+        var preview = await RepairPreview.LookAsync(id, Options(target), person);
+        // Some would rather do it themselves, and a copy without its package leaves no other way.
+        if (preview.Confirmation is not null && !personal)
+            LinuxSample.Require(preview.Next?.Contains("with: sudo ", StringComparison.Ordinal) == true, id + " names the command for '" + target + "': " + preview.Next);
+        return preview;
+    }
 
     public async Task<HelperReply> RepairAsync(RecordedLinux person, RecordedLinux root, string? target = null)
     {
@@ -61,7 +70,7 @@ internal sealed class RepairSample(string scratch, string id, string? option = n
         // Through the same door as a real request, so what the helper would refuse to read is refused here too.
         // What belongs to the person never goes through it.
         HelperReply reply;
-        try { reply = await new HelperTasks(root, folder).RunAsync(LinuxRepairs.Find(id)!.Personal ? request : HelperRequest.Read(HelperRequest.ModeOf(request.Task), request.Write()), new Silent()); }
+        try { reply = await new HelperTasks(root, folder).RunAsync(personal ? request : HelperRequest.Read(HelperRequest.ModeOf(request.Task), request.Write()), new Silent()); }
         catch (HelperRefusedException refused) { reply = HelperReply.Refused(refused.Message); }
         Open = (await new HelperTasks(root, folder).RunAsync(new(HelperRequest.CurrentVersion, HelperTask.Records), new Silent())).Records ?? [];
         return reply;

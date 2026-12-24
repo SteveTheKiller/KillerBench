@@ -20,6 +20,8 @@ internal sealed record RepairRun(LinuxRepair Repair, IReadOnlyDictionary<string,
     public bool Fixing { get; init; }
     /// <summary>The command that takes it back.</summary>
     public string? Undo { get; init; }
+    /// <summary>How to do it without KillerBench, where not even the look was possible. Otherwise the look says it.</summary>
+    public string? Yourself { get; init; }
 
     public RepairEnd End => Fixing ? Answer switch
     {
@@ -51,7 +53,8 @@ internal sealed record RepairRun(LinuxRepair Repair, IReadOnlyDictionary<string,
 
     private string Detail => Answer is null ? LocalizedText.Get("Str_Repair_StoppedDetail")
         : Fixing ? Answer.Reply?.Repair?.Detail ?? Answer.Reply?.Text ?? Answer.Explain()
-        : Preview?.Detail ?? Answer.Reply?.Text ?? Answer.ExplainLook();
+        // How to get the package stands above the table, beside the button that copies it.
+        : Preview?.Detail ?? Answer.Reply?.Text ?? (Answer with { Install = null }).ExplainLook();
 
     /// <summary>The same as a line of a report.</summary>
     public CheckResult Row => new(Repair.Id, LinuxChecks.Find(Repair.Check)?.Area ?? "", Title, CanFix ? CheckStatus.Problem : End switch
@@ -65,6 +68,6 @@ internal sealed record RepairRun(LinuxRepair Repair, IReadOnlyDictionary<string,
     {
         CanFix = CanFix || End == RepairEnd.Choose,
         Items = Preview?.Choices ?? Preview?.Changes ?? [],
-        Next = !Fixing ? Preview?.Next : End == RepairEnd.Repaired && Undo is { } back ? LocalizedText.Format("Str_Repair_Undo", back) : null
+        Next = !Fixing ? Preview is { } found ? found.Next : Yourself : End == RepairEnd.Repaired && Undo is { } back ? LocalizedText.Format("Str_Repair_Undo", back) : null
     };
 }
