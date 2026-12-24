@@ -596,7 +596,8 @@
   var busy = false;
 
   function over() {
-    if (bar.scrollWidth > bar.clientWidth + 1) return true;
+    // A phone shows the one pixel that a wider page can let go.
+    if (bar.scrollWidth > bar.clientWidth + (window.innerWidth < 766 ? 0 : 1)) return true;
     // Right to left, Chromium leaves overflow into the start padding out of scrollWidth, so check item edges too.
     var cs = getComputedStyle(bar);
     if (cs.direction !== 'rtl') return false;
