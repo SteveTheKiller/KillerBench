@@ -50,11 +50,12 @@ internal static partial class StorageChecks
         if (Kernels.Installed(system) is not [.., var newest]) return Task.FromResult(Evidence.Absent($"This system starts without a kernel of its own, as in WSL and in containers."));
         if (!Mounts.Read(system).Any(mount => mount.Point == "/boot")) return Task.FromResult(Evidence.Good($"The kernels are on the same disk as the system."));
         ulong free = system.Space("/boot").Available;
-        // The next kernel will be about as large as the newest one.
-        ulong needed = (ulong)new[] { "/boot/vmlinuz-" + newest }.Concat(Kernels.StartupFiles(newest)).Sum(file => system.Facts(file)?.Size ?? 0);
-        if (needed == 0) throw new IncompleteException("The files of kernel " + newest + " aren't in /boot, so the size of the next one isn't known.");
-        return Task.FromResult(free >= needed ? Evidence.Good($"/boot has {Say.Size(free)} free. The newest kernel takes {Say.Size(needed)}.")
-            : Evidence.Bad($"/boot has only {Say.Size(free)} free. The newest kernel takes {Say.Size(needed)}, so the next one won't fit.", PackageManager.Of(system) switch
+        // The next kernel will be about as large as the newest complete one. When /boot is full, the newest one is the one that couldn't be completed.
+        string whole = Kernels.Installed(system).LastOrDefault(kernel => Kernels.StartupFile(system, kernel) is { Whole: true }) ?? newest;
+        ulong needed = (ulong)new[] { "/boot/vmlinuz-" + whole }.Concat(Kernels.StartupFiles(whole)).Sum(file => system.Facts(file)?.Size ?? 0);
+        if (needed == 0) throw new IncompleteException("The files of kernel " + whole + " aren't in /boot, so the size of the next one isn't known.");
+        return Task.FromResult(free >= needed ? Evidence.Good($"/boot has {Say.Size(free)} free. A kernel takes {Say.Size(needed)}.")
+            : Evidence.Bad($"/boot has only {Say.Size(free)} free. A kernel takes {Say.Size(needed)}, so the next one won't fit.", PackageManager.Of(system) switch
             {
                 PackageKind.Apt => $"Remove kernels that aren't needed any more with: sudo apt autoremove --purge",
                 PackageKind.Dnf => $"Remove old kernels with: sudo dnf remove --oldinstallonly --limit=2",

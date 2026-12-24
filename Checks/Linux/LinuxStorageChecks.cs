@@ -58,6 +58,10 @@ internal static class LinuxStorageChecks
         LinuxSample.Is(await LinuxSample.CheckAsync(With(Root, "7.0.0-56-generic"), Id), CheckStatus.Healthy, "same disk");
         LinuxSample.Is(await LinuxSample.CheckAsync(With(Root + Own, "7.0.0-9-generic", "7.0.0-56-generic").Space("/boot", new(1_000_000_000, 300_000_000, 60000, 59000)), Id), CheckStatus.Healthy, "300 MB");
         LinuxSample.Is(await LinuxSample.CheckAsync(With(Root + Own, "7.0.0-9-generic", "7.0.0-56-generic").Space("/boot", new(500_000_000, 40_000_000, 60000, 59000)), Id), CheckStatus.Problem, "40 MB", "72 MB");
+        // An update that found no room leaves the newest kernel without its startup file, or with a part of it. That small kernel says nothing about the next one. Seen on Debian 13.
+        RecordedLinux Unfinished() => With(Root + Own, "7.0.0-9-generic", "7.0.0-56-generic").Space("/boot", new(500_000_000, 17_100_000, 60000, 59000)).Gone("/boot/initrd.img-7.0.0-56-generic");
+        LinuxSample.Is(await LinuxSample.CheckAsync(Unfinished(), Id), CheckStatus.Problem, "17.1 MB", "72 MB");
+        LinuxSample.Is(await LinuxSample.CheckAsync(Unfinished().Fact("/boot/initrd.img-7.0.0-56-generic", new(5000, 0, default)), Id), CheckStatus.Problem, "17.1 MB", "72 MB");
     }
 
     private static async Task FileSystemsAsync()
