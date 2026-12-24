@@ -534,7 +534,8 @@ internal static class RepairChecks
 
     private static Button? Find(RealWindow real, string name) => real.Named<StackPanel>("ReportContent").GetVisualDescendants().OfType<Button>()
         .FirstOrDefault(button => button.IsEffectivelyVisible && (AutomationProperties.GetName(button) == name || button.Content is string text && text == name));
-    private static Button In(RealWindow real, string name) => Find(real, name) ?? throw new Exception("The report has no button " + name + ": " + Texts(real));
+    /// <summary>A button in the report that is open.</summary>
+    internal static Button In(RealWindow real, string name) => Find(real, name) ?? throw new Exception("The report has no button " + name + ": " + Texts(real));
     private static bool Shown(RealWindow real, string name) => Find(real, name) is not null;
     private static string Heading(RealWindow real) => real.Named<TextBlock>("CategoryTitle").Text + ", " + real.Named<TextBlock>("CategoryDescription").Text;
     private static string Tone(RealWindow real, string area) => real.Named<ListBox>("SystemAreas").Items.OfType<ToolCategory>().Single(part => part.Id == area).Tone;

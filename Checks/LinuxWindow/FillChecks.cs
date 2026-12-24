@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.VisualTree;
+using KillerBench;
 using KillerBench.Controls;
 using KillerBench.Engine.Linux;
 using KillerBench.Shell;
@@ -24,11 +25,11 @@ internal static class FillChecks
             Same("What is getting in your way?", Groups(real, "HistoryMore")[0].Title, "the first thing in History");
 
             // A card opens what it names.
-            var list = real.Window.FindControl<ListBox>("TitleSearchResults")!;
+            var list = real.Window.FindControl<ListBox>("TitleSearchResults") ?? throw new Exception("There is no search list.");
             await SearchChecks.Open(real, list, "wrong time", "The time is wrong");
             Same("Similar problems", Groups(real, "PageMore")[0].Title, "the first thing under a problem");
             var card = Groups(real, "PageMore")[0].Cards.GetVisualDescendants().OfType<Button>().First();
-            string name = AutomationProperties.GetName(card)!;
+            string name = Name(card);
             real.Click(card);
             Same(name, real.Named<TextBlock>("CategoryTitle").Text, "the page that a card opens");
             await SearchChecks.Open(real, list, "wrong time", "The time is wrong");
@@ -50,6 +51,8 @@ internal static class FillChecks
             await Report(real);
             Fills(real, "A check's report", "ReportScroll", "ReportMore");
             Same(LinuxChecks.All.Single(check => check.Id == "network.clock").Title + ", Network", Heading(real), "the heading of a check and the area under it");
+
+            await RepairsAsync(real);
 
             // An area lists all of its checks, on its own tab and opened from Home, and then the problems it is there for.
             var areas = real.Named<ListBox>("CategoryList");
@@ -82,6 +85,36 @@ internal static class FillChecks
         }
         finally { Size(real, before); }
     }
+
+    // Every repair has a page, and the check that it belongs to leads there. The reports are measured with the one that failed on the demo's computer.
+    private static async Task RepairsAsync(RealWindow real)
+    {
+        foreach (var repair in Desk.Current.Repairs)
+        {
+            var check = LinuxChecks.All.Single(check => check.Id == repair.Check);
+            real.Click(Row(real.Named<ListBox>("CategoryList"), real.Named<ListBox>("CategoryList").Items.OfType<ToolCategory>().Single(area => area.Has(check)).Id));
+            real.Named<ListBox>("CheckTabs").SelectedIndex = 0;
+            real.Settle();
+            real.Click(Button(real, check.Title));
+            Same("What KillerBench can fix", Groups(real, "PageMore")[0].Title, "the first thing under the check " + check.Id);
+            real.Click(Groups(real, "PageMore")[0].Cards.GetVisualDescendants().OfType<Button>().Single(card => Name(card) == repair.Title));
+            Same(repair.Title, real.Named<TextBlock>("CategoryTitle").Text, "the page that the card opens");
+            Contains(Texts(real, "PageBody"), repair.Effects, "what the page says about " + repair.Id);
+            Fills(real, "The repair " + repair.Id, "PageScroll", "PageMore");
+            if (repair.Id != "services.restart") continue;
+
+            real.Click(real.Named<Button>("MainGo"));
+            await Report(real);
+            Fills(real, "What a repair found", "ReportScroll", "ReportMore");
+            real.Click(RepairChecks.In(real, "Fix it"));
+            Fills(real, "What a person confirms", "ReportScroll", "ReportMore");
+            real.Click(RepairChecks.In(real, "Fix now"));
+            await real.Until(() => ScanChecks.Texts(real).StartsWith("Fixed\n", StringComparison.Ordinal), "the report of the repair");
+            Fills(real, "A repair's report", "ReportScroll", "ReportMore");
+        }
+    }
+
+    private static string Name(Control control) => AutomationProperties.GetName(control) ?? throw new Exception("Something has no name for the screen reader.");
 
     // Moving to a part with the keyboard shows its summary and runs nothing.
     private static void Summary(RealWindow real, ToolCategory area)
@@ -116,17 +149,17 @@ internal static class FillChecks
             True(scroll.IsEffectivelyVisible, at + "the page shows");
             var groups = Groups(real, hostName);
             True(groups.Count > 0, at + "it leads on to something");
-            double free = scroll.Viewport.Height - ((Control)scroll.Content!).DesiredSize.Height;
+            double free = scroll.Viewport.Height - (scroll.Content is Control content ? content.DesiredSize.Height : 0);
             var cards = host.Children.OfType<ColumnsPanel>().SelectMany(panel => panel.Children).ToArray();
             int hidden = cards.Count(card => !card.IsVisible);
             True(free <= scroll.Viewport.Height / 6 + 1 || hidden == 0, at + free.ToString("0") + " of " + scroll.Viewport.Height.ToString("0") + " are empty while " + hidden + " cards are left out");
             True(free < scroll.Viewport.Height / 3, at + "more than a third is empty, " + free.ToString("0") + " of " + scroll.Viewport.Height.ToString("0"));
             foreach (var card in cards.Where(card => card.IsVisible && !groups[0].Cards.Children.Contains(card)))
-                True(card.TranslatePoint(default, scroll)!.Value.Y < scroll.Bounds.Height, at + "no card of a later group is out of sight");
+                True(card.TranslatePoint(default, scroll) is { } place && place.Y < scroll.Bounds.Height, at + "no card of a later group is out of sight");
             foreach (var (title, panel) in groups)
                 foreach (var row in panel.Children.Where(card => card.IsVisible).GroupBy(card => Math.Round(card.Bounds.Y)))
                     True(Math.Abs(row.Max(card => card.Bounds.Right) - panel.Bounds.Width) <= 1, at + "a row under " + title + " reaches the edge");
-            string[] names = [.. cards.SelectMany(card => card.GetVisualDescendants().OfType<Button>()).Select(card => AutomationProperties.GetName(card)!)];
+            string[] names = [.. cards.SelectMany(card => card.GetVisualDescendants().OfType<Button>()).Select(Name)];
             Same(names.Length, names.Distinct(StringComparer.Ordinal).Count(), at + "nothing stands there twice: " + string.Join("; ", names));
         }
         Size(real, Sizes[0]);
@@ -135,7 +168,7 @@ internal static class FillChecks
     private static IReadOnlyList<(string Title, ColumnsPanel Cards)> Groups(RealWindow real, string hostName)
     {
         var parts = real.Named<StackPanel>(hostName).Children;
-        return [.. parts.OfType<ColumnsPanel>().Where(cards => cards.Children.Any(card => card.IsVisible)).Select(cards => (((TextBlock)parts[parts.IndexOf(cards) - 1]).Text!, cards))];
+        return [.. parts.OfType<ColumnsPanel>().Where(cards => cards.Children.Any(card => card.IsVisible)).Select(cards => (((TextBlock)parts[parts.IndexOf(cards) - 1]).Text ?? "", cards))];
     }
 
     private static string Texts(RealWindow real, string name) => string.Join("\n", real.Named<StackPanel>(name).GetVisualDescendants().OfType<TextBlock>().Where(text => text.IsEffectivelyVisible).Select(text => text.Text));
