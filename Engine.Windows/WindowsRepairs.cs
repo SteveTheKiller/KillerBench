@@ -7,7 +7,11 @@ using KillerBench.Engine.Core.Checks;
 namespace KillerBench.Engine.Windows;
 
 /// <summary>One thing that a repair can be pointed at, what was found about it, and the values that name it to the repair.</summary>
-public sealed record RepairTarget(string Label, CheckStatus Status, string Detail, IReadOnlyDictionary<string, string> Values);
+public sealed record RepairTarget(string Label, CheckStatus Status, string Detail, IReadOnlyDictionary<string, string> Values)
+{
+    /// <summary>What a list shows.</summary>
+    public override string ToString() => Label;
+}
 
 /// <summary>Something else that has to be set, such as the new drive letter. Without choices any value goes that the repair accepts.</summary>
 public sealed record RepairInput(string Option, string Label, IReadOnlyList<string> Choices, string Default);
@@ -90,14 +94,26 @@ public static class WindowsRepairs
             new(recipe, new(Environment.MachineName, started, watch.Elapsed, checks), outcome) { Raw = Text(recipe, outcome, [.. reader.Raw]) };
     }
 
+    /// <summary>True when the repair can run with these values. An impossible number or a letter that doesn't exist is refused before anything starts.</summary>
+    public static bool Accepts(RepairLook look, RepairTarget? target, IReadOnlyDictionary<string, string> inputs)
+    {
+        ArgumentNullException.ThrowIfNull(look);
+        return RecipeOptions.Resolve(look.Recipe, With(target, inputs), out _).Count == 0;
+    }
+
+    private static Dictionary<string, string> With(RepairTarget? target, IReadOnlyDictionary<string, string>? inputs)
+    {
+        var values = new Dictionary<string, string>(target?.Values ?? None, StringComparer.Ordinal);
+        foreach (var (option, value) in inputs ?? None) values[option] = value;
+        return values;
+    }
+
     /// <summary>Repairs the target that a person confirmed. The runner looks at it again right before, and checks it afterwards.</summary>
     public static async Task<RepairLook> FixAsync(string id, RecipeDesk desk, RepairTarget? target = null, IReadOnlyDictionary<string, string>? inputs = null, IProgress<string>? progress = null, CancellationToken token = default)
     {
         var recipe = Find(id, desk);
         if (MustStartNormally(id, desk)) return Refused(recipe);
-        var values = new Dictionary<string, string>(target?.Values ?? new Dictionary<string, string>(), StringComparer.Ordinal);
-        foreach (var (option, value) in inputs ?? new Dictionary<string, string>()) values[option] = value;
-        return await RunAsync(recipe, desk, new() { AuthorizeRepair = true, ExplicitOptionsConfirmed = true, Elevated = desk.Elevated(), Options = values, Progress = progress }, target, token).ConfigureAwait(false);
+        return await RunAsync(recipe, desk, new() { AuthorizeRepair = true, ExplicitOptionsConfirmed = true, Elevated = desk.Elevated(), Options = With(target, inputs), Progress = progress }, target, token).ConfigureAwait(false);
     }
 
     /// <summary>A made-up result for the demo. Nothing is read or changed.</summary>

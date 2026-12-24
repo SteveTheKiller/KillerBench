@@ -10,6 +10,7 @@ public partial class MainWindow
     private async void OnMainGo(object sender, RoutedEventArgs e)
     {
         if (CheckTabs.SelectedItem is CheckTab { Problem: { } problem } tab) await RunProblemAsync(tab, problem);
+        else if (CheckTabs.SelectedItem is CheckTab { Repair: { } repair } page) await RunRepairPageAsync(page, repair);
         else await StartMainWorkflowAsync(sender, e);
     }
 

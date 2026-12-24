@@ -14,6 +14,8 @@ public partial class MainWindow
     {
         public string Id { get; } = area.Id;
         public WorkflowKind[] Tools { get; } = [.. WindowsBench.Workflows(area).Select(tool => tool.Kind)];
+        /// <summary>The repairs that none of its checks has. Each has a page of its own.</summary>
+        public BenchTool[] Repairs { get; } = [.. WindowsBench.Repairs(area.Id).Select(WindowsBench.List.Find).OfType<BenchTool>()];
         public string Title => LocalizedText.Get("Str_Category_" + Id);
         public string Description => LocalizedText.Get("Str_Category_" + Id + "_Description");
         public string StateKey { get; set; } = "Str_Workspace_NotChecked";
@@ -102,7 +104,11 @@ public partial class MainWindow
                 category.Id == "Devices" ? "Str_Knowledge_DeviceLabel" : "Str_Knowledge_CodeLabel");
             // Swap the rows only when the area changes; a fresh array on every option change rebuilds them and drops focus.
             if (CategoryWorkflow.ItemsSource is not WorkflowDefinition[] current || !current.Select(w => w.Kind).SequenceEqual(category.Tools))
+            {
                 CategoryWorkflow.ItemsSource = category.Tools.Select(kind => WorkflowCatalog.All.Single(w => w.Kind == kind)).ToArray();
+                AreaRepairList.ItemsSource = category.Repairs;
+                AreaRepairs.Visibility = category.Repairs.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+            }
             CategoryWorkflow.SelectedItem = workflow;
         }
         finally { synchronizingNavigation = false; }

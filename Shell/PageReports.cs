@@ -6,6 +6,7 @@ using KillerBench.Engine;
 using KillerBench.Engine.Core.Checks;
 using KillerBench.Engine.Core.Symptoms;
 using KillerBench.Engine.Evidence;
+using KillerBench.Engine.Windows;
 using KillerBench.Services;
 
 namespace KillerBench.Shell;
@@ -18,6 +19,7 @@ public partial class MainWindow
     private sealed record PageReport(string Key, string Title, ScanResult Scan)
     {
         public Symptom? Problem { get; init; }
+        public RepairLook? Repair { get; init; }
         /// <summary>Repairs that first want to be told what to repair, so nothing was looked at for them.</summary>
         public IReadOnlyList<string> Offers { get; init; } = [];
         public bool Stopped { get; init; }
@@ -80,7 +82,7 @@ public partial class MainWindow
         SetOutputView();
         var (headline, _, _) = PageVerdict(report);
         Report(report.Title + ": " + headline);
-        SetScanLight(report.Table.Verdict switch { ResultsVerdict.Problems => "attention", ResultsVerdict.Incomplete => "incomplete", _ => "ready" }, headline);
+        SetScanLight(report.Repair is { } look ? RepairLight(look) : report.Table.Verdict switch { ResultsVerdict.Problems => "attention", ResultsVerdict.Incomplete => "incomplete", _ => "ready" }, headline);
     }
 
     private TextEvidence? LatestPageSource(string key) => sources.LastOrDefault(source => pageReports.TryGetValue(source, out var report) && report.Key == key);
@@ -119,6 +121,7 @@ public partial class MainWindow
         var actions = new WrapPanel { Margin = new Thickness(0, 4, 0, 12) };
         if (report.Problem is { } problem)
             foreach (var button in ProblemButtons(report, problem)) actions.Children.Add(button);
+        if (report.Repair is { } look) AddRepairActions(host, actions, look);
         foreach (var button in actions.Children.OfType<Button>()) button.Margin = new Thickness(0, 0, 8, 6);
         if (actions.Children.Count > 0) host.Children.Add(actions);
         if (report.Scan.Checks.Count > 0) host.Children.Add(BuildResultsTable(report.Table.Rows, name => name, detail => detail));
@@ -127,8 +130,9 @@ public partial class MainWindow
         host.Children.Add(Body(report.Advice, 13, new Thickness(0, 0, 0, 12)));
     }
 
-    private static (string Headline, string Explain, string Tone) PageVerdict(PageReport report)
+    private (string Headline, string Explain, string Tone) PageVerdict(PageReport report)
     {
+        if (report.Repair is { } look) return RepairVerdict(look, report.Title);
         var table = report.Table;
         // Somebody has this problem, so "everything checked out" would be the wrong thing to say to them.
         return report.Problem is not null && table.Verdict == ResultsVerdict.AllGood
@@ -153,7 +157,7 @@ public partial class MainWindow
     {
         if (evidence is null || !pageReports.TryGetValue(evidence, out var report)) return null;
         var scan = report.Scan with { Checks = report.Table.Rows };
-        var subject = new ScanSubject(report.Title, report.Advice);
+        var subject = new ScanSubject(report.Title, report.Advice, report.Repair?.Changed == true);
         return html ? ScanHtml.Write(scan, AppInfo.Version, subject) : ScanText.Write(scan, subject);
     }
 }

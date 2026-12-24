@@ -295,7 +295,7 @@ public partial class MainWindow : Window
                 Controls.LocalizedText.Get("Str_Ui_RecordedWorkflow");
         }
         else if (pageReports.TryGetValue(evidence, out var page))
-            CoverageLabel.Text = Controls.LocalizedText.Format("Str_Output_WorkflowCoverage", PageVerdict(page).Headline, page.Scan.Checks.Count, 0, matches.ToString("N0"));
+            CoverageLabel.Text = Controls.LocalizedText.Format("Str_Output_WorkflowCoverage", PageVerdict(page).Headline, page.Scan.Checks.Count, page.Repair?.Changed == true ? 1 : 0, matches.ToString("N0"));
     }
 
     private void ApplyDisplay()

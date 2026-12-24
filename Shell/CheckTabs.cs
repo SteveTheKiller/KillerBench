@@ -4,6 +4,7 @@ using System.Windows;
 using System.Windows.Controls;
 using KillerBench.Controls;
 using KillerBench.Engine;
+using KillerBench.Engine.Core.Checks;
 using KillerBench.Engine.Core.Symptoms;
 using KillerBench.Engine.Evidence;
 using KillerBench.Engine.Windows;
@@ -12,7 +13,7 @@ using KillerBench.Services;
 
 namespace KillerBench.Shell;
 
-/// <summary>One tab on the Tools page: the current area's own tab, an opened check, or a page of its own such as a problem.</summary>
+/// <summary>One tab on the Tools page: the current area's own tab, an opened check, or a page of its own for a problem or a repair.</summary>
 internal sealed class CheckTab : INotifyPropertyChanged
 {
     private readonly Func<string> title, icon;
@@ -23,11 +24,14 @@ internal sealed class CheckTab : INotifyPropertyChanged
     public static CheckTab ForCheck(WorkflowDefinition workflow) => new("check " + workflow.Key, () => LocalizedText.Workflow(workflow.Kind)) { Workflow = workflow };
     public static CheckTab ForProblem(string key, Symptom problem) => new(key, () => problem.Title) { Problem = problem, PageArea = WindowsBench.AreaOf(problem) };
 
+    public static CheckTab ForRepair(string key, BenchTool repair) => new(key, () => repair.Title) { Repair = repair, PageArea = WindowsBench.List.AreaOf(repair.Id).Id };
+
     /// <summary>Names the tab, so that a report finds its way back to it.</summary>
     public string Key { get; }
     public bool IsArea { get; private init; }
     public WorkflowDefinition? Workflow { get; private init; }
     public Symptom? Problem { get; private init; }
+    public BenchTool? Repair { get; private init; }
     /// <summary>The area a page stands in. Null for the area's own tab and for a check, whose area is known by its workflow.</summary>
     public string? PageArea { get; private init; }
     public string Title => title();
@@ -134,8 +138,9 @@ public partial class MainWindow
 
     private void OnAreaCheckOpen(object sender, RoutedEventArgs e)
     {
-        if (sender is not FrameworkElement { DataContext: WorkflowDefinition workflow }) return;
-        OpenCheckTab(workflow);
+        if (sender is not FrameworkElement choice) return;
+        if (choice.DataContext is WorkflowDefinition workflow) OpenCheckTab(workflow);
+        else if (choice.DataContext is BenchTool repair) OpenRepair(repair);
     }
 
     private void OnCheckTabSelected(object sender, SelectionChangedEventArgs e)
@@ -182,6 +187,15 @@ public partial class MainWindow
     private void BuildPage(CheckTab tab)
     {
         if (tab.Problem is { } problem) BuildProblemPage(problem);
+        else if (tab.Repair is { } repair) BuildRepairPage(repair);
+    }
+
+    /// <summary>Opens a page that isn't a check, or brings its open tab forward.</summary>
+    private void OpenPage(string key, Func<string, CheckTab> make)
+    {
+        var tab = checkTabs.FirstOrDefault(open => open.Key == key);
+        if (tab is null) checkTabs.Add(tab = make(key));
+        CheckTabs.SelectedItem = tab;
     }
 
     /// <summary>The area tab only lists checks, so it has nothing to start, and neither has a problem that comes with nothing but

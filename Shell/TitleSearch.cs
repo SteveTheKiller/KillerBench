@@ -8,6 +8,7 @@ using System.Windows.Media;
 using System.Windows.Threading;
 using KillerBench.Controls;
 using KillerBench.Engine;
+using KillerBench.Engine.Core.Checks;
 using KillerBench.Engine.Core.Symptoms;
 using KillerBench.Engine.Windows;
 using KillerBench.Services;
@@ -17,7 +18,7 @@ namespace KillerBench.Shell;
 public partial class MainWindow
 {
     private sealed record SearchDestination(string Group, string Title, string Detail,
-        ToolCategory? Area = null, WorkflowDefinition? Tool = null, TextEvidence? Source = null, Symptom? Problem = null)
+        ToolCategory? Area = null, WorkflowDefinition? Tool = null, TextEvidence? Source = null, Symptom? Problem = null, BenchTool? Repair = null)
     {
         // Area art for the row: the area itself, a tool's category, or the evidence figure for text sources.
         public string ArtId { get; init; } = Area?.Id ?? "Diagnostics";
@@ -116,6 +117,8 @@ public partial class MainWindow
             .Take(limit + 1).ToArray();
         results.AddRange(tools.Take(limit).Select(tool => new SearchDestination(LocalizedText.Get("Str_Shell_Tools"),
             LocalizedText.Workflow(tool.Kind), CategoryOf(tool.Kind).Title, Tool: tool) { ArtId = CategoryOf(tool.Kind).Id }));
+        results.AddRange(ToolCategories.SelectMany(area => area.Repairs.Where(repair => Matches(repair.Title)), (area, repair) => new SearchDestination(LocalizedText.Get("Str_Shell_Tools"),
+            repair.Title, area.Title, Repair: repair) { ArtId = area.Id }).Take(limit));
         var problems = Desk.Problems.Search(query, limit + 1);
         results.AddRange(problems.Take(limit).Select(problem => new SearchDestination(LocalizedText.Get("Str_Search_Problems"),
             problem.Title, problem.Description, Problem: problem) { ArtId = WindowsBench.AreaOf(problem) }));
@@ -177,11 +180,12 @@ public partial class MainWindow
             SynchronizeNavigation();
             CategoryWorkflow.Focus();
         }
-        else if (selected.Problem is { } problem)
+        else if (selected.Problem is not null || selected.Repair is not null)
         {
             ShowToolsWorkspace();
-            OpenProblem(problem);
-            // Coming back to a problem lands on its page. Its last report is one button away there.
+            if (selected.Problem is { } problem) OpenProblem(problem);
+            else if (selected.Repair is { } repair) OpenRepair(repair);
+            // Coming back lands on the page. Its last report is one button away there.
             SetOutputOpen(false);
             MainGo.Focus();
         }

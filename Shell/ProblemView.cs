@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Controls;
 using KillerBench.Controls;
 using KillerBench.Engine;
+using KillerBench.Engine.Core.Checks;
 using KillerBench.Engine.Core.Symptoms;
 using KillerBench.Engine.Windows;
 using KillerBench.Engine.Workflows;
@@ -19,17 +20,7 @@ public partial class MainWindow
 
     private RecipeDesk Desk => field ??= OpenDesk();
 
-    private void OpenProblem(Symptom problem)
-    {
-        string key = "problem " + problem.Id;
-        var tab = checkTabs.FirstOrDefault(open => open.Key == key);
-        if (tab is null)
-        {
-            tab = CheckTab.ForProblem(key, problem);
-            checkTabs.Add(tab);
-        }
-        CheckTabs.SelectedItem = tab;
-    }
+    private void OpenProblem(Symptom problem) => OpenPage("problem " + problem.Id, key => CheckTab.ForProblem(key, problem));
 
     // What can be read from here. A repair that first wants to be told what to repair isn't among it.
     private bool CanLook(Symptom problem) => WindowsProblems.Steps(problem, Desk).Any(step => !WindowsProblems.NeedsValue(step));
@@ -47,7 +38,12 @@ public partial class MainWindow
         }
         PageBody.Children.Add(Heading(LocalizedText.Get("Str_Report_NextStep"), 13));
         PageBody.Children.Add(Body(WindowsProblems.Advice(problem), 13, new Thickness(0, 0, 0, 10)));
-        if (ProblemToolButton(problem) is { } open) PageBody.Children.Add(open);
+        foreach (var open in RepairButtons(WindowsProblems.Steps(problem, Desk).Select(step => step.Id), "OutlineButton"))
+        {
+            open.Margin = new Thickness(0, 0, 0, 6);
+            PageBody.Children.Add(open);
+        }
+        if (ProblemToolButton(problem) is { } tool) PageBody.Children.Add(tool);
     }
 
     private async Task RunProblemAsync(CheckTab tab, Symptom problem)
@@ -59,13 +55,24 @@ public partial class MainWindow
         try
         {
             var progress = new Progress<string>(AppendWorkflowOutput);
-            bool elevated = CodeSignature.IsElevated();
-            var result = App.DemoMode ? WindowsProblems.Demo(problem, Desk, DemoWorkflow.MachineName)
-                : await Task.Run(() => WindowsProblems.RunAsync(problem.Id, Desk, elevated, progress, stop.Token));
+            var desk = Desk;
+            var result = App.DemoMode ? WindowsProblems.Demo(problem, desk, DemoWorkflow.MachineName)
+                : await Task.Run(() => WindowsProblems.RunAsync(problem.Id, desk, desk.Elevated(), progress, stop.Token));
             RegisterPageReport(new(tab.Key, problem.Title, result.Scan) { Problem = problem, Offers = result.Offers, Stopped = result.Stopped, Advice = WindowsProblems.Advice(problem) }, WindowsProblems.Raw(result));
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidOperationException) { FailPageRun(error); }
         finally { EndPageRun(); }
+    }
+
+    // The repairs that have a page of their own. The button only opens it, so its name ends like that of any button that asks something first.
+    private IEnumerable<Button> RepairButtons(IEnumerable<string> repairs, string style)
+    {
+        foreach (var repair in repairs.Where(WindowsRepairs.All.Contains).Distinct(StringComparer.Ordinal).Select(WindowsBench.List.Find).OfType<BenchTool>())
+        {
+            var button = ResultsButton(repair.Title + "...", style);
+            button.Click += (_, _) => { ShowToolsWorkspace(); OpenRepair(repair); SetOutputOpen(false); };
+            yield return button;
+        }
     }
 
     // The check that goes on where the problem's own steps end.
@@ -89,7 +96,9 @@ public partial class MainWindow
             button.Click += (_, _) => OnReviewRepairOptions(home.Kind);
             yield return button;
         }
-        if (homes.Length == 0 && !report.Stopped && ProblemToolButton(problem) is { } open) yield return open;
+        Button[] pages = [.. RepairButtons(report.Scan.Checks.SelectMany(row => row.Repairs), "PrimaryButton"), .. RepairButtons(report.Offers, "OutlineButton")];
+        foreach (var page in pages) yield return page;
+        if (homes.Length + pages.Length == 0 && !report.Stopped && ProblemToolButton(problem) is { } open) yield return open;
         var again = ResultsButton(LocalizedText.Get("Str_Results_CheckAgain"), "OutlineButton");
         again.Click += async (_, _) =>
         {

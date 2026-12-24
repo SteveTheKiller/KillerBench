@@ -285,6 +285,8 @@ internal static class Program
             if (args is ["--only", "check-tabs"]) return IsolatedDesktop.Run("--isolated-check-tabs");
             if (args is ["--isolated-problem-search"]) return ProblemSearchChecks.Run();
             if (args is ["--only", "problem-search"]) return IsolatedDesktop.Run("--isolated-problem-search");
+            if (args is ["--isolated-repair-pages"]) return RepairPageChecks.Run();
+            if (args is ["--only", "repair-pages"]) return IsolatedDesktop.Run("--isolated-repair-pages");
             if (args is ["--isolated-results-table"]) return ResultsTableChecks.Run();
             if (args is ["--only", "results-table"]) return IsolatedDesktop.Run("--isolated-results-table");
             if (args is ["--isolated-rail-menu-geometry"]) return RailMenuGeometryChecks.Run();
