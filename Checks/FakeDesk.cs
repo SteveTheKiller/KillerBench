@@ -7,13 +7,12 @@ using System.IO;
 internal sealed class FakeDesk : IDisposable
 {
     private readonly List<string> seen = [], changed = [];
-    private readonly string folder = Path.Combine(Path.GetTempPath(), "KillerBench-desk-" + Guid.NewGuid().ToString("N"));
 
     internal FakeDesk(Func<string, string, PrimitiveResult?>? answer = null)
     {
         Answer = answer ?? ((_, _) => null);
         Desk = new(WindowsPacks.All(), WindowsSymptomCatalog.Build(), Fake(WindowsPrimitiveLibrary.Create()), Fake(WindowsRepairLists.Create()),
-            new FileRecipeOperationStore(folder), _ => new MemoryRecipeJournal(), () => Elevated, () => OtherAccount);
+            new FileRecipeOperationStore(Folder), _ => new MemoryRecipeJournal(), () => Elevated, () => OtherAccount);
     }
 
     private PrimitiveLibrary Fake(PrimitiveLibrary real)
@@ -24,7 +23,10 @@ internal sealed class FakeDesk : IDisposable
         return library;
     }
 
-    public void Dispose() { if (Directory.Exists(folder)) Directory.Delete(folder, true); }
+    public void Dispose() { if (Directory.Exists(Folder)) Directory.Delete(Folder, true); }
+
+    /// <summary>Where this desk keeps its open repairs.</summary>
+    internal string Folder { get; } = Path.Combine(Path.GetTempPath(), "KillerBench-desk-" + Guid.NewGuid().ToString("N"));
 
     /// <summary>Gets the name of the probe and its values, such as "service.check" and "Spooler".</summary>
     internal Func<string, string, PrimitiveResult?> Answer { get; set; }

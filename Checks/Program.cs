@@ -250,6 +250,7 @@ internal static class Program
             if (args is ["--only", "bench-list"]) { BenchListChecks.Run(); WindowsBenchChecks.Run(); return 0; }
             if (args is ["--only", "windows-problems"]) { WindowsProblemChecks.RunAsync().GetAwaiter().GetResult(); return 0; }
             if (args is ["--only", "windows-repairs"]) { WindowsRepairChecks.RunAsync().GetAwaiter().GetResult(); return 0; }
+            if (args is ["--only", "windows-reviews"]) { WindowsReviewChecks.RunAsync().GetAwaiter().GetResult(); return 0; }
             // The small engine under the command line, shared by every system.
             if (args is ["--only", "recipe-engine"])
             {
@@ -1064,6 +1065,7 @@ internal static class Program
             WindowsBenchChecks.Run();
             WindowsProblemChecks.RunAsync().GetAwaiter().GetResult();
             WindowsRepairChecks.RunAsync().GetAwaiter().GetResult();
+            WindowsReviewChecks.RunAsync().GetAwaiter().GetResult();
             RecipeRecordFormatChecks.RunAsync(scratch).GetAwaiter().GetResult();
             RecipeEngineChecks.RunAsync(scratch).GetAwaiter().GetResult();
             LinuxEngineChecks.RunAsync(scratch).GetAwaiter().GetResult();

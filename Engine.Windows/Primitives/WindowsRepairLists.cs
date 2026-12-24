@@ -21,6 +21,11 @@ public static class WindowsRepairLists
             "Get-NetIPInterface|Where-Object{$_.InterfaceIndex -ne 1 -and [string]$_.ConnectionState -eq 'Connected'}|Sort-Object InterfaceAlias,AddressFamily|ForEach-Object{$_.InterfaceAlias+'|'+$_.AddressFamily+'|'+$_.NlMtu}", token)))
         .AddProbe(new WindowsListProbe("list.packages", "Get-AppxPackage", @"[^|]+\|[^|]+\|[A-Za-z, ]+", token => WindowsNetAdapterPrimitives.RunAsync(Quiet +
             "Get-AppxPackage -PackageTypeFilter Main|Sort-Object Name|ForEach-Object{$_.Name+'|'+$_.PackageFullName+'|'+$_.Status}", token)))
+        // Everything a cut-off repair could have been working on, whatever its state is now.
+        .AddProbe(new WindowsListProbe("list.devices", "Get-PnpDevice", @"[^|]+\|.*", token => WindowsNetAdapterPrimitives.RunAsync(Quiet +
+            "Get-PnpDevice -PresentOnly -ErrorAction Stop|ForEach-Object{$_.InstanceId+'|'+$_.FriendlyName}", token)))
+        .AddProbe(new WindowsListProbe("list.volumes", "Get-Partition", @"[0-9]+\|[0-9]+\|[0-9A-F]{12}", token => WindowsNetAdapterPrimitives.RunAsync(Quiet + PartitionScript.Functions +
+            "Get-Partition -ErrorAction Stop|Where-Object{Eligible $_}|ForEach-Object{$_.DiskNumber.ToString()+'|'+$_.PartitionNumber.ToString()+'|'+(Fingerprint $_.UniqueId)}", token)))
         .AddProbe(new WindowsListProbe("list.free-letters", "The drive list", "[D-Z]", _ => Task.FromResult(new ToolResult(0, FreeLetters(Environment.GetLogicalDrives()), "", false))));
 
     public static string FreeLetters(IReadOnlyList<string> used) =>

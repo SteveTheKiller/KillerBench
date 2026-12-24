@@ -9,6 +9,9 @@ namespace KillerBench.Engine.Windows;
 /// <summary>One thing that a repair can be pointed at, what was found about it, and the values that name it to the repair.</summary>
 public sealed record RepairTarget(string Label, CheckStatus Status, string Detail, IReadOnlyDictionary<string, string> Values)
 {
+    /// <summary>False for one that has nothing to repair. It is shown, but it can't be picked.</summary>
+    public bool CanPick { get; init; } = true;
+
     /// <summary>What a list shows.</summary>
     public override string ToString() => Label;
 }
@@ -24,6 +27,8 @@ public sealed record RepairLook(RecipeDefinition Recipe, ScanResult Scan, Recipe
     public IReadOnlyList<RepairInput> Inputs { get; init; } = [];
     /// <summary>True as soon as a change was started, also when nobody knows how it ended.</summary>
     public bool Changed { get; init; }
+    /// <summary>True when the same repair was started before and nothing has confirmed it. Nothing runs until a person has looked at that.</summary>
+    public bool OpenBefore { get; init; }
     /// <summary>What was read and what the commands answered, unshortened.</summary>
     public string Raw { get; init; } = "";
 }
@@ -81,7 +86,7 @@ public static class WindowsRepairs
         if (reader.Unreadable is { } reason) return Result(RecipeRunOutcome.Unknown, [Line(CheckStatus.Incomplete, "This list couldn't be read: " + reason)]);
 
         // What the repair wouldn't accept can be seen but not picked.
-        RepairTarget[] usable = [.. found.Where(target => target.Values.Count > 0 && RecipeOptions.Resolve(recipe, Filled(target.Values, reader.Inputs), out _).Count == 0)];
+        RepairTarget[] usable = [.. found.Where(target => target.CanPick && RecipeOptions.Resolve(recipe, Filled(target.Values, reader.Inputs), out _).Count == 0)];
         RepairTarget[] shown = found.Count <= ShortList ? [.. found] : [.. found.Where(target => target.Status != CheckStatus.Healthy)];
         CheckResult[] rows = [.. shown.Select(target => new CheckResult(id + "/" + target.Label, recipe.Area, target.Label, target.Status, target.Detail) { Repairs = target.Status == CheckStatus.Problem && usable.Contains(target) ? [id] : [] })];
         if (rows.Length == 0) rows = [Line(reader.Inform ? CheckStatus.Information : CheckStatus.Healthy, found.Count == 0 ? nothing : "None of the " + found.Count.ToString(CultureInfo.InvariantCulture) + " reports a fault. One that doesn't work can still be picked.")];
@@ -144,6 +149,7 @@ public static class WindowsRepairs
         return new(recipe, new(Environment.MachineName, started, watch.Elapsed, [row]), run.EffectiveOutcome)
         {
             Changed = run.Action?.Dispatched == true,
+            OpenBefore = run.ExecutionUncertain && run.Action?.Dispatched != true,
             Raw = Text(recipe, run.EffectiveOutcome, [run.Detail, .. run.Probes.Select(probe => probe.Result.Raw).Distinct(StringComparer.Ordinal), run.Action?.Raw ?? "", run.Action?.Error ?? ""])
         };
     }
@@ -162,6 +168,36 @@ public static class WindowsRepairs
         return values;
     }
 
+    /// <summary>
+    /// Everything that a repair could have been pointed at, also what has no fault now. A device that works again and a drive that got its
+    /// letter are no longer on the list that a person picks from.
+    /// </summary>
+    internal static async Task<(IReadOnlyList<RepairTarget> Targets, string? Unreadable)> EverythingAsync(RecipeDefinition recipe, RecipeDesk desk, CancellationToken token)
+    {
+        var reader = new Reader(desk, recipe, null, token);
+        IReadOnlyList<RepairTarget> targets = recipe.Id switch
+        {
+            "devices.restart-device" => [.. (await reader.LinesAsync("list.devices").ConfigureAwait(false)).Select(line => line.Split('|', 2)).Select(parts =>
+                new RepairTarget(parts[1].Length > 0 ? parts[1] : parts[0], CheckStatus.Information, "", One("instance", parts[0])))],
+            "storage.assign-letter" => [.. (await reader.LinesAsync("list.volumes").ConfigureAwait(false)).Select(line => line.Split('|')).Select(parts => Partition(parts[0], parts[1], parts[2], ""))],
+            _ => Lister(recipe.Id) is { } list ? (await list(reader).ConfigureAwait(false)).Found : []
+        };
+        return (targets, reader.Unreadable);
+    }
+
+    /// <summary>The target's values, once with each value that the person could have chosen with them.</summary>
+    internal static IEnumerable<IReadOnlyDictionary<string, string>> Fillings(RecipeDefinition recipe, RepairTarget target) =>
+        recipe.Options.Select(option => option.Name).FirstOrDefault(name => !target.Values.ContainsKey(name)) switch
+        {
+            null => [target.Values],
+            "letter" => Enumerable.Range('D', 'Z' - 'D' + 1).Select(letter => With(target, One("letter", ((char)letter).ToString()))),
+            "mtu" => Enumerable.Range(1280, 9000 - 1280 + 1).Select(mtu => With(target, One("mtu", mtu.ToString(CultureInfo.InvariantCulture)))),
+            _ => []
+        };
+
+    private static RepairTarget Partition(string disk, string partition, string fingerprint, string detail) => new("Disk " + disk + ", partition " + partition, CheckStatus.Problem, detail,
+        new Dictionary<string, string> { ["disk"] = disk, ["partition"] = partition, ["fingerprint"] = fingerprint });
+
     private static Func<Reader, Task<(IReadOnlyList<RepairTarget> Found, string Nothing)>>? Lister(string id) => id switch
     {
         "network.adapter-enable" => AdaptersAsync,
@@ -179,7 +215,7 @@ public static class WindowsRepairs
         reader.Inform = true;
         return ([.. (await reader.LinesAsync("netadapter.disabled-physical").ConfigureAwait(false)).Select(line => line.Split('|')).Select(parts => parts[1] == "Disabled" || parts[2] == "Down"
             ? new RepairTarget(parts[0], CheckStatus.Problem, "The adapter is turned off.", One("adapter", parts[0]))
-            : new RepairTarget(parts[0], CheckStatus.Healthy, "The adapter is on.", None))], "This computer has no network adapter.");
+            : new RepairTarget(parts[0], CheckStatus.Healthy, "The adapter is on.", One("adapter", parts[0])) { CanPick = false })],"This computer has no network adapter.");
     }
 
     private static async Task<(IReadOnlyList<RepairTarget>, string)> WirelessAsync(Reader reader)
@@ -188,9 +224,9 @@ public static class WindowsRepairs
         return ([.. (await reader.LinesAsync("list.wireless").ConfigureAwait(false)).Select(line => line.Split('|')).Select(parts => parts[1] switch
         {
             "Enabled" => new RepairTarget(parts[0], CheckStatus.Problem, "Windows may turn the adapter off to save power, which can drop connections after idle or sleep.", One("adapter", parts[0])),
-            "Disabled" => new RepairTarget(parts[0], CheckStatus.Healthy, "Windows keeps the adapter powered.", None),
-            "Unsupported" => new RepairTarget(parts[0], CheckStatus.Information, "This adapter has no power saving that could be turned off.", None),
-            _ => new RepairTarget(parts[0], CheckStatus.Incomplete, "The power saving of this adapter couldn't be read.", None)
+            "Disabled" => new RepairTarget(parts[0], CheckStatus.Healthy, "Windows keeps the adapter powered.", One("adapter", parts[0])) { CanPick = false },
+            "Unsupported" => new RepairTarget(parts[0], CheckStatus.Information, "This adapter has no power saving that could be turned off.", One("adapter", parts[0])) { CanPick = false },
+            _ => new RepairTarget(parts[0], CheckStatus.Incomplete, "The power saving of this adapter couldn't be read.", One("adapter", parts[0])) { CanPick = false }
         })], "This computer has no wireless adapter that is switched on.");
     }
 
@@ -215,8 +251,7 @@ public static class WindowsRepairs
         var partitions = await reader.LinesAsync("volume.unlettered").ConfigureAwait(false);
         if (partitions.Count > 0 && await reader.LinesAsync("list.free-letters").ConfigureAwait(false) is { } letters)
             reader.Inputs = [new("letter", "Drive letter", letters, letters.FirstOrDefault() ?? "")];
-        return ([.. partitions.Select(line => line.Split('|')).Select(parts => new RepairTarget("Disk " + parts[0] + ", partition " + parts[1], CheckStatus.Problem, parts[2] + " GB, " + parts[3] + ", no drive letter.",
-            new Dictionary<string, string> { ["disk"] = parts[0], ["partition"] = parts[1], ["fingerprint"] = parts[4] }))], "Every drive with files on it has a letter.");
+        return ([.. partitions.Select(line => line.Split('|')).Select(parts => Partition(parts[0], parts[1], parts[4], parts[2] + " GB, " + parts[3] + ", no drive letter."))], "Every drive with files on it has a letter.");
     }
 
     // The product's name is part of the setting's place, so each installed product is looked at by the repair's own check.
@@ -230,7 +265,7 @@ public static class WindowsRepairs
             var values = One(product.Name, name);
             if (RecipeOptions.Resolve(reader.Recipe, values, out _).Count > 0) continue;
             var row = WindowsProblems.Row(reader.Recipe, await reader.RunAsync(values).ConfigureAwait(false));
-            targets.Add(new(name, row.Status, row.Detail, row.CanFix ? values : None));
+            targets.Add(new(name, row.Status, row.Detail, values) { CanPick = row.CanFix });
         }
         return (targets, "This account has no Foxit settings.");
     }

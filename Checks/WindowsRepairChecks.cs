@@ -165,8 +165,9 @@ internal static class WindowsRepairChecks
     private static void Lists()
     {
         var lists = WindowsRepairLists.Create();
-        Same("the lists", "list.free-letters,list.interfaces,list.packages,list.wireless", string.Join(",", lists.Probes.Select(probe => probe.Name).Order(StringComparer.Ordinal)));
-        foreach (var (name, good) in new[] { ("list.wireless", "Wi-Fi|Enabled|Intel(R) Wi-Fi 6E AX210 160MHz #2"), ("list.interfaces", "vEthernet (WSL (Hyper-V firewall))|IPv4|1500"), ("list.packages", "Microsoft.Paint|Microsoft.Paint_11.2_x64__8wekyb3d8bbwe|Ok"), ("list.free-letters", "D") })
+        Same("the lists", "list.devices,list.free-letters,list.interfaces,list.packages,list.volumes,list.wireless",string.Join(",", lists.Probes.Select(probe => probe.Name).Order(StringComparer.Ordinal)));
+        foreach (var (name, good) in new[] { ("list.wireless", "Wi-Fi|Enabled|Intel(R) Wi-Fi 6E AX210 160MHz #2"), ("list.interfaces", "vEthernet (WSL (Hyper-V firewall))|IPv4|1500"), ("list.packages", "Microsoft.Paint|Microsoft.Paint_11.2_x64__8wekyb3d8bbwe|Ok"), ("list.free-letters", "D"),
+            ("list.devices", @"USB\VID_1234&PID_5678\ABC|USB scanner"), ("list.volumes", "0|3|0A1B2C3D4E5F") })
         {
             var probe = lists.Probes.OfType<WindowsListProbe>().Single(item => item.Name == name);
             Require(probe.Interpret(new ToolResult(0, good + "\r\n" + good + "\r\n", "", false)) is { Complete: true, Value: "2" } read && read.Raw == good + "\n" + good, name + " is read line by line.");
