@@ -1,0 +1,428 @@
+using Avalonia;
+using Avalonia.Automation;
+using Avalonia.Controls;
+using Avalonia.Headless;
+using Avalonia.Input;
+using Avalonia.Threading;
+using Avalonia.VisualTree;
+using KillerBench;
+using KillerBench.Controls;
+using KillerBench.Services;
+using KillerBench.Shell;
+using static ScanChecks;
+using Pick = KillerBench.Controls.FileDialog;
+
+/// <summary>What stands around the pages: the keys, the menus of the sidebar, About, App Settings, the title bar, and saving through the picker.</summary>
+internal static class ShellChecks
+{
+    internal static async Task RunAsync(RealWindow real)
+    {
+        await KeysAsync(real);
+        await AboutAsync(real);
+        await WhatsNewAsync(real);
+        await TitleBarAsync(real);
+        await MenusAsync(real);
+        await SettingsAsync(real);
+        await SavingAsync(real);
+    }
+
+    // ---- About ----
+
+    // It says who made the app. A Linux program has no certificate inside, so nothing may sound as if one were broken.
+    private static async Task AboutAsync(RealWindow real)
+    {
+        real.Click(Named(real, "ThemeStatus"));
+        await real.Until(() => Named(real, "AboutOverlay").IsVisible && real.Named<TextBlock>("AboutSha256Block").Text?.Length == 64 && real.Named<TextBlock>("AboutPublisherBlock").Text != LocalizedText.Get("Str_About_Computing"), "the About card");
+        string said = string.Join("\n", Named(real, "AboutOverlay").GetVisualDescendants().OfType<TextBlock>().Where(text => text.IsEffectivelyVisible)
+            .Select(text => text.Inlines is { Count: > 0 } parts ? string.Concat(parts.OfType<Avalonia.Controls.Documents.Run>().Select(run => run.Text)) : text.Text));
+        Contains(said, "workbench for Windows and Linux", "what the app is");
+        Contains(said, AppInfo.SignerName, "who made it");
+        Contains(said, AppInfo.AkaName, "the name everybody knows");
+        True(!said.Contains("not signed", StringComparison.Ordinal), "nothing about a signature: " + said);
+        real.Shoot("s1-about");
+        real.Press(Key.Escape);
+        await real.Until(() => !Named(real, "AboutOverlay").IsVisible, "Esc to put About away");
+    }
+
+    // What's new comes by itself after an update. The checks run as the demo, where it stays away, so it is opened here with this version's notes.
+    private static async Task WhatsNewAsync(RealWindow real)
+    {
+        var notes = ReleaseNotes.LoadEmbedded(typeof(MainWindow).Assembly, AppInfo.Version) ?? throw new Exception("There are no notes for " + AppInfo.Version + " in the program.");
+        var show = typeof(MainWindow).GetMethod("ShowWhatsNew", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic) ?? throw new Exception("There is no ShowWhatsNew.");
+        show.Invoke(real.Window, [notes]);
+        await real.Until(() => Named(real, "WhatsNewOverlay") is { IsVisible: true, Opacity: >= 1 }, "the What's new card");
+        True(real.Named<Panel>("WhatsNewList").Children.Count > 3, "it lists what is new");
+        real.Shoot("s15-whats-new");
+        real.Press(Key.Escape);
+        await real.Until(() => !Named(real, "WhatsNewOverlay").IsVisible, "Esc to put What's new away");
+    }
+
+    // ---- The title bar ----
+
+    // No desktop draws a title bar for this window, so everything that one can do is in the app: the double click, the card with Move, Size and
+    // Close on a right click and on Alt+Space, and the corner that sizes the window.
+    private static async Task TitleBarAsync(RealWindow real)
+    {
+        var window = real.Window;
+        var empty = new Point(420, 14);
+        // The second one is somewhere else, or it would be the third and fourth click of the first.
+        void Double(Point at) { foreach (int _ in new[] { 1, 2 }) { window.MouseDown(at, MouseButton.Left); window.MouseUp(at, MouseButton.Left); } real.Settle(); }
+        Double(empty);
+        Same(WindowState.Maximized, window.WindowState, "the window after a double click on the title bar");
+        Double(new Point(560, 14));
+        Same(WindowState.Normal, window.WindowState, "the window after a second double click");
+        real.Click(real.Named<Button>("MaximizeButton"));
+        Same(WindowState.Maximized, window.WindowState, "the window after its maximize button");
+
+        Button Tile(string name) => RealWindow.Shown<Button>().FirstOrDefault(tile => tile.FindAncestorOfType<ContextMenu>() is not null && AutomationProperties.GetName(tile) is { } said && said.StartsWith(name, StringComparison.Ordinal)) ?? throw new Exception("The window's card has no " + name + ".");
+        bool Open() => RealWindow.Shown<ContextMenu>().Any();
+        void Right(Point at) { window.MouseDown(at, MouseButton.Right); window.MouseUp(at, MouseButton.Right); real.Settle(); }
+        Right(empty);
+        await real.Until(Open, "the window's card on a right click");
+        True(Tile("Restore").IsEnabled && Tile("Minimize").IsEnabled && Tile("Close").IsEnabled, "what a window that fills the screen can do");
+        True(!Tile("Maximize").IsEnabled && !Tile("Move").IsEnabled && !Tile("Size").IsEnabled, "what it can't do");
+        real.Click(Tile("Restore"));
+        await real.Until(() => window.WindowState == WindowState.Normal && !Open(), "the window at its own size");
+
+        // With the keyboard: the first tile has the focus, so the arrows and Enter work. Esc puts the card away.
+        real.Press(Key.Space, RawInputModifiers.Alt);
+        await real.Until(Open, "the window's card on Alt+Space");
+        await real.Until(() => Tile("Minimize").IsFocused, "the first tile to have the focus");
+        real.Shoot("s7-window-card", Tile("Minimize"));
+        Press(TopLevel.GetTopLevel(Tile("Minimize")) ?? window, Key.Escape);
+        await real.Until(() => !Open(), "Esc to put the card away");
+
+        // Move and Size take hold at the next press, because a desktop only allows both while a button is held.
+        foreach (string what in new[] { "Move", "Size" })
+        {
+            Right(empty);
+            await real.Until(Open, "the card for " + what);
+            real.Click(Tile(what));
+            await real.Until(() => !Open() && window.IsSet(InputElement.CursorProperty), "the pointer that says " + what);
+            if (what == "Move") real.Press(Key.Escape); else { window.MouseDown(new Point(600, 400), MouseButton.Left); window.MouseUp(new Point(600, 400), MouseButton.Left); }
+            real.Settle();
+            True(!window.IsSet(InputElement.CursorProperty), what + " is over after " + (what == "Move" ? "Esc" : "a press"));
+        }
+        // The search box has a menu of its own.
+        Right(real.Named<TextBox>("TitleSearchBox").TranslatePoint(new Point(60, 8), window) ?? default);
+        await real.Until(Open, "the text box's card");
+        True(!RealWindow.Shown<Button>().Any(tile => AutomationProperties.GetName(tile)?.StartsWith("Minimize", StringComparison.Ordinal) == true && tile.FindAncestorOfType<ContextMenu>() is not null), "a right click in the search is about its text");
+        real.Shoot("s8-text-card", RealWindow.Shown<ContextMenu>().First());
+        real.Press(Key.Escape);
+        await real.Until(() => !Open(), "the text box's card to go away");
+
+        var grip = Named(real, "ResizeGrip");
+        var corner = grip.TranslatePoint(new Rect(grip.Bounds.Size).Center, window) ?? default;
+        True(window.InputHitTest(corner) is Visual hit && (hit == grip || grip.IsVisualAncestorOf(hit)), "the dots in the corner can be grabbed");
+        True(grip.Cursor is not null, "the pointer over the dots says that they size the window");
+        window.WindowState = WindowState.Maximized; real.Settle();
+        corner = grip.TranslatePoint(new Rect(grip.Bounds.Size).Center, window) ?? default;
+        True(grip.IsEffectivelyVisible && window.InputHitTest(corner) is Visual behind && behind != grip && !grip.IsVisualAncestorOf(behind), "the corner of a window that fills the screen can't be pulled");
+        window.WindowState = WindowState.Normal; real.Settle();
+    }
+
+    // ---- The sidebar's menus ----
+
+    private static async Task MenusAsync(RealWindow real)
+    {
+        T[] Items<T>() where T : Control => [.. RealWindow.Shown<T>().Where(item => item.FindAncestorOfType<ContextMenu>() is not null)];
+        string Home() => real.Named<Button>("SidebarHome").GetVisualDescendants().OfType<TextBlock>().Last().Text ?? "";
+        async Task Away() { Press(RealWindow.Shown<ContextMenu>().Select(menu => TopLevel.GetTopLevel(menu)).First() ?? real.Window, Key.Escape); await real.Until(() => !RealWindow.Shown<ContextMenu>().Any(), "a menu to go away"); }
+
+        // A language shows at once, the menu stays open so that two can be compared, and the window turns for those that read from the right.
+        real.Click(real.Named<Button>("LangButton"));
+        await real.Until(() => Items<RadioButton>().Length > 0, "the languages");
+        Same(28, Items<RadioButton>().Length, "languages");
+        real.Shoot("s9-languages", Items<RadioButton>()[0]);
+        RadioButton Language(Locale locale) => Items<RadioButton>().Single(item => item.Tag is Locale tag && tag == locale);
+        string english = Home();
+        real.Click(Language(Locale.De));
+        True(Home() != english, "Home in German: " + Home());
+        True(Items<RadioButton>().Length == 28, "the languages stay open");
+        real.Click(Language(Locale.Ar));
+        Same(Avalonia.Media.FlowDirection.RightToLeft, real.Named<Control>("ContentPane").FlowDirection, "the window's direction in Arabic");
+        await real.Until(() => Items<RadioButton>().Length == 28, "the languages after the window turned");
+        real.Shoot("s10-arabic");
+        // The dots are at the bottom left now, and what is pulled is the corner under the pointer.
+        var grip = Named(real, "ResizeGrip");
+        True(grip.TranslatePoint(default, real.Window) is { X: < 40 }, "the dots are at the bottom left");
+        True(grip.Cursor == KillerFamily.Compat.Cursors.SizeNESW, "the pointer over the dots points to the bottom left");
+        Same(WindowEdge.West, Sized(real, new Point(100, 400)), "what Alt and the right button pull on the left side of a mirrored window");
+        real.Click(Language(Locale.EnUS));
+        True(grip.Cursor == KillerFamily.Compat.Cursors.SizeNWSE, "the pointer over the dots points to the bottom right again");
+        Same(WindowEdge.West, Sized(real, new Point(100, 400)), "what Alt and the right button pull on the left side");
+        Same(english, Home(), "Home in English again");
+        Same(Avalonia.Media.FlowDirection.LeftToRight, real.Named<Control>("ContentPane").FlowDirection, "the window's direction in English");
+        await Away();
+
+        real.Click(real.Named<Button>("ThemeButton"));
+        await real.Until(() => Items<RadioButton>().Length > 0, "the themes");
+        Same(14, Items<RadioButton>().Length, "themes");
+        await real.Until(() => RealWindow.Shown<ContextMenu>().First().Opacity >= 1, "the menu to fade in");
+        real.Shoot("s11-themes", Items<RadioButton>()[0]);
+        foreach (var theme in new[] { Theme.Light, Theme.SE98, Theme.Dark })
+        {
+            real.Click(Items<RadioButton>().Single(item => item.Tag as string == theme.ToString()));
+            Same(theme, ThemeManager.Current, "the theme after its row was clicked");
+        }
+        var accent = Items<Border>().Single(dot => dot.Name == "AccentStripDot5");
+        real.Click(accent);
+        Same(accent.Tag, ThemeManager.AccentChoiceFor(Theme.Dark), "the accent after its color was clicked");
+        real.Click(Items<Border>().Single(dot => dot.Name == "AccentStripDot2"));
+        Same(Accent.Yellow, ThemeManager.AccentChoiceFor(Theme.Dark), "yellow again");
+        await Away();
+
+        // A right click on an empty part of the sidebar has the look of its tabs.
+        var side = Named(real, "LeftPanel");
+        var at = side.TranslatePoint(new Point(side.Bounds.Width / 2, side.Bounds.Height * .7), real.Window) ?? default;
+        real.Window.MouseDown(at, MouseButton.Right); real.Window.MouseUp(at, MouseButton.Right); real.Settle();
+        await real.Until(() => Items<Button>().Length > 0, "the look of the sidebar");
+        real.Shoot("s12-sidebar-card", Items<Button>()[0]);
+        real.Click(Items<Button>().First(tile => AutomationProperties.GetName(tile)?.StartsWith(LocalizedText.Get("Str_Toolbar_TextNone"), StringComparison.Ordinal) == true));
+        Same("None", Preferences.Get("ToolbarLabels"), "the sidebar's look after its tile");
+        if (RealWindow.Shown<ContextMenu>().Any()) await Away();
+        real.Press(Key.D4, RawInputModifiers.Control | RawInputModifiers.Shift);
+    }
+
+    // ---- Keys ----
+
+    // Every key that F1 lists does what the list says, and a key that is added to the list needs a line here.
+    private static async Task KeysAsync(RealWindow real)
+    {
+        const RawInputModifiers Ctrl = RawInputModifiers.Control, Shift = RawInputModifiers.Shift, Alt = RawInputModifiers.Alt;
+        var window = real.Window;
+        var pages = real.Named<ListBox>("WorkspaceNavigation");
+        real.Click(real.Named<Button>("SidebarHome"));
+        real.Click(real.Named<Button>("OverviewCheckButton"));
+        await Report(real);
+
+        void Page(Key key, int page) { pages.SelectedIndex = (page + 1) % 3; real.Settle(); real.Press(key, Ctrl); Same(page, pages.SelectedIndex, "the page after Ctrl+" + (page + 1)); }
+        void Label(Key key, string kind) { real.Press(key, Ctrl | Shift); Same(kind, Preferences.Get("ToolbarLabels"), "the sidebar's look after " + key); }
+        Dictionary<string, Func<Task>> keys = new()
+        {
+            ["F1"] = async () => { real.Press(Key.F1); await real.Until(() => !Named(real, "ShortcutsOverlay").IsVisible, "F1 to put the list away"); real.Press(Key.F1); await real.Until(() => Named(real, "ShortcutsOverlay").IsVisible, "F1 to show the list"); },
+            ["Esc"] = () => { real.Press(Key.Escape); return real.Until(() => !Named(real, "ShortcutsOverlay").IsVisible, "Esc to put the list away"); },
+            ["F12"] = async () => { real.Press(Key.F12); await real.Until(() => Named(real, "AboutOverlay").IsVisible, "About"); real.Press(Key.Escape); await real.Until(() => !Named(real, "AboutOverlay").IsVisible, "Esc to put About away"); },
+            ["Alt+Shift+G"] = () => { bool grain = FilmGrain.Enabled; real.Press(Key.G, Alt | Shift); Same(!grain, FilmGrain.Enabled, "film grain"); real.Press(Key.G, Alt | Shift); Same(grain, FilmGrain.Enabled, "film grain again"); return Task.CompletedTask; },
+            ["Ctrl+1"] = () => { Page(Key.D1, 0); return Task.CompletedTask; },
+            ["Ctrl+2"] = () => { Page(Key.D2, 1); return Task.CompletedTask; },
+            ["Ctrl+3"] = () => { Page(Key.D3, 2); return Task.CompletedTask; },
+            ["Ctrl+Shift+3"] = () => { Label(Key.D3, "None"); return Task.CompletedTask; },
+            ["Ctrl+Shift+6"] = () => { Label(Key.D6, "Only"); return Task.CompletedTask; },
+            ["Ctrl+Shift+4"] = () => { Label(Key.D4, "Beside"); return Task.CompletedTask; },
+            ["Ctrl+Shift+1"] = () => { real.Press(Key.D1, Ctrl | Shift); Same("Small", Preferences.Get("ToolbarIconSize"), "the size of the icons"); return Task.CompletedTask; },
+            ["Ctrl+Shift+Plus / Minus / 0"] = () =>
+            {
+                real.Press(Key.OemPlus, Ctrl | Shift); Same("1.05", Preferences.Get("AppScale"), "the size after Plus");
+                real.Press(Key.OemMinus, Ctrl | Shift); real.Press(Key.Subtract, Ctrl | Shift); Same("0.95", Preferences.Get("AppScale"), "the size after Minus twice");
+                real.Press(Key.D0, Ctrl | Shift); Same("1", Preferences.Get("AppScale"), "the size after 0");
+                return Task.CompletedTask;
+            },
+            ["Alt+drag"] = () => { Drag(real, MouseButton.Left, out bool moved, out _); True(moved, "Alt and the left button move the window"); return Task.CompletedTask; },
+            ["Alt+right-drag"] = () => { Drag(real, MouseButton.Right, out _, out bool sized); True(sized, "Alt and the right button size the window"); return Task.CompletedTask; },
+            ["F2"] = () => { var output = Named(real, "TerminalPanel"); bool open = output.IsVisible; real.Press(Key.F2); Same(!open, output.IsVisible, "the results after F2"); real.Press(Key.F2); Same(open, output.IsVisible, "the results after F2 again"); return Task.CompletedTask; },
+            ["F3"] = () => { real.Press(Key.F3); True(Named(real, "ActivityPanel").IsVisible, "F3 shows the activity"); real.Shoot("s2-activity"); real.Press(Key.F3); True(!Named(real, "ActivityPanel").IsVisible, "F3 puts the activity away"); return Task.CompletedTask; },
+            ["Ctrl+E"] = () => InDialog(real, () => real.Press(Key.E, Ctrl), dialog => { True(dialog is Pick { Title: "Export report" }, "Ctrl+E asks where to save the report: " + dialog.Title); Press(dialog, Key.Escape); return Task.CompletedTask; }),
+            ["Ctrl+Shift+E"] = () => InDialog(real, () => real.Press(Key.E, Ctrl | Shift), dialog => { True(dialog is Pick, "Ctrl+Shift+E asks where to save the activity: " + dialog.Title); Press(dialog, Key.Escape); return Task.CompletedTask; }),
+            ["Ctrl+F"] = () => { real.Press(Key.F, Ctrl); True(Focused(real) is TextBox { Name: "SearchBox" }, "Ctrl+F goes to the box that filters the output, not to " + Focused(real)); return Task.CompletedTask; },
+            ["Ctrl+K"] = () => { real.Press(Key.K, Ctrl); True(Focused(real) is TextBox { Name: "TitleSearchBox" }, "Ctrl+K goes to the search, not to " + Focused(real)); return Task.CompletedTask; },
+            ["Ctrl+,"] = () => InDialog(real, () => real.Press(Key.OemComma, Ctrl), dialog => { True(dialog is KillerBench.Controls.AppSettingsDialog, "Ctrl+, opens App Settings"); Press(dialog, Key.OemComma, Ctrl); return Task.CompletedTask; }),
+        };
+
+        real.Press(Key.F1);
+        await real.Until(() => Named(real, "ShortcutsOverlay").IsVisible, "the list of keys");
+        real.Shoot("s3-keys");
+        string[] listed = [.. real.Named<StackPanel>("KsListHost").GetVisualDescendants().OfType<Grid>()
+            .Where(row => row.Children is [TextBlock, TextBlock]).Select(row => ((TextBlock)row.Children[0]).Text ?? "")];
+        True(listed.Length > 10, "the list has rows: " + listed.Length);
+        Same("", string.Join("; ", listed.Except(keys.Keys)), "keys that are listed and not checked");
+        Same("", string.Join("; ", keys.Keys.Except(listed)), "keys that are checked and not listed");
+        real.Click(real.Named<Button>("KsViewKeyboard"));
+        real.Shoot("s4-keyboard");
+        real.Click(real.Named<Button>("KsViewList"));
+        var wrong = new List<string>();
+        foreach (var (key, check) in keys)
+        {
+            try { await check(); }
+            catch (Exception error) { wrong.Add(key + ": " + error.Message); }
+            foreach (string card in new[] { "ShortcutsOverlay", "AboutOverlay" })
+                if (key != "F1" && Named(real, card).IsVisible) { real.Press(Key.Escape); await real.Until(() => !Named(real, card).IsVisible, "a card to go away after " + key); }
+        }
+        Same("", string.Join("\n", wrong), "keys that don't do what the list says");
+    }
+
+    private static void Drag(RealWindow real, MouseButton button, out bool moved, out bool sized)
+    {
+        var (move, size) = (KillerBench.Controls.AltDrag.Move, KillerBench.Controls.AltDrag.Resize);
+        bool hasMoved = false, hasSized = false;
+        KillerBench.Controls.AltDrag.Move = (_, _) => hasMoved = true;
+        KillerBench.Controls.AltDrag.Resize = (_, _, _) => hasSized = true;
+        try
+        {
+            var at = new Point(600, 300);
+            real.Window.MouseDown(at, button, RawInputModifiers.Alt);
+            real.Window.MouseUp(at, button, RawInputModifiers.Alt);
+            real.Settle();
+        }
+        finally { (KillerBench.Controls.AltDrag.Move, KillerBench.Controls.AltDrag.Resize) = (move, size); }
+        (moved, sized) = (hasMoved, hasSized);
+    }
+
+    private static WindowEdge? Sized(RealWindow real, Point at)
+    {
+        var before = AltDrag.Resize;
+        WindowEdge? pulled = null;
+        AltDrag.Resize = (_, edge, _) => pulled = edge;
+        try
+        {
+            real.Window.MouseDown(at, MouseButton.Right, RawInputModifiers.Alt);
+            real.Window.MouseUp(at, MouseButton.Right, RawInputModifiers.Alt);
+            real.Settle();
+            return pulled;
+        }
+        finally { AltDrag.Resize = before; }
+    }
+
+    // ---- App Settings ----
+
+    // Every choice is kept, and nothing in the dialog belongs to Windows.
+    private static async Task SettingsAsync(RealWindow real)
+    {
+        await InDialog(real, () => real.Click(real.Named<Button>("SettingsButton")), async dialog =>
+        {
+            real.Shoot("s5-settings", dialog);
+            string said = string.Join("\n", dialog.GetVisualDescendants().OfType<TextBlock>().Where(text => text.IsEffectivelyVisible).Select(text => text.Text));
+            True(!said.Contains("MCP", StringComparison.Ordinal) && !said.Contains("Windows", StringComparison.Ordinal), "nothing in App Settings is for Windows only: " + said);
+            foreach (var box in dialog.GetVisualDescendants().OfType<CheckBox>().Where(box => box.IsEffectivelyVisible).ToArray())
+            {
+                bool on = box.IsChecked == true;
+                real.Click(box);
+                Same(!on, box.IsChecked == true, "the box " + box.Name + " after a click");
+                real.Click(box);
+                Same(on, box.IsChecked == true, "the box " + box.Name + " after a second click");
+            }
+            Press(dialog, Key.Escape);
+            await Task.CompletedTask;
+        });
+    }
+
+    // ---- Saving ----
+
+    // A report is saved under the name and in the form that somebody picks, an existing file is only replaced after a yes, and Esc saves nothing.
+    private static async Task SavingAsync(RealWindow real)
+    {
+        string folder = Directory.CreateTempSubdirectory("kb-export-").FullName;
+        try
+        {
+            real.Click(real.Named<Button>("SidebarHome"));
+            real.Click(real.Named<Button>("OverviewCheckButton"));
+            await Report(real);
+            // answers: what is said to "replace it?", one after the other. A no leaves the picker open, so the button is pressed again.
+            Task Save(string name, int kind = 0, bool activity = false, params bool[] answers) => InDialog(real, () => { if (activity) real.Press(Key.E, RawInputModifiers.Control | RawInputModifiers.Shift); else real.Click(real.Named<Button>("ExportReportButton")); }, async dialog =>
+            {
+                await Ready(real, dialog);
+                if (name.Length == 0) real.Shoot("s6-save", dialog);
+                if (kind > 0) { In<ComboBox>(dialog, "FilterCombo").SelectedIndex = kind; real.Settle(); }
+                var box = In<TextBox>(dialog, "FileNameBox");
+                box.Focus(); box.SelectAll();
+                if (name.Length == 0) { Press(dialog, Key.Escape); return; }
+                dialog.KeyTextInput(Path.Combine(folder, name));
+                real.Settle();
+                if (answers.Length == 0) { real.Click(In<Button>(dialog, "AcceptButton")); return; }
+                foreach (bool yes in answers)
+                {
+                    await InDialog(real, () => real.Click(In<Button>(dialog, "AcceptButton")), async question =>
+                    {
+                        Contains(In<TextBlock>(question, "HeadingText").Text + "\n" + In<TextBlock>(question, "DetailText").Text, name, "the question names the file");
+                        if (yes) real.Shoot("s13-replace", question);
+                        real.Click(In<Button>(question, yes ? "OkButton" : "CancelButton"));
+                        await Task.CompletedTask;
+                    }, dialog);
+                    if (!yes) True(dialog.IsVisible, "the picker is still there after a no");
+                }
+            });
+            string Footer() => real.Named<TextBlock>("StatusLabel").Text ?? "";
+            await Save("");
+            Same(0, Directory.GetFileSystemEntries(folder).Length, "files after Esc");
+            await Save("first");
+            await real.Until(() => File.Exists(Path.Combine(folder, "first.html")), "the page. There is: " + string.Join(", ", Directory.GetFiles(folder)));
+            Contains(await File.ReadAllTextAsync(Path.Combine(folder, "first.html")), "Package lists", "the saved page");
+            await Save("second", kind: 1);
+            await real.Until(() => File.Exists(Path.Combine(folder, "second.txt")), "the text. There is: " + string.Join(", ", Directory.GetFiles(folder)));
+            await real.Until(() => Footer().Contains(Path.Combine(folder, "second.txt"), StringComparison.Ordinal), "the footer to say where it is");
+
+            // A file that is there stays as it is after a no, and is replaced after a yes.
+            string mine = Path.Combine(folder, "mine.html");
+            await File.WriteAllTextAsync(mine, "mine");
+            await Save("mine.html", answers: [false, true]);
+            await real.Until(() => Footer().Contains(mine, StringComparison.Ordinal), "the footer to name the replaced file");
+            Contains(await File.ReadAllTextAsync(mine), "Package lists", "the replaced file");
+
+            // One that can't be replaced stays whole, the footer says so, and nothing half-written is left beside it.
+            await File.WriteAllTextAsync(mine, "mine");
+            using (new FileStream(mine, FileMode.Open, FileAccess.Read, FileShare.Read))
+            {
+                await Save("mine.html", answers: true);
+                await real.Until(() => Footer().Contains("isn't allowed to write to " + folder, StringComparison.Ordinal), "the footer to say that it didn't work. It says: " + Footer());
+                real.Shoot("s14-not-saved");
+            }
+            // The system's own sentence would name the file it was written to first, which nobody picked.
+            Contains(ReportFile.Why(new IOException("Read-only file system : '/a/b.html.12345678.part'", 30), "/a/b.html"), "read-only", "a disk that takes no changes");
+            Contains(ReportFile.Why(new IOException("No space left on device : '/a/b.html.12345678.part'", 28), "/a/b.html"), "is full", "a full disk");
+            Same("Something else", ReportFile.Why(new IOException("Something else"), "/a/b.html"), "any other reason");
+            Same("mine", await File.ReadAllTextAsync(mine), "the file that couldn't be replaced");
+            Same(3, Directory.GetFileSystemEntries(folder).Length, "files, with none left half-written");
+
+            // What was done in this session, in its three forms.
+            foreach (var (kind, end, part) in new[] { (0, ".txt", "Full system scan"), (1, ".csv", ","), (2, ".html", "<html") })
+            {
+                string path = Path.Combine(folder, "activity" + end);
+                await Save("activity" + end, kind, activity: true);
+                await real.Until(() => Footer().Contains(path, StringComparison.Ordinal), "the footer to name " + path + ". It says: " + Footer());
+                string text = await File.ReadAllTextAsync(path);
+                Contains(text, part, "the activity as " + end);
+                Contains(text, "Full system scan", "the activity as " + end);
+            }
+        }
+        finally { Directory.Delete(folder, true); }
+    }
+
+    // ---- Helpers ----
+
+    private static Control Named(RealWindow real, string name) => real.Named<Control>(name);
+    private static object? Focused(RealWindow real) => real.Window.FocusManager?.GetFocusedElement();
+    private static T In<T>(Window dialog, string name) where T : Control => dialog.GetVisualDescendants().OfType<T>().FirstOrDefault(control => control.Name == name) ?? throw new Exception("The dialog has no " + name + ".");
+    private static Task Ready(RealWindow real, Window dialog) => real.Until(() => In<Button>(dialog, "AcceptButton").IsEffectivelyVisible, "the picker");
+
+    private static void Press(TopLevel on, Key key, RawInputModifiers with = RawInputModifiers.None)
+    {
+        on.KeyPress(key, with, PhysicalKey.None, null);
+        // The key can have closed the window that it was pressed in.
+        if (on.IsVisible) on.KeyRelease(key, with, PhysicalKey.None, null);
+        Dispatcher.UIThread.RunJobs();
+    }
+
+    /// <summary>Opens a dialog, works in it, and waits until it is gone. A dialog holds up whatever opened it, so the work has to be in line before it opens.</summary>
+    private static async Task InDialog(RealWindow real, Action open, Func<Window, Task> inside, Window? over = null)
+    {
+        Exception? went = null;
+        bool done = false;
+        Window[] Open() => [.. (over ?? real.Window).OwnedWindows.Where(window => window.IsVisible)];
+        async void Work()
+        {
+            try
+            {
+                for (int i = 0; i < 250 && Open().Length == 0; i++) await Task.Delay(20);
+                var dialog = Open() is [.., var top] ? top : throw new TimeoutException("Waited 5 seconds for a dialog.");
+                await real.Until(() => In<Control>(dialog, dialog is Pick ? "RootFade" : "RootBorder").Opacity >= 1, "the dialog to fade in");
+                await inside(dialog);
+            }
+            catch (Exception error) { went = error; foreach (var window in Open()) window.Close(); }
+            done = true;
+        }
+        Dispatcher.UIThread.Post(Work, DispatcherPriority.Background);
+        open();
+        await real.Until(() => done && Open().Length == 0, "a dialog to close");
+        if (went is not null) throw new Exception(went.Message, went);
+    }
+}

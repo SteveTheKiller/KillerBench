@@ -201,6 +201,11 @@ namespace KillerBench.Features.About
 
         private void ShowSignature(bool sigValid, string subject, string thumb)
         {
+#if !NET48 && !WINDOWS
+            // A Linux program carries no signature to read the publisher from, so the card names them itself.
+            _host.Publisher = AppInfo.SignerName;
+            _host.AliasVisible = true;
+#else
             AdjustSignature(ref sigValid, ref subject, ref thumb);
             _host.Publisher = sigValid ? subject : _host.Loc("Str_About_Unsigned");
 
@@ -211,6 +216,7 @@ namespace KillerBench.Features.About
             string shownThumb = thumb;
             ShownValue(ref shownThumb);
             _host.Thumbprint = shownThumb;
+#endif
         }
 
         /// <summary>Opens the release page for the running version.</summary>

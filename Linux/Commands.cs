@@ -10,7 +10,9 @@ namespace KillerBench.Shell
 {
     internal sealed class KeyGestureConverter
     {
-        internal object? ConvertFromInvariantString(string keys) => Avalonia.Input.KeyGesture.Parse(keys);
+        // Avalonia takes a digit for the number of a key in its list, so 1 would be Cancel. WPF means the key with the 1 on it.
+        internal object? ConvertFromInvariantString(string keys) =>
+            Avalonia.Input.KeyGesture.Parse(keys is [.., '+', >= '0' and <= '9'] ? keys[..^1] + "D" + keys[^1] : keys);
     }
 
     internal sealed record KeyBinding(RoutedUICommand Command, KeyGesture Gesture);

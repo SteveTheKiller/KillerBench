@@ -20,4 +20,18 @@ internal static class ReportFile
             throw;
         }
     }
+
+    /// <summary>Why nothing was saved, about the folder somebody picked. The system's own sentence names the file beside it.</summary>
+    internal static string Why(Exception error, string path) => (error, error.HResult) switch
+    {
+        (UnauthorizedAccessException, _) => About("Str_Export_NotAllowed", path),
+        (IOException, NoSpace) => About("Str_Export_Full", path),
+        (IOException, ReadOnlyDisk) => About("Str_Export_ReadOnly", path),
+        _ => error.Message,
+    };
+
+    // Linux' own numbers, ENOSPC and EROFS. .NET hands them on as they are.
+    private const int NoSpace = 28, ReadOnlyDisk = 30;
+
+    private static string About(string text, string path) => Controls.LocalizedText.Format(text, Path.GetDirectoryName(Path.GetFullPath(path)) ?? path);
 }

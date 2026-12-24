@@ -482,6 +482,6 @@ public partial class MainWindow
             Report(LocalizedText.Format("Str_Ui_Saved", kind, path));
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
-        { Report(LocalizedText.Format("Str_Ui_Error", kind, error.Message)); }
+        { Report(LocalizedText.Format("Str_Ui_Error", kind, ReportFile.Why(error, path))); }
     }
 }

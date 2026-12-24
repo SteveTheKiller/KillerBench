@@ -687,7 +687,7 @@
   <sys:String x:Key="Str_Debloat_AsusAcerSoftware">ASUS and Acer software</sys:String>
   <sys:String x:Key="Str_Debloat_LenovoSoftware">Lenovo software</sys:String>
   <sys:String x:Key="Str_Installer_ProductCodeTip">Example: {00000000-0000-0000-0000-000000000000}</sys:String>
-  <sys:String x:Key="Str_About_DescriptionPrefix">A deterministic Windows diagnostic and repair workbench. A</sys:String>
+  <sys:String x:Key="Str_About_DescriptionPrefix">A deterministic diagnostic and repair workbench for Windows and Linux. A</sys:String>
   <sys:String x:Key="Str_About_DescriptionSuffix">utility.</sys:String>
   <sys:String x:Key="Str_About_Aka">AKA</sys:String>
     <sys:String x:Key="Str_KS_OnlineHelp">Full guide &amp; how-to online</sys:String>
@@ -1018,6 +1018,11 @@
   <sys:String x:Key="Str_NativeLab_IncompleteEvidence">Use at your own risk</sys:String>
   <sys:String x:Key="Str_NativeLab_LabVerified">Lab verified for the recorded scenarios</sys:String>
   <sys:String x:Key="Str_NativeLab_DiagnosticOnly">Diagnostic only; no repair is dispatched</sys:String>
+  <sys:String x:Key="Str_Sys_Restore">Restore</sys:String>
+  <sys:String x:Key="Str_Sys_Move">Move</sys:String>
+  <sys:String x:Key="Str_Sys_Size">Size</sys:String>
+  <sys:String x:Key="Str_Sys_Minimize">Minimize</sys:String>
+  <sys:String x:Key="Str_Sys_Maximize">Maximize</sys:String>
   <sys:String x:Key="Str_Sys_Close">Close</sys:String>
   <sys:String x:Key="Str_Dlg_Preview">Preview</sys:String>
   <sys:String x:Key="Str_Tray_Open">Open {0}</sys:String>
@@ -1451,6 +1456,9 @@
   <sys:String x:Key="Str_About_UpdateDiskFull">There is not enough disk space to install the update. Nothing was installed. Free some space and try again.</sys:String>
   <sys:String x:Key="Str_About_UpdateSecurityRejected">Windows security policy blocked the update. Nothing was installed.</sys:String>
   <sys:String x:Key="Str_About_UpdateElevationCanceled">The update was canceled at the Windows permission prompt. Nothing was installed. You can try again.</sys:String>
+  <sys:String x:Key="Str_Export_NotAllowed">Nothing was saved. This account isn't allowed to write to {0}.</sys:String>
+  <sys:String x:Key="Str_Export_Full">Nothing was saved. The disk with {0} is full.</sys:String>
+  <sys:String x:Key="Str_Export_ReadOnly">Nothing was saved. The disk with {0} is read-only right now.</sys:String>
   <sys:String x:Key="Str_ExportFailure_ChooseAgain">Choose the export destination again before saving.</sys:String>
   <sys:String x:Key="Str_ExportFailure_Changed">The export destination changed after confirmation. Choose it again before saving.</sys:String>
   <sys:String x:Key="Str_ExportFailure_TooLarge">The existing destination exceeds the 128 MiB overwrite limit. Choose a new filename.</sys:String>

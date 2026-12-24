@@ -65,6 +65,9 @@ def page(e):
     # Nobody guesses that the power supply stands for starting up, so a part of the machine says what it checks.
     for x in named(e,'SystemAreas').getElementsByTagName('Setter'):
         if x.getAttribute('Property')=='ToolTip': x.setAttribute('Value','{Binding Hint}')
+    # The dots in the corner. Windows sizes the window from its edge, and here the dots do it too, so they need a name and take the pointer.
+    grip=next(x for x in e.getElementsByTagName('Canvas') if x.getAttribute('Width')=='13' and x.getAttribute('VerticalAlignment')=='Bottom')
+    grip.removeAttribute('IsHitTestVisible'); grip.setAttribute('x:Name','ResizeGrip'); grip.setAttribute('Background','Transparent')
     # The translator gives Consolas the interface's font. Raw output has columns, so MainWindow.Linux.cs gives these two a fixed width.
     for name in('EvidenceBox','ActivityLog'): named(e,name).removeAttribute('FontFamily')
     box=named(e,'EvidenceBox');box.setAttribute('ScrollViewer.HorizontalScrollBarVisibility',box.getAttribute('HorizontalScrollBarVisibility')); box.removeAttribute('HorizontalScrollBarVisibility')

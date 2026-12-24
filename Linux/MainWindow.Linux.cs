@@ -49,6 +49,7 @@ public partial class MainWindow : Window
         TextOptions.SetTextRenderingMode(this, TextRenderingMode.Antialias);   // gray smoothing, as the Windows app draws
         using (var icon = Avalonia.Platform.AssetLoader.Open(new Uri("avares://KillerBench/Assets/AppIcon.ico"))) Icon = new WindowIcon(icon);
         CaptionBar.Background ??= Brushes.Transparent;   // so its empty parts take the pointer
+        InitializeSystemMenu();
         SourceInitialized += (_, _) => KillerFamily.Windowing.WorkAreaFit.Fit(this);
     }
 
@@ -70,6 +71,7 @@ public partial class MainWindow : Window
         // A window that fills the screen has no edge to show.
         if (WindowState == WindowState.Maximized) WindowEdgeBorder.BorderBrush = Brushes.Transparent;
         else WindowEdgeBorder.SetResourceReference(Border.BorderBrushProperty, "AppBorderBrush");
+        ResizeGrip.IsHitTestVisible = WindowState == WindowState.Normal;   // the dots stay, as on Windows, and can't be pulled then
     }
 
     // ---- What the Windows window has and this one doesn't. ----
