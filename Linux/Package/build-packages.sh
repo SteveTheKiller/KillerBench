@@ -47,17 +47,21 @@ install -D -m 755 "$work/helper/killerbench-helper" "$root/usr/libexec/killerben
 install -D -m 644 "$source/Helper.Linux/net.thekiller.killerbench.policy" "$root/usr/share/polkit-1/actions/net.thekiller.killerbench.policy"
 # The window tells the desktop it is "KillerBench", and the menu entry is found by that name.
 install -D -m 644 "$source/Linux/Package/KillerBench.desktop" "$root/usr/share/applications/KillerBench.desktop"
-# The biggest picture in the app's icon, the same one that Linux/MenuEntry.cs takes. It is a PNG in there already.
-icon=$root/usr/share/icons/hicolor/256x256/apps/killerbench.png
-mkdir -p "$(dirname "$icon")"
-python3 - "$source/Assets/AppIcon.ico" "$icon" <<'EOF'
+# The app's icon has a picture for each of these sizes but 22, which only Linux panels use. They are PNGs in there already.
+icons=$root/usr/share/icons/hicolor
+for size in 16 22 24 32 48 64 128 256; do mkdir -p "$icons/${size}x$size/apps"; done
+python3 - "$source/Assets/AppIcon.ico" "$icons" 16 24 32 48 64 128 256 <<'EOF'
 import struct, sys
 ico = open(sys.argv[1], "rb").read()
 entries = [struct.unpack_from("<BBBBHHII", ico, 6 + 16 * i) for i in range(struct.unpack_from("<H", ico, 4)[0])]
-*_, size, place = max(entries, key=lambda entry: entry[0] or 256)
-open(sys.argv[2], "wb").write(ico[place:place + size])
+pictures = {entry[0] or 256: ico[entry[7]:entry[7] + entry[6]] for entry in entries}
+for size in sys.argv[3:]:
+    open(f"{sys.argv[2]}/{size}x{size}/apps/killerbench.png", "wb").write(pictures[int(size)])
 EOF
-chmod 644 "$icon"
+cp "$source/Linux/Package/killerbench-22.png" "$icons/22x22/apps/killerbench.png"
+chmod 644 "$icons"/*/apps/killerbench.png
+# The biggest one goes beside the programs in the tarball and the AppImage. Linux/MenuEntry.cs takes the same one.
+icon=$icons/256x256/apps/killerbench.png
 
 install -m 644 "$source/LICENSE.txt" "$doc/copyright"
 install -m 644 "$source"/Fonts/*OFL.txt "$source"/Fonts/*LICENSE.txt "$doc/"
@@ -152,7 +156,7 @@ cp -a "$root/opt" "$root/usr" %{buildroot}/
 /usr/bin/killerbench-cli
 /usr/libexec/killerbench
 /usr/share/applications/KillerBench.desktop
-/usr/share/icons/hicolor/256x256/apps/killerbench.png
+/usr/share/icons/hicolor/*/apps/killerbench.png
 /usr/share/polkit-1/actions/net.thekiller.killerbench.policy
 %doc /usr/share/doc/killerbench
 EOF

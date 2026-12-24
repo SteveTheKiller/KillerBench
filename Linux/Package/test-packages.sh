@@ -58,9 +58,12 @@ for library in libSkiaSharp.so libHarfBuzzSharp.so; do [ -s "$app/$library" ] ||
 entry=$root/usr/share/applications/KillerBench.desktop
 ! command -v desktop-file-validate > /dev/null || desktop-file-validate "$entry" || fail "the menu entry is not valid"
 [ -x "$root$(sed -n 's/^Exec=//p' "$entry")" ] || fail "the menu entry starts a program that is not in the package"
-icon=$root/usr/share/icons/hicolor/256x256/apps/$(sed -n 's/^Icon=//p' "$entry").png
-# A PNG says its size behind sixteen bytes, and 256 is 00 00 01 00.
-[ -f "$icon" ] && [ "$(od -An -tx1 -N24 "$icon" | tr -d ' \n')" = 89504e470d0a1a0a0000000d494844520000010000000100 ] || fail "the menu entry's icon is missing or is not 256 pixels wide"
+# Panels and menus take the picture of their own size, and one that is missing is shrunk from the next larger one.
+for size in 16 22 24 32 48 64 128 256; do
+    icon=$root/usr/share/icons/hicolor/${size}x$size/apps/$(sed -n 's/^Icon=//p' "$entry").png
+    # A PNG says its width and height behind sixteen bytes.
+    [ -f "$icon" ] && [ "$(od -An -tx1 -N24 "$icon" | tr -d ' \n')" = "89504e470d0a1a0a0000000d49484452$(printf '%08x%08x' "$size" "$size")" ] || fail "the menu entry's icon is missing or is not $size pixels wide"
+done
 
 # Here the helper is neither root nor in its place, so it has to refuse everything, and never with the numbers of the password box.
 [ -x "$root$helper" ] || fail "the helper is not where it has to be"
