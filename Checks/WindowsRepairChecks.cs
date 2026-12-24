@@ -115,6 +115,12 @@ internal static class WindowsRepairChecks
         Require(open is { Outcome: RecipeRunOutcome.Unknown, Changed: true } && open.Scan.Checks[0].Status == CheckStatus.Incomplete && unsure.Desk.Store.ListOpen().Count == 1, "An unproven repair stays open: " + Rows(open));
         foreach (var again in new[] { await WindowsRepairs.LookAsync("printing.spool-clear", unsure.Desk).ConfigureAwait(false), await WindowsRepairs.FixAsync("printing.spool-clear", unsure.Desk).ConfigureAwait(false) })
             Require(again is { OpenBefore: true, Changed: false } && Rows(again) == "Incomplete It was started before, and nothing has confirmed how it ended. Nothing was changed now." && unsure.Changed.Count == 1, "It doesn't run again, and says why: " + Rows(again));
+
+        // Somebody stopped it while it was changing something. That is no earlier try, and nobody can say that nothing was changed.
+        using var stop = new CancellationTokenSource();
+        using var halfway = new FakeDesk((_, _) => FakeDesk.Says("3", "3 files")) { Elevated = true, Change = (_, _) => { stop.Cancel(); throw new OperationCanceledException(stop.Token); } };
+        var stopped = await WindowsRepairs.FixAsync("printing.spool-clear", halfway.Desk, token: stop.Token).ConfigureAwait(false);
+        Require(stopped is { Outcome: RecipeRunOutcome.Canceled, OpenBefore: false, Changed: true } && !Rows(stopped).Contains("Nothing was changed", StringComparison.Ordinal) && halfway.Desk.Store.ListOpen().Count == 1, "A repair that was stopped halfway may have changed something: " + stopped.OpenBefore + " " + stopped.Changed + " " + Rows(stopped));
     }
 
     private static async Task Refusals()
