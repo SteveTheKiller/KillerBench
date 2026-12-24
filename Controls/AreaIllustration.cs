@@ -90,6 +90,10 @@ public sealed class AreaIllustration : DrawnElement
             M 45,44 A 5,5 0 1 0 55,44 A 5,5 0 1 0 45,44 Z
             M 30,73 L 41,58 Q 44,55 47,58 Q 50,61 47,64 L 36,78 Q 33,81 30,78 Q 28,76 30,73 Z
             """),
+        ["Startup"] = Figure("""
+            M 50,10 V 46
+            M 31,22 A 36,36 0 1 0 69,22
+            """),
         ["Network"] = Figure("""
             M 19,56 H 81 Q 89,56 89,64 V 73 Q 89,81 81,81 H 19 Q 11,81 11,73 V 64 Q 11,56 19,56 Z
             M 50,56 V 44 M 55,68.5 H 56 M 66,68.5 H 67 M 77,68.5 H 78

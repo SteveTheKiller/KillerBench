@@ -1,7 +1,6 @@
 using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Media;
 using KillerBench.Controls;
 using KillerBench.Engine;
 
@@ -37,11 +36,11 @@ public partial class MainWindow
         AreaStateChart.Visibility = AreaStateLegend.Visibility = recorded ? Visibility.Visible : Visibility.Collapsed;
         AreaBeforeCheck.Visibility = recorded ? Visibility.Collapsed : Visibility.Visible;
         AreaSectionTitle.SetResourceReference(TextBlock.TextProperty, recorded ? "Str_Area_ReviewNext" : "Str_Area_ChooseChecks");
-        if (recorded)
+        if (source is not null && result is not null)
         {
-            string provenance = historicalWorkflows.TryGetValue(source!, out _) ? "Str_Mode_Historical"
-                : result!.Machine == DemoWorkflow.MachineName ? "Str_Mode_DemoDiagnosis" : "Str_Session_ReadableReport";
-            AreaState.Text = LocalizedText.Get(provenance) + ", " + result!.StartedUtc.ToLocalTime().ToString("g", CultureInfo.CurrentCulture);
+            string provenance = historicalWorkflows.TryGetValue(source, out _) ? "Str_Mode_Historical"
+                : result.Machine == DemoWorkflow.MachineName ? "Str_Mode_DemoDiagnosis" : "Str_Session_ReadableReport";
+            AreaState.Text = LocalizedText.Get(provenance) + ", " + result.StartedUtc.ToLocalTime().ToString("g", CultureInfo.CurrentCulture);
             // Same numbers as the Overview gauge, so the two panes never disagree about one result.
             var score = OverviewScore.From([result]);
             AddAreaCoverage("Str_Report_Checked", score.Ran, score.Total, 0);
@@ -53,20 +52,10 @@ public partial class MainWindow
                 .OrderBy(check => ReviewPriority(check.EffectiveState)).ToArray();
             foreach (var check in problems.Take(2))
             {
-                var content = new StackPanel();
-                var title = Body(DisplayReportCheckName(check.Name), 15, new Thickness(0, 0, 0, 6));
-                title.FontWeight = FontWeights.SemiBold;
-                content.Children.Add(title);
-                content.Children.Add(Body(LocalizedText.Choice(check.EffectiveState), 11, new Thickness(0, 0, 0, 8), "PrimaryBrush"));
                 string detail = result.Kind is WorkflowKind.Profiles or WorkflowKind.BitLocker
                     ? LocalizeBitLockerResultText(LocalizeProfileResultText(check.Detail))
                     : result.Kind == WorkflowKind.AppPackages ? LocalizePackageReviewText(check.Detail) : check.Detail;
-                var text = Body(detail, 12, new Thickness(0));
-                text.MaxHeight = 64;
-                text.TextTrimming = TextTrimming.CharacterEllipsis;
-                text.ToolTip = detail;
-                content.Children.Add(text);
-                AreaReviewCards.Children.Add(AreaCard(content));
+                AreaReviewCards.Children.Add(ReviewCard(DisplayReportCheckName(check.Name), LocalizedText.Choice(check.EffectiveState), detail));
             }
             if (problems.Length == 0)
                 AreaReviewCards.Children.Add(AreaCard(Body(NextAction(result), 13, new Thickness(0))));
@@ -76,34 +65,8 @@ public partial class MainWindow
         else
         {
             AreaState.SetResourceReference(TextBlock.TextProperty, "Str_Workspace_NotChecked");
-            IEnumerable<WorkflowKind> choices = area.Tools.Take(3);
-            foreach (var kind in choices)
-            {
-                // A 38px button per check, with a chevron that points to the check on the area page.
-                var button = new Button
-                {
-                    HorizontalContentAlignment = HorizontalAlignment.Stretch,
-                    Padding = new Thickness(12, 0, 12, 0),
-                    MinHeight = 38,
-                    ToolTip = LocalizedText.Get("Str_Area_ChooseChecks")
-                };
-                var row = new DockPanel();
-                var chevron = new TextBlock { Text = "", FontFamily = new FontFamily("Segoe MDL2 Assets"), FontSize = 11, VerticalAlignment = VerticalAlignment.Center, IsHitTestVisible = false };
-                SideArrow.SetGlyph(chevron, chevron.Text);
-                chevron.SetResourceReference(TextBlock.ForegroundProperty, "MutedTextBrush");
-                DockPanel.SetDock(chevron, Dock.Right);
-                row.Children.Add(chevron);
-                var name = Body(LocalizedText.Workflow(kind), 13, new Thickness(0));
-                name.FontWeight = FontWeights.SemiBold;
-                name.VerticalAlignment = VerticalAlignment.Center;
-                row.Children.Add(name);
-                button.Content = row;
-                button.SetResourceReference(StyleProperty, "AreaChoiceButton");
-                button.SetResourceReference(FontFamilyProperty, "UiFont");
-                System.Windows.Automation.AutomationProperties.SetName(button, LocalizedText.Workflow(kind));
-                button.Click += (_, _) => OpenAreaTool(kind);
-                AreaReviewCards.Children.Add(AreaCard(button, new Thickness(0), 6));
-            }
+            foreach (var kind in area.Tools.Take(3))
+                AreaReviewCards.Children.Add(ChoiceCard(LocalizedText.Workflow(kind), () => OpenAreaTool(kind)));
         }
         SetAreaEvidenceMode(true);
         ReportPane.Visibility = ConsolePane.Visibility = StartGuide.Visibility = ConsoleSearchPanel.Visibility = Visibility.Collapsed;

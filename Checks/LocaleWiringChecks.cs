@@ -25,6 +25,12 @@ internal static class LocaleWiringChecks
             Require(LocaleManager.LocaleForCulture(culture) == locale, code + " is picked on a first start in that Windows language");
         }
 
+        // A text the window asks for and nobody has shows nothing at all, without an error.
+        var texts = XDocument.Load(Path.Combine(root, "Strings", "en-US.xaml")).Root!.Elements().SelectMany(text => text.Attributes()).Select(name => name.Value).ToHashSet(StringComparer.Ordinal);
+        foreach (string file in new[] { "Shell", "Controls", "Themes" }.SelectMany(folder => Directory.GetFiles(Path.Combine(root, folder), "*.xaml", SearchOption.AllDirectories)))
+            foreach (System.Text.RegularExpressions.Match used in System.Text.RegularExpressions.Regex.Matches(File.ReadAllText(file), @"\{DynamicResource (Str_\w+)\}"))
+                Require(texts.Contains(used.Groups[1].Value), used.Groups[1].Value + " in " + Path.GetFileName(file) + " is a text that exists");
+
         string menu = File.ReadAllText(Path.Combine(root, "Shell", "FamilyMenus.cs"));
         foreach (string code in shipped)
             Require(menu.Contains("\"" + code + "\"),", StringComparison.Ordinal), code + " is in the language menu");

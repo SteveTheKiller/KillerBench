@@ -53,10 +53,10 @@ namespace KillerBench.Controls
         {
             internal static readonly Facing Instance = new();
 
-            public object Convert(object value, Type targetType, object parameter, CultureInfo culture) =>
-                For((string)parameter, (FlowDirection)value);
+            public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+                parameter is not string glyph ? string.Empty : value is FlowDirection flow ? For(glyph, flow) : glyph;
 
-            public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) =>
+            public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
                 throw new NotSupportedException();
         }
     }

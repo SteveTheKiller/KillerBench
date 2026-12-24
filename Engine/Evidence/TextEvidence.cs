@@ -75,20 +75,5 @@ public sealed record TextEvidence(string Source, string[] Lines, bool Truncated)
         return (new UTF8Encoding(false, false), 0, 1);
     }
 
-    public string Excerpt(string query, out int matches)
-    {
-        const int maximumDisplayedLines = 2000;
-        var result = new StringBuilder();
-        matches = 0;
-        for (int i = 0; i < Lines.Length; i++)
-        {
-            if (query.Length != 0 && !Lines[i].Contains(query, StringComparison.OrdinalIgnoreCase)) continue;
-            matches++;
-            if (matches <= maximumDisplayedLines)
-                result.Append(i + 1).Append("  ").AppendLine(Lines[i]);
-        }
-        if (matches > maximumDisplayedLines)
-            result.AppendLine("[Display limited to 2,000 matching lines. Refine the search.]");
-        return result.ToString();
-    }
+    public string Excerpt(string query, out int matches) => Core.Checks.NumberedLines.Of(Lines, query, out matches);
 }

@@ -26,20 +26,29 @@ public sealed class MachineMapPanel : DrawnPanel
     private const double DesignWidth = 740, DesignHeight = 430, MinDrawnWidth = 460;
 
     // Part hotspots in design coordinates. The parts fill the screen and the case so the machine reads at a glance.
+    private static readonly Rect Fan = new(626, 22, 102, 102), Chipset = new(612, 140, 116, 74), PowerSupply = new(448, 340, 284, 82);
     private static readonly Dictionary<string, Rect> Parts = new()
     {
+#if WINDOWS
         ["Privacy"] = new(182, 0, 72, 37),
         ["Updates"] = new(24, 40, 206, 112),
         ["Apps"] = new(240, 40, 178, 112),
         ["Diagnostics"] = new(24, 162, 206, 104),
         ["Onboarding"] = new(240, 162, 132, 104),
         ["Security"] = new(380, 236, 38, 40),
-        ["Maintenance"] = new(626, 22, 102, 102),
+        ["Maintenance"] = Fan,
+        ["BitLocker"] = Chipset,
+        ["Repair"] = PowerSupply,
+#else
+        // Linux has fewer areas. Three of them are windows on the screen, and starting up is the power supply.
+        ["Updates"] = new(24, 40, 186, 112),
+        ["Repair"] = new(220, 40, 186, 112),
+        ["Diagnostics"] = new(24, 162, 382, 104),
+        ["Startup"] = PowerSupply,
+#endif
         ["Storage"] = new(452, 134, 150, 92),
-        ["BitLocker"] = new(612, 140, 116, 74),
         ["Network"] = new(452, 236, 110, 92),
         ["Devices"] = new(572, 236, 72, 92),
-        ["Repair"] = new(448, 340, 284, 82),
     };
 
     // The monitor stands on a stand, its top level with the tower's top, so the machine is one block with no strip
@@ -171,19 +180,14 @@ public sealed class MachineMapPanel : DrawnPanel
         dc.DrawRectangle(ScreenFill, null, new Rect(MonitorScreen.X, MonitorScreen.Y, MonitorScreen.Width - 12, MonitorScreen.Height - 4));
         dc.DrawRectangle(Taskbar, null, new Rect(MonitorScreen.X, 270, MonitorScreen.Width - 12, 18));
 
+#if WINDOWS
         // Privacy: the webcam on the top bezel.
         var cam = Parts["Privacy"];
         dc.DrawRoundedRectangle(Dark, null, new Rect(cam.X + 14, cam.Y + 12, cam.Width - 28, 14), 7, 7);
         dc.DrawEllipse(Lens, Line(MetalEdge, 1), new Point(cam.X + cam.Width / 2, cam.Y + 19), 4.5, 4.5);
-
-        // Updates: a Windows Update window with a refresh arrow and progress bar.
-        var updates = Parts["Updates"];
-        Window(dc, updates, "Windows Update");
-        dc.DrawEllipse(null, Line(Blue, 4), new Point(updates.X + 34, updates.Y + 76), 18, 18);
-        // The arrow turns clockwise in every language.
-        Upright(dc, updates.X + 34, () => dc.DrawGeometry(Blue, null, Geometry.Parse($"M{updates.X + 46},{updates.Y + 54} l8,0 l-2,10 z")));
-        dc.DrawRoundedRectangle(TitleBar, null, new Rect(updates.X + 64, updates.Y + 72, updates.Width - 80, 8), 4, 4);
-        dc.DrawRoundedRectangle(Blue, null, new Rect(updates.X + 64, updates.Y + 72, (updates.Width - 80) * .3, 8), 4, 4);
+        DrawUpdates(dc, Parts["Updates"], "Windows Update");
+        DrawChart(dc, Parts["Diagnostics"], "Reliability");
+        DrawList(dc, Parts["Onboarding"], "Setup");
 
         // Apps: a grid of app icons.
         var apps = Parts["Apps"];
@@ -193,9 +197,33 @@ public sealed class MachineMapPanel : DrawnPanel
         for (int index = 0; index < 8; index++)
             dc.DrawRoundedRectangle(tiles[index], null, new Rect(apps.X + gap + index % 4 * (tile + gap), apps.Y + 8 + index / 4 * (tile + 8), tile, tile), 8, 8);
 
-        // Diagnostics: a reliability chart window.
-        var diagnostics = Parts["Diagnostics"];
-        Window(dc, diagnostics, "Reliability");
+        // Security: the shield in the tray.
+        var security = Parts["Security"];
+        var shield = Geometry.Parse($"M{security.X + 19},{security.Y + 4} l14,6 v10 c0,9 -7,14 -14,17 c-7,-3 -14,-8 -14,-17 v-10 z");
+        dc.DrawGeometry(Blue, null, shield);
+        Upright(dc, security.X + 19, () => dc.DrawGeometry(null, Line(Brushes.White, 2.5), Geometry.Parse($"M{security.X + 12},{security.Y + 20} l5,5 l9,-9")));
+#else
+        DrawUpdates(dc, Parts["Updates"], "Packages");
+        DrawList(dc, Parts["Repair"], "Services");
+        DrawChart(dc, Parts["Diagnostics"], "System health");
+#endif
+    }
+
+    // A window with a refresh arrow and a progress bar.
+    private void DrawUpdates(DrawingContext dc, Rect updates, string title)
+    {
+        Window(dc, updates, title);
+        dc.DrawEllipse(null, Line(Blue, 4), new Point(updates.X + 34, updates.Y + 76), 18, 18);
+        // The arrow turns clockwise in every language.
+        Upright(dc, updates.X + 34, () => dc.DrawGeometry(Blue, null, Geometry.Parse($"M{updates.X + 46},{updates.Y + 54} l8,0 l-2,10 z")));
+        dc.DrawRoundedRectangle(TitleBar, null, new Rect(updates.X + 64, updates.Y + 72, updates.Width - 80, 8), 4, 4);
+        dc.DrawRoundedRectangle(Blue, null, new Rect(updates.X + 64, updates.Y + 72, (updates.Width - 80) * .3, 8), 4, 4);
+    }
+
+    // A window with a line that goes up and down.
+    private void DrawChart(DrawingContext dc, Rect diagnostics, string title)
+    {
+        Window(dc, diagnostics, title);
         var trend = new StreamGeometry();
         using (var g = trend.Open())
         {
@@ -208,21 +236,17 @@ public sealed class MachineMapPanel : DrawnPanel
         trend.Freeze();
         // Time runs from left to right on a chart.
         Upright(dc, diagnostics.X + diagnostics.Width / 2, () => dc.DrawGeometry(null, Line(Orange, 3), trend));
+    }
 
-        // Onboarding: a setup checklist window.
-        var onboarding = Parts["Onboarding"];
-        Window(dc, onboarding, "Setup");
+    // A window with a list to check off.
+    private void DrawList(DrawingContext dc, Rect list, string title)
+    {
+        Window(dc, list, title);
         for (int row = 0; row < 3; row++)
         {
-            dc.DrawRectangle(null, Line(Blue, 2), new Rect(onboarding.X + 12, onboarding.Y + 52 + row * 16, 10, 10));
-            dc.DrawRectangle(TitleBar, null, new Rect(onboarding.X + 30, onboarding.Y + 55 + row * 16, onboarding.Width - 44, 5));
+            dc.DrawRectangle(null, Line(Blue, 2), new Rect(list.X + 12, list.Y + 52 + row * 16, 10, 10));
+            dc.DrawRectangle(TitleBar, null, new Rect(list.X + 30, list.Y + 55 + row * 16, list.Width - 44, 5));
         }
-
-        // Security: the shield in the tray.
-        var security = Parts["Security"];
-        var shield = Geometry.Parse($"M{security.X + 19},{security.Y + 4} l14,6 v10 c0,9 -7,14 -14,17 c-7,-3 -14,-8 -14,-17 v-10 z");
-        dc.DrawGeometry(Blue, null, shield);
-        Upright(dc, security.X + 19, () => dc.DrawGeometry(null, Line(Brushes.White, 2.5), Geometry.Parse($"M{security.X + 12},{security.Y + 20} l5,5 l9,-9")));
     }
 
     private void DrawTower(DrawingContext dc)
@@ -245,7 +269,7 @@ public sealed class MachineMapPanel : DrawnPanel
         }
 
         // Maintenance: the case fan.
-        var fan = Parts["Maintenance"];
+        var fan = Fan;
         var hub = new Point(fan.X + fan.Width / 2, fan.Y + fan.Height / 2);
         double radius = fan.Width / 2 - 3;
         dc.DrawEllipse(Dark, Line(MetalEdge, 2), hub, radius, radius);
@@ -267,8 +291,8 @@ public sealed class MachineMapPanel : DrawnPanel
             dc.DrawRectangle(Gold, null, new Rect(storage.Right - 14, y + 4, 8, 26));
         }
 
-        // BitLocker: the TPM chip with its pins.
-        var tpm = Parts["BitLocker"];
+        // BitLocker: the TPM chip with its pins. On Linux it is a chip like any other.
+        var tpm = Chipset;
         var body = new Rect(tpm.X + 22, tpm.Y + 12, tpm.Width - 44, tpm.Height - 24);
         var pin = Line(Silver, 2);
         for (int index = 0; index < 6; index++)
@@ -278,7 +302,9 @@ public sealed class MachineMapPanel : DrawnPanel
             dc.DrawLine(pin, new Point(x, body.Bottom), new Point(x, body.Bottom + 6));
         }
         dc.DrawRoundedRectangle(Chip, Line(MetalEdge, 1), body, 3, 3);
+#if WINDOWS
         Text(dc, "TPM", body.X + body.Width / 2, body.Y + body.Height / 2 + 6, 15, Silver, bold: true, center: true);
+#endif
 
         // Network: the Ethernet port with its link light, and the Wi-Fi card.
         var network = Parts["Network"];
@@ -314,7 +340,7 @@ public sealed class MachineMapPanel : DrawnPanel
         Text(dc, "SSD", 691, 286, 14, Silver, bold: true, center: true);
 
         // Repair: the power supply across the bottom of the case.
-        var psu = Parts["Repair"];
+        var psu = PowerSupply;
         dc.DrawRoundedRectangle(Metal, Line(MetalEdge, 1.5), new Rect(psu.X + 2, psu.Y + 2, psu.Width - 4, psu.Height - 4), 5, 5);
         var grill = new Point(psu.X + 60, psu.Y + psu.Height / 2);
         double grillRadius = psu.Height / 2 - 10;

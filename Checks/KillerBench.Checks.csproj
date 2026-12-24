@@ -24,7 +24,7 @@
   <ItemGroup><Compile Remove="UpdateServiceRelaunch.cs" /></ItemGroup>
   <!-- Fixture projects build into their own folders; their generated sources are not part of the checks. -->
   <ItemGroup><Compile Remove="*/bin/**;*/obj/**" /></ItemGroup>
-  <!-- Its own program: the checks that also run on Linux. -->
-  <ItemGroup><Compile Remove="Portable/**" /></ItemGroup>
+  <!-- Programs of their own: the checks that also run on Linux, and those of the Linux window. -->
+  <ItemGroup><Compile Remove="Portable/**;LinuxWindow/**" /></ItemGroup>
   <ItemGroup><Compile Include="../Packaging/KillerLauncher/InstallerPrerequisitePolicy.cs" Link="InstallerPrerequisitePolicy.cs" /></ItemGroup>
 </Project>
