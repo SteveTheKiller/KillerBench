@@ -48,10 +48,12 @@ internal static class LinuxHealthChecks
         const string Id = "system.crashes", List = "coredumpctl list --json=short --since=-7d --no-pager";
         LinuxSample.Is(await LinuxSample.CheckAsync(new RecordedLinux(), Id), CheckStatus.NotPresent);
         LinuxSample.Is(await LinuxSample.CheckAsync(Logged().Answer(List, "", 1, "No coredumps found.\n"), Id), CheckStatus.Healthy);
-        static string Crash(string program) => """{"time":1798018918000000,"pid":4711,"uid":1000,"gid":1000,"sig":11,"corefile":"present","exe":" """.TrimEnd() + program + """ ","size":123}""".TrimStart();
+        static string Crash(string program, int process = 4711) => """{"time":1798018918000000,"pid":""" + process + ""","uid":1000,"gid":1000,"sig":11,"corefile":"present","exe":" """.TrimEnd() + program + """ ","size":123}""".TrimStart();
         LinuxSample.Is(await LinuxSample.CheckAsync(Logged().Answer(List, "[" + Crash("/usr/bin/gimp-3.0") + "]"), Id), CheckStatus.Information, "gimp-3.0");
-        var often = await LinuxSample.CheckAsync(Logged().Answer(List, "[" + string.Join(",", Enumerable.Repeat(Crash("/usr/lib64/firefox/firefox"), 3)) + "," + Crash("/usr/bin/gimp-3.0") + "]"), Id);
+        var often = await LinuxSample.CheckAsync(Logged().Answer(List, "[" + string.Join(",", Enumerable.Range(4711, 3).Select(process => Crash("/usr/lib64/firefox/firefox", process))) + "," + Crash("/usr/bin/gimp-3.0", 5000) + "]"), Id);
         LinuxSample.Is(often, CheckStatus.Problem, "firefox (3 times)");
+        // By its number, because the path of a program can hold a person's name.
+        LinuxSample.Says(often, "coredumpctl info 4713");
         LinuxSample.Is(await LinuxSample.CheckAsync(new RecordedLinux().Answer(List, "", 1, "No coredumps found.\n"), Id), CheckStatus.Incomplete, "log");
         // An account outside the log groups sees its own crashes and nobody else's.
         LinuxSample.Is(await LinuxSample.CheckAsync(new RecordedLinux().Answer(List, "[" + Crash("/usr/bin/gimp-3.0") + "]"), Id), CheckStatus.Information, "gimp-3.0", "Not everything could be read", "sudo");
@@ -93,8 +95,14 @@ internal static class LinuxHealthChecks
         const string Id = "system.sign-in-files";
         static FileFacts Owner(uint owner) => new(0, owner, default);
         LinuxSample.Is(await LinuxSample.CheckAsync(new RecordedLinux().Fact("/home/person", Owner(1000)).Fact("/home/person/.config", Owner(1000)), Id), CheckStatus.Healthy);
-        LinuxSample.Is(await LinuxSample.CheckAsync(new RecordedLinux().Fact("/home/person", Owner(1000)).Fact("/home/person/.Xauthority", Owner(0)), Id), CheckStatus.Problem, ".Xauthority");
-        LinuxSample.Is(await LinuxSample.CheckAsync(new RecordedLinux().Fact("/home/person", Owner(0)), Id), CheckStatus.Problem, "home folder itself");
+        var blocked = await LinuxSample.CheckAsync(new RecordedLinux().Fact("/home/person", Owner(1000)).Fact("/home/person/.Xauthority", Owner(0)), Id);
+        LinuxSample.Is(blocked, CheckStatus.Problem, ".Xauthority");
+        LinuxSample.Says(blocked, "sudo chown -R $USER: ~/.Xauthority");
+        // Of the home folder only the folder itself, because things in it can belong to someone else on purpose.
+        var home = await LinuxSample.CheckAsync(new RecordedLinux().Fact("/home/person", Owner(0)), Id);
+        LinuxSample.Is(home, CheckStatus.Problem, "home folder itself");
+        LinuxSample.Says(home, "sudo chown $USER: ~");
+        LinuxSample.Says(await LinuxSample.CheckAsync(new RecordedLinux().Fact("/home/person", Owner(0)).Fact("/home/person/.config", Owner(0)).Fact("/home/person/.local", Owner(0)).Fact("/home/person/.local/share", Owner(0)), Id), "sudo chown $USER: ~ && sudo chown -R $USER: ~/.config ~/.local");
         LinuxSample.Is(await LinuxSample.CheckAsync(new RecordedLinux(), Id), CheckStatus.Problem, "doesn't exist");
         // With sudo it would look at root's own folder and miss the one that matters.
         LinuxSample.Is(await LinuxSample.CheckAsync(new RecordedLinux { IsRoot = true, UserId = 0, Home = "/root" }.Fact("/root", Owner(0)), Id), CheckStatus.Incomplete, "without sudo");

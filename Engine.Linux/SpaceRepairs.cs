@@ -17,7 +17,7 @@ internal static class SpaceRepairs
 
     internal static IReadOnlyList<LinuxRepair> All { get; } =
     [
-        new("system.log-shrink", "system.log-size", "Shrink the system log", "Deletes the oldest messages until the log has the size that you pick. To keep them, save them first with: sudo journalctl > FILE",
+        new("system.log-shrink", "system.log-size", "Shrink the system log", "Deletes the oldest messages until the log has the size that you pick. To keep them, save them first with: sudo journalctl > ~/system-log.txt",
             "the finished parts of the log are below the size you picked", Everywhere, new(LogAsync, (_, size) => new("journalctl", "--rotate", "--vacuum-size=" + size), LogShrunkAsync))
         {
             Choice = new("size", "The size that stays", string.Join('|', LogSizes.Select(size => size.Value))),

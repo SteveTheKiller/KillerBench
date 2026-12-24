@@ -23,7 +23,10 @@ internal static class LinuxServiceChecks
         const string Id = "services.failed";
         var failed = await LinuxSample.CheckAsync(new RecordedLinux().Answer(SystemUnits, TwoFailed).Answer(PersonUnits, "[]"), Id);
         LinuxSample.Is(failed, CheckStatus.Problem, "console-getty.service, getty@tty1.service");
-        LinuxSample.Require(failed.Items is [{ Value: "console-getty.service", Detail: "Console Getty" }, { Value: "getty@tty1.service" }] && failed.Next is not null, "Each failed service is listed, with what to do next.");
+        LinuxSample.Require(failed.Items is [{ Value: "console-getty.service", Detail: "Console Getty" }, { Value: "getty@tty1.service" }], "Each failed service is listed.");
+        LinuxSample.Says(failed, "systemctl status console-getty.service");
+        // The person's own services are asked about in another way. Handwritten: the name with a space.
+        LinuxSample.Says(await LinuxSample.CheckAsync(new RecordedLinux().Answer(SystemUnits, "[]").Answer(PersonUnits, """[{"unit":"my notes.service","load":"loaded","active":"failed","sub":"failed","description":"Notes"}]"""), Id), "systemctl --user status 'my notes.service'");
 
         LinuxSample.Is(await LinuxSample.CheckAsync(new RecordedLinux().Answer(SystemUnits, "[]").Answer(PersonUnits, "[]"), Id), CheckStatus.Healthy);
 
@@ -56,6 +59,7 @@ internal static class LinuxServiceChecks
         var busy = await LinuxSample.CheckAsync(With(calm + Service("minidlna.service", 41, "auto-restart", 443080) + Service("sync.service", 5, "running", 443000)), Id);
         LinuxSample.Is(busy, CheckStatus.Problem, "minidlna.service, sync.service");
         LinuxSample.Require(busy.Items[0].Detail == "Restarted 41 times", "The number of restarts is shown: " + busy.Items[0].Detail);
+        LinuxSample.Says(busy, "journalctl -u minidlna.service -b");
         LinuxSample.Is(await LinuxSample.CheckAsync(new RecordedLinux().File("/proc/uptime", "10.0 1.0").Tool("systemctl").Answer("systemctl show " + Ask, "").Fail("systemctl --user show " + Ask, "no bus"), Id), CheckStatus.Incomplete, "no bus");
     }
 
@@ -69,6 +73,8 @@ internal static class LinuxServiceChecks
         var failed = await LinuxSample.CheckAsync(With("exit-code"), Id);
         LinuxSample.Is(failed, CheckStatus.Problem, "motd-news.timer");
         LinuxSample.Require(failed.Items is [{ Detail: "motd-news.service ended with: exit-code" }], "The job behind the timer is named.");
+        // The log of the job says why. The timer's own log only says when.
+        LinuxSample.Says(failed, "journalctl -u motd-news.service -b");
     }
 
     private static async Task SlowStartupAsync()

@@ -18,6 +18,8 @@ internal static class LinuxSymptomChecks
         LinuxSample.Require(LinuxSymptoms.Pack.Recipes.All(recipe => recipe.DiagnosticOnly), "Nothing here repairs anything.");
         string[] unused = [.. LinuxChecks.All.Where(check => !check.Slow && !LinuxSymptoms.Pack.Recipes.Any(recipe => recipe.Detect.Primitive == check.Id && recipe.Symptoms.Count > 0)).Select(check => check.Id)];
         LinuxSample.Require(unused.Length == 0, "Every check of the scan helps with some problem: " + string.Join(", ", unused));
+        // The advice is the same for everyone, so it can't leave a gap for a name.
+        foreach (var problem in catalog.Symptoms) LinuxSample.Require(!problem.Guidance.Split(' ').Any(word => word is "NAME" or "FILE" or "NUMBER"), problem.Id + " leaves a gap in its advice: " + problem.Guidance);
         Search(catalog);
         await RunsAsync();
         Console.WriteLine("PASS: the Linux list of " + catalog.Symptoms.Count + " problems leads to real checks, and found, unknown and fine stay apart; recorded computer only.");

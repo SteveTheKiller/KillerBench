@@ -141,7 +141,9 @@ internal static class LinuxPackageChecks
         LinuxSample.Is(waiting, CheckStatus.Information, "Updates are waiting: 1");
         LinuxSample.Require(waiting.Items is [{ Value: "linux-libc-dev", Detail: "7.0.0-56.56" }], "The update is named: " + waiting.Items.Count);
         LinuxSample.Is(await LinuxSample.CheckAsync(Apt().Answer(Ask, One.Replace("resolute-updates [amd64]", "resolute-updates, Ubuntu:26.04/resolute-security [amd64]", StringComparison.Ordinal)).Answer(Held, ""), Id), CheckStatus.Problem, "Security updates are waiting: 1");
-        LinuxSample.Is(await LinuxSample.CheckAsync(Apt().Answer(Ask, None).Answer(Held, "curl\n"), Id), CheckStatus.Information, "held back: curl");
+        var held = await LinuxSample.CheckAsync(Apt().Answer(Ask, None).Answer(Held, "curl\n"), Id);
+        LinuxSample.Is(held, CheckStatus.Information, "held back: curl");
+        LinuxSample.Says(held, "sudo apt-mark unhold curl");
 
         LinuxSample.Is(await LinuxSample.CheckAsync(Dnf().Answer(DnfUpdates, "{\n  \"upgrades\":[\n    {\n      \"name\":\"7zip\",\n      \"arch\":\"x86_64\",\n      \"evr\":\"26.06-1.fc44\",\n      \"repository\":\"updates\"\n    }\n  ]\n}\n"), Id), CheckStatus.Information, "waiting: 1");
         LinuxSample.Is(await LinuxSample.CheckAsync(Dnf().Answer(DnfUpdates, ""), Id), CheckStatus.Healthy);
@@ -176,7 +178,9 @@ internal static class LinuxPackageChecks
         LinuxSample.Is(await LinuxSample.CheckAsync(new RecordedLinux { IsRoot = true }.Tool("dpkg", "apt-get").File("/var/lib/dpkg/status", "").Answer(Debian, "missing     /etc/apparmor.d/disable\n"), Id), CheckStatus.Healthy);
         // Recorded from an account without rights: files it can't read are question marks.
         LinuxSample.Is(await LinuxSample.CheckAsync(Apt().Answer(Debian, "?????????   /usr/share/chrony/chrony.keys\n????????? c /etc/sudoers\nmissing     /var/cache/cups/rss (Permission denied)\n"), Id), CheckStatus.Incomplete, "root");
-        LinuxSample.Is(await LinuxSample.CheckAsync(Apt().Answer(Debian, "??5??????   /usr/bin/lpstat\nmissing     /usr/lib/cups/backend/usb\n?????????   /usr/share/chrony/chrony.keys\n"), Id), CheckStatus.Problem, "/usr/bin/lpstat", "/usr/lib/cups/backend/usb");
+        var damaged = await LinuxSample.CheckAsync(Apt().Answer(Debian, "??5??????   /usr/bin/lpstat\nmissing     /usr/lib/cups/backend/usb\n?????????   /usr/share/chrony/chrony.keys\n"), Id);
+        LinuxSample.Is(damaged, CheckStatus.Problem, "/usr/bin/lpstat", "/usr/lib/cups/backend/usb");
+        LinuxSample.Require(damaged.Next?.Contains(": dpkg -S /usr/bin/lpstat. ", StringComparison.Ordinal) == true, "It names a file that is damaged: " + damaged.Next);
         // Handwritten after rpm's manual: a changed time alone doesn't break a program, and neither does a log file.
         LinuxSample.Is(await LinuxSample.CheckAsync(new RecordedLinux { IsRoot = true }.Tool("dnf", "rpm").Answer(Rpm, ".......T.    /usr/bin/ls\nS.5....T.  c /etc/dnf/dnf.conf\nmissing   g /var/log/lastlog\n", 1), Id), CheckStatus.Healthy);
         LinuxSample.Is(await LinuxSample.CheckAsync(new RecordedLinux { IsRoot = true }.Tool("dnf", "rpm").Answer(Rpm, "S.5....T.    /usr/lib64/libsolv.so.1\n", 1), Id), CheckStatus.Problem, "/usr/lib64/libsolv.so.1");
@@ -260,6 +264,8 @@ internal static class LinuxPackageChecks
         // Handwritten after snap's documentation.
         const string Old = "Name    Version   Rev   Tracking       Publisher   Notes\ncore22  20260612  2010  latest/stable  canonical**  base,disabled\ncore22  20260805  2045  latest/stable  canonical**  base\n";
         LinuxSample.Is(await LinuxSample.CheckAsync(new RecordedLinux().Answer(List, Old).Answer(Changes, Done).Fact("/var/lib/snapd/snaps/core22_2010.snap", new FileFacts(77_000_000, 0, default)), "packages.snap"), CheckStatus.Information, "77 MB");
-        LinuxSample.Is(await LinuxSample.CheckAsync(new RecordedLinux().Answer(List, Old).Answer(Changes, Done + "7    Error   2026-12-22  2026-12-22  Refresh \"firefox\" snap\n"), "packages.snap"), CheckStatus.Problem, "Refresh \"firefox\" snap");
+        var change = await LinuxSample.CheckAsync(new RecordedLinux().Answer(List, Old).Answer(Changes, Done + "7    Error   2026-12-22  2026-12-22  Refresh \"firefox\" snap\n"), "packages.snap");
+        LinuxSample.Is(change, CheckStatus.Problem, "Refresh \"firefox\" snap");
+        LinuxSample.Says(change, "snap change 7");
     }
 }

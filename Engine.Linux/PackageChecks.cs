@@ -154,7 +154,7 @@ internal static partial class PackageChecks
         string kept = held.Length == 0 ? "" : " These are held back: " + string.Join(", ", held) + ".";
         var result = security > 0 ? Evidence.Bad($"Security updates are waiting: {security}. All updates: {waiting.Length}.{kept}", $"{Next}")
             : waiting.Length > 0 ? Evidence.Info($"Updates are waiting: {waiting.Length}.{kept}", $"{Next}")
-            : held.Length > 0 ? Evidence.Info($"No update is waiting.{kept}", $"Let one update again with: sudo apt-mark unhold NAME")
+            : held.Length > 0 ? Evidence.Info($"No update is waiting.{kept}", $"Let {held[0]} update again with: sudo apt-mark unhold {ShellText.Quote(held[0])}")
             : Evidence.Good($"No update is waiting, according to the package lists on this computer.");
         return result with { Choices = items.Length == 0 ? null : items };
     }
@@ -225,7 +225,7 @@ internal static partial class PackageChecks
         foreach (var (path, what) in files) found.Found(path, detail: what);
         if (!complete) found.Missed("Some files can only be read as root.");
         return found.Result($"Every program file is as its package brought it.", names => $"These program files are damaged or missing: {names}.",
-            PackageManager.Of(system) == PackageKind.Apt ? (FormattableString)$"Find the package with: dpkg -S FILE. Then install it again with: {ReinstallRepair.Command(system)}NAME" : $"Find the package with: rpm -qf FILE. Then install it again with: {ReinstallRepair.Command(system)}NAME");
+            first => $"Find the package of the first file with: {(PackageManager.Of(system) == PackageKind.Apt ? "dpkg -S" : "rpm -qf")} {ShellText.Quote(first.Value)}. Then install that package again, with its name in place of NAME: {ReinstallRepair.Command(system)}NAME");
     }
 
     /// <summary>The files of one package, or of all, that aren't as the package brought them, and whether every file could be read.</summary>
@@ -363,7 +363,7 @@ internal static partial class PackageChecks
         foreach (Match failed in FailedChange().Matches(changes.Output)) found.Found(failed.Groups[1].Value, failed.Groups[2].Value.Trim());
         var old = await OldSnapsAsync(system, token).ConfigureAwait(false);
         if (found.Count > 0 || old.Count == 0)
-            return found.Result($"No snap is left over, and no change failed.", names => $"These changes to snaps failed: {names}.", $"See why with: snap change NUMBER");
+            return found.Result($"No snap is left over, and no change failed.", names => $"These changes to snaps failed: {names}.", first => $"To see why the first one failed, run: snap change {first.Value}");
         return Evidence.Info($"Old versions of snaps that are kept to go back to: {old.Count}. They take {Say.Size((ulong)old.Sum(snap => SnapSize(system, snap.Value)))}.");
     }
 

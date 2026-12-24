@@ -57,7 +57,7 @@ public static class LinuxSymptoms
             "Run this from the account that can't sign in. Ctrl+Alt+F3 opens a text screen for that. Then choose another session type on the sign-in screen."),
         new("start.missing-program", "Starting up", "A program or job doesn't start by itself", "Something that should start with the desktop or at a set time doesn't.", ["autostart", "startup program", "timer", "scheduled", "cron", "service won't start"],
             [Notes("services.autostart"), "services.failed", "services.timers", "services.restarting"],
-            "See what a service says about it with: systemctl status NAME"),
+            "A service has to be switched on to start by itself. See which ones are, with: systemctl list-unit-files --type=service --state=enabled"),
         new("computer.slow", "Computer", "The computer is slow", "Everything reacts late, or the disk works all the time.", ["slow", "lag", "sluggish", "hangs", "high cpu", "out of memory"],
             ["system.memory", "storage.space", "storage.health", "devices.power", Notes("packages.busy"), "services.restarting", "storage.trim", "system.hardware-errors", "system.log-size"],
             "Open the System Monitor and sort the list by processor and by memory."),

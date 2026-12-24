@@ -87,8 +87,12 @@ internal static class LinuxDeviceChecks
         var paused = await LinuxSample.CheckAsync(Office(Idle + "printer Label disabled since Mon 21 Dec 2026 05:00:00 PM PST -\n\tPaused\n", ""), Id);
         LinuxSample.Is(paused, CheckStatus.Problem, "Label");
         LinuxSample.Require(paused.Items is [{ Detail: "It is paused: Paused" }], "The reason is shown: " + paused.Items[0].Detail);
-        LinuxSample.Is(await LinuxSample.CheckAsync(Office(Idle, "Office-41               person          10240   Tue 22 Dec 2026 09:14:02 AM PST\nOffice-42               person           2048   Tue 22 Dec 2026 09:20:41 AM PST\n"), Id), CheckStatus.Information, "Documents are waiting to be printed: 2");
+        LinuxSample.Says(paused, "sudo cupsenable Label");
+        var waiting = await LinuxSample.CheckAsync(Office(Idle, "Office-41               person          10240   Tue 22 Dec 2026 09:14:02 AM PST\nOffice-42               person           2048   Tue 22 Dec 2026 09:20:41 AM PST\n"), Id);
+        LinuxSample.Is(waiting, CheckStatus.Information, "Documents are waiting to be printed: 2");
+        LinuxSample.Says(waiting, "cancel Office-41");
         // Someone else's file name or account has no place in a report.
+        LinuxSample.Require(waiting.Next?.Contains("person", StringComparison.Ordinal) == false, "Who sent the document isn't said: " + waiting.Next);
         LinuxSample.Is(await LinuxSample.CheckAsync(Office("printer Label disabled since Mon 21 Dec 2026 05:00:00 PM PST -\n\tPaused\n", "Label-7 person 10 Tue 22 Dec 2026 09:14:02 AM PST\n"), Id), CheckStatus.Problem, "to be printed: 1");
     }
 

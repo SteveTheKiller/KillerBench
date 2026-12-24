@@ -7,7 +7,7 @@ namespace KillerBench.Engine.Linux;
 /// <summary>Services and startup.</summary>
 internal static partial class ServiceChecks
 {
-    private const string Area = "Services and startup";
+    private const string Area = "Services and startup", OwnUnit = "user/";
     /// <summary>Asking the log about each of a hundred failed services would take too long.</summary>
     private const int MostReasons = 10;
     /// <summary>A service that restarted this often and did it again just now isn't settling down.</summary>
@@ -33,11 +33,11 @@ internal static partial class ServiceChecks
             foreach (var unit in await FailedUnitsAsync(system, own, token).ConfigureAwait(false))
             {
                 string? last = found.Count < MostReasons ? await LastMessageAsync(unit.Value, own).ConfigureAwait(false) : null;
-                found.Found(own ? "user/" + unit.Value : unit.Value, unit.Label, last is null ? unit.Detail : unit.Detail + ". Last message: " + last);
+                found.Found(own ? OwnUnit + unit.Value : unit.Value, unit.Label, last is null ? unit.Detail : unit.Detail + ". Last message: " + last);
             }
         }).ConfigureAwait(false);
         return found.Result(system.IsRoot ? (FormattableString)$"No system service has failed." : $"No service has failed.",
-            names => $"These didn't start or ended with an error: {names}.", $"See why with: systemctl status NAME");
+            names => $"These didn't start or ended with an error: {names}.", first => $"To see why {first.Label} failed, run: systemctl {(IsOwn(first) ? "--user " : "")}status {ShellText.Quote(first.Label)}");
 
         // Only an extra. The failed service counts with or without it.
         async Task<string?> LastMessageAsync(string unit, bool own)
@@ -51,6 +51,9 @@ internal static partial class ServiceChecks
             catch (IncompleteException) { return null; }
         }
     }
+
+    /// <summary>Whether it is one of the person's own services and not one of the system.</summary>
+    private static bool IsOwn(ProbeChoice unit) => unit.Value.StartsWith(OwnUnit, StringComparison.Ordinal);
 
     internal static async Task<IReadOnlyList<ProbeChoice>> FailedUnitsAsync(ILinuxSystem system, bool own, CancellationToken token)
     {
@@ -72,15 +75,16 @@ internal static partial class ServiceChecks
                 int restarts = int.Parse(service["NRestarts"], CultureInfo.InvariantCulture);
                 double started = long.Parse(service["ExecMainStartTimestampMonotonic"], CultureInfo.InvariantCulture) / 1_000_000d;
                 if (restarts >= ManyRestarts && (service["SubState"] == "auto-restart" || service["SubState"] == "running" && uptime - started < JustNowSeconds))
-                    found.Found(own ? "user/" + name : name, name, "Restarted " + restarts + " times");
+                    found.Found(own ? OwnUnit + name : name, name, "Restarted " + restarts + " times");
             }
         }).ConfigureAwait(false);
-        return found.Result($"No service is caught in restarts.", names => $"These stop and start again and again: {names}.", $"See why with: journalctl -u NAME -b");
+        return found.Result($"No service is caught in restarts.", names => $"These stop and start again and again: {names}.", first => $"To see why {first.Label} doesn't keep running, run: journalctl {(IsOwn(first) ? "--user " : "")}-u {ShellText.Quote(first.Label)} -b");
     }
 
     private static async Task<PrimitiveResult> TimersAsync(ILinuxSystem system, CancellationToken token)
     {
         var found = new Evidence();
+        string failed = "";
         await EachScopeAsync(system, found, async own =>
         {
             using var timers = JsonDocument.Parse(await AskAsync(system, own, token, "list-timers", "--all", "--output=json", "--no-pager").ConfigureAwait(false));
@@ -89,9 +93,16 @@ internal static partial class ServiceChecks
             var results = Blocks(await AskAsync(system, own, token, ["show", .. jobs.Select(job => job.Job), "--property=Id,Result", "--no-pager"]).ConfigureAwait(false))
                 .ToDictionary(block => block["Id"], block => block.GetValueOrDefault("Result", "success"), StringComparer.Ordinal);
             foreach (var (timer, job) in jobs)
-                if (results.GetValueOrDefault(job, "success") is not "success" and var how) found.Found(own ? "user/" + timer : timer, timer, job + " ended with: " + how);
+            {
+                if (results.GetValueOrDefault(job, "success") is not "success" and var how)
+                {
+                    if (found.Count == 0) failed = job;
+                    found.Found(own ? OwnUnit + timer : timer, timer, job + " ended with: " + how);
+                }
+            }
         }).ConfigureAwait(false);
-        return found.Result($"Every job that runs on a timer ended well the last time.", names => $"The last run of these ended with an error: {names}.", $"See why with: journalctl -u NAME -b");
+        return found.Result($"Every job that runs on a timer ended well the last time.", names => $"The last run of these ended with an error: {names}.",
+            first => $"To see why {failed} failed, run: journalctl {(IsOwn(first) ? "--user " : "")}-u {ShellText.Quote(failed)} -b");
     }
 
     private static async Task<PrimitiveResult> StartupTimeAsync(ILinuxSystem system, CancellationToken token)

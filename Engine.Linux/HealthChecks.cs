@@ -52,7 +52,8 @@ internal static partial class HealthChecks
 
     private static async Task<PrimitiveResult> CrashesAsync(ILinuxSystem system, CancellationToken token)
     {
-        string[] crashed;
+        // The number is that of the process. Its path would name it too, but the path can hold a person's name.
+        (string Name, string? Number)[] crashed;
         if (system.HasTool("coredumpctl"))
         {
             var call = new ToolCall("coredumpctl", "list", "--json=short", "--since=-" + CrashDays.ToString(CultureInfo.InvariantCulture) + "d", "--no-pager") { Expected = [0, 1] };
@@ -62,21 +63,22 @@ internal static partial class HealthChecks
             bool none = answer.ExitCode == 1 && answer.Error.Contains("No coredumps found", StringComparison.Ordinal);
             if (answer.ExitCode == 1 && !none) (call with { Expected = [0] }).Accept(answer);
             using var list = JsonDocument.Parse(none ? "[]" : answer.Output);
-            crashed = [.. list.RootElement.EnumerateArray().Select(crash => crash.TryGetProperty("exe", out var program) && program.GetString() is { Length: > 0 } path ? path.Split('/')[^1] : "a program without a name")];
+            crashed = [.. list.RootElement.EnumerateArray().Select(crash => (crash.TryGetProperty("exe", out var program) && program.GetString() is { Length: > 0 } path ? path.Split('/')[^1] : "a program without a name", crash.TryGetProperty("pid", out var process) ? process.ToString() : null))];
         }
         else if (system.Exists("/usr/share/apport"))
         {
             // One file for each program, named after its path: _usr_bin_gimp-3.0.1000.crash
             var since = system.Now.AddDays(-CrashDays);
-            crashed = [.. system.List("/var/crash").Where(file => file.EndsWith(".crash", StringComparison.Ordinal) && system.Facts("/var/crash/" + file)?.Modified >= since).Select(file => CrashReport().Match(file) is { Success: true } name ? name.Groups[1].Value : file)];
+            crashed = [.. system.List("/var/crash").Where(file => file.EndsWith(".crash", StringComparison.Ordinal) && system.Facts("/var/crash/" + file)?.Modified >= since).Select(file => (CrashReport().Match(file) is { Success: true } name ? name.Groups[1].Value : file, (string?)null))];
         }
         else return Evidence.Absent($"Nothing on this system records crashes.");
 
         if (crashed.Length == 0) return Evidence.Good($"No program crashed in the last {CrashDays} days.");
-        var programs = crashed.GroupBy(name => name, StringComparer.Ordinal).OrderByDescending(group => group.Count()).ToArray();
-        string names = string.Join(", ", Counted(crashed));
-        FormattableString next = system.HasTool("coredumpctl") ? $"See the details with: coredumpctl info NAME" : (FormattableString)$"The reports are in /var/crash.";
-        var result = programs[0].Count() >= ManyCrashes ? Evidence.Bad($"Programs crash again and again. In the last {CrashDays} days: {names}.", next) : Evidence.Info($"Crashed in the last {CrashDays} days: {names}.", next);
+        var most = crashed.GroupBy(crash => crash.Name, StringComparer.Ordinal).OrderByDescending(group => group.Count()).First();
+        string names = string.Join(", ", Counted(crashed.Select(crash => crash.Name)));
+        FormattableString next = !system.HasTool("coredumpctl") ? $"The reports are in /var/crash."
+            : most.Last().Number is { } number ? (FormattableString)$"To see the details of the last crash of {most.Key}, run: coredumpctl info {number}" : $"To see every crash, run: coredumpctl list";
+        var result = most.Count() >= ManyCrashes ? Evidence.Bad($"Programs crash again and again. In the last {CrashDays} days: {names}.", next) : Evidence.Info($"Crashed in the last {CrashDays} days: {names}.", next);
         return !system.HasTool("coredumpctl") || SystemLog.CanRead(system) ? result : result with { Detail = result.Detail + " Not everything could be read. " + SystemLog.NoAccess };
     }
 
@@ -140,7 +142,15 @@ internal static partial class HealthChecks
             {
                 if (system.Facts(system.Home + "/" + name) is { } file && file.Owner != system.UserId) found.Found("~/" + name);
             });
-        return Task.FromResult(found.Result($"The files that the desktop needs to start belong to this account.", names => $"These belong to someone else, so the desktop may not start: {names}.", $"Give them back with: sudo chown -R $USER: FILE"));
+        return Task.FromResult(found.Result($"The files that the desktop needs to start belong to this account.", names => $"These belong to someone else, so the desktop may not start: {names}.", _ => $"Give them back with: {GiveBack([.. found.Values])}"));
+    }
+
+    // Of the home folder only the folder itself, because things in it can belong to someone else on purpose. What lies in another folder of the list goes along with it.
+    private static string GiveBack(string[] files)
+    {
+        string[] within = [.. files.Where(file => file != "~" && !files.Any(other => other != "~" && file.StartsWith(other + "/", StringComparison.Ordinal)))];
+        string home = files.Contains("~", StringComparer.Ordinal) ? "sudo chown $USER: ~" : "", rest = within.Length > 0 ? "sudo chown -R $USER: " + string.Join(' ', within) : "";
+        return home + (home.Length > 0 && rest.Length > 0 ? " && " : "") + rest;
     }
 
     private static async Task<PrimitiveResult> BlockedAsync(ILinuxSystem system, CancellationToken token)

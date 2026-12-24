@@ -43,6 +43,10 @@ internal sealed class Evidence
         return unread.Count > 0 ? PrimitiveResult.Unavailable(string.Join(" ", unread)) : Say(Healthy, Text(healthy));
     }
 
+    /// <summary>The same, when what to do next names the first thing that was found.</summary>
+    public PrimitiveResult Result(FormattableString healthy, Func<string, FormattableString> problem, Func<ProbeChoice, FormattableString> next) =>
+        Result(healthy, problem, items.Count > 0 ? next(items[0]) : null);
+
     public static PrimitiveResult Good(FormattableString text) => Say(Healthy, Text(text));
     public static PrimitiveResult Bad(FormattableString text, FormattableString? next = null) => Say(Problem, Text(text), next);
     /// <summary>A problem that one of the repairs is made for.</summary>

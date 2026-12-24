@@ -39,7 +39,7 @@ internal class DemoDesk : Desk
             "packages.release" => Is(CheckStatus.Healthy, "Ubuntu 26.04 LTS gets updates until April 2031."),
             "packages.flatpak" => Is(CheckStatus.NotPresent, "Flatpak isn't installed."),
             "packages.snap" => Is(CheckStatus.Healthy, "Snap works, and no old versions take up room."),
-            "services.failed" => Is(CheckStatus.Problem, "These didn't start or ended with an error: cups.service.", "See why with: systemctl status NAME", "services.restart"),
+            "services.failed" => Is(CheckStatus.Problem, "These didn't start or ended with an error: cups.service.", "To see why cups.service failed, run: systemctl status cups.service", "services.restart"),
             "services.startup-time" => Is(CheckStatus.Healthy, "The system started in 19 seconds."),
             "storage.space" => Is(CheckStatus.Problem, "These are almost full: / (3 percent free).", "See what takes the room, for example with the program Disk Usage, and empty the trash."),
             "storage.boot" => Is(CheckStatus.Healthy, "/boot has 1.1 GB free. A kernel takes 190 MB."),

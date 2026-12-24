@@ -109,11 +109,11 @@ internal static partial class DeviceChecks
         if (await PausedPrintersAsync(system, token).ConfigureAwait(false) is not { } printers) return Evidence.Info($"No printer is set up.");
         var found = new Evidence();
         foreach (var (name, reason) in printers) found.Found(name, detail: "It is paused" + (reason.Length > 0 ? ": " + reason : ""));
-        // Only their number. A list of jobs holds the names of people.
-        int waiting = (await system.RunAsync(new("lpstat", "-o"), token).ConfigureAwait(false)).Lines.Count();
-        string jobs = waiting == 0 ? "" : " Documents are waiting to be printed: " + waiting.ToString(CultureInfo.InvariantCulture) + ".";
-        if (found.Count == 0 && waiting > 0) return Evidence.Info($"Documents are waiting to be printed: {waiting}.", $"If they don't move, see the list with: lpstat -o. Remove one with: cancel NUMBER");
-        return found.Result($"Every printer is ready.", names => $"These printers are paused: {names}.{jobs}", $"Check paper and cable, then let it print again with: sudo cupsenable NAME");
+        // Only how many there are, and the first word of the first line: its printer and number. The rest of a line holds the name of a person.
+        string[] waiting = [.. (await system.RunAsync(new("lpstat", "-o"), token).ConfigureAwait(false)).Lines];
+        string jobs = waiting.Length == 0 ? "" : " Documents are waiting to be printed: " + waiting.Length.ToString(CultureInfo.InvariantCulture) + ".";
+        if (found.Count == 0 && waiting.Length > 0) return Evidence.Info($"Documents are waiting to be printed: {waiting.Length}.", $"If they don't move, see the list with: lpstat -o. Remove the first one with: cancel {ShellText.Quote(waiting[0].Split(' ')[0])}");
+        return found.Result($"Every printer is ready.", names => $"These printers are paused: {names}.{jobs}", first => $"Check paper and cable, then let {first.Label} print again with: sudo cupsenable {ShellText.Quote(first.Value)}");
     }
 
     /// <summary>Why nothing can be printed at all. Null when the print service runs.</summary>
