@@ -361,6 +361,25 @@ public partial class MainWindow
         EvidenceBox.ScrollToEnd();
     }
 
+    /// <summary>A power action of Declutter Windows changes this computer right away, so it says what will be different and waits for a yes.</summary>
+    /// <param name="action">Its place in the list of actions. The first one only looks and never gets here.</param>
+    private bool ConfirmPowerAction(int action)
+    {
+        var plan = Repairs.Plan(action switch
+        {
+            1 => RepairKind.HighPerformancePowerPlan,
+            2 => RepairKind.PowerTimers,
+            3 => RepairKind.HibernationDisable,
+            _ => throw new ArgumentOutOfRangeException(nameof(action))
+        });
+        // The timers are named one by one, as they are chosen on the page.
+        string chosen = plan.Kind == RepairKind.PowerTimers
+            ? "\n\n" + string.Join("\n", new[] { DebloatSleepAc, DebloatSleepDc, DebloatDisplayAc, DebloatDisplayDc }.Select(timer => timer.Text)) : "";
+        var question = new Controls.ConfirmDialog(plan.Title, plan.Effects + chosen, Controls.LocalizedText.Get("Str_Results_FixNow")) { Owner = this };
+        question.ShowDialog();
+        return question.Confirmed;
+    }
+
     private async Task RunWorkflowAsync()
     {
         if (readCancellation is not null || RefuseForUpdate()) return;
@@ -473,6 +492,8 @@ public partial class MainWindow
         { Report(Controls.LocalizedText.Format("Str_Ui_OnlyArea", Controls.LocalizedText.Get("Str_Debloat_Timers"))); return; }
         if (debloatAction == 3 && debloatOptions.Areas != DebloatAreas.Hibernation)
         { Report(Controls.LocalizedText.Format("Str_Ui_OnlyArea", Controls.LocalizedText.Get("Str_Debloat_Hibernation"))); return; }
+        bool powerConfirmed = debloatAction > 0 && ConfirmPowerAction(debloatAction);
+        if (debloatAction > 0 && !powerConfirmed) return;
         bool includeProvisioned = IncludeProvisionedPackages.IsChecked == true;
         CommonDiagnosticScope[]? diagnosticScopes = kind == WorkflowKind.CommonProblems && FocusDiagnosticAreas.IsChecked == true
             ? [.. DiagnosticAreaList.SelectedItems.Cast<DiagnosticArea>().Select(area => area.Scope)] : null;
@@ -718,14 +739,14 @@ public partial class MainWindow
                 SetScanLight(incomplete ? "incomplete" : attention ? "attention" : "ready", detail);
                 return;
             }
-            if (enableEventChannel)
+            if (enableEventChannel && selectedEventChannel is not null)
             {
                 string eventFolder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
                     "KillerBench", "EventChannels");
                 var eventHost = new WindowsEventChannelEnableHost();
                 EventChannelEnableResult eventResult = File.Exists(Path.Combine(eventFolder, "event-channel-enable.pending.json"))
                     ? await Task.Run(() => EventChannelEnable.ReconcileAsync(eventFolder, eventHost, progress, stop.Token))
-                    : await Task.Run(() => EventChannelEnable.RunAsync(selectedEventChannel!, true, eventFolder, eventHost, progress, stop.Token));
+                    : await Task.Run(() => EventChannelEnable.RunAsync(selectedEventChannel, true, eventFolder, eventHost, progress, stop.Token));
                 string output = "DIAGNOSTIC EVENT CHANNEL / " + eventResult.Outcome.ToString().ToUpperInvariant() +
                     "\nChannel: " + (string.IsNullOrWhiteSpace(eventResult.Channel) ? selectedEventChannel : eventResult.Channel) +
                     "\n" + eventResult.Detail + "\nRecord: " + (eventResult.RecordPath ?? "No change record created.") +
@@ -874,7 +895,7 @@ public partial class MainWindow
                     else
                     {
                         var planResult = await Task.Run(() => DebloatPowerPlanExecution.RunAsync(
-                            DebloatPowerPlanExecution.CreateHighPerformance(), true, changeFolder, planHost, progress, token: stop.Token));
+                            DebloatPowerPlanExecution.CreateHighPerformance(), powerConfirmed, changeFolder, planHost, progress, token: stop.Token));
                         title = "HIGH PERFORMANCE POWER / " + planResult.Outcome;
                         detail = planResult.Detail;
                         journal = planResult.JournalPath;
@@ -894,8 +915,9 @@ public partial class MainWindow
                     }
                     else
                     {
+                        var minutes = debloatOptions.PowerRequest ?? throw new InvalidOperationException("No power timers were chosen.");
                         var timerResult = await Task.Run(() => DebloatPowerTimerExecution.RunAsync(
-                            debloatOptions.PowerRequest!, true, changeFolder, timerHost, progress, token: stop.Token));
+                            minutes, powerConfirmed, changeFolder, timerHost, progress, token: stop.Token));
                         title = "POWER TIMERS / " + timerResult.Outcome;
                         detail = timerResult.Detail;
                         journal = timerResult.JournalPath;
@@ -915,7 +937,7 @@ public partial class MainWindow
                     }
                     else
                     {
-                        var hibernationResult = await Task.Run(() => DebloatHibernationExecution.RunAsync(true, changeFolder,
+                        var hibernationResult = await Task.Run(() => DebloatHibernationExecution.RunAsync(powerConfirmed, changeFolder,
                             hibernationHost, progress, token: stop.Token));
                         title = "HIBERNATION / " + hibernationResult.Outcome;
                         detail = hibernationResult.Detail;
@@ -977,7 +999,7 @@ public partial class MainWindow
                     rename.Outcome == ComputerRenameOutcome.RestartRequired ? "attention" : "incomplete", rename.Detail);
                 return;
             }
-            if (cancelPrintJob)
+            if (cancelPrintJob && selectedPrintJob is not null)
             {
                 string printJobFolder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
                     "KillerBench", "PrintJobs");
@@ -987,7 +1009,7 @@ public partial class MainWindow
                     cancellation = await Task.Run(() => PrintJobCancellation.ReconcileAsync(printJobFolder,
                         new WindowsPrintJobCancellationHost(), progress, stop.Token));
                 else
-                    cancellation = await Task.Run(() => PrintJobCancellation.RunAsync(selectedPrintJob!.QueueName,
+                    cancellation = await Task.Run(() => PrintJobCancellation.RunAsync(selectedPrintJob.QueueName,
                         selectedPrintJob.JobId, true, printJobFolder, new WindowsPrintJobCancellationHost(), progress, stop.Token));
                 string cancellationOutput = "PRINT JOB CANCELLATION / " + cancellation.Outcome.ToString().ToUpperInvariant() +
                     "\nQueue: " + cancellation.QueueName + "\nJob ID: " + cancellation.JobId + "\n" + cancellation.Detail +
@@ -1304,8 +1326,8 @@ public partial class MainWindow
                     removal = await Task.Run(() => PreviousWindowsInstallationRemoval.RunAsync(
                         CleanupRemove.IsChecked == true, CleanupPreviousWindowsBackup.IsChecked == true,
                         previousFolder, previousHost, progress, stop.Token));
-                string outcome = recovery?.Outcome.ToString() ?? removal!.Outcome.ToString();
-                string detail = recovery?.Detail ?? removal!.Detail;
+                string outcome = recovery?.Outcome.ToString() ?? removal?.Outcome.ToString() ?? "";
+                string detail = recovery?.Detail ?? removal?.Detail ?? "";
                 string journal = recovery?.ArchivePath ?? recovery?.PendingPath ?? removal?.JournalPath ?? "No change journal created.";
                 string output = "PREVIOUS WINDOWS INSTALLATION / " + outcome.ToUpperInvariant() + "\n\n" + detail +
                     "\n\nJournal: " + journal +
@@ -1354,8 +1376,8 @@ public partial class MainWindow
                 else
                     reset = await Task.Run(() => OrcaCacheReset.RunAsync(orcaOptions, true, orcaFolder,
                         new WindowsOrcaCacheResetHost(), progress, stop.Token));
-                string outcome = reset?.Outcome.ToString() ?? recovery!.Outcome.ToString();
-                string detail = reset?.Detail ?? recovery!.Detail;
+                string outcome = reset?.Outcome.ToString() ?? recovery?.Outcome.ToString() ?? "";
+                string detail = reset?.Detail ?? recovery?.Detail ?? "";
                 string targets = reset?.Targets is { Count: > 0 }
                     ? "\nCaches: " + string.Join(", ", reset.Targets.Select(target => target.Label))
                     : "";
@@ -1438,8 +1460,8 @@ public partial class MainWindow
                     return;
                 }
             }
-            if (kind == WorkflowKind.Installer && autoRepair && host.LastMsiProduct is not null &&
-                MsiProductDiagnostics.TryGetReportedState(msiProductCode!, host.LastMsiProduct, out int msiState) &&
+            if (kind == WorkflowKind.Installer && autoRepair && msiProductCode is not null && host.LastMsiProduct is not null &&
+                MsiProductDiagnostics.TryGetReportedState(msiProductCode, host.LastMsiProduct, out int msiState) &&
                 msiState is 0 or -6)
             {
                 string msiFolder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
@@ -1461,7 +1483,7 @@ public partial class MainWindow
                         reconciliation.Detail);
                     return;
                 }
-                var msiRepair = await Task.Run(() => MsiRepair.RunAsync(msiProductCode!, true, msiFolder,
+                var msiRepair = await Task.Run(() => MsiRepair.RunAsync(msiProductCode, true, msiFolder,
                     new WindowsMsiRepairHost(), progress, token: stop.Token));
                 string msiOutput = "MSI PRODUCT REPAIR\nProduct: " + msiRepair.ProductCode +
                     "\nOutcome: " + msiRepair.Outcome + "\n" + msiRepair.Detail +

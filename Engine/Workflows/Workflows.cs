@@ -271,6 +271,7 @@ public static class Workflows
             WorkflowKind.Depot => "Review explicitly selected provisioning applications and configuration groups. Current uninstall, app-package and Office Click-to-Run registrations are correlated without downloading or executing installers. Configuration selections describe consequences and route to separately guarded workflows when implemented. No download, installation, account, update, cleanup, policy, registry, service, profile or restart action occurs.",
             WorkflowKind.ScheduledTasks => "Inventory visible scheduled tasks, states and reported principals. No tasks are started, registered or changed. Actions, triggers and execution success are not verified.",
             WorkflowKind.ComponentCleanup => "Analyze whether Windows recommends component-store cleanup. Optional maintenance removes superseded components immediately, then analyzes again. No ResetBase or manual WinSxS deletion. No automatic undo; reclaimed disk space is not measured.",
+            WorkflowKind.Debloat => "Go through the areas you selected, such as ads, Recall, telemetry, preinstalled apps and power settings, for your account or for all of them, and show what is on. That changes nothing. The high performance power plan, the power timers and hibernation can also be changed, one at a time: choose it as the action, and you are asked before anything changes.",
             _ => throw new ArgumentOutOfRangeException(nameof(kind))
         }) + "\n\nReview the selected tool's options before selecting Start check. Only supported actions described above are available. No automatic restart. Workflow results and any repair outcomes are saved locally.";
 
@@ -320,7 +321,7 @@ public static class Workflows
             {
                 recipeResults = await RecipeEngine.RunAsync(plannedRecipes, autoRepair, folder, host, progress, async current => { recipeResults = current; await Save(); },
                     token: token).ConfigureAwait(false);
-                repairs.AddRange(recipeResults.Where(r => r.Repair is not null).Select(r => r.Repair!));
+                repairs.AddRange(recipeResults.Select(r => r.Repair).OfType<RepairResult>());
                 if (kind is WorkflowKind.Network or WorkflowKind.Audio or WorkflowKind.Search && recipeResults.Any(r => r.Outcome == RecipeOutcome.Repaired))
                 {
                     progress?.Report("Refreshing device and configuration checks after recovery...");
@@ -330,7 +331,7 @@ public static class Workflows
                     if (refreshed.Count == 0)
                         checks.Add(new("Follow-up inspection", CheckState.Unknown, "The follow-up inspection returned no evidence. Individual repair verification does not establish refreshed device or configuration health."));
                 }
-                checks.AddRange(recipeResults.Where(r => r.Check is not null).Select(r => r.Check!));
+                checks.AddRange(recipeResults.Select(r => r.Check).OfType<WorkflowCheck>());
                 checks.AddRange(recipeResults.Where(r => r.Outcome is RecipeOutcome.Blocked or RecipeOutcome.Unknown or RecipeOutcome.NeedsAttention or RecipeOutcome.RestartRequired)
                     .Select(r => new WorkflowCheck(r.RecipeId, CheckState.Attention, r.Detail)));
                 if (summarizeFocusedServices)
@@ -541,7 +542,7 @@ public static class Workflows
             }
         }
 
-        WorkflowResult Current() => new(kind, Environment.MachineName, started, status, [.. checks], [.. recipeResults.Where(r => r.Repair is not null).Select(r => r.Repair!)], path)
+        WorkflowResult Current() => new(kind, Environment.MachineName, started, status, [.. checks], [.. recipeResults.Select(r => r.Repair).OfType<RepairResult>()], path)
         { Recipes = recipeResults, RequestedRecipeIds = requestedRecipes, PlannedRecipeIds = Array.AsReadOnly(plannedRecipes.Select(recipe => recipe.Id).ToArray()), SelectedDiagnosticScopes = diagnosticScopes };
         Task Save() => Write(Current());
         Task Write(WorkflowResult snapshot) => JournalPersistence.WriteAsync(path,

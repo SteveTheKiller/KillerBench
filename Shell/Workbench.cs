@@ -55,6 +55,8 @@ public partial class MainWindow
 
     private void Report(string message)
     {
+        // .NET adds the name of a parameter to what an option that can't be used says about itself. Only a developer can read that.
+        if (message.EndsWith("')", StringComparison.Ordinal) && message.LastIndexOf(" (Parameter '", StringComparison.Ordinal) is > 0 and var end) message = message[..end];
         StatusLabel.Text = message;
         activity.Enqueue(new(ActivityTime, message));
         while (activity.Count > 150) activity.Dequeue();

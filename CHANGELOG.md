@@ -6,6 +6,7 @@
 
 ### Fixed
 
+- Start check on Declutter Windows runs its review, instead of closing KillerBench with an error. Its three power changes say what will be different and wait for your yes.
 - A check that was stopped before its end no longer says that everything checked out, and its area on Home isn't shown as clear.
 - A repair that needs a restart, such as the memory test, is checked after Windows has started again, instead of asking for a restart forever. That includes repairs started with an older version.
 - Setting a network adapter's MTU works on an adapter whose settings were never changed before, instead of failing halfway.
