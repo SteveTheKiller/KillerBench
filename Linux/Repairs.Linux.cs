@@ -98,7 +98,9 @@ public partial class MainWindow
         repairRunning = false;
         EndRun(null);
         Register(report, show: true);
-        if (closeAfterOperation) Close();
+        if (!closeAfterOperation) return;
+        closeAfterOperation = false;
+        Close();
     }
 
     // The check that offered the repair runs again, so its row, its area and Home follow. What it said before is out of date now. One that
@@ -162,7 +164,8 @@ public partial class MainWindow
         static string L(string key) => LocalizedText.Get(key);
         return run.End switch
         {
-            RepairEnd.Repaired => (L("Str_Results_Fixed"), L(report.Scan.Checks.Skip(1).Any(row => row.Status == CheckStatus.Problem) ? "Str_Repair_FixedMore" : "Str_Results_FixedDetail"), "StatusClearTextBrush"),
+            RepairEnd.Repaired => (L("Str_Results_Fixed"), L(report.Scan.Checks.Count == 1 ? "Str_Repair_FixedUnseen"
+                : report.Scan.Checks.Skip(1).Any(row => row.Status == CheckStatus.Problem) ? "Str_Repair_FixedMore" : "Str_Results_FixedDetail"), "StatusClearTextBrush"),
             RepairEnd.Restart => (L("Str_Recipe_RestartRequired"), L("Str_Repair_RestartDetail"), "StatusLookTextBrush"),
             RepairEnd.OpenBefore => (L("Str_Review_StillOpen"), L("Str_Review_StillOpenDetail"), "StatusLookTextBrush"),
             RepairEnd.Unproven => (L("Str_Recipe_VerificationIncomplete"), L("Str_Repair_UnprovenDetail"), "StatusLookTextBrush"),

@@ -19,6 +19,9 @@ internal static class RepairChecks
             await ClockAsync(real, Path.Combine(folder, "clock"));
             await PickAsync(real, Path.Combine(folder, "pick"));
             await EndsAsync(real, Path.Combine(folder, "ends"));
+            await ReinstallAsync(real, Path.Combine(folder, "reinstall"));
+            await EveryChangeAsync(real, Path.Combine(folder, "changes"));
+            await OwnAsync(real, Path.Combine(folder, "own"));
         }
         finally
         {
@@ -223,6 +226,128 @@ internal static class RepairChecks
         Contains(real.Named<TextBlock>("CoverageLabel").Text ?? "", " 0 repairs run ", "the line at the bottom while the record is open");
         real.Click(In(real, Records));
         Same(2, real.Named<ListBox>("WorkspaceNavigation").SelectedIndex, "the page with the unfinished repairs");
+    }
+
+    // Here even looking takes root. No click asks for the password without saying so first, and the check that reads every file doesn't run again by itself.
+    private static async Task ReinstallAsync(RealWindow real, string folder)
+    {
+        const string Title = "Install a damaged package again", Package = "libfoo1:amd64", Asks = "Your system asks for your password.";
+        const string Again = "apt-get install --reinstall --yes --no-remove --option Dpkg::Options::=--force-confold libfoo1:amd64=1.4-2";
+        var person = Person(LinuxPackageRepairChecks.Damaged(false));
+        var root = LinuxPackageRepairChecks.Damaged(true).Change(Again, computer => computer.Answer(LinuxPackageRepairChecks.Verify + " " + Package, ""));
+        var helper = Behind(person, root, folder);
+
+        await CheckAsync(real, "Updates", "Program files");
+        real.Click(In(real, Title));
+        Same(0, helper.Asked.Count, "questions for the password after opening the repair");
+        string page = string.Join("\n", real.Named<StackPanel>("PageBody").GetVisualDescendants().OfType<TextBlock>().Select(text => text.Text));
+        Contains(page, "Downloads the same version again and puts its files back.", "the page of a repair");
+        Same(2, page.Split(Asks).Length - 1, "how often the page says that the password is asked for: " + page);
+        Contains(page, "It counts as repaired when every file of the package is as it was brought.", "when it counts as repaired");
+        real.Shoot("r13-page");
+        real.Click(real.Named<Button>("MainGo"));
+        await Shows(real, "Repair available");
+        Same("look", string.Join(",", helper.Asked), "questions for the password for the list");
+        Contains(Texts(real), "Choose below which one you mean. That changes nothing yet. " + Asks, "what it says before a click that asks for the password");
+        real.Click(In(real, Package));
+        await real.Until(() => Shown(real, "Fix it"), "the closer look at " + Package);
+        Same("look,look", string.Join(",", helper.Asked), "questions for the password for the closer look");
+        real.Click(In(real, "Fix it"));
+        foreach (string part in new[] { "Everything that changes", "1.4-2", Asks }) Contains(Texts(real), part, "what a person confirms");
+        real.Click(In(real, "Fix now"));
+        await Shows(real, "Fixed");
+        Same("look,look,repair", string.Join(",", helper.Asked), "questions for the password in all");
+        Same(1, root.Asked.Count(command => command == Again), "how often it was installed again");
+        Contains(Texts(real), "The check didn't run again afterward", "a check that takes minutes");
+        Same(1, person.Asked.Count(command => command == LinuxPackageRepairChecks.Verify), "how often every file was read");
+        Same("Incomplete", Tone(real, "Updates"), "the color of an area whose last answer is out of date");
+        real.Shoot("r14-fixed-unseen");
+        Recorded(person, root);
+    }
+
+    // The confirmation covers the whole list, so the whole list is there, however long it is.
+    private static async Task EveryChangeAsync(RealWindow real, string folder)
+    {
+        const string Ask = "apt-get -s install -f", Title = "Fix broken dependencies";
+        string plan = "40 upgraded, 0 newly installed, 0 to remove and 0 not upgraded.\n" + string.Concat(Enumerable.Range(10, 40).Select(i => $"Inst part{i} [1.0-1] (1.0-2 Debian:13.2/stable [amd64])\n")) + string.Concat(Enumerable.Range(10, 40).Select(i => $"Conf part{i} (1.0-2 Debian:13.2/stable [amd64])\n"));
+        var person = Person(LinuxPackageRepairChecks.Apt(false).Answer(Ask, plan));
+        Behind(person, LinuxPackageRepairChecks.Apt(true).Answer(Ask, plan), folder);
+        await CheckAsync(real, "Updates", "Package dependencies");
+        real.Click(In(real, Title));
+        await Shows(real, "Repair available");
+        real.Click(In(real, "Fix it"));
+        string shown = Texts(real);
+        foreach (int i in Enumerable.Range(10, 40)) Contains(shown, $"•  part{i}: 1.0-1 to 1.0-2", "every package that changes");
+        real.Shoot("r15-forty");
+        var now = In(real, "Fix now");
+        now.BringIntoView();
+        real.Settle();
+        var scroll = now.FindAncestorOfType<ScrollViewer>() ?? throw new Exception("The report doesn't scroll.");
+        True(Avalonia.VisualExtensions.TranslatePoint(now, new(0, now.Bounds.Height), scroll) is { } end && end.Y <= scroll.Bounds.Height, "the button under a long list can be reached");
+        real.Click(In(real, "Cancel"));
+        Recorded(person);
+    }
+
+    // It is the person's own file, so nothing asks for the password. KillerBench does it itself, and the window waits for it when somebody closes it.
+    private static async Task OwnAsync(RealWindow real, string folder)
+    {
+        const string Title = "Move a blocking sign-in file aside";
+        bool closed = false;
+        string waiting = "";
+        void Closing(object? sender, WindowClosingEventArgs e) { if (!e.Cancel) (closed, e.Cancel) = (true, true); }
+        using var asked = new ManualResetEventSlim();
+        var person = Person(LinuxPersonalRepairChecks.Blocked());
+        person.Change(LinuxPersonalRepairChecks.Aside, computer =>
+        {
+            Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+            {
+                real.Window.Close();
+                waiting = closed ? "It closed." : real.Named<TextBlock>("StatusLabel").Text ?? "";
+                asked.Set();
+            });
+            True(asked.Wait(TimeSpan.FromSeconds(10)), "the window was asked to close");
+            computer.Gone(LinuxPersonalRepairChecks.File);
+        });
+        var helper = Behind(person, new RecordedLinux(), folder);
+        await CheckAsync(real, "Diagnostics", "Sign-in files");
+        real.Click(In(real, Title));
+        // There is only one to pick, so it is picked already.
+        await real.Until(() => Shown(real, "Fix it"), "the look at the only file");
+        real.Click(In(real, "Fix it"));
+        foreach (string part in new[] { "•  .Xauthority", "This is your own, so it needs no password.", "mv ~/.Xauthority.killerbench-old ~/.Xauthority" }) Contains(Texts(real), part, "what a person confirms");
+        True(!Texts(real).Contains("asks for your password", StringComparison.Ordinal), "nothing says that a password is needed");
+        real.Shoot("r16-own");
+        real.Window.Closing += Closing;
+        try
+        {
+            real.Click(In(real, "Fix now"));
+            await Shows(real, "Fixed");
+            Contains(waiting, "Closing after the active operation stops.", "what it says when it is closed halfway");
+            True(closed, "it closes when the repair is done");
+        }
+        finally { real.Window.Closing -= Closing; }
+        Same(0, helper.Asked.Count, "questions for the password for the person's own file");
+        // Whoever closes the window doesn't wait for another look at everything.
+        Contains(Texts(real), "The check didn't run again afterward", "the check after closing");
+
+        // Closing was asked for once. The next repair doesn't close the window again.
+        closed = false;
+        person = Person(LinuxPersonalRepairChecks.Movable());
+        Behind(person, new RecordedLinux(), folder);
+        real.Click(In(real, "Check again"));
+        await real.Until(() => Shown(real, "Fix it"), "the look at the file that came back");
+        real.Window.Closing += Closing;
+        try
+        {
+            real.Click(In(real, "Fix it"));
+            real.Click(In(real, "Fix now"));
+            await Shows(real, "Fixed");
+            True(!closed, "a repair doesn't close the window by itself");
+            // The settings folder belongs to root too, and that isn't for KillerBench to change.
+            Contains(Texts(real), "This one is fixed. The check still finds something else", "what is left");
+        }
+        finally { real.Window.Closing -= Closing; }
+        Recorded(person);
     }
 
     // ---- The computers ----

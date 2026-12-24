@@ -247,7 +247,7 @@ internal static class LinuxHelperChecks
         File.Delete(done);
         // As root there is no password box, so canceling can come between the request and the start.
         (talk, canceled) = await TalkAsync("sleep 1; " + Started + "; sleep 1; echo x > '" + done + "'", stopAfter: 200, passwordBox: false);
-        LinuxSample.Require(!canceled && talk!.GoesOn, "A start that comes a moment later is noticed.");
+        LinuxSample.Require(!canceled && talk is { GoesOn: true }, "A start that comes a moment later is noticed.");
         await Task.Delay(1800);
         LinuxSample.Require(File.Exists(done), "It goes on too.");
         File.Delete(done);

@@ -6,7 +6,7 @@ using KillerBench.Engine.Linux;
 internal static class LinuxPersonalRepairChecks
 {
     internal const string SignIn = "system.sign-in-files-aside";
-    private const string File = "/home/person/.Xauthority", Aside = "mv --no-target-directory --backup=numbered -- " + File + " " + File + ".killerbench-old";
+    internal const string File = "/home/person/.Xauthority", Aside = "mv --no-target-directory --backup=numbered -- " + File + " " + File + ".killerbench-old";
 
     internal static async Task RunAsync(string scratch)
     {
@@ -51,9 +51,9 @@ internal static class LinuxPersonalRepairChecks
     {
         // Root has a home folder too. It isn't the one that this is about.
         var root = new RecordedLinux { IsRoot = true, UserId = 0, Home = "/home/person" }.File("/etc/os-release", LinuxRepairChecks.Trixie).Fact("/home/person", Owner(1000)).Fact(File, Owner(1000));
-        LinuxSample.Require(!LinuxRepairs.IsOffered(LinuxRepairs.Find(SignIn)!, root), "Root isn't offered it.");
+        LinuxSample.Require(LinuxRepairs.Find(SignIn) is { } moves && !LinuxRepairs.IsOffered(moves, root), "Root isn't offered it.");
         var refused = (await Hands(root, folder).AskAsync(await RequestAsync(Blocked()))).Reply;
-        LinuxSample.Require(refused is { Kind: HelperReplyKind.Refused } && refused.Text!.Contains("without sudo", StringComparison.Ordinal), "With sudo it is refused: " + refused?.Text);
+        LinuxSample.Require(refused is { Kind: HelperReplyKind.Refused, Text: { } why } && why.Contains("without sudo", StringComparison.Ordinal), "With sudo it is refused: " + refused?.Text);
         bool taken = false;
         try { HelperRequest.Read("repair", (await RequestAsync(Blocked())).Write()); taken = true; }
         catch (HelperRefusedException) { }
@@ -72,7 +72,7 @@ internal static class LinuxPersonalRepairChecks
         await System.IO.File.WriteAllTextAsync(blocked, "");
         var computer = Blocked().Change(Aside, computer => computer.Gone(File));
         var reply = await RepairAsync(computer, blocked);
-        LinuxSample.Require(reply is { Kind: HelperReplyKind.Refused } && reply.Text!.Contains("record", StringComparison.Ordinal) && !computer.Asked.Contains(Aside), "Without a record nothing is done: " + reply.Text);
+        LinuxSample.Require(reply is { Kind: HelperReplyKind.Refused, Text: { } because } && because.Contains("record", StringComparison.Ordinal) && !computer.Asked.Contains(Aside), "Without a record nothing is done: " + reply.Text);
     }
 
     // The terminal's Ctrl+C comes in the middle. The change is made to its end, looked at and written down.
