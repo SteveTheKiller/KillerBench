@@ -24,7 +24,7 @@ internal static class SearchChecks
         // Headings stand between the rows, and neither the arrow keys nor Enter ever land on one.
         await Search(real, list, "sound");
         // Reports of the checks that ran before in this window come last.
-        Same("Diagnostic areas,Devices,Tools,Sound,Restart sound,Problems,No sound", string.Join(",", Rows(list).TakeWhile(row => row.Title != "Evidence").Select(row => row.Title)), "what \"sound\" finds");
+        Same("Diagnostic areas,Devices,Tools,Sound,Restart sound,Problems,No sound", string.Join(",", Rows(list).TakeWhile(row => row.Title != "Results").Select(row => row.Title)), "what \"sound\" finds");
         var box = real.Named<TextBox>("TitleSearchBox");
         var card = Part<Border>(real, "TitleSearchCard");
         True(Math.Abs(At(card, real).Y - At(box, real).Y - box.Bounds.Height) <= 1, "the list starts right under the box: " + At(card, real) + ", " + At(box, real));

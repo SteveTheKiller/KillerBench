@@ -111,7 +111,7 @@ internal static class RepairPageChecks
         Same("headline", "Fixed", Report(window).ElementAtOrDefault(0));
         Expect(Rows(window).StartsWith("Clear | ", StringComparison.Ordinal), "The row is proven: " + Rows(window));
         Same("nothing is left to fix", "Check again", Buttons(window));
-        Expect(Named<TextBlock>(window, "CoverageLabel").Text.Contains("| 1 repairs run |", StringComparison.Ordinal), "The line below counts the repair: " + Named<TextBlock>(window, "CoverageLabel").Text);
+        Expect(Named<TextBlock>(window, "CoverageLabel").Text.Contains("| Repairs run: 1 |", StringComparison.Ordinal), "The line below counts the repair: " + Named<TextBlock>(window, "CoverageLabel").Text);
         Expect(Tab(window) is { Title: "Assign a drive letter" }, "The report stands under its own tab.");
     }
 

@@ -28,6 +28,11 @@ internal static partial class TextListChecks
     {
         FindsEverySentence();
         string root = Path.Combine(FindRoot(), "Texts");
+        if (Environment.GetEnvironmentVariable("KILLERBENCH_TAKE_TEXTS") is { Length: > 0 } from)
+        {
+            TakeStrings(from, Path.Combine(FindRoot(), "Strings"));
+            TakeSystem(from);
+        }
         var problems = new List<string>();
         var known = new Dictionary<string, Text>(StringComparer.Ordinal);
         foreach (var (part, texts) in new[] { ("Core", Core()), ("Linux", Linux()) })
@@ -43,6 +48,7 @@ internal static partial class TextListChecks
             }
             Compare(Path.Combine(root, part), own, problems);
         }
+        CompareSystem(problems);
         if (problems.Count > 0) throw new InvalidOperationException(problems.Count + " things are wrong with the engines' sentences:" + Environment.NewLine + string.Join(Environment.NewLine, problems.Take(60)));
         Console.WriteLine("PASS: " + known.Count + " sentences of the engines have a key of their own, and every translation has all of them with the right places and plurals.");
     }

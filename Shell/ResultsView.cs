@@ -4,6 +4,7 @@ using System.Windows.Controls;
 using KillerBench.Controls;
 using KillerBench.Engine;
 using KillerBench.Engine.Core.Checks;
+using KillerBench.Services;
 
 namespace KillerBench.Shell;
 
@@ -58,9 +59,14 @@ public partial class MainWindow
         if (actions.Children.Count > 0) host.Children.Add(actions);
         host.Children.Add(confirm);
 
-        if (table.Rows.Count > 0) host.Children.Add(BuildResultsTable(table.Rows, DisplayReportCheckName, detail =>
+        if (table.Rows.Count == 0) return;
+        string Shown(string detail) =>
             result.Kind is WorkflowKind.Profiles or WorkflowKind.BitLocker ? LocalizeBitLockerResultText(LocalizeProfileResultText(detail))
-            : result.Kind == WorkflowKind.AppPackages ? LocalizePackageReviewText(detail) : detail,
+            : result.Kind == WorkflowKind.AppPackages ? LocalizePackageReviewText(detail) : detail;
+        // Most checks answer in English only. The window says so, or it looks as if a translation was forgotten.
+        if (LocaleManager.LanguageTag != "en-US" && table.Rows.Any(row => row.Detail.Length > 0 && Shown(row.Detail) == row.Detail))
+            host.Children.Add(Body(LocalizedText.Get("Str_Results_InEnglish"), 12, new Thickness(0, 0, 0, 6), "MutedTextBrush"));
+        host.Children.Add(BuildResultsTable(table.Rows, DisplayReportCheckName, Shown,
             row => row.Repairs is [var repair] && Enum.TryParse<RepairKind>(repair, out var kind) ? Repairs.Plan(kind).Effects : null));
     }
 

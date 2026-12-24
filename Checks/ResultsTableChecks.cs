@@ -56,7 +56,7 @@ internal static class ResultsTableChecks
                 "Status | Check | Result", "Couldn't check | Alpha service | Neither did this.", "Couldn't check | Delta service | It didn't answer.", "Clear | Zeta service | It runs.");
 
             Shows(window, "nothing wrong", Result([new("Zeta service", CheckState.Clear, "It runs."), new("Epsilon note", CheckState.Information, "Only a note.")]),
-                "Everything checked out", "1 checks passed. Nothing needs fixing.", "Check again",
+                "Everything checked out", "Checks that passed: 1. Nothing needs fixing.", "Check again",
                 "Status | Check | Result", "Clear | Zeta service | It runs.", "Information | Epsilon note | Only a note.");
 
             // What was read before Stop says nothing about the rest.
@@ -70,8 +70,13 @@ internal static class ResultsTableChecks
             Expect(Repairs.IsVerified(proven), "The repair of this example counts as proven.");
             Shows(window, "a repair that worked", Result([new("Alpha service", CheckState.Clear, "It runs.")]) with { Repairs = [proven] },
                 "Fixed", "The fix ran, and the check came back clean afterward.", "Check again", "Status | Check | Result", "Clear | Alpha service | It runs.");
+
+            // What a check of Windows answers is only there in English. In a window that speaks another language, a line above the table says so.
+            SaysEnglish(window, false);
+            LocaleManager.Apply(Locale.De);
+            SaysEnglish(window, true);
         }
-        finally { window.Close(); application.Shutdown(); }
+        finally { LocaleManager.Apply(Locale.EnUS); window.Close(); application.Shutdown(); }
         if (Failures.Count > 0) throw new InvalidOperationException("FAILED:" + Environment.NewLine + string.Join(Environment.NewLine, Failures));
         Console.WriteLine("PASS: the results table has the right verdict, buttons, words and order for every state of a check.");
         return 0;
@@ -93,6 +98,17 @@ internal static class ResultsTableChecks
         // Pointing at a repair says what it would change.
         string[] effects = [.. result.Checks.Where(check => check.Repair is not null).Select(check => Repairs.Plan(check.Repair.GetValueOrDefault()).Effects)];
         Same(what + ", what the repair changes", string.Join(Environment.NewLine, effects), string.Join(Environment.NewLine, table.Children.OfType<TextBlock>().Select(cell => cell.ToolTip).OfType<string>()));
+    }
+
+    private static void SaysEnglish(MainWindow window, bool expected)
+    {
+        var host = new StackPanel();
+        typeof(MainWindow).GetMethod("BuildResultsVerdict", Any)?.Invoke(window, [host, Result([new("Zeta service", CheckState.Clear, "It runs.")]), "Printing", false]);
+        int table = host.Children.IndexOf(host.Children.OfType<Grid>().Single(grid => grid.Tag is "ResultsTable"));
+        string line = Application.Current.TryFindResource("Str_Results_InEnglish") as string ?? "";
+        Expect(line.Length > 0, "There are words that say in which language the results are.");
+        Expect((host.Children[table - 1] is TextBlock above && above.Text == line) == expected, "The line about English results stands above the table: " + expected + ", in " + LocaleManager.LanguageTag + ".");
+        Expect(host.Children.OfType<TextBlock>().Count(text => text.Text == line) == (expected ? 1 : 0), "The line about English results stands there once at most, in " + LocaleManager.LanguageTag + ".");
     }
 
     private static void Same(string what, string expected, string? actual) =>

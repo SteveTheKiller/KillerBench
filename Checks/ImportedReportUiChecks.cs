@@ -29,7 +29,7 @@ internal static class ImportedReportUiChecks
             var pane = (Border)window.FindName("ReportPane");
             if (!pane.IsVisible || !Text(pane).Any(text => text.Contains("0x800F081F", StringComparison.OrdinalIgnoreCase)))
                 throw new Exception("Imported findings did not populate the visible readable report.");
-            var evidenceButton = Buttons(pane).FirstOrDefault(button => Equals(button.Content, "Show evidence"));
+            var evidenceButton = Buttons(pane).FirstOrDefault(button => Equals(button.Content, "Show the lines"));
             if (evidenceButton is null) throw new Exception("Imported readable finding has no evidence navigation.");
             if (verifyScaling) VerifyScale(window, pane, evidenceButton);
             evidenceButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));

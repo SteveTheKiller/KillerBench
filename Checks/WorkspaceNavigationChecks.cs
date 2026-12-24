@@ -432,7 +432,7 @@ internal static class WorkspaceNavigationChecks
         Search("network");
         Require(((System.ComponentModel.ICollectionView)results.ItemsSource).Groups!
             .Cast<System.Windows.Data.CollectionViewGroup>().Select(group => group.Name.ToString())
-            .SequenceEqual(new[] { "Diagnostic areas", "Tools", "Problems", "Evidence" }),
+            .SequenceEqual(new[] { "Diagnostic areas", "Tools", "Problems", "Results" }),
             "One query groups matching diagnostic areas, tools, problems and loaded evidence.");
         results.SelectedItem = FromGroup("Diagnostic areas");
         Enter(results);
@@ -449,7 +449,7 @@ internal static class WorkspaceNavigationChecks
                 Find<CheckBox>(window, "MainAutoRepair").IsChecked == false && !Find<Button>(window, "CancelButton").IsEnabled,
             "A tool search result opens the workflow for review with repair consent off.");
         Search(" network");
-        results.SelectedItem = FromGroup("Evidence");
+        results.SelectedItem = FromGroup("Results");
         Enter(results);
         Settle(window);
         string visible = Find<TextBox>(window, "EvidenceBox").Text;

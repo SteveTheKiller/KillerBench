@@ -1869,7 +1869,7 @@ internal static class Program
                         choices.UnselectAll();
                         choices.SelectedItems.Add(choices.Items.Cast<RepairRecipe>().Single(recipe => recipe.Id == "windows.system-files"));
                         window.UpdateLayout();
-                        Require(((TextBlock)window.FindName("RecipeSelectionSummary")).Text.StartsWith("1 selected; 2 checks") &&
+                        Require(((TextBlock)window.FindName("RecipeSelectionSummary")).Text.StartsWith("Selected: 1. Together with the checks these need: 2.", StringComparison.Ordinal) &&
                             ((CheckBox)window.FindName("MainAutoRepair")).IsChecked != true, "Advanced selection explains prerequisites and leaves repairs off");
                         var effects = (TextBlock)window.FindName("RecipeEffectsSummary");
                         string unrelated = Repairs.Plan(RepairKind.PrintQueues).Effects;
@@ -2349,14 +2349,14 @@ internal static class Program
             advanced.IsExpanded = false;
             ((Button)window.FindName("DemoButton")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             for (int attempt = 0; attempt < 30 && ((TextBlock)window.FindName("EvidenceTitle")).Text != "CBS.log"; attempt++) Pump();
-            int demoFindings = FindButtons((StackPanel)window.FindName("ReportContent")).Count(b => Equals(b.Content, "Show evidence"));
+            int demoFindings = FindButtons((StackPanel)window.FindName("ReportContent")).Count(b => Equals(b.Content, "Show the lines"));
             bool reportShown = ((Border)window.FindName("ReportPane")).IsVisible;
             Require(demoFindings == 2 && reportShown,
                 $"Demo import visibly populates two findings (found {demoFindings}, report pane visible: {reportShown}, evidence title: {((TextBlock)window.FindName("EvidenceTitle")).Text})");
             Require(((StackPanel)window.FindName("FindingsPanel")).Visibility == Visibility.Visible, "Findings opens after import");
             window.UpdateLayout();
             var findingCards = (StackPanel)window.FindName("ReportContent");
-            Require(FindButtons(findingCards).Count(b => Equals(b.Content, "Show evidence")) == 2, "One evidence action per finding");
+            Require(FindButtons(findingCards).Count(b => Equals(b.Content, "Show the lines")) == 2, "One evidence action per finding");
             FindButtons(findingCards).Single(b => Equals(b.Tag, "KB-CBS-001")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             Require(text.SelectedText.Contains("0x800f081f"), "Finding opens and selects original evidence line");
             find.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
@@ -2372,7 +2372,7 @@ internal static class Program
             ((Button)window.FindName("OpenButton")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             for (int attempt = 0; attempt < 60 && ((TextBlock)window.FindName("EvidenceTitle")).Text != "installer-actions.log"; attempt++) Pump();
             Require(((TextBlock)window.FindName("EvidenceTitle")).Text == "installer-actions.log" &&
-                FindButtons((StackPanel)window.FindName("ReportContent")).Count(b => Equals(b.Content, "Show evidence")) == 2, "MSI import populates action and main-engine findings");
+                FindButtons((StackPanel)window.FindName("ReportContent")).Count(b => Equals(b.Content, "Show the lines")) == 2, "MSI import populates action and main-engine findings");
             window.UpdateLayout();
             FindButtons(findingCards).Single(b => Equals(b.Tag, "KB-MSI-ACTION")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             Require(text.SelectedText.Contains("InstallFiles. Return value 3.") && text.Text.Contains("Synthetic package context"),
@@ -2391,7 +2391,7 @@ internal static class Program
             Require(((TextBlock)window.FindName("EvidenceTitle")).Text == "Windows Update capture", "Saved capture opens through app workflow");
             Require(window.SaveCaptureEnabled, "Capture save available");
             var captureFindings = (StackPanel)window.FindName("FindingCards");
-            Require(FindButtons(captureFindings).Count(b => Equals(b.Content, "Show evidence")) == 2, "Capture overview groups CBS and event findings");
+            Require(FindButtons(captureFindings).Count(b => Equals(b.Content, "Show the lines")) == 2, "Capture overview groups CBS and event findings");
             FindButtons(captureFindings).Single(b => Equals(b.Tag, "KB-CBS-001")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             Require(text.SelectedText.Contains("0x800f081f"), "Capture finding selects the correct source line");
             ((ListBox)window.FindName("SourcesList")).SelectedIndex = ((ListBox)window.FindName("SourcesList")).Items.Count - 1;
@@ -2433,7 +2433,7 @@ internal static class Program
             Require(((StackPanel)window.FindName("MaceSettings")).Visibility == Visibility.Visible &&
                 !maceRemoval.IsEnabled && Equals(maceRemoval.Content, "REMOVE SELECTED PACKAGE") &&
                 ((CheckBox)window.FindName("MacePackageRemovalConsent")).IsChecked != true &&
-                (maceRemoval.ToolTip?.ToString()?.Contains("second confirmation") ?? false),
+                (maceRemoval.ToolTip?.ToString()?.Contains("agree here and once more", StringComparison.Ordinal) ?? false),
                 "Microsoft app removal keeps package removal as a separate disabled control until review, consent, and final confirmation");
             mainChoices.SelectedItem = WorkflowCatalog.All.Single(definition => definition.Kind == WorkflowKind.WindowsUpdate);
             Pump();
@@ -2460,7 +2460,7 @@ internal static class Program
                 [new("Example service", CheckState.Attention, "Service needs review")], [], "fixture-journal.json");
             typeof(KillerBench.Shell.MainWindow).GetMethod("RegisterWorkflowResult", flags)!.Invoke(window, [completedWorkflow, "Focused service review", false]);
             var outcomeLabel = (TextBlock)window.FindName("CoverageLabel");
-            Require(outcomeLabel.Text.Contains("Needs attention | 1 checks | 0 repairs run") && !outcomeLabel.Text.Contains("0 findings"),
+            Require(outcomeLabel.Text.Contains("Needs attention | Checks: 1 | Repairs run: 0") && !outcomeLabel.Text.Contains("0 findings"),
                 "Workflow result summary uses recorded checks instead of log-rule findings: " + outcomeLabel.Text);
             Require(window.FindName("ReportPane") is Border { Visibility: Visibility.Visible } &&
                 window.FindName("StartGuide") is TextBlock { Visibility: Visibility.Collapsed } &&
@@ -2476,7 +2476,7 @@ internal static class Program
                 "Console retains the raw live output after a report is created");
             ((TextBox)window.FindName("SearchBox")).Text = "no matching report text";
             typeof(KillerBench.Shell.MainWindow).GetMethod("ShowEvidence", flags)!.Invoke(window, null);
-            Require(outcomeLabel.Text.Contains("Needs attention") && outcomeLabel.Text.Contains("0 report lines shown"),
+            Require(outcomeLabel.Text.Contains("Needs attention") && outcomeLabel.Text.Contains("Report lines shown: 0"),
                 "Filtering does not replace the recorded workflow outcome");
             ((TextBox)window.FindName("SearchBox")).Clear();
             typeof(KillerBench.Shell.MainWindow).GetMethod("ShowEvidence", flags)!.Invoke(window, null);
@@ -2623,11 +2623,11 @@ internal static class Program
             Require(!FindButtons(window).Any(button => Equals(button.Content, "Review maintenance options")),
                 "A full scan report does not send attention findings to Maintenance > Cleanup");
             // A check with no repair hides the auto-repair box instead of graying it out.
-            typeof(KillerBench.Shell.MainWindow).GetMethod("OpenAreaTool", flags)!.Invoke(window, [WorkflowKind.Cleanup]);
+            BenchWindow.Invoke(window, "OpenCheck", WorkflowKind.Cleanup);
             Pump();
             Require(window.FindName("MainAutoRepair") is CheckBox { Visibility: Visibility.Collapsed },
                 "Cleanup, which has no repair, shows no auto-repair box");
-            typeof(KillerBench.Shell.MainWindow).GetMethod("OpenAreaTool", flags)!.Invoke(window, [WorkflowKind.Wmi]);
+            BenchWindow.Invoke(window, "OpenCheck", WorkflowKind.Wmi);
             Pump();
             Require(window.FindName("MainAutoRepair") is CheckBox { Visibility: Visibility.Visible, IsEnabled: true },
                 "WMI repository, which has a repair, shows an enabled auto-repair box");

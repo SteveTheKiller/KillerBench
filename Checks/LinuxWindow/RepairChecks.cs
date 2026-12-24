@@ -84,7 +84,7 @@ internal static class RepairChecks
         Same(1, root.Asked.Count(command => command == LinuxRepairChecks.Switch), "how often it was done");
         Contains(Texts(real), "a time server answered after the service was switched on", "what was proven");
         Contains(Texts(real), "The clock is right and is kept right automatically.", "the check that ran again");
-        Contains(real.Named<TextBlock>("CoverageLabel").Text ?? "", " 1 repairs run ", "the line at the bottom");
+        Contains(real.Named<TextBlock>("CoverageLabel").Text ?? "", " Repairs run: 1 ", "the line at the bottom");
         True(!Shown(real, "Fix it"), "what is fixed isn't offered again");
         Same("Clear", Tone(real, "Network"), "the network's color on Home afterward");
         True(!Newest(real).Raw.Contains("Nothing was changed", StringComparison.OrdinalIgnoreCase), "the saved report doesn't deny it: " + Newest(real).Raw);
@@ -171,7 +171,7 @@ internal static class RepairChecks
         box.End = HelperEnd.Dismissed;
         await FixAsync("Stopped");
         Contains(Texts(real), "No password was entered, so nothing was changed.", "a closed password box");
-        Contains(real.Named<TextBlock>("CoverageLabel").Text ?? "", " 0 repairs run ", "the line at the bottom after a closed password box");
+        Contains(real.Named<TextBlock>("CoverageLabel").Text ?? "", " Repairs run: 0 ", "the line at the bottom after a closed password box");
         real.Shoot("r8-dismissed");
         box.End = HelperEnd.NotAllowed;
         await FixAsync("Stopped");
@@ -267,7 +267,7 @@ internal static class RepairChecks
         await Shows(real, "Repair available");
         await FixAsync("This repair is still open from before");
         Same(1, root.Asked.Count(command => command == LinuxRepairChecks.Switch), "changes while the record is open");
-        Contains(real.Named<TextBlock>("CoverageLabel").Text ?? "", " 0 repairs run ", "the line at the bottom while the record is open");
+        Contains(real.Named<TextBlock>("CoverageLabel").Text ?? "", " Repairs run: 0 ", "the line at the bottom while the record is open");
         real.Click(In(real, Records));
         Same(2, real.Named<ListBox>("WorkspaceNavigation").SelectedIndex, "the page with the unfinished repairs");
     }

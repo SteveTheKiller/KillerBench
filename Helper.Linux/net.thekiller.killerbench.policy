@@ -8,7 +8,61 @@
   <icon_name>killerbench</icon_name>
   <action id="net.thekiller.killerbench.look">
     <description>Look at this computer as root with KillerBench</description>
+    <description xml:lang="ar">الاطلاع على هذا الكمبيوتر بصلاحيات المسؤول (root) باستخدام KillerBench</description>
+    <description xml:lang="bn">KillerBench দিয়ে root হিসেবে এই কম্পিউটার দেখুন</description>
+    <description xml:lang="cs">Prohlédnout tento počítač jako root pomocí KillerBench</description>
+    <description xml:lang="de">Diesen Computer mit KillerBench als root ansehen</description>
+    <description xml:lang="es">Mirar este equipo como root con KillerBench</description>
+    <description xml:lang="fa">نگاه کردن به این رایانه با دسترسی root با KillerBench</description>
+    <description xml:lang="fr">Examiner cet ordinateur en tant que root avec KillerBench</description>
+    <description xml:lang="he">בדיקת המחשב הזה כ-root באמצעות KillerBench</description>
+    <description xml:lang="hi">KillerBench से इस कंप्यूटर को root के रूप में देखें</description>
+    <description xml:lang="hu">A számítógép átnézése rootként a KillerBench programmal</description>
+    <description xml:lang="id">Periksa komputer ini sebagai root dengan KillerBench</description>
+    <description xml:lang="it">Guardare questo computer come root con KillerBench</description>
+    <description xml:lang="ja">KillerBench で root としてこのコンピューターを調べる</description>
+    <description xml:lang="kk">Бұл компьютерді KillerBench арқылы root ретінде қарау</description>
+    <description xml:lang="ko">KillerBench로 이 컴퓨터를 root 권한으로 살펴보기</description>
+    <description xml:lang="nb">Se på denne datamaskinen som root med KillerBench</description>
+    <description xml:lang="pl">Obejrzyj ten komputer jako root za pomocą KillerBench</description>
+    <description xml:lang="pt_BR">Examinar este computador como root com o KillerBench</description>
+    <description xml:lang="ru">Осмотреть этот компьютер от имени root с помощью KillerBench</description>
+    <description xml:lang="sl">Preglej ta računalnik kot root s programom KillerBench</description>
+    <description xml:lang="sv">Titta på den här datorn som root med KillerBench</description>
+    <description xml:lang="tr">Bu bilgisayara KillerBench ile root olarak bak</description>
+    <description xml:lang="uk">Переглянути цей комп'ютер із правами root за допомогою KillerBench</description>
+    <description xml:lang="ur">KillerBench کے ساتھ اس کمپیوٹر کو root کے طور پر دیکھیں</description>
+    <description xml:lang="vi">Xem máy tính này với quyền root bằng KillerBench</description>
+    <description xml:lang="zh_CN">使用 KillerBench 以 root 身份查看此计算机</description>
+    <description xml:lang="zh_TW">用 KillerBench 以 root 身分查看這台電腦</description>
     <message>KillerBench wants to read protected logs and settings. It repairs nothing.</message>
+    <message xml:lang="ar">يريد KillerBench قراءة سجلات وإعدادات محمية. ولن يُصلح شيئًا.</message>
+    <message xml:lang="bn">KillerBench সুরক্ষিত লগ ও সেটিংস পড়তে চায়। এটি কিছুই মেরামত করে না।</message>
+    <message xml:lang="cs">KillerBench chce číst chráněné protokoly a nastavení. Nic neopravuje.</message>
+    <message xml:lang="de">KillerBench möchte geschützte Protokolle und Einstellungen lesen. Es repariert nichts.</message>
+    <message xml:lang="es">KillerBench quiere leer registros y ajustes protegidos. No repara nada.</message>
+    <message xml:lang="fa">KillerBench می‌خواهد گزارش‌های رویداد و تنظیمات محافظت‌شده را بخواند. چیزی را تعمیر نمی‌کند.</message>
+    <message xml:lang="fr">KillerBench veut lire des journaux et des réglages protégés. Il ne répare rien.</message>
+    <message xml:lang="he">KillerBench רוצה לקרוא יומנים והגדרות מוגנים. הוא לא מתקן שום דבר.</message>
+    <message xml:lang="hi">KillerBench सुरक्षित लॉग और सेटिंग पढ़ना चाहता है। यह किसी चीज़ की मरम्मत नहीं करता।</message>
+    <message xml:lang="hu">A KillerBench védett naplókat és beállításokat szeretne olvasni. Semmit sem javít.</message>
+    <message xml:lang="id">KillerBench ingin membaca log dan pengaturan yang dilindungi. Tidak ada yang diperbaikinya.</message>
+    <message xml:lang="it">KillerBench vuole leggere registri e impostazioni protetti. Non ripara nulla.</message>
+    <message xml:lang="ja">KillerBench は保護されたログと設定を読み取ろうとしています。何も修復しません。</message>
+    <message xml:lang="kk">KillerBench қорғалған журналдар мен параметрлерді оқығысы келеді. Ол ештеңені жөндемейді.</message>
+    <message xml:lang="ko">KillerBench가 보호된 로그와 설정을 읽으려고 합니다. 아무것도 복구하지 않습니다.</message>
+    <message xml:lang="nb">KillerBench vil lese beskyttede logger og innstillinger. Ingenting repareres.</message>
+    <message xml:lang="pl">KillerBench chce odczytać chronione dzienniki i ustawienia. Niczego nie naprawia.</message>
+    <message xml:lang="pt_BR">O KillerBench quer ler logs e configurações protegidos. Ele não repara nada.</message>
+    <message xml:lang="ru">KillerBench хочет прочитать защищённые журналы и настройки. Он ничего не исправляет.</message>
+    <message xml:lang="sl">KillerBench želi prebrati zaščitene dnevnike in nastavitve. Ničesar ne popravi.</message>
+    <message xml:lang="sv">KillerBench vill läsa skyddade loggar och inställningar. Ingenting repareras.</message>
+    <message xml:lang="tr">KillerBench korumalı günlükleri ve ayarları okumak istiyor. Hiçbir şeyi onarmaz.</message>
+    <message xml:lang="uk">KillerBench хоче прочитати захищені журнали та налаштування. Він нічого не виправляє.</message>
+    <message xml:lang="ur">KillerBench محفوظ رکھے گئے لاگز اور ترتیبات پڑھنا چاہتا ہے۔ یہ کسی چیز کی مرمت نہیں کرتا۔</message>
+    <message xml:lang="vi">KillerBench muốn đọc các nhật ký và cài đặt được bảo vệ. Nó không sửa gì cả.</message>
+    <message xml:lang="zh_CN">KillerBench 想读取受保护的日志和设置。它不会修复任何内容。</message>
+    <message xml:lang="zh_TW">KillerBench 要讀取受保護的記錄檔和設定。它不會修復任何東西。</message>
     <defaults>
       <allow_any>auth_admin</allow_any>
       <allow_inactive>auth_admin</allow_inactive>
@@ -19,7 +73,61 @@
   </action>
   <action id="net.thekiller.killerbench.repair">
     <description>Repair this computer with KillerBench</description>
+    <description xml:lang="ar">إصلاح هذا الكمبيوتر باستخدام KillerBench</description>
+    <description xml:lang="bn">KillerBench দিয়ে এই কম্পিউটার মেরামত করুন</description>
+    <description xml:lang="cs">Opravit tento počítač pomocí KillerBench</description>
+    <description xml:lang="de">Diesen Computer mit KillerBench reparieren</description>
+    <description xml:lang="es">Reparar este equipo con KillerBench</description>
+    <description xml:lang="fa">تعمیر این رایانه با KillerBench</description>
+    <description xml:lang="fr">Réparer cet ordinateur avec KillerBench</description>
+    <description xml:lang="he">תיקון המחשב הזה באמצעות KillerBench</description>
+    <description xml:lang="hi">KillerBench से इस कंप्यूटर की मरम्मत करें</description>
+    <description xml:lang="hu">A számítógép javítása a KillerBench programmal</description>
+    <description xml:lang="id">Perbaiki komputer ini dengan KillerBench</description>
+    <description xml:lang="it">Riparare questo computer con KillerBench</description>
+    <description xml:lang="ja">KillerBench でこのコンピューターを修復する</description>
+    <description xml:lang="kk">Бұл компьютерді KillerBench арқылы жөндеу</description>
+    <description xml:lang="ko">KillerBench로 이 컴퓨터 복구하기</description>
+    <description xml:lang="nb">Reparer denne datamaskinen med KillerBench</description>
+    <description xml:lang="pl">Napraw ten komputer za pomocą KillerBench</description>
+    <description xml:lang="pt_BR">Reparar este computador com o KillerBench</description>
+    <description xml:lang="ru">Исправить этот компьютер с помощью KillerBench</description>
+    <description xml:lang="sl">Popravi ta računalnik s programom KillerBench</description>
+    <description xml:lang="sv">Reparera den här datorn med KillerBench</description>
+    <description xml:lang="tr">Bu bilgisayarı KillerBench ile onar</description>
+    <description xml:lang="uk">Виправити цей комп'ютер за допомогою KillerBench</description>
+    <description xml:lang="ur">KillerBench کے ساتھ اس کمپیوٹر کی مرمت کریں</description>
+    <description xml:lang="vi">Sửa máy tính này bằng KillerBench</description>
+    <description xml:lang="zh_CN">使用 KillerBench 修复此计算机</description>
+    <description xml:lang="zh_TW">用 KillerBench 修復這台電腦</description>
     <message>KillerBench wants to change this computer, as you confirmed it.</message>
+    <message xml:lang="ar">يريد KillerBench تغيير هذا الكمبيوتر، كما أكدت.</message>
+    <message xml:lang="bn">আপনি যেভাবে নিশ্চিত করেছেন, KillerBench সেভাবে এই কম্পিউটার বদলাতে চায়।</message>
+    <message xml:lang="cs">KillerBench chce změnit tento počítač tak, jak jste to potvrdili.</message>
+    <message xml:lang="de">KillerBench möchte diesen Computer so ändern, wie Sie es bestätigt haben.</message>
+    <message xml:lang="es">KillerBench quiere cambiar este equipo, tal como lo confirmaste.</message>
+    <message xml:lang="fa">KillerBench می‌خواهد این رایانه را همان‌طور که تأیید کردید تغییر دهد.</message>
+    <message xml:lang="fr">KillerBench veut modifier cet ordinateur, comme vous l’avez confirmé.</message>
+    <message xml:lang="he">KillerBench רוצה לשנות את המחשב הזה, כפי שאישרת.</message>
+    <message xml:lang="hi">KillerBench इस कंप्यूटर को वैसे बदलना चाहता है, जैसे आपने पुष्टि की थी।</message>
+    <message xml:lang="hu">A KillerBench módosítani szeretné ezt a számítógépet, ahogyan Ön megerősítette.</message>
+    <message xml:lang="id">KillerBench ingin mengubah komputer ini, sesuai yang Anda konfirmasi.</message>
+    <message xml:lang="it">KillerBench vuole modificare questo computer, come hai confermato.</message>
+    <message xml:lang="ja">KillerBench は、ご自身が承認したとおりにこのコンピューターを変更しようとしています。</message>
+    <message xml:lang="kk">KillerBench бұл компьютерді өзіңіз растағандай өзгерткісі келеді.</message>
+    <message xml:lang="ko">KillerBench가 확인하신 대로 이 컴퓨터를 변경하려고 합니다.</message>
+    <message xml:lang="nb">KillerBench vil endre denne datamaskinen, slik du bekreftet.</message>
+    <message xml:lang="pl">KillerBench chce zmienić ten komputer zgodnie z Twoim potwierdzeniem.</message>
+    <message xml:lang="pt_BR">O KillerBench quer alterar este computador, da forma que você confirmou.</message>
+    <message xml:lang="ru">KillerBench хочет изменить этот компьютер так, как вы это подтвердили.</message>
+    <message xml:lang="sl">KillerBench želi spremeniti ta računalnik, kot ste potrdili.</message>
+    <message xml:lang="sv">KillerBench vill ändra den här datorn, så som du har bekräftat.</message>
+    <message xml:lang="tr">KillerBench, onayladığınız şekilde bu bilgisayarı değiştirmek istiyor.</message>
+    <message xml:lang="uk">KillerBench хоче змінити цей комп'ютер так, як ви це підтвердили.</message>
+    <message xml:lang="ur">KillerBench اس کمپیوٹر کو اسی طرح بدلنا چاہتا ہے جیسے آپ نے تصدیق کی تھی۔</message>
+    <message xml:lang="vi">KillerBench muốn thay đổi máy tính này, đúng như bạn đã xác nhận.</message>
+    <message xml:lang="zh_CN">KillerBench 想按你确认的内容更改此计算机。</message>
+    <message xml:lang="zh_TW">KillerBench 要依照你確認的內容變更這台電腦。</message>
     <defaults>
       <allow_any>auth_admin</allow_any>
       <allow_inactive>auth_admin</allow_inactive>
