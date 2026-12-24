@@ -42,6 +42,10 @@ internal static class ScanChecks
 
         // One check has a page of its own, with a sentence about it.
         real.Click(Row(real.Named<ListBox>("CategoryList"), "Storage"));
+        var tab = (Control)real.Named<ListBox>("CheckTabs").ContainerFromIndex(0)!;
+        True(tab.GetVisualDescendants().OfType<TextBlock>().Single(text => text.Name == "TabIcon").IsVisible, "the area's tab has its icon");
+        True(!tab.GetVisualDescendants().OfType<Button>().Single().IsVisible, "the area's tab can't be closed");
+        Same("Startup: Startup files, the boot menu, Secure Boot, and how the last shutdown went.", ToolTip.GetTip(Row(map, "Startup"))?.ToString(), "what the power supply says");
         real.Shoot("6-area");
         real.Click(Button(real, "Drive health"));
         Contains(string.Join("\n", real.Named<StackPanel>("PageBody").GetVisualDescendants().OfType<TextBlock>().Select(text => text.Text)), "Asks every drive how healthy it is.", "the check's sentence");

@@ -20,6 +20,7 @@ def named(e,name):
     return next((x for x in e.getElementsByTagName('*') if x.getAttribute('x:Name')==name),None)
 def drop(e):
     e.parentNode.removeChild(e); w.hand['only on Windows']+=1
+TAB_STATES={'{Binding IsArea}':'Area','{Binding IsRunning}':'Running'}
 def own_template(e):
     """A style with a template of its own drops the one it is based on, and in WPF the triggers go with it. Here they would stay and
     color the row anyway. So such a style takes over the plain setters and isn't based on anything."""
@@ -52,6 +53,8 @@ def page(e):
             # A native build has to know what the selected thing is.
             elif v=='{Binding SelectedItem.Title, ElementName=CheckTabs}': x.setAttribute(a,'{Binding ((bench:CheckTab)SelectedItem).Title, ElementName=CheckTabs}')
             elif v in FACE: x.setAttribute(a,FACE[v])
+        # A tab can be the area's own and can be running. Both would become one class, so each gets a name that Areas.Linux.cs sets.
+        if x.tagName=='DataTrigger' and x.getAttribute('Binding') in TAB_STATES: x.setAttribute('Value',TAB_STATES[x.getAttribute('Binding')])
         # Contrast shows as the Black theme here, so its own colors aren't needed.
         if x.tagName=='Trigger' and x.getAttribute('Property')=='a11y:HighContrastResources.IsActive': drop(x)
         # The window tells the drawing which part each row is, because a style can only set a property whose type it knows.
@@ -61,6 +64,9 @@ def page(e):
     # Windows can open a saved workflow in History. Here it has this session's results.
     for x in e.getElementsByTagName('TextBlock'):
         if x.getAttribute('Text')=='{DynamicResource Str_Workspace_HistoryHint}': x.setAttribute('Text','Results from this session. They show how things were when they were checked.')
+    # Nobody guesses that the power supply stands for starting up, so a part of the machine says what it checks.
+    for x in named(e,'SystemAreas').getElementsByTagName('Setter'):
+        if x.getAttribute('Property')=='ToolTip': x.setAttribute('Value','{Binding Hint}')
     # The translator gives Consolas the interface's font. Raw output has columns, so MainWindow.Linux.cs gives these two a fixed width.
     for name in('EvidenceBox','ActivityLog'): named(e,name).removeAttribute('FontFamily')
     box=named(e,'EvidenceBox');box.setAttribute('ScrollViewer.HorizontalScrollBarVisibility',box.getAttribute('HorizontalScrollBarVisibility')); box.removeAttribute('HorizontalScrollBarVisibility')

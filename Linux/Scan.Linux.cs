@@ -134,9 +134,16 @@ public partial class MainWindow
 
     private void MarkRunningCheckTab(bool running)
     {
-        if (runningCheckTab is not null) runningCheckTab.IsRunning = false;
+        Mark(runningCheckTab, false);
         runningCheckTab = running ? checkTabs.FirstOrDefault(tab => tab.Key == runningKey) : null;
-        if (runningCheckTab is not null) runningCheckTab.IsRunning = true;
+        Mark(runningCheckTab, true);
+
+        void Mark(CheckTab? tab, bool runs)
+        {
+            if (tab is null) return;
+            tab.IsRunning = runs;
+            ShowTabState(CheckTabs.ContainerFromItem(tab));
+        }
     }
 
     private void AppendOutput(string line)

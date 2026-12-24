@@ -34,6 +34,8 @@ public sealed class ToolCategory(string id, string name, string title, char glyp
         "Devices" => "Drivers, firmware updates, printers, sound, battery and temperature.",
         _ => "Memory, crashes, hardware errors, the size of the logs, sign-in files and encryption."
     };
+    /// <summary>What a part of the machine says about itself on Home.</summary>
+    public string Hint => Title + ": " + Description;
     public string Icon { get; } = glyph.ToString();
     public IReadOnlyList<BenchTool> Tools { get; } = [.. LinuxChecks.All.Where(check => check.Area == name).Select(check => new BenchTool(check.Id, check.Title))];
     /// <summary>What a look at the whole area runs. The checks that take minutes run only when someone starts them by name.</summary>
@@ -124,15 +126,25 @@ public partial class MainWindow
         SystemAreas.ContainerPrepared += (_, e) =>
         {
             MachineMapPanel.SetPart(e.Container, ToolCategories[e.Index].Id);
-            e.Container.ClipToBounds = false;   // its glow, badge and tag reach over its edge, as they may in WPF
+            Avalonia.Automation.AutomationProperties.SetHelpText(e.Container, ToolCategories[e.Index].Description);
+            e.Container.ClipToBounds = false;  // its glow, badge and tag reach over its edge, as they may in WPF
             ShowPartState(ToolCategories[e.Index]);
         };
         foreach (var area in ToolCategories) area.PropertyChanged += (_, _) => ShowPartState(area);
+        CheckTabs.ContainerPrepared += (_, e) => ShowTabState(e.Container);
         SystemAreas.PreviewMouseLeftButtonDown += OnMachinePartDown;
         SystemAreas.ItemsSource = ToolCategories;
         SystemAreas.SelectedIndex = 0;
         OverviewScroll.LayoutUpdated += (_, _) => FitSystemMap();
         RefreshSessionHistory();
+    }
+
+    /// <summary>The area's own tab has its icon and can't be closed, and a running check's title has the accent color.</summary>
+    private void ShowTabState(Avalonia.Controls.Control? row)
+    {
+        if (row?.DataContext is not CheckTab tab) return;
+        row.Classes.Set("v-Area", tab.IsArea);
+        row.Classes.Set("v-Running", tab.IsRunning);
     }
 
     /// <summary>Gives a part of the machine the look of its result: color, badge, demo tag, and a pulse while its check runs.
@@ -141,7 +153,7 @@ public partial class MainWindow
     {
         if (SystemAreas.ContainerFromItem(area) is not ListBoxItem part) return;
         Wpf.SetSwitch(part, area.Tone);
-        Wpf.SetOn(part, area.IsRunning);
+        part.Classes.Set("v-Running", area.IsRunning);
         part.Classes.Set("demo", area.IsDemo);
         part.ApplyTemplate();
         if (part.GetVisualDescendants().OfType<Avalonia.Controls.Border>().FirstOrDefault(border => border.Name == "PartGlow") is not { } glow) return;
