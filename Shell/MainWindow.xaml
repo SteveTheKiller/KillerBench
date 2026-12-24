@@ -36,11 +36,17 @@
         <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
         <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBoxItem"><Border Padding="{TemplateBinding Padding}" Background="Transparent"><ContentPresenter/></Border></ControlTemplate></Setter.Value></Setter>
       </Style>
-      <Style x:Key="SmallHeading" TargetType="TextBlock">
-        <Setter Property="Foreground" Value="{DynamicResource SmallHeadingBrush}"/>
+      <!-- A page's title and headings, and the glyph beside a title. A Windows contrast theme replaces PrimaryBrush and not their color. -->
+      <Style x:Key="PageHeading" TargetType="TextBlock">
+        <Setter Property="Foreground" Value="{DynamicResource PageHeadingBrush}"/>
         <Style.Triggers>
-          <!-- A Windows contrast theme replaces PrimaryBrush and not this color. -->
           <Trigger Property="a11y:HighContrastResources.IsActive" Value="True"><Setter Property="Foreground" Value="{DynamicResource PrimaryBrush}"/></Trigger>
+        </Style.Triggers>
+      </Style>
+      <Style x:Key="PageGlyph" TargetType="icons:AreaIllustration">
+        <Setter Property="Stroke" Value="{DynamicResource PageHeadingBrush}"/>
+        <Style.Triggers>
+          <Trigger Property="a11y:HighContrastResources.IsActive" Value="True"><Setter Property="Stroke" Value="{DynamicResource PrimaryBrush}"/></Trigger>
         </Style.Triggers>
       </Style>
       <!-- Sidebar tab: the same face as an area's, so Home, the areas and History read as one column of tabs. -->
@@ -295,7 +301,7 @@
                     <!-- Home asks what's wrong; the machine below is the answer. Each problem part runs its check when clicked. -->
                     <TextBlock x:Name="SymptomQuestion" Text="{DynamicResource Str_Guided_Title}" FontFamily="{DynamicResource HeadingFont}" FontSize="24" FontWeight="SemiBold" TextWrapping="Wrap"/>
                     <TextBlock x:Name="SymptomHint" Text="{DynamicResource Str_Workspace_MapHint}" FontSize="14" TextWrapping="Wrap" Margin="0,2,0,8"/>
-                    <TextBlock x:Name="OverviewHeadline" Visibility="Collapsed" Text="{DynamicResource Str_Workspace_SystemMap}" FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryBrush}" TextWrapping="Wrap"/>
+                    <TextBlock x:Name="OverviewHeadline" Visibility="Collapsed" Text="{DynamicResource Str_Workspace_SystemMap}" FontSize="18" FontWeight="SemiBold" Style="{StaticResource PageHeading}" TextWrapping="Wrap"/>
                     <TextBlock x:Name="OverviewDetail" Visibility="Collapsed" Text="{DynamicResource Str_Workspace_MapHint}" FontSize="12" Foreground="{DynamicResource MutedTextBrush}" TextWrapping="Wrap" Margin="0,2,0,6"/>
                     <WrapPanel x:Name="OverviewChips" Visibility="Collapsed"/>
                     <!-- The problem list stays for the search and shortcut paths; on Home the machine parts are the buttons. -->
@@ -384,9 +390,9 @@
               <!-- Same page header as the area pages: icon, title, one muted line, actions on the right. -->
               <Grid x:Name="HistoryHeader" Margin="0,0,0,12" MinHeight="48">
                 <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                <icons:AreaIllustration x:Name="HistoryArt" Id="History" Stroke="{DynamicResource PrimaryBrush}" Width="44" Height="44" Margin="0,0,12,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
+                <icons:AreaIllustration x:Name="HistoryArt" Id="History" Style="{StaticResource PageGlyph}" Width="44" Height="44" Margin="0,0,12,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                  <TextBlock Text="{DynamicResource Str_Workspace_History}" FontWeight="SemiBold" FontSize="18" Foreground="{DynamicResource PrimaryBrush}" Margin="0,0,0,2"/>
+                  <TextBlock x:Name="HistoryTitle" Text="{DynamicResource Str_Workspace_History}" FontWeight="SemiBold" FontSize="18" Style="{StaticResource PageHeading}" Margin="0,0,0,2"/>
                   <TextBlock Text="{DynamicResource Str_Workspace_HistoryHint}" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource MutedTextBrush}"/>
                 </StackPanel>
                 <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
@@ -478,9 +484,9 @@
             <!-- Page header, the same on every page: icon, title, one muted line, actions on the right. -->
             <Grid Margin="0,0,0,12" MinHeight="48">
               <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-              <icons:AreaIllustration x:Name="ToolArt" Id="Diagnostics" Stroke="{DynamicResource PrimaryBrush}" Width="44" Height="44" Margin="0,0,12,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
+              <icons:AreaIllustration x:Name="ToolArt" Id="Diagnostics" Style="{StaticResource PageGlyph}" Width="44" Height="44" Margin="0,0,12,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
               <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                <TextBlock x:Name="CategoryTitle" Text="{DynamicResource Str_Shell_Diagnostics}" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryBrush}" FontSize="18" Margin="0,0,0,2"/>
+                <TextBlock x:Name="CategoryTitle" Text="{DynamicResource Str_Shell_Diagnostics}" FontWeight="SemiBold" Style="{StaticResource PageHeading}" FontSize="18" Margin="0,0,0,2"/>
                 <TextBlock x:Name="CategoryDescription" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource MutedTextBrush}"/>
               </StackPanel>
               <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
@@ -1383,10 +1389,10 @@
               <!-- An area summary uses the page header shape: art, title and state, with All tools on the right. -->
               <Button x:Name="ReviewAreaButton" DockPanel.Dock="Right" Content="{DynamicResource Str_Area_AllTools}" Style="{StaticResource OutlineButton}" Click="OnReviewArea" MinWidth="110" Margin="8,0,0,0" VerticalAlignment="Center" Visibility="Collapsed"/>
               <DockPanel x:Name="AreaHeaderBlock" Visibility="Collapsed" VerticalAlignment="Center">
-                <icons:AreaIllustration x:Name="SelectedAreaArt" Width="44" Height="44" Stroke="{DynamicResource PrimaryBrush}" DockPanel.Dock="Left" Margin="0,0,12,0" IsHitTestVisible="False"/>
-                <StackPanel VerticalAlignment="Center"><TextBlock x:Name="AreaTitle" FontWeight="SemiBold" FontSize="18" Foreground="{DynamicResource PrimaryBrush}" TextTrimming="CharacterEllipsis"/><TextBlock x:Name="AreaState" Text="{DynamicResource Str_Workspace_NotChecked}" Foreground="{DynamicResource MutedTextBrush}" Margin="0,2,0,0" FontSize="12" TextTrimming="CharacterEllipsis"/></StackPanel>
+                <icons:AreaIllustration x:Name="SelectedAreaArt" Width="44" Height="44" Style="{StaticResource PageGlyph}" DockPanel.Dock="Left" Margin="0,0,12,0" IsHitTestVisible="False"/>
+                <StackPanel VerticalAlignment="Center"><TextBlock x:Name="AreaTitle" FontWeight="SemiBold" FontSize="18" Style="{StaticResource PageHeading}" TextTrimming="CharacterEllipsis"/><TextBlock x:Name="AreaState" Text="{DynamicResource Str_Workspace_NotChecked}" Foreground="{DynamicResource MutedTextBrush}" Margin="0,2,0,0" FontSize="12" TextTrimming="CharacterEllipsis"/></StackPanel>
               </DockPanel>
-              <TextBlock x:Name="EvidenceTitle" Text="{DynamicResource Str_Text_Evidence}" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryBrush}" FontSize="18" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+              <TextBlock x:Name="EvidenceTitle" Text="{DynamicResource Str_Text_Evidence}" FontWeight="SemiBold" Style="{StaticResource PageHeading}" FontSize="18" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
             </DockPanel>
             <!-- A narrow output pane moves the view toggle here, under the title. -->
             <Border x:Name="NarrowViewButtonsHost" Grid.Row="1" Margin="0,0,0,8" Visibility="Collapsed"/>

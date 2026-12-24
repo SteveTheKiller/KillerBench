@@ -11,8 +11,8 @@ public partial class MainWindow
     private static TextBlock Heading(string text, double size)
     {
         var block = new TextBlock { Text = text, FontSize = size, FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 5) };
-        // 13 is a heading on the page. A report's name is bigger and stays in the theme's own color, as a page's title does.
-        if (size == 13) block.SetResourceReference(StyleProperty, "SmallHeading");
+        // 13 is a heading on the page. A report's name and the groups of the search stay in the theme's own color.
+        if (size == 13) block.SetResourceReference(StyleProperty, "PageHeading");
         else block.SetResourceReference(TextBlock.ForegroundProperty, "PrimaryBrush");
         return block;
     }
