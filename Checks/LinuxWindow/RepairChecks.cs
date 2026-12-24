@@ -1,12 +1,9 @@
 using Avalonia.Automation;
 using Avalonia.Controls;
-using Avalonia.Media;
 using Avalonia.VisualTree;
 using KillerBench;
-using KillerBench.Controls;
 using KillerBench.Engine.Core.Checks;
 using KillerBench.Engine.Linux;
-using KillerBench.Services;
 using KillerBench.Shell;
 using static ScanChecks;
 
@@ -20,7 +17,6 @@ internal static class RepairChecks
         var before = Desk.Current;
         try
         {
-            Headings(real);
             await ClockAsync(real, Path.Combine(folder, "clock"));
             await PickAsync(real, Path.Combine(folder, "pick"));
             await EndsAsync(real, Path.Combine(folder, "ends"));
@@ -47,47 +43,6 @@ internal static class RepairChecks
             Desk.Current = before;
             Directory.Delete(folder, true);
         }
-    }
-
-    // Trash Polka's own red is hard to read on its ink, so a page's title, the glyph beside it and the headings are lighter there, as on
-    // Windows. Every other theme and accent keeps its own color for them.
-    private static void Headings(RealWindow real)
-    {
-        real.Click(Row(real.Named<ListBox>("CategoryList"), "Network"));
-        real.Named<ListBox>("CheckTabs").SelectedIndex = 0;
-        real.Settle();
-        real.Click(Button(real, "Turn on clock sync"));
-        string Of(IBrush? brush) => (brush as ISolidColorBrush)?.Color.ToString() ?? "nothing";
-        string Own() => Of(real.Window.FindResource("PrimaryBrush") as IBrush);
-        string Shown()
-        {
-            real.Settle();
-            var small = new[] { "PageBody", "PageMore" }.SelectMany(host => real.Named<StackPanel>(host).GetVisualDescendants().OfType<TextBlock>())
-                .Where(text => text.IsEffectivelyVisible && text is { FontSize: 13, FontWeight: FontWeight.SemiBold, Margin.Bottom: 5 or 6 }).ToArray();
-            True(small.Length >= 4, "the page has small headings: " + string.Join(", ", small.Select(text => text.Text)));
-            // Most of them stand on pages that aren't open, so they are asked for by name and not looked for on the screen.
-            T There<T>(string name) where T : Control => real.Window.FindControl<T>(name) ?? throw new Exception("There is no " + name + ".");
-            var titles = new[] { "OverviewHeadline", "HistoryTitle", "CategoryTitle", "AreaTitle", "EvidenceTitle" }.Select(name => There<TextBlock>(name).Foreground);
-            var glyphs = new[] { "HistoryArt", "ToolArt", "SelectedAreaArt" }.Select(name => There<AreaIllustration>(name).Stroke);
-            return string.Join(", ", titles.Concat(glyphs).Concat(small.Select(text => text.Foreground)).Select(Of).Distinct());
-        }
-        var (theme, accent) = (ThemeManager.Current, ThemeManager.AccentChoiceFor(Theme.TrashPolka));
-        try
-        {
-            foreach (var one in Enum.GetValues<Theme>())
-            {
-                ThemeManager.Apply(one);
-                foreach (var color in one == Theme.TrashPolka ? Enum.GetValues<Accent>() : [accent])
-                {
-                    if (one == Theme.TrashPolka) ThemeManager.ApplyAccent(one, color);
-                    bool red = one == Theme.TrashPolka && color == Accent.Red;
-                    if (red) Same(Color.Parse("#D7263D").ToString(), Own(), "what isn't a heading in Trash Polka");
-                    Same(red ? Color.Parse("#FF5A63").ToString() : Own(), Shown(), "the titles, glyphs and headings of " + one + " in " + color);
-                    if (red) real.Shoot("r0-headings");
-                }
-            }
-        }
-        finally { ThemeManager.ApplyAccent(Theme.TrashPolka, accent); ThemeManager.Apply(theme); real.Settle(); }
     }
 
     // Nothing to pick, one password, and Home knows about it afterward.

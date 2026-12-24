@@ -106,7 +106,7 @@ internal static class ScanChecks
     }
 
     /// <summary>A computer whose checks stop answering after a while, until the run is stopped.</summary>
-    private sealed class HeldDesk(int after) : DemoDesk
+    internal sealed class HeldDesk(int after) : DemoDesk
     {
         internal bool Waiting { get; private set; }
         internal override async Task<ScanResult> ScanAsync(IReadOnlyList<LinuxCheck> checks, IProgress<CheckResult> progress, CancellationToken token)

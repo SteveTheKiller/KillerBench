@@ -11,16 +11,16 @@ public partial class MainWindow
     private static TextBlock Heading(string text, double size)
     {
         var block = new TextBlock { Text = text, FontSize = size, FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 5) };
-        // 13 is a heading on the page. A report's name and the groups of the search stay in the theme's own color.
-        if (size == 13) block.SetResourceReference(StyleProperty, "PageHeading");
-        else block.SetResourceReference(TextBlock.ForegroundProperty, "PrimaryBrush");
+        block.SetResourceReference(StyleProperty, "PageHeading");
         return block;
     }
 
     private static TextBlock Body(string text, double size, Thickness margin, string brush = "TextBrush")
     {
         var block = new TextBlock { Text = text, FontSize = size, TextWrapping = TextWrapping.Wrap, Margin = margin };
-        block.SetResourceReference(TextBlock.ForegroundProperty, brush);
+        // The color of headings has a style, because a Windows contrast theme has another one for them.
+        if (brush == "PageHeadingBrush") block.SetResourceReference(StyleProperty, "PageHeading");
+        else block.SetResourceReference(TextBlock.ForegroundProperty, brush);
         return block;
     }
 
@@ -55,7 +55,7 @@ public partial class MainWindow
         var title = Body(name, 15, new Thickness(0, 0, 0, 6));
         title.FontWeight = FontWeights.SemiBold;
         content.Children.Add(title);
-        content.Children.Add(Body(state, 11, new Thickness(0, 0, 0, 8), "PrimaryBrush"));
+        content.Children.Add(Body(state, 11, new Thickness(0, 0, 0, 8), "PageHeadingBrush"));
         var text = Body(detail, 12, new Thickness(0));
         text.MaxHeight = 64;
         text.TextTrimming = TextTrimming.CharacterEllipsis;

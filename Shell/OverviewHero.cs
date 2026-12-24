@@ -49,7 +49,7 @@ public partial class MainWindow
     {
         AreaCoverageChart.ColumnDefinitions.Add(new ColumnDefinition());
         var stack = new StackPanel { Margin = new Thickness(0, 0, column == 2 ? 0 : 12, 0) };
-        var value = Body(count.ToString("N0", CultureInfo.CurrentCulture), 27, new Thickness(0, 0, 0, 2), column == 1 ? "PrimaryBrush" : "TextBrush");
+        var value = Body(count.ToString("N0", CultureInfo.CurrentCulture), 27, new Thickness(0, 0, 0, 2), column == 1 ? "PageHeadingBrush" : "TextBrush");
         stack.Children.Add(value);
         stack.Children.Add(Body(LocalizedText.Get(label), 11, new Thickness(0, 0, 0, 8), "MutedTextBrush"));
         double fraction = total > 0 ? Math.Clamp((double)count / total, 0, 1) : 0;

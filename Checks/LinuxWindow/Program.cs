@@ -4,6 +4,7 @@
     ("scan", ScanChecks.RunAsync),
     ("search", SearchChecks.RunAsync),
     ("fill", FillChecks.RunAsync),
+    ("colors", ColorChecks.RunAsync),
     ("repair", RepairChecks.RunAsync),
     ("deeper", RepairChecks.RunDeeperAsync),
     ("shell", ShellChecks.RunAsync),
