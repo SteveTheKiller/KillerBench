@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The whole Linux window, drawn in memory and driven by keys and mouse. No window opens anywhere, and the computer behind it is
+       always a pretend one. Run python Linux/translate.py first: the window's project needs the files it writes. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Headless" Version="12.2.2" />
+    <ProjectReference Include="../../Linux/KillerBench.Linux.csproj" />
+  </ItemGroup>
+</Project>

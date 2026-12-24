@@ -1,0 +1,272 @@
+// The areas of a Linux computer, their pages and the tabs. Shell/CategoryNavigation.cs, CheckTabs.cs and WorkspaceNavigation.cs do this for Windows.
+using System.ComponentModel;
+using System.Windows.Input;
+using KillerBench.Controls;
+using KillerBench.Engine.Core.Checks;
+using KillerBench.Engine.Linux;
+using KillerBench.Services;
+using Avalonia.VisualTree;
+using KillerFamily.Compat;
+
+namespace KillerBench.Shell;
+
+/// <summary>One part of the computer: its checks, and what they last came to.</summary>
+/// <param name="id">The picture that stands for the area, on Home and in the lists.</param>
+/// <param name="name">The engine's name for it.</param>
+/// <param name="title">The window's name for it, one word as the sidebar has room for: a text's key.</param>
+/// <param name="glyph">Its icon in the sidebar.</param>
+public sealed class ToolCategory(string id, string name, string title, char glyph) : INotifyPropertyChanged
+{
+    public event PropertyChangedEventHandler? PropertyChanged;
+    /// <summary>Everything that shows this area reads it again.</summary>
+    internal void Refresh() => PropertyChanged?.Invoke(this, new(""));
+
+    public string Id => id;
+    public string Title => title.StartsWith("Str_", StringComparison.Ordinal) ? LocalizedText.Get(title) : title;
+    /// <summary>What it is about, in one sentence.</summary>
+    public string Description => id switch
+    {
+        "Updates" => "Waiting updates, installs that were cut off, damaged packages, Flatpak and Snap.",
+        "Repair" => "Services that failed or keep restarting, timers, and the programs that start with the desktop.",
+        "Storage" => "Room on the disks, errors of file systems and drives, RAID, snapshots and the list of disks to mount.",
+        "Startup" => "Startup files, the boot menu, Secure Boot, and how the last shutdown went.",
+        "Network" => "The connection, name lookup, Wi-Fi and Bluetooth, the firewall and the clock.",
+        "Devices" => "Drivers, firmware updates, printers, sound, battery and temperature.",
+        _ => "Memory, crashes, hardware errors, the size of the logs, sign-in files and encryption."
+    };
+    public string Icon { get; } = glyph.ToString();
+    public IReadOnlyList<BenchTool> Tools { get; } = [.. LinuxChecks.All.Where(check => check.Area == name).Select(check => new BenchTool(check.Id, check.Title))];
+    /// <summary>What a look at the whole area runs. The checks that take minutes run only when someone starts them by name.</summary>
+    internal IReadOnlyList<LinuxCheck> Scan { get; } = [.. LinuxChecks.All.Where(check => check.Area == name && !check.Slow)];
+    internal bool Has(LinuxCheck check) => check.Area == name;
+
+    /// <summary>What its checks came to. Null until one of them ran.</summary>
+    internal OverviewScore? Score { get; set; }
+    public string Tone => (Score?.Tone ?? OverviewTone.NotChecked).ToString();
+    public string Badge => Score is not { } score ? "" : score.NeedsAttention > 0 ? score.NeedsAttention.ToString(System.Globalization.CultureInfo.CurrentCulture)
+        : score.Tone == OverviewTone.Incomplete ? "?" : "";
+    public string EvidenceState => LocalizedText.Get(StateKey);
+    internal string StateKey { get; set; } = "Str_Workspace_NotChecked";
+    /// <summary>A check started from Home is running, so the part pulses.</summary>
+    public bool IsRunning { get; internal set; }
+    public bool IsDemo => App.DemoMode && Score is not null;
+    public override string ToString() => Title;
+}
+
+/// <summary>One tab on the Tools page: the current area's own tab, or an opened check.</summary>
+public sealed class CheckTab : INotifyPropertyChanged
+{
+    private readonly Func<string> title, icon;
+
+    private CheckTab(string key, Func<string> title, Func<string> icon) => (Key, this.title, this.icon) = (key, title, icon);
+
+    internal static CheckTab ForArea(Func<string> title, Func<string> icon) => new("area", title, icon) { IsArea = true };
+    internal static CheckTab ForCheck(string key, LinuxCheck check) => new(key, () => check.Title, () => "") { Checks = [check] };
+    internal const string FullScan = "scan";
+    /// <summary>Everything that doesn't take minutes.</summary>
+    internal static CheckTab ForFullScan() => new(FullScan, () => LocalizedText.Get("Str_Workflow_CommonProblems"), () => "") { Checks = [.. LinuxChecks.All.Where(check => !check.Slow)] };
+
+    public string Key { get; }
+    public bool IsArea { get; private init; }
+    /// <summary>What Start check runs on this page. Null on an area's own tab, which only lists its checks.</summary>
+    internal IReadOnlyList<LinuxCheck>? Checks { get; private init; }
+    public string Title => title();
+    public string Icon => icon();
+    public string CloseName => LocalizedText.Get("Str_Content_Close") + ": " + Title;
+    /// <summary>The tab was showing its report when it was left, so coming back shows the report again.</summary>
+    internal bool ShowingReport { get; set; }
+
+    public bool IsRunning
+    {
+        get;
+        set { if (field == value) return; field = value; Raise(nameof(IsRunning)); }
+    }
+
+    internal void Refresh()
+    {
+        Raise(nameof(Title));
+        Raise(nameof(Icon));
+        Raise(nameof(CloseName));
+    }
+
+    private void Raise(string name) => PropertyChanged?.Invoke(this, new(name));
+
+    public event PropertyChangedEventHandler? PropertyChanged;
+}
+
+public partial class MainWindow
+{
+    private static readonly ToolCategory[] ToolCategories =
+    [
+        new("Updates", "Packages and updates", "Str_Category_Updates", '\uE895'),
+        new("Repair", "Services and startup", "Services", '\uEC87'),
+        new("Storage", "Storage", "Str_Category_Storage", '\uEDA2'),
+        new("Startup", "Starting up", "Str_Task_Startup", '\uE7E8'),
+        new("Network", "Network and clock", "Str_Category_Network", '\uE968'),
+        new("Devices", "Devices", "Str_Category_Devices", '\uE772'),
+        new("Diagnostics", "System health and signing in", "Str_Category_Diagnostics", '\uE9D9'),
+    ];
+
+    private bool synchronizingNavigation;
+    private ToolCategory? homeScanPart;
+
+    private ToolCategory? CurrentArea => CategoryList.SelectedItem as ToolCategory;
+
+    private void InitializeNavigation()
+    {
+        CategoryList.ItemsSource = ToolCategories;
+        CategoryList.SelectedIndex = 0;
+        ShowCurrentArea();
+    }
+
+    private void InitializeWorkspace()
+    {
+        SystemAreas.ContainerPrepared += (_, e) =>
+        {
+            MachineMapPanel.SetPart(e.Container, ToolCategories[e.Index].Id);
+            e.Container.ClipToBounds = false;   // its glow, badge and tag reach over its edge, as they may in WPF
+            ShowPartState(ToolCategories[e.Index]);
+        };
+        foreach (var area in ToolCategories) area.PropertyChanged += (_, _) => ShowPartState(area);
+        SystemAreas.PreviewMouseLeftButtonDown += OnMachinePartDown;
+        SystemAreas.ItemsSource = ToolCategories;
+        SystemAreas.SelectedIndex = 0;
+        OverviewScroll.LayoutUpdated += (_, _) => FitSystemMap();
+        RefreshSessionHistory();
+    }
+
+    /// <summary>Gives a part of the machine the look of its result: color, badge, demo tag, and a pulse while its check runs.
+    /// Windows does this with triggers in the row's style.</summary>
+    private void ShowPartState(ToolCategory area)
+    {
+        if (SystemAreas.ContainerFromItem(area) is not ListBoxItem part) return;
+        Wpf.SetSwitch(part, area.Tone);
+        Wpf.SetOn(part, area.IsRunning);
+        part.Classes.Set("demo", area.IsDemo);
+        part.ApplyTemplate();
+        if (part.GetVisualDescendants().OfType<Avalonia.Controls.Border>().FirstOrDefault(border => border.Name == "PartGlow") is not { } glow) return;
+        if (area.IsRunning && SystemParameters.ClientAreaAnimation)
+            glow.BeginAnimation(OpacityProperty, new DoubleAnimation(.25, .9, TimeSpan.FromSeconds(.7)) { AutoReverse = true, RepeatBehavior = System.Windows.Media.Animation.RepeatBehavior.Forever });
+        else
+        {
+            glow.BeginAnimation(OpacityProperty, null);
+            glow.ClearValue(OpacityProperty);
+        }
+    }
+
+    private void OnCategorySelected(object? sender, SelectionChangedEventArgs e)
+    {
+        if (synchronizingNavigation || CurrentArea is null) return;
+        ShowCurrentArea();
+        SelectAreaTab();
+        if (!workflowOutputActive && readCancellation is null) SetOutputOpen(false);
+        OpenSelectedAreaFromSidebar();
+    }
+
+    /// <summary>The page's head and its list of checks.</summary>
+    private void ShowCurrentArea()
+    {
+        if (CurrentArea is not { } area) return;
+        CategoryTitle.Text = area.Title;
+        ToolArt.Id = area.Id;
+        CategoryDescription.Text = area.Description;
+        if (!ReferenceEquals(AreaCheckList.ItemsSource, area.Tools)) AreaCheckList.ItemsSource = area.Tools;
+        AreaRepairs.Visibility = Visibility.Collapsed;
+    }
+
+    private void OnAreaCheckOpen(object? sender, RoutedEventArgs e)
+    {
+        if ((sender as FrameworkElement)?.DataContext is BenchTool check) OpenCheck(check);
+    }
+
+    private void OpenCheck(BenchTool tool)
+    {
+        if (LinuxChecks.Find(tool.Id) is { } check) OpenPage("check " + check.Id, key => CheckTab.ForCheck(key, check));
+    }
+
+    /// <summary>What a page says before its check runs: which checks it starts, by area.</summary>
+    private void BuildCheckPage(CheckTab tab)
+    {
+        PageBody.Children.Clear();
+        if (tab.Checks is not { } checks) return;
+        if (checks is [var only]) { PageBody.Children.Add(Body(only.About, 13, new Thickness(0))); return; }
+        PageBody.Children.Add(Heading(LocalizedText.Get("Str_Problem_Checked"), 15));
+        foreach (var area in ToolCategories)
+        {
+            string[] names = [.. checks.Where(area.Has).Select(check => check.Title)];
+            if (names.Length == 0) continue;
+            PageBody.Children.Add(Body(area.Title, 13, new Thickness(0, 10, 0, 2)));
+            PageBody.Children.Add(Body(string.Join(", ", names), 12, new Thickness(0), "MutedTextBrush"));
+        }
+    }
+
+    private void OnCheckTabSelected(object? sender, SelectionChangedEventArgs e)
+    {
+        if (e.RemovedItems.Count > 0 && e.RemovedItems[0] is CheckTab { IsArea: false } left && checkTabs.Contains(left))
+            left.ShowingReport = OnToolsPage && TerminalPanel.Visibility == Visibility.Visible && !workflowOutputActive;
+        if (CheckTabs.SelectedItem is not CheckTab tab)
+        {
+            // Ctrl+click clears a list's selection. The row always has an active tab, so it goes back.
+            CheckTabs.SelectedItem = e.RemovedItems.Count > 0 && e.RemovedItems[0] is CheckTab was && checkTabs.Contains(was) ? was : areaTab;
+            return;
+        }
+        bool idle = OnToolsPage && !workflowOutputActive && readCancellation is null;
+        AreaCheckScroll.Visibility = tab.IsArea ? Visibility.Visible : Visibility.Collapsed;
+        PageScroll.Visibility = tab.IsArea ? Visibility.Collapsed : Visibility.Visible;
+        ToolScroll.Visibility = Visibility.Collapsed;
+        if (tab.Checks is { } checks)
+        {
+            // The full scan belongs to no area, so the sidebar stays where it is.
+            if (checks is [var check] && ToolCategories.Single(category => category.Has(check)) is var area && !ReferenceEquals(CurrentArea, area))
+            {
+                synchronizingNavigation = true;
+                try { CategoryList.SelectedItem = area; }
+                finally { synchronizingNavigation = false; }
+                ShowCurrentArea();
+                areaTab?.Refresh();
+            }
+            BuildCheckPage(tab);
+        }
+        RefreshCheckActions();
+        if (e.AddedItems.Count > 0) { AreaCheckScroll.ScrollToTop(); PageScroll.ScrollToTop(); }
+        if (idle && !(tab.ShowingReport && OpenTabReport(tab))) SetOutputOpen(false);
+        RefreshCheckResultsButton();
+        FitPageCorner();
+        CheckTabs.ScrollIntoView(tab);
+    }
+
+    // The area tab only lists checks, so it has nothing to start. Stop stays up there while a run is on.
+    private void RefreshCheckActions()
+    {
+        bool idle = CheckTabs.SelectedItem is not CheckTab { IsArea: false };
+        MainGo.Visibility = idle ? Visibility.Collapsed : Visibility.Visible;
+        CancelButton.Visibility = idle && !CancelButton.IsEnabled ? Visibility.Collapsed : Visibility.Visible;
+    }
+
+    private void OnWorkspaceSelected(object? sender, SelectionChangedEventArgs e)
+    {
+        if (WorkspaceNavigation?.SelectedItem is not ListBoxItem { Tag: string page } || OverviewPage is null) return;
+        RefreshWorkspaceToolbarSelection();
+        RefreshPageVisibility();
+        if (page == "Overview") ShowAreaEvidence();
+        else SetOutputView();
+        // A page switch always lands on the page; details swap in only when something on it is chosen.
+        SetOutputOpen(false);
+    }
+
+    private void OnReviewArea(object? sender, RoutedEventArgs e)
+    {
+        if (SystemAreas.SelectedItem is not ToolCategory area) return;
+        CategoryList.SelectedItem = area;
+        SelectAreaTab();
+        ShowToolsWorkspace();
+    }
+
+    private void SetAreaEvidenceMode(bool area)
+    {
+        AreaEvidencePanel.Visibility = AreaHeaderBlock.Visibility = ReviewAreaButton.Visibility = area ? Visibility.Visible : Visibility.Collapsed;
+        EvidenceTitle.Visibility = ExportReportButton.Visibility = OutputViewButtons.Visibility = CoverageLabel.Visibility = area ? Visibility.Collapsed : Visibility.Visible;
+        OutputViewButtons.IsEnabled = ExportReportButton.IsEnabled = !area;
+        SearchBox.IsEnabled = !area && !workflowOutputActive;
+    }
+}

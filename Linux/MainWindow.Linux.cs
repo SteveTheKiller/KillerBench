@@ -1,0 +1,115 @@
+// The window's own Linux half: how it starts, its frame, and the keys. Shell has what both windows share.
+using System.Windows.Input;
+using Avalonia.VisualTree;
+using KillerBench.Controls;
+using KillerBench.Services;
+using KillerFamily.Compat;
+using KillerFamily.Controls;
+
+namespace KillerBench.Shell;
+
+public partial class MainWindow : Window
+{
+    private CancellationTokenSource? readCancellation;
+
+    public MainWindow()
+    {
+        InitializeComponent();
+        HookEvents();
+        InitializeCommands();
+        FooterLink.AddClickHandler(ThemeStatus, VersionLabel_Click);
+        // Raw output stays left to right in every language, as on Windows.
+        EvidenceBox.FlowDirection = FlowDirection.LeftToRight;
+        EvidenceBox.FontFamily = ActivityLog.FontFamily = new FontFamily("Consolas");   // Startup.Fonts has what stands in for it
+        new KillerFamily.Accessibility.OverlayFocus(this).Track(ShortcutsOverlay, AboutOverlay, WhatsNewOverlay);
+        _about = new Features.About.AboutController(this);
+        TitlebarIcon.Source = AppIcon.Main;
+        InitializeShell();
+        InitializeNavigation();
+        InitializeCheckTabs();
+        InitializeWorkspace();
+        InitializeWorkspaceToolbar();
+        InitializeTitleSearch();
+        WorkspaceNavigation.SelectedIndex = 0;
+        ActivityPanel.Visibility = Visibility.Collapsed;
+        SetOutputOpen(false);
+        FitInitialOverviewHeight();
+        Report(LocalizedText.Get("Str_Welcome_Status"));
+        LocaleManager.LocaleChanged += RefreshLanguage;
+        Closed += (_, _) => { LocaleManager.LocaleChanged -= RefreshLanguage; readCancellation?.Cancel(); };
+        Loaded += (_, _) => Dispatcher.BeginInvoke(new Action(ShowWhatsNewAfterUpdate), System.Windows.Threading.DispatcherPriority.Background);
+    }
+
+    // ---- The frame. The window manager draws none, so the window does. ----
+
+    private void InitializeWindowFrame()
+    {
+        WindowDecorations = Avalonia.Controls.WindowDecorations.None;
+        TextOptions.SetTextRenderingMode(this, TextRenderingMode.Antialias);   // gray smoothing, as the Windows app draws
+        using (var icon = Avalonia.Platform.AssetLoader.Open(new Uri("avares://KillerBench/Assets/AppIcon.ico"))) Icon = new WindowIcon(icon);
+        CaptionBar.Background ??= Brushes.Transparent;   // so its empty parts take the pointer
+        SourceInitialized += (_, _) => KillerFamily.Windowing.WorkAreaFit.Fit(this);
+    }
+
+    /// <summary>What moves the footer's bar. XAML can't name a transform here.</summary>
+    private TranslateTransform ScanProgressSlide
+    {
+        get
+        {
+            if (ScanProgressFill.RenderTransform is TranslateTransform slide) return slide;
+            ScanProgressFill.RenderTransform = slide = new();
+            return slide;
+        }
+    }
+
+    private void ApplyThemeBorder() { }
+
+    private void RefreshWindowEdge(bool force = false)
+    {
+        // A window that fills the screen has no edge to show.
+        if (WindowState == WindowState.Maximized) WindowEdgeBorder.BorderBrush = Brushes.Transparent;
+        else WindowEdgeBorder.SetResourceReference(Border.BorderBrushProperty, "AppBorderBrush");
+    }
+
+    // ---- What the Windows window has and this one doesn't. ----
+
+    /// <summary>Captures and Windows logs are read by the Windows app only.</summary>
+    private static KsBinding[] KsCaptureRows => [];
+    private void BindCaptureShortcuts() { }
+    private void InitializeSources() { }
+    private static double ConsoleSize => 14;
+    private static DateTimeOffset ActivityTime => DateTimeOffset.Now;
+
+    // ---- Keys ----
+
+    private void OnKeyDown(object sender, KeyEventArgs e)
+    {
+        // The What's new card is modal: Esc closes it and the app's shortcuts wait behind it.
+        if (WhatsNewOwnsKey(e)) return;
+        if (e.Key == Key.Escape && TitleSearchPopup.IsOpen) { CloseTitleSearch(); OverviewButton.Focus(); e.Handled = true; return; }
+        if (HandleShellKey(e)) return;
+        if (HandleZoomKey(e.Key, Keyboard.Modifiers)) { e.Handled = true; return; }
+        if (e.Key == Key.G && Keyboard.Modifiers == (ModifierKeys.Alt | ModifierKeys.Shift)) { ToggleFilmGrain(); e.Handled = true; return; }
+        if (e.Key == Key.Escape && readCancellation is not null) { OnCancel(this, e); e.Handled = true; }
+    }
+
+    private void OnCancel(object sender, RoutedEventArgs e)
+    {
+        readCancellation?.Cancel();
+        Report(LocalizedText.Get("Str_Ui_StopRequested"));
+        CancelButton.IsEnabled = false;
+    }
+
+    // Text that code sets does not follow the language by itself, so a change sets it again.
+    private void RefreshLanguage()
+    {
+        ReflowCaption();
+        foreach (var area in ToolCategories) area.Refresh();
+        RefreshCheckTabTitles();
+        ShowCurrentArea();
+        RefreshSessionHistory();
+        RefreshWorkflowReportLanguage();
+        RefreshWorkspaceToolbarLanguage();
+        QueueTitleSearch();
+    }
+}

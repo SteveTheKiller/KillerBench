@@ -1,0 +1,12 @@
+<Application xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Class="KillerBench.App" Name="KillerBench">
+  <Application.Styles>
+    <SimpleTheme/>
+    <!-- The tag that marks a pretend result on Home's drawing. Areas.Linux.cs sets the class. -->
+    <Style Selector="ListBoxItem.demo.drawn /template/ Border#PartDemo"><Setter Property="IsVisible" Value="True"/></Style>
+  </Application.Styles>
+  <Application.Resources>
+    <ResourceDictionary>
+      <FontFamily x:Key="KillerIcons">avares://KillerBench/Fonts/#Killer Icons</FontFamily>
+    </ResourceDictionary>
+  </Application.Resources>
+</Application>
