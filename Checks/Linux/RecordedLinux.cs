@@ -21,6 +21,8 @@ internal sealed class RecordedLinux : ILinuxSystem
     public DateTimeOffset Now { get; init; } = new(2026, 12, 23, 18, 0, 0, TimeSpan.Zero);
     /// <summary>Every command that was asked for, in order.</summary>
     public List<string> Asked { get; } = [];
+    /// <summary>What was asked for and isn't recorded, for a test in which something in between shows every mistake as "unknown".</summary>
+    public List<string> Missing { get; } = [];
     /// <summary>What the last tool that changed something got in its environment.</summary>
     public IReadOnlyDictionary<string, string>? Settings { get; private set; }
 
@@ -89,8 +91,8 @@ internal sealed class RecordedLinux : ILinuxSystem
         if (!HasTool(call.Tool)) throw IncompleteException.Missing(call.Tool);
         string command = (call.Tool + " " + string.Join(' ', call.Arguments)).TrimEnd();
         Asked.Add(command);
-        if (!answers.TryGetValue(command, out var answer)) throw new NotRecordedException(command);
-        if (call.Changes != changes.Contains(command)) throw new NotRecordedException(command + (call.Changes ? " as a change" : " as a question"));
+        if (!answers.TryGetValue(command, out var answer)) throw NotRecorded(command);
+        if (call.Changes != changes.Contains(command)) throw NotRecorded(command + (call.Changes ? " as a change" : " as a question"));
         if (call.Changes) Settings = call.Settings;
         return Task.FromResult(call.Accept(answer()));
     }
@@ -118,11 +120,17 @@ internal sealed class RecordedLinux : ILinuxSystem
 
     public string? LinkTarget(string path) => links.GetValueOrDefault(path);
 
-    public DiskSpace Space(string mountPoint) => spaces.TryGetValue(mountPoint, out var space) ? space : throw new NotRecordedException("space of " + mountPoint);
+    public DiskSpace Space(string mountPoint) => spaces.TryGetValue(mountPoint, out var space) ? space : throw NotRecorded("space of " + mountPoint);
 
     private void Allow(string path)
     {
         if (denied.Contains(path)) throw new UnauthorizedAccessException(path);
+    }
+
+    private NotRecordedException NotRecorded(string what)
+    {
+        Missing.Add(what);
+        return new(what);
     }
 
     /// <summary>Not caught by the checks on purpose: a test that forgot a recording must not pass as "Incomplete".</summary>

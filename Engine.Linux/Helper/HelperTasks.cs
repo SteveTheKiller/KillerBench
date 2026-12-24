@@ -86,7 +86,7 @@ public sealed class HelperTasks(ILinuxSystem system, string folder)
                 StillConfirmed = found => RepairPreview.Fingerprint(recipe, options, found) == request.Confirmed,
                 Progress = new Said(progress)
             }, token).ConfigureAwait(false);
-            return new(HelperReplyKind.Repair) { Repair = new(recipe.Id, result.Outcome, result.Detail, result.ExecutionUncertain) };
+            return new(HelperReplyKind.Repair) { Repair = new(recipe.Id, result.Outcome, result.Detail, result.ExecutionUncertain) { OpenBefore = result is { ExecutionUncertain: true, Outcome: not RecipeRunOutcome.Canceled, Action: not { Dispatched: true } } } };
         }
     }
 

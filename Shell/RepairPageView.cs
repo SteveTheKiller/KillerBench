@@ -114,7 +114,7 @@ public partial class MainWindow
             host.Children.Add(confirm);
         }
         // Nobody knows how it ended, so it doesn't run again before a person has looked at its record.
-        if (look.OpenBefore || look is { Changed: true, Outcome: RecipeRunOutcome.Unknown } && !App.DemoMode)
+        if (look.OpenBefore || look is { Changed: true, Outcome: not (RecipeRunOutcome.Repaired or RecipeRunOutcome.RestartRequired) } && !App.DemoMode)
         {
             var records = ResultsButton(LocalizedText.Get("Str_Review_Title"), "PrimaryButton");
             records.Click += (_, _) => SelectPage("History");
@@ -142,7 +142,6 @@ public partial class MainWindow
         body.Children.Add(title);
 
         var now = ResultsButton(LocalizedText.Get("Str_Results_FixNow"), "PrimaryButton");
-        now.Margin = new Thickness(0, 0, 8, 0);
         var target = look.Targets.Count == 1 ? look.Targets[0] : null;
         var values = look.Inputs.ToDictionary(input => input.Option, input => input.Default, StringComparer.Ordinal);
         void Ready() => now.IsEnabled = (look.Targets.Count == 0 || target is not null) && WindowsRepairs.Accepts(look, target, values);
@@ -185,17 +184,7 @@ public partial class MainWindow
         body.Children.Add(Body(LocalizedText.Get("Str_Results_ConfirmNote"), 12, new Thickness(0, 6, 0, 10), "MutedTextBrush"));
 
         now.Click += async (_, _) => await RunRepairFromReportAsync(look, fix: true, target, new Dictionary<string, string>(values, StringComparer.Ordinal));
-        var cancel = ResultsButton(LocalizedText.Get("Str_Results_Cancel"), "OutlineButton");
-        cancel.Click += (_, _) =>
-        {
-            confirm.Visibility = Visibility.Collapsed;
-            actions.Visibility = Visibility.Visible;
-        };
-        var row = new WrapPanel();
-        row.Children.Add(now);
-        row.Children.Add(cancel);
-        body.Children.Add(row);
-        confirm.Children.Add(AreaCard(body));
+        AddConfirmButtons(confirm, actions, body, now);
         Ready();
     }
 

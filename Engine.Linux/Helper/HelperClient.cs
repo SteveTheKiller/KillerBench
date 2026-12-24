@@ -25,11 +25,21 @@ public sealed record HelperAnswer(HelperEnd Kind)
         _ => ""
     // A click on Cancel is no error, so the words of the system about it say nothing new.
     } + (Said is null || Kind == HelperEnd.Dismissed ? "" : " The system said: " + Said);
+
+    /// <summary>The same after a look. That changes nothing, so losing its answer leaves no question open.</summary>
+    public string ExplainLook() => Kind switch
+    {
+        HelperEnd.GoesOn => "The look was stopped. It changes nothing.",
+        HelperEnd.Lost => "The answer got lost. A look changes nothing, so you can start it again." + (Said is null ? "" : " The system said: " + Said),
+        _ => Explain()
+    };
 }
 
 /// <summary>Whoever carries out what needs root.</summary>
 public interface IHelper
 {
+    /// <summary>Why it can't be asked on this computer. Null when it can be. Nobody has to enter a password to find that out.</summary>
+    HelperAnswer? Missing() => null;
     Task<HelperAnswer> AskAsync(HelperRequest request, IProgress<HelperReply>? progress = null, CancellationToken token = default);
 }
 
@@ -39,13 +49,15 @@ public sealed class HelperClient(ILinuxSystem system) : IHelper
     private const string PasswordProgram = "/usr/bin/pkexec";
     private const int Dismissed = 126, NotAllowed = 127;
 
+    public HelperAnswer? Missing() => !HelperPlace.IsInstalled(system) ? new(HelperEnd.NotInstalled)
+        : !system.IsRoot && !system.Exists(PasswordProgram) ? new(HelperEnd.NoPasswordBox) : null;
+
     public async Task<HelperAnswer> AskAsync(HelperRequest request, IProgress<HelperReply>? progress = null, CancellationToken token = default)
     {
         ArgumentNullException.ThrowIfNull(request);
         token.ThrowIfCancellationRequested();
-        if (!HelperPlace.IsInstalled(system)) return new(HelperEnd.NotInstalled);
+        if (Missing() is { } missing) return missing;
         string mode = HelperRequest.ModeOf(request.Task);
-        if (!system.IsRoot && !system.Exists(PasswordProgram)) return new(HelperEnd.NoPasswordBox);
         // pkexec finds the desktop's password box through the session, or asks in the terminal, so it keeps this program's environment.
         var start = system.IsRoot ? new ProcessStartInfo(HelperPlace.Program, [mode]) : new ProcessStartInfo(PasswordProgram, [HelperPlace.Program, mode]);
         try

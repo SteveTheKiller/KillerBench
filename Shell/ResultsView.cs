@@ -81,35 +81,23 @@ public partial class MainWindow
             body.Children.Add(line);
         }
         body.Children.Add(Body(LocalizedText.Get("Str_Results_ConfirmNote"), 12, new Thickness(0, 6, 0, 10), "MutedTextBrush"));
-        var row = new WrapPanel();
         var now = ResultsButton(LocalizedText.Get("Str_Results_FixNow"), "PrimaryButton");
-        now.Margin = new Thickness(0, 0, 8, 0);
         now.Click += async (_, _) =>
         {
             now.IsEnabled = false;
             try { await RunFromReportAsync(result, autoRepair: true); }
             finally { now.IsEnabled = true; }
         };
-        var cancel = ResultsButton(LocalizedText.Get("Str_Results_Cancel"), "OutlineButton");
-        cancel.Click += (_, _) =>
-        {
-            confirm.Visibility = Visibility.Collapsed;
-            actions.Visibility = Visibility.Visible;
-        };
-        row.Children.Add(now);
-        row.Children.Add(cancel);
-        body.Children.Add(row);
-        confirm.Children.Add(AreaCard(body));
+        AddConfirmButtons(confirm, actions, body, now);
     }
 
     // The exact repairs this result offers, from repairable checks and recipes that found a repair.
     private static RepairKind[] FixableRepairs(WorkflowResult result) =>
-        [.. result.Checks.Where(check => check.EffectiveState == CheckState.Repairable && check.Repair is not null)
-            .Select(check => check.Repair!.Value)
+        [.. result.Checks.Where(check => check.EffectiveState == CheckState.Repairable)
+            .Select(check => check.Repair)
             .Concat(result.Recipes.Where(recipe => recipe.EffectiveOutcome == RecipeOutcome.RepairAvailable)
-                .Select(recipe => recipe.Repair?.Kind ?? recipe.Check?.Repair ?? RecipeCatalog.All.FirstOrDefault(item => item.Id == recipe.RecipeId)?.Action)
-                .Where(repair => repair is not null)
-                .Select(repair => repair!.Value))
+                .Select(recipe => recipe.Repair?.Kind ?? recipe.Check?.Repair ?? RecipeCatalog.All.FirstOrDefault(item => item.Id == recipe.RecipeId)?.Action))
+            .OfType<RepairKind>()
             .Distinct()];
 
     // The repairs Fix can really run: all of them on a check that repairs, and on a full scan only those
@@ -122,8 +110,7 @@ public partial class MainWindow
     // scan, which only diagnoses, hands each repair to the focused check that owns it.
     private static WorkflowKind[] FixWorkflows(WorkflowResult result, RepairKind[] fixes) =>
         fixes.Length == 0 ? [] : Workflows.SupportsRepair(result.Kind) ? [result.Kind]
-            : [.. fixes.Select(RepairWorkflow).Where(kind => kind is { } found && Workflows.SupportsRepair(found))
-                .Select(kind => kind!.Value).Distinct()];
+            : [.. fixes.Select(RepairWorkflow).OfType<WorkflowKind>().Where(Workflows.SupportsRepair).Distinct()];
 
     // Fix runs each owning check with auto-repair on (each repairs, then verifies), and then runs the
     // original check again so the page ends on a fresh verdict. Check again is that last step alone.

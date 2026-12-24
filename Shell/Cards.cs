@@ -29,6 +29,23 @@ public partial class MainWindow
         return button;
     }
 
+    /// <summary>The end of a question that is asked in place: the button that does it, and Cancel, which brings back the actions.</summary>
+    private static void AddConfirmButtons(StackPanel confirm, WrapPanel actions, StackPanel body, Button now)
+    {
+        now.Margin = new Thickness(0, 0, 8, 0);
+        var cancel = ResultsButton(LocalizedText.Get("Str_Results_Cancel"), "OutlineButton");
+        cancel.Click += (_, _) =>
+        {
+            confirm.Visibility = Visibility.Collapsed;
+            actions.Visibility = Visibility.Visible;
+        };
+        var row = new WrapPanel();
+        row.Children.Add(now);
+        row.Children.Add(cancel);
+        body.Children.Add(row);
+        confirm.Children.Add(AreaCard(body));
+    }
+
     /// <summary>One thing on an area's page that wants a look: what it is, how it stands and what was found.</summary>
     private static Border ReviewCard(string name, string state, string detail)
     {

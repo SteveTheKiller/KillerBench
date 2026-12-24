@@ -4,21 +4,70 @@ using KillerBench.Engine.Linux;
 
 namespace KillerBench;
 
-/// <summary>Everything the window asks of the computer goes through here, so the checks and the demo can put a pretend
-/// computer in its place. Nothing else in the window may touch LinuxSystem.</summary>
-internal class Desk
+/// <summary>Everything the window asks of the computer goes through here, so the checks and the demo can put a pretend computer in its
+/// place. Nothing has a default here: a pretend one that forgot something would reach the real computer.</summary>
+internal abstract class Desk
 {
-    internal static Desk Current { get => field ??= App.DemoMode ? new DemoDesk() : new Desk(); set; }
+    internal static Desk Current { get => field ??= App.DemoMode ? new DemoDesk() : new RealDesk(); set; }
 
-    private readonly Lazy<ILinuxSystem> system = new(() => OperatingSystem.IsLinux() ? new LinuxSystem() : throw new PlatformNotSupportedException());
-
-    internal virtual string SystemName => LinuxScan.SystemName(system.Value);
+    internal abstract string SystemName { get; }
 
     /// <summary>Runs checks away from the window's own thread. Reading only.</summary>
-    internal virtual Task<ScanResult> ScanAsync(IReadOnlyList<LinuxCheck> checks, IProgress<CheckResult> progress, CancellationToken token) =>
-        Task.Run(() => LinuxScan.RunAsync(checks, system.Value, progress, token), token);
+    internal abstract Task<ScanResult> ScanAsync(IReadOnlyList<LinuxCheck> checks, IProgress<CheckResult> progress, CancellationToken token);
 
     /// <summary>Looks for the cause of one problem. Reading only. A look that is stopped ends with what it had read.</summary>
-    internal virtual Task<SymptomResult> LookAsync(Symptom problem, IProgress<string> progress, CancellationToken token) =>
-        Task.Run(() => LinuxSymptoms.RunAsync(problem.Id, system.Value, progress, token), CancellationToken.None);
+    internal abstract Task<SymptomResult> LookAsync(Symptom problem, IProgress<string> progress, CancellationToken token);
+
+    /// <summary>The repairs that were tried on this system. Only these are offered.</summary>
+    internal abstract IReadOnlyList<LinuxRepair> Repairs { get; }
+
+    /// <summary>True when the password is asked for before anyone can see what this repair would do.</summary>
+    internal abstract bool AsksToLook(LinuxRepair repair);
+
+    /// <summary>True when the repair itself asks for the password.</summary>
+    internal abstract bool AsksToRepair(LinuxRepair repair);
+
+    /// <summary>Why nothing that needs the password can be done on this computer. Null when it can.</summary>
+    internal abstract string? NoHelper { get; }
+
+    /// <summary>Looks what a repair would do. It changes nothing.</summary>
+    internal abstract Task<RepairRun> LookAsync(LinuxRepair repair, IReadOnlyDictionary<string, string> options, CancellationToken token);
+
+    /// <summary>Asks for something that may need the password: a repair, or its record.</summary>
+    internal abstract Task<HelperAnswer> AskAsync(HelperRequest request, IProgress<HelperReply> progress, CancellationToken token);
+}
+
+/// <summary>The computer that the window runs on. The checks give it a recorded one, with a helper whose password box is played.</summary>
+internal sealed class RealDesk(ILinuxSystem? computer = null, IHelper? helper = null, string? folder = null) : Desk
+{
+    private readonly Lazy<Parts> parts = new(() =>
+    {
+        var system = computer ?? (OperatingSystem.IsLinux() ? new LinuxSystem() : throw new PlatformNotSupportedException());
+        return new(system, new(system, helper ?? new HelperClient(system), folder ?? RepairHands.FolderOf(system)), [.. LinuxRepairs.All.Where(repair => LinuxRepairs.IsOffered(repair, system))]);
+    });
+
+    private sealed record Parts(ILinuxSystem System, RepairHands Hands, IReadOnlyList<LinuxRepair> Repairs);
+
+    internal override string SystemName => LinuxScan.SystemName(parts.Value.System);
+
+    internal override Task<ScanResult> ScanAsync(IReadOnlyList<LinuxCheck> checks, IProgress<CheckResult> progress, CancellationToken token) =>
+        Task.Run(() => LinuxScan.RunAsync(checks, parts.Value.System, progress, token), token);
+
+    internal override Task<SymptomResult> LookAsync(Symptom problem, IProgress<string> progress, CancellationToken token) =>
+        Task.Run(() => LinuxSymptoms.RunAsync(problem.Id, parts.Value.System, progress, token), CancellationToken.None);
+
+    internal override IReadOnlyList<LinuxRepair> Repairs => parts.Value.Repairs;
+    internal override bool AsksToLook(LinuxRepair repair) => parts.Value.Hands.AsksToLook(repair);
+    internal override bool AsksToRepair(LinuxRepair repair) => parts.Value.Hands.AsksToRepair(repair);
+    internal override string? NoHelper => parts.Value.Hands.Missing()?.Explain();
+
+    internal override Task<RepairRun> LookAsync(LinuxRepair repair, IReadOnlyDictionary<string, string> options, CancellationToken token) => Task.Run(async () =>
+    {
+        var hands = parts.Value.Hands;
+        var answer = await hands.PreviewAsync(repair, new(options, StringComparer.Ordinal), token).ConfigureAwait(false);
+        return new RepairRun(repair, options) { Answer = answer, Preview = answer.Reply?.Preview, Undo = answer.Reply?.Preview?.Confirmation is null ? null : hands.Undo(repair, options) };
+    }, CancellationToken.None);
+
+    internal override Task<HelperAnswer> AskAsync(HelperRequest request, IProgress<HelperReply> progress, CancellationToken token) =>
+        Task.Run(() => parts.Value.Hands.AskAsync(request, progress, token), CancellationToken.None);
 }

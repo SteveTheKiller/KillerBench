@@ -124,12 +124,11 @@ internal static class LinuxHelperChecks
         LinuxSample.Require(answer.Repair is { Outcome: RecipeRunOutcome.NeedsAttention, Uncertain: true }, "It isn't proven: " + answer.Repair?.Detail);
         var again = Works();
         answer = await new HelperTasks(again, folder).RunAsync(Request(confirmed), new Heard());
-        LinuxSample.Require(answer.Repair is { Outcome: RecipeRunOutcome.Unknown } && !again.Asked.Contains(Switch), "While its record is open, it isn't done again.");
+        LinuxSample.Require(answer.Repair is { Outcome: RecipeRunOutcome.Unknown, OpenBefore: true } && !again.Asked.Contains(Switch), "While its record is open, it isn't done again, and the answer says that it was started before.");
 
         var tasks = new HelperTasks(silent, folder);
         var list = await tasks.RunAsync(new(HelperRequest.CurrentVersion, HelperTask.Records), new Heard());
-        LinuxSample.Require(list.Records is [{ Repair: Clock, State: OpenRepairState.NotConfirmed, Id.Length: 64, Fingerprint.Length: 64 }], "The open repair is listed.");
-        var record = list.Records![0];
+        if (list.Records is not [{ Repair: Clock, State: OpenRepairState.NotConfirmed, Id.Length: 64, Fingerprint.Length: 64 } record]) throw new Exception("The open repair is listed.");
         var review = await tasks.RunAsync(new(HelperRequest.CurrentVersion, HelperTask.Review) { Record = record.Id }, new Heard());
         LinuxSample.Require(review.Kind == HelperReplyKind.Review && review.Text is { Length: > 0 } && review.Records is [{ } seen] && seen == record && Open(folder).Count == 1, "Looking at it again closes nothing and says which record it saw.");
         var wrong = await tasks.RunAsync(new(HelperRequest.CurrentVersion, HelperTask.Close) { Record = record.Id, Fingerprint = Hash }, new Heard());
@@ -203,14 +202,14 @@ internal static class LinuxHelperChecks
         }
 
         // What systemd-run says when it starts nothing.
-        LinuxSample.Require(HelperJob.Refusal("Failed to start transient service unit: Unit killerbench-repair.service was already loaded or has a fragment file.").Text!.Contains("Another repair", StringComparison.Ordinal), "A second repair is told why.");
-        LinuxSample.Require(HelperJob.Refusal("System has not been booted with systemd as init system.").Text!.Contains("not been booted", StringComparison.Ordinal), "Another reason is shown as it is.");
+        LinuxSample.Require(HelperJob.Refusal("Failed to start transient service unit: Unit killerbench-repair.service was already loaded or has a fragment file.").Text?.Contains("Another repair", StringComparison.Ordinal) == true, "A second repair is told why.");
+        LinuxSample.Require(HelperJob.Refusal("System has not been booted with systemd as init system.").Text?.Contains("not been booted", StringComparison.Ordinal) == true, "Another reason is shown as it is.");
 
         async Task<(int, HelperReply[])> RunAsync(string[] args, RecordedLinux computer, byte[] input, Func<HelperRequest, IProgress<HelperReply>, Task<HelperReply?>> job)
         {
             var output = new StringWriter();
             int code = await HelperProgram.RunAsync(args, computer, new MemoryStream(input), output, folder, job);
-            return (code, [.. output.ToString().Split('\n', StringSplitOptions.RemoveEmptyEntries).Select(line => HelperClient.Reply(line.TrimEnd('\r'))!)]);
+            return (code, [.. output.ToString().Split('\n', StringSplitOptions.RemoveEmptyEntries).Select(line => Read(line.TrimEnd('\r')))]);
         }
     }
 
@@ -219,7 +218,7 @@ internal static class LinuxHelperChecks
     {
         string line = HelperOutput.Line(new(HelperReplyKind.Repair) { Repair = new(Clock, RecipeRunOutcome.Repaired, "Line 1\nLine 2 \u00fc", false) });
         LinuxSample.Require(!line.Contains('\n') && HelperClient.Reply(line) is { Repair.Detail: "Line 1\nLine 2 \u00fc" } && HelperClient.Reply("what?") is null, "Each answer is one line and comes out as it went in.");
-        HelperReply started = new(HelperReplyKind.Started), done = HelperClient.Reply(line)!;
+        HelperReply started = new(HelperReplyKind.Started), done = Read(line);
         LinuxSample.Require(HelperClient.Understand([started, done], 0) is { Kind: HelperEnd.Answered, Reply.Repair.Outcome: RecipeRunOutcome.Repaired }, "The answer is read.");
         LinuxSample.Require(HelperClient.Understand([], 126) is { Kind: HelperEnd.Dismissed }, "Cancel is Cancel.");
         LinuxSample.Require(HelperClient.Understand([], 127) is { Kind: HelperEnd.NotAllowed }, "No permission is said as such.");
@@ -242,7 +241,7 @@ internal static class LinuxHelperChecks
         LinuxSample.Require(canceled && !File.Exists(done), "Before the permission was given, canceling ends it.");
         // It has started. Nobody waits any more, and it goes on.
         (talk, canceled) = await TalkAsync(Started + "; sleep 1; echo x > '" + done + "'", stopAfter: 300, passwordBox: true);
-        LinuxSample.Require(!canceled && talk!.GoesOn, "After the start, canceling only ends the waiting.");
+        LinuxSample.Require(!canceled && talk is { GoesOn: true }, "After the start, canceling only ends the waiting.");
         await Task.Delay(1800);
         LinuxSample.Require(File.Exists(done), "The repair goes on by itself.");
         File.Delete(done);
@@ -264,12 +263,7 @@ internal static class LinuxHelperChecks
         }
     }
 
-    // The helper as its package leaves it.
-    internal static RecordedLinux Placed(RecordedLinux computer)
-    {
-        foreach (string above in new[] { "/", "/usr", "/usr/libexec", "/usr/libexec/killerbench" }) computer.Fact(above, new(0, 0, default) { Mode = 0x41ED });
-        return computer.Link("/proc/self/exe", HelperPlace.Program).Fact(HelperPlace.Program, new(1, 0, default) { Mode = 0x81ED });
-    }
+    private static RecordedLinux Placed(RecordedLinux computer) => PlayedHelper.Placed(computer);
 
     private static string Repair(string more = "") => $$"""{"Version":"{{HelperRequest.CurrentVersion}}","Task":"Repair","Repair":"{{Clock}}","Confirmed":"{{Hash}}"{{more}}}""";
     private static byte[] Bytes(string text) => Encoding.UTF8.GetBytes(text);
@@ -280,9 +274,10 @@ internal static class LinuxHelperChecks
     private static async Task<string> ConfirmAsync(RecordedLinux computer)
     {
         var preview = await RepairPreview.LookAsync(Clock, new Dictionary<string, string>(), computer);
-        LinuxSample.Require(preview is { Outcome: RecipeRunOutcome.RepairAvailable, Confirmation.Length: 64 }, "The preview offers the repair: " + preview.Detail);
-        return preview.Confirmation!;
+        return preview is { Outcome: RecipeRunOutcome.RepairAvailable, Confirmation: { Length: 64 } confirmed } ? confirmed : throw new Exception("The preview offers the repair: " + preview.Detail);
     }
+
+    private static HelperReply Read(string line) => HelperClient.Reply(line) ?? throw new Exception("The window can't read this line: " + line);
 
     private sealed class Heard : IProgress<HelperReply>
     {

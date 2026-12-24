@@ -243,40 +243,4 @@ internal static class LinuxRepairCommandChecks
         int code = await LinuxCommands.RunAsync(arguments, computer, new RepairHands(computer, helper, helper.Own), output, error, token);
         return (code, output.ToString(), error.ToString());
     }
-
-    /// <summary>Runs both stages of the real helper here, on the recorded computer as root sees it.</summary>
-    private sealed class PlayedHelper(RecordedLinux root, string folder) : IHelper
-    {
-        /// <summary>Where the person's own records are, apart from those of root.</summary>
-        public string Own => Path.Combine(folder, "own");
-        public List<string> Asked { get; } = [];
-        public HelperEnd End { get; init; } = HelperEnd.Answered;
-        /// <summary>The words of pkexec, when there is no answer.</summary>
-        public string? Said { get; init; }
-        public CancellationTokenSource? Stop { get; init; }
-        public bool StopAfterStart { get; init; }
-
-        public async Task<HelperAnswer> AskAsync(HelperRequest request, IProgress<HelperReply>? progress = null, CancellationToken token = default)
-        {
-            Asked.Add(HelperRequest.ModeOf(request.Task));
-            if (StopAfterStart) progress?.Report(new(HelperReplyKind.Started));
-            if (Stop is not null) { await Stop.CancelAsync(); if (StopAfterStart) return new(HelperEnd.GoesOn); token.ThrowIfCancellationRequested(); }
-            if (End != HelperEnd.Answered) return new(End) { Said = Said };
-            LinuxHelperChecks.Placed(root);
-            var (code, replies) = await StageAsync(HelperRequest.ModeOf(request.Task));
-            return HelperClient.Understand(replies, code);
-
-            async Task<(int, HelperReply[])> StageAsync(string word)
-            {
-                var output = new StringWriter();
-                int code = await HelperProgram.RunAsync([word], root, new MemoryStream(request.Write()), output, folder, async (_, said) =>
-                {
-                    var (_, job) = await StageAsync("job");
-                    foreach (var reply in job[..^1]) said.Report(reply);
-                    return job[^1];
-                });
-                return (code, [.. output.ToString().Split('\n', StringSplitOptions.RemoveEmptyEntries).Select(line => HelperClient.Reply(line.TrimEnd('\r')) ?? throw new Exception("The window can't read this line: " + line))]);
-            }
-        }
-    }
 }

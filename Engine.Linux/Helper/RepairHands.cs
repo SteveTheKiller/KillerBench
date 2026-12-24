@@ -17,12 +17,36 @@ public sealed class RepairHands(ILinuxSystem system, IHelper helper, string fold
     /// <summary>The person's own repairs that nothing has confirmed. Nobody has to enter a password to see them.</summary>
     public IReadOnlyList<RecordAnswer> Own() => system.IsRoot ? [] : new HelperTasks(system, folder).Open();
 
+    /// <summary>True when the password is asked for before anyone can see what this repair would do.</summary>
+    public bool AsksToLook(LinuxRepair repair)
+    {
+        ArgumentNullException.ThrowIfNull(repair);
+        return !system.IsRoot && LinuxRepairs.IsOffered(repair, system) && LinuxRepairs.OnlyRootLooks(repair, system);
+    }
+
+    /// <summary>True when the repair itself asks for the password.</summary>
+    public bool AsksToRepair(LinuxRepair repair)
+    {
+        ArgumentNullException.ThrowIfNull(repair);
+        return !system.IsRoot && !repair.Personal;
+    }
+
+    public HelperAnswer? Missing() => helper.Missing();
+
+    /// <summary>The command that takes the repair back. It is asked for before the repair. Null when there is no way back or none is needed.</summary>
+    public string? Undo(LinuxRepair repair, IReadOnlyDictionary<string, string> options)
+    {
+        ArgumentNullException.ThrowIfNull(repair);
+        ArgumentNullException.ThrowIfNull(options);
+        return repair.Undo?.Invoke(system, repair.Choice is { } choice ? options.GetValueOrDefault(choice.Option, "") : "");
+    }
+
     /// <summary>Looks what a repair would do. Only where root is needed for that, and the repair is offered at all, a password is asked for.</summary>
     public async Task<HelperAnswer> PreviewAsync(LinuxRepair repair, Dictionary<string, string> options, CancellationToken token = default)
     {
         ArgumentNullException.ThrowIfNull(repair);
         ArgumentNullException.ThrowIfNull(options);
-        if (!system.IsRoot && LinuxRepairs.IsOffered(repair, system) && LinuxRepairs.OnlyRootLooks(repair, system))
+        if (AsksToLook(repair))
             return await helper.AskAsync(new(HelperRequest.CurrentVersion, HelperTask.Preview) { Repair = repair.Id, Options = options.Count > 0 ? options : null }, null, token).ConfigureAwait(false);
         return new(HelperEnd.Answered) { Reply = new(HelperReplyKind.Preview) { Preview = await RepairPreview.LookAsync(repair.Id, options, system, token).ConfigureAwait(false) } };
     }

@@ -5,7 +5,11 @@ namespace KillerBench.Engine.Linux;
 /// <summary>What the helper says. Started comes before anything can change, and everything but Started and Progress is the last word.</summary>
 public enum HelperReplyKind { Refused, Started, Progress, Scan, Records, Review, Preview, Repair, Closed }
 
-public sealed record RepairAnswer(string Id, RecipeRunOutcome Outcome, string Detail, bool Uncertain);
+public sealed record RepairAnswer(string Id, RecipeRunOutcome Outcome, string Detail, bool Uncertain)
+{
+    /// <summary>True when the same repair was started before and nothing has confirmed it. Then nothing was changed this time.</summary>
+    public bool OpenBefore { get; init; }
+}
 
 /// <summary>A repair that was started and never confirmed. Repair is null when the record is damaged.</summary>
 public sealed record RecordAnswer(string Id, OpenRepairState State, string Fingerprint, bool InUse)

@@ -43,10 +43,12 @@ public partial class MainWindow
     }
 
     // Every check the run made, one row each, in the family table look: a header strip and striped rows.
-    // The state word carries the tone. The last column appears only when a row has a next step to name.
-    private static Grid BuildResultsTable(IReadOnlyList<CheckResult> rows, Func<string, string> name, Func<string, string> detail, Func<CheckResult, string?>? nextHint = null)
+    // The state word carries the tone. The last column appears only when a row has a next step to name or something to offer.
+    // What it offers stands first there, and what a person can do by hand comes under it.
+    private static Grid BuildResultsTable(IReadOnlyList<CheckResult> rows, Func<string, string> name, Func<string, string> detail, Func<CheckResult, string?>? nextHint = null, Func<CheckResult, FrameworkElement?>? offer = null)
     {
-        bool steps = rows.Any(row => row.Next is not null);
+        FrameworkElement?[] offers = [.. rows.Select(row => offer?.Invoke(row))];
+        bool steps = rows.Any(row => row.Next is not null) || offers.Any(offered => offered is not null);
         var table = new Grid { Tag = "ResultsTable", Margin = new Thickness(0, 0, 0, 8) };
         table.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto, MinWidth = 96 });
         table.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1.2, GridUnitType.Star) });
@@ -80,7 +82,16 @@ public partial class MainWindow
             status.FontWeight = FontWeights.SemiBold;
             Cell(table, row, 1, name(result.Title), 12.5, "TextBrush").FontWeight = FontWeights.SemiBold;
             Cell(table, row, 2, detail(result.Detail), 12.5, "TextBrush");
-            if (result.Next is { } next) Cell(table, row, 3, next, 12.5, "TextBrush").ToolTip = nextHint?.Invoke(result);
+            if (offers[index] is { } offered)
+            {
+                var both = new StackPanel { Margin = new Thickness(8, 6, 8, 6) };
+                both.Children.Add(offered);
+                if (result.Next is { } byHand) both.Children.Add(Body(byHand, 12, new Thickness(0, 6, 0, 0), "MutedTextBrush"));
+                Grid.SetRow(both, row);
+                Grid.SetColumn(both, 3);
+                table.Children.Add(both);
+            }
+            else if (result.Next is { } next) Cell(table, row, 3, next, 12.5, "TextBrush").ToolTip = nextHint?.Invoke(result);
         }
         return table;
     }

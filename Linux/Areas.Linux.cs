@@ -68,16 +68,19 @@ public sealed class CheckTab : INotifyPropertyChanged
     internal static CheckTab ForArea(Func<string> title, Func<string> icon) => new("area", title, icon) { IsArea = true };
     internal static CheckTab ForCheck(string key, LinuxCheck check) => new(key, () => check.Title, () => "") { Checks = [check], Home = check };
     internal static CheckTab ForProblem(string key, Symptom problem) => new(key, () => problem.Title, () => "") { Checks = LinuxSymptoms.Checks(problem.Id), Home = LinuxSymptoms.Checks(problem.Id)[0], Problem = problem };
+    internal static CheckTab ForRepair(string key, LinuxRepair repair) => new(key, () => repair.Title, () => "") { Repair = repair, Home = LinuxChecks.Find(repair.Check) };
     internal const string FullScan = "scan";
     /// <summary>Everything that doesn't take minutes.</summary>
     internal static CheckTab ForFullScan() => new(FullScan, () => LocalizedText.Get("Str_Workflow_CommonProblems"), () => "") { Checks = [.. LinuxChecks.All.Where(check => !check.Slow)] };
 
     public string Key { get; }
     public bool IsArea { get; private init; }
-    /// <summary>What Start check runs on this page. Null on an area's own tab, which only lists its checks.</summary>
+    /// <summary>What Start check runs on this page. Null on an area's own tab, which only lists its checks, and for a repair, which has a look of its own.</summary>
     internal IReadOnlyList<LinuxCheck>? Checks { get; private init; }
-    /// <summary>The check whose area the page stands in. A problem stands where its first check does, and the full scan nowhere.</summary>
+    /// <summary>The check whose area the page stands in. A problem stands where its first check does, a repair where the check that offers it does, and the full scan nowhere.</summary>
     internal LinuxCheck? Home { get; private init; }
+    /// <summary>The repair that this page is about.</summary>
+    internal LinuxRepair? Repair { get; private init; }
     /// <summary>The problem in a person's words that this page looks into.</summary>
     internal Symptom? Problem { get; private init; }
     public string Title => title();
@@ -213,8 +216,10 @@ public partial class MainWindow
     private void BuildCheckPage(CheckTab tab)
     {
         PageBody.Children.Clear();
-        if (tab.Checks is not { } checks) return;
+        if (tab.IsArea) return;
         ShowTabMore();
+        if (tab.Repair is { } repair) BuildRepairPage(repair);
+        if (tab.Checks is not { } checks) return;
         if (tab.Problem is { } problem)
         {
             PageBody.Children.Add(Body(problem.Description, 13, new Thickness(0, 0, 0, 14)));
@@ -244,7 +249,7 @@ public partial class MainWindow
         AreaCheckScroll.Visibility = tab.IsArea ? Visibility.Visible : Visibility.Collapsed;
         PageScroll.Visibility = tab.IsArea ? Visibility.Collapsed : Visibility.Visible;
         ToolScroll.Visibility = Visibility.Collapsed;
-        if (tab.Checks is not null)
+        if (!tab.IsArea)
         {
             // The full scan belongs to no area, so the sidebar stays where it is.
             if (tab.Home is { } home && AreaOf(home) is var area && !ReferenceEquals(CurrentArea, area))

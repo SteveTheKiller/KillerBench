@@ -10,5 +10,7 @@
   <ItemGroup>
     <PackageReference Include="Avalonia.Headless" Version="12.2.2" />
     <ProjectReference Include="../../Linux/KillerBench.Linux.csproj" />
+    <!-- The recorded computers and the played helper. Those that run the command line stay out, because it isn't in this program. -->
+    <Compile Include="../Linux/*.cs" Exclude="../Linux/LinuxEngineChecks.cs;../Linux/LinuxCommandChecks.cs;../Linux/LinuxRepairCommandChecks.cs;../Linux/LinuxTerminalChecks.cs" Link="Recorded/%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>

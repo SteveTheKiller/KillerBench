@@ -23,8 +23,10 @@ internal sealed record PageReport(string Key, Func<string> Name, ScanResult Scan
     public ResultsTable Table => ResultsTable.From(Scan.Checks, stopped: Stopped);
     /// <summary>The problem that was looked into, when it was one.</summary>
     public Symptom? Problem { get; init; }
+    /// <summary>The repair, when the report is about a look at one or about the repair itself.</summary>
+    public RepairRun? Repair { get; init; }
     /// <summary>Its title and what to try next, for the text and for the file that is saved.</summary>
-    public ScanSubject Subject => new(Title, Problem?.Guidance) { Stopped = Stopped };
+    public ScanSubject Subject => new(Title, Problem?.Guidance, Repair?.Changed == true) { Stopped = Stopped };
     public string Raw => ScanText.Write(Scan, Subject);
 }
 
@@ -56,7 +58,8 @@ public partial class MainWindow
 
     private async void OnMainGo(object? sender, RoutedEventArgs e)
     {
-        if (CheckTabs.SelectedItem is CheckTab { Problem: { } problem }) await RunProblemAsync(problem);
+        if (CheckTabs.SelectedItem is CheckTab { Repair: { } repair }) await LookAtRepairAsync(repair);
+        else if (CheckTabs.SelectedItem is CheckTab { Problem: { } problem }) await RunProblemAsync(problem);
         else if (CheckTabs.SelectedItem is CheckTab { Checks: { } checks } tab) await RunChecksAsync(tab.Key, () => tab.Title, checks);
     }
 
@@ -213,18 +216,20 @@ public partial class MainWindow
         RefreshCheckResultsButton();
         string headline = Words(report).Headline;
         Report(report.Title + ": " + headline);
-        SetScanLight(report.Table.Verdict switch { ResultsVerdict.Problems => "attention", ResultsVerdict.Incomplete => "incomplete", _ => "ready" }, headline);
+        SetScanLight(report.Repair is { } run ? RepairLight(run) : report.Table.Verdict switch { ResultsVerdict.Problems => "attention", ResultsVerdict.Incomplete => "incomplete", _ => "ready" }, headline);
     }
 
     // ---- The report ----
 
     private static (string Headline, string Explain, string Tone) Words(PageReport report)
     {
+        if (report.Repair is { } run) return RepairWords(report, run);
         var table = report.Table;
         // Somebody has this problem, so "everything checked out" would be the wrong thing to say to them.
         if (report.Problem is not null && table.Verdict == ResultsVerdict.AllGood)
             return (LocalizedText.Get("Str_Problem_NoCause"), LocalizedText.Get("Str_Problem_NoCauseDetail"), "StatusClearTextBrush");
-        return VerdictWords(table, table.Rows.Count(row => row.CanFix), report.Title);
+        // A note can offer a repair too, but it isn't one of the problems that are counted here.
+        return VerdictWords(table, table.Rows.Count(row => row is { Status: CheckStatus.Problem, CanFix: true }), report.Title);
     }
 
     private void ShowReport(PageReport report, bool raw = false)
@@ -246,6 +251,12 @@ public partial class MainWindow
         var host = new StackPanel();
         ReportContent.Children.Add(host);
         AddVerdict(host, Words(report), report.Title, report.Scan.StartedUtc);
+        if (report.Repair is { } run)
+        {
+            AddRepairActions(host, report, run);
+            host.Children.Add(BuildResultsTable(report.Table.Rows, name => name, detail => detail, offer: Offers));
+            return;
+        }
         var again = ResultsButton(LocalizedText.Get("Str_Results_CheckAgain"), "OutlineButton");
         again.Margin = new Thickness(0, 0, 8, 6);
         again.Click += async (_, _) =>
@@ -258,7 +269,7 @@ public partial class MainWindow
             await RunProblemAsync(problem);
         };
         host.Children.Add(new WrapPanel { Margin = new Thickness(0, 4, 0, 12), Children = { again } });
-        if (report.Scan.Checks.Count > 0) host.Children.Add(BuildResultsTable(report.Table.Rows, name => name, detail => detail));
+        if (report.Scan.Checks.Count > 0) host.Children.Add(BuildResultsTable(report.Table.Rows, name => name, detail => detail, offer: Offers));
         if (report.Problem is not { Guidance.Length: > 0 } asked) return;
         host.Children.Add(Heading(LocalizedText.Get("Str_Report_NextStep"), 13));
         host.Children.Add(Body(asked.Guidance, 13, new Thickness(0, 0, 0, 12)));
@@ -270,7 +281,7 @@ public partial class MainWindow
         if (shown is not { } report || workflowOutputActive) return;
         EvidenceTitle.Text = report.Title;
         EvidenceBox.Text = NumberedLines.Of(report.Raw.ReplaceLineEndings("\n").Split('\n'), SearchBox.Text ?? "", out int matches);
-        CoverageLabel.Text = LocalizedText.Format("Str_Output_WorkflowCoverage", Words(report).Headline, report.Scan.Checks.Count, 0, matches.ToString("N0", CultureInfo.CurrentCulture));
+        CoverageLabel.Text = LocalizedText.Format("Str_Output_WorkflowCoverage", Words(report).Headline, report.Scan.Checks.Count, report.Repair?.Changed == true ? 1 : 0, matches.ToString("N0", CultureInfo.CurrentCulture));
     }
 
     private void OnFind(object? sender, RoutedEventArgs e) => ShowEvidence();

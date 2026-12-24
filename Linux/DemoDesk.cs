@@ -1,4 +1,5 @@
 using KillerBench.Engine.Core.Checks;
+using KillerBench.Engine.Core.Recipes;
 using KillerBench.Engine.Core.Symptoms;
 using KillerBench.Engine.Linux;
 
@@ -43,10 +44,39 @@ internal class DemoDesk : Desk
         return new(new(problem.Id, problem.Title, token.IsCancellationRequested ? GoalOutcome.Canceled : GoalOutcome.NeedsHuman, "Demo.", []), new(SystemName, started, DateTimeOffset.UtcNow - started, results));
     }
 
+    // ---- Repairs. They only pretend, and a check that was repaired is fine from then on. ----
+
+    private readonly HashSet<string> mended = new(StringComparer.Ordinal);
+
+    internal override IReadOnlyList<LinuxRepair> Repairs { get; } = [.. LinuxRepairs.All.Where(repair => (repair.Systems & TestedSystems.Ubuntu2604) != 0)];
+    internal override bool AsksToLook(LinuxRepair repair) => (repair.RootLooks & TestedSystems.Ubuntu2604) != 0;
+    internal override bool AsksToRepair(LinuxRepair repair) => !repair.Personal;
+    internal override string? NoHelper => null;
+
+    internal override async Task<RepairRun> LookAsync(LinuxRepair repair, IReadOnlyDictionary<string, string> options, CancellationToken token)
+    {
+        await Task.Delay(Pace, token).ConfigureAwait(false);
+        var check = LinuxChecks.Find(repair.Check) is { } own ? Result(own) : null;
+        RepairPreview found = check is null || !check.Repairs.Contains(repair.Id) ? new(RecipeRunOutcome.Clear, check?.Detail ?? "")
+            : repair.Choice is not null && options.Count == 0 ? new(RecipeRunOutcome.RepairAvailable, check.Detail) { Choices = check.Items }
+            : new(RecipeRunOutcome.RepairAvailable, check.Detail) { Confirmation = "demo" };
+        return new(repair, options) { Answer = new(HelperEnd.Answered) { Reply = new(HelperReplyKind.Preview) { Preview = found } }, Preview = found };
+    }
+
+    internal override async Task<HelperAnswer> AskAsync(HelperRequest request, IProgress<HelperReply> progress, CancellationToken token)
+    {
+        await Task.Delay(Pace, token).ConfigureAwait(false);
+        if (request.Task != HelperTask.Repair || LinuxRepairs.Find(request.Repair ?? "") is not { } repair) return new(HelperEnd.Answered) { Reply = HelperReply.Refused("The demo has no records.") };
+        progress.Report(new(HelperReplyKind.Progress) { Text = repair.Title });
+        mended.Add(repair.Check);
+        return new(HelperEnd.Answered) { Reply = new(HelperReplyKind.Repair) { Repair = new(repair.Id, RecipeRunOutcome.Repaired, "Verified: " + repair.Scope + ".", false) } };
+    }
+
     protected virtual CheckResult Result(LinuxCheck check)
     {
         CheckResult Is(CheckStatus status, string detail, string? next = null, params string[] repairs) =>
             new(check.Id, check.Area, check.Title, status, detail) { Next = next, Repairs = repairs };
+        if (mended.Contains(check.Id)) return Is(CheckStatus.Healthy, "Nothing here needs a look anymore.");
         return check.Id switch
         {
             "packages.unfinished" => Is(CheckStatus.Healthy, "Every install was finished."),
@@ -57,7 +87,7 @@ internal class DemoDesk : Desk
             "packages.release" => Is(CheckStatus.Healthy, "Ubuntu 26.04 LTS gets updates until April 2031."),
             "packages.flatpak" => Is(CheckStatus.NotPresent, "Flatpak isn't installed."),
             "packages.snap" => Is(CheckStatus.Healthy, "Snap works, and no old versions take up room."),
-            "services.failed" => Is(CheckStatus.Problem, "These didn't start or ended with an error: cups.service.", "To see why cups.service failed, run: systemctl status cups.service", "services.restart"),
+            "services.failed" => Is(CheckStatus.Problem, "These didn't start or ended with an error: cups.service.", "To see why cups.service failed, run: systemctl status cups.service", "services.restart") with { Items = [new("cups.service", "cups.service") { Detail = "CUPS Scheduler" }] },
             "services.startup-time" => Is(CheckStatus.Healthy, "The system started in 19 seconds."),
             "storage.space" => Is(CheckStatus.Problem, "These are almost full: / (3 percent free).", "See what takes the room, for example with the program Disk Usage, and empty the trash."),
             "storage.boot" => Is(CheckStatus.Healthy, "/boot has 1.1 GB free. A kernel takes 190 MB."),

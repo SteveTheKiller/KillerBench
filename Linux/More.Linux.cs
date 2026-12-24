@@ -30,6 +30,16 @@ public partial class MainWindow
         };
     }
 
+    private MoreItem RepairItem(LinuxRepair repair)
+    {
+        var last = LatestReport(RepairKey(repair));
+        return new(repair.Title, repair.Effects, () => { if (Idle) ShowRepair(repair); })
+        {
+            State = last is null ? null : CheckedAt(Words(last).Headline, last),
+            Tone = last is null ? "MutedTextBrush" : Words(last).Tone
+        };
+    }
+
     private static string CheckedAt(string headline, PageReport report) =>
         LocalizedText.Format("Str_Results_Checked", headline, report.Scan.StartedUtc.ToLocalTime().ToString("t", CultureInfo.CurrentCulture));
 
@@ -77,11 +87,23 @@ public partial class MainWindow
 
     private static IEnumerable<Symptom> SomeProblems(params IEnumerable<Symptom> except) => InTurns(area => LinuxSymptoms.Index.In(area.Name).Except(except));
 
-    /// <summary>For a check: the problems it helps with, its neighbors, and then other problems.</summary>
+    /// <summary>The other repairs of this check. Only those that were tried on this system.</summary>
+    private MoreGroup RepairGroup(LinuxCheck check, LinuxRepair? except = null) =>
+        new(LocalizedText.Get("Str_More_CanFix"), [.. Desk.Current.Repairs.Where(repair => repair.Check == check.Id && repair.Id != except?.Id).Select(RepairItem)]);
+
+    /// <summary>For a check: what can be repaired there, the problems it helps with, its neighbors, and then other problems.</summary>
     private MoreGroup[] AfterCheck(LinuxCheck check)
     {
         var helps = LinuxSymptoms.Index.For(check.Id);
-        return [ProblemGroup(LocalizedText.Get("Str_More_Helps"), helps), AreaGroup(AreaOf(check), check.Id), .. OtherProblems(AreaOf(check), helps)];
+        return [RepairGroup(check), ProblemGroup(LocalizedText.Get("Str_More_Helps"), helps), AreaGroup(AreaOf(check), check.Id), .. OtherProblems(AreaOf(check), helps)];
+    }
+
+    /// <summary>For a repair: what else can be repaired there, the problems it can be good for, and the checks of its area, its own first.</summary>
+    private MoreGroup[] AfterRepair(LinuxRepair repair)
+    {
+        if (LinuxChecks.Find(repair.Check) is not { } check) return [];
+        var helps = LinuxSymptoms.Index.For(check.Id);
+        return [RepairGroup(check, repair), ProblemGroup(LocalizedText.Get("Str_More_Helps"), helps), AreaGroup(AreaOf(check)), .. OtherProblems(AreaOf(check), helps)];
     }
 
     /// <summary>For a problem: the ones it could be instead, and the checks of its area that it doesn't look at.</summary>
@@ -105,7 +127,7 @@ public partial class MainWindow
     private void ShowTabMore()
     {
         if (CheckTabs.SelectedItem is not CheckTab tab) return;
-        if (!tab.IsArea) ShowMore(PageMore, PageScroll, tab.Problem is { } problem ? AfterProblem(problem) : tab.Checks is [var only] ? AfterCheck(only) : AfterScan(null));
+        if (!tab.IsArea) ShowMore(PageMore, PageScroll, tab.Repair is { } repair ? AfterRepair(repair) : tab.Problem is { } problem ? AfterProblem(problem) : tab.Checks is [var only] ? AfterCheck(only) : AfterScan(null));
         else if (CurrentArea is { } area) ShowMore(AreaMore, AreaCheckScroll, InArea(area));
     }
 
@@ -114,7 +136,8 @@ public partial class MainWindow
         ShowMore(AreaSummaryMore, AreaEvidencePanel, recorded ? [AreaGroup(area), .. OtherProblems(area)] : InArea(area));
 
     private void ShowReportMore(PageReport report) => ShowMore(ReportMore, ReportScroll,
-        report.Problem is { } problem ? AfterProblem(problem)
+        report.Repair is { } run ? AfterRepair(run.Repair)
+        : report.Problem is { } problem ? AfterProblem(problem)
         : report.Key.StartsWith(CheckKey, StringComparison.Ordinal) && report.Plan is [var only] ? AfterCheck(only)
         : AfterScan(ToolCategories.FirstOrDefault(area => report.Key == "area " + area.Id)));
 
