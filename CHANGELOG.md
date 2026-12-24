@@ -34,6 +34,7 @@
 - Home, the areas and History are tabs down the left, and the open one runs into its page like the tabs along the top, instead of a filled button. The activity log opens beside the app buttons, under the tabs.
 - Right-clicking a text box opens the same kind of card as the other menus, with Undo and Redo on it.
 - The ring around the control the keyboard is on is a solid line with thin black and white edges, instead of a dotted one, and a mouse click hides it. The 98SE theme keeps the dots.
+- Film Grain works in the 98SE theme too. It's on the white areas, such as the pages and the search box, and the gray surfaces stay clean.
 - The app icon has the same outline, blood lines and shadow as the other Killer apps' new icons, and it stands in front of the name in dialogs too.
 
 ### Added

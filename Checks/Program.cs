@@ -2549,7 +2549,7 @@ internal static class Program
             foreach (var theme in Enum.GetValues<KillerBench.Services.Theme>())
             {
                 KillerBench.Services.ThemeManager.Apply(theme);
-                System.Windows.Media.Color pane = ((System.Windows.Media.SolidColorBrush)window.FindResource("ContentPaneBrush")).Color;
+                System.Windows.Media.Color pane = KillerBench.Controls.GrainTexture.PlainColor(window.FindResource("ContentPaneBrush"))!.Value;
                 System.Windows.Media.Color Row(string key)
                 {
                     var face = ((System.Windows.Media.SolidColorBrush)window.FindResource(key)).Color;

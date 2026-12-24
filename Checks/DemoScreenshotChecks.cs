@@ -32,6 +32,7 @@ internal static class DemoScreenshotChecks
 
         KillerBench.Services.ThemeManager.GetSetting = _ => null;
         KillerBench.Services.ThemeManager.SetSetting = (_, _) => { };
+        KillerBench.Services.FilmGrain.Initialize();   // as App.OnStartup does: 98SE's white areas get their grain here
 
         string output = Environment.GetEnvironmentVariable("KILLERBENCH_SCREENSHOT_OUTPUT") ??
             Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "bench-landing", "screenshots"));
