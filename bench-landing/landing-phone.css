@@ -8,7 +8,7 @@
    the screen. */
 .contents { display: none; }
 @media (max-width: 765px) {
-  .sidebar:has(> .contents) { order: -1; }
+  .sidebar:has(> .contents) { display: flex; order: -1; }
   .sidebar:has(> .contents) .sb-tabs { display: none; }
   .contents { display: block; margin: 10px 14px; }
   .contents > summary { display: flex; align-items: center; justify-content: space-between; min-height: 46px; box-sizing: border-box; padding: 10px 16px; border: 1px solid var(--dragline); border-radius: 7px; background: var(--modal); color: var(--text); font: 16px var(--kt-font-ui); list-style: none; cursor: pointer; }
