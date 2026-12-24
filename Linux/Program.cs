@@ -28,7 +28,6 @@ public partial class App : Application
         DemoMode = Args.Contains("--demo");
         Preferences.Load();
         AppTheme.Configure();
-        Controls.DialogChrome.IconUri = new Uri("pack://application:,,,/Assets/AppIcon.ico");   // the kit's title bar icon draws this one
         ThemeManager.Initialize();
         KillerFamily.Layout.ShortcutHints.Initialize(Preferences.Get, Preferences.Set);
         KillerFamily.Compat.TreeExtensions.TrackInput();

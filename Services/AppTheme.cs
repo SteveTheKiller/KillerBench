@@ -17,6 +17,8 @@ namespace KillerBench.Services
         {
             // Trash Polka's background ink on every dialog and flyout, not just the main window.
             Controls.ThemeMotif.EnableForAllWindows();
+            // The icon in front of the name in every dialog's title (Controls/DialogChrome.cs).
+            Controls.DialogChrome.IconUri = new Uri("pack://application:,,,/Assets/AppIcon.ico");
             ThemeManager.GetSetting = Get;
             ThemeManager.SetSetting = Set;
             ThemeManager.SetDefaults(Theme.Dark, dark: Accent.Yellow, light: Accent.Green, black: Accent.Green, se98: Accent.Green);

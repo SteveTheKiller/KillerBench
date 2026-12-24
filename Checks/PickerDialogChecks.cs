@@ -27,7 +27,7 @@ internal static class PickerDialogChecks
         File.WriteAllText(existing, "original");
         Directory.CreateDirectory(child);
 
-        ThemeManager.Apply(Theme.Dark);
+        TitleIcons(owner);
         var canceledOpen = new FileDialog(FileDialogMode.Open)
         {
             Title = "Open fixture",
@@ -123,10 +123,8 @@ internal static class PickerDialogChecks
             {
                 Require(((ComboBox)dialog.FindName("FilterCombo")).SelectedIndex == 1,
                     "Save picker retains its selected filter");
-                Require(System.Windows.Automation.Peers.UIElementAutomationPeer.CreatePeerForElement((TextBox)dialog.FindName("FileNameBox"))!.GetName() ==
-                    (string)dialog.FindResource("Str_Dlg_FileName") &&
-                    System.Windows.Automation.Peers.UIElementAutomationPeer.CreatePeerForElement((ComboBox)dialog.FindName("FilterCombo"))!.GetName() ==
-                    (string)dialog.FindResource("Str_Dlg_FileType"),
+                Require(AutomationName(dialog, "FileNameBox") == (string)dialog.FindResource("Str_Dlg_FileName") &&
+                    AutomationName(dialog, "FilterCombo") == (string)dialog.FindResource("Str_Dlg_FileType"),
                     "Save picker file name and file type fields are named by their visible labels");
                 Capture(dialog, Path.Combine(scratch, "save-dark.png"));
                 // The picker checks for the existing file off the UI thread, so the prompt arrives
@@ -216,7 +214,26 @@ internal static class PickerDialogChecks
     }
 
     private static string AutomationName(FileDialog dialog, string name) =>
-        System.Windows.Automation.Peers.UIElementAutomationPeer.CreatePeerForElement((UIElement)dialog.FindName(name))!.GetName();
+        System.Windows.Automation.Peers.UIElementAutomationPeer.CreatePeerForElement((UIElement)dialog.FindName(name))?.GetName() ?? name + " has nothing for a screen reader";
+
+    // The app's icon stands in front of the name in every dialog, as in the main window and in the other Killer apps.
+    private static void TitleIcons(Window owner)
+    {
+        foreach (var theme in Enum.GetValues<Theme>())
+        {
+            ThemeManager.Apply(theme);
+            foreach (Window dialog in new Window[] { new ConfirmDialog("Confirm", "Fixture", "Remove"), new AppSettingsDialog(), new FileDialog(FileDialogMode.Open) })
+            {
+                dialog.Owner = owner;
+                dialog.Show();
+                dialog.UpdateLayout();
+                Require(dialog.FindName("TitleIcon") is AppIcon { IsVisible: true, ActualWidth: > 0, Source.Width: > 0 },
+                    "The app's icon leads the title of " + dialog.GetType().Name + " in " + theme);
+                dialog.Close();
+            }
+        }
+        ThemeManager.Apply(Theme.Dark);
+    }
 
     private static void Require(bool condition, string reason)
     {
