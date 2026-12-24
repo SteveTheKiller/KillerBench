@@ -19,7 +19,7 @@ public partial class MainWindow
 
     private async Task LookDeeperAsync(PageReport report, CheckResult row)
     {
-        if (!Idle || LinuxChecks.Find(row.Id) is not { } check) return;
+        if (!MayRun() || LinuxChecks.Find(row.Id) is not { } check) return;
         if (report.Problem is not null || report.Repair is not null)
         {
             // There a check is judged for the problem or the repair, so its full answer comes on its own page.

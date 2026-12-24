@@ -407,7 +407,7 @@ internal static class ShellChecks
     }
 
     /// <summary>Opens a dialog, works in it, and waits until it is gone. A dialog holds up whatever opened it, so the work has to be in line before it opens.</summary>
-    private static async Task InDialog(RealWindow real, Action open, Func<Window, Task> inside, Window? over = null)
+    internal static async Task InDialog(RealWindow real, Action open, Func<Window, Task> inside, Window? over = null)
     {
         Exception? went = null;
         bool done = false;

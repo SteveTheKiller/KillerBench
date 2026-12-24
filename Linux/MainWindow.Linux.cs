@@ -38,7 +38,12 @@ public partial class MainWindow : Window
         Report(LocalizedText.Get("Str_Welcome_Status"));
         LocaleManager.LocaleChanged += RefreshLanguage;
         Closed += (_, _) => { LocaleManager.LocaleChanged -= RefreshLanguage; readCancellation?.Cancel(); };
-        Loaded += (_, _) => Dispatcher.BeginInvoke(new Action(ShowWhatsNewAfterUpdate), System.Windows.Threading.DispatcherPriority.Background);
+        // After the first paint, as on Windows: what is new in this version, and then whether there is a newer one.
+        Loaded += (_, _) =>
+        {
+            Dispatcher.BeginInvoke(new Action(ShowWhatsNewAfterUpdate), System.Windows.Threading.DispatcherPriority.Background);
+            Dispatcher.BeginInvoke(new Action(CheckForUpdatesOnStartup), System.Windows.Threading.DispatcherPriority.Background);
+        };
     }
 
     // ---- The frame. The window manager draws none, so the window does. ----

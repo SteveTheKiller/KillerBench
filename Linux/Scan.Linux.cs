@@ -56,6 +56,9 @@ public partial class MainWindow
 
     private bool Idle => readCancellation is null && !workflowOutputActive;
 
+    /// <summary>Asked by everything that starts a run. An update that is about to end the program would cut it off, so then the footer says why nothing starts.</summary>
+    private bool MayRun() => Idle && !RefuseForUpdate();
+
     // ---- Running ----
 
     private async void OnMainGo(object? sender, RoutedEventArgs e)
@@ -67,7 +70,7 @@ public partial class MainWindow
 
     private async void OnOverviewCheck(object? sender, RoutedEventArgs e)
     {
-        if (!Idle) return;
+        if (!MayRun()) return;
         ShowToolsWorkspace();
         OpenPage(CheckTab.FullScan, _ => CheckTab.ForFullScan());
         if (CheckTabs.SelectedItem is CheckTab { Checks: { } checks } tab) await RunChecksAsync(tab.Key, () => tab.Title, checks);
@@ -76,7 +79,7 @@ public partial class MainWindow
     /// <summary>Runs checks and shows their report. With a part of Home, Home stays and the part shows how it went.</summary>
     private async Task RunChecksAsync(string key, Func<string> name, IReadOnlyList<LinuxCheck> checks, ToolCategory? part = null)
     {
-        if (!Idle) return;
+        if (!MayRun()) return;
         using var stop = new CancellationTokenSource();
         var found = new List<CheckResult>();
         var started = DateTimeOffset.UtcNow;
@@ -111,7 +114,7 @@ public partial class MainWindow
     /// <summary>Looks for the cause of a problem and shows the report under its tab.</summary>
     private async Task RunProblemAsync(Symptom problem)
     {
-        if (!Idle) return;
+        if (!MayRun()) return;
         using var stop = new CancellationTokenSource();
         var started = DateTimeOffset.UtcNow;
         BeginRun(stop, ProblemKey(problem), problem.Title, null);
@@ -267,7 +270,7 @@ public partial class MainWindow
         again.Click += async (_, _) =>
         {
             if (report.Problem is not { } problem) { await RunChecksAsync(report.Key, report.Name, report.Plan); return; }
-            if (!Idle) return;
+            if (!MayRun()) return;
             // From History the page isn't open, and what runs always shows under its own tab.
             ShowToolsWorkspace();
             OpenProblem(problem);

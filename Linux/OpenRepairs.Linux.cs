@@ -106,7 +106,7 @@ public partial class MainWindow
 
     private async Task ListSystemRecordsAsync()
     {
-        if (!Idle) return;
+        if (!MayRun()) return;
         recordsNote = null;
         var answer = await AskAboutRecordsAsync(ListingRecords, new(HelperRequest.CurrentVersion, HelperTask.Records));
         if (answer?.Reply?.Records is { } records) systemRecords = records;
@@ -117,7 +117,7 @@ public partial class MainWindow
 
     private async Task CheckRecordAsync(RecordAnswer record)
     {
-        if (!Idle) return;
+        if (!MayRun()) return;
         string title = RecordTitle(record);
         var answer = await AskAboutRecordsAsync(record.Id, new(HelperRequest.CurrentVersion, HelperTask.Review) { Record = record.Id });
         string said = LocalizedText.Get("Str_Repair_StoppedDetail");
@@ -152,7 +152,7 @@ public partial class MainWindow
     /// <summary>Closes the record as it was when somebody looked at it. When it has changed since, it stays open.</summary>
     private async Task CloseRecordAsync(RecordAnswer record)
     {
-        if (!Idle) return;
+        if (!MayRun()) return;
         string title = RecordTitle(record), said;
         var seen = recordLooks.GetValueOrDefault(record.Id)?.Record ?? record;
         var answer = await AskAboutRecordsAsync(record.Id, new(HelperRequest.CurrentVersion, HelperTask.Close) { Record = record.Id, Fingerprint = seen.Fingerprint });

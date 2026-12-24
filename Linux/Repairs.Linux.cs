@@ -48,7 +48,7 @@ public partial class MainWindow
     /// <summary>Looks what the repair would do. With something picked, it looks at exactly that.</summary>
     private async Task LookAtRepairAsync(LinuxRepair repair, IReadOnlyDictionary<string, string>? picked = null)
     {
-        if (!Idle) return;
+        if (!MayRun()) return;
         using var stop = new CancellationTokenSource();
         var desk = Desk.Current;
         var started = DateTimeOffset.UtcNow;
@@ -72,7 +72,7 @@ public partial class MainWindow
     /// <summary>Repairs exactly what this look found and a person confirmed. The helper looks again by itself first.</summary>
     private async Task FixAsync(RepairRun found)
     {
-        if (!Idle || found is not { CanFix: true, Preview.Confirmation: { } confirmed }) return;
+        if (!MayRun() || found is not { CanFix: true, Preview.Confirmation: { } confirmed }) return;
         ShowRepair(found.Repair);
         using var stop = new CancellationTokenSource();
         var desk = Desk.Current;
@@ -219,7 +219,7 @@ public partial class MainWindow
         var again = ResultsButton(LocalizedText.Get("Str_Results_CheckAgain"), "OutlineButton");
         again.Click += async (_, _) =>
         {
-            if (!Idle) return;
+            if (!MayRun()) return;
             ShowRepair(run.Repair);
             await LookAtRepairAsync(run.Repair);
         };

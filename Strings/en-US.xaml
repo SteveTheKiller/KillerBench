@@ -656,6 +656,10 @@
   <sys:String x:Key="Str_About_Unsigned">(not signed or chain failed)</sys:String>
   <sys:String x:Key="Str_About_UpdateHeading">Download and install {0} {1}?</sys:String>
   <sys:String x:Key="Str_About_UpdateDetail">The app will close and reopen automatically.</sys:String>
+  <sys:String x:Key="Str_About_UpdateCommand">To update, run this in a terminal:</sys:String>
+  <sys:String x:Key="Str_About_CopyCommand">Copy command</sys:String>
+  <sys:String x:Key="Str_About_UpdatePage">Download the new version from its release page.</sys:String>
+  <sys:String x:Key="Str_About_OpenPage">Open page</sys:String>
   <sys:String x:Key="Str_Debloat_ChooseOfficeLanguage">Choose Office language to retain</sys:String>
   <sys:String x:Key="Str_Language_EnglishUnitedStates">English (United States)</sys:String>
   <sys:String x:Key="Str_Language_EnglishUnitedKingdom">English (United Kingdom)</sys:String>

@@ -138,6 +138,9 @@ namespace KillerBench.Features.About
 
             // Never stack the prompt on a dialog the user already has open.
             if (!_host.Window.IsVisible || _host.Window.OwnedWindows.Count > 0) return;
+#if !NET48 && !WINDOWS
+            if (OtherWay(tag, startup: true)) return;   // Linux/Kit/LinuxUpdate.cs
+#endif
             var dlg = new ConfirmDialog(
                 string.Format(_host.Loc("Str_About_StartupUpdateHeading"), AppInfo.DisplayName, tag),
                 _host.Loc("Str_About_StartupUpdateDetail"),
@@ -158,7 +161,8 @@ namespace KillerBench.Features.About
             // Only the quoted alias goes here; the prefix and the surrounding hyperlink live in the
             // XAML. 0x201C / 0x201D are the curly quotes, built from codepoints so this line adds no
             // non-ASCII bytes to the source. Marked, so a right-to-left window keeps a quote at each end.
-            _host.Alias        = BidiText.LeftToRight((char)0x201C + AppInfo.AkaName + (char)0x201D)!;
+            string alias       = (char)0x201C + AppInfo.AkaName + (char)0x201D;
+            _host.Alias        = BidiText.LeftToRight(alias) ?? alias;
             _host.AliasVisible = false;
             _host.Publisher    = _host.Loc("Str_About_Computing");
             _host.Thumbprint   = _host.Loc("Str_About_Computing");
@@ -240,6 +244,9 @@ namespace KillerBench.Features.About
         {
             var tag = _updateTag;
             if (string.IsNullOrEmpty(tag) || _updating) return;
+#if !NET48 && !WINDOWS
+            if (OtherWay(tag, startup: false)) return;   // Linux/Kit/LinuxUpdate.cs
+#endif
 
             var dlg = new ConfirmDialog(
                 string.Format(_host.Loc("Str_About_UpdateHeading"), AppInfo.DisplayName, tag),
@@ -248,7 +255,7 @@ namespace KillerBench.Features.About
                 _host.Loc("Str_Btn_Cancel")) { Owner = _host.Window };
             dlg.ShowDialog();
             if (!dlg.Confirmed) return;
-            await InstallAsync(tag!);
+            await InstallAsync(tag);
         }
 
         private async Task InstallAsync(string tag)
@@ -264,7 +271,7 @@ namespace KillerBench.Features.About
             string? newExe;
             try
             {
-                newExe = await _updates.DownloadAsync(tag!);
+                newExe = await _updates.DownloadAsync(tag);
             }
             catch (UpdateVerificationException ex)
             {
@@ -305,7 +312,7 @@ namespace KillerBench.Features.About
             // running - otherwise the app would close without updating.
             // Off the UI thread: the machine path waits while the elevated helper hashes, stages and
             // verifies the release, which takes seconds.
-            string version = tag!.TrimStart('v', 'V');
+            string version = tag.TrimStart('v', 'V');
             try { await System.Threading.Tasks.Task.Run(() => _updates.StartSwap(newExe, version)); }
             catch (Exception ex)
             {
