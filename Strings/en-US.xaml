@@ -264,7 +264,7 @@
   <sys:String x:Key="Str_Review_InUse">It is still running.</sys:String>
   <sys:String x:Key="Str_Review_Waits">Restart Windows, and then check it again.</sys:String>
   <sys:String x:Key="Str_Review_Unknown">Damaged record</sys:String>
-  <sys:String x:Key="Str_Review_Damaged">This record can't be read any more, so nobody can tell what was being repaired.</sys:String>
+  <sys:String x:Key="Str_Review_Damaged">This record can't be read anymore, so nobody can tell what was being repaired.</sys:String>
   <sys:String x:Key="Str_Review_Confirmed">The repair is confirmed, and its record is closed.</sys:String>
   <sys:String x:Key="Str_Review_Close">Close the record</sys:String>
   <sys:String x:Key="Str_Review_CloseNote">Closing repairs nothing. Afterwards the same repair can run again.</sys:String>
