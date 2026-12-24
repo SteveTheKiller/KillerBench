@@ -328,9 +328,13 @@ internal static class ShellChecks
                 if (name.Length == 0) { Press(dialog, Key.Escape); return; }
                 dialog.KeyTextInput(Path.Combine(folder, name));
                 real.Settle();
+                // Save is off while the picker looks into the folder, and until it is done with its last question. A click does nothing then.
+                Task On() => real.Until(() => In<Button>(dialog, "AcceptButton").IsEffectivelyEnabled, "the picker's Save button to be on");
+                await On();
                 if (answers.Length == 0) { real.Click(In<Button>(dialog, "AcceptButton")); return; }
                 foreach (bool yes in answers)
                 {
+                    await On();
                     await InDialog(real, () => real.Click(In<Button>(dialog, "AcceptButton")), async question =>
                     {
                         Contains(In<TextBlock>(question, "HeadingText").Text + "\n" + In<TextBlock>(question, "DetailText").Text, name, "the question names the file");
