@@ -13,12 +13,19 @@ namespace KillerBench.Controls
 
         public object Convert(object value, Type targetType, object parameter, CultureInfo culture) => value switch
         {
-            PrivacyChoice choice => LocalizedText.Get("Str_PrivacyArea_" + choice.Area +
-                (parameter as string == "Impact" ? "_Impact" : "_Title")),
-            PrivacyBooleanSettingDefinition setting => LocalizedText.Get("Str_PrivacySetting_" +
-                setting.Key.Replace('-', '_') + "_Title"),
+            PrivacyChoice choice when parameter as string == "Impact" => LocalizedText.Get("Str_PrivacyArea_" + choice.Area + "_Impact"),
+            PrivacyChoice choice => NameOf(choice),
+            PrivacyBooleanSettingDefinition setting => NameOf(setting),
             _ => ""
         };
+
+        /// <summary>The name that a part of the privacy check or one of its settings has in the window's language. Null for anything else.</summary>
+        public static string? NameOf(string title) =>
+            PrivacyCatalog.All.FirstOrDefault(choice => choice.Title == title) is { } part ? NameOf(part)
+            : PrivacyBooleanSettingCatalog.All.FirstOrDefault(setting => setting.Title == title) is { } one ? NameOf(one) : null;
+
+        private static string NameOf(PrivacyChoice choice) => LocalizedText.Get("Str_PrivacyArea_" + choice.Area + "_Title");
+        private static string NameOf(PrivacyBooleanSettingDefinition setting) => LocalizedText.Get("Str_PrivacySetting_" + setting.Key.Replace('-', '_') + "_Title");
 
         public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) => Binding.DoNothing;
     }

@@ -63,7 +63,7 @@ public partial class MainWindow
     }
 
     /// <summary>A card that opens something: its name, what it is about, how it went the last time, and a chevron.</summary>
-    private static Border MoreCard(MoreItem item)
+    private static Border MoreCard(MoreItem item, Action open)
     {
         var button = new Button { HorizontalContentAlignment = HorizontalAlignment.Stretch, VerticalContentAlignment = VerticalAlignment.Stretch, Padding = new Thickness(12, 0, 12, 0), MinHeight = 38 };
         var row = new DockPanel();
@@ -84,7 +84,7 @@ public partial class MainWindow
         button.SetResourceReference(FontFamilyProperty, "UiFont");
         System.Windows.Automation.AutomationProperties.SetName(button, item.Title);
         System.Windows.Automation.AutomationProperties.SetHelpText(button, (item.About + " " + item.State).Trim());
-        button.Click += (_, _) => item.Open();
+        button.Click += (_, _) => open();
         return AreaCard(button, new Thickness(0), CardGap);
     }
 

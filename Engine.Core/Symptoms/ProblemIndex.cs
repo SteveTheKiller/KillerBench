@@ -27,6 +27,11 @@ public sealed class ProblemIndex(IReadOnlyList<ProblemLinks> links)
         return links.FirstOrDefault(link => link.Problem.Id == problem.Id)?.LooksAt ?? [];
     }
 
+    /// <summary>What else the problems of a check look at, for somebody whom that check didn't help. What the most of them share comes first.</summary>
+    public IReadOnlyList<string> Beside(string tool) =>
+        [.. links.Where(link => link.LooksAt.Contains(tool, StringComparer.Ordinal)).SelectMany(link => link.LooksAt).Where(other => other != tool)
+            .GroupBy(other => other, StringComparer.Ordinal).OrderByDescending(other => other.Count()).Select(other => other.Key)];
+
     /// <summary>The problems whose page stands in this area.</summary>
     public IReadOnlyList<Symptom> In(string area) => [.. links.Where(link => link.Area == area).Select(link => link.Problem)];
 

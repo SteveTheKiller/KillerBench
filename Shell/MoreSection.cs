@@ -4,9 +4,10 @@ using KillerBench.Controls;
 
 namespace KillerBench.Shell;
 
-/// <summary>Something that a page leads on to, such as another check or a problem.</summary>
-/// <param name="About">What it is about, in one sentence.</param>
-internal sealed record MoreItem(string Title, string About, Action Open)
+/// <summary>Something that a page leads on to, such as another check or a problem, or a thing that is only said there.</summary>
+/// <param name="About">What it is about, in one sentence. Empty when the title says it.</param>
+/// <param name="Open">Null when there is nothing to open. Then it is a line of text and no card.</param>
+internal sealed record MoreItem(string Title, string About, Action? Open = null)
 {
     /// <summary>What it came to the last time in this session. Null when it hasn't run.</summary>
     public string? State { get; init; }
@@ -18,6 +19,8 @@ internal sealed record MoreGroup(string Title, IReadOnlyList<MoreItem> Items)
 {
     /// <summary>All of it is shown, also when the page has to be scrolled for it.</summary>
     public bool Whole { get; init; }
+    /// <summary>Nothing in it opens anything. It is shown as a whole or not at all, because a list that ends early reads as if there were no more.</summary>
+    public bool OnlySaid => Items.All(item => item.Open is null);
 }
 
 // Under what a page says for itself stands what a person may want from there: the checks that go further, similar problems, the area's other tools.
@@ -48,13 +51,17 @@ public partial class MainWindow
     private static ColumnsPanel Facts(IEnumerable<(string Title, string About)> facts)
     {
         var panel = new ColumnsPanel { Margin = new Thickness(0, 0, 0, 8) };
-        foreach (var (title, about) in facts)
-        {
-            var name = Body(title, 13, new Thickness(0, 0, 0, 2));
-            name.FontWeight = FontWeights.SemiBold;
-            panel.Children.Add(new StackPanel { Margin = new Thickness(0, 0, 12, 10), Children = { name, Body(about, 12, new Thickness(0), "MutedTextBrush") } });
-        }
+        foreach (var (title, about) in facts) panel.Children.Add(Fact(title, about));
         return panel;
+    }
+
+    /// <summary>One thing that is only said. A name that needs no sentence is a plain line in a list of names.</summary>
+    private static Border Fact(string title, string about)
+    {
+        if (about.Length == 0) return new() { Padding = new Thickness(0, 0, 12, 4), Child = Body(title, 12, new Thickness(0)) };
+        var name = Body(title, 13, new Thickness(0, 0, 0, 2));
+        name.FontWeight = FontWeights.SemiBold;
+        return new() { Padding = new Thickness(0, 0, 12, 10), Child = new StackPanel { Children = { name, Body(about, 12, new Thickness(0), "MutedTextBrush") } } };
     }
 
     /// <summary>What is left free under a card, as much as between two cards in a row.</summary>
@@ -64,7 +71,7 @@ public partial class MainWindow
     {
         private readonly StackPanel host;
         private readonly ScrollViewer scroll;
-        private readonly List<(TextBlock Heading, ColumnsPanel Cards, bool Whole)> parts = [];
+        private readonly List<(TextBlock Heading, ColumnsPanel Cards, bool Whole, bool OnlySaid)> parts = [];
         private (double Width, double Taken, double Pane)? fitted;
         private double? settled;
         // The outside of the pane for which the last row reaches over its edge. Null when everything shown fits.
@@ -90,10 +97,10 @@ public partial class MainWindow
                 // With the gap under the last card it's 14, as between the parts of a page.
                 heading.Margin = new Thickness(0, 14 - CardGap, 0, 6);
                 var cards = new ColumnsPanel();
-                foreach (var item in group.Items) cards.Children.Add(MoreCard(item));
+                foreach (var item in group.Items) cards.Children.Add(item.Open is { } open ? MoreCard(item, open) : Fact(item.Title, item.About));
                 host.Children.Add(heading);
                 host.Children.Add(cards);
-                parts.Add((heading, cards, group.Whole));
+                parts.Add((heading, cards, group.Whole, group.OnlySaid));
             }
         }
 
@@ -116,12 +123,24 @@ public partial class MainWindow
             (fitted, settled) = (now, null);
             double room = scroll.ViewportHeight - taken + CardGap, gap = scroll.ViewportHeight / 6;
             bool everything = true, first = true;
-            foreach (var (heading, cards, whole) in parts)
+            foreach (var (heading, cards, whole, onlySaid) in parts)
             {
                 heading.Visibility = heading.Text is { Length: > 0 } ? Visibility.Visible : Visibility.Collapsed;
                 heading.Measure(new Size(host.ActualWidth, double.PositiveInfinity));
-                // What fits best is always there, even where the page is full already and has to be scrolled for it.
                 double left = room - heading.DesiredSize.Height;
+                if (onlySaid)
+                {
+                    double needed = cards.ShowRows(host.ActualWidth, double.PositiveInfinity, 0, 0, out _);
+                    // Where it makes way, the cards after it may still fit.
+                    if (first || everything && (room > gap || needed <= left)) (room, first) = (left - needed, false);
+                    else
+                    {
+                        cards.ShowRows(host.ActualWidth, 0, 0, 0, out _);
+                        heading.Visibility = Visibility.Collapsed;
+                    }
+                    continue;
+                }
+                // What fits best is always there, even where the page is full already and has to be scrolled for it.
                 double used = cards.ShowRows(host.ActualWidth, whole ? double.PositiveInfinity : everything ? left : 0, gap, first || everything && room > gap ? 1 : 0, out bool all);
                 first = false;
                 // A group of which not one row fits makes way for the next one.

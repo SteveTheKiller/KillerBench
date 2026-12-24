@@ -4,6 +4,7 @@ using Avalonia.Controls;
 using Avalonia.VisualTree;
 using KillerBench;
 using KillerBench.Controls;
+using KillerBench.Engine.Core.Symptoms;
 using KillerBench.Engine.Linux;
 using KillerBench.Shell;
 using static ScanChecks;
@@ -27,8 +28,10 @@ internal static class FillChecks
             // A card opens what it names.
             var list = real.Window.FindControl<ListBox>("TitleSearchResults") ?? throw new Exception("There is no search list.");
             await SearchChecks.Open(real, list, "wrong time", "The time is wrong");
-            Same("Similar problems", Groups(real, "PageMore")[0].Title, "the first thing under a problem");
-            var card = Groups(real, "PageMore")[0].Cards.GetVisualDescendants().OfType<Button>().First();
+            Same("What KillerBench can fix here, Similar problems", string.Join(", ", Groups(real, "PageMore").Take(2).Select(group => group.Title)), "the first things under a problem");
+            // It looks at the clock and at the name lookup, and these are the repairs of the two.
+            Same("Turn on clock sync, Put the DNS settings link back, Clear the DNS cache", string.Join(", ", Groups(real, "PageMore")[0].Cards.GetVisualDescendants().OfType<Button>().Select(Name)), "what can be fixed when the time is wrong");
+            var card = Groups(real, "PageMore")[1].Cards.GetVisualDescendants().OfType<Button>().First();
             string name = Name(card);
             real.Click(card);
             Same(name, real.Named<TextBlock>("CategoryTitle").Text, "the page that a card opens");
@@ -38,6 +41,8 @@ internal static class FillChecks
             Contains(Texts(real, "PageBody"), "If nothing turns up", "where it goes on when nothing is found");
             real.Click(real.Named<Button>("MainGo"));
             await Report(real);
+            // A report has the repairs next to what was found, so they don't stand under it a second time.
+            Same("Similar problems", Groups(real, "ReportMore")[0].Title, "the first thing under a problem's report");
             Fills(real, "A problem's report", "ReportScroll", "ReportMore");
 
             // A check knows the problems it helps with, and a card says how it went the last time.
@@ -65,7 +70,19 @@ internal static class FillChecks
                 if (area.Tone != "NotChecked") continue;
                 Summary(real, area);
                 Lists(real, area, "From Home, the area ", "AreaEvidencePanel", "AreaSummaryMore");
+                // The page of a check and of a problem stay in their area too.
+                real.Click(Row(areas, area.Id));
+                real.Named<ListBox>("CheckTabs").SelectedIndex = 0;
+                real.Settle();
+                real.Click(Button(real, area.Tools[0].Title));
+                var helps = LinuxSymptoms.Index.For(area.Tools[0].Id);
+                Belongs(real, area, "The first check of ", "PageMore", helps);
+                var problem = LinuxSymptoms.Index.In(area.Name)[0];
+                await SearchChecks.Open(real, list, problem.Title, problem.Title);
+                Belongs(real, area, "The first problem of ", "PageMore", LinuxSymptoms.Index.Like(problem));
             }
+
+            Details(real);
 
             // The full scan stands in Diagnostics, as on Windows.
             real.Click(real.Named<Button>("SidebarHome"));
@@ -80,9 +97,38 @@ internal static class FillChecks
                 Summary(real, area);
                 Fills(real, "From Home, the checked area " + area.Id, "AreaEvidencePanel", "AreaSummaryMore");
                 Same("More in " + area.Title, Groups(real, "AreaSummaryMore")[0].Title, "what comes under the results of " + area.Id);
+                Belongs(real, area, "From Home, the checked area ", "AreaSummaryMore");
             }
         }
         finally { Size(real, before); }
+    }
+
+    // Where a large window has room left, an area says what each of its checks looks at. That is only said, so nothing in it can be clicked.
+    private static void Details(RealWindow real)
+    {
+        var areas = real.Named<ListBox>("CategoryList");
+        real.Click(Row(areas, "Startup"));
+        real.Named<ListBox>("CheckTabs").SelectedIndex = 0;
+        Size(real, Sizes[2]);
+        Same(", Repairs, Problems, Startup files: what it looks at, Boot menu: what it looks at, Last shutdown: what it looks at, Secure Boot and extra drivers: what it looks at",
+            string.Join(", ", Groups(real, "AreaMore").Select(group => group.Title)), "what the area Startup says");
+        True(Groups(real, "AreaMore").Skip(3).All(group => !group.Cards.GetVisualDescendants().OfType<Button>().Any() && group.Cards.Children.All(line => line.IsVisible)), "what a check looks at is only said, and all of it");
+        Contains(Texts(real, "AreaMore"), "Secure Boot\nWhether it is on, off or not there.", "what Startup says about Secure Boot");
+
+        // A check says the same about itself. Then come the other checks that its problems look at, before the ones that only stand in the same area.
+        real.Click(Button(real, "Last shutdown"));
+        Same("Problems this helps with, What it looks at, What else to check for these problems, More in Startup, Other problems in Startup, What KillerBench can fix in Startup",
+            string.Join(", ", Groups(real, "PageMore").Select(group => group.Title)), "what the page of Last shutdown says");
+        string beside = string.Join(", ", Groups(real, "PageMore")[2].Cards.GetVisualDescendants().OfType<Button>().Select(Name));
+        True(beside.Contains("Hardware errors", StringComparison.Ordinal) && beside.Contains("Battery and temperature", StringComparison.Ordinal), "what else to check for a computer that freezes: " + beside);
+        // The repairs of its neighbors come last.
+        real.Click(Row(areas, "Repair"));
+        real.Named<ListBox>("CheckTabs").SelectedIndex = 0;
+        real.Settle();
+        real.Click(Button(real, "Timers"));
+        Same("What KillerBench can fix in Services: Restart a failed service", Groups(real, "PageMore")[^1].Title + ": " + string.Join(", ", Groups(real, "PageMore")[^1].Cards.GetVisualDescendants().OfType<Button>().Select(Name)), "what stands last on the page of Timers");
+        Size(real, Sizes[0]);
+        foreach (var check in LinuxChecks.All) True(check.Looks.All(look => look.Name.Length > 0 && look.About.EndsWith('.')), "what " + check.Id + " looks at is in whole sentences");
     }
 
     // Every repair has a page, and the check that it belongs to leads there. The reports are measured with the one that failed on the demo's computer.
@@ -129,6 +175,9 @@ internal static class FillChecks
     {
         string[] repairs = [.. area.Tools.SelectMany(check => Desk.Current.Repairs.Where(repair => repair.Check == check.Id)).Select(repair => repair.Title)];
         Fills(real, page + area.Id, scroll, host, own: repairs.Length > 0 ? 2 : 1);
+        Belongs(real, area, page, host);
+        if (area.Id == "Storage") Same("The disk is full, Files can't be saved or opened, A disk or a network folder is missing", string.Join(", ", Problems(real, host).Select(problem => problem.Title)), "the problems on the page of Storage");
+        if (area.Id == "Startup") Same("The computer doesn't start properly, It freezes or restarts by itself", string.Join(", ", Problems(real, host).Select(problem => problem.Title)), "the problems on the page of Startup");
         Same(string.Join(", ", area.Tools.Select(check => check.Title)), Shown(0), page + area.Id + " lists");
         if (repairs.Length == 0) return;
         Same("Repairs", Groups(real, host)[1].Title, "what comes after the checks of " + area.Id);
@@ -136,6 +185,14 @@ internal static class FillChecks
 
         string Shown(int group) => string.Join(", ", Groups(real, host)[group].Cards.Children.Where(card => card.IsVisible).SelectMany(card => card.GetVisualDescendants().OfType<Button>()).Select(AutomationProperties.GetName));
     }
+
+    /// <summary>The problems a page leads to, also those that only show in a larger window.</summary>
+    private static IEnumerable<Symptom> Problems(RealWindow real, string hostName) => real.Named<StackPanel>(hostName).Children.OfType<ColumnsPanel>().SelectMany(cards => cards.Children)
+        .SelectMany(card => card.GetVisualDescendants().OfType<Button>()).Select(Name).SelectMany(name => LinuxSymptoms.Catalog.Symptoms.Where(problem => problem.Title == name));
+
+    /// <summary>A page leads to the problems of its own area. A check also leads to the ones it helps with, and a problem to those that can have the same cause.</summary>
+    private static void Belongs(RealWindow real, ToolCategory area, string page, string hostName, params IEnumerable<Symptom> also) =>
+        Same("", string.Join(", ", Problems(real, hostName).Except(LinuxSymptoms.Index.In(area.Name)).Except(also).Select(problem => problem.Title)), page + area.Id + " leads to problems of other areas");
 
     private static string Heading(RealWindow real) => real.Named<TextBlock>("CategoryTitle").Text + ", " + real.Named<TextBlock>("CategoryDescription").Text;
 
@@ -158,7 +215,8 @@ internal static class FillChecks
             int hidden = cards.Count(card => !card.IsVisible);
             True(free <= scroll.Viewport.Height / 6 + 1 || hidden == 0, at + free.ToString("0") + " of " + scroll.Viewport.Height.ToString("0") + " are empty while " + hidden + " cards are left out");
             True(free < scroll.Viewport.Height / 3, at + "more than a third is empty, " + free.ToString("0") + " of " + scroll.Viewport.Height.ToString("0"));
-            foreach (var card in cards.Where(card => card.IsVisible && !groups.Take(own).Any(group => group.Cards.Children.Contains(card))))
+            // What a check looks at is said as a whole or not at all.
+            foreach (var card in cards.Where(card => card.IsVisible && card.GetVisualDescendants().OfType<Button>().Any() && !groups.Take(own).Any(group => group.Cards.Children.Contains(card))))
                 True(card.TranslatePoint(default, scroll) is { } place && place.Y < scroll.Bounds.Height, at + "no card of a later group is out of sight");
             foreach (var (title, panel) in groups)
                 foreach (var row in panel.Children.Where(card => card.IsVisible).GroupBy(card => Math.Round(card.Bounds.Y)))

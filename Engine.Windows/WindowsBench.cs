@@ -24,6 +24,11 @@ public static class WindowsBench
     /// <summary>The repairs of an area that have a page of their own. They stand after its checks.</summary>
     public static IReadOnlyList<string> Repairs(string area) => WindowsRepairs.In(area);
 
+    /// <summary>What an area needs from other ones. A look at a new computer only names what is left to set up, and these are the checks that go through it.
+    /// And the Windows drive can only be encrypted when the security chip is ready.</summary>
+    public static IReadOnlyList<BenchTool> Needs(string area) =>
+        [.. (area switch { "Onboarding" => new[] { "updates", "browser-extensions", "debloat", "privacy", "cleanup" }, "BitLocker" => ["security.tpm-initialize"], _ => [] }).Select(List.Find).OfType<BenchTool>()];
+
     /// <summary>The checks of an area, as the workflows that run them.</summary>
     public static IReadOnlyList<WorkflowDefinition> Workflows(BenchArea area)
     {
@@ -93,5 +98,8 @@ public static class WindowsBench
     private static BenchArea Area(string id, params WorkflowKind[] tools) => new(id, [.. tools.Select(kind => WorkflowCatalog.All.Single(tool => tool.Kind == kind)).Select(tool => Tool(tool.Key, tool.Title)),
         .. Repairs(id).Select(repair => Tool(repair, WindowsPacks.All().SelectMany(pack => pack.Recipes).Single(recipe => recipe.Id == repair).Title))]);
 
-    private static BenchTool Tool(string id, string title) => new(id, title) { About = ToolTexts.About.GetValueOrDefault(id, "") };
+    private static BenchTool Tool(string id, string title) => new(id, title)
+    {
+        About = ToolTexts.About.GetValueOrDefault(id, ""), Looks = ToolDetails.Looks.GetValueOrDefault(id, []), Changes = ToolDetails.Changes.GetValueOrDefault(id, [])
+    };
 }

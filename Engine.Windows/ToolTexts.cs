@@ -112,7 +112,7 @@ internal static class ToolTexts
         ["tasks"] = "Lists the scheduled tasks, whether each one is on, and the account it runs under.",
         ["debloat"] = "Goes through ads, Recall, telemetry, preinstalled apps and power settings, and shows what is on.",
 
-        ["depot"] = "Looks which of the usual programs and settings are still missing on a new computer.",
+        ["depot"] = "Looks which of the usual programs are still missing on a new computer, and says what else there is to set up.",
         ["computer-name"] = "Shows this computer's name, and checks a new one before you change it.",
 
         ["defender"] = "Looks whether Microsoft Defender protects this computer and whether its virus definitions are current.",

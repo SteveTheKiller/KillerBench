@@ -11,6 +11,8 @@ public sealed record LinuxCheck(string Id, string Area, string Title, Func<ILinu
     public bool Slow { get; init; }
     /// <summary>What it looks at, in one sentence.</summary>
     public string About => CheckTexts.About[Id];
+    /// <summary>What it looks at, one by one. Empty where the sentence says it all.</summary>
+    public IReadOnlyList<ToolDetail> Looks => CheckTexts.Looks.GetValueOrDefault(Id, []);
 
     /// <summary>How the engine judges what the check found. A problem that someone has can be stricter than the scan.</summary>
     internal static ExpectSpec Expect(ProbeVerdict information = ProbeVerdict.Information, ProbeVerdict notPresent = ProbeVerdict.Information, ProbeVerdict repairable = ProbeVerdict.Attention) => new(

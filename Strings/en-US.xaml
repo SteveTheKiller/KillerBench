@@ -287,7 +287,13 @@
   <sys:String x:Key="Str_More_Checks">Checks that go further</sys:String>
   <sys:String x:Key="Str_More_Area">More in {0}</sys:String>
   <sys:String x:Key="Str_More_AreaProblems">Other problems in {0}</sys:String>
-  <sys:String x:Key="Str_More_Problems">More problems</sys:String>
+  <sys:String x:Key="Str_More_Looks">What it looks at</sys:String>
+  <sys:String x:Key="Str_More_LooksOf">{0}: what it looks at</sys:String>
+  <sys:String x:Key="Str_More_AreaFixes">What KillerBench can fix in {0}</sys:String>
+  <sys:String x:Key="Str_More_Beside">What else to check for these problems</sys:String>
+  <sys:String x:Key="Str_More_Changes">What you can change here</sys:String>
+  <sys:String x:Key="Str_More_BeforeEncrypting">Before you encrypt</sys:String>
+  <sys:String x:Key="Str_More_NewComputer">What else a new computer needs</sys:String>
   <sys:String x:Key="Str_More_Saved">Results from before</sys:String>
   <!-- Repairs that were cut off, at the top of History. -->
   <sys:String x:Key="Str_Review_Title">Unfinished repairs</sys:String>

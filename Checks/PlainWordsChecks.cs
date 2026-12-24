@@ -23,7 +23,15 @@ internal static partial class PlainWordsChecks
             yield return (problem.Id + " description", problem.Description, true);
             yield return (problem.Id + " advice", WindowsProblems.Advice(problem), true);
         }
-        foreach (var tool in WindowsBench.List.Areas.SelectMany(area => area.Tools)) yield return (tool.Id + " sentence", tool.About, true);
+        foreach (var tool in WindowsBench.List.Areas.SelectMany(area => area.Tools))
+        {
+            yield return (tool.Id + " sentence", tool.About, true);
+            foreach (var detail in tool.Looks.Concat(tool.Changes))
+            {
+                yield return (tool.Id + " detail", detail.Name, false);
+                if (detail.About.Length > 0) yield return (tool.Id + " " + detail.Name, detail.About, true);
+            }
+        }
         foreach (var recipe in WindowsPacks.All().SelectMany(pack => pack.Recipes))
         {
             // It stands after "Verified: ", and the period comes from there.

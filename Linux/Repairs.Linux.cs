@@ -236,7 +236,7 @@ public partial class MainWindow
         host.Children.Add(Heading(LocalizedText.Get("Str_Repair_Which"), 13));
         var cards = new ColumnsPanel { Margin = new Thickness(0, 0, 0, 8) };
         foreach (var item in choices)
-            cards.Children.Add(MoreCard(new(item.Label, item.Detail ?? "", async () => await LookAtRepairAsync(repair, new Dictionary<string, string> { [choice.Option] = item.Value }))));
+            cards.Children.Add(MoreCard(new(item.Label, item.Detail ?? ""), async () => await LookAtRepairAsync(repair, new Dictionary<string, string> { [choice.Option] = item.Value })));
         host.Children.Add(cards);
     }
 

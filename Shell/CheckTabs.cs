@@ -160,15 +160,17 @@ public partial class MainWindow
     {
         CheckAbout.Text = WindowsBench.List.Find(check.Key)?.About;
         CheckFixes.Children.Clear();
-        // The full scan has the repairs of nearly every check, and it runs none of them.
-        if (check.Kind == WorkflowKind.CommonProblems) return;
-        (string Title, string About)[] fixes = [.. RecipeCatalog.ForWorkflow(check.Kind).Select(recipe => Repairs.InShort(recipe.Action)).OfType<(string, string)>()];
+        (string Title, string About)[] fixes = [.. FixesOf(check)];
         if (fixes.Length == 0) return;
         var heading = Heading(LocalizedText.Get("Str_More_CanFix"), 13);
         heading.Margin = new Thickness(0, 14, 0, 5);
         CheckFixes.Children.Add(heading);
         CheckFixes.Children.Add(Facts(fixes));
     }
+
+    /// <summary>What a check can repair. The full scan has the repairs of nearly every check, and it runs none of them.</summary>
+    private static IEnumerable<(string Title, string About)> FixesOf(WorkflowDefinition check) =>
+        check.Kind == WorkflowKind.CommonProblems ? [] : RecipeCatalog.ForWorkflow(check.Kind).Select(recipe => Repairs.InShort(recipe.Action)).OfType<(string, string)>();
 
     /// <summary>The area tab only lists checks, so it has nothing to start, and neither has a problem that comes with nothing but
     /// advice. Stop stays up there while a run is on.</summary>

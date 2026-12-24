@@ -40,7 +40,7 @@ public sealed class ToolCategory(string id, string name, string title, char glyp
     /// <summary>What a part of the machine says about itself on Home.</summary>
     public string Hint => Title + ": " + Description;
     public string Icon { get; } = glyph.ToString();
-    public IReadOnlyList<BenchTool> Tools { get; } = [.. LinuxChecks.All.Where(check => check.Area == name).Select(check => new BenchTool(check.Id, check.Title) { About = check.About })];
+    public IReadOnlyList<BenchTool> Tools { get; } = [.. LinuxChecks.All.Where(check => check.Area == name).Select(check => new BenchTool(check.Id, check.Title) { About = check.About, Looks = check.Looks })];
     /// <summary>What a look at the whole area runs. The checks that take minutes run only when someone starts them by name.</summary>
     internal IReadOnlyList<LinuxCheck> Scan { get; } = [.. LinuxChecks.All.Where(check => check.Area == name && !check.Slow)];
     internal bool Has(LinuxCheck check) => check.Area == name;

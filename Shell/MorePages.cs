@@ -61,40 +61,76 @@ public partial class MainWindow
         [.. WindowsBench.List.Areas.Single(own => own.Id == area).Tools.Where(tool => !except.Contains(tool.Id, StringComparer.Ordinal)).Select(ToolItem)]);
 
     private static string TitleOf(string area) => ToolCategories.Single(own => own.Id == area).Title;
+    private static string TitleOf(BenchTool tool) => WorkflowCatalog.Find(tool.Id) is { } check ? LocalizedText.Workflow(check.Kind) : tool.Title;
+    private static IReadOnlyList<BenchTool> ToolsOf(string area) => WindowsBench.List.Areas.Single(own => own.Id == area).Tools;
 
-    /// <summary>For an area itself: everything it has, its problems, and then other problems.</summary>
-    private MoreGroup[] InArea(ToolCategory area)
+    /// <summary>For an area itself: everything it has, its problems, and what its checks can fix and look at. Nothing from another area, however much
+    /// room is left: a problem with the printer is no help to somebody who looks at the privacy settings.</summary>
+    private MoreGroup[] InArea(ToolCategory area) =>
+    [
+        new("", [.. area.Tools.Select(kind => CheckItem(WorkflowCatalog.All.Single(check => check.Kind == kind)))]) { Whole = true },
+        new(LocalizedText.Get("Str_Advanced_Repairs"), [.. area.Repairs.Select(ToolItem)]) { Whole = true },
+        ProblemGroup(LocalizedText.Get("Str_Search_Problems"), Problems.In(area.Id)),
+        ProblemGroup(LocalizedText.Get("Str_More_Helps"), HelpedIn(area.Id)),
+        NeedsGroup(area.Id),
+        .. AboutArea(area.Id)
+    ];
+
+    /// <summary>The problems whose page stands in another area, and that a check or a repair of this one helps with.</summary>
+    private IEnumerable<Symptom> HelpedIn(string area) => ToolsOf(area).SelectMany(tool => Problems.For(tool.Id)).Distinct().Except(Problems.In(area));
+
+    /// <summary>What the area needs from other ones.</summary>
+    private MoreGroup NeedsGroup(string area) => new(LocalizedText.Get(area == "BitLocker" ? "Str_More_BeforeEncrypting" : "Str_More_NewComputer"), [.. WindowsBench.Needs(area).Select(ToolItem)]);
+
+    /// <summary>What the area's checks can fix, for a page that is about something else in it. It comes last.</summary>
+    /// <param name="own">The check whose page it is.</param>
+    private static MoreGroup AreaFixes(string area, WorkflowDefinition? own = null) => FixGroup(LocalizedText.Format("Str_More_AreaFixes", TitleOf(area)), ToolsOf(area), own);
+
+    /// <summary>What is only said about an area: what its checks can fix, what each of them looks at, and what can be changed there.</summary>
+    private static MoreGroup[] AboutArea(string area)
     {
-        var here = Problems.In(area.Id);
+        var tools = ToolsOf(area);
         return
         [
-            new("", [.. area.Tools.Select(kind => CheckItem(WorkflowCatalog.All.Single(check => check.Kind == kind)))]) { Whole = true },
-            new(LocalizedText.Get("Str_Advanced_Repairs"), [.. area.Repairs.Select(ToolItem)]) { Whole = true },
-            ProblemGroup(LocalizedText.Get("Str_Search_Problems"), here),
-            MoreProblems(here)
+            FixGroup(LocalizedText.Get("Str_More_CanFix"), tools),
+            .. tools.SelectMany(tool => AboutTool(tool, tools.Count == 1 ? LocalizedText.Get("Str_More_Looks") : LocalizedText.Format("Str_More_LooksOf", TitleOf(tool))))
         ];
     }
 
-    /// <summary>The rest of the area's problems, then those of the other areas. None that stands on the page already.</summary>
-    private MoreGroup[] OtherProblems(string area, params IEnumerable<Symptom> shown)
+    /// <summary>What some checks can fix.</summary>
+    /// <param name="own">The check whose page it is. That page says its own repairs above.</param>
+    private static MoreGroup FixGroup(string title, IEnumerable<BenchTool> tools, WorkflowDefinition? own = null) =>
+        new(title, [.. tools.Select(tool => WorkflowCatalog.Find(tool.Id)).OfType<WorkflowDefinition>().SelectMany(FixesOf).Distinct().Except(own is null ? [] : FixesOf(own)).Select(fix => new MoreItem(fix.Title, fix.About))]);
+
+    private static MoreGroup[] AboutTool(BenchTool tool, string title) =>
+    [
+        new(title, [.. tool.Looks.Select(look => DetailItem(tool, look))]),
+        new(LocalizedText.Get("Str_More_Changes"), [.. tool.Changes.Select(change => DetailItem(tool, change))])
+    ];
+
+    /// <summary>The privacy settings have names in every language already, the ones that stand in the options of their check.</summary>
+    private static MoreItem DetailItem(BenchTool tool, ToolDetail detail) =>
+        new((tool.Id == "privacy" ? PrivacyTextConverter.NameOf(detail.Name) : null) ?? detail.Name, detail.About);
+
+    /// <summary>The rest of the area's problems, without the ones that stand on the page already.</summary>
+    private MoreGroup OtherProblems(string area, params IEnumerable<Symptom> shown) =>
+        ProblemGroup(LocalizedText.Format("Str_More_AreaProblems", TitleOf(area)), Problems.In(area).Concat(HelpedIn(area)).Except(shown));
+
+    /// <summary>Problems of the whole computer: the first of every area, then the second of every area, and so on. The search has them all.
+    /// Only for a page that is about the whole computer itself.</summary>
+    private IEnumerable<Symptom> SomeProblems() =>
+        ToolCategories.SelectMany(area => Problems.In(area.Id).Select((problem, place) => (problem, place))).OrderBy(found => found.place).Select(found => found.problem).Take(MostProblems);
+
+    /// <summary>For a check or a repair: the problems it helps with, what it looks at, its neighbors, their problems, and what these can fix.</summary>
+    private MoreGroup[] AfterTool(string id)
     {
-        Symptom[] here = [.. Problems.In(area).Except(shown)];
-        return [ProblemGroup(LocalizedText.Format("Str_More_AreaProblems", TitleOf(area)), here), MoreProblems([.. here, .. shown])];
-    }
-
-    /// <summary>Problems of the whole computer. Where the page has none of its own, they aren't more of anything, so it asks what is wrong.</summary>
-    private MoreGroup MoreProblems(IReadOnlyCollection<Symptom> shown) => ProblemGroup(LocalizedText.Get(shown.Count > 0 ? "Str_More_Problems" : "Str_Guided_Title"), SomeProblems(shown));
-
-    /// <summary>The first problem of every area, then the second of every area, and so on. The search has them all.</summary>
-    private IEnumerable<Symptom> SomeProblems(params IEnumerable<Symptom> except) =>
-        ToolCategories.SelectMany(area => Problems.In(area.Id).Except(except).Select((problem, place) => (problem, place))).OrderBy(found => found.place).Select(found => found.problem).Take(MostProblems);
-
-    /// <summary>For a check or a repair: the problems it helps with, its neighbors, and then other problems.</summary>
-    private MoreGroup[] AfterTool(string tool)
-    {
-        string area = WindowsBench.List.AreaOf(tool).Id;
-        var helps = Problems.For(tool);
-        return [ProblemGroup(LocalizedText.Get("Str_More_Helps"), helps), AreaGroup(area, tool), .. OtherProblems(area, helps)];
+        string area = WindowsBench.List.AreaOf(id).Id;
+        // The full scan goes through every area.
+        if (WorkflowCatalog.Find(id) is { Kind: WorkflowKind.CommonProblems })
+            return [AreaGroup(area, id), ProblemGroup(LocalizedText.Get("Str_Guided_Title"), SomeProblems())];
+        var helps = Problems.For(id);
+        MoreGroup[] own = WindowsBench.List.Find(id) is { } tool ? AboutTool(tool, LocalizedText.Get("Str_More_Looks")) : [];
+        return [ProblemGroup(LocalizedText.Get("Str_More_Helps"), helps), .. own, NeedsGroup(area), AreaGroup(area, id), OtherProblems(area, helps), AreaFixes(area, WorkflowCatalog.Find(id))];
     }
 
     /// <summary>For a problem: its repairs that ask something first, the checks that go further, and the problems it could be instead.</summary>
@@ -110,8 +146,9 @@ public partial class MainWindow
             new(LocalizedText.Get("Str_More_Fixes"), [.. left.Where(tool => WindowsRepairs.All.Contains(tool.Id)).Select(ToolItem)]),
             new(LocalizedText.Get("Str_More_Checks"), [.. left.Where(tool => !WindowsRepairs.All.Contains(tool.Id)).Select(ToolItem)]),
             ProblemGroup(LocalizedText.Get("Str_More_Similar"), like),
-            .. OtherProblems(area, [problem, .. like]),
-            AreaGroup(area, tools.Select(tool => tool.Id))
+            OtherProblems(area, [problem, .. like]),
+            AreaGroup(area, tools.Select(tool => tool.Id)),
+            AreaFixes(area)
         ];
     }
 
@@ -129,7 +166,7 @@ public partial class MainWindow
 
     /// <summary>What an area leads on to when it was opened from Home. Once it has been checked, its results stand above that.</summary>
     private void ShowAreaSummaryMore(ToolCategory area, bool recorded) =>
-        ShowMore(AreaSummaryMore, AreaEvidencePanel, recorded ? [AreaGroup(area.Id), .. OtherProblems(area.Id)] : InArea(area));
+        ShowMore(AreaSummaryMore, AreaEvidencePanel, recorded ? [AreaGroup(area.Id), OtherProblems(area.Id), .. AboutArea(area.Id)] : InArea(area));
 
     private void ShowReportMore(PageReport report)
     {

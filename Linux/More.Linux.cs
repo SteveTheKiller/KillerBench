@@ -67,62 +67,94 @@ public partial class MainWindow
     /// <summary>The repairs that this system is offered and that belong to an area, in the order of its checks.</summary>
     private static LinuxRepair[] RepairsIn(ToolCategory area) => [.. area.Tools.SelectMany(tool => Desk.Current.Repairs.Where(repair => repair.Check == tool.Id))];
 
-    /// <summary>For an area itself: all of its checks and repairs, its problems, and then other problems.</summary>
-    private MoreGroup[] InArea(ToolCategory area)
-    {
-        var here = LinuxSymptoms.Index.In(area.Name);
-        return [new("", [.. area.Tools.Select(CheckItem)]) { Whole = true }, new(LocalizedText.Get("Str_Advanced_Repairs"), [.. RepairsIn(area).Select(RepairItem)]) { Whole = true }, ProblemGroup(LocalizedText.Get("Str_Search_Problems"), here), MoreProblems(here)];
-    }
+    /// <summary>For an area itself: all of its checks and repairs, its problems, and what its checks look at. Nothing from another area, however
+    /// much room is left. A problem looks at up to ten checks here, so that one of the area's checks is among them doesn't make it the area's.</summary>
+    private MoreGroup[] InArea(ToolCategory area) =>
+    [
+        new("", [.. area.Tools.Select(CheckItem)]) { Whole = true },
+        new(LocalizedText.Get("Str_Advanced_Repairs"), [.. RepairsIn(area).Select(RepairItem)]) { Whole = true },
+        ProblemGroup(LocalizedText.Get("Str_Search_Problems"), LinuxSymptoms.Index.In(area.Name)),
+        .. AboutArea(area)
+    ];
 
-    /// <summary>The rest of the area's problems, then those of the other areas. None that stands on the page already.</summary>
-    private MoreGroup[] OtherProblems(ToolCategory area, params IEnumerable<Symptom> shown)
-    {
-        Symptom[] here = [.. LinuxSymptoms.Index.In(area.Name).Except(shown)];
-        return [ProblemGroup(LocalizedText.Format("Str_More_AreaProblems", area.Title), here), MoreProblems([.. here, .. shown])];
-    }
+    /// <summary>What is only said about an area: what each of its checks looks at.</summary>
+    private static IEnumerable<MoreGroup> AboutArea(ToolCategory area) => area.Tools.Select(check => LooksGroup(LocalizedText.Format("Str_More_LooksOf", check.Title), check.Looks));
 
-    /// <summary>Problems of the whole computer. Where the page has none of its own, they aren't more of anything, so it asks what is wrong.</summary>
-    private MoreGroup MoreProblems(IReadOnlyCollection<Symptom> shown) => ProblemGroup(LocalizedText.Get(shown.Count > 0 ? "Str_More_Problems" : "Str_Guided_Title"), SomeProblems(shown));
+    private static MoreGroup LooksGroup(string title, IReadOnlyList<ToolDetail> looks) => new(title, [.. looks.Select(look => new MoreItem(look.Name, look.About))]);
+
+    /// <summary>The rest of the area's problems, without the ones that stand on the page already.</summary>
+    private MoreGroup OtherProblems(ToolCategory area, params IEnumerable<Symptom> shown) =>
+        ProblemGroup(LocalizedText.Format("Str_More_AreaProblems", area.Title), LinuxSymptoms.Index.In(area.Name).Except(shown));
 
     // The first of every area, then the second of every area, and so on, so that each part of the computer has its turn.
     private static IEnumerable<T> InTurns<T>(Func<ToolCategory, IEnumerable<T>> of) =>
         ToolCategories.SelectMany(area => of(area).Select((item, place) => (item, place))).OrderBy(found => found.place).Select(found => found.item);
 
-    private static IEnumerable<Symptom> SomeProblems(params IEnumerable<Symptom> except) => InTurns(area => LinuxSymptoms.Index.In(area.Name).Except(except));
+    /// <summary>Problems of the whole computer. Only for a page that is about the whole computer itself.</summary>
+    private static IEnumerable<Symptom> SomeProblems() => InTurns(area => LinuxSymptoms.Index.In(area.Name));
 
     /// <summary>The other repairs of this check. Only those that were tried on this system.</summary>
     private MoreGroup RepairGroup(LinuxCheck check, LinuxRepair? except = null) =>
         new(LocalizedText.Get("Str_More_CanFix"), [.. Desk.Current.Repairs.Where(repair => repair.Check == check.Id && repair.Id != except?.Id).Select(RepairItem)]);
 
-    /// <summary>For a check: what can be repaired there, the problems it helps with, its neighbors, and then other problems.</summary>
+    /// <summary>For a check: what can be repaired there, the problems it helps with, what it looks at, what else these problems look at, its neighbors,
+    /// and their problems.</summary>
     private MoreGroup[] AfterCheck(LinuxCheck check)
     {
         var helps = LinuxSymptoms.Index.For(check.Id);
-        return [RepairGroup(check), ProblemGroup(LocalizedText.Get("Str_More_Helps"), helps), AreaGroup(AreaOf(check), check.Id), .. OtherProblems(AreaOf(check), helps)];
+        var beside = LinuxSymptoms.Index.Beside(check.Id);
+        return
+        [
+            RepairGroup(check),
+            ProblemGroup(LocalizedText.Get("Str_More_Helps"), helps),
+            LooksGroup(LocalizedText.Get("Str_More_Looks"), check.Looks),
+            BesideGroup(beside),
+            AreaGroup(AreaOf(check), [check.Id, .. beside]),
+            OtherProblems(AreaOf(check), helps),
+            AreaFixes(AreaOf(check), check.Id)
+        ];
     }
 
-    /// <summary>For a repair: what else can be repaired there, the problems it can be good for, and the checks of its area, its own first.</summary>
+    /// <summary>For a repair: what else can be repaired there, the problems it can be good for, what else these look at, and the checks of its area,
+    /// its own first.</summary>
     private MoreGroup[] AfterRepair(LinuxRepair repair)
     {
         if (LinuxChecks.Find(repair.Check) is not { } check) return [];
         var helps = LinuxSymptoms.Index.For(check.Id);
-        return [RepairGroup(check, repair), ProblemGroup(LocalizedText.Get("Str_More_Helps"), helps), AreaGroup(AreaOf(check)), .. OtherProblems(AreaOf(check), helps)];
+        var beside = LinuxSymptoms.Index.Beside(check.Id);
+        return [RepairGroup(check, repair), ProblemGroup(LocalizedText.Get("Str_More_Helps"), helps), BesideGroup(beside), AreaGroup(AreaOf(check), beside), OtherProblems(AreaOf(check), helps), AreaFixes(AreaOf(check), check.Id)];
     }
 
-    /// <summary>For a problem: the ones it could be instead, and the checks of its area that it doesn't look at.</summary>
-    private MoreGroup[] AfterProblem(Symptom problem)
+    /// <summary>The area's other repairs, for a page that is about something else in it. They come last.</summary>
+    /// <param name="shown">The checks whose repairs stand on the page already.</param>
+    private MoreGroup AreaFixes(ToolCategory area, params IEnumerable<string> shown) =>
+        new(LocalizedText.Format("Str_More_AreaFixes", area.Title), [.. RepairsIn(area).Where(repair => !shown.Contains(repair.Check, StringComparer.Ordinal)).Select(RepairItem)]);
+
+    /// <summary>The other checks that somebody with one of these problems needs.</summary>
+    private MoreGroup BesideGroup(IReadOnlyList<string> checks) =>
+        new(LocalizedText.Get("Str_More_Beside"), [.. checks.SelectMany(id => ToolCategories.SelectMany(area => area.Tools).Where(tool => tool.Id == id)).Select(CheckItem)]);
+
+    /// <summary>For a problem: what can be repaired there, the ones it could be instead, and the checks of its area that it doesn't look at.</summary>
+    /// <param name="looked">Its report has the repairs next to what was found.</param>
+    private MoreGroup[] AfterProblem(Symptom problem, bool looked)
     {
         var area = AreaOf(LinuxSymptoms.Checks(problem.Id)[0]);
         var like = LinuxSymptoms.Index.Like(problem);
-        return [ProblemGroup(LocalizedText.Get("Str_More_Similar"), like), .. OtherProblems(area, [problem, .. like]), AreaGroup(area, LinuxSymptoms.Index.ToolsOf(problem))];
+        var checks = LinuxSymptoms.Index.ToolsOf(problem);
+        LinuxRepair[] fixes = looked ? [] : [.. checks.SelectMany(check => Desk.Current.Repairs.Where(repair => repair.Check == check))];
+        return
+        [
+            new(LocalizedText.Get("Str_More_Fixes"), [.. fixes.Select(RepairItem)]),
+            ProblemGroup(LocalizedText.Get("Str_More_Similar"), like),
+            OtherProblems(area, [problem, .. like]),
+            AreaGroup(area, checks),
+            AreaFixes(area, checks)
+        ];
     }
 
     /// <summary>For a look at a whole area or at everything.</summary>
-    private MoreGroup[] AfterScan(ToolCategory? area)
-    {
-        Symptom[] here = area is null ? [] : [.. LinuxSymptoms.Index.In(area.Name)];
-        return [ProblemGroup(area is null ? "" : LocalizedText.Format("Str_More_AreaProblems", area.Title), here), MoreProblems(here)];
-    }
+    private MoreGroup[] AfterScan(ToolCategory? area) =>
+        area is null ? [ProblemGroup(LocalizedText.Get("Str_Guided_Title"), SomeProblems())] : [OtherProblems(area), AreaGroup(area)];
 
     // ---- The pages ----
 
@@ -130,17 +162,17 @@ public partial class MainWindow
     private void ShowTabMore()
     {
         if (CheckTabs.SelectedItem is not CheckTab tab) return;
-        if (!tab.IsArea) ShowMore(PageMore, PageScroll, tab.Repair is { } repair ? AfterRepair(repair) : tab.Problem is { } problem ? AfterProblem(problem) : tab.Checks is [var only] ? AfterCheck(only) : AfterScan(null));
+        if (!tab.IsArea) ShowMore(PageMore, PageScroll, tab.Repair is { } repair ? AfterRepair(repair) : tab.Problem is { } problem ? AfterProblem(problem, looked: false) : tab.Checks is [var only] ? AfterCheck(only) : AfterScan(null));
         else if (CurrentArea is { } area) ShowMore(AreaMore, AreaCheckScroll, InArea(area));
     }
 
     /// <summary>What an area leads on to when it was opened from Home. Once it has been checked, its results stand above that.</summary>
     private void ShowAreaSummaryMore(ToolCategory area, bool recorded) =>
-        ShowMore(AreaSummaryMore, AreaEvidencePanel, recorded ? [AreaGroup(area), .. OtherProblems(area)] : InArea(area));
+        ShowMore(AreaSummaryMore, AreaEvidencePanel, recorded ? [AreaGroup(area), OtherProblems(area), .. AboutArea(area)] : InArea(area));
 
     private void ShowReportMore(PageReport report) => ShowMore(ReportMore, ReportScroll,
         report.Repair is { } run ? AfterRepair(run.Repair)
-        : report.Problem is { } problem ? AfterProblem(problem)
+        : report.Problem is { } problem ? AfterProblem(problem, looked: true)
         : report.Key.StartsWith(CheckKey, StringComparison.Ordinal) && report.Plan is [var only] ? AfterCheck(only)
         : AfterScan(ToolCategories.FirstOrDefault(area => report.Key == "area " + area.Id)));
 

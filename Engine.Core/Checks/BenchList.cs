@@ -5,7 +5,14 @@ public sealed record BenchTool(string Id, string Title)
 {
     /// <summary>What it is for, in one sentence.</summary>
     public string About { get; init; } = "";
+    /// <summary>What it looks at, one by one. Empty where the sentence above says it all.</summary>
+    public IReadOnlyList<ToolDetail> Looks { get; init; } = [];
+    /// <summary>What a person can change with it beside its repairs.</summary>
+    public IReadOnlyList<ToolDetail> Changes { get; init; } = [];
 }
+
+/// <summary>One thing that a check looks at or that can be changed with it, and what that means.</summary>
+public sealed record ToolDetail(string Name, string About);
 
 /// <summary>One part of the computer with its tools, in the order in which they are shown. The first one stands for the area.</summary>
 public sealed record BenchArea(string Id, IReadOnlyList<BenchTool> Tools);

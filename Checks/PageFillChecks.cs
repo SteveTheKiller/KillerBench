@@ -4,6 +4,7 @@ using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
 using KillerBench.Controls;
+using KillerBench.Engine.Core.Symptoms;
 using KillerBench.Engine.Evidence;
 using KillerBench.Engine.Workflows;
 using KillerBench.Services;
@@ -29,11 +30,14 @@ internal static class PageFillChecks
                 Problem(window);
                 Repair(window);
                 Check(window);
-                Areas(window);
+                Areas(window, desk);
+                Details(window);
+                Pages(window, desk);
                 Locks(window);
                 Opens(window);
                 Runs(window, desk);
                 Saved(window, saved);
+                Checked(window, desk);
                 Expect(desk.Changed.Count == 0, "Nothing was changed by any of it.");
             }, "every page fills its pane with what a person may want next, shows no half rows, and its cards open what they name.");
         }
@@ -140,7 +144,18 @@ internal static class PageFillChecks
         Expect(repairs.IsVisible && repairs.IsChecked == false, "Repairs that were allowed on one check aren't allowed on the next one.");
     }
 
-    private static void Areas(MainWindow window)
+    // What the areas with few problems of their own list. The others are only asked whether everything belongs there.
+    private static readonly Dictionary<string, string> Listed = new(StringComparer.Ordinal)
+    {
+        ["Privacy"] = "",
+        ["BitLocker"] = "",
+        ["Onboarding"] = "",
+        ["Maintenance"] = "Problems this helps with: Signed in with a temporary profile, Profile will not load at sign-in, Scheduled tasks do not run",
+        ["Storage"] = "Problems: External drive does not appear, Storage settings will not open, Optimize Drives will not run\nProblems this helps with: Disk is at 100% and everything waits",
+        ["Updates"] = "Problems: Windows Update is stuck or failing, Windows Update Medic is disabled"
+    };
+
+    private static void Areas(MainWindow window, FakeDesk desk)
     {
         var areas = Named<ListBox>(window, "CategoryList");
         var parts = Named<ListBox>(window, "SystemAreas");
@@ -151,7 +166,7 @@ internal static class PageFillChecks
             Named<ListBox>(window, "WorkspaceNavigation").SelectedIndex = 1;
             Named<ListBox>(window, "CheckTabs").SelectedIndex = 0;
             Pump(150);
-            var sizes = area.Id is "Privacy" or "Storage" or "Repair" ? Sizes : [Sizes[0]];
+            var sizes = area.Id is "Privacy" or "Storage" or "Repair" or "Onboarding" ? Sizes : [Sizes[0]];
             Lists("AreaCheckScroll", "AreaMore", "The area ");
 
             // The same from Home.
@@ -168,8 +183,105 @@ internal static class PageFillChecks
                 string[] shown = [.. Groups(window, host).Take(repairs ? 2 : 1).SelectMany(group => Find<Button>(group.Cards)).Where(card => card.IsVisible).Select(AutomationProperties.GetName)];
                 Same(page + area.Id + " lists all that it has", string.Join(", ", area.Tools.Select(tool => tool.Title)), string.Join(", ", shown));
                 Expect(repairs == Groups(window, host).Any(group => group.Title == "Repairs"), page + area.Id + " has a heading for its repairs when it has some.");
+                Belongs(window, desk, page + area.Id, host, area.Id);
+                if (Listed.TryGetValue(area.Id, out string? listed)) Same("the problems on " + page + area.Id, listed, Problems(window, desk, host));
             }
         }
+    }
+
+    // A thin area says more about its checks: what each one looks at, and what can be changed there. That is only said, so nothing in it can be clicked.
+    private static void Details(MainWindow window)
+    {
+        var areas = Named<ListBox>(window, "CategoryList");
+        foreach (var (area, groups) in new[]
+        {
+            ("Privacy", ", What it looks at, What you can change here"),
+            ("BitLocker", ", Before you encrypt, What KillerBench can fix, What it looks at, What you can change here"),
+            ("Onboarding", ", What else a new computer needs, What KillerBench can fix, Onboarding: what it looks at, Computer name: what it looks at"),
+            ("Maintenance", ", Problems this helps with, What KillerBench can fix, Cleanup: what it looks at, Profiles: what it looks at")
+        })
+        {
+            areas.SelectedItem = areas.Items.Cast<object>().Single(own => Text(own, "Id") == area);
+            Named<ListBox>(window, "WorkspaceNavigation").SelectedIndex = 1;
+            Named<ListBox>(window, "CheckTabs").SelectedIndex = 0;
+            Size(window, Sizes[2]);
+            string shown = string.Join(", ", Groups(window, "AreaMore").Select(group => group.Title));
+            Expect(shown.StartsWith(groups, StringComparison.Ordinal), area + " says what it has: " + shown);
+            Expect(Groups(window, "AreaMore").Where(group => group.Title.Contains("looks at", StringComparison.Ordinal) || group.Title.Contains("change here", StringComparison.Ordinal))
+                .All(group => !Find<Button>(group.Cards).Any() && group.Cards.Children.Cast<UIElement>().All(line => line.IsVisible)), area + " only says it, and all of it.");
+        }
+        areas.SelectedItem = areas.Items.Cast<object>().Single(own => Text(own, "Id") == "Privacy");
+        Pump(150);
+        foreach (string words in new[] { "Camera\nWhether apps may use the camera.", "Clipboard sync\nWhether what you copy also reaches your other devices.", "\nWeb search results\n" })
+            Expect(Lines(window, "AreaMore").Contains(words, StringComparison.Ordinal), "Privacy says \"" + words + "\": " + Lines(window, "AreaMore"));
+        // The check says the same about itself, under its options.
+        Invoke(window, "OpenCheck", WorkflowKind.Privacy);
+        Pump(150);
+        Same("what the page of the check Privacy says", "What it looks at, What you can change here", string.Join(", ", Groups(window, "ToolMore").Select(group => group.Title)));
+        // What an area leads to belongs to each of its checks too, and what the area can fix comes last.
+        foreach (var (kind, groups) in new[]
+        {
+            (WorkflowKind.ComputerName, "What it looks at, What else a new computer needs, More in Onboarding"),
+            (WorkflowKind.StorageSpaces, "What it looks at, More in Storage, Other problems in Storage, What KillerBench can fix in Storage")
+        })
+        {
+            Invoke(window, "OpenCheck", kind);
+            Size(window, Sizes[2]);
+            Same("what the page of the check " + kind + " says", groups, string.Join(", ", Groups(window, "ToolMore").Select(group => group.Title)));
+        }
+        Size(window, Sizes[0]);
+    }
+
+    // The same for the pages of an area: its first check, its first repair and its first problem.
+    private static void Pages(MainWindow window, FakeDesk desk)
+    {
+        foreach (var area in WindowsBench.List.Areas)
+        {
+            Invoke(window, "OpenCheck", WindowsBench.Workflows(area).First(check => check.Kind != WorkflowKind.CommonProblems).Kind);
+            Pump(120);
+            Belongs(window, desk, "The first check of " + area.Id, "ToolMore", area.Id);
+            if (WindowsBench.Repairs(area.Id) is [var repair, ..])
+            {
+                Invoke(window, "OpenRepair", WindowsBench.List.Find(repair) ?? throw new InvalidOperationException("There is no repair " + repair + "."));
+                Pump(120);
+                Belongs(window, desk, "The first repair of " + area.Id, "PageMore", area.Id);
+            }
+            if (WindowsBench.Problems(desk.Desk).In(area.Id) is not [var problem, ..]) continue;
+            Invoke(window, "OpenProblem", problem);
+            Pump(120);
+            // One that can have the same cause may stand in another area.
+            Belongs(window, desk, "The first problem of " + area.Id, "PageMore", area.Id, [.. WindowsBench.Problems(desk.Desk).Like(problem).Select(like => like.Title)]);
+        }
+        // The full scan goes through the whole computer, and so do its problems.
+        Invoke(window, "OpenCheck", WorkflowKind.CommonProblems);
+        Pump(120);
+        Expect(Problems(window, desk, "ToolMore").Contains("No Internet access", StringComparison.Ordinal), "The full scan leads to the problems of every area: " + Problems(window, desk, "ToolMore"));
+    }
+
+    // An area that was opened from Home after a scan. Runs in the demo, because a scan would look at this computer.
+    private static void Checked(MainWindow window, FakeDesk desk)
+    {
+        var mode = typeof(KillerBench.App).GetProperty("DemoMode") ?? throw new InvalidOperationException("The app has no demo mode.");
+        mode.SetValue(null, true);
+        try
+        {
+            Size(window, Sizes[0]);
+            Named<ListBox>(window, "WorkspaceNavigation").SelectedIndex = 0;
+            Pump(150);
+            Click(Named<Button>(window, "OverviewCheckButton"));
+            Finish(window);
+            var parts = Named<ListBox>(window, "SystemAreas");
+            foreach (object part in parts.Items.Cast<object>().ToArray())
+            {
+                string area = Text(part, "Id");
+                Named<ListBox>(window, "WorkspaceNavigation").SelectedIndex = 0;
+                parts.SelectedItem = part;
+                Invoke(window, "ShowAreaEvidence");
+                Pump(150);
+                Belongs(window, desk, "From Home, the checked area " + area, "AreaSummaryMore", area);
+            }
+        }
+        finally { mode.SetValue(null, false); }
     }
 
     // A review of files or programs locks the tabs without the rest of the window, and then no card may open another page either.
@@ -184,7 +296,7 @@ internal static class PageFillChecks
     private static void Opens(MainWindow window)
     {
         Open(window, "drive letter", "Assign a drive letter");
-        foreach (var kind in new[] { "Problems this helps with", "More in Storage", "Other problems in Storage", "More problems" })
+        foreach (var kind in new[] { "Problems this helps with", "More in Storage", "Other problems in Storage" })
         {
             Open(window, "drive letter", "Assign a drive letter");
             Size(window, (1600, 1000));
@@ -266,6 +378,29 @@ internal static class PageFillChecks
         Expect(!Lines(window, "ReportMore").Contains("Needs attention", StringComparison.Ordinal), "A result from an earlier day is never shown as how something is today.");
     }
 
+    // ---- What is listed ----
+
+    /// <summary>The problems a page leads to, by group, also those that only show in a larger window.</summary>
+    private static string Problems(MainWindow window, FakeDesk desk, string hostName)
+    {
+        var parts = Named<StackPanel>(window, hostName).Children;
+        return string.Join("\n", parts.OfType<ColumnsPanel>()
+            .Select(cards => (((TextBlock)parts[parts.IndexOf(cards) - 1]).Text, Names: ProblemsIn(cards, desk).ToArray())).Where(group => group.Names.Length > 0)
+            .Select(group => group.Text + ": " + string.Join(", ", group.Names.Select(problem => problem.Title))));
+    }
+
+    private static IEnumerable<Symptom> ProblemsIn(ColumnsPanel cards, FakeDesk desk) =>
+        cards.Children.Cast<UIElement>().SelectMany(Find<Button>).Select(AutomationProperties.GetName).SelectMany(name => desk.Desk.Problems.Symptoms.Where(problem => problem.Title == name));
+
+    /// <summary>A problem belongs to an area when its page stands there, or when a check or a repair of the area helps with it.</summary>
+    private static void Belongs(MainWindow window, FakeDesk desk, string page, string hostName, string area, params string[] alike)
+    {
+        var index = WindowsBench.Problems(desk.Desk);
+        var tools = WindowsBench.List.Areas.Single(own => own.Id == area).Tools;
+        Same(page + " leads to problems of other areas", "", string.Join(", ", Named<StackPanel>(window, hostName).Children.OfType<ColumnsPanel>().SelectMany(cards => ProblemsIn(cards, desk))
+            .Where(problem => WindowsBench.AreaOf(problem) != area && !tools.Any(tool => index.ToolsOf(problem).Contains(tool.Id)) && !alike.Contains(problem.Title)).Select(problem => problem.Title)));
+    }
+
     // ---- What is measured ----
 
     private static void Fills(MainWindow window, string page, string scrollName, string hostName, params (double Width, double Height)[] sizes) =>
@@ -290,7 +425,8 @@ internal static class PageFillChecks
             Expect(free <= scroll.ViewportHeight / 6 + 1 || hidden == 0, at + free.ToString("0") + " of " + scroll.ViewportHeight.ToString("0") + " are empty while " + hidden + " cards are left out.");
             Expect(free < scroll.ViewportHeight / 3, at + "more than a third is empty, " + free.ToString("0") + " of " + scroll.ViewportHeight.ToString("0") + ".");
             // Only what fits best may stand below the pane. Of the rest, the last row may reach over its edge where a gap would be left otherwise.
-            foreach (var card in cards.Where(card => card.IsVisible && !groups.Take(own).Any(group => group.Cards.Children.Contains(card))))
+            // What a check looks at is said as a whole or not at all.
+            foreach (var card in cards.Where(card => card.IsVisible && Find<Button>(card).Any() && !groups.Take(own).Any(group => group.Cards.Children.Contains(card))))
                 Expect(card.TranslatePoint(new(), scroll).Y < scroll.ActualHeight, at + "a card of a later group is out of sight.");
             foreach (var (title, panel) in groups)
                 foreach (var row in panel.Children.Cast<UIElement>().Where(card => card.IsVisible).GroupBy(card => Math.Round(card.TranslatePoint(new(), panel).Y)))
