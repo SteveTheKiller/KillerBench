@@ -211,6 +211,9 @@ internal static class WorkspaceNavigationChecks
                 "History in the sidebar opens History and only that tab.");
             Require(((Border)overview).CornerRadius.TopLeft == ((CornerRadius)window.FindResource("PanelCornerRadius")).TopLeft,
                 "The page's top left corner is round again once no tab runs into it.");
+            var clock = Find<AreaIllustration>(window, "HistoryArt");
+            Require(clock.Id == "History" && System.Windows.Media.VisualTreeHelper.GetDrawing(clock) is { Bounds.IsEmpty: false },
+                "History has a clock beside its heading, like its tab in the sidebar.");
             // An open activity log takes the bottom of the window: the tabs end above it, and the app buttons stay put.
             var rail = Find<FrameworkElement>(window, "SidebarRail");
             double railTop = rail.TranslatePoint(new Point(), window).Y;

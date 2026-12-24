@@ -376,7 +376,7 @@
               <!-- Same page header as the area pages: icon, title, one muted line, actions on the right. -->
               <Grid x:Name="HistoryHeader" Margin="0,0,0,12" MinHeight="48">
                 <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                <icons:AreaIllustration Id="Diagnostics" Stroke="{DynamicResource PrimaryBrush}" Width="44" Height="44" Margin="0,0,12,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
+                <icons:AreaIllustration x:Name="HistoryArt" Id="History" Stroke="{DynamicResource PrimaryBrush}" Width="44" Height="44" Margin="0,0,12,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
                   <TextBlock Text="{DynamicResource Str_Workspace_History}" FontWeight="SemiBold" FontSize="18" Foreground="{DynamicResource PrimaryBrush}" Margin="0,0,0,2"/>
                   <TextBlock Text="{DynamicResource Str_Workspace_HistoryHint}" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource MutedTextBrush}"/>

@@ -130,6 +130,11 @@ public sealed class AreaIllustration : DrawnElement
             M 23,70 H 45
             M 54,65 A 16,16 0 1 0 86,65 A 16,16 0 1 0 54,65 Z M 81,77 L 93,89
             """),
+        ["History"] = Figure("""
+            M 19.4,34.8 A 36,36 0 1 1 16.5,56.3
+            M 17,16 V 35 H 36
+            M 52,28 V 52 L 67,61
+            """),
         ["Repair"] = Figure("""
             M 77,15 L 65,27 L 67,36 L 76,38 L 88,26
             Q 92,40 81,48 Q 74,53 64,50 L 29,85
