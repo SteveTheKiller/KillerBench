@@ -72,6 +72,8 @@ namespace KillerBench.Services
             ThemeManager.Mirror(d, "ReportMetricBrush", "PaneBrush");
             // A closed sidebar tab's title. Windows 98 wrote every tab's title in black, and gray is hard to read on its gray.
             ThemeManager.Mirror(d, "SideTabTextBrush", theme == Theme.SE98 ? "TextBrush" : "MutedTextBrush");
+            // The room for the search box's icon. A text box counts its padding twice, except on 98SE, which takes only what one side has over the other.
+            d["TitleSearchPadding"] = theme == Theme.SE98 ? new Thickness(26, 5, 8, 5) : new Thickness(12, 0, 4, 0);
             ApplyConsoleTokens(d);
             // The state words in a report. A dot or a stripe can be fainter than a word, so these start from the same
             // colors and move only as far as 4.5:1 needs on both row faces of the results table.

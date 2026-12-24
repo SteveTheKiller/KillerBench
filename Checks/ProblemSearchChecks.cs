@@ -1,39 +1,18 @@
-using System.Reflection;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Controls.Primitives;
-using System.Windows.Media;
-using System.Windows.Threading;
 using KillerBench.Services;
 using KillerBench.Shell;
+using static BenchWindow;
 
-/// <summary>Finds a problem in the real window on the isolated desktop, looks for its cause on a desk where nothing is real, and reads what the window says about it.</summary>
+/// <summary>Finds a problem in the window, looks for its cause on a desk where nothing is real, and reads what the window says about it.</summary>
 internal static class ProblemSearchChecks
 {
-    private const BindingFlags Any = BindingFlags.Instance | BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public;
-    private static readonly List<string> Failures = [];
-
     internal static int Run()
     {
-        IsolatedDesktop.Verify();
-        var application = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
-        SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext(application.Dispatcher));
-        foreach (string resource in new[] { "Themes/Black.xaml", "Controls/Controls.xaml", "Themes/Instrument.xaml", "Strings/en-US.xaml" })
-            application.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri("/KillerBench;component/" + resource, UriKind.Relative) });
-        ThemeManager.Initialize();
-        ThemeManager.SetSetting = (_, _) => { };
-        ThemeManager.Apply(Theme.Dark);
         using var desk = WindowsProblemChecks.NoInternet();
-        MainWindow.OpenDesk = () => desk.Desk;
-        var window = new MainWindow
+        return BenchWindow.Run(desk, window =>
         {
-            ShowActivated = false, ShowInTaskbar = false, WindowStartupLocation = WindowStartupLocation.Manual,
-            Left = SystemParameters.VirtualScreenLeft - 3000, Top = SystemParameters.VirtualScreenTop, Width = 1100, Height = 800
-        };
-        try
-        {
-            window.Show();
-            Pump(500);
+            Reads(window);
             Finds(window);
             Looks(window, desk);
             Tabs(window);
@@ -43,13 +22,29 @@ internal static class ProblemSearchChecks
             OnlyAdvice(window);
             Demo(window, desk);
             Expect(desk.Changed.Count == 0 && desk.Desk.Store.ListOpen().Count == 0, "Nothing was changed by any of it.");
+        }, "a problem is found by its words, opens in its own tab, only looks, and its report is in History and can be saved; no area is scored by it.");
+    }
+
+    // What is typed stands where the hint stood, and all of it can be read. The box counts its padding twice, except in the Windows 98 theme.
+    private static void Reads(MainWindow window)
+    {
+        var box = Named<TextBox>(window, "TitleSearchBox");
+        foreach (var theme in new[] { Theme.SE98, Theme.Dark })
+        {
+            ThemeManager.Apply(theme);
+            box.Text = "";
+            Pump(150);
+            var hint = Named<TextBlock>(window, "TitleSearchHint");
+            double starts = hint.TranslatePoint(new(), box).X;
+            box.Text = "gjpq";
+            Pump(150);
+            var first = box.GetRectFromCharacterIndex(0);
+            Expect(Math.Abs(first.Left - starts) <= 3, theme + ": what is typed starts at " + first.Left + " and the hint at " + starts);
+            var shown = Find<ScrollViewer>(box).First();
+            Expect(shown.ViewportHeight >= first.Height - 0.5, theme + ": the letters need " + first.Height + " and have " + shown.ViewportHeight);
         }
-        // What went wrong before says more than the button that wasn't there because of it.
-        catch (Exception error) { Failures.Add(error.ToString()); }
-        finally { window.Close(); application.Shutdown(); }
-        if (Failures.Count > 0) throw new InvalidOperationException("FAILED:" + Environment.NewLine + string.Join(Environment.NewLine, Failures));
-        Console.WriteLine("PASS: a problem is found by its words, opens in its own tab, only looks, and its report is in History and can be saved; no area is scored by it.");
-        return 0;
+        box.Text = "";
+        Pump(100);
     }
 
     private static void Finds(MainWindow window)
@@ -218,85 +213,10 @@ internal static class ProblemSearchChecks
             Click(Named<Button>(window, "OverviewCheckButton"));
             Pump(150);
             Expect(Tab(window) is { Workflow.Kind: WorkflowKind.CommonProblems }, "Home's scan opens its own tab, not the problem that was open: " + Tab(window)?.Title);
-            if (typeof(MainWindow).GetField("readCancellation", Any)?.GetValue(window) is not null) Click(Named<Button>(window, "CancelButton"));
+            if (Field(window, "readCancellation") is not null) Click(Named<Button>(window, "CancelButton"));
             Finish(window);
             Expect(desk.Seen.Count == before, "And it doesn't look for the problem.");
         }
         finally { mode.SetValue(null, false); }
-    }
-
-    private static void Search(MainWindow window, string words)
-    {
-        Named<TextBox>(window, "TitleSearchBox").Text = words;
-        for (int i = 0; i < 40; i++)
-        {
-            Pump(50);
-            if (Named<ListBox>(window, "TitleSearchResults").ItemsSource is not null) return;
-        }
-        Expect(false, "The search answers for " + words);
-    }
-
-    private static void Open(MainWindow window, string words, string title)
-    {
-        Search(window, words);
-        var results = Named<ListBox>(window, "TitleSearchResults");
-        // Without the problem's tab, Start would run a real check of this computer.
-        results.SelectedItem = results.Items.Cast<object>().FirstOrDefault(item => Text(item, "Title") == title)
-            ?? throw new InvalidOperationException("The search for " + words + " doesn't list " + title + ".");
-        Invoke(window, "OpenSearchDestination");
-        Pump(150);
-    }
-
-    private static void Finish(MainWindow window)
-    {
-        for (int i = 0; i < 200; i++)
-        {
-            Pump(50);
-            if (typeof(MainWindow).GetField("readCancellation", Any)?.GetValue(window) is null) { Pump(100); return; }
-        }
-        Expect(false, "The look ends.");
-    }
-
-    private static CheckTab? Tab(MainWindow window) => Named<ListBox>(window, "CheckTabs").SelectedItem as CheckTab;
-
-    private static string[] Report(MainWindow window) => [.. Find<TextBlock>(Named<Panel>(window, "ReportContent")).Where(text => text.Parent is StackPanel).Select(text => text.Text)];
-
-    private static string Rows(MainWindow window) => Find<Grid>(Named<Panel>(window, "ReportContent")).FirstOrDefault(grid => grid.Tag is "ResultsTable") is not { } table ? "" : string.Join("\n",
-        table.Children.OfType<TextBlock>().GroupBy(Grid.GetRow).OrderBy(row => row.Key).Skip(1).Select(row => string.Join(" | ", row.Where(cell => Grid.GetColumn(cell) is 0 or 2).OrderBy(Grid.GetColumn).Select(cell => cell.Text))));
-
-    private static string Buttons(MainWindow window) => string.Join(", ", Find<Button>(Named<Panel>(window, "ReportContent")).Where(button => button.IsVisible).Select(button => button.Content));
-
-    private static string Lines(MainWindow window, string name) => string.Join("\n", Find<TextBlock>(Named<Panel>(window, name)).Select(text => text.Text));
-
-    private static string Text(object item, string property) => item.GetType().GetProperty(property, Any)?.GetValue(item) as string ?? "";
-
-    private static T Named<T>(MainWindow window, string name) where T : class => window.FindName(name) as T ?? throw new InvalidOperationException("FAILED: the window has no " + name + ".");
-
-    private static void Click(ButtonBase button) => button.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
-
-    private static object? Invoke(MainWindow window, string method, params object[] arguments) =>
-        (typeof(MainWindow).GetMethod(method, Any) ?? throw new InvalidOperationException("FAILED: the window can't " + method + ".")).Invoke(window, arguments);
-
-    private static void Same(string what, string expected, string? actual) => Expect(expected == actual, what + Environment.NewLine + "  expected: " + expected + Environment.NewLine + "  shown:    " + actual);
-
-    private static void Expect(bool condition, string behavior) { if (!condition) Failures.Add(behavior); }
-
-    private static IEnumerable<T> Find<T>(DependencyObject root) where T : DependencyObject
-    {
-        for (int i = 0; i < VisualTreeHelper.GetChildrenCount(root); i++)
-        {
-            var child = VisualTreeHelper.GetChild(root, i);
-            if (child is T match) yield return match;
-            foreach (var deeper in Find<T>(child)) yield return deeper;
-        }
-    }
-
-    private static void Pump(int ms)
-    {
-        var frame = new DispatcherFrame();
-        var timer = new DispatcherTimer(DispatcherPriority.Background) { Interval = TimeSpan.FromMilliseconds(ms) };
-        timer.Tick += (_, _) => { timer.Stop(); frame.Continue = false; };
-        timer.Start();
-        Dispatcher.PushFrame(frame);
     }
 }

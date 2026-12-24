@@ -68,8 +68,6 @@ public partial class MainWindow
             }
         }
         TitleSearchBox.Height = Math.Max(18, height - 4);
-        double searchPadding = Math.Min(3, Math.Max(0, (height - 22) / 2));
-        TitleSearchBox.Padding = new Thickness(26, searchPadding, 8, searchPadding);
     }
 
     private void RefreshWorkspaceToolbarSelection()
