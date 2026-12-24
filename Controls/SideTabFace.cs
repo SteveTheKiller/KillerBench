@@ -24,30 +24,30 @@ namespace KillerBench.Controls
         /// <summary>The page behind this tab is showing. Set on the host; the face inside reads it.</summary>
         public static readonly DependencyProperty IsOpenProperty = DependencyProperty.RegisterAttached(
             "IsOpen", typeof(bool), typeof(SideTabFace), new FrameworkPropertyMetadata(false, Inherit, OnChanged));
-        public static bool GetIsOpen(DependencyObject host) => (bool)host.GetValue(IsOpenProperty);
+        public static bool GetIsOpen(DependencyObject host) => host.GetValue(IsOpenProperty) is true;
         public static void SetIsOpen(DependencyObject host, bool value) => host.SetValue(IsOpenProperty, value);
 
         /// <summary>The tab stands level with the page's top, so there is no line above it to curve into.</summary>
         public static readonly DependencyProperty AtTopProperty = DependencyProperty.RegisterAttached(
             "AtTop", typeof(bool), typeof(SideTabFace), new FrameworkPropertyMetadata(false, Inherit, OnChanged));
-        public static bool GetAtTop(DependencyObject host) => (bool)host.GetValue(AtTopProperty);
+        public static bool GetAtTop(DependencyObject host) => host.GetValue(AtTopProperty) is true;
         public static void SetAtTop(DependencyObject host, bool value) => host.SetValue(AtTopProperty, value);
 
         /// <summary>A closed tab shows the divider between it and the closed tab above.</summary>
         public static readonly DependencyProperty HasDividerProperty = DependencyProperty.RegisterAttached(
             "HasDivider", typeof(bool), typeof(SideTabFace), new FrameworkPropertyMetadata(false, Inherit, OnChanged));
-        public static bool GetHasDivider(DependencyObject host) => (bool)host.GetValue(HasDividerProperty);
+        public static bool GetHasDivider(DependencyObject host) => host.GetValue(HasDividerProperty) is true;
         public static void SetHasDivider(DependencyObject host, bool value) => host.SetValue(HasDividerProperty, value);
 
         /// <summary>The pointer is over the host.</summary>
         public static readonly DependencyProperty IsHotProperty = DependencyProperty.Register(
             nameof(IsHot), typeof(bool), typeof(SideTabFace), new PropertyMetadata(false, OnChanged));
-        public bool IsHot { get => (bool)GetValue(IsHotProperty); set => SetValue(IsHotProperty, value); }
+        public bool IsHot { get => GetValue(IsHotProperty) is true; set => SetValue(IsHotProperty, value); }
 
         /// <summary>The host has the keyboard.</summary>
         public static readonly DependencyProperty IsKeyedProperty = DependencyProperty.Register(
             nameof(IsKeyed), typeof(bool), typeof(SideTabFace), new PropertyMetadata(false, OnChanged));
-        public bool IsKeyed { get => (bool)GetValue(IsKeyedProperty); set => SetValue(IsKeyedProperty, value); }
+        public bool IsKeyed { get => GetValue(IsKeyedProperty) is true; set => SetValue(IsKeyedProperty, value); }
 
         // 98SE alone shows its Windows 98 edges, through the same theme value the top tabs read.
         private static readonly DependencyProperty RetroProperty = DependencyProperty.Register(
@@ -138,8 +138,8 @@ namespace KillerBench.Controls
         private void Refresh()
         {
             if (_line is null) return;   // a value arrived while the parts were still being built
-            bool open = GetIsOpen(this), atTop = GetAtTop(this), retro = (Visibility)GetValue(RetroProperty) == Visibility.Visible;
-            double corner = ((CornerRadius)GetValue(TopTabCornerProperty)).TopLeft;
+            bool open = GetIsOpen(this), atTop = GetAtTop(this), retro = GetValue(RetroProperty) is Visibility.Visible;
+            double corner = GetValue(TopTabCornerProperty) is CornerRadius radius ? radius.TopLeft : 0;
             foreach (var layer in _rounded) layer.CornerRadius = new CornerRadius(corner, 0, 0, corner);
 
             Show(_divider, !open && !retro && GetHasDivider(this));
@@ -182,7 +182,7 @@ namespace KillerBench.Controls
             var ear = new Grid { Width = 9, Height = 9, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = side, Margin = margin, Clip = Geometry.Parse(corner) };
             ear.Children.Add(PageInk());
             ear.Children.Add(Grain());
-            var stroke = new Path { Data = Geometry.Parse(curve), StrokeThickness = 1 };
+            var stroke = new System.Windows.Shapes.Path { Data = Geometry.Parse(curve), StrokeThickness = 1 };
             stroke.SetResourceReference(Shape.StrokeProperty, "PaneBorderBrush");
             ear.Children.Add(stroke);
             return ear;
@@ -212,7 +212,7 @@ namespace KillerBench.Controls
 
         private static LinearGradientBrush Fade(params (double Offset, double Opacity)[] stops)
         {
-            var fade = new LinearGradientBrush { StartPoint = new Point(0, 0), EndPoint = new Point(1, 0) };
+            var fade = new LinearGradientBrush { StartPoint = Services.GradientPoint.At(0, 0), EndPoint = Services.GradientPoint.At(1, 0) };
             foreach (var (offset, opacity) in stops)
                 fade.GradientStops.Add(new GradientStop(Color.FromArgb((byte)(opacity * 255), 0, 0, 0), offset));
             fade.Freeze();
