@@ -595,7 +595,7 @@ namespace KillerBench.Shell
             // so the two stay balanced without splitting a group at an arbitrary row. An action
             // with several keys (a compatibility alias) is one row, its keys joined.
             int leftRows = 0, rightRows = 0;
-            foreach (KsCat cat in Enum.GetValues(typeof(KsCat)))
+            foreach (var cat in Enum.GetValues<KsCat>())
             {
                 var rows = new List<(string Keys, string LabelKey)>();
                 foreach (var b in KsAll)
