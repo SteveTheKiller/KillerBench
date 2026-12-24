@@ -3,6 +3,7 @@ internal static class LinuxEngineChecks
 {
     internal static async Task RunAsync(string scratch)
     {
+        PhraseChecks.Run();
         await LinuxSystemChecks.RunAsync(scratch);
         await LinuxPackageChecks.RunAsync();
         await LinuxServiceChecks.RunAsync();

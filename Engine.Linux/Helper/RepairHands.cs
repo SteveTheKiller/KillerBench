@@ -6,7 +6,7 @@ namespace KillerBench.Engine.Linux;
 /// </summary>
 public sealed class RepairHands(ILinuxSystem system, IHelper helper, string folder) : IHelper
 {
-    public const string NotForRoot = "This is about your own files and programs, not those of root. Run it without sudo.";
+    public static Phrase NotForRoot => $"This is about your own files and programs, not those of root. Run it without sudo.";
 
     public static string FolderOf(ILinuxSystem system)
     {
@@ -77,7 +77,7 @@ public sealed class RepairHands(ILinuxSystem system, IHelper helper, string fold
         if (!own) return WithInstall(await helper.AskAsync(request, progress, token).ConfigureAwait(false));
         token.ThrowIfCancellationRequested();
         // From here on it goes to its end. Half a repair without its proof would be worse than a few more seconds.
-        using var stop = token.Register(() => progress?.Report(new(HelperReplyKind.Progress) { Text = "The repair has started, so KillerBench finishes it first." }));
+        using var stop = token.Register(() => progress?.Report(new(HelperReplyKind.Progress) { Text = (Phrase)$"The repair has started, so KillerBench finishes it first." }));
         return new(HelperEnd.Answered) { Reply = await new HelperTasks(system, folder).RunAsync(request, progress ?? new Nobody(), CancellationToken.None).ConfigureAwait(false) };
     }
 

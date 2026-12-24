@@ -5,7 +5,7 @@ namespace KillerBench.Engine.Linux;
 internal enum PackageKind { Apt, Dnf, Zypper }
 
 /// <summary>The program that holds the package list, and for how long. For is null when it belongs to another container.</summary>
-internal sealed record PackageWork(string Program, int Process, TimeSpan? For);
+internal sealed record PackageWork(Phrase Program, int Process, TimeSpan? For);
 
 /// <summary>What a package manager would do: the packages it would install as NAME=VERSION, and those it would remove.</summary>
 internal sealed record PackagePlan(IReadOnlyList<ProbeChoice> Installs, IReadOnlyList<string> Removes, string Output)
@@ -15,7 +15,7 @@ internal sealed record PackagePlan(IReadOnlyList<ProbeChoice> Installs, IReadOnl
     /// <summary>Those among the installs that would become older, or come from another vendor or for another architecture. Only zypper says so.</summary>
     public IReadOnlyList<string> Switched { get; init; } = [];
     /// <summary>Why it would do nothing.</summary>
-    public string? Refusal { get; init; }
+    public Phrase? Refusal { get; init; }
 }
 
 /// <summary>Which package manager this system has, and whether it is working right now.</summary>
@@ -40,7 +40,7 @@ internal static class PackageManager
     /// <summary>In the middle of its work, a healthy package manager looks like a broken one.</summary>
     public static void RequireIdle(ILinuxSystem system)
     {
-        if (AtWork(system) is { } work) throw new IncompleteException(work.Program + " is working on packages right now. Check again when it is finished.");
+        if (AtWork(system) is { } work) throw new IncompleteException($"{work.Program} is working on packages right now. Check again when it is finished.");
     }
 
     public static PackageWork? AtWork(ILinuxSystem system)
@@ -72,12 +72,12 @@ internal static class PackageManager
 
     private static PackageWork Work(ILinuxSystem system, int process)
     {
-        if (Name(system, process) is not { } name) return new("Another program", process, null);
+        if (Name(system, process) is not { } name) return new($"Another program", process, null);
         // The name in this file can hold spaces and brackets, so counting starts behind the last bracket. The kernel counts in hundredths.
         string text = system.ReadText("/proc/" + process.ToString(CultureInfo.InvariantCulture) + "/stat");
         string[] words = text[(text.LastIndexOf(')') + 2)..].Split(' ');
         double started = double.Parse(words[19], CultureInfo.InvariantCulture) / 100, now = double.Parse(system.ReadText("/proc/uptime").Split(' ')[0], CultureInfo.InvariantCulture);
-        return new(name, process, TimeSpan.FromSeconds(Math.Max(0, now - started)));
+        return new(Exact(name), process, TimeSpan.FromSeconds(Math.Max(0, now - started)));
     }
 }
 

@@ -17,7 +17,7 @@ internal static class Battery
     }
 
     /// <summary>Why something that must not stop in the middle shouldn't start now. Null when there is power enough, or when nobody knows.</summary>
-    public static string? NearlyEmpty(ILinuxSystem system)
+    public static Phrase? NearlyEmpty(ILinuxSystem system)
     {
         int? most = null;
         try
@@ -30,7 +30,7 @@ internal static class Battery
             }
         }
         catch (Exception error) when (IncompleteException.Explain(error) is not null) { return null; }
-        return most is null ? null : "The battery has only " + most + " percent left. Plug the computer in first, because this must not stop in the middle.";
+        return most is { } left ? (Phrase)$"The battery has only {left} percent left. Plug the computer in first, because this must not stop in the middle." : null;
     }
 }
 

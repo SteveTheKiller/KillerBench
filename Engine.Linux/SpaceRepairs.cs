@@ -10,10 +10,10 @@ internal static class SpaceRepairs
     private static readonly TimeSpan Pause = TimeSpan.FromSeconds(2);
 
     // As journalctl understands them.
-    private static readonly (string Value, string Label, long Bytes)[] LogSizes = [("1G", "1 GB", 1L << 30), ("500M", "500 MB", 500L << 20), ("200M", "200 MB", 200L << 20)];
+    private static readonly (string Value, Phrase Label, long Bytes)[] LogSizes = [("1G", $"{1} GB", 1L << 30), ("500M", $"{500} MB", 500L << 20), ("200M", $"{200} MB", 200L << 20)];
     // Only files of this name directly in the folder. The kernel puts its own crashes into folders below it, and those are left alone.
-    private static readonly (string Value, string Label, string Folder, string Start, string End)[] CrashFolders =
-        [("apport", "Crash reports for the makers", "/var/crash", "", ".crash"), ("systemd", "Memory of crashed programs", "/var/lib/systemd/coredump", "core.", "")];
+    private static readonly (string Value, Phrase Label, string Folder, string Start, string End)[] CrashFolders =
+        [("apport", $"Crash reports for the makers", "/var/crash", "", ".crash"), ("systemd", $"Memory of crashed programs", "/var/lib/systemd/coredump", "core.", "")];
 
     internal static IReadOnlyList<LinuxRepair> All { get; } =
     [
@@ -51,7 +51,7 @@ internal static class SpaceRepairs
     private static Task<PrimitiveResult> LogAsync(ILinuxSystem system, CancellationToken token)
     {
         long now = Log(system).Sum(file => file.Size);
-        ProbeChoice[] sizes = [.. LogSizes.Where(size => size.Bytes < now).Select(size => new ProbeChoice(size.Value, size.Label) { Detail = "About " + Say.Size((ulong)(now - size.Bytes)) + " become free." })];
+        ProbeChoice[] sizes = [.. LogSizes.Where(size => size.Bytes < now).Select(size => new ProbeChoice(size.Value, size.Label) { Detail = (Phrase)$"About {Say.Size((ulong)(now - size.Bytes))} become free." })];
         return Task.FromResult(sizes.Length == 0 ? Evidence.Good($"The system log takes only {Say.Size((ulong)now)}.") : Evidence.Fixable($"The system log takes {Say.Size((ulong)now)}.", sizes));
     }
 
@@ -66,7 +66,7 @@ internal static class SpaceRepairs
     {
         var found = CrashFolders.Select(folder => (folder.Value, folder.Label, Files: CrashFiles(system, folder.Value))).Where(folder => folder.Files.Count > 0).ToArray();
         return Task.FromResult(found.Length == 0 ? Evidence.Good($"No crash file is kept.")
-            : Evidence.Fixable($"Crash files take {Say.Size((ulong)found.Sum(folder => folder.Files.Sum()))}.", [.. found.Select(folder => new ProbeChoice(folder.Value, folder.Label) { Detail = Count(folder.Files.Count, "file") + ", " + Say.Size((ulong)folder.Files.Sum()) })]));
+            : Evidence.Fixable($"Crash files take {Say.Size((ulong)found.Sum(folder => folder.Files.Sum()))}.", [.. found.Select(folder => new ProbeChoice(folder.Value, folder.Label) { Detail = (Phrase)$"{Files(folder.Files.Count)}, {Say.Size((ulong)folder.Files.Sum())}" })]));
     }
 
     private static Task<PrimitiveResult> CrashFilesGoneAsync(ILinuxSystem system, string from, CancellationToken token) =>
@@ -96,7 +96,7 @@ internal static class SpaceRepairs
     {
         var found = new List<ProbeChoice>();
         ulong all = 0;
-        foreach (var (what, label) in new[] { ("trash", "Trash"), ("previews", "Previews of pictures") })
+        foreach (var (what, label) in new[] { ("trash", (Phrase)$"Trash"), ("previews", (Phrase)$"Previews of pictures") })
         {
             string folder = system.Home + Leftovers(what);
             int items = ItemsIn(system, what);
@@ -105,7 +105,7 @@ internal static class SpaceRepairs
             string size = (await system.RunAsync(new("du", "--summarize", "--block-size=1", "--one-file-system", "--", folder) { Expected = [0, 1], Limit = TimeSpan.FromMinutes(2) }, token).ConfigureAwait(false)).Output.Split('\t')[0];
             ulong bytes = ulong.Parse(size, CultureInfo.InvariantCulture);
             all += bytes;
-            found.Add(new(what, label) { Detail = (what == "trash" ? Count(items, "item") + ", " : "") + Say.Size(bytes) });
+            found.Add(new(what, label) { Detail = what == "trash" ? (Phrase)$"{Items(items)}, {Say.Size(bytes)}" : Say.Size(bytes) });
         }
         return found.Count == 0 ? Evidence.Good($"The trash is empty, and no previews are kept.") : Evidence.Fixable($"Trash and previews take {Say.Size(all)}.", found);
     }
@@ -126,5 +126,7 @@ internal static class SpaceRepairs
         }
     }
 
-    private static string Count(int number, string unit) => number.ToString(CultureInfo.InvariantCulture) + " " + unit + (number == 1 ? "" : "s");
+    private static Phrase Files(int number) => Plural(number, $"{1} file", $"{number} files");
+
+    private static Phrase Items(int number) => Plural(number, $"{1} item", $"{number} items");
 }

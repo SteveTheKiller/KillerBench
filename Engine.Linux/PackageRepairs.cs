@@ -51,23 +51,23 @@ internal static class PackageRepairs
         var (ready, stuck) = await Apt.WaitingAsync(system, token).ConfigureAwait(false);
         if (ready.Count == 0 && !Apt.Interrupted(system))
             return stuck.Count == 0 ? Evidence.Good($"No package is waiting to be set up.")
-                : Evidence.Bad($"These packages can't be set up, because something they need is missing: {string.Join(", ", stuck)}.", $"See what is missing with: apt-get -s install -f");
+                : Evidence.Bad($"These packages can't be set up, because something they need is missing: {List(stuck)}.", $"See what is missing with: {Exact("apt-get -s install -f")}");
         if (Apt.FillsBoot(system, ready)) return FullBoot(system);
-        return Evidence.Fixable(ready.Count == 0 ? (FormattableString)$"The package manager was interrupted while it wrote its own list." : $"Packages that are waiting to be set up: {string.Join(", ", ready.Select(item => item.Label))}.", ready);
+        return Evidence.Fixable(ready.Count == 0 ? (Phrase)$"The package manager was interrupted while it wrote its own list." : (Phrase)$"Packages that are waiting to be set up: {List(ready.Select(item => item.Label))}.", ready);
     }
 
     private static async Task<PrimitiveResult> NoneWaitsAsync(ILinuxSystem system, string nothing, CancellationToken token)
     {
         var (ready, _) = await Apt.WaitingAsync(system, token).ConfigureAwait(false);
-        return ready.Count > 0 ? Evidence.Bad($"Still waiting to be set up: {string.Join(", ", ready.Select(item => item.Label))}.")
+        return ready.Count > 0 ? Evidence.Bad($"Still waiting to be set up: {List(ready.Select(item => item.Label))}.")
             : Apt.Interrupted(system) ? Evidence.Bad($"The package manager's own list still isn't finished.") : Evidence.Good($"No package is waiting to be set up.");
     }
 
-    internal static PrimitiveResult FullBoot(ILinuxSystem system) => Evidence.Bad($"A kernel is waiting to be set up, and /boot has no room for its startup file.", RoomInBoot(system));
+    internal static PrimitiveResult FullBoot(ILinuxSystem system) => Evidence.Bad($"A kernel is waiting to be set up, and {Exact("/boot")} has no room for its startup file.", RoomInBoot(system));
 
     /// <summary>The way out of a full /boot is an old kernel. With only the running and the newest one there is none, and trying again would lead in a circle.</summary>
-    internal static FormattableString RoomInBoot(ILinuxSystem system) => Kernels.Installed(system).Count > 2 ? $"Remove an old kernel first."
-        : (FormattableString)$"There is nothing that can be removed safely, because only the kernels that are needed are left. /boot has to become larger.";
+    internal static Phrase RoomInBoot(ILinuxSystem system) => Kernels.Installed(system).Count > 2 ? (Phrase)$"Remove an old kernel first."
+        : (Phrase)$"There is nothing that can be removed safely, because only the kernels that are needed are left. {Exact("/boot")} has to become larger.";
 
     private static ToolCall Fit(ILinuxSystem system, string nothing) => PackageManager.Of(system) == PackageKind.Zypper ? Rpm.Verify()
         : Apt.Change("apt-get", "install", "--fix-broken", "--yes", "--no-remove", "--option", "Dpkg::Options::=--force-confold");
@@ -75,17 +75,17 @@ internal static class PackageRepairs
     // zypper has no word for "never remove one", so this look decides. It is repeated right before the change, with the same lists.
     private static async Task<PrimitiveResult> BrokenOnSuseAsync(ILinuxSystem system, CancellationToken token)
     {
-        FormattableString see = $"See everything that zypper would do, without doing it: sudo zypper verify --dry-run";
+        Phrase see = $"See everything that zypper would do, without doing it: {Exact("sudo zypper verify --dry-run")}";
         var doubled = await Rpm.DoubledAsync(system, token).ConfigureAwait(false);
-        if (doubled.Count > 0) return Evidence.Bad($"These packages are there twice, because a change was cut off: {string.Join(", ", doubled.Select(item => item.Package))}. zypper takes the old entries away and leaves the new ones.", $"Do it with: sudo zypper verify. Or see it first with: sudo zypper verify --dry-run");
+        if (doubled.Count > 0) return Evidence.Bad($"These packages are there twice, because a change was cut off: {List(doubled.Select(item => item.Package))}. zypper takes the old entries away and leaves the new ones.", $"Do it with: {Exact("sudo zypper verify")}. Or see it first with: {Exact("sudo zypper verify --dry-run")}");
         var plan = await Rpm.VerifyPlanAsync(system, token).ConfigureAwait(false);
         if (plan.Refusal is not null) return Evidence.Bad($"zypper finds no way to repair the dependencies without removing something: {plan.Refusal}", see);
-        if (plan.Removes.Count > 0) return Evidence.Bad($"zypper would remove these packages, so KillerBench leaves it to you: {string.Join(", ", plan.Removes)}.", see);
-        if (plan.Switched.Count > 0) return Evidence.Bad($"These packages would become older or come from another vendor, so KillerBench leaves it to you: {string.Join(", ", plan.Switched)}.", see);
+        if (plan.Removes.Count > 0) return Evidence.Bad($"zypper would remove these packages, so KillerBench leaves it to you: {List(plan.Removes)}.", see);
+        if (plan.Switched.Count > 0) return Evidence.Bad($"These packages would become older or come from another vendor, so KillerBench leaves it to you: {List(plan.Switched)}.", see);
         if (plan.Installs.Count == 0) return Evidence.Good($"Every package has what it needs.");
         string[] starting = [.. plan.Installs.Select(item => item.Label).Where(Rpm.BelongsToStarting)];
-        if (starting.Length > 0) return Evidence.Bad($"The computer starts with these packages, and that repair wasn't tried on this system: {string.Join(", ", starting)}.", see);
-        return Evidence.Fixable($"Packages that zypper would install: {string.Join(", ", plan.Installs.Select(item => item.Label))}.", plan.Installs) with { Raw = plan.Output };
+        if (starting.Length > 0) return Evidence.Bad($"The computer starts with these packages, and that repair wasn't tried on this system: {List(starting)}.", see);
+        return Evidence.Fixable($"Packages that zypper would install: {List(plan.Installs.Select(item => item.Label))}.", plan.Installs) with { Raw = plan.Output };
     }
 
     private static async Task<PrimitiveResult> BrokenAsync(ILinuxSystem system, CancellationToken token)
@@ -93,23 +93,24 @@ internal static class PackageRepairs
         if (PackageManager.Of(system) is not (PackageKind.Apt or PackageKind.Zypper)) return Evidence.Absent($"This repair is for systems with apt or zypper.");
         PackageManager.RequireIdle(system);
         if (PackageManager.Of(system) == PackageKind.Zypper) return await BrokenOnSuseAsync(system, token).ConfigureAwait(false);
-        const string First = "sudo dpkg --configure -a", See = "See everything that apt would do, without doing it: apt-get -s install -f";
+        const string First = "sudo dpkg --configure -a";
+        Phrase see = $"See everything that apt would do, without doing it: {Exact("apt-get -s install -f")}";
         // The practice run doesn't notice this, and the real one refuses.
-        if (Apt.Interrupted(system)) return Evidence.Bad($"The package manager was interrupted while it worked. That has to be finished first.", $"Finish it with: {First}");
+        if (Apt.Interrupted(system)) return Evidence.Bad($"The package manager was interrupted while it worked. That has to be finished first.", $"Finish it with: {Exact(First)}");
         var plan = await Apt.PlanAsync(system, token, "install", "-f").ConfigureAwait(false);
-        if (plan.Refusal is not null) return Evidence.Bad($"apt finds no way to repair the dependencies: {plan.Refusal}", $"{See}");
-        if (plan.Removes.Count > 0) return Evidence.Bad($"apt would remove these packages, so KillerBench leaves it to you: {string.Join(", ", plan.Removes)}.", $"{See}");
-        if (plan.Installs.Count == 0) return plan.SetsUp ? Evidence.Bad($"Nothing is missing, but packages are waiting to be set up.", $"Finish them with: {First}") : Evidence.Good($"Every package has what it needs.");
+        if (plan.Refusal is not null) return Evidence.Bad($"apt finds no way to repair the dependencies: {plan.Refusal}", see);
+        if (plan.Removes.Count > 0) return Evidence.Bad($"apt would remove these packages, so KillerBench leaves it to you: {List(plan.Removes)}.", see);
+        if (plan.Installs.Count == 0) return plan.SetsUp ? Evidence.Bad($"Nothing is missing, but packages are waiting to be set up.", $"Finish them with: {Exact(First)}") : Evidence.Good($"Every package has what it needs.");
         if (Apt.FillsBoot(system, plan.Installs)) return FullBoot(system);
         // The whole plan goes into the record, with the versions from before.
-        return Evidence.Fixable($"Packages that apt would install: {string.Join(", ", plan.Installs.Select(item => item.Label))}.", plan.Installs) with { Raw = plan.Output };
+        return Evidence.Fixable($"Packages that apt would install: {List(plan.Installs.Select(item => item.Label))}.", plan.Installs) with { Raw = plan.Output };
     }
 
     private static async Task<PrimitiveResult> NothingBrokenAsync(ILinuxSystem system, string nothing, CancellationToken token)
     {
         var plan = PackageManager.Of(system) == PackageKind.Zypper ? await Rpm.VerifyPlanAsync(system, token).ConfigureAwait(false) : await Apt.PlanAsync(system, token, "install", "-f").ConfigureAwait(false);
-        return plan.Refusal is not null ? Evidence.Bad($"{plan.Refusal}")
-            : plan.Installs.Count + plan.Removes.Count > 0 ? Evidence.Bad($"These still don't fit: {string.Join(", ", plan.Installs.Select(item => item.Label).Concat(plan.Removes))}.")
+        return plan.Refusal is not null ? Evidence.Bad(plan.Refusal)
+            : plan.Installs.Count + plan.Removes.Count > 0 ? Evidence.Bad($"These still don't fit: {List(plan.Installs.Select(item => item.Label).Concat(plan.Removes))}.")
             : plan.SetsUp ? Evidence.Bad($"Some packages are still waiting to be set up.") : Evidence.Good($"Every package has what it needs.");
     }
 
@@ -117,7 +118,7 @@ internal static class PackageRepairs
     {
         if (PackageManager.Of(system) is not null) PackageManager.RequireIdle(system);
         var lists = PackageChecks.Lists(system);
-        return Task.FromResult(lists.Value == Evidence.Problem ? Evidence.Fixable($"{lists.Detail}") : lists);
+        return Task.FromResult(lists is { Value: Evidence.Problem, Detail: { } old } ? Evidence.Fixable(Phrase.From(old)) : lists);
     }
 
     // Each of them ends with an error when one source doesn't answer. dnf would leave out those that may be missing, and Fedora's may.
@@ -184,13 +185,13 @@ internal static class PackageRepairs
     {
         if (!system.HasTool("flatpak")) return Evidence.Absent($"Flatpak isn't installed.");
         var found = Judge(await PackageChecks.DamagedFlatpaksAsync(system, own, token).ConfigureAwait(false));
-        if (found.Value != Evidence.Problem) return found;
-        return (await NetworkChecks.NameLookupAsync(system, token).ConfigureAwait(false)).Value == Evidence.Healthy ? Evidence.Fixable($"{found.Detail}")
-            : Evidence.Bad($"{found.Detail} They have to be downloaded again, and this computer doesn't reach the internet.");
+        if (found is not { Value: Evidence.Problem, Detail: { } damage }) return found;
+        return (await NetworkChecks.NameLookupAsync(system, token).ConfigureAwait(false)).Value == Evidence.Healthy ? Evidence.Fixable(Phrase.From(damage))
+            : Evidence.Bad(Sentences(Phrase.From(damage), $"They have to be downloaded again, and this computer doesn't reach the internet."));
     }
 
     private static PrimitiveResult Judge(IReadOnlyList<ProbeChoice> damaged) =>
-        damaged.Count == 0 ? Evidence.Good($"Every app is complete.") : Evidence.Bad($"Damaged: {string.Join(", ", damaged.Select(app => app.Label).Distinct(StringComparer.Ordinal))}.");
+        damaged.Count == 0 ? Evidence.Good($"Every app is complete.") : Evidence.Bad($"Damaged: {List(damaged.Select(app => app.Label).Distinct(StringComparer.Ordinal))}.");
 
     private static async Task<PrimitiveResult> OldSnapsAsync(ILinuxSystem system, CancellationToken token)
     {
@@ -200,5 +201,5 @@ internal static class PackageRepairs
     }
 
     private static async Task<PrimitiveResult> OldSnapGoneAsync(ILinuxSystem system, string version, CancellationToken token) =>
-        (await PackageChecks.OldSnapsAsync(system, token).ConfigureAwait(false)).Any(old => old.Value == version) ? Evidence.Bad($"{version} is still there.") : Evidence.Good($"{version} is gone.");
+        (await PackageChecks.OldSnapsAsync(system, token).ConfigureAwait(false)).Any(old => old.Value == version) ? Evidence.Bad($"{Exact(version)} is still there.") : Evidence.Good($"{Exact(version)} is gone.");
 }

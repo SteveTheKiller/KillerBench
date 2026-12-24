@@ -34,7 +34,7 @@ public sealed class LinuxSystem : ILinuxSystem
         while ((count = file.Read(buffer)) > 0)
         {
             content.Write(buffer, 0, count);
-            if (content.Length > MostBytes) throw new IncompleteException(path + " is larger than KillerBench reads.");
+            if (content.Length > MostBytes) throw new IncompleteException($"{Exact(path)} is larger than KillerBench reads.");
         }
         return Encoding.UTF8.GetString(content.GetBuffer(), 0, (int)content.Length);
     }

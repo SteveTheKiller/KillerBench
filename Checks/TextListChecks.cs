@@ -1,0 +1,164 @@
+using System.IO;
+using System.Text.Encodings.Web;
+using System.Text.Json;
+using KillerBench.Engine.Core.Texts;
+using KillerBench.Engine.Linux;
+
+/// <summary>
+/// The engines' sentences and their translations in Texts. en-US.json has every English sentence behind its key and is only for people who translate.
+/// The other files hold the same keys and are built into the windows. A sentence that is new or was changed shows here as missing, and an old one as left over.
+/// With KILLERBENCH_WRITE_TEXTS=1 the English lists are written again. With KILLERBENCH_TEXT_NOTES set to a folder, a list with notes for translators goes there.
+/// </summary>
+internal static class TextListChecks
+{
+    /// <param name="Note">Where a sentence comes from, and what goes into its places.</param>
+    private sealed record Text(string English, string? One, string Note)
+    {
+        public string Key => PhraseBook.Key(English);
+    }
+
+    private static readonly JsonSerializerOptions Readable = new() { WriteIndented = true, Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping, NewLine = "\n" };
+
+    internal static void Run()
+    {
+        FindsEverySentence();
+        string root = Path.Combine(FindRoot(), "Texts");
+        var problems = new List<string>();
+        var known = new Dictionary<string, Text>(StringComparer.Ordinal);
+        foreach (var (part, texts) in new[] { ("Core", Core()), ("Linux", Linux()) })
+        {
+            // The first place wins, so nothing is translated twice.
+            var own = texts.Where(text => Phrase.HasWords(text.English)).DistinctBy(text => text.English).Where(text => !known.TryGetValue(text.Key, out var other) || other.English != text.English).ToArray();
+            foreach (var text in own)
+                if (!known.TryAdd(text.Key, text)) problems.Add("Two sentences have the key " + text.Key + ": \"" + known[text.Key].English + "\" and \"" + text.English + "\"");
+            Compare(Path.Combine(root, part), own, problems);
+        }
+        if (problems.Count > 0) throw new InvalidOperationException(problems.Count + " things are wrong with the engines' sentences:" + Environment.NewLine + string.Join(Environment.NewLine, problems.Take(60)));
+        Console.WriteLine("PASS: " + known.Count + " sentences of the engines have a key of their own, and every translation has all of them with the right places and plurals.");
+    }
+
+    /// <summary>What a translation needs besides sentences: how a list, a decimal number and two sentences are put together.</summary>
+    private static IEnumerable<Text> Core() =>
+    [
+        new("1.5", null, "How a decimal number is written, always three characters"),
+        new("{0}, {1}", null, "Two things in a list, with what stands between them"),
+        new("{0} {1}", null, "Two sentences, one after the other, with what stands between them"),
+        .. Read(typeof(Phrase).Assembly)
+    ];
+
+    private static IEnumerable<Text> Linux()
+    {
+        foreach (var check in LinuxChecks.All)
+        {
+            yield return Fixed(check.Title, "Name of the check " + check.Id);
+            yield return Fixed(check.About, "What this check does");
+            foreach (var look in check.Looks)
+            {
+                yield return Fixed(look.Name, "A thing that the check \"" + check.Title + "\" looks at");
+                if (look.About.Length > 0) yield return Fixed(look.About, "About \"" + look.Name + "\"");
+            }
+        }
+        foreach (var problem in LinuxSymptoms.Catalog.Symptoms)
+        {
+            yield return Fixed(problem.Title, "Name of a problem that a person has");
+            yield return Fixed(problem.Description, "About \"" + problem.Title + "\"");
+            if (problem.Guidance.Length > 0) yield return Fixed(problem.Guidance, "What else to try for \"" + problem.Title + "\"");
+            yield return Fixed(SymptomCatalog.SearchWords(problem), "What a person types into the search for \"" + problem.Title + "\". Not a translation word by word: what people really type in your language, 4 to 9 of them, lower case, with a comma and a space between them");
+        }
+        foreach (var repair in LinuxRepairs.All)
+        {
+            yield return Fixed(repair.Title, "Name of the repair " + repair.Id + ", on a button and as a heading");
+            yield return Fixed(repair.Effects, "What the repair \"" + repair.Title + "\" does and what can go wrong");
+            yield return Fixed(repair.Scope, "What is proven after the repair \"" + repair.Title + "\". It stands in the middle of a sentence");
+        }
+        foreach (var text in Read(typeof(LinuxChecks).Assembly)) yield return text;
+    }
+
+    /// <summary>A sentence from a list, which has no values.</summary>
+    private static Text Fixed(string english, string note) => new(Phrase.From(english).Pattern, null, note);
+
+    private static IEnumerable<Text> Read(System.Reflection.Assembly assembly)
+    {
+        var read = PhrasePatterns.In(assembly);
+        if (read.Lost.Count > 0) throw new InvalidOperationException("Here a phrase becomes plain text at once, and nothing can translate it: " + string.Join(", ", read.Lost));
+        // One sentence can stand in several places. If one of them counts, its form for one is needed.
+        return read.Patterns.GroupBy(pattern => pattern.English, StringComparer.Ordinal).Select(same => new Text(same.Key, same.Select(pattern => pattern.One).FirstOrDefault(one => one is not null),
+            string.Join("; ", same.First().Holes.Select((kind, place) => "{" + place + "} is a " + kind).Append("in " + same.First().Where))));
+    }
+
+    private static void Compare(string folder, Text[] texts, List<string> problems)
+    {
+        string list = Path.Combine(folder, "en-US.json"), written = Write(texts);
+        if (Environment.GetEnvironmentVariable("KILLERBENCH_WRITE_TEXTS") == "1") { Directory.CreateDirectory(folder); File.WriteAllText(list, written); }
+        if (Environment.GetEnvironmentVariable("KILLERBENCH_TEXT_NOTES") is { Length: > 0 } notes)
+            File.WriteAllLines(Path.Combine(notes, Path.GetFileName(folder) + ".tsv"), texts.Select(text => string.Join('\t', text.Key, text.English.Replace("\n", "\\n", StringComparison.Ordinal), text.One ?? "", text.Note)));
+        if (!File.Exists(list) || File.ReadAllText(list).ReplaceLineEndings("\n") != written) problems.Add("The list " + list + " is older than the code. Write it again with KILLERBENCH_WRITE_TEXTS=1.");
+
+        foreach (var locale in Enum.GetValues<KillerBench.Services.Locale>())
+        {
+            if (KillerBench.Services.LocaleManager.FileFor(locale) is not { } language) continue;
+            string file = Path.Combine(folder, language + ".json"), name = Path.GetFileName(folder) + "/" + language;
+            if (!File.Exists(file)) { problems.Add(name + " isn't there."); continue; }
+            using var json = JsonDocument.Parse(File.ReadAllBytes(file));
+            var entries = json.RootElement.EnumerateObject().ToArray();
+            foreach (var twice in entries.GroupBy(entry => entry.Name).Where(same => same.Count() > 1)) problems.Add(name + " has " + twice.Key + " twice.");
+            var translated = entries.DistinctBy(entry => entry.Name).ToDictionary(entry => entry.Name, entry => entry.Value, StringComparer.Ordinal);
+            foreach (var text in texts)
+                if (!translated.TryGetValue(text.Key, out var value)) problems.Add(name + " doesn't have " + text.Key + ": " + text.English);
+                else problems.AddRange(Wrong(language, text, value).Select(what => name + " " + text.Key + " " + what + ": " + value.GetRawText()));
+            foreach (string old in translated.Keys.Except(texts.Select(text => text.Key), StringComparer.Ordinal)) problems.Add(name + " still has " + old + ", which no sentence uses: " + translated[old].GetRawText());
+        }
+    }
+
+    private static string Write(Text[] texts)
+    {
+        var list = new Dictionary<string, object>();
+        foreach (var text in texts) list[text.Key] = text.One is null ? text.English : new Dictionary<string, string> { [PluralForm.One] = text.One, [PluralForm.Other] = text.English };
+        return JsonSerializer.Serialize(list, Readable) + "\n";
+    }
+
+    private static IEnumerable<string> Wrong(string language, Text text, JsonElement value)
+    {
+        var needed = PluralForm.All(language);
+        var forms = value.ValueKind == JsonValueKind.Object ? value.EnumerateObject().ToDictionary(form => form.Name, form => form.Value.GetString() ?? "") : new() { [PluralForm.Other] = value.GetString() ?? "" };
+        if (value.ValueKind == JsonValueKind.Object)
+        {
+            if (!needed.SequenceEqual(forms.Keys)) yield return "needs the forms " + string.Join(", ", needed);
+        }
+        else if (text.One is not null && needed.Count > 1) yield return "counts, so it needs the forms " + string.Join(", ", needed);
+
+        int[] places = [.. (Phrase.Places(text.English) ?? []).Order()];
+        foreach (var (form, words) in forms)
+        {
+            if (string.IsNullOrWhiteSpace(words)) { yield return "is empty"; continue; }
+            if (words != words.Trim()) yield return "begins or ends with a space";
+            if (words.Contains('\u2013', StringComparison.Ordinal) || words.Contains('\u2014', StringComparison.Ordinal)) yield return "has a dash";
+            if (words.Count(letter => letter == '\n') != text.English.Count(letter => letter == '\n')) yield return "has other line breaks";
+            if (Phrase.Places(words)?.Order().ToArray() is not { } there) yield return "has a brace that belongs to no place";
+            // "One file" doesn't have to name its number. Every other place has to be there, and once.
+            else if (!there.SequenceEqual(places) && !(form is PluralForm.One or PluralForm.Two && there.SequenceEqual(places.Where(place => place != 0)))) yield return "has the places " + string.Join(", ", there) + " and not " + string.Join(", ", places);
+        }
+    }
+
+    // The reader below knows the shapes that the engines use.
+    private static void FindsEverySentence()
+    {
+        var read = PhrasePatterns.In(typeof(PhraseSamples).Assembly);
+        string found = string.Join('\n', read.Patterns.Where(pattern => pattern.Where.StartsWith(nameof(PhraseSamples), StringComparison.Ordinal)).Select(pattern => pattern.English + "|" + pattern.One + "|" + string.Join(",", pattern.Holes)).Order(StringComparer.Ordinal));
+        string expected = string.Join('\n', new[]
+        {
+            "First {0} {{x}} {1} end {2}.||name,sentence,number", "nothing||", "inner {0} of {1}||number,name", "folder {0}||name", "folder {0}||name", "{0} files in {1}.|One file in {0}.|number,sentence",
+            "It waited for {0} and {1}.||name,sentence", "then {0}||name", "Hello {0}.||name", "Bye.||"
+        }.Order(StringComparer.Ordinal));
+        if (found != expected) throw new InvalidOperationException("The sentences in the samples are read as they are written. Found:" + Environment.NewLine + found);
+        if (read.Lost.Count(where => where.StartsWith(nameof(PhraseSamples), StringComparison.Ordinal)) != 1) throw new InvalidOperationException("A phrase that becomes plain text at once is found.");
+    }
+
+    private static string FindRoot()
+    {
+        foreach (string start in new[] { Directory.GetCurrentDirectory(), AppContext.BaseDirectory })
+            for (var directory = new DirectoryInfo(start); directory is not null; directory = directory.Parent)
+                if (File.Exists(Path.Combine(directory.FullName, "KillerBench.csproj"))) return directory.FullName;
+        throw new DirectoryNotFoundException("Run the text checks from the KillerBench checkout or its build output.");
+    }
+}

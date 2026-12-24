@@ -31,10 +31,10 @@ internal static partial class Apt
         {
             string? refusal = answer.Error.Split('\n').FirstOrDefault(line => Refusals.Any(sign => line.Contains(sign, StringComparison.Ordinal)));
             if (refusal is null) (call with { Expected = [0] }).Accept(answer);
-            return new([], [], answer.Output) { Refusal = refusal };
+            return new([], [], answer.Output) { Refusal = refusal is null ? null : (Phrase)Exact(refusal) };
         }
-        if (!answer.Output.Contains(" newly installed", StringComparison.Ordinal)) throw new FormatException("apt-get gave no summary.");
-        return new([.. Install().Matches(answer.Output).Select(step => new ProbeChoice(step.Groups[1].Value + "=" + step.Groups[3].Value, step.Groups[1].Value) { Detail = step.Groups[2].Success ? step.Groups[2].Value + " to " + step.Groups[3].Value : "new, " + step.Groups[3].Value })],
+        if (!answer.Output.Contains(" newly installed", StringComparison.Ordinal)) throw new FormatException((Phrase)$"apt-get gave no summary.");
+        return new([.. Install().Matches(answer.Output).Select(step => new ProbeChoice(step.Groups[1].Value + "=" + step.Groups[3].Value, step.Groups[1].Value) { Detail = step.Groups[2].Success ? (Phrase)$"{Exact(step.Groups[2].Value)} to {Exact(step.Groups[3].Value)}" : (Phrase)$"new, {Exact(step.Groups[3].Value)}" })],
             [.. Remove().Matches(answer.Output).Select(step => step.Groups[1].Value)], answer.Output) { SetsUp = answer.Output.Contains("\nConf ", StringComparison.Ordinal) };
     }
 

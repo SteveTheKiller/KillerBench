@@ -32,7 +32,7 @@ internal static class ServiceRepairs
             var allowed = ServiceChecks.Blocks(shown).Where(about => about["CanStart"] == "yes" && about["RefuseManualStart"] == "no" && !about["Names"].Split(' ').Any(Never.Contains)).Select(about => about["Id"]).ToHashSet(StringComparer.Ordinal);
             services = [.. services.Where(service => allowed.Contains(service.Value))];
         }
-        return services.Length == 0 ? Evidence.Good($"No service that KillerBench can restart has failed.") : Evidence.Fixable($"Failed: {string.Join(", ", services.Select(service => service.Label))}.", services);
+        return services.Length == 0 ? Evidence.Good($"No service that KillerBench can restart has failed.") : Evidence.Fixable($"Failed: {List(services.Select(service => service.Label))}.", services);
     }
 
     private static async Task<PrimitiveResult> ProofAsync(ILinuxSystem system, string service, CancellationToken token)
@@ -48,18 +48,18 @@ internal static class ServiceRepairs
                 switch (now["ActiveState"])
                 {
                     case "failed": return Again();
-                    case "inactive": return now["Type"] == "oneshot" ? Evidence.Good($"{service} ran and ended without an error.") : Evidence.Bad($"{service} ended again right away, without an error.");
+                    case "inactive": return now["Type"] == "oneshot" ? Evidence.Good($"{Exact(service)} ran and ended without an error.") : Evidence.Bad($"{Exact(service)} ended again right away, without an error.");
                     case "active":
                         restarts ??= now["NRestarts"];
-                        if (restarts != now["NRestarts"]) return Evidence.Bad($"{service} started, and then it restarted itself.");
-                        if (stayed++ == LooksToStay) return Evidence.Good($"{service} is running.");
+                        if (restarts != now["NRestarts"]) return Evidence.Bad($"{Exact(service)} started, and then it restarted itself.");
+                        if (stayed++ == LooksToStay) return Evidence.Good($"{Exact(service)} is running.");
                         break;
                 }
             }
             await system.WaitAsync(Pause, token).ConfigureAwait(false);
 
-            PrimitiveResult Again() => Evidence.Bad($"{service} failed again: {now["Result"]}.", $"See why with: systemctl status {ShellText.Quote(service)}");
+            PrimitiveResult Again() => Evidence.Bad($"{Exact(service)} failed again: {Exact(now["Result"])}.", $"See why with: {Exact("systemctl status " + ShellText.Quote(service))}");
         }
-        return Evidence.Bad($"{service} is still starting.", $"Look at it again later with: systemctl status {ShellText.Quote(service)}");
+        return Evidence.Bad($"{Exact(service)} is still starting.", $"Look at it again later with: {Exact("systemctl status " + ShellText.Quote(service))}");
     }
 }

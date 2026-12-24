@@ -31,22 +31,23 @@ public sealed class RepairReview(IReadOnlyList<RecipePack> packs, PrimitiveLibra
     {
         ArgumentNullException.ThrowIfNull(repair);
         if (repair.Identity is not { } identity)
-            return new(repair, "The record is damaged, so what it was repairing is unknown.");
+            return new(repair, (Phrase)$"The record is damaged, so what it was repairing is unknown.");
         if (!string.Equals(identity.Machine, Environment.MachineName, StringComparison.Ordinal))
-            return new(repair, "The record belongs to another computer, so it can't be checked here.");
+            return new(repair, (Phrase)$"The record belongs to another computer, so it can't be checked here.");
         if (packs.SelectMany(pack => pack.Recipes).FirstOrDefault(recipe => recipe.Id == identity.RecipeId) is not { Action: { } action } recipe)
-            return new(repair, "This version of KillerBench doesn't have that repair, so it can't be checked.");
+            return new(repair, (Phrase)$"This version of KillerBench doesn't have that repair, so it can't be checked.");
 
         var values = new Dictionary<string, string>(options ?? new Dictionary<string, string>(), StringComparer.Ordinal);
         if (identity.Target is { } target && recipe.TargetParameter is { } parameter && RecipeOptions.OnlyReference(action.Parameters.GetValueOrDefault(parameter)) is { } option)
             values.TryAdd(option, target);
         var problems = RecipeOptions.Resolve(recipe, values, out var resolved);
         if (problems.Count > 0)
-            return new(repair, "The record doesn't show what the repair was given, so that has to be entered again. " + string.Join(" ", problems));
+            return new(repair, Sentences($"The record doesn't show what the repair was given, so that has to be entered again.", Sentences(problems)));
         var entered = RecipeOperationIdentity.FromResolvedRecipe(RecipeOptions.Apply(recipe, resolved));
         // A named target already says what was repaired. Without one, only the right values can lead to the right check.
         if (identity.Target is null && entered.TargetHash != identity.TargetHash)
-            return new(repair, "The repair was started with other values than these" + (entered.RecipeVersion == identity.RecipeVersion ? "." : ", or by a version of KillerBench that did it differently."));
+            return new(repair, entered.RecipeVersion == identity.RecipeVersion ? (Phrase)$"The repair was started with other values than these."
+                : (Phrase)$"The repair was started with other values than these, or by a version of KillerBench that did it differently.");
 
         var now = await new RecipeRunner(library, journal, store).RunAsync(recipe, new RecipeRunOptions { Options = values }, token).ConfigureAwait(false);
         return new(repair, now.Outcome == RecipeRunOutcome.Repaired || now.Probes.Count == 0 ? now.Detail : now.Probes[^1].Evaluation.Detail) { Now = now };

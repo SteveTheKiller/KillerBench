@@ -74,8 +74,8 @@ public sealed class PrimitiveLibrary
     }
 
     public string Platform { get; }
-    /// <summary>What a message calls the thing the person restarts, written as it stands inside a sentence.</summary>
-    public string SystemName { get; init; } = "the computer";
+    /// <summary>The name of what the person restarts, such as Windows. Null when a message just says "the computer".</summary>
+    public string? SystemName { get; init; }
     /// <summary>Stable platform boot identity. Null means automatic restart reconciliation is unavailable.</summary>
     public Func<string?>? BootIdentity { get; init; }
     public IReadOnlyCollection<IProbePrimitive> Probes => probes.Values;

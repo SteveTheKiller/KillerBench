@@ -48,7 +48,7 @@ internal static partial class Rpm
     {
         var answer = await system.RunAsync(new("rpm", "-q", "--queryformat", "%{EPOCHNUM}|%{VERSION}-%{RELEASE}\\n", package), token).ConfigureAwait(false);
         string[][] versions = [.. answer.Lines.Select(line => line.Split('|'))];
-        if (versions.Length == 0 || !versions.All(version => version is [{ Length: > 0 }, { Length: > 0 }])) throw new FormatException("rpm says '" + answer.Output.Trim() + "' about " + package + ".");
+        if (versions.Length == 0 || !versions.All(version => version is [{ Length: > 0 }, { Length: > 0 }])) throw new FormatException((Phrase)$"rpm says '{Wording.Exact(answer.Output.Trim())}' about {Wording.Exact(package)}.");
         return [.. versions.OrderByDescending(version => int.Parse(version[0], CultureInfo.InvariantCulture)).ThenByDescending(version => version[1], Comparer<string>.Create(Kernels.Compare)).Select(version => version[0] == "0" ? version[1] : version[0] + ":" + version[1])];
     }
 
@@ -79,9 +79,9 @@ internal static partial class Rpm
         if (summary < 0)
         {
             string? refusal = answer.Error.Split('\n').FirstOrDefault(line => Refusals.Any(sign => line.Contains(sign, StringComparison.Ordinal)));
-            if (refusal is not null) return new([], [], answer.Output) { Refusal = refusal };
+            if (refusal is not null) return new([], [], answer.Output) { Refusal = Wording.Exact(refusal) };
             (call with { Expected = [0] }).Accept(answer);
-            throw new FormatException("dnf gave no summary.");
+            throw new FormatException((Phrase)$"dnf gave no summary.");
         }
         var installs = new List<ProbeChoice>();
         var removes = new List<string>();
@@ -98,7 +98,7 @@ internal static partial class Rpm
             else if (group.StartsWith("Removing", StringComparison.Ordinal)) removes.Add(name);
             else installs.Add(new(name + "=" + version, last = name) { Detail = version });
         }
-        if (steps == 0 || steps != DnfCount().Matches(answer.Output[summary..]).Sum(count => int.Parse(count.Groups[1].Value, CultureInfo.InvariantCulture))) throw new FormatException("dnf's list and its summary don't fit together.");
+        if (steps == 0 || steps != DnfCount().Matches(answer.Output[summary..]).Sum(count => int.Parse(count.Groups[1].Value, CultureInfo.InvariantCulture))) throw new FormatException((Phrase)$"dnf's list and its summary don't fit together.");
         return new(installs, removes, answer.Output);
     }
 
@@ -117,17 +117,17 @@ internal static partial class Rpm
         {
             // Without a way out it says so. With a removal as the only one it asks what to do, answers that itself with no, and the reason is in the question.
             var refusal = plan.Descendants().Where(element => element.Name.LocalName is "message" or "description").Select(text => Reason().Match(text.Value)).FirstOrDefault(match => match.Success);
-            if (refusal is not null) return new([], [], answer.Output) { Refusal = refusal.Groups[1].Value };
+            if (refusal is not null) return new([], [], answer.Output) { Refusal = Wording.Exact(refusal.Groups[1].Value) };
             (call with { Expected = [0] }).Accept(answer);
         }
-        var summary = plan.Descendants("install-summary").SingleOrDefault() ?? throw new FormatException("zypper gave no summary.");
+        var summary = plan.Descendants("install-summary").SingleOrDefault() ?? throw new FormatException((Phrase)$"zypper gave no summary.");
         var all = summary.Elements().Where(group => group.Name.LocalName.StartsWith("to-", StringComparison.Ordinal)).SelectMany(group => group.Elements("solvable"), (group, step) =>
             (Group: group.Name.LocalName, Kind: Word(step, "type"), Name: Word(step, "name") + "." + Word(step, "arch"), Version: Word(step, "edition"), Before: (string?)step.Attribute("edition-old"))).ToArray();
         // What gets another vendor or architecture is in these lists too, a second time.
         var steps = all.Where(step => step.Group is not ("to-change-vendor" or "to-change-arch")).ToArray();
         // It counts only packages. Patterns, which are names for a group of packages, stand beside them.
-        if (steps.Count(step => step.Kind == "package") != int.Parse(Word(summary, "packages-to-change"), CultureInfo.InvariantCulture)) throw new FormatException("zypper's list and its summary don't fit together.");
-        return new([.. steps.Where(step => step.Group != "to-remove").Select(step => new ProbeChoice(step.Name + "=" + step.Version, step.Name) { Detail = step.Before is null ? "new, " + step.Version : step.Before == step.Version ? step.Version : step.Before + " to " + step.Version })],
+        if (steps.Count(step => step.Kind == "package") != int.Parse(Word(summary, "packages-to-change"), CultureInfo.InvariantCulture)) throw new FormatException((Phrase)$"zypper's list and its summary don't fit together.");
+        return new([.. steps.Where(step => step.Group != "to-remove").Select(step => new ProbeChoice(step.Name + "=" + step.Version, step.Name) { Detail = step.Before is null ? (Phrase)$"new, {Wording.Exact(step.Version)}" : step.Before == step.Version ? step.Version : (Phrase)$"{Wording.Exact(step.Before)} to {Wording.Exact(step.Version)}" })],
             [.. steps.Where(step => step.Group == "to-remove").Select(step => step.Name)], answer.Output) { Switched = [.. all.Where(step => step.Group is "to-downgrade" or "to-change-vendor" or "to-change-arch").Select(step => step.Name).Distinct(StringComparer.Ordinal)] };
     }
 
@@ -140,7 +140,7 @@ internal static partial class Rpm
     public static async Task<IReadOnlyList<(string Package, int Times)>> DoubledAsync(ILinuxSystem system, CancellationToken token)
     {
         var installed = await system.RunAsync(new("rpm", "-qa", "--queryformat", "%{NAME}.%{ARCH}|%{EPOCHNUM}|%{VERSION}-%{RELEASE}\\n") { Limit = TimeSpan.FromMinutes(2) }, token).ConfigureAwait(false);
-        if (!installed.Lines.Any()) throw new FormatException("rpm names no package.");
+        if (!installed.Lines.Any()) throw new FormatException((Phrase)$"rpm names no package.");
         // The keys of the sources are in the list as well, and have no architecture.
         var doubled = installed.Lines.Select(line => line.Split('|')[0]).Where(name => Package().IsMatch(name)).GroupBy(name => name, StringComparer.Ordinal).Where(package => package.Count() > 1).ToArray();
         if (doubled.Length == 0) return [];
@@ -152,7 +152,7 @@ internal static partial class Rpm
     /// <summary>True for a package that writes the startup file, or whose files are in it. For one that isn't installed yet nothing but the name can tell.</summary>
     public static bool BelongsToStarting(string package) => Starting().IsMatch(package);
 
-    private static string Word(XElement element, string name) => (string?)element.Attribute(name) ?? throw new FormatException("zypper names no " + name + ".");
+    private static string Word(XElement element, string name) => (string?)element.Attribute(name) ?? throw new FormatException((Phrase)$"zypper names no {Wording.Exact(name)}.");
 
     [GeneratedRegex(@"^[A-Za-z0-9][A-Za-z0-9+._-]*\.[a-z0-9_]+$")]
     private static partial Regex Package();

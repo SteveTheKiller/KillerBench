@@ -33,19 +33,18 @@ internal static partial class StorageChecks
         if (disks.Length == 0) return Task.FromResult(Evidence.Absent($"No disk of this computer is mounted here."));
         var found = new Evidence();
         var rooms = new List<DiskRoom>();
-        string main = "";
+        Phrase? main = null;
         foreach (var disk in disks)
             found.Read(() =>
             {
                 var space = system.Space(disk.Point);
-                if (disk.Point == "/") main = " The system disk has " + Say.Size(space.Available) + " free.";
-                string room = Say.Size(space.Available) + " of " + Say.Size(space.Total) + " free";
+                if (disk.Point == "/") main = (Phrase)$"The system disk has {Say.Size(space.Available)} free.";
                 int before = found.Count;
-                if (space.Available < space.Total * LowShare && space.Available < LowBytes) found.Found(disk.Point, detail: room);
-                else if (space.FileEntries > 0 && space.FreeFileEntries < space.FileEntries * FewEntriesShare) found.Found(disk.Point, detail: room + ", but almost no room for more files");
+                if (space.Available < space.Total * LowShare && space.Available < LowBytes) found.Found(disk.Point, detail: $"{Say.Size(space.Available)} of {Say.Size(space.Total)} free");
+                else if (space.FileEntries > 0 && space.FreeFileEntries < space.FileEntries * FewEntriesShare) found.Found(disk.Point, detail: $"{Say.Size(space.Available)} of {Say.Size(space.Total)} free, but almost no room for more files");
                 rooms.Add(new(disk.Point, space.Total - Math.Min(space.Free, space.Total), space.Total) { IsFull = found.Count > before });
             });
-        var result = found.Result($"Every disk has room left.{main}", names => $"These are almost full: {names}.", $"See what takes the room, for example with the program Disk Usage, and empty the trash.");
+        var result = found.Result(Sentences($"Every disk has room left.", main), names => $"These are almost full: {names}.", $"See what takes the room, for example with the program Disk Usage, and empty the trash.");
         return Task.FromResult(result with { Disks = rooms.Count > 0 ? [.. rooms.OrderByDescending(room => room.IsFull)] : null });
     }
 
@@ -57,14 +56,14 @@ internal static partial class StorageChecks
         // The next kernel will be about as large as the newest complete one. When /boot is full, the newest one is the one that couldn't be completed.
         string whole = Kernels.Installed(system).LastOrDefault(kernel => Kernels.StartupFile(system, kernel) is { Whole: true }) ?? newest;
         ulong needed = (ulong)new[] { "/boot/vmlinuz-" + whole }.Concat(Kernels.StartupFiles(whole)).Sum(file => system.Facts(file)?.Size ?? 0);
-        if (needed == 0) throw new IncompleteException("The files of kernel " + whole + " aren't in /boot, so the size of the next one isn't known.");
-        return Task.FromResult(free >= needed ? Evidence.Good($"/boot has {Say.Size(free)} free. A kernel takes {Say.Size(needed)}.")
-            : Evidence.Bad($"/boot has only {Say.Size(free)} free. A kernel takes {Say.Size(needed)}, so the next one won't fit.", PackageManager.Of(system) switch
+        if (needed == 0) throw new IncompleteException($"The files of kernel {Exact(whole)} aren't in {Exact("/boot")}, so the size of the next one isn't known.");
+        return Task.FromResult(free >= needed ? Evidence.Good($"{Exact("/boot")} has {Say.Size(free)} free. A kernel takes {Say.Size(needed)}.")
+            : Evidence.Bad($"{Exact("/boot")} has only {Say.Size(free)} free. A kernel takes {Say.Size(needed)}, so the next one won't fit.", PackageManager.Of(system) switch
             {
-                PackageKind.Apt => $"Remove kernels that aren't needed anymore with: sudo apt autoremove --purge",
-                PackageKind.Dnf => $"Remove old kernels with: sudo dnf remove --oldinstallonly --limit=2",
-                PackageKind.Zypper => $"Remove old kernels with: sudo zypper purge-kernels",
-                _ => (FormattableString)$"Remove old kernels."
+                PackageKind.Apt => (Phrase)$"Remove kernels that aren't needed anymore with: {Exact("sudo apt autoremove --purge")}",
+                PackageKind.Dnf => (Phrase)$"Remove old kernels with: {Exact("sudo dnf remove --oldinstallonly --limit=2")}",
+                PackageKind.Zypper => (Phrase)$"Remove old kernels with: {Exact("sudo zypper purge-kernels")}",
+                _ => (Phrase)$"Remove old kernels."
             }));
     }
 
@@ -77,14 +76,14 @@ internal static partial class StorageChecks
         {
             // Asked for as writable and read-only now: that is what the kernel does after an error.
             bool stopped = disk.Options.Contains("rw", StringComparer.Ordinal) && disk.DiskOptions.Contains("ro", StringComparer.Ordinal) || disk.DiskOptions.Contains("emergency_ro", StringComparer.Ordinal);
-            if (stopped) found.Found(disk.Point, disk.Point + " (now read-only)", "The kernel stopped writing to it after an error");
+            if (stopped) found.Found(disk.Point, $"{Exact(disk.Point)} (now read-only)", $"The kernel stopped writing to it after an error");
         }
         found.Read(() =>
         {
             foreach (string disk in system.List("/sys/fs/ext4"))
             {
                 string file = "/sys/fs/ext4/" + disk + "/errors_count";
-                if (system.Exists(file) && long.Parse(system.ReadText(file), CultureInfo.InvariantCulture) is > 0 and var errors) found.Found(disk, detail: errors + (errors == 1 ? " error" : " errors"));
+                if (system.Exists(file) && long.Parse(system.ReadText(file), CultureInfo.InvariantCulture) is > 0 and var errors) found.Found(disk, detail: Plural(errors, $"{1} error", $"{errors} errors"));
             }
         });
         if (disks.Any(disk => disk.Type == "btrfs")) found.Read(() => Btrfs(system, found));
@@ -103,10 +102,10 @@ internal static partial class StorageChecks
                 if (!system.Exists(file)) continue;
                 counted = true;
                 string[] errors = [.. system.ReadText(file).Split('\n', StringSplitOptions.RemoveEmptyEntries).Select(line => line.Split(' ')).Where(words => words[1] != "0").Select(words => words[1] + " " + words[0].Replace("_errs", "", StringComparison.Ordinal))];
-                string name = system.List("/sys/fs/btrfs/" + id + "/devices") is [var only] ? "Btrfs on " + only : "Btrfs disk " + disk;
-                if (errors.Length > 0) found.Found(id + "/" + disk, name, "Errors: " + string.Join(", ", errors));
+                Phrase name = system.List("/sys/fs/btrfs/" + id + "/devices") is [var only] ? (Phrase)$"Btrfs on {Exact(only)}" : (Phrase)$"Btrfs disk {Exact(disk)}";
+                if (errors.Length > 0) found.Found(id + "/" + disk, name, $"Errors: {List(errors)}");
             }
-        if (!counted) throw new IncompleteException("This kernel doesn't show the error counters of Btrfs.");
+        if (!counted) throw new IncompleteException($"This kernel doesn't show the error counters of Btrfs.");
     }
 
     // UDisks2 reads the drives as root and lets everyone ask for the result.
@@ -118,7 +117,7 @@ internal static partial class StorageChecks
         if (answer.ExitCode != 0)
         {
             if (answer.Error.Contains("not provided by any", StringComparison.Ordinal) || answer.Error.Contains("not activatable", StringComparison.Ordinal))
-                throw new IncompleteException("The health of the drives comes from UDisks2, which isn't installed.");
+                throw new IncompleteException($"The health of the drives comes from UDisks2, which isn't installed.");
             (call with { Expected = [0] }).Accept(answer);
         }
         using var objects = JsonDocument.Parse(answer.Output);
@@ -127,27 +126,27 @@ internal static partial class StorageChecks
         foreach (var thing in objects.RootElement.GetProperty("data")[0].EnumerateObject())
         {
             if (!thing.Value.TryGetProperty(Service + ".Drive", out var drive)) continue;
-            string name = drive.GetProperty("Model").GetProperty("data").GetString() is { Length: > 0 } model ? model : "A drive without a name";
+            Phrase name = drive.GetProperty("Model").GetProperty("data").GetString() is { Length: > 0 } model ? Exact(model) : (Phrase)$"A drive without a name";
             if (thing.Value.TryGetProperty(Service + ".Drive.Ata", out var ata) && Data(ata, "SmartSupported").GetBoolean())
             {
-                if (!Data(ata, "SmartEnabled").GetBoolean() || Data(ata, "SmartUpdated").GetUInt64() == 0) { found.Missed(name + " hasn't reported its health yet."); silent++; continue; }
+                if (!Data(ata, "SmartEnabled").GetBoolean() || Data(ata, "SmartUpdated").GetUInt64() == 0) { found.Missed($"{name} hasn't reported its health yet."); silent++; continue; }
                 read++;
                 long sectors = Data(ata, "SmartNumBadSectors").GetInt64();
                 int failing = Data(ata, "SmartNumAttributesFailing").GetInt32();
-                if (Data(ata, "SmartFailing").GetBoolean()) found.Found(name, detail: "The drive says that it is failing");
-                else if (sectors > 0) found.Found(name, detail: sectors + (sectors == 1 ? " bad sector" : " bad sectors"));
-                else if (failing > 0) found.Found(name, detail: "Values that are past their limit: " + failing);
+                if (Data(ata, "SmartFailing").GetBoolean()) found.Found(name.English, name, $"The drive says that it is failing");
+                else if (sectors > 0) found.Found(name.English, name, Plural(sectors, $"{1} bad sector", $"{sectors} bad sectors"));
+                else if (failing > 0) found.Found(name.English, name, $"Values that are past their limit: {failing}");
             }
             else if (thing.Value.TryGetProperty(Service + ".NVMe.Controller", out var nvme))
             {
-                if (Data(nvme, "SmartUpdated").GetUInt64() == 0) { found.Missed(name + " hasn't reported its health yet."); silent++; continue; }
+                if (Data(nvme, "SmartUpdated").GetUInt64() == 0) { found.Missed($"{name} hasn't reported its health yet."); silent++; continue; }
                 read++;
-                string[] warnings = [.. Data(nvme, "SmartCriticalWarning").EnumerateArray().Select(warning => warning.GetString() switch
+                Phrase[] warnings = [.. Data(nvme, "SmartCriticalWarning").EnumerateArray().Select(warning => warning.GetString() switch
                 {
-                    "spare" => "its spare room is used up", "temperature" => "it is too hot or too cold", "degraded" => "it has become unreliable",
-                    "readonly" => "it can only be read now", "volatile_mem" => "its memory backup failed", var other => other ?? "it doesn't say why"
+                    "spare" => (Phrase)$"its spare room is used up", "temperature" => (Phrase)$"it is too hot or too cold", "degraded" => (Phrase)$"it has become unreliable",
+                    "readonly" => (Phrase)$"it can only be read now", "volatile_mem" => (Phrase)$"its memory backup failed", null => (Phrase)$"it doesn't say why", var other => Exact(other)
                 })];
-                if (warnings.Length > 0) found.Found(name, detail: "The drive warns: " + string.Join(", ", warnings));
+                if (warnings.Length > 0) found.Found(name.English, name, $"The drive warns: {List(warnings)}");
             }
         }
         if (read + silent == 0) return Evidence.Absent($"No drive here reports its health. That is normal in a virtual computer and for many USB drives.");
@@ -167,8 +166,8 @@ internal static partial class StorageChecks
                 {
                     any = true;
                     string name = raid.Groups[1].Value, members = raid.Groups[3].Value;
-                    if (raid.Groups[2].Value != "active") found.Found(name, detail: "It isn't running");
-                    else if (members.Contains('_')) found.Found(name, detail: "A disk is missing" + (raid.Value.Contains("recovery", StringComparison.Ordinal) ? ". It is being rebuilt right now" : ""));
+                    if (raid.Groups[2].Value != "active") found.Found(name, detail: $"It isn't running");
+                    else if (members.Contains('_')) found.Found(name, detail: raid.Value.Contains("recovery", StringComparison.Ordinal) ? (Phrase)$"A disk is missing. It is being rebuilt right now" : (Phrase)$"A disk is missing");
                 }
             });
         // Plain volumes have no copy that can fall behind and no pool that can fill up. The parts of the others have names of their own.
@@ -176,11 +175,11 @@ internal static partial class StorageChecks
         if (system.List("/sys/block").Where(disk => disk.StartsWith("dm-", StringComparison.Ordinal)).Select(disk => "/sys/block/" + disk + "/dm/name").Any(file => system.Exists(file) && parts.Any(system.ReadText(file).Contains)))
         {
             any = true;
-            if (!system.IsRoot) found.Missed("The state of LVM can only be read as root.");
+            if (!system.IsRoot) found.Missed($"The state of LVM can only be read as root.");
             else await found.ReadAsync(() => LvmAsync(system, found, token)).ConfigureAwait(false);
         }
         if (!any && found.Count == 0) return Evidence.Absent($"This computer has no RAID and no LVM pool.");
-        return found.Result($"Every RAID and every LVM pool is complete.", names => $"These need attention: {names}.", $"Back up what matters before you change anything. See the details with: cat /proc/mdstat, or with: sudo lvs");
+        return found.Result($"Every RAID and every LVM pool is complete.", names => $"These need attention: {names}.", $"Back up what matters before you change anything. See the details with: {Exact("cat /proc/mdstat")}, or with: {Exact("sudo lvs")}");
     }
 
     private static async Task LvmAsync(ILinuxSystem system, Evidence found, CancellationToken token)
@@ -191,10 +190,10 @@ internal static partial class StorageChecks
         {
             string name = Text("vg_name") + "/" + Text("lv_name"), state = Text("lv_attr");
             // The first letter is the kind of volume, the ninth its health.
-            string? wrong = state[8] switch { 'p' => "A disk is missing", 'r' => "It has to be refreshed", 'F' => "It has failed", 'D' => "It has no room left", 'M' => "It can only be read now", _ => null };
+            Phrase? wrong = state[8] switch { 'p' => (Phrase)$"A disk is missing", 'r' => (Phrase)$"It has to be refreshed", 'F' => (Phrase)$"It has failed", 'D' => (Phrase)$"It has no room left", 'M' => (Phrase)$"It can only be read now", _ => null };
             double full = Math.Max(Percent("data_percent"), Percent("metadata_percent"));
             if (wrong is not null) found.Found(name, detail: wrong);
-            else if (state[0] is 't' or 's' or 'S' && full >= FullPoolPercent) found.Found(name, detail: "It is " + full.ToString("0", CultureInfo.InvariantCulture) + " percent full");
+            else if (state[0] is 't' or 's' or 'S' && full >= FullPoolPercent) found.Found(name, detail: $"It is {full:0} percent full");
 
             string Text(string property) => volume.GetProperty(property).GetString() ?? "";
             double Percent(string property) => Text(property) is { Length: > 0 } number ? double.Parse(number, CultureInfo.InvariantCulture) : 0;
@@ -206,15 +205,15 @@ internal static partial class StorageChecks
     {
         if (!system.Exists("/etc/fstab")) return Evidence.Good($"This system has no mount list, so nothing in it can be wrong.");
         var found = new Evidence();
-        var entries = new List<(string Line, string Source, string Point, string Type)>();
+        var entries = new List<(Phrase Line, string Source, string Point, string Type)>();
         string[] lines = system.ReadText("/etc/fstab").Split('\n');
         for (int i = 0; i < lines.Length; i++)
         {
             string text = lines[i].Trim();
             if (text.Length == 0 || text.StartsWith('#')) continue;
-            string number = "line " + (i + 1).ToString(CultureInfo.InvariantCulture);
+            Phrase number = $"line {i + 1}";
             string[] parts = text.Split([' ', '\t'], StringSplitOptions.RemoveEmptyEntries);
-            if (parts.Length < 3) { found.Found(number, detail: "Something is missing: " + text); continue; }
+            if (parts.Length < 3) { found.Found(number.English, number, $"Something is missing: {Exact(text)}"); continue; }
             // The system starts without these.
             string[] options = parts.Length > 3 ? parts[3].Split(',') : [];
             if (options.Contains("nofail", StringComparer.Ordinal) || options.Contains("noauto", StringComparer.Ordinal)) continue;
@@ -233,16 +232,16 @@ internal static partial class StorageChecks
             string? link = Link(source), disk = source;
             if (link is not null)
             {
-                if (!links) { found.Missed("This system doesn't list its disks by name, so the mount list can't be compared with them."); continue; }
-                if (!system.Exists(link)) { found.Found(line, detail: point + ": there is no disk with " + source); continue; }
+                if (!links) { found.Missed($"This system doesn't list its disks by name, so the mount list can't be compared with them."); continue; }
+                if (!system.Exists(link)) { found.Found(line.English, line, $"{Exact(point)}: there is no disk with {Exact(source)}"); continue; }
                 disk = system.LinkTarget(link) is { } target ? "/dev/" + target.Split('/')[^1] : null;
             }
             // A swap file or a folder that is mounted a second time.
-            else if (source.StartsWith('/') && !source.StartsWith("//", StringComparison.Ordinal) && !system.Exists(source)) { found.Found(line, detail: point + ": there is no " + source); continue; }
-            if (disk is not null && types.TryGetValue(disk, out string? real) && !Fits(type, real)) found.Found(line, detail: point + ": the list says " + type + ", and the disk has " + real);
+            else if (source.StartsWith('/') && !source.StartsWith("//", StringComparison.Ordinal) && !system.Exists(source)) { found.Found(line.English, line, $"{Exact(point)}: there is no {Exact(source)}"); continue; }
+            if (disk is not null && types.TryGetValue(disk, out string? real) && !Fits(type, real)) found.Found(line.English, line, $"{Exact(point)}: the list says {Exact(type)}, and the disk has {Exact(real)}");
         }
-        return found.Result($"Every disk in the mount list is there.", names => $"The mount list /etc/fstab has mistakes that can keep the computer from starting: {names}.",
-            $"Correct the line in /etc/fstab. If the computer should start without that disk, add nofail to its options.");
+        return found.Result($"Every disk in the mount list is there.", names => $"The mount list {Exact("/etc/fstab")} has mistakes that can keep the computer from starting: {names}.",
+            $"Correct the line in {Exact("/etc/fstab")}. If the computer should start without that disk, add {Exact("nofail")} to its options.");
 
         void Collect(JsonElement disks)
         {
@@ -279,24 +278,24 @@ internal static partial class StorageChecks
     {
         bool snapper = system.HasTool("snapper"), timeshift = system.HasTool("timeshift");
         if (!snapper && !timeshift) return Evidence.Absent($"Neither Snapper nor Timeshift is installed.");
-        string? setUp = null;
+        Phrase? setUp = null;
         if (snapper && system.List("/etc/snapper/configs") is [_, ..] plans)
         {
             var answer = await system.RunAsync(new("snapper", "--machine-readable", "csv", "--iso", "--config", plans.Contains("root", StringComparer.Ordinal) ? "root" : plans[0], "list", "--columns", "number,date"), token).ConfigureAwait(false);
             // Number 0 is the running system and has no date.
             if (answer.Lines.Skip(1).Select(line => line.Split(',', 2)).LastOrDefault(row => row.Length == 2 && row[1].Length > 0) is { } newest) return Newest("Snapper", newest[1].Trim('"'));
-            setUp = "Snapper is set up and has no snapshot yet.";
+            setUp = (Phrase)$"Snapper is set up and has no snapshot yet.";
         }
         if (timeshift && Disk() is { Length: > 0 })
         {
             // Asking Timeshift itself would mount its disk and write a log.
             string[] names = [.. new[] { "/timeshift/snapshots", "/run/timeshift/backup/timeshift/snapshots" }.SelectMany(system.List).Where(name => TimeshiftName().IsMatch(name)).Order(StringComparer.Ordinal)];
             if (names is [.., var newest]) return Newest("Timeshift", newest[..10] + " " + newest[11..].Replace('-', ':'));
-            setUp ??= "Timeshift is set up. Its snapshots can't be seen, because their disk isn't mounted now.";
+            setUp ??= (Phrase)$"Timeshift is set up. Its snapshots can't be seen, because their disk isn't mounted now.";
         }
-        return setUp is not null ? Evidence.Info($"{setUp}") : Evidence.Info($"{(snapper ? "Snapper" : "Timeshift")} is installed, but not set up. There is no snapshot to go back to.");
+        return setUp is not null ? Evidence.Info(setUp) : Evidence.Info($"{Exact(snapper ? "Snapper" : "Timeshift")} is installed, but not set up. There is no snapshot to go back to.");
 
-        static PrimitiveResult Newest(string program, string date) => Evidence.Info($"{program}'s newest snapshot to go back to is from {date}.");
+        static PrimitiveResult Newest(string program, string date) => Evidence.Info($"{Exact(program)}'s newest snapshot to go back to is from {Exact(date)}.");
 
         string? Disk()
         {
@@ -317,10 +316,10 @@ internal static partial class StorageChecks
         if (!waits) return Evidence.Good($"The SSD is told right away which room is free.");
         var timer = (await system.RunAsync(new("systemctl", "show", "fstrim.timer", "--property=LoadState,ActiveState,UnitFileState"), token).ConfigureAwait(false)).Lines.ToArray();
         if (!timer.Any(line => line.StartsWith("ActiveState=", StringComparison.Ordinal))) throw new FormatException("systemctl show.");
-        const string Wrong = "Nothing tells the SSD which room is free, so it gets slower over time.";
+        Phrase wrong = $"Nothing tells the SSD which room is free, so it gets slower over time.";
         return timer.Contains("ActiveState=active") ? Evidence.Good($"The SSD is told every week which room is free.")
-            : timer.Contains("LoadState=loaded") ? Evidence.Fixable($"{Wrong}", $"Switch the weekly job on with: sudo systemctl enable --now fstrim.timer")
-            : Evidence.Bad($"{Wrong}", $"The weekly job fstrim.timer is locked or isn't installed. It comes with the package util-linux.");
+            : timer.Contains("LoadState=loaded") ? Evidence.Fixable(wrong, $"Switch the weekly job on with: {Exact("sudo systemctl enable --now fstrim.timer")}")
+            : Evidence.Bad(wrong, $"The weekly job {Exact("fstrim.timer")} is locked or isn't installed. It comes with the package {Exact("util-linux")}.");
 
         long Number(string disk, string value) => long.Parse(system.ReadText("/sys/block/" + disk + "/queue/" + value), CultureInfo.InvariantCulture);
     }

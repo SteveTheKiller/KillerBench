@@ -257,6 +257,7 @@ internal static class Program
             if (args is ["--only", "windows-repairs"]) { WindowsRepairChecks.RunAsync().GetAwaiter().GetResult(); return 0; }
             if (args is ["--only", "windows-reviews"]) { WindowsReviewChecks.RunAsync().GetAwaiter().GetResult(); return 0; }
             if (args is ["--only", "plain-words"]) { PlainWordsChecks.Run(); return 0; }
+            if (args is ["--only", "texts"]) { TextListChecks.Run(); return 0; }
             // The small engine under the command line, shared by every system.
             if (args is ["--only", "recipe-engine"])
             {

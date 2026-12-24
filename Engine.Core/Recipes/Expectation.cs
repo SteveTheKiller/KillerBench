@@ -13,14 +13,14 @@ public static class Expectation
         ArgumentNullException.ThrowIfNull(expect);
         ArgumentNullException.ThrowIfNull(result);
         if (!result.Complete || result.TimedOut || result.Truncated || !string.IsNullOrEmpty(result.Error))
-            return new(ProbeVerdict.Unknown, "This couldn't be checked" + (string.IsNullOrEmpty(result.Error) ? "." : ": " + result.Error), null);
+            return new(ProbeVerdict.Unknown, string.IsNullOrEmpty(result.Error) ? (Phrase)$"This couldn't be checked." : (Phrase)$"This couldn't be checked: {Phrase.From(result.Error)}", null);
         foreach (var clause in expect.Clauses)
         {
             if (clause is null) continue;
             if (Matches(clause, result.Value))
                 return new(clause.Verdict, clause.Detail ?? result.Detail ?? Describe(clause, result.Value), clause);
         }
-        return new(ProbeVerdict.Unknown, "KillerBench doesn't know what this means: " + (result.Value ?? "nothing") + ".", null);
+        return new(ProbeVerdict.Unknown, result.Value is { } value ? (Phrase)$"KillerBench doesn't know what this means: {Exact(value)}." : (Phrase)$"KillerBench doesn't know what this means: nothing.", null);
     }
 
     public static bool Matches(ExpectClause clause, string? value)
@@ -49,10 +49,11 @@ public static class Expectation
     private static bool TryNumber(string? text, out double number) =>
         double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out number);
 
-    private static string Describe(ExpectClause clause, string? value) => clause.Operator switch
+    private static Phrase Describe(ExpectClause clause, string? value) => clause.Operator switch
     {
-        "absent" => "It isn't there.",
-        "present" => "It is there: " + value + ".",
-        _ => "KillerBench found: " + (value ?? "nothing") + "."
+        "absent" => $"It isn't there.",
+        "present" => $"It is there: {Exact(value ?? "")}.",
+        _ when value is null => $"KillerBench found: nothing.",
+        _ => $"KillerBench found: {Exact(value)}."
     };
 }

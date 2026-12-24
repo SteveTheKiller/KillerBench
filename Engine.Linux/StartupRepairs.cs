@@ -48,7 +48,7 @@ internal static partial class StartupRepairs
         var kernels = Kernels.Installed(system);
         if (kernels.Count == 0) return Evidence.Absent(BootChecks.NoKernel);
         string[] kept = Kept(system, kernels), old = [.. kernels.Except(kept)];
-        string stay = string.Join(", ", kept);
+        var stay = List(kept);
         if (old.Length == 0) return Evidence.Good($"No kernel is installed that isn't needed. These stay: {stay}.");
         // After an update that filled /boot, the newest one is half done. Then the other one has to be whole.
         if (!kept.Any(kernel => Kernels.StartupFile(system, kernel) is { Whole: true })) return Evidence.Bad($"The kernels that would stay have no complete startup file, so the computer couldn't start: {stay}.", $"Create the startup file of one of them first.");
@@ -57,14 +57,14 @@ internal static partial class StartupRepairs
         ProbeChoice[] possible = [.. old.Where(kernel => packages[kernel].Any(package => package.State[1] == 'i' && package.Name.StartsWith("linux-image-", StringComparison.Ordinal)) && packages[kernel].All(package => package.State[0] != 'h'))
             .Select(kernel => new ProbeChoice(kernel, kernel) { Detail = Say.Size((ulong)packages[kernel].Sum(package => (decimal)package.Size) + (ulong)Kernels.StartupFiles(kernel).Sum(file => system.Facts(file)?.Size ?? 0)) })];
         return possible.Length > 0 ? Evidence.Fixable($"Kernels that aren't needed anymore:{possible.Length}. These stay: {stay}.", possible)
-            : Evidence.Good($"The older kernels are on hold or didn't come from a package, so they stay: {string.Join(", ", old)}.");
+            : Evidence.Good($"The older kernels are on hold or didn't come from a package, so they stay: {List(old)}.");
     }
 
     private static async Task<PrimitiveResult> OldKernelAsync(ILinuxSystem system, string kernel, CancellationToken token)
     {
         var list = await OldKernelsAsync(system, token).ConfigureAwait(false);
         if (list is not { Complete: true, Value: Evidence.Repairable }) return list;
-        if (list.Choices?.FirstOrDefault(item => item.Value == kernel) is not { } chosen) return Evidence.Bad($"Kernel {kernel} isn't on the list of what can be removed here.");
+        if (list.Choices?.FirstOrDefault(item => item.Value == kernel) is not { Detail: { } size }) return Evidence.Bad($"Kernel {Exact(kernel)} isn't on the list of what can be removed here.");
         KernelPackage[] packages = [.. (await PackagesAsync(system, [kernel], token).ConfigureAwait(false))[kernel]];
         // dpkg ends well even when it wouldn't do it, so every package has to be in its answer.
         var practice = await system.RunAsync(new("dpkg", ["--dry-run", "--purge", .. packages.Select(package => package.Name)]) { Expected = [] }, token).ConfigureAwait(false);
@@ -72,29 +72,29 @@ internal static partial class StartupRepairs
         if (practice.ExitCode != 0 || !goes.SetEquals(packages.Select(package => package.Name)))
         {
             string? why = practice.Error.Split('\n').FirstOrDefault(line => line.Contains(" depends on ", StringComparison.Ordinal))?.Trim();
-            return Evidence.Bad($"dpkg wouldn't remove kernel {kernel}{(why is null ? "" : ": " + why)}", $"See why with: dpkg --dry-run --purge {string.Join(' ', packages.Select(package => package.Name))}");
+            return Evidence.Bad(why is null ? (Phrase)$"dpkg wouldn't remove kernel {Exact(kernel)}" : (Phrase)$"dpkg wouldn't remove kernel {Exact(kernel)}: {Exact(why)}", $"See why with: {Exact("dpkg --dry-run --purge " + string.Join(' ', packages.Select(package => package.Name)))}");
         }
         // Only one of the others may be able to start, and a person has to know that before they agree.
         string[] kept = Kept(system, Kernels.Installed(system)), start = [.. kept.Where(other => Kernels.StartupFile(system, other) is { Whole: true })];
-        return Evidence.Fixable($"Kernel {kernel} takes {chosen.Detail}.{(start is [var last] ? " Without it, only " + last + " can start, until " + kept.First(other => other != last) + " is finished." : "")}", [.. packages.Select(package => new ProbeChoice(package.Name + "=" + package.Version, package.Name) { Detail = package.Version })])
+        return Evidence.Fixable(Sentences($"Kernel {Exact(kernel)} takes {Phrase.From(size)}.", start is [var last] ? (Phrase)$"Without it, only {Exact(last)} can start, until {Exact(kept.First(other => other != last))} is finished." : null), [.. packages.Select(package => new ProbeChoice(package.Name + "=" + package.Version, package.Name) { Detail = package.Version })])
             // Not apt-get, which can bring another package in for one that goes.
             with { Next = LinuxRepairs.ByCommand("sudo dpkg --purge " + string.Join(' ', packages.Select(package => package.Name))) };
     }
 
     private static async Task<ToolCall> PurgeAsync(ILinuxSystem system, string kernel, CancellationToken token)
     {
-        if (Kept(system, Kernels.Installed(system)).Contains(kernel)) throw new IncompleteException("Kernel " + kernel + " is needed, so it stays.");
+        if (Kept(system, Kernels.Installed(system)).Contains(kernel)) throw new IncompleteException($"Kernel {Exact(kernel)} is needed, so it stays.");
         return Apt.Change("dpkg", ["--purge", .. (await PackagesAsync(system, [kernel], token).ConfigureAwait(false))[kernel].Select(package => package.Name)]);
     }
 
     private static async Task<PrimitiveResult> KernelGoneAsync(ILinuxSystem system, string kernel, CancellationToken token)
     {
         string[] left = [.. (await PackagesAsync(system, [kernel], token).ConfigureAwait(false))[kernel].Select(package => package.Name)];
-        if (left.Length > 0) return Evidence.Bad($"Packages that are still there: {string.Join(", ", left)}.");
-        if (Kernels.Installed(system).Contains(kernel) || Kernels.StartupFile(system, kernel) is not null) return Evidence.Bad($"The packages of kernel {kernel} are gone, but some of its files are still there.");
+        if (left.Length > 0) return Evidence.Bad($"Packages that are still there: {List(left)}.");
+        if (Kernels.Installed(system).Contains(kernel) || Kernels.StartupFile(system, kernel) is not null) return Evidence.Bad($"The packages of kernel {Exact(kernel)} are gone, but some of its files are still there.");
         if (!Kernels.Installed(system).Any(other => Kernels.StartupFile(system, other) is { Whole: true }))
             return Evidence.Bad($"The kernel is gone, but no kernel is left that can start.", $"Don't restart before one of them has its startup file again.");
-        return BootChecks.Menu(system) is { } menu && BootChecks.Names(menu.Text, kernel) ? Evidence.Bad($"The kernel is gone, but the boot menu still lists {kernel}.", $"Write the menu again with: sudo update-grub") : Evidence.Good($"Kernel {kernel} is gone.");
+        return BootChecks.Menu(system) is { } menu && BootChecks.Names(menu.Text, kernel) ? Evidence.Bad($"The kernel is gone, but the boot menu still lists {Exact(kernel)}.", $"Write the menu again with: {Exact("sudo update-grub")}") : Evidence.Good($"Kernel {Exact(kernel)} is gone.");
     }
 
     private static string[] WithoutFile(ILinuxSystem system) => [.. Kernels.Installed(system).Where(kernel => system.Exists("/boot/vmlinuz-" + kernel) && Kernels.StartupFile(system, kernel) is not { Whole: true })];
@@ -111,22 +111,22 @@ internal static partial class StartupRepairs
             string[] without = WithoutFile(system);
             if (without.Length == 0) return Evidence.Good($"Every kernel has its startup file.");
             // The new file is written beside the old one and takes its place at the end.
-            if (!Kernels.HasRoomForStartupFile(system)) return Evidence.Bad($"A startup file is missing, and /boot has no room for it: {string.Join(", ", without)}.", PackageRepairs.RoomInBoot(system));
+            if (!Kernels.HasRoomForStartupFile(system)) return Evidence.Bad($"A startup file is missing, and {Exact("/boot")} has no room for it: {List(without)}.", PackageRepairs.RoomInBoot(system));
             ProbeChoice[] possible = [.. without.Where(kernel => system.Exists("/lib/modules/" + kernel + "/modules.dep")).Select(kernel => new ProbeChoice(kernel, kernel))];
-            return possible.Length > 0 ? Evidence.Fixable($"Kernels without a complete startup file: {string.Join(", ", possible.Select(item => item.Label))}.", possible)
-                : Evidence.Bad($"The drivers of these kernels are missing, so a startup file wouldn't help: {string.Join(", ", without)}.", $"Install the kernel again with: sudo apt install --reinstall linux-image-{without[^1]}");
+            return possible.Length > 0 ? Evidence.Fixable($"Kernels without a complete startup file: {List(possible.Select(item => item.Label))}.", possible)
+                : Evidence.Bad($"The drivers of these kernels are missing, so a startup file wouldn't help: {List(without)}.", $"Install the kernel again with: {Exact("sudo apt install --reinstall linux-image-" + without[^1])}");
         }
     }
 
     private static async Task<PrimitiveResult> FileWorksAsync(ILinuxSystem system, string kernel, CancellationToken token)
     {
-        if (Kernels.StartupFile(system, kernel) is not { Whole: true } file) return Evidence.Bad($"The startup file of kernel {kernel} is still missing or cut off.");
+        if (Kernels.StartupFile(system, kernel) is not { Whole: true } file) return Evidence.Bad($"The startup file of kernel {Exact(kernel)} is still missing or cut off.");
         // The tools of initramfs-tools and of dracut. Both name every file that is in it.
         var inside = await system.RunAsync(new(system.HasTool("lsinitramfs") ? "lsinitramfs" : "lsinitrd", file.Path) { Limit = TimeSpan.FromMinutes(4) }, token).ConfigureAwait(false);
-        if (!inside.Output.Contains("lib/modules/" + kernel + "/", StringComparison.Ordinal)) return Evidence.Bad($"The new startup file has no drivers of kernel {kernel}.", $"Don't restart with this kernel.");
+        if (!inside.Output.Contains("lib/modules/" + kernel + "/", StringComparison.Ordinal)) return Evidence.Bad($"The new startup file has no drivers of kernel {Exact(kernel)}.", $"Don't restart with this kernel.");
         // When the menu was written without the file, it doesn't load it, and the kernel stops before it finds its disk.
         return BootChecks.Menu(system) is { } menu && BootChecks.NotStarted(system, menu.Text).Any(wrong => wrong.Kernel == kernel)
-            ? Evidence.Bad($"The startup file is complete, but the boot menu doesn't use it yet.", $"Write the boot menu again before the next restart.") : Evidence.Good($"The startup file of kernel {kernel} is complete.");
+            ? Evidence.Bad($"The startup file is complete, but the boot menu doesn't use it yet.", $"Write the boot menu again before the next restart.") : Evidence.Good($"The startup file of kernel {Exact(kernel)} is complete.");
     }
 
     private static Task<PrimitiveResult> MenuLacksAsync(ILinuxSystem system, CancellationToken token)
@@ -141,10 +141,10 @@ internal static partial class StartupRepairs
             if (wrong.Count == 0) return Evidence.Good($"The boot menu starts every kernel.");
             // The newest kernel starts by itself. One that can't start is better off the menu than on it.
             string[] without = WithoutFile(system);
-            if (without.Length > 0) return Evidence.Bad($"These kernels have no complete startup file, and a new menu could start one of them by itself: {string.Join(", ", without)}.", $"Create the startup file first.");
+            if (without.Length > 0) return Evidence.Bad($"These kernels have no complete startup file, and a new menu could start one of them by itself: {List(without)}.", $"Create the startup file first.");
             // GRUB writes over the old menu, so a full disk would cut it off.
             if (system.Space(Mounts.Read(system).Any(mount => mount.Point == "/boot") ? "/boot" : "/").Available < RoomForMenu) return Evidence.Bad($"The disk with the boot menu is full, so the menu could be cut off.", $"Make room there first.");
-            return Evidence.Fixable($"Kernels that the boot menu doesn't start as it should: {string.Join(", ", wrong.Select(item => item.Kernel))}.", [.. wrong.Select(item => new ProbeChoice(item.Kernel, item.Kernel) { Detail = item.What })]);
+            return Evidence.Fixable($"Kernels that the boot menu doesn't start as it should: {List(wrong.Select(item => item.Kernel))}.", [.. wrong.Select(item => new ProbeChoice(item.Kernel, item.Kernel) { Detail = item.What })]);
         }
     }
 
@@ -153,21 +153,21 @@ internal static partial class StartupRepairs
     {
         // It looks for other systems on all disks. Stopping it in the middle could leave one of them mounted.
         string practice = (await system.RunAsync(new("grub-mkconfig") { Limit = TimeSpan.FromMinutes(10) }, CancellationToken.None).ConfigureAwait(false)).Output;
-        if (BootChecks.NotStarted(system, practice) is { Count: > 0 } wrong) throw new IncompleteException("The new menu wouldn't start these kernels as it should either: " + string.Join(", ", wrong.Select(item => item.Kernel)) + ". The old one stays.");
+        if (BootChecks.NotStarted(system, practice) is { Count: > 0 } wrong) throw new IncompleteException($"The new menu wouldn't start these kernels as it should either: {List(wrong.Select(item => item.Kernel))}. The old one stays.");
         if (Lost(system.ReadText(Menu), practice) is { Length: > 0 } lost)
-            throw new IncompleteException("The new menu wouldn't have these systems anymore:" + string.Join(", ", lost) + ". The old one stays. Let GRUB look for other systems with GRUB_DISABLE_OS_PROBER=false in /etc/default/grub, and try again.");
+            throw new IncompleteException($"The new menu wouldn't have these systems anymore:{List(lost)}. The old one stays. Let GRUB look for other systems with {Exact("GRUB_DISABLE_OS_PROBER=false")} in {Exact("/etc/default/grub")}, and try again.");
         await system.RunAsync(new("cp", "--force", "--preserve", "--", Menu, OldMenu) { Changes = true }, token).ConfigureAwait(false);
         return new("update-grub");
     }
 
     private static async Task<PrimitiveResult> MenuWorksAsync(ILinuxSystem system, string nothing, CancellationToken token)
     {
-        FormattableString back = $"Put the old menu back before the next restart: {Back}";
+        Phrase back = $"Put the old menu back before the next restart: {Exact(Back)}";
         var valid = await system.RunAsync(new("grub-script-check", Menu) { Expected = [] }, token).ConfigureAwait(false);
-        if (valid.ExitCode != 0) return Evidence.Bad($"GRUB can't read its new menu: {valid.Error.Split('\n')[0]}", back);
+        if (valid.ExitCode != 0) return Evidence.Bad($"GRUB can't read its new menu: {Exact(valid.Error.Split('\n')[0])}", back);
         string menu = system.ReadText(Menu);
-        if (BootChecks.NotStarted(system, menu) is { Count: > 0 } wrong) return Evidence.Bad($"The boot menu still doesn't start these kernels as it should: {string.Join(", ", wrong.Select(item => item.Kernel))}.");
-        return system.Exists(OldMenu) && Lost(system.ReadText(OldMenu), menu) is { Length: > 0 } lost ? Evidence.Bad($"These systems aren't on the menu anymore:{string.Join(", ", lost)}.", back) : Evidence.Good($"The boot menu starts every kernel.");
+        if (BootChecks.NotStarted(system, menu) is { Count: > 0 } wrong) return Evidence.Bad($"The boot menu still doesn't start these kernels as it should: {List(wrong.Select(item => item.Kernel))}.");
+        return system.Exists(OldMenu) && Lost(system.ReadText(OldMenu), menu) is { Length: > 0 } lost ? Evidence.Bad($"These systems aren't on the menu anymore:{List(lost)}.", back) : Evidence.Good($"The boot menu starts every kernel.");
     }
 
     // The other systems that GRUB found on the disks, by the id that it gives them. The title can change.

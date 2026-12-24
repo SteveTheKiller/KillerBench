@@ -49,17 +49,28 @@ public sealed record SymptomCatalog(int SchemaVersion, string Id, int Revision, 
     public Symptom? FindSymptom(string id) => Symptoms.FirstOrDefault(symptom => string.Equals(symptom.Id, id, StringComparison.Ordinal));
     public TriageTree? FindTree(string id) => Trees.FirstOrDefault(tree => string.Equals(tree.Id, id, StringComparison.Ordinal));
 
+    /// <summary>What a person might type, as one text. A language has its own words here and not a translation of these.</summary>
+    public static string SearchWords(Symptom symptom)
+    {
+        ArgumentNullException.ThrowIfNull(symptom);
+        return string.Join(", ", symptom.Aliases);
+    }
+
     /// <summary>Case-insensitive search over ids, titles, descriptions and aliases. Whole-word phrase matches rank above partial matches.</summary>
-    public IReadOnlyList<Symptom> Search(string query, int limit = 10)
+    /// <param name="say">Says a text in the person's language. The English words are found as well.</param>
+    public IReadOnlyList<Symptom> Search(string query, int limit = 10, Func<string, string>? say = null)
     {
         if (string.IsNullOrWhiteSpace(query)) return [];
         string needle = query.Trim();
         return [.. Symptoms
-            .Select(symptom => (symptom, score: Score(symptom, needle)))
+            .Select(symptom => (symptom, score: say is null ? Score(symptom, needle) : Math.Max(Score(symptom, needle), Score(In(symptom, say), needle))))
             .Where(pair => pair.score > 0)
             .OrderByDescending(pair => pair.score).ThenBy(pair => pair.symptom.Id, StringComparer.Ordinal)
             .Take(Math.Max(1, limit)).Select(pair => pair.symptom)];
     }
+
+    private static Symptom In(Symptom symptom, Func<string, string> say) =>
+        new(symptom.Id, say(symptom.Title), symptom.Area, say(symptom.Description)) { Aliases = say(SearchWords(symptom)).Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries) };
 
     private static int Score(Symptom symptom, string needle)
     {
@@ -70,7 +81,8 @@ public sealed record SymptomCatalog(int SchemaVersion, string Id, int Revision, 
         if (symptom.Aliases.Any(alias => alias.Contains(needle, StringComparison.OrdinalIgnoreCase))) score += 20;
         if (symptom.Description.Contains(needle, StringComparison.OrdinalIgnoreCase)) score += 10;
         foreach (string word in needle.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
-            if (word.Length >= 3 && (symptom.Title.Contains(word, StringComparison.OrdinalIgnoreCase) ||
+            // One Chinese, Japanese or Korean letter says as much as a short word does elsewhere.
+            if ((word.Length >= 3 || word[0] > '\u2E80') && (symptom.Title.Contains(word, StringComparison.OrdinalIgnoreCase) ||
                 symptom.Aliases.Any(alias => alias.Contains(word, StringComparison.OrdinalIgnoreCase)))) score += 3;
         return score;
     }

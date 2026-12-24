@@ -34,7 +34,7 @@ internal static class ClockRepair
         string[] active = [.. ServiceChecks.Blocks(shown).Where(service => service["ActiveState"] == "active").Select(service => service["Id"])];
         // systemd takes this file away when the service stops.
         if (active.Contains("systemd-timesyncd.service", StringComparer.Ordinal)) return system.Exists("/run/systemd/timesync/synchronized");
-        if (active.Length == 0) throw new IncompleteException("KillerBench doesn't know the time service that is running here, so it can't tell whether a time server answered.");
+        if (active.Length == 0) throw new IncompleteException($"KillerBench doesn't know the time service that is running here, so it can't tell whether a time server answered.");
         // Right after its start, it isn't ready to be asked.
         var tracking = await system.RunAsync(new("chronyc", "-c", "tracking") { Expected = [0, 1] }, token).ConfigureAwait(false);
         return tracking.ExitCode == 0 && tracking.Output.Trim().Split(',')[^1] is "Normal" or "Insert second" or "Delete second";

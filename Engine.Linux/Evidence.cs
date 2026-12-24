@@ -2,20 +2,26 @@ namespace KillerBench.Engine.Linux;
 
 /// <summary>
 /// Collects what one check finds and turns it into its result by one rule: a problem that was found is reported even when
-/// another part couldn't be read, and healthy is said only when every part answered. The sentences come in as a fixed text
-/// with values, so that they can be translated later.
+/// another part couldn't be read, and healthy is said only when every part answered. The sentences come in as phrases, so that
+/// a window can say them in another language.
 /// </summary>
 internal sealed class Evidence
 {
     internal const string Healthy = "healthy", Problem = "problem", Repairable = "repairable", Information = "information", NotPresent = "not-present";
     private const int NamesInASentence = 5;
     private readonly List<ProbeChoice> items = [];
-    private readonly List<string> unread = [];
+    private readonly List<Phrase> labels = [], unread = [];
 
     public int Count => items.Count;
     public IEnumerable<string> Values => items.Select(item => item.Value);
 
-    public void Found(string value, string? label = null, string? detail = null) => items.Add(new(value, label ?? value) { Detail = detail });
+    /// <summary>One thing that was found. Without a label it goes by its value, which is a name then.</summary>
+    public void Found(string value, Phrase? label = null, Phrase? detail = null)
+    {
+        label ??= Exact(value);
+        labels.Add(label);
+        items.Add(new(value, label) { Detail = detail });
+    }
 
     /// <summary>Reads one part. When it can't be read, the others still count.</summary>
     public async Task ReadAsync(Func<Task> part)
@@ -30,37 +36,45 @@ internal sealed class Evidence
         catch (Exception error) when (IncompleteException.Explain(error) is { } why) { Missed(why); }
     }
 
-    public void Missed(string why)
+    public void Missed(Phrase why)
     {
-        if (!unread.Contains(why, StringComparer.Ordinal)) unread.Add(why);
+        if (!unread.Any(known => known.English == why.English)) unread.Add(why);
     }
 
-    /// <summary>The result of a check that looks for problems.</summary>
-    public PrimitiveResult Result(FormattableString healthy, Func<string, FormattableString> problem, FormattableString? next = null)
+    /// <summary>The result of a check that looks for problems. The names of what was found go into the sentence about the problem.</summary>
+    public PrimitiveResult Result(Phrase healthy, Func<Phrase, Phrase> problem, Phrase? next = null)
     {
-        if (items.Count > 0)
-            return Say(Problem, Text(problem(Names())) + (unread.Count == 0 ? "" : " Not everything could be read. " + string.Join(" ", unread)), next) with { Choices = items };
-        return unread.Count > 0 ? PrimitiveResult.Unavailable(string.Join(" ", unread)) : Say(Healthy, Text(healthy));
+        if (items.Count > 0) return Say(Problem, unread.Count == 0 ? problem(Names()) : NotAll(problem(Names()), Unread()), next) with { Choices = items };
+        return unread.Count > 0 ? PrimitiveResult.Unavailable(Unread()) : Say(Healthy, healthy);
     }
 
     /// <summary>The same, when what to do next names the first thing that was found.</summary>
-    public PrimitiveResult Result(FormattableString healthy, Func<string, FormattableString> problem, Func<ProbeChoice, FormattableString> next) =>
+    public PrimitiveResult Result(Phrase healthy, Func<Phrase, Phrase> problem, Func<ProbeChoice, Phrase> next) =>
         Result(healthy, problem, items.Count > 0 ? next(items[0]) : null);
 
-    public static PrimitiveResult Good(FormattableString text) => Say(Healthy, Text(text));
-    public static PrimitiveResult Bad(FormattableString text, FormattableString? next = null) => Say(Problem, Text(text), next);
+    public static PrimitiveResult Good(Phrase text) => Say(Healthy, text);
+    public static PrimitiveResult Bad(Phrase text, Phrase? next = null) => Say(Problem, text, next);
     /// <summary>A problem that one of the repairs is made for.</summary>
-    public static PrimitiveResult Fixable(FormattableString text, FormattableString? next = null) => Say(Repairable, Text(text), next);
-    public static PrimitiveResult Fixable(FormattableString text, IReadOnlyList<ProbeChoice> choices) => Say(Repairable, Text(text)) with { Choices = choices };
-    public static PrimitiveResult Info(FormattableString text, FormattableString? next = null) => Say(Information, Text(text), next);
+    public static PrimitiveResult Fixable(Phrase text, Phrase? next = null) => Say(Repairable, text, next);
+    public static PrimitiveResult Fixable(Phrase text, IReadOnlyList<ProbeChoice> choices) => Say(Repairable, text) with { Choices = choices };
+    public static PrimitiveResult Info(Phrase text, Phrase? next = null) => Say(Information, text, next);
     /// <summary>The thing to check isn't on this computer.</summary>
-    public static PrimitiveResult Absent(FormattableString text) => Say(NotPresent, Text(text));
+    public static PrimitiveResult Absent(Phrase text) => Say(NotPresent, text);
 
-    private static PrimitiveResult Say(string value, string detail, FormattableString? next = null) =>
-        new(true, value, "") { Detail = detail, Next = next is null ? null : Text(next) };
+    /// <summary>What was found, and why there can be more.</summary>
+    public static Phrase NotAll(Phrase found, Phrase why) => Sentences(found, $"Not everything could be read.", why);
 
-    private string Names() => string.Join(", ", items.Take(NamesInASentence).Select(item => item.Label)) +
-        (items.Count > NamesInASentence ? " and " + (items.Count - NamesInASentence) + " more" : "");
+    /// <summary>The first few of many, and how many more there are.</summary>
+    public static Phrase Some(IReadOnlyCollection<Phrase> all, int most = NamesInASentence)
+    {
+        if (all.Count > most) return $"{List(all.Take(most))} and {all.Count - most} more";
+        return $"{List(all)}";
+    }
 
-    private static string Text(FormattableString text) => FormattableString.Invariant(text);
+    private static PrimitiveResult Say(string value, Phrase detail, Phrase? next = null) =>
+        new(true, value, "") { Detail = detail, Next = next };
+
+    private Phrase Names() => Some(labels);
+
+    private Phrase Unread() => unread.Aggregate((said, more) => Sentences(said, more));
 }

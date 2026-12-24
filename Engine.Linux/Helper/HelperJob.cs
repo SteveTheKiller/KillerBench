@@ -27,7 +27,9 @@ public static class HelperJob
     public static HelperReply Refusal(string said)
     {
         ArgumentNullException.ThrowIfNull(said);
-        return HelperReply.Refused(said.Contains("already loaded", StringComparison.Ordinal) || said.Contains("already exists", StringComparison.Ordinal) ? "Another repair is running. Wait until it is finished."
-            : "The system didn't start the repair, so nothing was changed." + (said.Length == 0 ? "" : " It said: " + said));
+        return HelperReply.Refused(said.Contains("already loaded", StringComparison.Ordinal) || said.Contains("already exists", StringComparison.Ordinal) ? Busy
+            : Sentences($"The system didn't start the repair, so nothing was changed.", said.Length == 0 ? null : (Phrase)$"It said: {Exact(said)}"));
     }
+
+    internal static Phrase Busy => $"Another repair is running. Wait until it is finished.";
 }

@@ -16,25 +16,27 @@ public sealed record HelperAnswer(HelperEnd Kind)
     public string? Install { get; init; }
 
     /// <summary>What a person reads when there is no reply.</summary>
-    public string Explain() => Kind switch
+    public Phrase Explain() => Kind switch
     {
-        HelperEnd.NotInstalled => "The part of KillerBench that works as root isn't installed. It comes with KillerBench's package." + (Install is null ? "" : " To install it, run this in a terminal:\n" + Install),
-        HelperEnd.NoPasswordBox => "This system has no pkexec, which asks for the password. Run the command line with sudo instead.",
-        HelperEnd.Dismissed => "No password was entered, so nothing was changed.",
-        HelperEnd.NotAllowed => "The system didn't give the permission, so nothing was changed.",
-        HelperEnd.GoesOn => "KillerBench isn't waiting any longer. The repair goes on by itself, and its record tells how it ended.",
-        HelperEnd.Lost => "The answer got lost, so it isn't known whether anything was changed. A repair that had started has a record.",
-        _ => ""
-    // A click on Cancel is no error, so the words of the system about it say nothing new.
-    } + (Said is null || Kind == HelperEnd.Dismissed ? "" : " The system said: " + Said);
+        HelperEnd.NotInstalled => Sentences($"The part of KillerBench that works as root isn't installed. It comes with KillerBench's package.", Install is { } command ? (Phrase)$"To install it, run this in a terminal:\n{Exact(command)}" : null, SystemSaid),
+        HelperEnd.NoPasswordBox => Sentences($"This system has no pkexec, which asks for the password. Run the command line with sudo instead.", SystemSaid),
+        // A click on Cancel is no error, so the words of the system about it say nothing new.
+        HelperEnd.Dismissed => $"No password was entered, so nothing was changed.",
+        HelperEnd.NotAllowed => Sentences($"The system didn't give the permission, so nothing was changed.", SystemSaid),
+        HelperEnd.GoesOn => Sentences($"KillerBench isn't waiting any longer. The repair goes on by itself, and its record tells how it ended.", SystemSaid),
+        HelperEnd.Lost => Sentences($"The answer got lost, so it isn't known whether anything was changed. A repair that had started has a record.", SystemSaid),
+        _ => Sentences(Exact(""), SystemSaid)
+    };
 
     /// <summary>The same after a look. That changes nothing, so losing its answer leaves no question open.</summary>
-    public string ExplainLook() => Kind switch
+    public Phrase ExplainLook() => Kind switch
     {
-        HelperEnd.GoesOn => "The look was stopped. It changes nothing.",
-        HelperEnd.Lost => "The answer got lost. A look changes nothing, so you can start it again." + (Said is null ? "" : " The system said: " + Said),
+        HelperEnd.GoesOn => $"The look was stopped. It changes nothing.",
+        HelperEnd.Lost => Sentences($"The answer got lost. A look changes nothing, so you can start it again.", SystemSaid),
         _ => Explain()
     };
+
+    private Phrase? SystemSaid => Said is { } words ? (Phrase)$"The system said: {Exact(words)}" : null;
 }
 
 /// <summary>Whoever carries out what needs root.</summary>
@@ -78,10 +80,13 @@ public sealed class HelperClient(ILinuxSystem system) : IHelper
         return new(replies.Count > 0 ? HelperEnd.Lost : exitCode switch { Dismissed => HelperEnd.Dismissed, NotAllowed => HelperEnd.NotAllowed, _ => HelperEnd.Lost });
     }
 
-    /// <summary>Reads one line. Null for everything that isn't a reply.</summary>
+    /// <summary>Reads one line. Null for everything that isn't a reply. From here on its sentences can be said in every language. One that can't be read only stays English.</summary>
     public static HelperReply? Reply(string line)
     {
-        try { return JsonSerializer.Deserialize(line, HelperJson.Default.HelperReply); }
+        HelperReply? reply;
+        try { reply = JsonSerializer.Deserialize(line, HelperJson.Default.HelperReply); }
         catch (JsonException) { return null; }
+        foreach (string phrase in reply?.Phrases ?? []) PhraseJson.Read(phrase)?.Remember();
+        return reply;
     }
 }

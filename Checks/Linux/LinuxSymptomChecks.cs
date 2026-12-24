@@ -44,6 +44,13 @@ internal static class LinuxSymptomChecks
             LinuxSample.Require(found.Count > 0 && found[0].Id == wanted, "'" + typed + "' should find " + wanted + " first and finds: " + string.Join(", ", found.Select(symptom => symptom.Id)));
         }
         LinuxSample.Require(catalog.Search("quantum").Count == 0, "Nonsense finds nothing.");
+
+        // In another language its own words are found, and the English ones as well.
+        var slow = catalog.Symptoms.Single(symptom => symptom.Id == "computer.slow");
+        var german = PhraseChecks.Book("de-DE", (slow.Title, "\"Der Computer ist langsam\""), (SymptomCatalog.SearchWords(slow), "\"lahm, ruckelt, hängt\""));
+        foreach (string typed in new[] { "langsam", "ruckelt", "Lahm", "slow" })
+            LinuxSample.Require(catalog.Search(typed, say: german.Say) is [{ Id: "computer.slow", Title: "The computer is slow" }, ..], "'" + typed + "' finds the slow computer in German.");
+        LinuxSample.Require(catalog.Search("ruckelt").Count == 0, "In English nobody types that.");
     }
 
     private static async Task RunsAsync()

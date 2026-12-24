@@ -61,7 +61,7 @@ internal sealed class RepairCommands(ILinuxSystem system, RepairHands hands, Tex
         var answer = await hands.AskAsync(new(HelperRequest.CurrentVersion, HelperTask.Repair) { Repair = id, Options = options.Count > 0 ? options : null, Confirmed = preview.Confirmation }, new Said(error), token).ConfigureAwait(false);
         if (answer.Reply?.Repair is not { } done)
         {
-            if (answer.Kind is HelperEnd.GoesOn or HelperEnd.Lost) error.WriteLine(answer.Explain() + " See: " + Program + "review");
+            if (answer.Kind is HelperEnd.GoesOn or HelperEnd.Lost) error.WriteLine(answer.Explain().English + " See: " + Program + "review");
             return answer.Kind switch { HelperEnd.GoesOn => 130, HelperEnd.Lost => 3, _ => Unanswered(answer, preview.Next) };
         }
         output.WriteLine((done.Outcome == RecipeRunOutcome.Repaired ? "Repaired. " : "") + done.Detail);

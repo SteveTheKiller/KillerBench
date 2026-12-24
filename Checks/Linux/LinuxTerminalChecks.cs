@@ -102,13 +102,14 @@ internal static partial class LinuxTerminalChecks
     {
         string sources = Path.GetFullPath(Path.Combine(here, "..", "..", ".."));
         string[] files = [.. new[] { "Engine.Linux", "Cli.Linux" }.SelectMany(folder => Directory.EnumerateFiles(Path.Combine(sources, folder), "*.cs", SearchOption.AllDirectories)).Where(file => !file.Replace('\\', '/').Contains("/obj/", StringComparison.Ordinal))];
-        string[] first = [.. files.SelectMany(File.ReadLines).Where(line => !line.TrimStart().StartsWith("//", StringComparison.Ordinal)).SelectMany(line => Leads().Matches(line)).Select(lead => lead.Groups[1].Value).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal)];
+        string[] first = [.. files.SelectMany(File.ReadLines).Where(line => !line.TrimStart().StartsWith("//", StringComparison.Ordinal)).SelectMany(line => Leads().Matches(line)).Select(lead => lead.Groups[1].Value + lead.Groups[2].Value).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal)];
         LinuxSample.Require(first.Length > 12, "The commands in the texts are found: " + string.Join(", ", first));
         string[] cut = [.. first.Where(program => TerminalText.Wrap("See it with: " + program + " one two three", 20) is not ["See it with:", _])];
         LinuxSample.Require(cut.Length == 0, "These are not known as commands: " + string.Join(", ", cut));
     }
 
-    [GeneratedRegex(@"(?:with|See|doing it|restart|run|type|system|off|removing these): ([a-z][a-z0-9-]*) [^""]")]
+    // In a phrase, a command is always an Exact: $"See it with: {Exact("dnf check")}".
+    [GeneratedRegex(@"(?:with|See|doing it|restart|run|type|system|off|removing these): ([a-z][a-z0-9-]*) [^""]|: \{Exact\(""([a-z][a-z0-9-]*) ")]
     private static partial Regex Leads();
 
     private static void Wrapped(int width, string line, params string[] wanted)

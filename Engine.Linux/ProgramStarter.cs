@@ -48,9 +48,9 @@ internal sealed class ProgramStarter(IReadOnlyList<string> folders)
         {
             Stop(process);
             token.ThrowIfCancellationRequested();
-            throw new IncompleteException(FormattableString.Invariant($"{call.Tool} didn't answer within {call.Limit.TotalSeconds:0.#} seconds."));
+            throw new IncompleteException($"{Exact(call.Tool)} didn't answer within {call.Limit.TotalSeconds:0.#} seconds.");
         }
-        if (!output.Whole || !error.Whole) throw new IncompleteException(call.Tool + " answered more than KillerBench reads.");
+        if (!output.Whole || !error.Whole) throw new IncompleteException($"{Exact(call.Tool)} answered more than KillerBench reads.");
         return call.Accept(new(await end.ConfigureAwait(false), output.Text, error.Text));
 
         async Task<int> EndAsync()
@@ -96,8 +96,8 @@ internal sealed class ProgramStarter(IReadOnlyList<string> folders)
         foreach (var (name, value) in call.Settings ?? new Dictionary<string, string>()) start.Environment[name] = value;
         if (own is not null)
             foreach (string kind in new[] { "CACHE", "STATE", "DATA" }) start.Environment["XDG_" + kind + "_HOME"] = own + "/" + kind.ToLowerInvariant();
-        try { return Process.Start(start) ?? throw IncompleteException.NotStarted(call.Tool + " didn't start."); }
-        catch (Win32Exception error) { throw IncompleteException.NotStarted(call.Tool + " didn't start: " + error.Message); }
+        try { return Process.Start(start) ?? throw IncompleteException.NotStarted($"{Exact(call.Tool)} didn't start."); }
+        catch (Win32Exception error) { throw IncompleteException.NotStarted($"{Exact(call.Tool)} didn't start: {Exact(error.Message)}"); }
     }
 
     private static void Stop(Process process)

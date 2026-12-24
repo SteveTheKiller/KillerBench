@@ -18,17 +18,17 @@ public static class HelperProgram
         HelperReply? last;
         try
         {
-            if (args is not ["look" or "repair" or "job"]) throw new HelperRefusedException("KillerBench starts this program by itself. It can't be used by hand.");
+            if (args is not ["look" or "repair" or "job"]) throw new HelperRefusedException(Exact("KillerBench starts this program by itself. It can't be used by hand."));
             HelperPlace.Require(system);
             bool job = args[0] == "job";
             var request = HelperRequest.Read(job ? "repair" : args[0], await ReadAsync(input).ConfigureAwait(false));
-            if (job && request.Task != HelperTask.Repair) throw new HelperRefusedException("Only a repair runs as a job.");
+            if (job && request.Task != HelperTask.Repair) throw new HelperRefusedException(Exact("Only a repair runs as a job."));
             last = request.Task == HelperTask.Repair && !job ? await startJob(request, said).ConfigureAwait(false)
                 : await new HelperTasks(system, folder).RunAsync(request, said).ConfigureAwait(false);
         }
-        catch (HelperRefusedException refused) { last = HelperReply.Refused(refused.Message); }
+        catch (HelperRefusedException refused) { last = HelperReply.Refused(Phrase.From(refused.Message)); }
         // Once something had started, only its record knows how it ended.
-        catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidOperationException) { last = said.Started ? null : HelperReply.Refused(error.Message); }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidOperationException) { last = said.Started ? null : HelperReply.Refused(Phrase.From(error.Message)); }
         if (last is null) return 1;
         said.Report(last);
         return 0;
@@ -39,6 +39,6 @@ public static class HelperProgram
         byte[] text = new byte[HelperRequest.MostBytes + 1];
         using var limit = new CancellationTokenSource(Patience);
         try { return text[..await input.ReadAtLeastAsync(text, text.Length, throwOnEndOfStream: false, limit.Token).AsTask().WaitAsync(limit.Token).ConfigureAwait(false)]; }
-        catch (OperationCanceledException) { throw new HelperRefusedException("No request came in."); }
+        catch (OperationCanceledException) { throw new HelperRefusedException(Exact("No request came in.")); }
     }
 }

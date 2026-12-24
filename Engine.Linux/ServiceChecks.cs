@@ -33,11 +33,12 @@ internal static partial class ServiceChecks
             foreach (var unit in await FailedUnitsAsync(system, own, token).ConfigureAwait(false))
             {
                 string? last = found.Count < MostReasons ? await LastMessageAsync(unit.Value, own).ConfigureAwait(false) : null;
-                found.Found(own ? OwnUnit + unit.Value : unit.Value, unit.Label, last is null ? unit.Detail : unit.Detail + ". Last message: " + last);
+                Phrase description = Exact(unit.Detail ?? "");
+                found.Found(own ? OwnUnit + unit.Value : unit.Value, Exact(unit.Label), last is null ? description : (Phrase)$"{description}. Last message: {Exact(last)}");
             }
         }).ConfigureAwait(false);
-        return found.Result(system.IsRoot ? (FormattableString)$"No system service has failed." : $"No service has failed.",
-            names => $"These didn't start or ended with an error: {names}.", first => $"To see why {first.Label} failed, run: systemctl {(IsOwn(first) ? "--user " : "")}status {ShellText.Quote(first.Label)}");
+        return found.Result(system.IsRoot ? (Phrase)$"No system service has failed." : (Phrase)$"No service has failed.",
+            names => $"These didn't start or ended with an error: {names}.", first => $"To see why {Exact(first.Label)} failed, run: {Exact("systemctl " + (IsOwn(first) ? "--user " : "") + "status " + ShellText.Quote(first.Label))}");
 
         // Only an extra. The failed service counts with or without it.
         async Task<string?> LastMessageAsync(string unit, bool own)
@@ -75,10 +76,10 @@ internal static partial class ServiceChecks
                 int restarts = int.Parse(service["NRestarts"], CultureInfo.InvariantCulture);
                 double started = long.Parse(service["ExecMainStartTimestampMonotonic"], CultureInfo.InvariantCulture) / 1_000_000d;
                 if (restarts >= ManyRestarts && (service["SubState"] == "auto-restart" || service["SubState"] == "running" && uptime - started < JustNowSeconds))
-                    found.Found(own ? OwnUnit + name : name, name, "Restarted " + restarts + " times");
+                    found.Found(own ? OwnUnit + name : name, Exact(name), $"Restarted {restarts} times");
             }
         }).ConfigureAwait(false);
-        return found.Result($"No service is caught in restarts.", names => $"These stop and start again and again: {names}.", first => $"To see why {first.Label} doesn't keep running, run: journalctl {(IsOwn(first) ? "--user " : "")}-u {ShellText.Quote(first.Label)} -b");
+        return found.Result($"No service is caught in restarts.", names => $"These stop and start again and again: {names}.", first => $"To see why {Exact(first.Label)} doesn't keep running, run: {Exact("journalctl " + (IsOwn(first) ? "--user " : "") + "-u " + ShellText.Quote(first.Label) + " -b")}");
     }
 
     private static async Task<PrimitiveResult> TimersAsync(ILinuxSystem system, CancellationToken token)
@@ -97,12 +98,12 @@ internal static partial class ServiceChecks
                 if (results.GetValueOrDefault(job, "success") is not "success" and var how)
                 {
                     if (found.Count == 0) failed = job;
-                    found.Found(own ? OwnUnit + timer : timer, timer, job + " ended with: " + how);
+                    found.Found(own ? OwnUnit + timer : timer, Exact(timer), $"{Exact(job)} ended with: {Exact(how)}");
                 }
             }
         }).ConfigureAwait(false);
         return found.Result($"Every job that runs on a timer ended well the last time.", names => $"The last run of these ended with an error: {names}.",
-            first => $"To see why {failed} failed, run: journalctl {(IsOwn(first) ? "--user " : "")}-u {ShellText.Quote(failed)} -b");
+            first => $"To see why {Exact(failed)} failed, run: {Exact("journalctl " + (IsOwn(first) ? "--user " : "") + "-u " + ShellText.Quote(failed) + " -b")}");
     }
 
     private static async Task<PrimitiveResult> StartupTimeAsync(ILinuxSystem system, CancellationToken token)
@@ -114,15 +115,15 @@ internal static partial class ServiceChecks
         var found = new Evidence();
         var chain = await system.RunAsync(new("systemd-analyze", "critical-chain", "--no-pager"), token).ConfigureAwait(false);
         foreach (var step in ChainStep().Matches(chain.Output).Select(step => (Unit: step.Groups[1].Value, Took: Seconds(step.Groups[2].Value))).Where(step => step.Took >= 1).OrderByDescending(step => step.Took).Take(10))
-            found.Found(step.Unit, detail: FormattableString.Invariant($"{step.Took:0} seconds"));
+            found.Found(step.Unit, detail: $"{step.Took:0} seconds");
         return found.Count == 0 ? Evidence.Bad($"The system needed {seconds:0} seconds to start.")
-            : found.Result($"", names => $"The system needed {seconds:0} seconds to start. It waited longest for: {names}.", $"Look at the whole order with: systemd-analyze critical-chain");
+            : found.Result($"", names => $"The system needed {seconds:0} seconds to start. It waited longest for: {names}.", $"Look at the whole order with: {Exact("systemd-analyze critical-chain")}");
     }
 
     private static Task<PrimitiveResult> AutostartAsync(ILinuxSystem system, CancellationToken token)
     {
         var found = new Evidence();
-        if (system.IsRoot) found.Missed("The startup programs of a person can only be read from their account. Run this check without sudo.");
+        if (system.IsRoot) found.Missed($"The startup programs of a person can only be read from their account. Run this check without sudo.");
         // A person's own file replaces the system's file of the same name.
         var seen = new HashSet<string>(StringComparer.Ordinal);
         var left = new List<ProbeChoice>();
@@ -136,7 +137,7 @@ internal static partial class ServiceChecks
             $"Remove them in the desktop's startup settings, or delete the file.");
         // A package that was removed leaves its settings behind. Nobody chose that program, so nobody misses it.
         return Task.FromResult(result.Value != Evidence.Healthy || left.Count == 0 ? result
-            : Evidence.Info($"Removed programs left startup entries that do nothing: {string.Join(", ", left.Select(entry => entry.Label))}.") with { Choices = left });
+            : Evidence.Info($"Removed programs left startup entries that do nothing: {List(left.Select(entry => entry.Label))}.") with { Choices = left });
 
         void Look(string path)
         {
@@ -147,8 +148,9 @@ internal static partial class ServiceChecks
             string? program = DesktopEntry.Program(command);
             if (program is null || Programs.Exists(system, program)) return;
             bool own = path.StartsWith(system.Home + "/", StringComparison.Ordinal);
-            string name = entry.GetValueOrDefault("Name") ?? Path.GetFileName(path), detail = program + " isn't there. File: " + (own ? "~" + path[system.Home.Length..] : path);
-            if (own) found.Found(path, name, detail);
+            string name = entry.GetValueOrDefault("Name") ?? Path.GetFileName(path);
+            Phrase detail = $"{Exact(program)} isn't there. File: {Exact(own ? "~" + path[system.Home.Length..] : path)}";
+            if (own) found.Found(path, Exact(name), detail);
             else left.Add(new(path, name) { Detail = detail });
         }
     }
@@ -175,7 +177,7 @@ internal static partial class ServiceChecks
         }
     }
 
-    private static string Text(JsonElement element, string name) => element.GetProperty(name).GetString() ?? throw new FormatException(name + " is empty.");
+    private static string Text(JsonElement element, string name) => element.GetProperty(name).GetString() ?? throw new FormatException((Phrase)$"{Exact(name)} is empty.");
 
     /// <summary>"1min 33.504s" and "850ms", as systemd writes them.</summary>
     private static double Seconds(string text) => text.Split(' ', StringSplitOptions.RemoveEmptyEntries).Sum(part => part switch
@@ -185,7 +187,7 @@ internal static partial class ServiceChecks
         [.. var number, 'm', 'i', 'n'] => double.Parse(number, CultureInfo.InvariantCulture) * 60,
         [.. var number, 's'] => double.Parse(number, CultureInfo.InvariantCulture),
         [.. var number, 'h'] => double.Parse(number, CultureInfo.InvariantCulture) * 3600,
-        _ => throw new FormatException("'" + part + "' is not a length of time.")
+        _ => throw new FormatException((Phrase)$"'{Exact(part)}' is not a length of time.")
     });
 
     [GeneratedRegex(@"((?:\d[\d.]*(?:h|min|s|ms|us) ?)+)\((\w+)\)")]

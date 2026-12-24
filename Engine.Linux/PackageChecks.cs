@@ -39,23 +39,24 @@ internal static partial class PackageChecks
         // As soon as it has found something, it wants to open a lock file that only root may open. Everyone may read the list itself.
         if (answer.ExitCode == 2 && answer.Error.Contains("unable to check lock file", StringComparison.Ordinal))
         {
-            foreach (var (name, about) in await Apt.UnfinishedAsync(system, token).ConfigureAwait(false)) found.Found(name, detail: about);
-            if (found.Count == 0) throw new IncompleteException("dpkg found something that isn't right, and only root may see what it is. See it with: sudo dpkg --audit");
+            foreach (var (name, about) in await Apt.UnfinishedAsync(system, token).ConfigureAwait(false)) found.Found(name, detail: Exact(about));
+            if (found.Count == 0) throw new IncompleteException($"dpkg found something that isn't right, and only root may see what it is. See it with: {Exact("sudo dpkg --audit")}");
         }
         else audit.Accept(answer);
         // The explanations start at the edge. Each package stands behind one space.
         foreach (string line in answer.Output.Split('\n').Where(line => line.StartsWith(' ')))
-            if (line.Split(' ', StringSplitOptions.RemoveEmptyEntries) is [var name, .. var about]) found.Found(name, detail: string.Join(' ', about));
+            if (line.Split(' ', StringSplitOptions.RemoveEmptyEntries) is [var name, .. var about]) found.Found(name, detail: Exact(string.Join(' ', about)));
         if (found.Count == 0 && !string.IsNullOrWhiteSpace(answer.Output)) throw new FormatException(answer.Output.Trim().Split('\n')[0]);
-        const string Finish = "Finish the work with: sudo dpkg --configure -a";
-        if (found.Count == 0 && Apt.Interrupted(system)) return Evidence.Bad($"The package manager was interrupted while it worked. Until that is finished, nothing can be installed or removed.", $"{Finish}");
+        Phrase finish = $"Finish the work with: {Exact("sudo dpkg --configure -a")}";
+        if (found.Count == 0 && Apt.Interrupted(system)) return Evidence.Bad($"The package manager was interrupted while it worked. Until that is finished, nothing can be installed or removed.", finish);
         var (install, remove, withSettings) = found.Count == 0 ? ([], [], false) : await Apt.CutOffAsync(system, token, [.. found.Values]).ConfigureAwait(false);
-        var steps = new List<string>();
-        if (install.Count > 0) steps.Add("Install these again, because their files were cut off: sudo apt-get install --reinstall " + string.Join(' ', install));
-        if (remove.Count > 0) steps.Add("Finish removing these: sudo dpkg " + (withSettings ? "--purge " : "--remove ") + string.Join(' ', remove));
-        if (steps.Count == 0) steps.Add(Finish);
-        else if (install.Count + remove.Count < found.Count) steps.Add("Finish the others with: sudo dpkg --configure -a");
-        return found.Result($"Every package is completely installed.", names => $"These packages were left half installed: {names}.", $"{string.Join(". ", steps)}");
+        var steps = new List<Phrase>();
+        if (install.Count > 0) steps.Add($"Install these again, because their files were cut off: {Exact("sudo apt-get install --reinstall " + string.Join(' ', install))}");
+        if (remove.Count > 0) steps.Add($"Finish removing these: {Exact("sudo dpkg " + (withSettings ? "--purge " : "--remove ") + string.Join(' ', remove))}");
+        if (steps.Count == 0) steps.Add(finish);
+        else if (install.Count + remove.Count < found.Count) steps.Add($"Finish the others with: {Exact("sudo dpkg --configure -a")}");
+        // No full stop after the last one, so that nobody copies it with the command.
+        return found.Result($"Every package is completely installed.", names => $"These packages were left half installed: {names}.", steps.Aggregate((said, more) => (Phrase)$"{said}. {more}"));
     }
 
     private static Task<PrimitiveResult> DependenciesAsync(ILinuxSystem system, CancellationToken token)
@@ -74,12 +75,12 @@ internal static partial class PackageChecks
     // A practice run of the repair: whatever apt would install or remove is what is wrong now.
     private static async Task<PrimitiveResult> AptDependenciesAsync(ILinuxSystem system, CancellationToken token)
     {
-        FormattableString next = $"See what the repair would do, without doing it: apt-get -s install -f";
+        Phrase next = $"See what the repair would do, without doing it: {Exact("apt-get -s install -f")}";
         var plan = await Apt.PlanAsync(system, token, "install", "-f").ConfigureAwait(false);
         if (plan.Refusal is not null) return Evidence.Bad($"apt finds no way to repair the dependencies: {plan.Refusal}", next);
         var found = new Evidence();
-        foreach (var package in plan.Installs) found.Found(package.Label, detail: "is missing");
-        foreach (string unwanted in plan.Removes) found.Found(unwanted, detail: "can't stay as it is");
+        foreach (var package in plan.Installs) found.Found(package.Label, detail: $"is missing");
+        foreach (string unwanted in plan.Removes) found.Found(unwanted, detail: $"can't stay as it is");
         return found.Result($"Every package has what it needs.", names => $"Packages are missing or don't fit together: {names}.", next);
     }
 
@@ -94,17 +95,17 @@ internal static partial class PackageChecks
         {
             if (!line.StartsWith(' ')) { package = named = line.Trim(); continue; }
             if (package is null) continue;
-            if (named is not null) found.Found(package, detail: line.Trim());
+            if (named is not null) found.Found(package, detail: Exact(line.Trim()));
             named = null;
             // Each of the two names the other one. It is there twice because a change was cut off, and dnf puts one whole package in place of both.
             if (DuplicateWith().Match(line) is { Success: true } other && Kernels.Compare(package, other.Groups[1].Value) > 0) newer.Add(package);
         }
         if (answer.ExitCode != 0 && found.Count == 0) (call with { Expected = [0] }).Accept(answer);
-        const string See = "See everything that is wrong with: dnf check";
+        Phrase see = $"See everything that is wrong with: {Exact("dnf check")}";
         // The long command stands last, so that nobody copies the end of a sentence with it.
-        string next = newer.Count == 0 ? See : newer.Count <= DoublesInACommand ? See + ". Put one whole package in place of the double ones with: sudo dnf reinstall " + string.Join(' ', newer)
-            : "List the double ones with: dnf check --duplicates. Then put one whole package in place of each with: sudo dnf reinstall NAME-VERSION, with the newer version of the two";
-        return found.Result($"Every package has what it needs.", names => $"These packages miss something or are there twice: {names}.", $"{next}");
+        Phrase next = newer.Count == 0 ? see : newer.Count <= DoublesInACommand ? (Phrase)$"{see}. Put one whole package in place of the double ones with: {Exact("sudo dnf reinstall " + string.Join(' ', newer))}"
+            : (Phrase)$"List the double ones with: {Exact("dnf check --duplicates")}. Then put one whole package in place of each with: {Exact("sudo dnf reinstall NAME-VERSION")}, with the newer version of the two";
+        return found.Result($"Every package has what it needs.", names => $"These packages miss something or are there twice: {names}.", next);
     }
 
     private static async Task<PrimitiveResult> RpmDependenciesAsync(ILinuxSystem system, CancellationToken token)
@@ -115,13 +116,13 @@ internal static partial class PackageChecks
         var found = new Evidence();
         string[] lines = answer.Output.Split('\n');
         for (int i = 0; i < lines.Length; i++)
-            if (lines[i].StartsWith(Start, StringComparison.Ordinal)) found.Found(lines[i][Start.Length..].TrimEnd(':'), detail: i + 1 < lines.Length ? lines[i + 1].Trim() : null);
+            if (lines[i].StartsWith(Start, StringComparison.Ordinal)) found.Found(lines[i][Start.Length..].TrimEnd(':'), detail: i + 1 < lines.Length ? (Phrase)Exact(lines[i + 1].Trim()) : null);
         if (answer.ExitCode != 0 && found.Count == 0) (call with { Expected = [0] }).Accept(answer);
         await found.ReadAsync(async () =>
         {
-            foreach (var (package, times) in await Rpm.DoubledAsync(system, token).ConfigureAwait(false)) found.Found(package, detail: "is there " + times + " times");
+            foreach (var (package, times) in await Rpm.DoubledAsync(system, token).ConfigureAwait(false)) found.Found(package, detail: $"is there {times} times");
         }).ConfigureAwait(false);
-        return found.Result($"Every package has what it needs.", names => $"These packages miss something or are there twice: {names}.", $"See what the repair would do, without doing it: sudo zypper verify --dry-run");
+        return found.Result($"Every package has what it needs.", names => $"These packages miss something or are there twice: {names}.", $"See what the repair would do, without doing it: {Exact("sudo zypper verify --dry-run")}");
     }
 
     private static Task<PrimitiveResult> BusyAsync(ILinuxSystem system, CancellationToken token)
@@ -144,24 +145,24 @@ internal static partial class PackageChecks
     private static async Task<PrimitiveResult> AptUpdatesAsync(ILinuxSystem system, CancellationToken token)
     {
         var answer = await system.RunAsync(new("apt-get", "-s", "dist-upgrade"), token).ConfigureAwait(false);
-        if (!answer.Output.Contains(" newly installed", StringComparison.Ordinal)) throw new FormatException("apt-get gave no summary.");
+        if (!answer.Output.Contains(" newly installed", StringComparison.Ordinal)) throw new FormatException((Phrase)$"apt-get gave no summary.");
         var waiting = AptInstall().Matches(answer.Output).Select(line => (Name: line.Groups[1].Value, Version: line.Groups[2].Value, Security: line.Groups[3].Value.Contains("ecurity", StringComparison.Ordinal))).ToArray();
         string[] held = [.. (await system.RunAsync(new("apt-mark", "showhold"), token).ConfigureAwait(false)).Lines];
         int security = waiting.Count(update => update.Security);
-        const string Next = "Install them with your update program, or with: sudo apt update && sudo apt full-upgrade";
-        var items = waiting.OrderByDescending(update => update.Security).Select(update => new ProbeChoice(update.Name, update.Name) { Detail = update.Version + (update.Security ? ", security" : "") })
-            .Concat(held.Select(name => new ProbeChoice(name, name) { Detail = "held back by a person" })).ToArray();
-        string kept = held.Length == 0 ? "" : " These are held back: " + string.Join(", ", held) + ".";
-        var result = security > 0 ? Evidence.Bad($"Security updates are waiting: {security}. All updates: {waiting.Length}.{kept}", $"{Next}")
-            : waiting.Length > 0 ? Evidence.Info($"Updates are waiting: {waiting.Length}.{kept}", $"{Next}")
-            : held.Length > 0 ? Evidence.Info($"No update is waiting.{kept}", $"Let {held[0]} update again with: sudo apt-mark unhold {ShellText.Quote(held[0])}")
+        Phrase next = $"Install them with your update program, or with: {Exact("sudo apt update && sudo apt full-upgrade")}";
+        var items = waiting.OrderByDescending(update => update.Security).Select(update => new ProbeChoice(update.Name, update.Name) { Detail = update.Security ? (Phrase)$"{Exact(update.Version)}, security" : (Phrase)Exact(update.Version) })
+            .Concat(held.Select(name => new ProbeChoice(name, name) { Detail = (Phrase)$"held back by a person" })).ToArray();
+        Phrase? kept = held.Length == 0 ? null : (Phrase)$"These are held back: {List(held)}.";
+        var result = security > 0 ? Evidence.Bad(Sentences($"Security updates are waiting: {security}. All updates: {waiting.Length}.", kept), next)
+            : waiting.Length > 0 ? Evidence.Info(Sentences($"Updates are waiting: {waiting.Length}.", kept), next)
+            : held.Length > 0 ? Evidence.Info(Sentences($"No update is waiting.", kept), $"Let {Exact(held[0])} update again with: {Exact("sudo apt-mark unhold " + ShellText.Quote(held[0]))}")
             : Evidence.Good($"No update is waiting, according to the package lists on this computer.");
         return result with { Choices = items.Length == 0 ? null : items };
     }
 
     private static async Task<PrimitiveResult> DnfUpdatesAsync(ILinuxSystem system, CancellationToken token)
     {
-        if (!system.HasTool("dnf5")) throw new IncompleteException("This version of dnf can't list updates in a form that KillerBench reads.");
+        if (!system.HasTool("dnf5")) throw new IncompleteException($"This version of dnf can't list updates in a form that KillerBench reads.");
         // The system's own lists, read where they are. By itself dnf would copy all of them into the person's home folder.
         var answer = await system.RunAsync(new("dnf", "-C", "--setopt=cachedir=/var/cache/libdnf5", "check-upgrade", "--json") { Expected = [0, 100], LeavesNothing = true, Limit = TimeSpan.FromMinutes(2) }, token).ConfigureAwait(false);
         if (string.IsNullOrWhiteSpace(answer.Output)) return Waiting([], "");
@@ -175,7 +176,7 @@ internal static partial class PackageChecks
         var answer = await system.RunAsync(new("zypper", "--non-interactive", "--no-refresh", "--xmlout", "list-updates") { Limit = TimeSpan.FromMinutes(2) }, token).ConfigureAwait(false);
         try
         {
-            var list = XDocument.Parse(answer.Output).Descendants("update-list").FirstOrDefault() ?? throw new FormatException("zypper gave no list.");
+            var list = XDocument.Parse(answer.Output).Descendants("update-list").FirstOrDefault() ?? throw new FormatException((Phrase)$"zypper gave no list.");
             return Waiting([.. list.Elements("update").Select(update => ((string?)update.Attribute("name") ?? "", (string?)update.Attribute("edition") ?? ""))], "sudo zypper update");
         }
         catch (XmlException error) { throw new FormatException("zypper: " + error.Message); }
@@ -183,7 +184,7 @@ internal static partial class PackageChecks
 
     private static PrimitiveResult Waiting((string Name, string Version)[] updates, string command) =>
         updates.Length == 0 ? Evidence.Good($"No update is waiting, according to the package lists on this computer.")
-        : Evidence.Info($"Updates are waiting: {updates.Length}.", $"Install them with your update program, or with: {command}") with { Choices = [.. updates.Select(update => new ProbeChoice(update.Name, update.Name) { Detail = update.Version })] };
+        : Evidence.Info($"Updates are waiting: {updates.Length}.", $"Install them with your update program, or with: {Exact(command)}") with { Choices = [.. updates.Select(update => new ProbeChoice(update.Name, update.Name) { Detail = update.Version })] };
 
     private static Task<PrimitiveResult> ListsAsync(ILinuxSystem system, CancellationToken token) => Task.FromResult(Lists(system));
 
@@ -205,15 +206,15 @@ internal static partial class PackageChecks
     internal static PrimitiveResult Lists(ILinuxSystem system)
     {
         if (PackageManager.Of(system) is not { } kind) return PackageManager.Unknown;
-        FormattableString next = kind switch
+        Phrase next = kind switch
         {
-            PackageKind.Apt => $"Refresh them and see every error with: sudo apt update",
-            PackageKind.Dnf => $"Refresh them and see every error with: sudo dnf makecache",
-            _ => $"Refresh them and see every error with: sudo zypper refresh"
+            PackageKind.Apt => (Phrase)$"Refresh them and see every error with: {Exact("sudo apt update")}",
+            PackageKind.Dnf => (Phrase)$"Refresh them and see every error with: {Exact("sudo dnf makecache")}",
+            _ => (Phrase)$"Refresh them and see every error with: {Exact("sudo zypper refresh")}"
         };
         if (Refreshed(system) is not { } refreshed) return Evidence.Bad($"The package lists were never downloaded, so this computer doesn't know about updates.", next);
         var age = system.Now - refreshed;
-        if (age.TotalDays < OldListsDays) return Evidence.Good($"The package lists were refreshed {(age.TotalDays < 1 ? "today" : Say.Time(age) + " ago")}.");
+        if (age.TotalDays < OldListsDays) return Evidence.Good(age.TotalDays < 1 ? (Phrase)$"The package lists were refreshed today." : (Phrase)$"The package lists were refreshed {Say.Time(age)} ago.");
         return Evidence.Bad($"The package lists are {Say.Time(age)} old, so this computer doesn't know about newer updates.", next);
     }
 
@@ -223,17 +224,17 @@ internal static partial class PackageChecks
         var found = new Evidence();
         var (files, complete) = await DamagedFilesAsync(system, null, token).ConfigureAwait(false);
         foreach (var (path, what) in files) found.Found(path, detail: what);
-        if (!complete) found.Missed("Some files can only be read as root.");
+        if (!complete) found.Missed($"Some files can only be read as root.");
         return found.Result($"Every program file is as its package brought it.", names => $"These program files are damaged or missing: {names}.",
-            first => $"Find the package of the first file with: {(PackageManager.Of(system) == PackageKind.Apt ? "dpkg -S" : "rpm -qf")} {ShellText.Quote(first.Value)}. Then install that package again, with its name in place of NAME: {ReinstallRepair.Command(system)}NAME");
+            first => $"Find the package of the first file with: {Exact((PackageManager.Of(system) == PackageKind.Apt ? "dpkg -S " : "rpm -qf ") + ShellText.Quote(first.Value))}. Then install that package again, with its name in place of {Exact("NAME")}: {Exact(ReinstallRepair.Command(system) + "NAME")}");
     }
 
     /// <summary>The files of one package, or of all, that aren't as the package brought them, and whether every file could be read.</summary>
-    internal static async Task<(IReadOnlyList<(string Path, string What)> Files, bool Complete)> DamagedFilesAsync(ILinuxSystem system, string? package, CancellationToken token)
+    internal static async Task<(IReadOnlyList<(string Path, Phrase What)> Files, bool Complete)> DamagedFilesAsync(ILinuxSystem system, string? package, CancellationToken token)
     {
         var call = PackageManager.Of(system) == PackageKind.Apt ? new ToolCall("dpkg", package is null ? ["--verify"] : ["--verify", package]) : new ToolCall("rpm", package is null ? ["-Va", "--nodeps"] : ["-V", "--nodeps", package]);
         var answer = await system.RunAsync(call with { Expected = [], Limit = TimeSpan.FromMinutes(20) }, token).ConfigureAwait(false);
-        var damaged = new List<(string, string)>();
+        var damaged = new List<(string, Phrase)>();
         bool complete = system.IsRoot;
         // Both tools write the same columns: what differs, a letter for settings and other files that may change, the path.
         foreach (Match line in Verified().Matches(answer.Output))
@@ -242,8 +243,8 @@ internal static partial class PackageChecks
             // Settings are meant to be changed, and everything in /etc is one. Manuals and translations are left out on purpose on small systems.
             if (line.Groups[2].Value.Length > 0 || new[] { "/etc/", "/usr/share/doc/", "/usr/share/man/", "/usr/share/info/", "/usr/share/locale/" }.Any(folder => path.StartsWith(folder, StringComparison.Ordinal))) continue;
             if (path.EndsWith(" (Permission denied)", StringComparison.Ordinal) || differs.Trim('?').Length == 0) complete = false;
-            else if (differs == "missing") damaged.Add((path, "is missing"));
-            else if (differs.Length > 2 && differs[2] == '5') damaged.Add((path, "was changed"));
+            else if (differs == "missing") damaged.Add((path, (Phrase)$"is missing"));
+            else if (differs.Length > 2 && differs[2] == '5') damaged.Add((path, (Phrase)$"was changed"));
         }
         if (answer.ExitCode != 0 && string.IsNullOrWhiteSpace(answer.Output)) (call with { Expected = [0] }).Accept(answer);
         return (damaged, complete);
@@ -256,20 +257,20 @@ internal static partial class PackageChecks
         found.Read(() =>
         {
             string running = Kernels.Running(system);
-            if (Kernels.Installed(system) is [.., var newest] && newest != running) found.Found("kernel", "kernel " + newest + " (now running: " + running + ")");
+            if (Kernels.Installed(system) is [.., var newest] && newest != running) found.Found("kernel", $"kernel {Exact(newest)} (now running: {Exact(running)})");
         });
         if (system.Exists("/run/reboot-required"))
             found.Read(() =>
             {
                 string[] packages = system.Exists("/run/reboot-required.pkgs") ? [.. system.ReadText("/run/reboot-required.pkgs").Split('\n', StringSplitOptions.RemoveEmptyEntries).Distinct(StringComparer.Ordinal)] : [];
-                foreach (string package in packages.DefaultIfEmpty("an update")) found.Found(package, detail: "was updated while it was in use");
+                foreach (var (package, label) in packages.Select(name => (name, (Phrase)Exact(name))).DefaultIfEmpty(("an update", (Phrase)$"an update"))) found.Found(package, label, $"was updated while it was in use");
             });
         if (kind == PackageKind.Dnf) await found.ReadAsync(() => CoreUpdatedAsync(system, found, token)).ConfigureAwait(false);
         if (kind == PackageKind.Zypper)
             await found.ReadAsync(async () =>
             {
                 // 102 is zypper's own number for "restart the computer".
-                if ((await system.RunAsync(new("zypper", "needs-rebooting") { Expected = [0, 102] }, token).ConfigureAwait(false)).ExitCode == 102) found.Found("core", "core libraries or services", "were updated after the computer started");
+                if ((await system.RunAsync(new("zypper", "needs-rebooting") { Expected = [0, 102] }, token).ConfigureAwait(false)).ExitCode == 102) found.Found("core", $"core libraries or services", $"were updated after the computer started");
             }).ConfigureAwait(false);
         return found.Result($"No update waits for a restart.", names => $"A restart is needed before these are in use: {names}.", $"Save your work and restart the computer.");
     }
@@ -283,19 +284,19 @@ internal static partial class PackageChecks
         var answer = await system.RunAsync(call, token).ConfigureAwait(false);
         var installed = answer.Lines.Select(line => line.Split(' ')).Where(words => words.Length == 2).Select(words => (Name: words[0], Time: long.Parse(words[1], CultureInfo.InvariantCulture))).ToArray();
         if (installed.Length == 0) (call with { Expected = [0] }).Accept(answer);
-        foreach (string name in installed.Where(package => package.Time > start).Select(package => package.Name).Distinct(StringComparer.Ordinal)) found.Found(name, detail: "was updated after the computer started");
+        foreach (string name in installed.Where(package => package.Time > start).Select(package => package.Name).Distinct(StringComparer.Ordinal)) found.Found(name, detail: $"was updated after the computer started");
     }
 
     private static Task<PrimitiveResult> ReleaseAsync(ILinuxSystem system, CancellationToken token)
     {
         var release = OsRelease.Read(system);
-        string name = release.GetValueOrDefault("PRETTY_NAME") ?? release.GetValueOrDefault("NAME") ?? "This system";
-        if (EndDate() is not { } end) throw new IncompleteException(name + " doesn't say how long it gets updates.");
+        Phrase name = (release.GetValueOrDefault("PRETTY_NAME") ?? release.GetValueOrDefault("NAME")) is { } called ? (Phrase)Exact(called) : (Phrase)$"This system";
+        if (EndDate() is not { } end) throw new IncompleteException($"{name} doesn't say how long it gets updates.");
         int days = end.DayNumber - DateOnly.FromDateTime(system.Now.UtcDateTime).DayNumber;
         string date = end.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
-        return Task.FromResult(days < 0 ? Evidence.Bad($"{name} hasn't been getting its regular updates since {date}.", $"Back up your files, then move to a newer version.")
-            : days <= EndIsNearDays ? Evidence.Info($"{name} gets updates until {date}. That is in {days} days.", $"Plan the move to a newer version.")
-            : Evidence.Good($"{name} gets updates until {date}."));
+        return Task.FromResult(days < 0 ? Evidence.Bad($"{name} hasn't been getting its regular updates since {Exact(date)}.", $"Back up your files, then move to a newer version.")
+            : days <= EndIsNearDays ? Evidence.Info($"{name} gets updates until {Exact(date)}. That is in {days} days.", $"Plan the move to a newer version.")
+            : Evidence.Good($"{name} gets updates until {Exact(date)}."));
 
         DateOnly? EndDate()
         {
@@ -305,7 +306,7 @@ internal static partial class PackageChecks
                 : release.GetValueOrDefault("ID") is "ubuntu" or "debian" ? (release["ID"], release.GetValueOrDefault("VERSION_CODENAME", "")) : ("", "");
             if (table.Length == 0) return null;
             string file = "/usr/share/distro-info/" + table + ".csv";
-            if (!system.Exists(file)) throw new IncompleteException("The list with the end dates isn't installed. It comes with the package distro-info-data.");
+            if (!system.Exists(file)) throw new IncompleteException($"The list with the end dates isn't installed. It comes with the package {Exact("distro-info-data")}.");
             string[][] rows = [.. system.ReadText(file).Split('\n', StringSplitOptions.RemoveEmptyEntries).Select(line => line.Split(','))];
             int seriesColumn = Array.IndexOf(rows[0], "series"), endColumn = Array.IndexOf(rows[0], "eol");
             return rows.FirstOrDefault(row => row.Length > endColumn && row[seriesColumn] == series) is { } found && found[endColumn].Length > 0 ? DateOnly.Parse(found[endColumn], CultureInfo.InvariantCulture) : null;
@@ -318,11 +319,11 @@ internal static partial class PackageChecks
         var found = new Evidence();
         if (!system.IsRoot) await found.ReadAsync(() => LookAsync(own: true)).ConfigureAwait(false);
         await found.ReadAsync(() => LookAsync(own: false)).ConfigureAwait(false);
-        return found.Result($"Every Flatpak app is complete.", names => $"These Flatpak apps are damaged: {names}.", $"Repair them with: flatpak repair --user, or for the whole system: sudo flatpak repair");
+        return found.Result($"Every Flatpak app is complete.", names => $"These Flatpak apps are damaged: {names}.", $"Repair them with: {Exact("flatpak repair --user")}, or for the whole system: {Exact("sudo flatpak repair")}");
 
         async Task LookAsync(bool own)
         {
-            foreach (var app in await DamagedFlatpaksAsync(system, own, token).ConfigureAwait(false)) found.Found(app.Value, app.Label, app.Detail);
+            foreach (var app in await DamagedFlatpaksAsync(system, own, token).ConfigureAwait(false)) found.Found(app.Value, Exact(app.Label), app.Detail is { } detail ? Phrase.From(detail) : null);
         }
     }
 
@@ -335,14 +336,14 @@ internal static partial class PackageChecks
         var run = await system.RunAsync(new("flatpak", "repair", scope, "--dry-run") { Limit = TimeSpan.FromMinutes(10) }, token).ConfigureAwait(false);
         if (!run.Lines.Any(line => line.StartsWith("Checking remotes", StringComparison.Ordinal))) throw new FormatException("flatpak repair.");
         // It names the damage on the error channel and ends with 0.
-        var damaged = FlatpakToDelete().Matches(run.Error).Select(app => new ProbeChoice(app.Groups[1].Value, app.Groups[1].Value) { Detail = app.Groups[2].Value == "missing" ? "Files of it are missing." : "Files of it are damaged." }).ToList();
+        var damaged = FlatpakToDelete().Matches(run.Error).Select(app => new ProbeChoice(app.Groups[1].Value, app.Groups[1].Value) { Detail = app.Groups[2].Value == "missing" ? (Phrase)$"Files of it are missing." : (Phrase)$"Files of it are damaged." }).ToList();
         // After a repair that couldn't download, the app is no longer in the store. Then nothing looks at it any more.
         var seen = FlatpakVerified().Matches(run.Output).Select(app => app.Groups[1].Value).ToHashSet(StringComparer.Ordinal);
         foreach (string line in (await system.RunAsync(new("flatpak", "list", scope, "--columns=ref"), token).ConfigureAwait(false)).Lines)
         {
             string name = line[(line.StartsWith("app/", StringComparison.Ordinal) ? 4 : line.StartsWith("runtime/", StringComparison.Ordinal) ? 8 : 0)..];
             if (name.Count(letter => letter == '/') != 2) throw new FormatException("flatpak list.");
-            if (!seen.Contains(name)) damaged.Add(new(name.Split('/')[0], name.Split('/')[0]) { Detail = "It has to be downloaded again." });
+            if (!seen.Contains(name)) damaged.Add(new(name.Split('/')[0], name.Split('/')[0]) { Detail = (Phrase)$"It has to be downloaded again." });
         }
         return damaged;
     }
@@ -360,10 +361,10 @@ internal static partial class PackageChecks
         var call = new ToolCall("snap", "changes") { Expected = [0, 1] };
         var changes = await system.RunAsync(call, token).ConfigureAwait(false);
         if (changes.ExitCode == 1 && !changes.Error.Contains("no changes found", StringComparison.Ordinal)) (call with { Expected = [0] }).Accept(changes);
-        foreach (Match failed in FailedChange().Matches(changes.Output)) found.Found(failed.Groups[1].Value, failed.Groups[2].Value.Trim());
+        foreach (Match failed in FailedChange().Matches(changes.Output)) found.Found(failed.Groups[1].Value, Exact(failed.Groups[2].Value.Trim()));
         var old = await OldSnapsAsync(system, token).ConfigureAwait(false);
         if (found.Count > 0 || old.Count == 0)
-            return found.Result($"No snap is left over, and no change failed.", names => $"These changes to snaps failed: {names}.", first => $"To see why the first one failed, run: snap change {first.Value}");
+            return found.Result($"No snap is left over, and no change failed.", names => $"These changes to snaps failed: {names}.", first => $"To see why the first one failed, run: {Exact("snap change " + first.Value)}");
         return Evidence.Info($"Old versions of snaps that are kept to go back to: {old.Count}. They take {Say.Size((ulong)old.Sum(snap => SnapSize(system, snap.Value)))}.");
     }
 
@@ -371,7 +372,7 @@ internal static partial class PackageChecks
     internal static async Task<IReadOnlyList<ProbeChoice>> OldSnapsAsync(ILinuxSystem system, CancellationToken token) =>
         [.. (await system.RunAsync(new("snap", "list", "--all"), token).ConfigureAwait(false)).Lines.Skip(1).Select(line => line.Split(' ', StringSplitOptions.RemoveEmptyEntries))
             .Where(words => words.Length >= 6 && words[^1].Split(',').Contains("disabled", StringComparer.Ordinal))
-            .Select(words => new ProbeChoice(words[0] + "_" + words[2], words[0] + ", version " + words[1]) { Detail = SnapSize(system, words[0] + "_" + words[2]) is > 0 and var size ? Say.Size((ulong)size) : null })];
+            .Select(words => new ProbeChoice(words[0] + "_" + words[2], (Phrase)$"{Exact(words[0])}, version {Exact(words[1])}") { Detail = SnapSize(system, words[0] + "_" + words[2]) is > 0 and var size ? Say.Size((ulong)size) : null })];
 
     private static long SnapSize(ILinuxSystem system, string snap) => system.Facts("/var/lib/snapd/snaps/" + snap + ".snap")?.Size ?? 0;
 

@@ -40,13 +40,13 @@ internal static partial class DeviceRepairs
         var paused = await DeviceChecks.PausedPrintersAsync(system, token).ConfigureAwait(false);
         if (paused is not { Count: > 0 }) return Evidence.Good($"No printer is paused.");
         var jobs = await WaitingAsync(system, token).ConfigureAwait(false);
-        return Evidence.Fixable($"Paused: {string.Join(", ", paused.Select(printer => printer.Name))}.", [.. paused.Select(printer => new ProbeChoice(printer.Name, printer.Name) { Detail = About(printer) })]);
+        return Evidence.Fixable($"Paused: {List(paused.Select(printer => printer.Name))}.", [.. paused.Select(printer => new ProbeChoice(printer.Name, printer.Name) { Detail = About(printer) })]);
 
-        string About((string Name, string Reason) printer)
+        Phrase About((string Name, string Reason) printer)
         {
             int waiting = jobs.Count(job => job.Value[..job.Value.LastIndexOf('-')] == printer.Name);
-            return (printer.Reason.Length == 0 || printer.Reason == "reason unknown" ? "" : printer.Reason.TrimEnd('.') + ". ") +
-                (waiting == 0 ? "No document waits." : waiting == 1 ? "1 document waits and starts to print." : waiting.ToString(CultureInfo.InvariantCulture) + " documents wait and start to print.");
+            return Sentences(printer.Reason.Length == 0 || printer.Reason == "reason unknown" ? null : (Phrase)Exact(printer.Reason.TrimEnd('.') + "."),
+                waiting == 0 ? (Phrase)$"No document waits." : Plural(waiting, $"{1} document waits and starts to print.", $"{waiting} documents wait and start to print."));
         }
     }
 
@@ -55,9 +55,9 @@ internal static partial class DeviceRepairs
         // A printer without paper takes the order and pauses again at the first page.
         for (int look = 0; ; look++)
         {
-            var paused = await DeviceChecks.PausedPrintersAsync(system, token).ConfigureAwait(false) ?? throw new IncompleteException("The print service doesn't know any printer now.");
-            if (paused.FirstOrDefault(other => other.Name == printer) is { Name: not null } again) return Evidence.Bad($"{printer} is paused again: {(again.Reason.Length == 0 ? "no reason was given" : again.Reason)}.");
-            if (look == 3) return Evidence.Good($"{printer} is ready.");
+            var paused = await DeviceChecks.PausedPrintersAsync(system, token).ConfigureAwait(false) ?? throw new IncompleteException($"The print service doesn't know any printer now.");
+            if (paused.FirstOrDefault(other => other.Name == printer) is { Name: not null } again) return Evidence.Bad(again.Reason.Length == 0 ? (Phrase)$"{Exact(printer)} is paused again: no reason was given." : (Phrase)$"{Exact(printer)} is paused again: {Exact(again.Reason)}.");
+            if (look == 3) return Evidence.Good($"{Exact(printer)} is ready.");
             await system.WaitAsync(Pause, token).ConfigureAwait(false);
         }
     }
@@ -73,8 +73,8 @@ internal static partial class DeviceRepairs
     {
         for (int look = 0; ; look++)
         {
-            if (!(await WaitingAsync(system, token).ConfigureAwait(false)).Any(other => other.Value == job)) return Evidence.Good($"{job} is gone.");
-            if (look == 7) return Evidence.Bad($"{job} is still there.");
+            if (!(await WaitingAsync(system, token).ConfigureAwait(false)).Any(other => other.Value == job)) return Evidence.Good($"{Exact(job)} is gone.");
+            if (look == 7) return Evidence.Bad($"{Exact(job)} is still there.");
             await system.WaitAsync(Pause, token).ConfigureAwait(false);
         }
     }
@@ -82,12 +82,12 @@ internal static partial class DeviceRepairs
     // The line also holds the name of the person who sent it. That stays out of every record.
     private static async Task<IReadOnlyList<ProbeChoice>> WaitingAsync(ILinuxSystem system, CancellationToken token) =>
         [.. (await system.RunAsync(new("lpstat", "-o"), token).ConfigureAwait(false)).Lines.Select(line => PrintJob().Match(line) is { Success: true } job
-            ? new ProbeChoice(job.Groups[1].Value, job.Groups[1].Value) { Detail = Say.Size(ulong.Parse(job.Groups[2].Value, CultureInfo.InvariantCulture)) + ", sent " + job.Groups[3].Value } : throw new FormatException("lpstat -o."))];
+            ? new ProbeChoice(job.Groups[1].Value, job.Groups[1].Value) { Detail = (Phrase)$"{Say.Size(ulong.Parse(job.Groups[2].Value, CultureInfo.InvariantCulture))}, sent {Exact(job.Groups[3].Value)}" } : throw new FormatException("lpstat -o."))];
 
     private static async Task<PrimitiveResult> SilentAsync(ILinuxSystem system, CancellationToken token)
     {
         var sound = await DeviceChecks.SoundAsync(system, token).ConfigureAwait(false);
-        return sound.Value == Evidence.Problem && DeviceChecks.CanPlay(system) && SoundUnits(system).Length > 0 ? Evidence.Fixable($"{sound.Detail}") : sound;
+        return sound is { Value: Evidence.Problem, Detail: { } detail } && DeviceChecks.CanPlay(system) && SoundUnits(system).Length > 0 ? Evidence.Fixable(Phrase.From(detail)) : sound;
     }
 
     private static async Task<PrimitiveResult> SoundAsync(ILinuxSystem system, string nothing, CancellationToken token)

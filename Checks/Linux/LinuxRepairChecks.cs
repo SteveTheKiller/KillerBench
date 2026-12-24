@@ -123,7 +123,7 @@ internal static class LinuxRepairChecks
         Ends(failed, RecipeRunOutcome.Unknown, uncertain: true);
         LinuxSample.Require(failed.Detail.Contains("Access denied", StringComparison.Ordinal), "The tool's own words are shown: " + failed.Detail);
         var absent = Off();
-        absent.Stop(Switch, IncompleteException.NotStarted("timedatectl didn't start: No such file or directory"));
+        absent.Stop(Switch, IncompleteException.NotStarted($"timedatectl didn't start: No such file or directory"));
         Ends(await RunAsync(absent), RecipeRunOutcome.Blocked, uncertain: false);
 
         // Not from a normal account, not where it wasn't tried, and not when there is nothing to repair.

@@ -1,4 +1,5 @@
 using System.IO;
+using KillerBench.Engine.Core.Texts;
 using KillerBench.Engine.Linux;
 
 /// <summary>A Linux computer made of recorded files and answers, so a check can be tested on any system. Anything that wasn't recorded ends the test.</summary>
@@ -45,7 +46,7 @@ internal sealed class RecordedLinux : ILinuxSystem
     public RecordedLinux Fail(string command, string why)
     {
         tools.Add(command.Split(' ')[0]);
-        answers[command] = () => throw new IncompleteException(why);
+        answers[command] = () => throw new IncompleteException(Phrase.From(why));
         return this;
     }
 

@@ -40,10 +40,10 @@ internal static class NetworkRepairs
 
     private static async Task<PrimitiveResult> LinkAsync(ILinuxSystem system, CancellationToken token)
     {
-        if (system.Exists(Settings)) return Evidence.Good($"{Settings} leads to a file that is there.");
+        if (system.Exists(Settings)) return Evidence.Good($"{Exact(Settings)} leads to a file that is there.");
         return system.Exists("/" + Stub) && await ResolvedRunsAsync(system, token).ConfigureAwait(false)
-            ? Evidence.Fixable($"{Settings} is missing or points to a file that doesn't exist, and the DNS service systemd-resolved is running.")
-            : Evidence.Bad($"{Settings} is missing or points to a file that doesn't exist. The DNS service systemd-resolved isn't running, so something else has to write it.");
+            ? Evidence.Fixable($"{Exact(Settings)} is missing or points to a file that doesn't exist, and the DNS service systemd-resolved is running.")
+            : Evidence.Bad($"{Exact(Settings)} is missing or points to a file that doesn't exist. The DNS service systemd-resolved isn't running, so something else has to write it.");
     }
 
     // Only when programs really ask this service. Otherwise its cache has nothing to do with it.
@@ -52,7 +52,7 @@ internal static class NetworkRepairs
         var names = await NetworkChecks.NameLookupAsync(system, token).ConfigureAwait(false);
         if (names.Value != Evidence.Problem || !system.HasTool("resolvectl") || !system.Exists(Settings) || !system.ReadText(Settings).Contains("nameserver 127.0.0.5", StringComparison.Ordinal)) return names;
         if ((await NetworkChecks.WaysOutAsync(system, token).ConfigureAwait(false)).Count == 0 || !await ResolvedRunsAsync(system, token).ConfigureAwait(false)) return names;
-        return Evidence.Fixable($"{names.Detail}");
+        return Evidence.Fixable(Phrase.From(names.Detail ?? ""));
     }
 
     private static async Task<bool> ResolvedRunsAsync(ILinuxSystem system, CancellationToken token) =>
@@ -77,8 +77,9 @@ internal static class NetworkRepairs
         var devices = await system.RunAsync(new("nmcli", "--terse", "--fields", "DEVICE,TYPE,STATE", "device") { Expected = [0, 8] }, token).ConfigureAwait(false);
         string[] names = [.. devices.Lines.Select(line => line.Split(':')).Where(words => words is [_, "ethernet" or "wifi", var state] && state is not ("unavailable" or "unmanaged")).Select(words => words[0])];
         if (devices.ExitCode == 8 || names.Length == 0) return connection;
-        if (await SomeoneIsConnectedAsync(system, token).ConfigureAwait(false)) return Evidence.Bad($"{connection.Detail} Someone uses this computer from another one, and connecting again would cut them off.");
-        return Evidence.Fixable($"{connection.Detail}", [new(Service, "All adapters") { Detail = "Restarts the service " + Service + "." }, .. names.Select(name => new ProbeChoice(name, name))]);
+        Phrase said = Phrase.From(connection.Detail ?? "");
+        if (await SomeoneIsConnectedAsync(system, token).ConfigureAwait(false)) return Evidence.Bad(Sentences(said, $"Someone uses this computer from another one, and connecting again would cut them off."));
+        return Evidence.Fixable(said, [new(Service, (Phrase)$"All adapters") { Detail = (Phrase)$"Restarts the service {Exact(Service)}." }, .. names.Select(name => new ProbeChoice(name, name))]);
     }
 
     private static async Task<bool> SomeoneIsConnectedAsync(ILinuxSystem system, CancellationToken token)
@@ -114,7 +115,8 @@ internal static class NetworkRepairs
         ProbeChoice[] off = [.. radios.Where(radio => radio.Soft && !radio.Hard).Select(radio => radio.Kind).Distinct(StringComparer.Ordinal).Select(kind => new ProbeChoice(kind == "Wi-Fi" ? "wifi" : "bluetooth", kind))];
         if (off.Length == 0) return Task.FromResult(radios.Any(radio => radio.Hard) ? Evidence.Bad($"It is switched off by a switch or key on the computer, or in its firmware settings.") : Evidence.Good($"Nothing is switched off by the software."));
         if (!system.HasTool("rfkill")) throw IncompleteException.Missing("rfkill");
-        return Task.FromResult(Evidence.Fixable($"Switched off by a setting: {string.Join(" and ", off.Select(kind => kind.Label))}.", off));
+        Phrase says = off is [var one, var other] ? (Phrase)$"Switched off by a setting: {Exact(one.Label)} and {Exact(other.Label)}." : (Phrase)$"Switched off by a setting: {Exact(off[0].Label)}.";
+        return Task.FromResult(Evidence.Fixable(says, off));
     }
 
     private static async Task<PrimitiveResult> RadioOnAsync(ILinuxSystem system, string what, CancellationToken token)
@@ -122,8 +124,8 @@ internal static class NetworkRepairs
         string kind = what == "wifi" ? "Wi-Fi" : "Bluetooth";
         for (int look = 0; ; look++)
         {
-            if (!NetworkChecks.Radios(system).Any(radio => radio.Kind == kind && radio.Soft)) return Evidence.Good($"{kind} is switched on.");
-            if (look == 5) return Evidence.Bad($"{kind} is still switched off. Another program may switch it off again.");
+            if (!NetworkChecks.Radios(system).Any(radio => radio.Kind == kind && radio.Soft)) return Evidence.Good($"{Exact(kind)} is switched on.");
+            if (look == 5) return Evidence.Bad($"{Exact(kind)} is still switched off. Another program may switch it off again.");
             await system.WaitAsync(Pause, token).ConfigureAwait(false);
         }
     }

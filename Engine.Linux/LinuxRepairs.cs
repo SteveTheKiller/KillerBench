@@ -66,13 +66,13 @@ public static class LinuxRepairs
     }
 
     /// <summary>The sentence with the command that does the same. Null as long as something has to be picked for it, and where none is known.</summary>
-    internal static string? Yourself(LinuxRepair repair, ILinuxSystem system, IReadOnlyDictionary<string, string> options)
+    internal static Phrase? Yourself(LinuxRepair repair, ILinuxSystem system, IReadOnlyDictionary<string, string> options)
     {
         string? picked = repair.Choice is { } choice ? options.GetValueOrDefault(choice.Option) : "";
         return picked is not null && repair.ByHand?.Invoke(system, picked) is { } command ? ByCommand(command) : null;
     }
 
-    internal static string ByCommand(string command) => "Or do it yourself with: " + command;
+    internal static Phrase ByCommand(string command) => $"Or do it yourself with: {Exact(command)}";
 
     /// <summary>True when only root can look what this repair would do here. Ask it only about a repair that is offered.</summary>
     internal static bool OnlyRootLooks(LinuxRepair repair, ILinuxSystem system) => (repair.RootLooks & LinuxHost.Tested(system)) != 0;
@@ -133,11 +133,11 @@ public static class LinuxRepairs
         if (repair.Choice is { } choice && found is { Complete: true, Value: Evidence.Repairable, Choices: { } listed })
         {
             ProbeChoice[] possible = [.. listed.Where(item => Regex.IsMatch(item.Value, "^(?:" + choice.Pattern + @")\z"))];
-            found = possible.Length > 0 ? found with { Choices = possible } : Evidence.Bad($"{found.Detail}");
+            found = possible.Length > 0 ? found with { Choices = possible } : Evidence.Bad(Phrase.From(found.Detail ?? ""));
         }
         if (target is null || found is not { Complete: true, Value: Evidence.Repairable }) return found;
-        return found.Choices?.FirstOrDefault(item => item.Value == target) is { } item ? found with { Choices = [item], Detail = item.Label + (item.Detail is null ? "" : ": " + item.Detail) }
-            : Evidence.Bad($"'{target}' isn't on the list of what can be repaired here.");
+        return found.Choices?.FirstOrDefault(item => item.Value == target) is { } item ? found with { Choices = [item], Detail = item.Detail is { } more ? (Phrase)$"{Phrase.From(item.Label)}: {Phrase.From(more)}" : item.Label }
+            : Evidence.Bad($"'{Exact(target)}' isn't on the list of what can be repaired here.");
     }
 }
 
@@ -171,7 +171,7 @@ internal sealed class LinuxAction(LinuxRepair repair, IReadOnlyList<PrimitivePar
         catch (OperationCanceledException) when (token.IsCancellationRequested) { throw new ToolStartCanceledException(token); }
         catch (Exception error) when (IncompleteException.Explain(error) is { } why) { throw new ToolNotStartedException(why, error); }
         // Every exit code is looked at here, because a tool that failed may still have changed something.
-        change = change with { Changes = true, Expected = [], Limit = timeout, TakesLong = () => progress?.Report(change.Tool + " takes longer than usual. KillerBench waits for it, because stopping it could do damage.") };
+        change = change with { Changes = true, Expected = [], Limit = timeout, TakesLong = () => progress?.Report((Phrase)$"{Exact(change.Tool)} takes longer than usual. KillerBench waits for it, because stopping it could do damage.") };
         try
         {
             var answer = await system.RunAsync(change, token).ConfigureAwait(false);

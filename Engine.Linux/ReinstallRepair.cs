@@ -42,12 +42,12 @@ internal static partial class ReinstallRepair
         // When the power went while dpkg wrote a package, the files that it still knows can all be right.
         var cut = kind == PackageKind.Apt ? (await Apt.CutOffAsync(system, token).ConfigureAwait(false)).Install : [];
         var damaged = cut.Concat(owners).GroupBy(name => name, StringComparer.Ordinal).ToLookup(package => everything || !ForStarting().IsMatch(package.Key));
-        ProbeChoice[] packages = [.. damaged[true].Select(package => new ProbeChoice(package.Key, package.Key) { Detail = cut.Contains(package.Key) ? "its files were cut off" : package.Count() == 1 ? "1 file" : package.Count() + " files" })];
+        ProbeChoice[] packages = [.. damaged[true].Select(package => new ProbeChoice(package.Key, package.Key) { Detail = cut.Contains(package.Key) ? (Phrase)$"its files were cut off" : Plural(package.Count(), $"{1} file", $"{package.Count()} files") })];
         string[] left = [.. damaged[false].Select(package => package.Key)];
-        string also = left.Length == 0 ? "" : " KillerBench leaves these to you, because the computer starts with them: " + string.Join(", ", left) + ".";
-        return packages.Length > 0 ? Evidence.Fixable($"Packages with damaged or missing files: {packages.Length}.{also}", packages)
+        Phrase? also = left.Length == 0 ? null : (Phrase)$"KillerBench leaves these to you, because the computer starts with them: {List(left)}.";
+        return packages.Length > 0 ? Evidence.Fixable(Sentences($"Packages with damaged or missing files: {packages.Length}.", also), packages)
             : files.Count == 0 ? Evidence.Good($"Every program file is as its package brought it.")
-            : left.Length > 0 ? Evidence.Bad($"Files are damaged or missing: {files.Count}.{also}", $"Install them again with: {Command(system)}{string.Join(' ', left)}")
+            : left.Length > 0 ? Evidence.Bad(Sentences($"Files are damaged or missing: {files.Count}.", also), $"Install them again with: {Exact(Command(system) + string.Join(' ', left))}")
             : Evidence.Bad($"Files are damaged or missing: {files.Count}. No package says that they are its own.");
     }
 
@@ -67,14 +67,14 @@ internal static partial class ReinstallRepair
             : PackageManager.Of(system) == PackageKind.Apt ? AptAsync(system, package, token) : RpmAsync(system, package, token);
     }
 
-    private static PrimitiveResult LeftToYou(ILinuxSystem system, string package) => Evidence.Bad($"The computer starts with {package}, or with files that it writes. That repair wasn't tried on this system.", $"Install it again with: {Command(system)}{package}");
+    private static PrimitiveResult LeftToYou(ILinuxSystem system, string package) => Evidence.Bad($"The computer starts with {Exact(package)}, or with files that it writes. That repair wasn't tried on this system.", $"Install it again with: {Exact(Command(system) + package)}");
 
     private static async Task<PrimitiveResult> AptAsync(ILinuxSystem system, string package, CancellationToken token)
     {
-        if (Apt.Interrupted(system)) return Evidence.Bad($"The package manager was interrupted while it worked. That has to be finished first.", $"Finish it with: sudo dpkg --configure -a");
+        if (Apt.Interrupted(system)) return Evidence.Bad($"The package manager was interrupted while it worked. That has to be finished first.", $"Finish it with: {Exact("sudo dpkg --configure -a")}");
         var (files, _) = await PackageChecks.DamagedFilesAsync(system, package, token).ConfigureAwait(false);
         var (version, whole) = await InstalledAsync(system, package, token).ConfigureAwait(false);
-        if (files.Count == 0 && whole) return Evidence.Good($"Every file of {package} is as it was brought.");
+        if (files.Count == 0 && whole) return Evidence.Good($"Every file of {Exact(package)} is as it was brought.");
         var plan = await Apt.PlanAsync(system, token, "install", "--reinstall", package + "=" + version).ConfigureAwait(false);
         // apt leaves out the system's own architecture, as in libc6 for libc6:amd64.
         string plain = package.Split(':')[0];
@@ -82,7 +82,7 @@ internal static partial class ReinstallRepair
         if (plan.Removes.Count > 0 || plan.Installs is not [var only] || only.Value != package + "=" + version && only.Value != plain + "=" + version)
             return More("apt", package, plan, "apt-get -s install --reinstall " + package + "=" + version);
         if (Apt.FillsBoot(system, plan.Installs)) return PackageRepairs.FullBoot(system);
-        return whole ? Fixable(package, version, files) : Evidence.Fixable($"{package} {version} was cut off while its files were written.", [new(package + "=" + version, package) { Detail = version }]);
+        return whole ? Fixable(package, version, files) : Evidence.Fixable($"{Exact(package)} {Exact(version)} was cut off while its files were written.", [new(package + "=" + version, package) { Detail = version }]);
     }
 
     private static async Task<PrimitiveResult> RpmAsync(ILinuxSystem system, string package, CancellationToken token)
@@ -90,7 +90,7 @@ internal static partial class ReinstallRepair
         var versions = await Rpm.VersionsAsync(system, package, token).ConfigureAwait(false);
         if (versions.Count > 1) return Twice(system, package, versions);
         var (files, _) = await PackageChecks.DamagedFilesAsync(system, package, token).ConfigureAwait(false);
-        if (files.Count == 0) return Evidence.Good($"Every file of {package} is as it was brought.");
+        if (files.Count == 0) return Evidence.Good($"Every file of {Exact(package)} is as it was brought.");
         if (await Rpm.WritesStartupFilesAsync(system, package, token).ConfigureAwait(false)) return LeftToYou(system, package);
         string version = versions[0];
         bool dnf = PackageManager.Of(system) == PackageKind.Dnf;
@@ -102,16 +102,16 @@ internal static partial class ReinstallRepair
     }
 
     // The rest of a change that was cut off. Both ways out were tried on a copy of a package list.
-    private static PrimitiveResult Twice(ILinuxSystem system, string package, IReadOnlyList<string> versions) => Evidence.Bad($"{package} is installed {versions.Count} times, because a change was cut off: {string.Join(", ", versions)}.",
-        PackageManager.Of(system) == PackageKind.Dnf ? (FormattableString)$"Put one whole package in their place with: sudo dnf reinstall {Rpm.Exact(package, versions[0])}" : $"See how it is put in order, without doing it: sudo zypper verify --dry-run");
+    private static PrimitiveResult Twice(ILinuxSystem system, string package, IReadOnlyList<string> versions) => Evidence.Bad($"{Exact(package)} is installed {versions.Count} times, because a change was cut off: {List(versions)}.",
+        PackageManager.Of(system) == PackageKind.Dnf ? (Phrase)$"Put one whole package in their place with: {Exact("sudo dnf reinstall " + Rpm.Exact(package, versions[0]))}" : (Phrase)$"See how it is put in order, without doing it: {Exact("sudo zypper verify --dry-run")}");
 
-    private static PrimitiveResult NotOffered(string package, string version, string command) => Evidence.Bad($"The sources don't have {package} {version} anymore, so its files can't be put back.", $"Install the present version instead with: {command}");
+    private static PrimitiveResult NotOffered(string package, string version, string command) => Evidence.Bad($"The sources don't have {Exact(package)} {Exact(version)} anymore, so its files can't be put back.", $"Install the present version instead with: {Exact(command)}");
 
     private static PrimitiveResult More(string tool, string package, PackagePlan plan, string command) =>
-        Evidence.Bad($"{tool} would change more than {package}, so KillerBench leaves it to you: {string.Join(", ", plan.Installs.Select(item => item.Label).Concat(plan.Removes))}.", $"See everything it would do, without doing it: {command}");
+        Evidence.Bad($"{Exact(tool)} would change more than {Exact(package)}, so KillerBench leaves it to you: {List(plan.Installs.Select(item => item.Label).Concat(plan.Removes))}.", $"See everything it would do, without doing it: {Exact(command)}");
 
-    private static PrimitiveResult Fixable(string package, string version, IReadOnlyList<(string Path, string What)> files) =>
-        Evidence.Fixable($"{package} {version} has damaged or missing files: {string.Join(", ", files.Take(5).Select(file => file.Path))}{(files.Count > 5 ? " and " + (files.Count - 5) + " more" : "")}.", [new(package + "=" + version, package) { Detail = version }]);
+    private static PrimitiveResult Fixable(string package, string version, IReadOnlyList<(string Path, Phrase What)> files) =>
+        Evidence.Fixable($"{Exact(package)} {Exact(version)} has damaged or missing files: {Evidence.Some(List(files.Select(file => file.Path)))}.", [new(package + "=" + version, package) { Detail = version }]);
 
     private static async Task<ToolCall> ChangeAsync(ILinuxSystem system, string package, CancellationToken token) => PackageManager.Of(system) == PackageKind.Apt
         ? Apt.Change("apt-get", "install", "--reinstall", "--yes", "--no-remove", "--option", "Dpkg::Options::=--force-confold", package + "=" + (await InstalledAsync(system, package, token).ConfigureAwait(false)).Version)
@@ -120,20 +120,20 @@ internal static partial class ReinstallRepair
     private static async Task<PrimitiveResult> WholeAsync(ILinuxSystem system, string package, CancellationToken token)
     {
         var (files, complete) = await PackageChecks.DamagedFilesAsync(system, package, token).ConfigureAwait(false);
-        if (files.Count > 0) return Evidence.Bad($"Still damaged or missing: {string.Join(", ", files.Take(5).Select(file => file.Path))}.");
+        if (files.Count > 0) return Evidence.Bad($"Still damaged or missing: {List(files.Take(5).Select(file => file.Path))}.");
         if (PackageManager.Of(system) == PackageKind.Apt)
         {
-            if (!(await InstalledAsync(system, package, token).ConfigureAwait(false)).Whole) return Evidence.Bad($"The files of {package} were cut off again.");
+            if (!(await InstalledAsync(system, package, token).ConfigureAwait(false)).Whole) return Evidence.Bad($"The files of {Exact(package)} were cut off again.");
         }
         else if (await Rpm.VersionsAsync(system, package, token).ConfigureAwait(false) is { Count: > 1 } versions) return Twice(system, package, versions);
-        return complete ? Evidence.Good($"Every file of {package} is as it was brought.") : PrimitiveResult.Unavailable("Some files can only be read as root.");
+        return complete ? Evidence.Good($"Every file of {Exact(package)} is as it was brought.") : PrimitiveResult.Unavailable((Phrase)$"Some files can only be read as root.");
     }
 
     private static async Task<(string Version, bool Whole)> InstalledAsync(ILinuxSystem system, string package, CancellationToken token)
     {
         string about = (await system.RunAsync(new("dpkg-query", "--show", "--showformat=${db:Status-Abbrev}|${Version}", package), token).ConfigureAwait(false)).Output.Trim();
         // The second letter is the state: i is completely installed, and H is cut off in the middle.
-        return about.Split('|') is [['i' or 'h', 'i' or 'H', ..] state, { Length: > 0 } version] ? (version, state is [_, 'i', not 'R', ..]) : throw new FormatException("dpkg-query says '" + about + "' about " + package + ".");
+        return about.Split('|') is [['i' or 'h', 'i' or 'H', ..] state, { Length: > 0 } version] ? (version, state is [_, 'i', not 'R', ..]) : throw new FormatException((Phrase)$"dpkg-query says '{Exact(about)}' about {Exact(package)}.");
     }
 
     [GeneratedRegex(@"[*?\[\]\\]")]

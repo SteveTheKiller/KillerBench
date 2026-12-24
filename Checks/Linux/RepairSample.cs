@@ -1,5 +1,6 @@
 using System.IO;
 using KillerBench.Engine.Core.Recipes;
+using KillerBench.Engine.Core.Texts;
 using KillerBench.Engine.Linux;
 
 /// <summary>Goes the whole way of one repair, as the window and the helper do it: the person looks, confirms what was found, and the other side looks again by itself and acts.</summary>
@@ -71,7 +72,7 @@ internal sealed class RepairSample(string scratch, string id, string? option = n
         // What belongs to the person never goes through it.
         HelperReply reply;
         try { reply = await new HelperTasks(root, folder).RunAsync(personal ? request : HelperRequest.Read(HelperRequest.ModeOf(request.Task), request.Write()), new Silent()); }
-        catch (HelperRefusedException refused) { reply = HelperReply.Refused(refused.Message); }
+        catch (HelperRefusedException refused) { reply = HelperReply.Refused(Phrase.From(refused.Message)); }
         Open = (await new HelperTasks(root, folder).RunAsync(new(HelperRequest.CurrentVersion, HelperTask.Records), new Silent())).Records ?? [];
         return reply;
     }

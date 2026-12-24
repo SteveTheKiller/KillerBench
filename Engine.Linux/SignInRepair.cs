@@ -22,12 +22,12 @@ internal static class SignInRepair
 
     private static Task<PrimitiveResult> LookAsync(ILinuxSystem system, CancellationToken token)
     {
-        ProbeChoice[] blocked = [.. Files.Where(file => IsBlocked(system, file)).Select(file => new ProbeChoice(file, "~/" + file) { Detail = "It belongs to another account." })];
-        return Task.FromResult(blocked.Length == 0 ? Evidence.Good($"No sign-in file belongs to another account.") : Evidence.Fixable($"These belong to another account: {string.Join(", ", blocked.Select(file => file.Label))}.", blocked));
+        ProbeChoice[] blocked = [.. Files.Where(file => IsBlocked(system, file)).Select(file => new ProbeChoice(file, "~/" + file) { Detail = (Phrase)$"It belongs to another account." })];
+        return Task.FromResult(blocked.Length == 0 ? Evidence.Good($"No sign-in file belongs to another account.") : Evidence.Fixable($"These belong to another account: {List(blocked.Select(file => file.Label))}.", blocked));
     }
 
     private static Task<PrimitiveResult> ProofAsync(ILinuxSystem system, string file, CancellationToken token) =>
-        Task.FromResult(IsBlocked(system, file) ? Evidence.Bad($"~/{file} still belongs to another account.") : Evidence.Good($"The name ~/{file} is free for the next sign-in."));
+        Task.FromResult(IsBlocked(system, file) ? Evidence.Bad($"{Exact("~/" + file)} still belongs to another account.") : Evidence.Good($"The name {Exact("~/" + file)} is free for the next sign-in."));
 
     private static bool IsBlocked(ILinuxSystem system, string file) =>
         system.LinkTarget(system.Home + "/" + file) is null && system.Facts(system.Home + "/" + file) is { } about && (about.Mode & KindOfFile) == RegularFile && about.Owner != system.UserId;

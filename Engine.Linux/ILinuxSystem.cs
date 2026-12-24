@@ -62,7 +62,7 @@ public sealed record ToolCall(string Tool, params string[] Arguments)
     }
 
     /// <summary>What the tool itself says about its failure, in one line.</summary>
-    internal string Failure(ToolText answer)
+    internal Phrase Failure(ToolText answer)
     {
         string[] lines = (answer.Error + "\n" + answer.Output).Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         // Package managers say harmless things first, and GRUB names the settings files that it reads.
@@ -70,8 +70,10 @@ public sealed record ToolCall(string Tool, params string[] Arguments)
         if (at < 0) at = Math.Max(0, Array.FindIndex(lines, line => !line.StartsWith("Sourcing file ", StringComparison.Ordinal)));
         // Some only announce the reason and give it a line of its own.
         string? said = lines.Length == 0 ? null : lines[at].EndsWith(':') && at + 1 < lines.Length ? lines[at] + " " + lines[at + 1] : lines[at];
+        if (said is null) return Changes ? (Phrase)$"{Exact(Tool)} failed (exit code {answer.ExitCode})." : (Phrase)$"{Exact(Tool)} couldn't answer (exit code {answer.ExitCode}).";
         // Another sentence can follow.
-        return Tool + (Changes ? " failed" : " couldn't answer") + " (exit code " + answer.ExitCode + ")" + (said is null ? "." : ": " + (said.Length > 300 ? said[..300] : said) + (said[^1] is '.' or '!' or '?' ? "" : "."));
+        var words = Exact((said.Length > 300 ? said[..300] : said) + (said[^1] is '.' or '!' or '?' ? "" : "."));
+        return Changes ? (Phrase)$"{Exact(Tool)} failed (exit code {answer.ExitCode}): {words}" : (Phrase)$"{Exact(Tool)} couldn't answer (exit code {answer.ExitCode}): {words}";
     }
 }
 
@@ -97,32 +99,32 @@ public sealed record DiskSpace(ulong Total, ulong Available, ulong FileEntries, 
 }
 
 /// <summary>A question that couldn't be answered. The message is shown to the person.</summary>
-public sealed class IncompleteException(string message) : Exception(message)
+public sealed class IncompleteException(Phrase message) : Exception(message)
 {
     /// <summary>False when the tool certainly never ran, so it can't have changed anything.</summary>
     public bool Started { get; private init; } = true;
 
-    public static IncompleteException Missing(string tool) => NotStarted(tool + " isn't installed, so this couldn't be checked.");
-    public static IncompleteException NotStarted(string message) => new(message) { Started = false };
+    public static IncompleteException Missing(string tool) => NotStarted($"{Exact(tool)} isn't installed, so this couldn't be checked.");
+    public static IncompleteException NotStarted(Phrase message) => new(message) { Started = false };
 
     /// <summary>The reason to show when an answer is missing or can't be read. Null for anything else, which is a mistake in KillerBench and must be seen.</summary>
-    internal static string? Explain(Exception error) => error switch
+    internal static Phrase? Explain(Exception error) => error switch
     {
-        IncompleteException => error.Message,
+        IncompleteException => Phrase.From(error.Message),
         // How to get further is said by the command line and the window, because both can ask for the password.
-        UnauthorizedAccessException => "This account may not read " + ClosedPath(error.Message) + ".",
-        FileNotFoundException missing => "A file that is needed isn't there: " + (missing.FileName ?? missing.Message),
-        IOException => "Reading failed: " + error.Message,
-        JsonException or FormatException or OverflowException or KeyNotFoundException or InvalidOperationException => "The answer has a form that KillerBench doesn't know: " + error.Message,
+        UnauthorizedAccessException => Closed(error.Message),
+        FileNotFoundException missing => $"A file that is needed isn't there: {Exact(missing.FileName ?? missing.Message)}",
+        IOException => $"Reading failed: {Phrase.From(error.Message)}",
+        JsonException or FormatException or OverflowException or KeyNotFoundException or InvalidOperationException => $"The answer has a form that KillerBench doesn't know: {Phrase.From(error.Message)}",
         _ => null
     };
 
     // .NET says "Access to the path '/boot/grub/grub.cfg' is denied.", and the calls to the kernel say "/boot/grub/grub.cfg: Permission denied".
-    private static string ClosedPath(string message)
+    private static Phrase Closed(string message)
     {
         int start = message.IndexOf('/');
-        if (start < 0) return "everything that is needed";
+        if (start < 0) return $"This account may not read everything that is needed.";
         int end = start > 0 && message[start - 1] == '\'' ? message.LastIndexOf('\'') : message.LastIndexOf(": ", StringComparison.Ordinal);
-        return end > start ? message[start..end] : message[start..];
+        return $"This account may not read {Exact(end > start ? message[start..end] : message[start..])}.";
     }
 }

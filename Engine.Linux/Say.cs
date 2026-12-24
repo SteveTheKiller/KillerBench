@@ -14,18 +14,28 @@ public static class ShellText
 public static class Say
 {
     /// <summary>In thousands, as file managers and disk makers count.</summary>
-    public static string Size(ulong bytes)
+    public static Phrase Size(ulong bytes)
     {
-        string[] units = ["bytes", "kB", "MB", "GB", "TB", "PB"];
         double size = bytes;
         int unit = 0;
-        while (size >= 1000 && unit < units.Length - 1) { size /= 1000; unit++; }
-        return FormattableString.Invariant($"{(unit == 0 || size >= 100 ? Math.Floor(size) : Math.Floor(size * 10) / 10):0.#} {units[unit]}");
+        while (size >= 1000 && unit < 5) { size /= 1000; unit++; }
+        if (unit == 0) return $"{bytes} bytes";
+        size = size >= 100 ? Math.Floor(size) : Math.Floor(size * 10) / 10;
+        return unit switch
+        {
+            1 => $"{size:0.#} kB",
+            2 => $"{size:0.#} MB",
+            3 => $"{size:0.#} GB",
+            4 => $"{size:0.#} TB",
+            _ => $"{size:0.#} PB"
+        };
     }
 
     /// <summary>The largest whole unit, which is precise enough for a person.</summary>
-    public static string Time(TimeSpan time) => time.TotalDays >= 1 ? Count((int)time.TotalDays, "day") : time.TotalHours >= 1 ? Count((int)time.TotalHours, "hour")
-        : time.TotalMinutes >= 1 ? Count((int)time.TotalMinutes, "minute") : Count((int)time.TotalSeconds, "second");
-
-    private static string Count(int number, string unit) => FormattableString.Invariant($"{number} {unit}{(number == 1 ? "" : "s")}");
+    public static Phrase Time(TimeSpan time)
+    {
+        int days = (int)time.TotalDays, hours = (int)time.TotalHours, minutes = (int)time.TotalMinutes, seconds = (int)time.TotalSeconds;
+        return days >= 1 ? Plural(days, $"{1} day", $"{days} days") : hours >= 1 ? Plural(hours, $"{1} hour", $"{hours} hours")
+            : minutes >= 1 ? Plural(minutes, $"{1} minute", $"{minutes} minutes") : Plural(seconds, $"{1} second", $"{seconds} seconds");
+    }
 }

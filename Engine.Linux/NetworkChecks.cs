@@ -30,26 +30,26 @@ internal static class NetworkChecks
             var found = new Evidence();
             // Only adapters with hardware behind them. Containers and virtual machines bring many others.
             foreach (var adapter in adapters.RootElement.EnumerateArray().Where(adapter => system.Exists("/sys/class/net/" + Name(adapter) + "/device")))
-                found.Found(Name(adapter), Name(adapter) + ": " + Why(adapter));
+                found.Found(Name(adapter), $"{Exact(Name(adapter))}: {Why(adapter)}");
             return found.Count == 0 ? Evidence.Bad($"This computer has no network adapter that works.", $"Look at the check for drivers. A USB network adapter helps until then.")
                 : found.Result($"", names => $"This computer isn't connected to a network. {names}.", $"Check the cable, or choose a wireless network. Then restart the router.");
         }
         var (device, router) = ways[0];
         if (router is not null && !await AnswersAsync(system, router, token).ConfigureAwait(false))
-            return Evidence.Bad($"{device} is connected, but the router doesn't answer.", $"Restart the router. If other devices work, disconnect this computer from the network and connect it again.");
-        if (await WantsSignInAsync(system, token).ConfigureAwait(false)) return Evidence.Bad($"{device} is connected, but the network wants you to sign in first.", $"Open any page in your browser. The sign-in page of the network appears.");
-        return router is null ? Evidence.Good($"{device} is connected.") : Evidence.Good($"{device} is connected, and the router is there.");
+            return Evidence.Bad($"{Exact(device)} is connected, but the router doesn't answer.", $"Restart the router. If other devices work, disconnect this computer from the network and connect it again.");
+        if (await WantsSignInAsync(system, token).ConfigureAwait(false)) return Evidence.Bad($"{Exact(device)} is connected, but the network wants you to sign in first.", $"Open any page in your browser. The sign-in page of the network appears.");
+        return router is null ? Evidence.Good($"{Exact(device)} is connected.") : Evidence.Good($"{Exact(device)} is connected, and the router is there.");
 
         static string Name(JsonElement adapter) => adapter.GetProperty("ifname").GetString() ?? "";
-        static string Why(JsonElement adapter)
+        static Phrase Why(JsonElement adapter)
         {
             string[] flags = [.. adapter.GetProperty("flags").EnumerateArray().Select(flag => flag.GetString() ?? "")];
-            if (!flags.Contains("UP")) return "switched off";
-            if (!flags.Contains("LOWER_UP")) return "no cable and no wireless network";
+            if (!flags.Contains("UP")) return $"switched off";
+            if (!flags.Contains("LOWER_UP")) return $"no cable and no wireless network";
             // Addresses that start with 169.254 or fe80 are what an adapter gives itself when nobody answers.
             bool own = adapter.GetProperty("addr_info").EnumerateArray().Select(address => address.GetProperty("local").GetString() ?? "")
                 .All(address => address.StartsWith("169.254.", StringComparison.Ordinal) || address.StartsWith("fe80", StringComparison.OrdinalIgnoreCase));
-            return own ? "got no address from the router" : "knows no router";
+            return own ? (Phrase)$"got no address from the router" : (Phrase)$"knows no router";
         }
     }
 
@@ -83,7 +83,7 @@ internal static class NetworkChecks
         string[] states = [.. neighbors.RootElement.EnumerateArray().SelectMany(neighbor => neighbor.GetProperty("state").EnumerateArray()).Select(state => state.GetString() ?? "")];
         if (states.Any(state => state is "REACHABLE" or "PERMANENT")) return true;
         if (states.All(state => state is "FAILED" or "INCOMPLETE")) return false;
-        throw new IncompleteException("The router doesn't answer a ping, and the kernel hasn't found out yet whether it is still there. Check again in a few seconds.");
+        throw new IncompleteException($"The router doesn't answer a ping, and the kernel hasn't found out yet whether it is still there. Check again in a few seconds.");
     }
 
     private static async Task<PrimitiveResult> RadioAsync(ILinuxSystem system, CancellationToken token)
@@ -92,10 +92,12 @@ internal static class NetworkChecks
         if (radios.Count == 0) return Evidence.Absent($"This computer has no Wi-Fi and no Bluetooth, or their driver is missing.");
         var off = radios.Where(radio => radio.Soft || radio.Hard).ToArray();
         if (off.Length == 0) return Evidence.Good($"Nothing is switched off.");
-        string names = string.Join(" and ", off.Select(radio => radio.Kind).Distinct(StringComparer.Ordinal));
+        string[] kinds = [.. off.Select(radio => radio.Kind).Distinct(StringComparer.Ordinal)];
         bool hard = off.Any(radio => radio.Hard);
-        FormattableString says = hard ? $"{names} is switched off by a switch or key on the computer, or in its firmware settings." : (FormattableString)$"{names} is switched off by a setting.";
-        FormattableString next = hard ? $"Look for a switch on the case or an airplane key. A command can't change this." : (FormattableString)$"Turn airplane mode off, or run: rfkill unblock {(off.Length > 1 ? "all" : off[0].Kind == "Wi-Fi" ? "wifi" : "bluetooth")}";
+        Phrase says = kinds is [var one, var other]
+            ? hard ? (Phrase)$"{Exact(one)} and {Exact(other)} is switched off by a switch or key on the computer, or in its firmware settings." : (Phrase)$"{Exact(one)} and {Exact(other)} is switched off by a setting."
+            : hard ? (Phrase)$"{Exact(kinds[0])} is switched off by a switch or key on the computer, or in its firmware settings." : (Phrase)$"{Exact(kinds[0])} is switched off by a setting.";
+        Phrase next = hard ? (Phrase)$"Look for a switch on the case or an airplane key. A command can't change this." : (Phrase)$"Turn airplane mode off, or run: {Exact("rfkill unblock " + (off.Length > 1 ? "all" : off[0].Kind == "Wi-Fi" ? "wifi" : "bluetooth"))}";
         // Someone may want it off. It is only a problem when the computer has no other connection.
         return off.Any(radio => radio.Kind == "Wi-Fi") && (await WaysOutAsync(system, token).ConfigureAwait(false)).Count == 0 ? Evidence.Bad(says, next) : Evidence.Info(says, next);
     }
@@ -113,14 +115,14 @@ internal static class NetworkChecks
     {
         const string Settings = "/etc/resolv.conf";
         if (system.LinkTarget(Settings) is not null && !system.Exists(Settings))
-            return Evidence.Bad($"{Settings} points to a file that doesn't exist, so programs don't know which DNS server to ask.", $"Look at the service that writes it, for example: systemctl status systemd-resolved");
+            return Evidence.Bad($"{Exact(Settings)} points to a file that doesn't exist, so programs don't know which DNS server to ask.", $"Look at the service that writes it, for example: {Exact("systemctl status systemd-resolved")}");
         // A server that is gone costs up to ten seconds, and there can be three of them.
         var answer = await system.RunAsync(new("getent", "ahosts", TestName) { Expected = [0, 2], Limit = TimeSpan.FromSeconds(45) }, token).ConfigureAwait(false);
         if (answer.ExitCode == 0) return Evidence.Good($"Names on the internet are found.");
         if ((await WaysOutAsync(system, token).ConfigureAwait(false)).Count == 0) return Evidence.Bad($"Names on the internet aren't found, because this computer isn't connected to a network.");
         string[] servers = system.Exists(Settings) ? [.. system.ReadText(Settings).Split('\n').Select(line => line.Split([' ', '\t'], StringSplitOptions.RemoveEmptyEntries)).Where(words => words is ["nameserver", _, ..]).Select(words => words[1])] : [];
         return servers.Length == 0 ? Evidence.Bad($"Names on the internet aren't found, because no DNS server is set.", $"Disconnect from the network and connect again, so that the router names its server.")
-            : Evidence.Bad($"Names on the internet aren't found. These DNS servers were asked: {string.Join(", ", servers)}.", $"Restart the router. If other devices work, choose another DNS server in the network settings.");
+            : Evidence.Bad($"Names on the internet aren't found. These DNS servers were asked: {List(servers)}.", $"Restart the router. If other devices work, choose another DNS server in the network settings.");
     }
 
     // The name itself stays out of the result, because results are passed on.
@@ -128,9 +130,9 @@ internal static class NetworkChecks
     {
         string running = system.ReadText("/proc/sys/kernel/hostname").Trim();
         if ((await system.RunAsync(new("getent", "hosts", running) { Expected = [0, 2] }, token).ConfigureAwait(false)).ExitCode == 2)
-            return Evidence.Bad($"This computer can't find itself by its own name. That makes sudo and other programs slow or fail.", $"Add a line with 127.0.1.1 and the computer's name to /etc/hosts.");
+            return Evidence.Bad($"This computer can't find itself by its own name. That makes sudo and other programs slow or fail.", $"Add a line with {Exact("127.0.1.1")} and the computer's name to {Exact("/etc/hosts")}.");
         string? saved = system.Exists("/etc/hostname") ? system.ReadText("/etc/hostname").Split('\n').Select(line => line.Trim()).FirstOrDefault(line => line.Length > 0 && !line.StartsWith('#')) : null;
-        return saved is not null && !string.Equals(saved.Split('.')[0], running.Split('.')[0], StringComparison.OrdinalIgnoreCase) ? Evidence.Info($"The name in /etc/hostname is another one. The computer takes it over at the next start.")
+        return saved is not null && !string.Equals(saved.Split('.')[0], running.Split('.')[0], StringComparison.OrdinalIgnoreCase) ? Evidence.Info($"The name in {Exact("/etc/hostname")} is another one. The computer takes it over at the next start.")
             : Evidence.Good($"This computer finds itself by its own name.");
     }
 
@@ -141,12 +143,12 @@ internal static class NetworkChecks
         bool right = clock["NTPSynchronized"] == "yes", on = clock["NTP"] == "yes", can = clock["CanNTP"] == "yes";
         // The kernel goes on calling the clock right for hours after nobody asks a time server any more, so its answer alone proves nothing.
         if (!on && !await OtherTimeServiceAsync(system, token).ConfigureAwait(false))
-            return can ? Evidence.Fixable($"Setting the clock automatically is switched off.", $"Switch it on with: sudo timedatectl set-ntp true")
-                : right ? throw new IncompleteException("The clock is right at the moment, but KillerBench doesn't know what keeps it right.")
+            return can ? Evidence.Fixable($"Setting the clock automatically is switched off.", $"Switch it on with: {Exact("sudo timedatectl set-ntp true")}")
+                : right ? throw new IncompleteException($"The clock is right at the moment, but KillerBench doesn't know what keeps it right.")
                 : Evidence.Bad($"No service keeps the clock right.", $"Install one. Its name is systemd-timesyncd or chrony.");
         if (!right) return double.Parse(system.ReadText("/proc/uptime").Split(' ')[0], CultureInfo.InvariantCulture) < JustStartedSeconds
             ? Evidence.Info($"The computer has just started and hasn't asked a time server yet.") : Evidence.Bad($"The clock isn't checked, because no time server answered.", $"Look at the connection and at the check for name lookup first.");
-        return clock["LocalRTC"] == "yes" ? Evidence.Info($"The clock is right. The clock on the board runs on local time, which can be wrong by an hour after the change to or from daylight saving time.", $"If Windows isn't on this computer, change it with: sudo timedatectl set-local-rtc 0")
+        return clock["LocalRTC"] == "yes" ? Evidence.Info($"The clock is right. The clock on the board runs on local time, which can be wrong by an hour after the change to or from daylight saving time.", $"If Windows isn't on this computer, change it with: {Exact("sudo timedatectl set-local-rtc 0")}")
             : Evidence.Good($"The clock is right and is kept right automatically.");
     }
 
@@ -166,6 +168,13 @@ internal static class NetworkChecks
         string[] on = [.. services.Where(service => service["ActiveState"] == "active").Select(service => service["Id"].Replace(".service", "", StringComparison.Ordinal))];
         // The service of ufw always runs. Its settings say whether it does anything.
         if (system.Exists("/etc/ufw/ufw.conf") && system.ReadText("/etc/ufw/ufw.conf").Split('\n').Any(line => line.Trim().Equals("ENABLED=yes", StringComparison.OrdinalIgnoreCase))) on = [.. on, "ufw"];
-        return on.Length == 0 ? Evidence.Info($"None of the usual firewalls is on (firewalld, ufw, nftables). Behind a home router that is common. On other networks, switch one on.") : Evidence.Info($"The firewall {string.Join(" and ", on)} is on.");
+        if (on.Length == 0) return Evidence.Info($"None of the usual firewalls is on (firewalld, ufw, nftables). Behind a home router that is common. On other networks, switch one on.");
+        // There are three that can be on.
+        return Evidence.Info(on switch
+        {
+            [var one] => (Phrase)$"The firewall {Exact(one)} is on.",
+            [var one, var two] => (Phrase)$"The firewall {Exact(one)} and {Exact(two)} is on.",
+            _ => (Phrase)$"The firewall {Exact(on[0])} and {Exact(on[1])} and {Exact(on[2])} is on."
+        });
     }
 }

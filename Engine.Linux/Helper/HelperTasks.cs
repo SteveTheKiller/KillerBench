@@ -17,23 +17,23 @@ public sealed class HelperTasks(ILinuxSystem system, string folder)
         {
             return request.Task switch
             {
-                HelperTask.Deeper => new(HelperReplyKind.Scan) { Scan = await LinuxScan.RunAsync([.. (request.Checks ?? []).Select(name => LinuxChecks.Find(name) ?? throw new HelperRefusedException("There is no check with this name."))], system, token: token).ConfigureAwait(false) },
+                HelperTask.Deeper => new(HelperReplyKind.Scan) { Scan = await LinuxScan.RunAsync([.. (request.Checks ?? []).Select(name => LinuxChecks.Find(name) ?? throw new HelperRefusedException(Exact("There is no check with this name.")))], system, token: token).ConfigureAwait(false) },
                 HelperTask.Records => new(HelperReplyKind.Records) { Records = Open() },
                 HelperTask.Review => await ReviewAsync(request, token).ConfigureAwait(false),
-                HelperTask.Close => new(HelperReplyKind.Closed) { Closed = await Review().CloseAsync(Record(request) with { Fingerprint = request.Fingerprint ?? throw new HelperRefusedException("That isn't the name of a repair record.") }, token).ConfigureAwait(false) },
+                HelperTask.Close => new(HelperReplyKind.Closed) { Closed = await Review().CloseAsync(Record(request) with { Fingerprint = request.Fingerprint ?? throw new HelperRefusedException(Exact("That isn't the name of a repair record.")) }, token).ConfigureAwait(false) },
                 HelperTask.Preview => new(HelperReplyKind.Preview) { Preview = await PreviewAsync(request, token).ConfigureAwait(false) },
                 HelperTask.Repair => await RepairAsync(request, progress, token).ConfigureAwait(false),
-                _ => HelperReply.Refused("The helper doesn't know this task.")
+                _ => HelperReply.Refused(Exact("The helper doesn't know this task."))
             };
         }
-        catch (HelperRefusedException refused) { return HelperReply.Refused(refused.Message); }
+        catch (HelperRefusedException refused) { return HelperReply.Refused(Phrase.From(refused.Message)); }
     }
 
     private RepairReview Review() => new([LinuxRepairs.Pack(system)], LinuxRepairs.Library(system), journal, store);
 
     internal IReadOnlyList<RecordAnswer> Open() => [.. store.ListOpen().Select(repair => new RecordAnswer(repair.Id, repair.State, repair.Fingerprint, repair.InUse) { Repair = repair.Identity?.RecipeId, Target = repair.Identity?.Target, StartedUtc = repair.StartedUtc })];
 
-    private OpenRepair Record(HelperRequest request) => store.ListOpen().FirstOrDefault(repair => repair.Id == request.Record) ?? throw new HelperRefusedException("This record isn't open anymore.");
+    private OpenRepair Record(HelperRequest request) => store.ListOpen().FirstOrDefault(repair => repair.Id == request.Record) ?? throw new HelperRefusedException($"This record isn't open anymore.");
 
     // Looks at an open repair again. Its record is open because the proof was missing, so the proof is what counts now, and not the first look.
     private async Task<HelperReply> ReviewAsync(HelperRequest request, CancellationToken token)
@@ -61,20 +61,20 @@ public sealed class HelperTasks(ILinuxSystem system, string folder)
         var options = request.Options ?? [];
         Offered(request, picked: options.Count > 0);
         var repair = Named(request);
-        if (!LinuxRepairs.OnlyRootLooks(repair, system)) throw new HelperRefusedException("This repair can be looked at without root.");
+        if (!LinuxRepairs.OnlyRootLooks(repair, system)) throw new HelperRefusedException(Exact("This repair can be looked at without root."));
         return await RepairPreview.LookAsync(repair.Id, options, system, token).ConfigureAwait(false);
     }
 
-    private static LinuxRepair Named(HelperRequest request) => request.Repair is { } id && LinuxRepairs.Find(id) is { } repair ? repair : throw new HelperRefusedException("There is no repair with this name.");
+    private static LinuxRepair Named(HelperRequest request) => request.Repair is { } id && LinuxRepairs.Find(id) is { } repair ? repair : throw new HelperRefusedException(Exact("There is no repair with this name."));
 
     private RecipeDefinition Offered(HelperRequest request, bool picked)
     {
         var repair = Named(request);
         if (repair.Personal && system.IsRoot) throw new HelperRefusedException(RepairHands.NotForRoot);
-        if (!LinuxRepairs.IsOffered(repair, system)) throw new HelperRefusedException("This repair wasn't tried on this system, so KillerBench doesn't offer it here.");
+        if (!LinuxRepairs.IsOffered(repair, system)) throw new HelperRefusedException($"This repair wasn't tried on this system, so KillerBench doesn't offer it here.");
         var recipe = LinuxRepairs.Pack(system).Recipes.Single(recipe => recipe.Id == repair.Id);
         var problems = picked ? RecipeOptions.Resolve(recipe, request.Options ?? [], out _) : [];
-        return problems.Count > 0 ? throw new HelperRefusedException(string.Join(" ", problems)) : recipe;
+        return problems.Count > 0 ? throw new HelperRefusedException(Sentences(problems)) : recipe;
     }
 
     private async Task<HelperReply> RepairAsync(HelperRequest request, IProgress<HelperReply> progress, CancellationToken token)
@@ -88,11 +88,11 @@ public sealed class HelperTasks(ILinuxSystem system, string folder)
             if (OperatingSystem.IsWindows()) Directory.CreateDirectory(folder);
             else Directory.CreateDirectory(folder, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
         }
-        catch (Exception error) when (error is IOException or UnauthorizedAccessException) { throw new HelperRefusedException("The record of the repair can't be written, so nothing was changed. " + error.Message); }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException) { throw NoRecord(error); }
         FileStream busy;
         try { busy = new FileStream(Path.Combine(folder, "busy.lock"), FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None); }
-        catch (IOException) { throw new HelperRefusedException("Another repair is running. Wait until it is finished."); }
-        catch (UnauthorizedAccessException error) { throw new HelperRefusedException("The record of the repair can't be written, so nothing was changed. " + error.Message); }
+        catch (IOException) { throw new HelperRefusedException(HelperJob.Busy); }
+        catch (UnauthorizedAccessException error) { throw NoRecord(error); }
         using (busy)
         {
             progress.Report(new(HelperReplyKind.Started));
@@ -107,6 +107,8 @@ public sealed class HelperTasks(ILinuxSystem system, string folder)
             }, token).ConfigureAwait(false);
             return new(HelperReplyKind.Repair) { Repair = new(recipe.Id, result.Outcome, result.Detail, result.ExecutionUncertain) { OpenBefore = result is { ExecutionUncertain: true, Outcome: not RecipeRunOutcome.Canceled, Action: not { Dispatched: true } } } };
         }
+
+        static HelperRefusedException NoRecord(Exception error) => new(Sentences($"The record of the repair can't be written, so nothing was changed.", Exact(error.Message)));
     }
 
     private sealed class Said(IProgress<HelperReply> progress) : IProgress<string>

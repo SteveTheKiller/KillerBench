@@ -15,10 +15,10 @@ public static class HelperPlace
     public static void Require(ILinuxSystem system)
     {
         ArgumentNullException.ThrowIfNull(system);
-        if (!system.IsRoot) throw new HelperRefusedException("The helper needs root. KillerBench starts it by itself.");
+        if (!system.IsRoot) throw new HelperRefusedException(Exact("The helper needs root. KillerBench starts it by itself."));
         // The kernel names the real file here, whatever name it was started by.
-        if (system.LinkTarget("/proc/self/exe") != Program) throw new HelperRefusedException("The helper works only from " + Program + ", where its package puts it.");
-        if (Weakness(system) is { } weak) throw new HelperRefusedException("The helper doesn't work, because others can change " + weak + ". Install the package again.");
+        if (system.LinkTarget("/proc/self/exe") != Program) throw new HelperRefusedException(Exact("The helper works only from " + Program + ", where its package puts it."));
+        if (Weakness(system) is { } weak) throw new HelperRefusedException($"The helper doesn't work, because others can change {Exact(weak)}. Install the package again.");
     }
 
     /// <summary>The one line that installs KillerBench's package, for a copy that came without one. It sets up the Killer Tools repo first where that isn't there yet,

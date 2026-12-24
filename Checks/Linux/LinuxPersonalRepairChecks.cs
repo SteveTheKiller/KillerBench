@@ -104,7 +104,7 @@ internal static class LinuxPersonalRepairChecks
     private static async Task<HelperReply> RepairAsync(RecordedLinux computer, string folder, CancellationToken token = default)
     {
         var answer = await Hands(computer, folder).AskAsync(await RequestAsync(Blocked()), null, token);
-        return answer is { Kind: HelperEnd.Answered, Reply: { } reply } ? reply : throw new Exception("No answer: " + answer.Explain());
+        return answer is { Kind: HelperEnd.Answered, Reply: { } reply } ? reply : throw new Exception("No answer: " + answer.Explain().English);
     }
 
     private sealed class Counting : IHelper

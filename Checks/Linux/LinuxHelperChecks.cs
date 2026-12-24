@@ -2,7 +2,9 @@ using System.IO;
 using System.Text;
 using KillerBench.Engine.Core.Checks;
 using KillerBench.Engine.Core.Recipes;
+using KillerBench.Engine.Core.Texts;
 using KillerBench.Engine.Linux;
+using static KillerBench.Engine.Core.Texts.Wording;
 using static LinuxRepairChecks;
 
 /// <summary>The helper that runs as root: it takes names from fixed lists and nothing else, does one thing at a time, and keeps a record that tells the truth.</summary>
@@ -247,7 +249,7 @@ internal static class LinuxHelperChecks
             var hands = new RepairHands(computer, new HelperClient(computer), folder);
             var missing = hands.Missing();
             LinuxSample.Require(missing is { Kind: HelperEnd.NotInstalled } && missing.Install == command, "How to get the package: " + missing?.Install);
-            LinuxSample.Require(missing?.Explain().EndsWith(command is null ? "It comes with KillerBench's package." : "To install it, run this in a terminal:\n" + command, StringComparison.Ordinal) == true, "What a person reads: " + missing?.Explain());
+            LinuxSample.Require(missing?.Explain().English.EndsWith(command is null ? "It comes with KillerBench's package." : "To install it, run this in a terminal:\n" + command, StringComparison.Ordinal) == true, "What a person reads: " + missing?.Explain().English);
             var asked = await hands.AskAsync(new(HelperRequest.CurrentVersion, HelperTask.Records));
             LinuxSample.Require(asked.Kind == HelperEnd.NotInstalled && asked.Install == command, "The same when it was asked anyway: " + asked.Install);
             LinuxSample.Require(computer.Asked.Count == 0, "Nothing was started: " + string.Join(", ", computer.Asked));
@@ -265,6 +267,14 @@ internal static class LinuxHelperChecks
     {
         string line = HelperOutput.Line(new(HelperReplyKind.Repair) { Repair = new(Clock, RecipeRunOutcome.Repaired, "Line 1\nLine 2 \u00fc", false) });
         LinuxSample.Require(!line.Contains('\n') && HelperClient.Reply(line) is { Repair.Detail: "Line 1\nLine 2 \u00fc" } && HelperClient.Reply("what?") is null, "Each answer is one line and comes out as it went in.");
+        // Root only knows English. How its sentences are made goes along, and one that can't be read never costs the answer.
+        Phrase full = $"{3} disks are full: {Exact("sda \"1\"")}.", free = $"Nothing is free on {Exact("sdb")}.";
+        var scan = new ScanResult("Debian 13", DateTimeOffset.UnixEpoch, TimeSpan.Zero, [new("a", "b", "c", CheckStatus.Problem, full) { Items = [new("sdb", "sdb") { Detail = free }] }]);
+        string sentences = string.Join('\n', Read(HelperOutput.Line(new(HelperReplyKind.Scan) { Scan = scan })).Phrases ?? []);
+        LinuxSample.Require(sentences == PhraseJson.Write(full) + "\n" + PhraseJson.Write(free), "The answer says how its sentences are made: " + sentences);
+        var heard = Read("""{"Kind":"Refused","Text":"Only 7 programs came through.","Phrases":["[3]","no","[\"Only {0} programs came through.\",7]"]}""");
+        LinuxSample.Require(heard.Text is { } text && Phrase.From(text).Pattern == "Only {0} programs came through.", "The window knows how a sentence of the helper is made.");
+        LinuxSample.Require(Read(HelperOutput.Line(HelperReply.Refused($"Nothing in here varies."))).Phrases is null, "A sentence without values says it all by itself.");
         HelperReply started = new(HelperReplyKind.Started), done = Read(line);
         LinuxSample.Require(HelperClient.Understand([started, done], 0) is { Kind: HelperEnd.Answered, Reply.Repair.Outcome: RecipeRunOutcome.Repaired }, "The answer is read.");
         LinuxSample.Require(HelperClient.Understand([], 126) is { Kind: HelperEnd.Dismissed }, "Cancel is Cancel.");

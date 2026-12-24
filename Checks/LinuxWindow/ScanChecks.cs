@@ -26,7 +26,7 @@ internal static class ScanChecks
         // The second click shows what was found.
         real.Click(storage);
         await Report(real);
-        Contains(Texts(real), "These are almost full: / (3 percent free).", "the part's report");
+        Contains(Texts(real), "These are almost full: /.", "the part's report");
         real.Shoot("3-part-report");
 
         // The full scan, with the problems at the top.
