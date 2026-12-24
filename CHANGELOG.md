@@ -14,6 +14,7 @@
 - The heading over the Windows Update database recovery options is in the accent color, instead of black that can't be read on a dark theme.
 - A screen reader says which page is open in the sidebar, instead of calling Diagnostics selected on Home and History.
 - A line too long for the top of a card starts at its beginning in right-to-left languages. Shortcuts on a card's tiles, drive names in the file dialog's folders and the author's name in About keep their brackets, colons and quotes in place.
+- Words typed in the title bar's search box stand beside its icon and are no longer cut off.
 - The labels and the shield's check mark on the picture of the PC are no longer mirrored in right-to-left languages, and in Hebrew the ring beside it has the percent sign on the right of the number.
 - Chinese, Japanese and Korean characters in titles and headings match the size of the Latin letters beside them.
 - On the Light theme, yellow and orange text gets its gray outline as soon as the theme is chosen, instead of staying pale.
@@ -25,6 +26,12 @@
 - Home, the areas and History are tabs down the left, and the open one runs into its page like the tabs along the top, instead of a filled button. The activity log opens beside the app buttons, under the tabs.
 - Right-clicking a text box opens the same kind of card as the other menus, with Undo and Redo on it.
 - The ring around the control the keyboard is on is a solid line with thin black and white edges, instead of a dotted one, and a mouse click hides it. The 98SE theme keeps the dots.
+
+### Added
+
+- The search in the title bar finds 82 everyday problems, such as a printer that is offline or Wi-Fi that keeps dropping. Each one opens in its own tab, checks what can cause it, and offers a repair when one fits.
+- 17 repairs that only the command line had are in the window, each in its area: emptying the whole print queue, giving a drive its letter, enabling a network adapter, leaving a stuck Safe Mode and more. Each one looks first and changes only what you confirm.
+- A repair that was cut off stands at the top of History, also when it was started on the command line. You can look at it again without repairing anything, and close its record so the same repair can run again.
 
 ## [1.2.1] - 2026-12-19
 
