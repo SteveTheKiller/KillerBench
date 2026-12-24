@@ -24,7 +24,7 @@ internal sealed record PageReport(string Key, Func<string> Name, ScanResult Scan
     /// <summary>The problem that was looked into, when it was one.</summary>
     public Symptom? Problem { get; init; }
     /// <summary>Its title and what to try next, for the text and for the file that is saved.</summary>
-    public ScanSubject Subject => new(Title, Problem?.Guidance);
+    public ScanSubject Subject => new(Title, Problem?.Guidance) { Stopped = Stopped };
     public string Raw => ScanText.Write(Scan, Subject);
 }
 

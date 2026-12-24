@@ -34,6 +34,7 @@ public static class ScanHtml
             .Append("</p>\n");
         if (subject is not null) page.Append("<h2>").Append(Text(subject.Title)).Append("</h2>\n");
         page.Append("<p>").Append(Text(ScanText.Summary(result))).Append("</p>\n");
+        if (subject?.Stopped == true) page.Append("<p class=\"incomplete\">").Append(Text(ScanText.CutOff)).Append("</p>\n");
         foreach (var area in result.Checks.GroupBy(check => check.Area))
         {
             page.Append("<h2>").Append(Text(area.Key)).Append("</h2>\n<table>\n");

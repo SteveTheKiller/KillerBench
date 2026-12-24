@@ -24,13 +24,15 @@ public sealed record LinuxCheck(string Id, string Area, string Title, Func<ILinu
 }
 
 /// <summary>A check as the recipe engine sees it. The one place where an unanswered question becomes "incomplete".</summary>
-internal sealed class LinuxProbe(LinuxCheck check, ILinuxSystem system) : IProbePrimitive
+/// <param name="progress">Hears the check's name when it begins, for a person who watches.</param>
+internal sealed class LinuxProbe(LinuxCheck check, ILinuxSystem system, IProgress<string>? progress = null) : IProbePrimitive
 {
     public string Name => check.Id;
     public IReadOnlyList<PrimitiveParameter> Parameters => [];
 
     public async Task<PrimitiveResult> ObserveAsync(IReadOnlyDictionary<string, string> parameters, TimeSpan timeout, CancellationToken token)
     {
+        progress?.Report(check.Title);
         try { return await check.Look(system, token).ConfigureAwait(false); }
         catch (Exception error) when (IncompleteException.Explain(error) is { } why) { return PrimitiveResult.Unavailable(why); }
     }

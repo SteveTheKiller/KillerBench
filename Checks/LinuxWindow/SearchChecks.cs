@@ -5,6 +5,7 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.VisualTree;
 using KillerBench;
+using KillerBench.Engine.Core.Checks;
 using KillerBench.Engine.Core.Symptoms;
 using KillerBench.Engine.Linux;
 using KillerBench.Shell;
@@ -73,8 +74,28 @@ internal static class SearchChecks
             True(!Texts(real).Contains("No cause found", StringComparison.Ordinal), "a stopped look doesn't say that there is no cause: " + Texts(real));
             Contains(Texts(real), "Clock", "what was read before the stop");
             real.Shoot("25-stopped-look");
+            // The same in what is saved, in the raw output and in History.
+            var kept = Newest(real);
+            Contains(kept.Report!.Raw, "Stopped before the end.", "the text of a stopped look");
+            Contains(ScanHtml.Write(kept.Report.Scan, "2.0.0", kept.Report.Subject), "Stopped before the end.", "the page of a stopped look");
+            True(kept.Summary != "No cause found", "History doesn't say that there is no cause: " + kept.Summary);
         }
         finally { Desk.Current = before; }
+
+        // Check again on a report that was opened from History looks into the same problem, under its own tab.
+        int looks = real.Named<ListBox>("SessionHistory").ItemCount;
+        real.Click(real.Named<Button>("SidebarHistory"));
+        var history = real.Named<ListBox>("SessionHistory");
+        int sound = history.Items.OfType<SessionReport>().ToList().FindIndex(row => row.Report!.Problem?.Id == "sound.none");
+        history.ScrollIntoView(sound);
+        real.Settle();
+        real.Click(history.ContainerFromIndex(sound)!);
+        real.Click(history.ContainerFromIndex(sound)!.GetVisualDescendants().OfType<Button>().First(button => button.Name == "HistoryFullReport"));
+        real.Click(real.Named<StackPanel>("ReportContent").GetVisualDescendants().OfType<Button>().First(button => button.Content is "Check again"));
+        await Report(real);
+        Same("No sound", Tab(real).Title, "the tab of the look that was started from History");
+        Same(looks + 1, real.Named<ListBox>("SessionHistory").ItemCount, "looks in History");
+        Same("sound.none", Newest(real).Report!.Problem?.Id, "what the newest one is about");
 
         // Its checks are judged for the problem, so no area of the computer is scored by them.
         Same(tones, Tones(real), "the colors of the areas");
@@ -135,6 +156,7 @@ internal static class SearchChecks
 
     private static Point At(Visual part, RealWindow real) => part.TranslatePoint(default, real.Window) ?? throw new Exception("It has no place in the window.");
 
+    private static SessionReport Newest(RealWindow real) => real.Named<ListBox>("SessionHistory").Items.OfType<SessionReport>().Last();
     private static IEnumerable<SearchDestination> Rows(ListBox list) => list.Items.OfType<SearchDestination>();
     private static string? Chosen(ListBox list) => (list.SelectedItem as SearchDestination)?.Title;
     private static CheckTab Tab(RealWindow real) => (CheckTab)real.Named<ListBox>("CheckTabs").SelectedItem!;

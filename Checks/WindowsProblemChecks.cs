@@ -90,6 +90,11 @@ internal static class WindowsProblemChecks
         Require(text.Contains("No internet <now>", StringComparison.Ordinal) && text.Contains("IP Helper is stopped.", StringComparison.Ordinal) && text.TrimEnd().EndsWith("Next: Restart the router.", StringComparison.Ordinal), "The text report names the problem and ends with the next step: " + text);
         Require(page.Contains("No internet &lt;now&gt;", StringComparison.Ordinal) && page.Contains("Restart the router.", StringComparison.Ordinal) && page.Contains("Nothing was changed", StringComparison.Ordinal), "The page names the problem and says that nothing was changed.");
         Require(!ScanHtml.Write(result.Scan, "2.0.0", subject with { Changed = true }).Contains("Nothing was changed", StringComparison.Ordinal), "After a repair the page doesn't say that nothing was changed.");
+        // One that was stopped says so. Otherwise "Healthy: 1" would read as if everything was looked at.
+        const string Stopped = "Stopped before the end. What isn't listed here was not checked.";
+        var cut = subject with { Stopped = true };
+        Require(ScanText.Write(result.Scan, cut).Contains(Stopped, StringComparison.Ordinal) && System.Net.WebUtility.HtmlDecode(ScanHtml.Write(result.Scan, "2.0.0", cut)).Contains(Stopped, StringComparison.Ordinal), "A saved report says that the look was stopped.");
+        Require(!text.Contains("Stopped before", StringComparison.Ordinal) && !page.Contains("Stopped before", StringComparison.Ordinal), "One that went to its end doesn't.");
         string raw = WindowsProblems.Raw(result);
         Require(raw.Contains("DNS Client is disabled by policy.", StringComparison.Ordinal) && raw.Contains("IP Helper is stopped.", StringComparison.Ordinal), "The raw output has what each step read.");
     }

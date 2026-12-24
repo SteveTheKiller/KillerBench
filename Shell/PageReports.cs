@@ -157,7 +157,7 @@ public partial class MainWindow
     {
         if (evidence is null || !pageReports.TryGetValue(evidence, out var report)) return null;
         var scan = report.Scan with { Checks = report.Table.Rows };
-        var subject = new ScanSubject(report.Title, report.Advice, report.Repair?.Changed == true);
+        var subject = new ScanSubject(report.Title, report.Advice, report.Repair?.Changed == true) { Stopped = report.Stopped };
         return html ? ScanHtml.Write(scan, AppInfo.Version, subject) : ScanText.Write(scan, subject);
     }
 }

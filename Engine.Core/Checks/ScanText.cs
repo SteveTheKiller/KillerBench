@@ -6,6 +6,8 @@ namespace KillerBench.Engine.Core.Checks;
 public static class ScanText
 {
     private const int MostItems = 20;
+    /// <summary>What a report says when it was stopped. Its counts alone would read as if everything was looked at.</summary>
+    internal const string CutOff = "Stopped before the end. What isn't listed here was not checked.";
 
     public static string Write(ScanResult result, ScanSubject? subject = null)
     {
@@ -18,6 +20,7 @@ public static class ScanText
             foreach (var check in area) Add(text, check);
         }
         text.AppendLine().Append(Summary(result));
+        if (subject?.Stopped == true) text.Append(' ').Append(CutOff);
         if (subject?.Advice is { } advice) text.AppendLine().AppendLine().Append("Next: ").Append(advice);
         return text.ToString();
     }

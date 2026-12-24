@@ -106,10 +106,10 @@ public static class LinuxSymptoms
     public static IReadOnlyList<LinuxCheck> Checks(string id) =>
         [.. Problems.Single(problem => problem.Id == id).Steps.Select(step => LinuxChecks.Find(step.Check)).OfType<LinuxCheck>()];
 
-    public static PrimitiveLibrary Library(ILinuxSystem system)
+    public static PrimitiveLibrary Library(ILinuxSystem system, IProgress<string>? progress = null)
     {
         var library = new PrimitiveLibrary(Platform);
-        foreach (var check in LinuxChecks.All) library.AddProbe(new LinuxProbe(check, system));
+        foreach (var check in LinuxChecks.All) library.AddProbe(new LinuxProbe(check, system, progress));
         return library;
     }
 
@@ -118,7 +118,7 @@ public static class LinuxSymptoms
     {
         ArgumentNullException.ThrowIfNull(system);
         var started = system.Now;
-        var report = await new GoalRunner(Catalog, [Pack], Library(system), new MemoryRecipeJournal()).RunAsync(id, new GoalRunOptions { Progress = progress }, token).ConfigureAwait(false);
+        var report = await new GoalRunner(Catalog, [Pack], Library(system, progress), new MemoryRecipeJournal()).RunAsync(id, new GoalRunOptions(), token).ConfigureAwait(false);
         var checks = new List<CheckResult>();
         foreach (var step in report.Steps)
         {

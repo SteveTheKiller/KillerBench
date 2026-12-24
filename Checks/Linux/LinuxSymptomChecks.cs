@@ -59,8 +59,11 @@ internal static class LinuxSymptomChecks
 
         // Stopped at the third check: what the first two found stays, and nothing is called fine. This service has a repair, which isn't looked up anymore.
         using var stop = new CancellationTokenSource();
+        var seen = new List<string>();
         var halfway = await LinuxSymptoms.RunAsync("start.missing-program", new RecordedLinux().File("/etc/os-release", LinuxRepairChecks.Trixie)
-            .Answer("systemctl list-units --failed --output=json --no-pager", """[{"unit":"cups.service","load":"loaded","active":"failed","sub":"failed","description":"CUPS Scheduler"}]""").Answer("systemctl --user list-units --failed --output=json --no-pager", "[]"), new StopAt("Timers", stop), stop.Token);
+            .Answer("systemctl list-units --failed --output=json --no-pager", """[{"unit":"cups.service","load":"loaded","active":"failed","sub":"failed","description":"CUPS Scheduler"}]""").Answer("systemctl --user list-units --failed --output=json --no-pager", "[]"), new StopAt("Timers", stop, seen), stop.Token);
+        // A person who watches reads the names of the checks and nothing about the engine.
+        LinuxSample.Require(seen.SequenceEqual(["Startup programs", "Services", "Timers"]), "What is shown while it looks: " + string.Join(" | ", seen));
         LinuxSample.Require(halfway is { Stopped: true, Scan.Checks: [{ Id: "services.autostart" }, { Id: "services.failed", Status: CheckStatus.Problem }] }, "A look that was stopped keeps what it read: " + halfway.Report.Outcome + ", " + string.Join(", ", halfway.Scan.Checks.Select(check => check.Id + " " + check.Status)));
 
         // A muted output is only a note in the scan. For someone who hears nothing, it is the cause.
@@ -84,9 +87,9 @@ internal static class LinuxSymptomChecks
     }
 
     /// <summary>Stops the look when it gets to a check.</summary>
-    private sealed class StopAt(string check, CancellationTokenSource stop) : IProgress<string>
+    private sealed class StopAt(string check, CancellationTokenSource stop, List<string> seen) : IProgress<string>
     {
-        public void Report(string line) { if (line.StartsWith(check, StringComparison.Ordinal)) stop.Cancel(); }
+        public void Report(string line) { seen.Add(line); if (line.StartsWith(check, StringComparison.Ordinal)) stop.Cancel(); }
     }
 
     private static void Ends(SymptomResult result, GoalOutcome outcome, int exit) =>
