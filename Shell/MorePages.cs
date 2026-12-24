@@ -70,7 +70,7 @@ public partial class MainWindow
     [
         new("", [.. area.Tools.Select(kind => CheckItem(WorkflowCatalog.All.Single(check => check.Kind == kind)))]) { Whole = true },
         new(LocalizedText.Get("Str_Advanced_Repairs"), [.. area.Repairs.Select(ToolItem)]) { Whole = true },
-        ProblemGroup(LocalizedText.Get("Str_Search_Problems"), Problems.In(area.Id)),
+        ProblemGroup(LocalizedText.Get("Str_Search_Problems"), Problems.In(area.Id)) with { Whole = true },
         ProblemGroup(LocalizedText.Get("Str_More_Helps"), HelpedIn(area.Id)),
         NeedsGroup(area.Id),
         .. AboutArea(area.Id)

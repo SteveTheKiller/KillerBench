@@ -73,7 +73,7 @@ public partial class MainWindow
     [
         new("", [.. area.Tools.Select(CheckItem)]) { Whole = true },
         new(LocalizedText.Get("Str_Advanced_Repairs"), [.. RepairsIn(area).Select(RepairItem)]) { Whole = true },
-        ProblemGroup(LocalizedText.Get("Str_Search_Problems"), LinuxSymptoms.Index.In(area.Name)),
+        ProblemGroup(LocalizedText.Get("Str_Search_Problems"), LinuxSymptoms.Index.In(area.Name)) with { Whole = true },
         .. AboutArea(area)
     ];
 

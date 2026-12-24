@@ -174,7 +174,10 @@ internal static class FillChecks
     private static void Lists(RealWindow real, ToolCategory area, string page, string scroll, string host)
     {
         string[] repairs = [.. area.Tools.SelectMany(check => Desk.Current.Repairs.Where(repair => repair.Check == check.Id)).Select(repair => repair.Title)];
-        Fills(real, page + area.Id, scroll, host, own: repairs.Length > 0 ? 2 : 1);
+        int place = repairs.Length > 0 ? 2 : 1;
+        Fills(real, page + area.Id, scroll, host, own: place + 1);
+        // All of its own problems too, however full the page is: a list that ends early reads as if there were no more.
+        Same("Problems: " + string.Join(", ", LinuxSymptoms.Index.In(area.Name).Select(problem => problem.Title)), Groups(real, host)[place].Title + ": " + Shown(place), page + area.Id + " helps with");
         Belongs(real, area, page, host);
         if (area.Id == "Storage") Same("The disk is full, Files can't be saved or opened, A disk or a network folder is missing", string.Join(", ", Problems(real, host).Select(problem => problem.Title)), "the problems on the page of Storage");
         if (area.Id == "Startup") Same("The computer doesn't start properly, It freezes or restarts by itself", string.Join(", ", Problems(real, host).Select(problem => problem.Title)), "the problems on the page of Startup");

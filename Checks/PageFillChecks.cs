@@ -179,9 +179,12 @@ internal static class PageFillChecks
             void Lists(string scroll, string host, string page)
             {
                 bool repairs = WindowsBench.Repairs(area.Id).Count > 0;
-                Fills(window, page + area.Id, scroll, host, repairs ? 2 : 1, sizes);
-                string[] shown = [.. Groups(window, host).Take(repairs ? 2 : 1).SelectMany(group => Find<Button>(group.Cards)).Where(card => card.IsVisible).Select(AutomationProperties.GetName)];
-                Same(page + area.Id + " lists all that it has", string.Join(", ", area.Tools.Select(tool => tool.Title)), string.Join(", ", shown));
+                var problems = WindowsBench.Problems(desk.Desk).In(area.Id);
+                int own = (repairs ? 2 : 1) + (problems.Count > 0 ? 1 : 0);
+                Fills(window, page + area.Id, scroll, host, own, sizes);
+                string[] shown = [.. Groups(window, host).Take(own).SelectMany(group => Find<Button>(group.Cards)).Where(card => card.IsVisible).Select(AutomationProperties.GetName)];
+                // All of its own problems too, however full the page is: a list that ends early reads as if there were no more.
+                Same(page + area.Id + " lists all that it has", string.Join(", ", area.Tools.Select(tool => tool.Title).Concat(problems.Select(problem => problem.Title))), string.Join(", ", shown));
                 Expect(repairs == Groups(window, host).Any(group => group.Title == "Repairs"), page + area.Id + " has a heading for its repairs when it has some.");
                 Belongs(window, desk, page + area.Id, host, area.Id);
                 if (Listed.TryGetValue(area.Id, out string? listed)) Same("the problems on " + page + area.Id, listed, Problems(window, desk, host));
