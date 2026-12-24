@@ -958,7 +958,7 @@
   <sys:String x:Key="Str_Welcome_CaptureInfo">वर्तमान साक्ष्य एकत्र करने के लिए जाँच शुरू करें चुनें, या कोई सहेजा गया कैप्चर या नमूना लोड करें।</sys:String>
   <sys:String x:Key="Str_Welcome_SourceInfo">कोई साक्ष्य लोड नहीं है। जाँच शुरू करें चुनें, सहेजा गया कैप्चर खोलें, या नमूना साक्ष्य लोड करें।</sys:String>
   <sys:String x:Key="Str_Welcome_Findings">अभी कोई निष्कर्ष नहीं। चयनित नैदानिक वर्कफ़्लो पूरा होने के बाद एक रिपोर्ट दिखाई देती है।</sys:String>
-  <sys:String x:Key="Str_Welcome_Status">तैयार। वर्तमान साक्ष्य एकत्र करने के लिए जाँच शुरू करें चुनें।</sys:String>
+  <sys:String x:Key="Str_Welcome_Status">तैयार। इस कंप्यूटर की स्थिति देखने के लिए जाँच शुरू करें चुनें।</sys:String>
   <sys:String x:Key="Str_Mode_DemoScreenshot">डेमो स्क्रीनशॉट / कृत्रिम मशीन</sys:String>
   <sys:String x:Key="Str_Mode_DemoLive">डेमो रन / अन्य टूल लाइव</sys:String>
   <sys:String x:Key="Str_Demo_ScreenshotActive">स्क्रीनशॉट प्रीसेट सक्रिय है। इस दृश्य में गढ़ा हुआ साक्ष्य है और यह केवल-पठन है।</sys:String>
@@ -973,8 +973,8 @@
   <sys:String x:Key="Str_Output_LiveCoverage">लाइव आउटपुट। आप टूल ब्राउज़ कर सकते हैं और पहले की रिपोर्ट निर्यात कर सकते हैं। रोकें वर्तमान सर्विसिंग कमांड की प्रतीक्षा करता है।</sys:String>
   <sys:String x:Key="Str_Repair_WorkflowTip">इस पीसी पर लाइव जाँचें चलाएँ; पुष्ट समस्याओं की वैकल्पिक स्वचालित मरम्मत</sys:String>
   <sys:String x:Key="Str_Language_Changed">भाषा: {0}।</sys:String>
-  <sys:String x:Key="Str_Output_WorkflowCoverage">{0} | {1} जाँचें | {2} मरम्मतें चलाई गईं | {3} मेल खाती रिपोर्ट पंक्तियाँ। केवल जाँचे गए दायरों पर लागू।</sys:String>
-  <sys:String x:Key="Str_Output_CheckedScopes">{0}। केवल जाँचे गए दायरों पर लागू।</sys:String>
+  <sys:String x:Key="Str_Output_WorkflowCoverage">{0} | {1} जाँचें | {2} मरम्मतें चलाई गईं | {3} रिपोर्ट पंक्तियाँ दिखाई गईं। यह केवल उसी के बारे में है जिसकी जाँच की गई।</sys:String>
+  <sys:String x:Key="Str_Output_CheckedScopes">{0}। यह केवल उसी के बारे में है जिसकी जाँच की गई।</sys:String>
   <sys:String x:Key="Str_NativeLab_Name">मरम्मत तत्परता</sys:String>
   <sys:String x:Key="Str_NativeLab_Format">{0}</sys:String>
   <sys:String x:Key="Str_NativeLab_NotYetVerified">अपने जोखिम पर उपयोग करें</sys:String>
@@ -1442,7 +1442,7 @@
   <sys:String x:Key="Str_Workspace_SelectArea">सिस्टम क्षेत्र चुनें</sys:String>
   <sys:String x:Key="Str_Workspace_ReviewArea">इस क्षेत्र की समीक्षा करें</sys:String>
   <sys:String x:Key="Str_Workspace_GuidedHint">चुनें कि समस्या कहाँ दिखाई देती है। चलाने से पहले चयनित निदानों की समीक्षा करें।</sys:String>
-  <sys:String x:Key="Str_Workspace_HistoryHint">इस सत्र के परिणामों की समीक्षा करें या कोई सहेजा गया वर्कफ़्लो खोलें। ऐतिहासिक साक्ष्य वर्तमान स्वास्थ्य स्थापित नहीं करता।</sys:String>
+  <sys:String x:Key="Str_Workspace_HistoryHint">इस सत्र के परिणामों की समीक्षा करें या कोई सहेजा गया वर्कफ़्लो खोलें। परिणाम दिखाते हैं कि जाँच के समय स्थिति कैसी थी, न कि अब कैसी है।</sys:String>
   <sys:String x:Key="Str_Workspace_SessionEmpty">इस सत्र में कोई परिणाम नहीं।</sys:String>
   <sys:String x:Key="Str_Workspace_ReadOnly">केवल-पठन निदान</sys:String>
   <sys:String x:Key="Str_Workspace_Evidence">साक्ष्य और अगले चरण</sys:String>

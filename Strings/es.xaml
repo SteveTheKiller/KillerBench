@@ -951,7 +951,7 @@
   <sys:String x:Key="Str_Welcome_CaptureInfo">Selecciona Iniciar comprobación para recopilar evidencia actual, o carga una captura guardada o una muestra.</sys:String>
   <sys:String x:Key="Str_Welcome_SourceInfo">No hay evidencia cargada. Selecciona Iniciar comprobación, abre una captura guardada o carga evidencia de muestra.</sys:String>
   <sys:String x:Key="Str_Welcome_Findings">Aún no hay hallazgos. Aparece un informe cuando termina el flujo de diagnóstico seleccionado.</sys:String>
-  <sys:String x:Key="Str_Welcome_Status">Listo. Selecciona Iniciar comprobación para recopilar evidencia actual.</sys:String>
+  <sys:String x:Key="Str_Welcome_Status">Listo. Selecciona Iniciar comprobación para ver cómo está este equipo.</sys:String>
   <sys:String x:Key="Str_Mode_DemoScreenshot">CAPTURA DE DEMOSTRACIÓN / EQUIPO SINTÉTICO</sys:String>
   <sys:String x:Key="Str_Mode_DemoLive">EJECUCIÓN DE DEMOSTRACIÓN / OTRAS HERRAMIENTAS EN VIVO</sys:String>
   <sys:String x:Key="Str_Demo_ScreenshotActive">El ajuste de captura de pantalla está activo. Esta vista contiene evidencia ficticia y es de solo lectura.</sys:String>
@@ -966,8 +966,8 @@
   <sys:String x:Key="Str_Output_LiveCoverage">Salida en vivo. Puedes explorar herramientas y exportar informes anteriores. Detener espera al comando de mantenimiento actual.</sys:String>
   <sys:String x:Key="Str_Repair_WorkflowTip">Ejecuta comprobaciones en vivo en este PC; reparación automática opcional de los problemas confirmados</sys:String>
   <sys:String x:Key="Str_Language_Changed">Idioma: {0}.</sys:String>
-  <sys:String x:Key="Str_Output_WorkflowCoverage">{0} | {1} comprobaciones | {2} reparaciones ejecutadas | {3} líneas del informe coincidentes. Solo se aplica a los ámbitos comprobados.</sys:String>
-  <sys:String x:Key="Str_Output_CheckedScopes">{0}. Solo se aplica a los ámbitos comprobados.</sys:String>
+  <sys:String x:Key="Str_Output_WorkflowCoverage">{0} | {1} comprobaciones | {2} reparaciones ejecutadas | {3} líneas del informe mostradas. Esto solo vale para lo que se ha comprobado.</sys:String>
+  <sys:String x:Key="Str_Output_CheckedScopes">{0}. Esto solo vale para lo que se ha comprobado.</sys:String>
   <sys:String x:Key="Str_NativeLab_Name">Estado de validación en el laboratorio nativo</sys:String>
   <sys:String x:Key="Str_NativeLab_Format">Laboratorio nativo: {0}</sys:String>
   <sys:String x:Key="Str_NativeLab_NotYetVerified">Úselo bajo su propia responsabilidad</sys:String>
@@ -1443,7 +1443,7 @@
   <sys:String x:Key="Str_Workspace_SelectArea">Elige un área del sistema</sys:String>
   <sys:String x:Key="Str_Workspace_ReviewArea">Revisar esta área</sys:String>
   <sys:String x:Key="Str_Workspace_GuidedHint">Elige dónde se manifiesta el problema. Revisa las comprobaciones seleccionadas antes de ejecutarlas.</sys:String>
-  <sys:String x:Key="Str_Workspace_HistoryHint">Revisa los resultados de esta sesión o abre un flujo guardado. La evidencia histórica no confirma el estado actual del sistema.</sys:String>
+  <sys:String x:Key="Str_Workspace_HistoryHint">Revisa los resultados de esta sesión o abre un flujo guardado. Los resultados muestran cómo estaba todo al comprobarlo, no cómo está ahora.</sys:String>
   <sys:String x:Key="Str_Workspace_SessionEmpty">No hay resultados en esta sesión.</sys:String>
   <sys:String x:Key="Str_Workspace_ReadOnly">Diagnóstico de solo lectura</sys:String>
   <sys:String x:Key="Str_Workspace_Evidence">Evidencia y próximos pasos</sys:String>

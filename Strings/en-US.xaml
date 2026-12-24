@@ -959,7 +959,7 @@
   <sys:String x:Key="Str_Welcome_CaptureInfo">Select Start check to collect current evidence, or load a saved capture or sample.</sys:String>
   <sys:String x:Key="Str_Welcome_SourceInfo">No evidence loaded. Select Start check, open a saved capture, or load sample evidence.</sys:String>
   <sys:String x:Key="Str_Welcome_Findings">No findings yet. A report appears after the selected diagnostic workflow finishes.</sys:String>
-  <sys:String x:Key="Str_Welcome_Status">Ready. Select Start check to collect current evidence.</sys:String>
+  <sys:String x:Key="Str_Welcome_Status">Ready. Select Start check to see how this computer is doing.</sys:String>
   <sys:String x:Key="Str_Mode_DemoScreenshot">DEMO SCREENSHOT / SYNTHETIC MACHINE</sys:String>
   <sys:String x:Key="Str_Mode_DemoLive">DEMO RUN / OTHER TOOLS LIVE</sys:String>
   <sys:String x:Key="Str_Demo_ScreenshotActive">Screenshot preset is active. This view contains fabricated evidence and is read only.</sys:String>
@@ -974,8 +974,8 @@
   <sys:String x:Key="Str_Output_LiveCoverage">Live output. You can browse tools and export earlier reports. Stop waits for the current servicing command.</sys:String>
   <sys:String x:Key="Str_Repair_WorkflowTip">Run live checks on this PC; optional automatic repair of confirmed issues</sys:String>
   <sys:String x:Key="Str_Language_Changed">Language: {0}.</sys:String>
-  <sys:String x:Key="Str_Output_WorkflowCoverage">{0} | {1} checks | {2} repairs run | {3} matching report lines. Applies only to checked scopes.</sys:String>
-  <sys:String x:Key="Str_Output_CheckedScopes">{0}. Applies only to checked scopes.</sys:String>
+  <sys:String x:Key="Str_Output_WorkflowCoverage">{0} | {1} checks | {2} repairs run | {3} report lines shown. This only covers what was checked.</sys:String>
+  <sys:String x:Key="Str_Output_CheckedScopes">{0}. This only covers what was checked.</sys:String>
   <sys:String x:Key="Str_NativeLab_Name">Repair readiness</sys:String>
   <sys:String x:Key="Str_NativeLab_Format">{0}</sys:String>
   <sys:String x:Key="Str_NativeLab_NotYetVerified">Use at your own risk</sys:String>
@@ -1443,7 +1443,7 @@
   <sys:String x:Key="Str_Workspace_SelectArea">Choose a system area</sys:String>
   <sys:String x:Key="Str_Workspace_ReviewArea">Review this area</sys:String>
   <sys:String x:Key="Str_Workspace_GuidedHint">Choose where the problem appears. Review the selected diagnostics before running them.</sys:String>
-  <sys:String x:Key="Str_Workspace_HistoryHint">Review results from this session or open a saved workflow. Historical evidence does not establish current health.</sys:String>
+  <sys:String x:Key="Str_Workspace_HistoryHint">Review results from this session or open a saved workflow. Results show how things were when they were checked, not how they are now.</sys:String>
   <sys:String x:Key="Str_Workspace_SessionEmpty">No results in this session.</sys:String>
   <sys:String x:Key="Str_Workspace_ReadOnly">Read-only diagnostics</sys:String>
   <sys:String x:Key="Str_Workspace_Evidence">Evidence and next steps</sys:String>

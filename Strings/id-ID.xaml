@@ -958,7 +958,7 @@
   <sys:String x:Key="Str_Welcome_CaptureInfo">Pilih Mulai pemeriksaan untuk mengumpulkan bukti terkini, atau muat tangkapan tersimpan atau contoh.</sys:String>
   <sys:String x:Key="Str_Welcome_SourceInfo">Tidak ada bukti yang dimuat. Pilih Mulai pemeriksaan, buka tangkapan tersimpan, atau muat bukti contoh.</sys:String>
   <sys:String x:Key="Str_Welcome_Findings">Belum ada temuan. Laporan muncul setelah alur kerja diagnostik yang dipilih selesai.</sys:String>
-  <sys:String x:Key="Str_Welcome_Status">Siap. Pilih Mulai pemeriksaan untuk mengumpulkan bukti terkini.</sys:String>
+  <sys:String x:Key="Str_Welcome_Status">Siap. Pilih Mulai pemeriksaan untuk melihat keadaan komputer ini.</sys:String>
   <sys:String x:Key="Str_Mode_DemoScreenshot">Tangkapan layar demo / mesin sintetis</sys:String>
   <sys:String x:Key="Str_Mode_DemoLive">Proses demo / alat lain aktif</sys:String>
   <sys:String x:Key="Str_Demo_ScreenshotActive">Preset tangkapan layar aktif. Tampilan ini berisi bukti rekaan dan bersifat baca-saja.</sys:String>
@@ -973,8 +973,8 @@
   <sys:String x:Key="Str_Output_LiveCoverage">Keluaran langsung. Anda dapat menjelajahi alat dan mengekspor laporan sebelumnya. Berhenti menunggu perintah servis saat ini.</sys:String>
   <sys:String x:Key="Str_Repair_WorkflowTip">Jalankan pemeriksaan langsung di PC ini; perbaikan otomatis opsional untuk masalah yang terkonfirmasi</sys:String>
   <sys:String x:Key="Str_Language_Changed">Bahasa: {0}.</sys:String>
-  <sys:String x:Key="Str_Output_WorkflowCoverage">{0} | {1} pemeriksaan | {2} perbaikan dijalankan | {3} baris laporan yang cocok. Hanya berlaku untuk cakupan yang diperiksa.</sys:String>
-  <sys:String x:Key="Str_Output_CheckedScopes">{0}. Hanya berlaku untuk cakupan yang diperiksa.</sys:String>
+  <sys:String x:Key="Str_Output_WorkflowCoverage">{0} | {1} pemeriksaan | {2} perbaikan dijalankan | {3} baris laporan ditampilkan. Ini hanya mencakup apa yang diperiksa.</sys:String>
+  <sys:String x:Key="Str_Output_CheckedScopes">{0}. Ini hanya mencakup apa yang diperiksa.</sys:String>
   <sys:String x:Key="Str_NativeLab_Name">Kesiapan perbaikan</sys:String>
   <sys:String x:Key="Str_NativeLab_Format">{0}</sys:String>
   <sys:String x:Key="Str_NativeLab_NotYetVerified">Gunakan dengan risiko Anda sendiri</sys:String>
@@ -1442,7 +1442,7 @@
   <sys:String x:Key="Str_Workspace_SelectArea">Pilih area sistem</sys:String>
   <sys:String x:Key="Str_Workspace_ReviewArea">Tinjau area ini</sys:String>
   <sys:String x:Key="Str_Workspace_GuidedHint">Pilih di mana masalah muncul. Tinjau diagnostik yang dipilih sebelum menjalankannya.</sys:String>
-  <sys:String x:Key="Str_Workspace_HistoryHint">Tinjau hasil dari sesi ini atau buka alur kerja tersimpan. Bukti historis tidak menetapkan kesehatan saat ini.</sys:String>
+  <sys:String x:Key="Str_Workspace_HistoryHint">Tinjau hasil dari sesi ini atau buka alur kerja tersimpan. Hasil menunjukkan keadaan saat diperiksa, bukan keadaan sekarang.</sys:String>
   <sys:String x:Key="Str_Workspace_SessionEmpty">Tidak ada hasil di sesi ini.</sys:String>
   <sys:String x:Key="Str_Workspace_ReadOnly">Diagnostik baca-saja</sys:String>
   <sys:String x:Key="Str_Workspace_Evidence">Bukti dan langkah berikutnya</sys:String>

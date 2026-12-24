@@ -951,7 +951,7 @@
   <sys:String x:Key="Str_Welcome_CaptureInfo">„Prüfung starten“ wählen, um aktuelle Nachweise zu sammeln, oder eine gespeicherte Erfassung oder ein Beispiel laden.</sys:String>
   <sys:String x:Key="Str_Welcome_SourceInfo">Keine Nachweise geladen. „Prüfung starten“ wählen, eine gespeicherte Erfassung öffnen oder Beispielnachweise laden.</sys:String>
   <sys:String x:Key="Str_Welcome_Findings">Noch keine Befunde. Ein Bericht erscheint, wenn der ausgewählte Diagnose-Workflow abgeschlossen ist.</sys:String>
-  <sys:String x:Key="Str_Welcome_Status">Bereit. „Prüfung starten“ wählen, um aktuelle Nachweise zu sammeln.</sys:String>
+  <sys:String x:Key="Str_Welcome_Status">Bereit. „Prüfung starten“ wählen, um zu sehen, wie es um diesen Computer steht.</sys:String>
   <sys:String x:Key="Str_Mode_DemoScreenshot">DEMO-SCREENSHOT / SYNTHETISCHER COMPUTER</sys:String>
   <sys:String x:Key="Str_Mode_DemoLive">DEMOLAUF / ANDERE WERKZEUGE LIVE</sys:String>
   <sys:String x:Key="Str_Demo_ScreenshotActive">Die Screenshot-Vorgabe ist aktiv. Diese Ansicht enthält erfundene Nachweise und ist schreibgeschützt.</sys:String>
@@ -966,8 +966,8 @@
   <sys:String x:Key="Str_Output_LiveCoverage">Live-Ausgabe. Sie können Werkzeuge durchsuchen und frühere Berichte exportieren. „Stopp“ wartet auf den aktuellen Wartungsbefehl.</sys:String>
   <sys:String x:Key="Str_Repair_WorkflowTip">Live-Prüfungen auf diesem PC ausführen; optionale automatische Reparatur bestätigter Probleme</sys:String>
   <sys:String x:Key="Str_Language_Changed">Sprache: {0}.</sys:String>
-  <sys:String x:Key="Str_Output_WorkflowCoverage">{0} | {1} Prüfungen | {2} Reparaturen ausgeführt | {3} passende Berichtszeilen. Gilt nur für die geprüften Bereiche.</sys:String>
-  <sys:String x:Key="Str_Output_CheckedScopes">{0}. Gilt nur für die geprüften Bereiche.</sys:String>
+  <sys:String x:Key="Str_Output_WorkflowCoverage">{0} | {1} Prüfungen | {2} Reparaturen ausgeführt | {3} Berichtszeilen angezeigt. Das gilt nur für das, was geprüft wurde.</sys:String>
+  <sys:String x:Key="Str_Output_CheckedScopes">{0}. Das gilt nur für das, was geprüft wurde.</sys:String>
   <sys:String x:Key="Str_NativeLab_Name">Status der Funktionsprüfung im nativen Testlabor</sys:String>
   <sys:String x:Key="Str_NativeLab_Format">Natives Testlabor: {0}</sys:String>
   <sys:String x:Key="Str_NativeLab_NotYetVerified">Verwendung auf eigene Gefahr</sys:String>
@@ -1443,7 +1443,7 @@
   <sys:String x:Key="Str_Workspace_SelectArea">Systembereich auswählen</sys:String>
   <sys:String x:Key="Str_Workspace_ReviewArea">Diesen Bereich prüfen</sys:String>
   <sys:String x:Key="Str_Workspace_GuidedHint">Wählen Sie aus, wo das Problem auftritt. Prüfen Sie die ausgewählten Diagnoseschritte vor dem Start.</sys:String>
-  <sys:String x:Key="Str_Workspace_HistoryHint">Sehen Sie sich die Ergebnisse dieser Sitzung an oder öffnen Sie einen gespeicherten Ablauf. Frühere Nachweise belegen den aktuellen Systemzustand nicht.</sys:String>
+  <sys:String x:Key="Str_Workspace_HistoryHint">Sehen Sie sich die Ergebnisse dieser Sitzung an oder öffnen Sie einen gespeicherten Ablauf. Die Ergebnisse zeigen, wie es bei der Prüfung war, nicht wie es jetzt ist.</sys:String>
   <sys:String x:Key="Str_Workspace_SessionEmpty">Für diese Sitzung liegen keine Ergebnisse vor.</sys:String>
   <sys:String x:Key="Str_Workspace_ReadOnly">Schreibgeschützte Diagnose</sys:String>
   <sys:String x:Key="Str_Workspace_Evidence">Nachweise und nächste Schritte</sys:String>

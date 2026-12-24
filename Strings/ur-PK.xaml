@@ -958,7 +958,7 @@
   <sys:String x:Key="Str_Welcome_CaptureInfo">موجودہ شواہد جمع کرنے کے لیے جانچ شروع کریں منتخب کریں، یا محفوظ شدہ کیپچر یا نمونہ لوڈ کریں۔</sys:String>
   <sys:String x:Key="Str_Welcome_SourceInfo">کوئی شواہد لوڈ نہیں ہیں۔ جانچ شروع کریں منتخب کریں، محفوظ شدہ کیپچر کھولیں، یا نمونہ شواہد لوڈ کریں۔</sys:String>
   <sys:String x:Key="Str_Welcome_Findings">ابھی کوئی نتائج نہیں۔ منتخب تشخیصی ورک فلو ختم ہونے کے بعد رپورٹ ظاہر ہوتی ہے۔</sys:String>
-  <sys:String x:Key="Str_Welcome_Status">تیار۔ موجودہ شواہد جمع کرنے کے لیے جانچ شروع کریں منتخب کریں۔</sys:String>
+  <sys:String x:Key="Str_Welcome_Status">تیار۔ اس کمپیوٹر کی حالت دیکھنے کے لیے جانچ شروع کریں منتخب کریں۔</sys:String>
   <sys:String x:Key="Str_Mode_DemoScreenshot">ڈیمو اسکرین شاٹ / مصنوعی مشین</sys:String>
   <sys:String x:Key="Str_Mode_DemoLive">ڈیمو رن / دیگر ٹولز براہ راست</sys:String>
   <sys:String x:Key="Str_Demo_ScreenshotActive">اسکرین شاٹ پری سیٹ فعال ہے۔ اس منظر میں من گھڑت شواہد ہیں اور یہ صرف پڑھنے کے لیے ہے۔</sys:String>
@@ -973,8 +973,8 @@
   <sys:String x:Key="Str_Output_LiveCoverage">براہ راست آؤٹ پٹ۔ آپ ٹولز براؤز کر سکتے ہیں اور پہلے کی رپورٹس برآمد کر سکتے ہیں۔ روکیں موجودہ سروسنگ کمانڈ کا انتظار کرتا ہے۔</sys:String>
   <sys:String x:Key="Str_Repair_WorkflowTip">اس پی سی پر براہ راست جانچیں چلائیں؛ تصدیق شدہ مسائل کی اختیاری خودکار مرمت</sys:String>
   <sys:String x:Key="Str_Language_Changed">زبان: {0}۔</sys:String>
-  <sys:String x:Key="Str_Output_WorkflowCoverage">{0} | {1} جانچیں | {2} مرمتیں چلیں | {3} مماثل رپورٹ لائنیں۔ صرف جانچے گئے دائروں پر لاگو ہوتا ہے۔</sys:String>
-  <sys:String x:Key="Str_Output_CheckedScopes">{0}۔ صرف جانچے گئے دائروں پر لاگو ہوتا ہے۔</sys:String>
+  <sys:String x:Key="Str_Output_WorkflowCoverage">{0} | {1} جانچیں | {2} مرمتیں چلیں | رپورٹ کی {3} لائنیں دکھائی گئیں۔ یہ صرف اس کے بارے میں ہے جس کی جانچ ہوئی۔</sys:String>
+  <sys:String x:Key="Str_Output_CheckedScopes">{0}۔ یہ صرف اس کے بارے میں ہے جس کی جانچ ہوئی۔</sys:String>
   <sys:String x:Key="Str_NativeLab_Name">مرمت کی تیاری</sys:String>
   <sys:String x:Key="Str_NativeLab_Format">{0}</sys:String>
   <sys:String x:Key="Str_NativeLab_NotYetVerified">اپنی ذمہ داری پر استعمال کریں</sys:String>
@@ -1442,7 +1442,7 @@
   <sys:String x:Key="Str_Workspace_SelectArea">سسٹم کا کوئی حصہ منتخب کریں</sys:String>
   <sys:String x:Key="Str_Workspace_ReviewArea">اس حصے کا جائزہ لیں</sys:String>
   <sys:String x:Key="Str_Workspace_GuidedHint">منتخب کریں کہ مسئلہ کہاں ظاہر ہوتا ہے۔ منتخب تشخیصات چلانے سے پہلے ان کا جائزہ لیں۔</sys:String>
-  <sys:String x:Key="Str_Workspace_HistoryHint">اس سیشن کے نتائج کا جائزہ لیں یا محفوظ شدہ ورک فلو کھولیں۔ تاریخی شواہد موجودہ صحت کو ثابت نہیں کرتے۔</sys:String>
+  <sys:String x:Key="Str_Workspace_HistoryHint">اس سیشن کے نتائج کا جائزہ لیں یا محفوظ شدہ ورک فلو کھولیں۔ نتائج جانچ کے وقت کی حالت دکھاتے ہیں، موجودہ حالت نہیں۔</sys:String>
   <sys:String x:Key="Str_Workspace_SessionEmpty">اس سیشن میں کوئی نتیجہ نہیں۔</sys:String>
   <sys:String x:Key="Str_Workspace_ReadOnly">صرف پڑھنے والی تشخیص</sys:String>
   <sys:String x:Key="Str_Workspace_Evidence">شواہد اور اگلے اقدامات</sys:String>

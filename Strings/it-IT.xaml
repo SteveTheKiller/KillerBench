@@ -951,7 +951,7 @@
   <sys:String x:Key="Str_Welcome_CaptureInfo">Seleziona Avvia controllo per raccogliere prove attuali, oppure carica una cattura salvata o un esempio.</sys:String>
   <sys:String x:Key="Str_Welcome_SourceInfo">Nessuna prova caricata. Seleziona Avvia controllo, apri una cattura salvata o carica prove di esempio.</sys:String>
   <sys:String x:Key="Str_Welcome_Findings">Ancora nessun risultato. Un rapporto appare al termine del flusso di diagnosi selezionato.</sys:String>
-  <sys:String x:Key="Str_Welcome_Status">Pronto. Seleziona Avvia controllo per raccogliere prove attuali.</sys:String>
+  <sys:String x:Key="Str_Welcome_Status">Pronto. Seleziona Avvia controllo per vedere come sta questo computer.</sys:String>
   <sys:String x:Key="Str_Mode_DemoScreenshot">SCREENSHOT DEMO / COMPUTER SINTETICO</sys:String>
   <sys:String x:Key="Str_Mode_DemoLive">ESECUZIONE DEMO / ALTRI STRUMENTI ATTIVI</sys:String>
   <sys:String x:Key="Str_Demo_ScreenshotActive">La preimpostazione screenshot è attiva. Questa vista contiene prove fittizie ed è di sola lettura.</sys:String>
@@ -966,8 +966,8 @@
   <sys:String x:Key="Str_Output_LiveCoverage">Output dal vivo. Puoi esplorare gli strumenti ed esportare rapporti precedenti. Arresta attende il comando di manutenzione in corso.</sys:String>
   <sys:String x:Key="Str_Repair_WorkflowTip">Esegue controlli dal vivo su questo PC; riparazione automatica facoltativa dei problemi confermati</sys:String>
   <sys:String x:Key="Str_Language_Changed">Lingua: {0}.</sys:String>
-  <sys:String x:Key="Str_Output_WorkflowCoverage">{0} | {1} controlli | {2} riparazioni eseguite | {3} righe del rapporto corrispondenti. Si applica solo agli ambiti controllati.</sys:String>
-  <sys:String x:Key="Str_Output_CheckedScopes">{0}. Si applica solo agli ambiti controllati.</sys:String>
+  <sys:String x:Key="Str_Output_WorkflowCoverage">{0} | {1} controlli | {2} riparazioni eseguite | {3} righe del rapporto mostrate. Vale solo per ciò che è stato controllato.</sys:String>
+  <sys:String x:Key="Str_Output_CheckedScopes">{0}. Vale solo per ciò che è stato controllato.</sys:String>
   <sys:String x:Key="Str_NativeLab_Name">Stato di convalida nel laboratorio nativo</sys:String>
   <sys:String x:Key="Str_NativeLab_Format">Laboratorio nativo: {0}</sys:String>
   <sys:String x:Key="Str_NativeLab_NotYetVerified">Usare a proprio rischio</sys:String>
@@ -1443,7 +1443,7 @@
   <sys:String x:Key="Str_Workspace_SelectArea">Scegli un’area del sistema</sys:String>
   <sys:String x:Key="Str_Workspace_ReviewArea">Esamina quest’area</sys:String>
   <sys:String x:Key="Str_Workspace_GuidedHint">Scegli dove si manifesta il problema. Esamina i controlli diagnostici selezionati prima di eseguirli.</sys:String>
-  <sys:String x:Key="Str_Workspace_HistoryHint">Esamina i risultati di questa sessione o apri un flusso salvato. Le prove raccolte in passato non confermano lo stato attuale del sistema.</sys:String>
+  <sys:String x:Key="Str_Workspace_HistoryHint">Esamina i risultati di questa sessione o apri un flusso salvato. I risultati mostrano la situazione al momento del controllo, non quella attuale.</sys:String>
   <sys:String x:Key="Str_Workspace_SessionEmpty">Nessun risultato in questa sessione.</sys:String>
   <sys:String x:Key="Str_Workspace_ReadOnly">Diagnostica in sola lettura</sys:String>
   <sys:String x:Key="Str_Workspace_Evidence">Prove e prossimi passi</sys:String>

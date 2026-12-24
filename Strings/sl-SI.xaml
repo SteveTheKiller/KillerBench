@@ -950,7 +950,7 @@
   <sys:String x:Key="Str_Welcome_CaptureInfo">Izberite Začni preverjanje za zbiranje trenutnih dokazov ali naložite shranjen zajem oziroma primer.</sys:String>
   <sys:String x:Key="Str_Welcome_SourceInfo">Dokazi niso naloženi. Izberite Začni preverjanje, odprite shranjen zajem ali naložite vzorčne dokaze.</sys:String>
   <sys:String x:Key="Str_Welcome_Findings">Ugotovitev še ni. Poročilo se prikaže po koncu izbranega diagnostičnega poteka dela.</sys:String>
-  <sys:String x:Key="Str_Welcome_Status">Pripravljeno. Izberite Začni preverjanje za zbiranje trenutnih dokazov.</sys:String>
+  <sys:String x:Key="Str_Welcome_Status">Pripravljeno. Izberite Začni preverjanje, da vidite, v kakšnem stanju je ta računalnik.</sys:String>
   <sys:String x:Key="Str_Mode_DemoScreenshot">PREDSTAVITVENI POSNETEK / IZMIŠLJEN RAČUNALNIK</sys:String>
   <sys:String x:Key="Str_Mode_DemoLive">PREDSTAVITEV / DRUGA ORODJA DELUJEJO V ŽIVO</sys:String>
   <sys:String x:Key="Str_Demo_ScreenshotActive">Prednastavitev posnetka zaslona je dejavna. Ta pogled vsebuje izmišljene dokaze in je samo za branje.</sys:String>
@@ -965,8 +965,8 @@
   <sys:String x:Key="Str_Output_LiveCoverage">Izpis v živo. Lahko brskate po orodjih in izvažate prejšnja poročila. Ustavi počaka na trenutni ukaz vzdrževanja.</sys:String>
   <sys:String x:Key="Str_Repair_WorkflowTip">Izvedi preverjanja v živo na tem računalniku; izbirno samodejno popravilo potrjenih težav</sys:String>
   <sys:String x:Key="Str_Language_Changed">Jezik: {0}.</sys:String>
-  <sys:String x:Key="Str_Output_WorkflowCoverage">{0} | preverjanja: {1} | izvedena popravila: {2} | ujemajoče se vrstice poročila: {3}. Velja samo za preverjene obsege.</sys:String>
-  <sys:String x:Key="Str_Output_CheckedScopes">{0}. Velja samo za preverjene obsege.</sys:String>
+  <sys:String x:Key="Str_Output_WorkflowCoverage">{0} | preverjanja: {1} | izvedena popravila: {2} | prikazane vrstice poročila: {3}. To velja samo za tisto, kar je bilo preverjeno.</sys:String>
+  <sys:String x:Key="Str_Output_CheckedScopes">{0}. To velja samo za tisto, kar je bilo preverjeno.</sys:String>
   <sys:String x:Key="Str_NativeLab_Name">Stanje preverjanja funkcij v izvornem laboratoriju</sys:String>
   <sys:String x:Key="Str_NativeLab_Format">Izvorni laboratorij: {0}</sys:String>
   <sys:String x:Key="Str_NativeLab_NotYetVerified">Uporaba na lastno odgovornost</sys:String>
@@ -1442,7 +1442,7 @@
   <sys:String x:Key="Str_Workspace_SelectArea">Izberite področje sistema</sys:String>
   <sys:String x:Key="Str_Workspace_ReviewArea">Preglejte to področje</sys:String>
   <sys:String x:Key="Str_Workspace_GuidedHint">Izberite, kje se pojavlja težava. Pred zagonom preglejte izbrana diagnostična preverjanja.</sys:String>
-  <sys:String x:Key="Str_Workspace_HistoryHint">Preglejte rezultate te seje ali odprite shranjen potek. Pretekli dokazi ne potrjujejo trenutnega stanja sistema.</sys:String>
+  <sys:String x:Key="Str_Workspace_HistoryHint">Preglejte rezultate te seje ali odprite shranjen potek. Rezultati kažejo, kako je bilo ob preverjanju, ne kako je zdaj.</sys:String>
   <sys:String x:Key="Str_Workspace_SessionEmpty">V tej seji ni rezultatov.</sys:String>
   <sys:String x:Key="Str_Workspace_ReadOnly">Diagnostika samo za branje</sys:String>
   <sys:String x:Key="Str_Workspace_Evidence">Dokazi in naslednji koraki</sys:String>

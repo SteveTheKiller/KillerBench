@@ -958,7 +958,7 @@
   <sys:String x:Key="Str_Welcome_CaptureInfo">حدد بدء الفحص لجمع الأدلة الحالية، أو حمّل لقطة محفوظة أو عينة.</sys:String>
   <sys:String x:Key="Str_Welcome_SourceInfo">لم يتم تحميل أي أدلة. حدد بدء الفحص، أو افتح لقطة محفوظة، أو حمّل أدلة نموذجية.</sys:String>
   <sys:String x:Key="Str_Welcome_Findings">لا توجد نتائج بعد. يظهر تقرير بعد انتهاء سير عمل التشخيص المحدد.</sys:String>
-  <sys:String x:Key="Str_Welcome_Status">جاهز. حدد بدء الفحص لجمع الأدلة الحالية.</sys:String>
+  <sys:String x:Key="Str_Welcome_Status">جاهز. حدد بدء الفحص لمعرفة حالة هذا الكمبيوتر.</sys:String>
   <sys:String x:Key="Str_Mode_DemoScreenshot">لقطة شاشة تجريبية / جهاز اصطناعي</sys:String>
   <sys:String x:Key="Str_Mode_DemoLive">تشغيل تجريبي / الأدوات الأخرى حية</sys:String>
   <sys:String x:Key="Str_Demo_ScreenshotActive">إعداد لقطة الشاشة المسبق نشط. يحتوي هذا العرض على أدلة مختلقة وهو للقراءة فقط.</sys:String>
@@ -973,8 +973,8 @@
   <sys:String x:Key="Str_Output_LiveCoverage">مخرجات حية. يمكنك تصفح الأدوات وتصدير التقارير السابقة. ينتظر الإيقاف انتهاء أمر الصيانة الحالي.</sys:String>
   <sys:String x:Key="Str_Repair_WorkflowTip">شغّل فحوصات حية على هذا الكمبيوتر، مع إصلاح تلقائي اختياري للمشكلات المؤكدة</sys:String>
   <sys:String x:Key="Str_Language_Changed">اللغة: {0}.</sys:String>
-  <sys:String x:Key="Str_Output_WorkflowCoverage">{0} | {1} من الفحوصات | {2} من الإصلاحات المشغّلة | {3} من أسطر التقرير المطابقة. ينطبق على النطاقات المفحوصة فقط.</sys:String>
-  <sys:String x:Key="Str_Output_CheckedScopes">{0}. ينطبق على النطاقات المفحوصة فقط.</sys:String>
+  <sys:String x:Key="Str_Output_WorkflowCoverage">{0} | {1} من الفحوصات | {2} من الإصلاحات المشغّلة | {3} من أسطر التقرير المعروضة. يشمل هذا ما تم فحصه فقط.</sys:String>
+  <sys:String x:Key="Str_Output_CheckedScopes">{0}. يشمل هذا ما تم فحصه فقط.</sys:String>
   <sys:String x:Key="Str_NativeLab_Name">جاهزية الإصلاح</sys:String>
   <sys:String x:Key="Str_NativeLab_Format">{0}</sys:String>
   <sys:String x:Key="Str_NativeLab_NotYetVerified">استخدمه على مسؤوليتك</sys:String>
@@ -1442,7 +1442,7 @@
   <sys:String x:Key="Str_Workspace_SelectArea">اختر منطقة في النظام</sys:String>
   <sys:String x:Key="Str_Workspace_ReviewArea">مراجعة هذه المنطقة</sys:String>
   <sys:String x:Key="Str_Workspace_GuidedHint">اختر المكان الذي تظهر فيه المشكلة. راجع التشخيصات المحددة قبل تشغيلها.</sys:String>
-  <sys:String x:Key="Str_Workspace_HistoryHint">راجع نتائج هذه الجلسة أو افتح سير عمل محفوظًا. لا تثبت الأدلة التاريخية السلامة الحالية.</sys:String>
+  <sys:String x:Key="Str_Workspace_HistoryHint">راجع نتائج هذه الجلسة أو افتح سير عمل محفوظًا. تُظهر النتائج ما كان عليه الوضع وقت الفحص، وليس الوضع الآن.</sys:String>
   <sys:String x:Key="Str_Workspace_SessionEmpty">لا توجد نتائج في هذه الجلسة.</sys:String>
   <sys:String x:Key="Str_Workspace_ReadOnly">تشخيصات للقراءة فقط</sys:String>
   <sys:String x:Key="Str_Workspace_Evidence">الأدلة والخطوات التالية</sys:String>

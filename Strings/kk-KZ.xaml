@@ -951,7 +951,7 @@
   <sys:String x:Key="Str_Welcome_CaptureInfo">Ағымдағы дәлелді жинау үшін «Тексеруді бастау» түймесін таңдаңыз немесе сақталған түсірілімді не үлгіні жүктеңіз.</sys:String>
   <sys:String x:Key="Str_Welcome_SourceInfo">Дәлел жүктелмеген. «Тексеруді бастау» түймесін таңдаңыз, сақталған түсірілімді ашыңыз немесе үлгі дәлелді жүктеңіз.</sys:String>
   <sys:String x:Key="Str_Welcome_Findings">Әзірге нәтижелер жоқ. Таңдалған диагностикалық жұмыс ағыны аяқталғанда есеп пайда болады.</sys:String>
-  <sys:String x:Key="Str_Welcome_Status">Дайын. Ағымдағы дәлелді жинау үшін «Тексеруді бастау» түймесін таңдаңыз.</sys:String>
+  <sys:String x:Key="Str_Welcome_Status">Дайын. Осы компьютердің күйін көру үшін «Тексеруді бастау» түймесін таңдаңыз.</sys:String>
   <sys:String x:Key="Str_Mode_DemoScreenshot">ДЕМО СКРИНШОТ / СИНТЕТИКАЛЫҚ КОМПЬЮТЕР</sys:String>
   <sys:String x:Key="Str_Mode_DemoLive">ДЕМО ІСКЕ ҚОСУ / БАСҚА ҚҰРАЛДАР НАҚТЫ</sys:String>
   <sys:String x:Key="Str_Demo_ScreenshotActive">Скриншот алдын ала орнатуы белсенді. Бұл көрініс ойдан шығарылған дәлелден тұрады және тек оқуға арналған.</sys:String>
@@ -966,8 +966,8 @@
   <sys:String x:Key="Str_Output_LiveCoverage">Нақты шығыс. Құралдарды шолуға және бұрынғы есептерді экспорттауға болады. «Тоқтату» ағымдағы қызмет көрсету пәрменін күтеді.</sys:String>
   <sys:String x:Key="Str_Repair_WorkflowTip">Осы компьютерде нақты тексерулерді іске қосу; расталған мәселелерді қосымша автоматты жөндеу</sys:String>
   <sys:String x:Key="Str_Language_Changed">Тіл: {0}.</sys:String>
-  <sys:String x:Key="Str_Output_WorkflowCoverage">{0} | {1} тексеру | {2} жөндеу орындалды | есептің сәйкес {3} жолы. Тек тексерілген аумақтарға қатысты.</sys:String>
-  <sys:String x:Key="Str_Output_CheckedScopes">{0}. Тек тексерілген аумақтарға қатысты.</sys:String>
+  <sys:String x:Key="Str_Output_WorkflowCoverage">{0} | {1} тексеру | {2} жөндеу орындалды | есептің {3} жолы көрсетілді. Бұл тек тексерілген нәрселерге қатысты.</sys:String>
+  <sys:String x:Key="Str_Output_CheckedScopes">{0}. Бұл тек тексерілген нәрселерге қатысты.</sys:String>
   <sys:String x:Key="Str_NativeLab_Name">Нативті зертханада мүмкіндіктерді тексеру күйі</sys:String>
   <sys:String x:Key="Str_NativeLab_Format">Нативті зертхана: {0}</sys:String>
   <sys:String x:Key="Str_NativeLab_NotYetVerified">Өз жауапкершілігіңізбен пайдаланыңыз</sys:String>
@@ -1443,7 +1443,7 @@
   <sys:String x:Key="Str_Workspace_SelectArea">Жүйе аймағын таңдаңыз</sys:String>
   <sys:String x:Key="Str_Workspace_ReviewArea">Осы аймақты қарау</sys:String>
   <sys:String x:Key="Str_Workspace_GuidedHint">Мәселе байқалатын аймақты таңдаңыз. Таңдалған диагностикалық тексерулерді іске қоспас бұрын қарап шығыңыз.</sys:String>
-  <sys:String x:Key="Str_Workspace_HistoryHint">Осы сеанстың нәтижелерін қарап шығыңыз немесе сақталған жұмыс процесін ашыңыз. Бұрынғы дәлелдер жүйенің қазіргі күйін растамайды.</sys:String>
+  <sys:String x:Key="Str_Workspace_HistoryHint">Осы сеанстың нәтижелерін қарап шығыңыз немесе сақталған жұмыс процесін ашыңыз. Нәтижелер қазіргі күйді емес, тексеру кезіндегі күйді көрсетеді.</sys:String>
   <sys:String x:Key="Str_Workspace_SessionEmpty">Бұл сеанста нәтиже жоқ.</sys:String>
   <sys:String x:Key="Str_Workspace_ReadOnly">Тек оқуға арналған диагностика</sys:String>
   <sys:String x:Key="Str_Workspace_Evidence">Дәлелдер және келесі қадамдар</sys:String>

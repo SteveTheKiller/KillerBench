@@ -951,7 +951,7 @@
   <sys:String x:Key="Str_Welcome_CaptureInfo">Выберите «Начать проверку», чтобы собрать текущие доказательства, или загрузите сохранённый захват или пример.</sys:String>
   <sys:String x:Key="Str_Welcome_SourceInfo">Доказательства не загружены. Выберите «Начать проверку», откройте сохранённый захват или загрузите пример доказательств.</sys:String>
   <sys:String x:Key="Str_Welcome_Findings">Результатов пока нет. Отчёт появится после завершения выбранного диагностического процесса.</sys:String>
-  <sys:String x:Key="Str_Welcome_Status">Готово. Выберите «Начать проверку», чтобы собрать текущие доказательства.</sys:String>
+  <sys:String x:Key="Str_Welcome_Status">Готово. Выберите «Начать проверку», чтобы узнать, в каком состоянии этот компьютер.</sys:String>
   <sys:String x:Key="Str_Mode_DemoScreenshot">ДЕМО-СНИМОК / СИНТЕТИЧЕСКИЙ КОМПЬЮТЕР</sys:String>
   <sys:String x:Key="Str_Mode_DemoLive">ДЕМО-ЗАПУСК / ДРУГИЕ ИНСТРУМЕНТЫ РАБОТАЮТ</sys:String>
   <sys:String x:Key="Str_Demo_ScreenshotActive">Активна предустановка снимка экрана. Это представление содержит вымышленные доказательства и доступно только для чтения.</sys:String>
@@ -966,8 +966,8 @@
   <sys:String x:Key="Str_Output_LiveCoverage">Вывод в реальном времени. Можно просматривать инструменты и экспортировать прежние отчёты. «Остановить» ждёт завершения текущей команды обслуживания.</sys:String>
   <sys:String x:Key="Str_Repair_WorkflowTip">Запустить проверки на этом ПК; необязательное автоматическое исправление подтверждённых проблем</sys:String>
   <sys:String x:Key="Str_Language_Changed">Язык: {0}.</sys:String>
-  <sys:String x:Key="Str_Output_WorkflowCoverage">{0} | проверок: {1} | выполнено исправлений: {2} | совпадающих строк отчёта: {3}. Относится только к проверенным областям.</sys:String>
-  <sys:String x:Key="Str_Output_CheckedScopes">{0}. Относится только к проверенным областям.</sys:String>
+  <sys:String x:Key="Str_Output_WorkflowCoverage">{0} | проверок: {1} | выполнено исправлений: {2} | показано строк отчёта: {3}. Это относится только к тому, что было проверено.</sys:String>
+  <sys:String x:Key="Str_Output_CheckedScopes">{0}. Это относится только к тому, что было проверено.</sys:String>
   <sys:String x:Key="Str_NativeLab_Name">Состояние проверки функций в нативной лаборатории</sys:String>
   <sys:String x:Key="Str_NativeLab_Format">Нативная лаборатория: {0}</sys:String>
   <sys:String x:Key="Str_NativeLab_NotYetVerified">Используйте на свой страх и риск</sys:String>
@@ -1443,7 +1443,7 @@
   <sys:String x:Key="Str_Workspace_SelectArea">Выберите область системы</sys:String>
   <sys:String x:Key="Str_Workspace_ReviewArea">Просмотреть эту область</sys:String>
   <sys:String x:Key="Str_Workspace_GuidedHint">Выберите область, в которой проявляется проблема. Просмотрите выбранные диагностические проверки перед запуском.</sys:String>
-  <sys:String x:Key="Str_Workspace_HistoryHint">Просмотрите результаты этого сеанса или откройте сохранённый процесс. Данные прошлых проверок не подтверждают текущее состояние системы.</sys:String>
+  <sys:String x:Key="Str_Workspace_HistoryHint">Просмотрите результаты этого сеанса или откройте сохранённый процесс. Результаты показывают, как всё было во время проверки, а не как обстоит дело сейчас.</sys:String>
   <sys:String x:Key="Str_Workspace_SessionEmpty">В этом сеансе нет результатов.</sys:String>
   <sys:String x:Key="Str_Workspace_ReadOnly">Диагностика только для чтения</sys:String>
   <sys:String x:Key="Str_Workspace_Evidence">Диагностические данные и дальнейшие действия</sys:String>

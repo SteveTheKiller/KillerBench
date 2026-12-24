@@ -950,7 +950,7 @@
   <sys:String x:Key="Str_Welcome_CaptureInfo">Velg Start kontroll for å samle inn gjeldende bevis, eller last inn et lagret opptak eller et eksempel.</sys:String>
   <sys:String x:Key="Str_Welcome_SourceInfo">Ingen bevis lastet inn. Velg Start kontroll, åpne et lagret opptak eller last inn eksempelbevis.</sys:String>
   <sys:String x:Key="Str_Welcome_Findings">Ingen funn ennå. En rapport vises når den valgte diagnosearbeidsflyten er ferdig.</sys:String>
-  <sys:String x:Key="Str_Welcome_Status">Klar. Velg Start kontroll for å samle inn gjeldende bevis.</sys:String>
+  <sys:String x:Key="Str_Welcome_Status">Klar. Velg Start kontroll for å se hvordan det står til med denne datamaskinen.</sys:String>
   <sys:String x:Key="Str_Mode_DemoScreenshot">DEMOSKJERMBILDE / SYNTETISK MASKIN</sys:String>
   <sys:String x:Key="Str_Mode_DemoLive">DEMOKJØRING / ANDRE VERKTØY LIVE</sys:String>
   <sys:String x:Key="Str_Demo_ScreenshotActive">Skjermbildeforhåndsinnstillingen er aktiv. Denne visningen inneholder oppdiktede bevis og er skrivebeskyttet.</sys:String>
@@ -965,8 +965,8 @@
   <sys:String x:Key="Str_Output_LiveCoverage">Live utdata. Du kan bla gjennom verktøy og eksportere tidligere rapporter. Stopp venter på den gjeldende vedlikeholdskommandoen.</sys:String>
   <sys:String x:Key="Str_Repair_WorkflowTip">Kjør live kontroller på denne PC-en; valgfri automatisk reparasjon av bekreftede problemer</sys:String>
   <sys:String x:Key="Str_Language_Changed">Språk: {0}.</sys:String>
-  <sys:String x:Key="Str_Output_WorkflowCoverage">{0} | {1} kontroller | {2} reparasjoner kjørt | {3} samsvarende rapportlinjer. Gjelder bare de kontrollerte områdene.</sys:String>
-  <sys:String x:Key="Str_Output_CheckedScopes">{0}. Gjelder bare de kontrollerte områdene.</sys:String>
+  <sys:String x:Key="Str_Output_WorkflowCoverage">{0} | {1} kontroller | {2} reparasjoner kjørt | {3} rapportlinjer vist. Dette gjelder bare det som ble kontrollert.</sys:String>
+  <sys:String x:Key="Str_Output_CheckedScopes">{0}. Dette gjelder bare det som ble kontrollert.</sys:String>
   <sys:String x:Key="Str_NativeLab_Name">Status for funksjonskontroll i det native testmiljøet</sys:String>
   <sys:String x:Key="Str_NativeLab_Format">Nativt testmiljø: {0}</sys:String>
   <sys:String x:Key="Str_NativeLab_NotYetVerified">Bruk på eget ansvar</sys:String>
@@ -1442,7 +1442,7 @@
   <sys:String x:Key="Str_Workspace_SelectArea">Velg et systemområde</sys:String>
   <sys:String x:Key="Str_Workspace_ReviewArea">Se gjennom dette området</sys:String>
   <sys:String x:Key="Str_Workspace_GuidedHint">Velg hvor problemet viser seg. Gå gjennom de valgte diagnosekontrollene før du kjører dem.</sys:String>
-  <sys:String x:Key="Str_Workspace_HistoryHint">Se gjennom resultatene fra denne økten, eller åpne en lagret arbeidsflyt. Tidligere bevis fastslår ikke systemets nåværende tilstand.</sys:String>
+  <sys:String x:Key="Str_Workspace_HistoryHint">Se gjennom resultatene fra denne økten, eller åpne en lagret arbeidsflyt. Resultatene viser hvordan det var da det ble kontrollert, ikke hvordan det er nå.</sys:String>
   <sys:String x:Key="Str_Workspace_SessionEmpty">Ingen resultater i denne økten.</sys:String>
   <sys:String x:Key="Str_Workspace_ReadOnly">Skrivebeskyttet diagnostikk</sys:String>
   <sys:String x:Key="Str_Workspace_Evidence">Bevis og neste steg</sys:String>

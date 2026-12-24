@@ -951,7 +951,7 @@
   <sys:String x:Key="Str_Welcome_CaptureInfo">Güncel kanıt toplamak için Denetimi başlat'ı seçin veya kayıtlı bir yakalamayı ya da örneği yükleyin.</sys:String>
   <sys:String x:Key="Str_Welcome_SourceInfo">Kanıt yüklenmedi. Denetimi başlat'ı seçin, kayıtlı bir yakalamayı açın veya örnek kanıt yükleyin.</sys:String>
   <sys:String x:Key="Str_Welcome_Findings">Henüz bulgu yok. Seçili tanılama iş akışı bittiğinde bir rapor görünür.</sys:String>
-  <sys:String x:Key="Str_Welcome_Status">Hazır. Güncel kanıt toplamak için Denetimi başlat'ı seçin.</sys:String>
+  <sys:String x:Key="Str_Welcome_Status">Hazır. Bu bilgisayarın durumunu görmek için Denetimi başlat'ı seçin.</sys:String>
   <sys:String x:Key="Str_Mode_DemoScreenshot">TANITIM EKRAN GÖRÜNTÜSÜ / YAPAY MAKİNE</sys:String>
   <sys:String x:Key="Str_Mode_DemoLive">TANITIM ÇALIŞTIRMASI / DİĞER ARAÇLAR CANLI</sys:String>
   <sys:String x:Key="Str_Demo_ScreenshotActive">Ekran görüntüsü ön ayarı etkin. Bu görünüm uydurma kanıt içerir ve salt okunurdur.</sys:String>
@@ -966,8 +966,8 @@
   <sys:String x:Key="Str_Output_LiveCoverage">Canlı çıktı. Araçlara göz atabilir ve önceki raporları dışa aktarabilirsiniz. Durdur, geçerli bakım komutunu bekler.</sys:String>
   <sys:String x:Key="Str_Repair_WorkflowTip">Bu PC'de canlı denetimler çalıştırır; onaylanan sorunların isteğe bağlı otomatik onarımı</sys:String>
   <sys:String x:Key="Str_Language_Changed">Dil: {0}.</sys:String>
-  <sys:String x:Key="Str_Output_WorkflowCoverage">{0} | {1} denetim | {2} onarım çalıştırıldı | {3} eşleşen rapor satırı. Yalnızca denetlenen kapsamlar için geçerlidir.</sys:String>
-  <sys:String x:Key="Str_Output_CheckedScopes">{0}. Yalnızca denetlenen kapsamlar için geçerlidir.</sys:String>
+  <sys:String x:Key="Str_Output_WorkflowCoverage">{0} | {1} denetim | {2} onarım çalıştırıldı | {3} rapor satırı gösteriliyor. Bu yalnızca denetlenenler için geçerlidir.</sys:String>
+  <sys:String x:Key="Str_Output_CheckedScopes">{0}. Bu yalnızca denetlenenler için geçerlidir.</sys:String>
   <sys:String x:Key="Str_NativeLab_Name">Yerel laboratuvar yetenek doğrulama durumu</sys:String>
   <sys:String x:Key="Str_NativeLab_Format">Yerel laboratuvar: {0}</sys:String>
   <sys:String x:Key="Str_NativeLab_NotYetVerified">Kendi sorumluluğunuzda kullanın</sys:String>
@@ -1443,7 +1443,7 @@
   <sys:String x:Key="Str_Workspace_SelectArea">Bir sistem alanı seçin</sys:String>
   <sys:String x:Key="Str_Workspace_ReviewArea">Bu alanı incele</sys:String>
   <sys:String x:Key="Str_Workspace_GuidedHint">Sorunun görüldüğü alanı seçin. Seçili tanılama denetimlerini çalıştırmadan önce gözden geçirin.</sys:String>
-  <sys:String x:Key="Str_Workspace_HistoryHint">Bu oturumun sonuçlarını inceleyin veya kayıtlı bir iş akışını açın. Geçmişe ait kanıtlar sistemin şu anki durumunu doğrulamaz.</sys:String>
+  <sys:String x:Key="Str_Workspace_HistoryHint">Bu oturumun sonuçlarını inceleyin veya kayıtlı bir iş akışını açın. Sonuçlar şu anki durumu değil, denetim sırasındaki durumu gösterir.</sys:String>
   <sys:String x:Key="Str_Workspace_SessionEmpty">Bu oturumda sonuç yok.</sys:String>
   <sys:String x:Key="Str_Workspace_ReadOnly">Salt okunur tanılama</sys:String>
   <sys:String x:Key="Str_Workspace_Evidence">Kanıtlar ve sonraki adımlar</sys:String>

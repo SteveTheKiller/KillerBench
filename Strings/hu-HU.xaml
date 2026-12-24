@@ -951,7 +951,7 @@
   <sys:String x:Key="Str_Welcome_CaptureInfo">Az aktuális bizonyíték gyűjtéséhez válassza az Ellenőrzés indítása lehetőséget, vagy töltsön be egy mentett rögzítést vagy mintát.</sys:String>
   <sys:String x:Key="Str_Welcome_SourceInfo">Nincs betöltött bizonyíték. Válassza az Ellenőrzés indítása lehetőséget, nyisson meg egy mentett rögzítést, vagy töltsön be mintabizonyítékot.</sys:String>
   <sys:String x:Key="Str_Welcome_Findings">Még nincsenek megállapítások. A kiválasztott diagnosztikai munkafolyamat végén megjelenik egy jelentés.</sys:String>
-  <sys:String x:Key="Str_Welcome_Status">Kész. Az aktuális bizonyíték gyűjtéséhez válassza az Ellenőrzés indítása lehetőséget.</sys:String>
+  <sys:String x:Key="Str_Welcome_Status">Kész. A számítógép állapotának megtekintéséhez válassza az Ellenőrzés indítása lehetőséget.</sys:String>
   <sys:String x:Key="Str_Mode_DemoScreenshot">BEMUTATÓ KÉPERNYŐKÉP / SZINTETIKUS GÉP</sys:String>
   <sys:String x:Key="Str_Mode_DemoLive">BEMUTATÓ FUTTATÁS / TÖBBI ESZKÖZ ÉLŐBEN</sys:String>
   <sys:String x:Key="Str_Demo_ScreenshotActive">A képernyőkép-előbeállítás aktív. Ez a nézet kitalált bizonyítékot tartalmaz, és csak olvasható.</sys:String>
@@ -966,8 +966,8 @@
   <sys:String x:Key="Str_Output_LiveCoverage">Élő kimenet. Böngészhet az eszközök között, és exportálhat korábbi jelentéseket. A Leállítás megvárja az aktuális karbantartási parancsot.</sys:String>
   <sys:String x:Key="Str_Repair_WorkflowTip">Élő ellenőrzések futtatása ezen a PC-n; a megerősített problémák opcionális automatikus javítása</sys:String>
   <sys:String x:Key="Str_Language_Changed">Nyelv: {0}.</sys:String>
-  <sys:String x:Key="Str_Output_WorkflowCoverage">{0} | {1} ellenőrzés | {2} lefuttatott javítás | {3} egyező jelentéssor. Csak az ellenőrzött területekre vonatkozik.</sys:String>
-  <sys:String x:Key="Str_Output_CheckedScopes">{0}. Csak az ellenőrzött területekre vonatkozik.</sys:String>
+  <sys:String x:Key="Str_Output_WorkflowCoverage">{0} | {1} ellenőrzés | {2} lefuttatott javítás | {3} megjelenített jelentéssor. Ez csak arra vonatkozik, amit a program ellenőrzött.</sys:String>
+  <sys:String x:Key="Str_Output_CheckedScopes">{0}. Ez csak arra vonatkozik, amit a program ellenőrzött.</sys:String>
   <sys:String x:Key="Str_NativeLab_Name">A natív laboratóriumi ellenőrzés állapota</sys:String>
   <sys:String x:Key="Str_NativeLab_Format">Natív labor: {0}</sys:String>
   <sys:String x:Key="Str_NativeLab_NotYetVerified">Saját felelősségre használja</sys:String>
@@ -1443,7 +1443,7 @@
   <sys:String x:Key="Str_Workspace_SelectArea">Válasszon rendszerterületet</sys:String>
   <sys:String x:Key="Str_Workspace_ReviewArea">Terület áttekintése</sys:String>
   <sys:String x:Key="Str_Workspace_GuidedHint">Válassza ki, hol jelentkezik a probléma. Futtatás előtt tekintse át a kiválasztott diagnosztikai ellenőrzéseket.</sys:String>
-  <sys:String x:Key="Str_Workspace_HistoryHint">Tekintse át a munkamenet eredményeit, vagy nyisson meg egy mentett munkafolyamatot. A korábbi bizonyítékok nem igazolják a rendszer aktuális állapotát.</sys:String>
+  <sys:String x:Key="Str_Workspace_HistoryHint">Tekintse át a munkamenet eredményeit, vagy nyisson meg egy mentett munkafolyamatot. Az eredmények az ellenőrzéskori állapotot mutatják, nem a mostanit.</sys:String>
   <sys:String x:Key="Str_Workspace_SessionEmpty">Ebben a munkamenetben nincsenek eredmények.</sys:String>
   <sys:String x:Key="Str_Workspace_ReadOnly">Csak olvasási diagnosztika</sys:String>
   <sys:String x:Key="Str_Workspace_Evidence">Bizonyítékok és következő lépések</sys:String>

@@ -958,7 +958,7 @@
   <sys:String x:Key="Str_Welcome_CaptureInfo">יש ללחוץ על התחלת בדיקה כדי לאסוף ראיות עדכניות, או לטעון לכידה שמורה או דוגמה.</sys:String>
   <sys:String x:Key="Str_Welcome_SourceInfo">לא נטענו ראיות. יש ללחוץ על התחלת בדיקה, לפתוח לכידה שמורה או לטעון ראיות לדוגמה.</sys:String>
   <sys:String x:Key="Str_Welcome_Findings">אין עדיין ממצאים. דוח מופיע לאחר שתהליך האבחון שנבחר מסתיים.</sys:String>
-  <sys:String x:Key="Str_Welcome_Status">מוכן. יש ללחוץ על התחלת בדיקה כדי לאסוף ראיות עדכניות.</sys:String>
+  <sys:String x:Key="Str_Welcome_Status">מוכן. יש ללחוץ על התחלת בדיקה כדי לראות מה מצב המחשב.</sys:String>
   <sys:String x:Key="Str_Mode_DemoScreenshot">צילום מסך הדגמה / מחשב סינתטי</sys:String>
   <sys:String x:Key="Str_Mode_DemoLive">הרצת הדגמה / שאר הכלים פועלים בפועל</sys:String>
   <sys:String x:Key="Str_Demo_ScreenshotActive">הגדרת צילום המסך פעילה. התצוגה הזו מכילה ראיות מפוברקות והיא לקריאה בלבד.</sys:String>
@@ -973,8 +973,8 @@
   <sys:String x:Key="Str_Output_LiveCoverage">פלט חי. אפשר לעיין בכלים ולייצא דוחות קודמים. העצירה ממתינה לפקודת התחזוקה הנוכחית.</sys:String>
   <sys:String x:Key="Str_Repair_WorkflowTip">הפעלת בדיקות חיות במחשב הזה; תיקון אוטומטי אופציונלי של בעיות מאושרות</sys:String>
   <sys:String x:Key="Str_Language_Changed">שפה: {0}.</sys:String>
-  <sys:String x:Key="Str_Output_WorkflowCoverage">{0} | {1} בדיקות | {2} תיקונים הופעלו | {3} שורות דוח תואמות. חל על היקפים שנבדקו בלבד.</sys:String>
-  <sys:String x:Key="Str_Output_CheckedScopes">{0}. חל על היקפים שנבדקו בלבד.</sys:String>
+  <sys:String x:Key="Str_Output_WorkflowCoverage">{0} | {1} בדיקות | {2} תיקונים הופעלו | {3} שורות דוח מוצגות. זה נוגע רק למה שנבדק.</sys:String>
+  <sys:String x:Key="Str_Output_CheckedScopes">{0}. זה נוגע רק למה שנבדק.</sys:String>
   <sys:String x:Key="Str_NativeLab_Name">מוכנות לתיקון</sys:String>
   <sys:String x:Key="Str_NativeLab_Format">{0}</sys:String>
   <sys:String x:Key="Str_NativeLab_NotYetVerified">השימוש באחריותך בלבד</sys:String>
@@ -1442,7 +1442,7 @@
   <sys:String x:Key="Str_Workspace_SelectArea">בחירת תחום במערכת</sys:String>
   <sys:String x:Key="Str_Workspace_ReviewArea">סקירת התחום הזה</sys:String>
   <sys:String x:Key="Str_Workspace_GuidedHint">יש לבחור היכן הבעיה מופיעה. יש לסקור את האבחונים שנבחרו לפני הפעלתם.</sys:String>
-  <sys:String x:Key="Str_Workspace_HistoryHint">יש לסקור תוצאות מההפעלה הזו או לפתוח תהליך עבודה שמור. ראיות היסטוריות אינן קובעות את התקינות הנוכחית.</sys:String>
+  <sys:String x:Key="Str_Workspace_HistoryHint">יש לסקור תוצאות מההפעלה הזו או לפתוח תהליך עבודה שמור. התוצאות מראות מה היה המצב בזמן הבדיקה, לא מה המצב עכשיו.</sys:String>
   <sys:String x:Key="Str_Workspace_SessionEmpty">אין תוצאות בהפעלה הזו.</sys:String>
   <sys:String x:Key="Str_Workspace_ReadOnly">אבחונים לקריאה בלבד</sys:String>
   <sys:String x:Key="Str_Workspace_Evidence">ראיות והצעדים הבאים</sys:String>

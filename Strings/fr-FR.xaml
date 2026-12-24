@@ -951,7 +951,7 @@
   <sys:String x:Key="Str_Welcome_CaptureInfo">Sélectionnez Lancer la vérification pour collecter des preuves actuelles, ou chargez une capture enregistrée ou un exemple.</sys:String>
   <sys:String x:Key="Str_Welcome_SourceInfo">Aucune preuve chargée. Sélectionnez Lancer la vérification, ouvrez une capture enregistrée ou chargez des preuves d'exemple.</sys:String>
   <sys:String x:Key="Str_Welcome_Findings">Aucun constat pour l'instant. Un rapport apparaît à la fin du flux de diagnostic sélectionné.</sys:String>
-  <sys:String x:Key="Str_Welcome_Status">Prêt. Sélectionnez Lancer la vérification pour collecter des preuves actuelles.</sys:String>
+  <sys:String x:Key="Str_Welcome_Status">Prêt. Sélectionnez Lancer la vérification pour voir l’état de cet ordinateur.</sys:String>
   <sys:String x:Key="Str_Mode_DemoScreenshot">CAPTURE DE DÉMONSTRATION / MACHINE SYNTHÉTIQUE</sys:String>
   <sys:String x:Key="Str_Mode_DemoLive">EXÉCUTION DE DÉMONSTRATION / AUTRES OUTILS EN DIRECT</sys:String>
   <sys:String x:Key="Str_Demo_ScreenshotActive">Le préréglage de capture d'écran est actif. Cette vue contient des preuves fictives et est en lecture seule.</sys:String>
@@ -966,8 +966,8 @@
   <sys:String x:Key="Str_Output_LiveCoverage">Sortie en direct. Vous pouvez parcourir les outils et exporter des rapports antérieurs. Arrêter attend la commande de maintenance en cours.</sys:String>
   <sys:String x:Key="Str_Repair_WorkflowTip">Exécuter des vérifications en direct sur ce PC ; réparation automatique facultative des problèmes confirmés</sys:String>
   <sys:String x:Key="Str_Language_Changed">Langue : {0}.</sys:String>
-  <sys:String x:Key="Str_Output_WorkflowCoverage">{0} | {1} vérifications | {2} réparations exécutées | {3} lignes de rapport correspondantes. S’applique uniquement aux périmètres vérifiés.</sys:String>
-  <sys:String x:Key="Str_Output_CheckedScopes">{0}. S’applique uniquement aux périmètres vérifiés.</sys:String>
+  <sys:String x:Key="Str_Output_WorkflowCoverage">{0} | {1} vérifications | {2} réparations exécutées | {3} lignes de rapport affichées. Cela ne concerne que ce qui a été vérifié.</sys:String>
+  <sys:String x:Key="Str_Output_CheckedScopes">{0}. Cela ne concerne que ce qui a été vérifié.</sys:String>
   <sys:String x:Key="Str_NativeLab_Name">État de validation dans le laboratoire natif</sys:String>
   <sys:String x:Key="Str_NativeLab_Format">Laboratoire natif : {0}</sys:String>
   <sys:String x:Key="Str_NativeLab_NotYetVerified">Utilisation à vos risques et périls</sys:String>
@@ -1443,7 +1443,7 @@
   <sys:String x:Key="Str_Workspace_SelectArea">Choisissez une zone du système</sys:String>
   <sys:String x:Key="Str_Workspace_ReviewArea">Examiner cette zone</sys:String>
   <sys:String x:Key="Str_Workspace_GuidedHint">Choisissez où le problème se manifeste. Passez en revue les contrôles sélectionnés avant de les lancer.</sys:String>
-  <sys:String x:Key="Str_Workspace_HistoryHint">Consultez les résultats de cette session ou ouvrez un flux de travail enregistré. Les preuves recueillies précédemment ne permettent pas d’établir l’état actuel du système.</sys:String>
+  <sys:String x:Key="Str_Workspace_HistoryHint">Consultez les résultats de cette session ou ouvrez un flux de travail enregistré. Les résultats montrent la situation au moment de la vérification, pas la situation actuelle.</sys:String>
   <sys:String x:Key="Str_Workspace_SessionEmpty">Aucun résultat dans cette session.</sys:String>
   <sys:String x:Key="Str_Workspace_ReadOnly">Diagnostic en lecture seule</sys:String>
   <sys:String x:Key="Str_Workspace_Evidence">Preuves et prochaines étapes</sys:String>

@@ -951,7 +951,7 @@
   <sys:String x:Key="Str_Welcome_CaptureInfo">Vyberte Spustit kontrolu pro shromáždění aktuálních důkazů nebo načtěte uložený záznam či ukázku.</sys:String>
   <sys:String x:Key="Str_Welcome_SourceInfo">Nejsou načteny žádné důkazy. Vyberte Spustit kontrolu, otevřete uložený záznam nebo načtěte ukázkové důkazy.</sys:String>
   <sys:String x:Key="Str_Welcome_Findings">Zatím žádná zjištění. Zpráva se zobrazí po dokončení vybraného diagnostického postupu.</sys:String>
-  <sys:String x:Key="Str_Welcome_Status">Připraveno. Vyberte Spustit kontrolu pro shromáždění aktuálních důkazů.</sys:String>
+  <sys:String x:Key="Str_Welcome_Status">Připraveno. Vyberte Spustit kontrolu a uvidíte, jak na tom tento počítač je.</sys:String>
   <sys:String x:Key="Str_Mode_DemoScreenshot">UKÁZKOVÝ SNÍMEK / SYNTETICKÝ POČÍTAČ</sys:String>
   <sys:String x:Key="Str_Mode_DemoLive">UKÁZKOVÝ BĚH / OSTATNÍ NÁSTROJE ŽIVĚ</sys:String>
   <sys:String x:Key="Str_Demo_ScreenshotActive">Je aktivní předvolba snímku obrazovky. Toto zobrazení obsahuje smyšlené důkazy a je pouze pro čtení.</sys:String>
@@ -966,8 +966,8 @@
   <sys:String x:Key="Str_Output_LiveCoverage">Živý výstup. Můžete procházet nástroje a exportovat dřívější zprávy. Zastavit čeká na aktuální příkaz údržby.</sys:String>
   <sys:String x:Key="Str_Repair_WorkflowTip">Spustit živé kontroly na tomto počítači; volitelná automatická oprava potvrzených problémů</sys:String>
   <sys:String x:Key="Str_Language_Changed">Jazyk: {0}.</sys:String>
-  <sys:String x:Key="Str_Output_WorkflowCoverage">{0} | kontroly: {1} | spuštěné opravy: {2} | odpovídající řádky přehledu: {3}. Platí jen pro zkontrolované oblasti.</sys:String>
-  <sys:String x:Key="Str_Output_CheckedScopes">{0}. Platí jen pro zkontrolované oblasti.</sys:String>
+  <sys:String x:Key="Str_Output_WorkflowCoverage">{0} | kontroly: {1} | spuštěné opravy: {2} | zobrazené řádky přehledu: {3}. Týká se jen toho, co bylo zkontrolováno.</sys:String>
+  <sys:String x:Key="Str_Output_CheckedScopes">{0}. Týká se jen toho, co bylo zkontrolováno.</sys:String>
   <sys:String x:Key="Str_NativeLab_Name">Stav ověření funkcí v nativní laboratoři</sys:String>
   <sys:String x:Key="Str_NativeLab_Format">Nativní laboratoř: {0}</sys:String>
   <sys:String x:Key="Str_NativeLab_NotYetVerified">Použití na vlastní riziko</sys:String>
@@ -1443,7 +1443,7 @@
   <sys:String x:Key="Str_Workspace_SelectArea">Vyberte oblast systému</sys:String>
   <sys:String x:Key="Str_Workspace_ReviewArea">Prověřit tuto oblast</sys:String>
   <sys:String x:Key="Str_Workspace_GuidedHint">Vyberte, kde se problém projevuje. Před spuštěním si projděte vybrané diagnostické kontroly.</sys:String>
-  <sys:String x:Key="Str_Workspace_HistoryHint">Prohlédněte si výsledky této relace nebo otevřete uložený postup. Dřívější důkazy nepotvrzují aktuální stav systému.</sys:String>
+  <sys:String x:Key="Str_Workspace_HistoryHint">Prohlédněte si výsledky této relace nebo otevřete uložený postup. Výsledky ukazují, jaký byl stav při kontrole, ne jaký je teď.</sys:String>
   <sys:String x:Key="Str_Workspace_SessionEmpty">V této relaci nejsou žádné výsledky.</sys:String>
   <sys:String x:Key="Str_Workspace_ReadOnly">Diagnostika bez změn</sys:String>
   <sys:String x:Key="Str_Workspace_Evidence">Důkazy a další kroky</sys:String>

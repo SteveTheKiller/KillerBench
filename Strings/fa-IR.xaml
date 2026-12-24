@@ -958,7 +958,7 @@
   <sys:String x:Key="Str_Welcome_CaptureInfo">برای جمع‌آوری شواهد فعلی «شروع بررسی» را انتخاب کنید، یا یک ضبط ذخیره‌شده یا نمونه را بارگذاری کنید.</sys:String>
   <sys:String x:Key="Str_Welcome_SourceInfo">هیچ شاهدی بارگذاری نشده است. «شروع بررسی» را انتخاب کنید، یک ضبط ذخیره‌شده را باز کنید یا شواهد نمونه را بارگذاری کنید.</sys:String>
   <sys:String x:Key="Str_Welcome_Findings">هنوز یافته‌ای نیست. پس از پایان گردش کار تشخیصی انتخاب‌شده، گزارش ظاهر می‌شود.</sys:String>
-  <sys:String x:Key="Str_Welcome_Status">آماده. برای جمع‌آوری شواهد فعلی «شروع بررسی» را انتخاب کنید.</sys:String>
+  <sys:String x:Key="Str_Welcome_Status">آماده. برای دیدن وضعیت این رایانه «شروع بررسی» را انتخاب کنید.</sys:String>
   <sys:String x:Key="Str_Mode_DemoScreenshot">نمایشی: اسکرین‌شات / دستگاه مصنوعی</sys:String>
   <sys:String x:Key="Str_Mode_DemoLive">اجرای نمایشی / سایر ابزارها زنده</sys:String>
   <sys:String x:Key="Str_Demo_ScreenshotActive">پیش‌تنظیم اسکرین‌شات فعال است. این نما شامل شواهد ساختگی است و فقط‌خواندنی است.</sys:String>
@@ -973,8 +973,8 @@
   <sys:String x:Key="Str_Output_LiveCoverage">خروجی زنده. می‌توانید ابزارها را مرور کنید و گزارش‌های قبلی را صادر کنید. «توقف» منتظر فرمان سرویس‌دهی فعلی می‌ماند.</sys:String>
   <sys:String x:Key="Str_Repair_WorkflowTip">بررسی‌های زنده را روی این رایانه اجرا کنید؛ تعمیر خودکار اختیاری مشکلات تأییدشده</sys:String>
   <sys:String x:Key="Str_Language_Changed">زبان: {0}.</sys:String>
-  <sys:String x:Key="Str_Output_WorkflowCoverage">{0} | {1} بررسی | {2} تعمیر اجراشده | {3} خط گزارش منطبق. فقط برای حوزه‌های بررسی‌شده اعمال می‌شود.</sys:String>
-  <sys:String x:Key="Str_Output_CheckedScopes">{0}. فقط برای حوزه‌های بررسی‌شده اعمال می‌شود.</sys:String>
+  <sys:String x:Key="Str_Output_WorkflowCoverage">{0} | {1} بررسی | {2} تعمیر اجراشده | {3} خط گزارش نمایش داده شده. این فقط دربارهٔ چیزهایی است که بررسی شده‌اند.</sys:String>
+  <sys:String x:Key="Str_Output_CheckedScopes">{0}. این فقط دربارهٔ چیزهایی است که بررسی شده‌اند.</sys:String>
   <sys:String x:Key="Str_NativeLab_Name">آمادگی تعمیر</sys:String>
   <sys:String x:Key="Str_NativeLab_Format">{0}</sys:String>
   <sys:String x:Key="Str_NativeLab_NotYetVerified">با مسئولیت خودتان استفاده کنید</sys:String>
@@ -1442,7 +1442,7 @@
   <sys:String x:Key="Str_Workspace_SelectArea">انتخاب یک حوزه سیستم</sys:String>
   <sys:String x:Key="Str_Workspace_ReviewArea">مرور این حوزه</sys:String>
   <sys:String x:Key="Str_Workspace_GuidedHint">انتخاب کنید مشکل کجا ظاهر می‌شود. تشخیص‌های انتخاب‌شده را پیش از اجرا مرور کنید.</sys:String>
-  <sys:String x:Key="Str_Workspace_HistoryHint">نتایج این نشست را مرور کنید یا یک گردش کار ذخیره‌شده را باز کنید. شواهد تاریخی سلامت فعلی را ثابت نمی‌کند.</sys:String>
+  <sys:String x:Key="Str_Workspace_HistoryHint">نتایج این نشست را مرور کنید یا یک گردش کار ذخیره‌شده را باز کنید. نتایج وضعیت زمان بررسی را نشان می‌دهند، نه وضعیت کنونی را.</sys:String>
   <sys:String x:Key="Str_Workspace_SessionEmpty">هیچ نتیجه‌ای در این نشست نیست.</sys:String>
   <sys:String x:Key="Str_Workspace_ReadOnly">تشخیص‌های فقط‌خواندنی</sys:String>
   <sys:String x:Key="Str_Workspace_Evidence">شواهد و گام‌های بعدی</sys:String>

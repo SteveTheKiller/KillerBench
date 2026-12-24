@@ -951,7 +951,7 @@
   <sys:String x:Key="Str_Welcome_CaptureInfo">選擇「開始檢查」以收集目前證據，或載入已儲存的擷取或範例。</sys:String>
   <sys:String x:Key="Str_Welcome_SourceInfo">未載入證據。選擇「開始檢查」、開啟已儲存的擷取或載入範例證據。</sys:String>
   <sys:String x:Key="Str_Welcome_Findings">尚無檢查結果。所選的診斷工作流程完成後會顯示報告。</sys:String>
-  <sys:String x:Key="Str_Welcome_Status">就緒。選擇「開始檢查」以收集目前證據。</sys:String>
+  <sys:String x:Key="Str_Welcome_Status">就緒。選擇「開始檢查」以了解這部電腦的狀況。</sys:String>
   <sys:String x:Key="Str_Mode_DemoScreenshot">示範截圖 / 合成機器</sys:String>
   <sys:String x:Key="Str_Mode_DemoLive">示範執行 / 其他工具為即時</sys:String>
   <sys:String x:Key="Str_Demo_ScreenshotActive">截圖預設已啟用。此檢視包含模擬證據，並且為唯讀。</sys:String>
@@ -966,8 +966,8 @@
   <sys:String x:Key="Str_Output_LiveCoverage">即時輸出。您可以瀏覽工具並匯出之前的報告。「停止」會等待目前維護命令完成。</sys:String>
   <sys:String x:Key="Str_Repair_WorkflowTip">在此電腦上執行即時檢查；可選擇自動修復已確認的問題</sys:String>
   <sys:String x:Key="Str_Language_Changed">語言：{0}。</sys:String>
-  <sys:String x:Key="Str_Output_WorkflowCoverage">{0} | {1} 項檢查 | 已執行 {2} 項修復 | {3} 行符合的報告內容。僅適用於已檢查的範圍。</sys:String>
-  <sys:String x:Key="Str_Output_CheckedScopes">{0}。僅適用於已檢查的範圍。</sys:String>
+  <sys:String x:Key="Str_Output_WorkflowCoverage">{0} | {1} 項檢查 | 已執行 {2} 項修復 | 顯示 {3} 行報告內容。這只涉及檢查過的項目。</sys:String>
+  <sys:String x:Key="Str_Output_CheckedScopes">{0}。這只涉及檢查過的項目。</sys:String>
   <sys:String x:Key="Str_NativeLab_Name">原生實驗室功能驗證狀態</sys:String>
   <sys:String x:Key="Str_NativeLab_Format">原生實驗室：{0}</sys:String>
   <sys:String x:Key="Str_NativeLab_NotYetVerified">使用風險自負</sys:String>
@@ -1443,7 +1443,7 @@
   <sys:String x:Key="Str_Workspace_SelectArea">選擇系統區域</sys:String>
   <sys:String x:Key="Str_Workspace_ReviewArea">檢閱此區域</sys:String>
   <sys:String x:Key="Str_Workspace_GuidedHint">選擇問題出現的區域。執行診斷前，請先檢閱已選取的診斷項目。</sys:String>
-  <sys:String x:Key="Str_Workspace_HistoryHint">檢閱此工作階段的結果，或開啟已儲存的工作流程。歷史證據無法確認系統的目前狀態。</sys:String>
+  <sys:String x:Key="Str_Workspace_HistoryHint">檢閱此工作階段的結果，或開啟已儲存的工作流程。結果顯示的是檢查當時的情況，而不是現在的情況。</sys:String>
   <sys:String x:Key="Str_Workspace_SessionEmpty">此工作階段沒有結果。</sys:String>
   <sys:String x:Key="Str_Workspace_ReadOnly">唯讀診斷</sys:String>
   <sys:String x:Key="Str_Workspace_Evidence">證據與後續步驟</sys:String>

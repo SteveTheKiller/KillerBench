@@ -950,7 +950,7 @@
   <sys:String x:Key="Str_Welcome_CaptureInfo">Chọn Bắt đầu kiểm tra để thu thập bằng chứng hiện tại, hoặc tải một ảnh chụp đã lưu hay một mẫu.</sys:String>
   <sys:String x:Key="Str_Welcome_SourceInfo">Chưa tải bằng chứng. Chọn Bắt đầu kiểm tra, mở một ảnh chụp đã lưu hoặc tải bằng chứng mẫu.</sys:String>
   <sys:String x:Key="Str_Welcome_Findings">Chưa có phát hiện. Báo cáo sẽ xuất hiện khi quy trình chẩn đoán đã chọn kết thúc.</sys:String>
-  <sys:String x:Key="Str_Welcome_Status">Sẵn sàng. Chọn Bắt đầu kiểm tra để thu thập bằng chứng hiện tại.</sys:String>
+  <sys:String x:Key="Str_Welcome_Status">Sẵn sàng. Chọn Bắt đầu kiểm tra để xem tình trạng của máy tính này.</sys:String>
   <sys:String x:Key="Str_Mode_DemoScreenshot">ẢNH CHỤP MINH HỌA / MÁY TỔNG HỢP</sys:String>
   <sys:String x:Key="Str_Mode_DemoLive">CHẠY MINH HỌA / CÔNG CỤ KHÁC HOẠT ĐỘNG THẬT</sys:String>
   <sys:String x:Key="Str_Demo_ScreenshotActive">Chế độ đặt sẵn ảnh chụp màn hình đang bật. Chế độ xem này chứa bằng chứng giả lập và chỉ đọc.</sys:String>
@@ -965,8 +965,8 @@
   <sys:String x:Key="Str_Output_LiveCoverage">Đầu ra trực tiếp. Bạn có thể duyệt các công cụ và xuất báo cáo trước đó. Dừng sẽ chờ lệnh bảo trì hiện tại.</sys:String>
   <sys:String x:Key="Str_Repair_WorkflowTip">Chạy kiểm tra trực tiếp trên PC này; tùy chọn tự động sửa các vấn đề đã xác nhận</sys:String>
   <sys:String x:Key="Str_Language_Changed">Ngôn ngữ: {0}.</sys:String>
-  <sys:String x:Key="Str_Output_WorkflowCoverage">{0} | {1} kiểm tra | {2} sửa chữa đã chạy | {3} dòng báo cáo khớp. Chỉ áp dụng cho các phạm vi đã kiểm tra.</sys:String>
-  <sys:String x:Key="Str_Output_CheckedScopes">{0}. Chỉ áp dụng cho các phạm vi đã kiểm tra.</sys:String>
+  <sys:String x:Key="Str_Output_WorkflowCoverage">{0} | {1} kiểm tra | {2} sửa chữa đã chạy | hiển thị {3} dòng báo cáo. Kết quả này chỉ nói về những gì đã được kiểm tra.</sys:String>
+  <sys:String x:Key="Str_Output_CheckedScopes">{0}. Kết quả này chỉ nói về những gì đã được kiểm tra.</sys:String>
   <sys:String x:Key="Str_NativeLab_Name">Trạng thái xác minh chức năng trong phòng thử nghiệm gốc</sys:String>
   <sys:String x:Key="Str_NativeLab_Format">Phòng thử nghiệm gốc: {0}</sys:String>
   <sys:String x:Key="Str_NativeLab_NotYetVerified">Tự chịu rủi ro khi sử dụng</sys:String>
@@ -1442,7 +1442,7 @@
   <sys:String x:Key="Str_Workspace_SelectArea">Chọn một mục của hệ thống</sys:String>
   <sys:String x:Key="Str_Workspace_ReviewArea">Xem lại mục này</sys:String>
   <sys:String x:Key="Str_Workspace_GuidedHint">Chọn nơi sự cố xuất hiện. Xem lại các mục chẩn đoán đã chọn trước khi chạy.</sys:String>
-  <sys:String x:Key="Str_Workspace_HistoryHint">Xem lại kết quả của phiên này hoặc mở một quy trình đã lưu. Bằng chứng trước đây không xác nhận tình trạng hiện tại của hệ thống.</sys:String>
+  <sys:String x:Key="Str_Workspace_HistoryHint">Xem lại kết quả của phiên này hoặc mở một quy trình đã lưu. Kết quả cho thấy tình trạng lúc kiểm tra, không phải tình trạng bây giờ.</sys:String>
   <sys:String x:Key="Str_Workspace_SessionEmpty">Không có kết quả trong phiên này.</sys:String>
   <sys:String x:Key="Str_Workspace_ReadOnly">Chẩn đoán chỉ đọc</sys:String>
   <sys:String x:Key="Str_Workspace_Evidence">Bằng chứng và các bước tiếp theo</sys:String>

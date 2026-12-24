@@ -958,7 +958,7 @@
   <sys:String x:Key="Str_Welcome_CaptureInfo">Välj Starta kontroll för att samla in aktuella bevis, eller läs in en sparad insamling eller ett exempel.</sys:String>
   <sys:String x:Key="Str_Welcome_SourceInfo">Inga bevis inlästa. Välj Starta kontroll, öppna en sparad insamling eller läs in exempelbevis.</sys:String>
   <sys:String x:Key="Str_Welcome_Findings">Inga resultat ännu. En rapport visas när det valda diagnostikarbetsflödet är klart.</sys:String>
-  <sys:String x:Key="Str_Welcome_Status">Klar. Välj Starta kontroll för att samla in aktuella bevis.</sys:String>
+  <sys:String x:Key="Str_Welcome_Status">Klar. Välj Starta kontroll för att se hur den här datorn mår.</sys:String>
   <sys:String x:Key="Str_Mode_DemoScreenshot">DEMOSKÄRMBILD / SYNTETISK DATOR</sys:String>
   <sys:String x:Key="Str_Mode_DemoLive">DEMOKÖRNING / ANDRA VERKTYG LIVE</sys:String>
   <sys:String x:Key="Str_Demo_ScreenshotActive">Skärmbildsförinställningen är aktiv. Den här vyn innehåller påhittade bevis och är skrivskyddad.</sys:String>
@@ -973,8 +973,8 @@
   <sys:String x:Key="Str_Output_LiveCoverage">Live-utdata. Du kan bläddra bland verktyg och exportera tidigare rapporter. Stoppa väntar på det aktuella underhållskommandot.</sys:String>
   <sys:String x:Key="Str_Repair_WorkflowTip">Kör livekontroller på den här datorn, med valfri automatisk reparation av bekräftade problem</sys:String>
   <sys:String x:Key="Str_Language_Changed">Språk: {0}.</sys:String>
-  <sys:String x:Key="Str_Output_WorkflowCoverage">{0} | {1} kontroller | {2} reparationer körda | {3} matchande rapportrader. Gäller endast kontrollerade områden.</sys:String>
-  <sys:String x:Key="Str_Output_CheckedScopes">{0}. Gäller endast kontrollerade områden.</sys:String>
+  <sys:String x:Key="Str_Output_WorkflowCoverage">{0} | {1} kontroller | {2} reparationer körda | {3} rapportrader visas. Det här gäller bara det som kontrollerades.</sys:String>
+  <sys:String x:Key="Str_Output_CheckedScopes">{0}. Det här gäller bara det som kontrollerades.</sys:String>
   <sys:String x:Key="Str_NativeLab_Name">Reparationsberedskap</sys:String>
   <sys:String x:Key="Str_NativeLab_Format">{0}</sys:String>
   <sys:String x:Key="Str_NativeLab_NotYetVerified">Används på egen risk</sys:String>
@@ -1442,7 +1442,7 @@
   <sys:String x:Key="Str_Workspace_SelectArea">Välj ett systemområde</sys:String>
   <sys:String x:Key="Str_Workspace_ReviewArea">Granska det här området</sys:String>
   <sys:String x:Key="Str_Workspace_GuidedHint">Välj var problemet visar sig. Granska den valda diagnostiken innan du kör den.</sys:String>
-  <sys:String x:Key="Str_Workspace_HistoryHint">Granska resultat från den här sessionen eller öppna ett sparat arbetsflöde. Historiska bevis fastställer inte aktuell hälsa.</sys:String>
+  <sys:String x:Key="Str_Workspace_HistoryHint">Granska resultat från den här sessionen eller öppna ett sparat arbetsflöde. Resultaten visar hur det var vid kontrollen, inte hur det är nu.</sys:String>
   <sys:String x:Key="Str_Workspace_SessionEmpty">Inga resultat i den här sessionen.</sys:String>
   <sys:String x:Key="Str_Workspace_ReadOnly">Skrivskyddad diagnostik</sys:String>
   <sys:String x:Key="Str_Workspace_Evidence">Bevis och nästa steg</sys:String>
