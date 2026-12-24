@@ -127,6 +127,7 @@ public partial class MainWindow : Window
             ApplyWelcomeText();
             if (statusWasWelcome) StatusLabel.Text = welcomeStatus;
         }
+        ReflowCaption();
         CategoryList.Items.Refresh();
         CategoryWorkflow.Items.Refresh();
         // The area tab's buttons share the combo box's array but keep their own containers, whose titles are converted once.

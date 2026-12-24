@@ -45,6 +45,28 @@ internal static class ProblemSearchChecks
         }
         box.Text = "";
         Pump(100);
+
+        // The window can be as small as this, and the hint is readable to its end in every language and both kinds of letters.
+        double width = window.Width;
+        window.Width = window.MinWidth;
+        foreach (var theme in new[] { Theme.SE98, Theme.Dark })
+        {
+            ThemeManager.Apply(theme);
+            foreach (var locale in Enum.GetValues<Locale>())
+            {
+                LocaleManager.Apply(locale);
+                Invoke(window, "RefreshLanguage");
+                Pump(60);
+                var hint = Named<TextBlock>(window, "TitleSearchHint");
+                var whole = new TextBlock { Text = hint.Text, FontFamily = hint.FontFamily, FontSize = hint.FontSize, FontWeight = hint.FontWeight };
+                whole.Measure(new(double.PositiveInfinity, double.PositiveInfinity));
+                Expect(hint.ActualWidth >= whole.DesiredSize.Width - 1, theme + ", " + locale + ": the search hint needs " + whole.DesiredSize.Width + " and has " + hint.ActualWidth);
+            }
+        }
+        LocaleManager.Apply(Locale.EnUS);
+        Invoke(window, "RefreshLanguage");
+        window.Width = width;
+        Pump(100);
     }
 
     private static void Finds(MainWindow window)

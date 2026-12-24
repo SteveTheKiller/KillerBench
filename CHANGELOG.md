@@ -14,7 +14,7 @@
 - The heading over the Windows Update database recovery options is in the accent color, instead of black that can't be read on a dark theme.
 - A screen reader says which page is open in the sidebar, instead of calling Diagnostics selected on Home and History.
 - A line too long for the top of a card starts at its beginning in right-to-left languages. Shortcuts on a card's tiles, drive names in the file dialog's folders and the author's name in About keep their brackets, colons and quotes in place.
-- Words typed in the title bar's search box stand beside its icon and are no longer cut off.
+- Words typed in the title bar's search box stand beside its icon and are no longer cut off, and its hint can be read to the end in every language, also in a small window.
 - The labels and the shield's check mark on the picture of the PC are no longer mirrored in right-to-left languages, and in Hebrew the ring beside it has the percent sign on the right of the number.
 - Chinese, Japanese and Korean characters in titles and headings match the size of the Latin letters beside them.
 - On the Light theme, yellow and orange text gets its gray outline as soon as the theme is chosen, instead of staying pale.
