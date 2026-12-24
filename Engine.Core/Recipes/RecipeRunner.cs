@@ -40,7 +40,7 @@ public sealed record RecipeRunOptions
     /// <summary>Asked right before the change, with what the last look found. False means that this isn't what the person confirmed,
     /// so nothing is done. Null when nobody confirmed a particular finding.</summary>
     public Func<PrimitiveResult, bool>? StillConfirmed { get; init; }
-    /// <summary>Optional observation time for fixtures. This is never proof of a restart.</summary>
+    /// <summary>When the system started, for fixtures. It decides only for a record of 1.2.1 or older, which can't name its boot.</summary>
     public Func<DateTimeOffset>? BootTimeUtc { get; init; }
     /// <summary>Stable platform boot identifier. Fixtures supply identities independently of wall-clock time.</summary>
     public Func<string?>? BootIdentity { get; init; }
@@ -139,8 +139,7 @@ public sealed class RecipeRunner(PrimitiveLibrary library, IRecipeJournal journa
                     using var restart = await operationStore.TryOpenRestartRecoveryAsync(RecipeOperationIdentity.FromResolvedRecipe(recipe), token).ConfigureAwait(false);
                     if (restart is null)
                         return Result(RecipeRunOutcome.Unknown, "A prior operation for this recipe is unresolved. Current detection is read-only evidence and cannot establish that the earlier operation has stopped. No new repair was dispatched; operation-specific recovery review is required.", uncertain: true);
-                    string? currentBoot = ReadBootIdentity(options);
-                    if (string.IsNullOrWhiteSpace(currentBoot) || string.Equals(currentBoot, restart.RestartRequiredBootIdentity, StringComparison.Ordinal))
+                    if (!HasRestarted(restart, options))
                         return Result(RecipeRunOutcome.Unknown, "The earlier repair is waiting for a restart. Restart " + library.SystemName + ", then run this again; KillerBench verifies it without repeating it.", uncertain: true);
                     var recoveryProbe = recipe.RestartVerify ?? recipe.Verify ?? recipe.Detect;
                     if (recipe.RestartVerify is not null)
@@ -310,6 +309,17 @@ public sealed class RecipeRunner(PrimitiveLibrary library, IRecipeJournal journa
 
     private string? ReadBootIdentity(RecipeRunOptions options) =>
         (options.BootIdentity ?? library.BootIdentity)?.Invoke();
+
+    private bool HasRestarted(IRecipeRestartRecovery record, RecipeRunOptions options)
+    {
+        string? current = ReadBootIdentity(options);
+        string then = record.RestartRequiredBootIdentity;
+        if (string.IsNullOrWhiteSpace(current) || string.Equals(current, then, StringComparison.Ordinal)) return false;
+        // Up to 1.2.1 Windows records named only the boot entry, without the number after the slash. Those go by the time of the start.
+        if (!current.StartsWith(then + "/", StringComparison.Ordinal)) return true;
+        var started = options.BootTimeUtc?.Invoke() ?? DateTimeOffset.UtcNow - TimeSpan.FromMilliseconds(Environment.TickCount64);
+        return record.PreparedUtc is { } prepared && started > prepared;
+    }
 
     private async Task<ProbeOutcome> ProbeAsync(string role, ProbeSpec probe, TimeSpan timeout, CancellationToken token)
     {

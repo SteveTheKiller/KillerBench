@@ -15,6 +15,8 @@ internal static class RestartRecoveryChecks
         {
             string? firstIdentity = WindowsBootIdentity.Read();
             Require(firstIdentity is not null && firstIdentity == WindowsBootIdentity.Read(), "The read-only Windows boot identifier must be available and stable within one boot.");
+            // The boot entry's own GUID is the same after every restart, so the number of the boot has to be in it.
+            Require(firstIdentity!.Split('/') is [_, var count] && int.TryParse(count, out int boots) && boots > 0, "The boot identifier must name this boot and not only the boot entry: " + firstIdentity);
         }
         string root = Path.Combine(scratch, "restart-recovery-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(root);
@@ -63,20 +65,33 @@ internal static class RestartRecoveryChecks
         var next = await Run(later.AddMinutes(5));
         Require(next.Outcome == RecipeRunOutcome.Clear && dispatches == 1, "The next diagnostic run is no longer blocked");
 
+        // Up to 1.2.1 a record kept only the boot entry, which never changes. There the time of the start decides.
+        state = "repairable";
+        bootIdentity = "entry";
+        await Run(boot);
+        state = "clear";
+        bootIdentity = "entry/7";
+        var olderSameBoot = await Run(boot);
+        Require(olderSameBoot.Outcome == RecipeRunOutcome.Unknown && dispatches == 2 && await new FileRecipeOperationStore(root).IsPendingAsync(identity),
+            "An older record waits while Windows hasn't started again since: " + olderSameBoot.Detail);
+        var olderRestarted = await Run(DateTimeOffset.UtcNow.AddMinutes(1));
+        Require(olderRestarted.Outcome == RecipeRunOutcome.Repaired && dispatches == 2 && !await new FileRecipeOperationStore(root).IsPendingAsync(identity),
+            "An older record is verified once Windows has started again: " + olderRestarted.Detail);
+
         // An uncertain post-dispatch record is not a restart record and stays pending across a boot.
         state = "repairable";
         action = () => new ActionResult(true, false, "", "failed after the change");
         var uncertain = await Run(boot);
         state = "clear";
         var afterBoot = await Run(later);
-        Require(uncertain.ExecutionUncertain && afterBoot.Outcome == RecipeRunOutcome.Unknown && dispatches == 2 &&
+        Require(uncertain.ExecutionUncertain && afterBoot.Outcome == RecipeRunOutcome.Unknown && dispatches == 3 &&
             await new FileRecipeOperationStore(root).IsPendingAsync(identity), "An uncertain record is never cleared by a later boot and a clear detection");
 
         // A damaged record stays pending.
         string pending = Directory.GetFiles(root, "*.pending.json").Single();
         File.WriteAllText(pending, "{\"Schema\":1,\"RestartRequiredBootUtc\":\"not a date\"}");
         var damaged = await Run(later.AddHours(1));
-        Require(damaged.Outcome == RecipeRunOutcome.Unknown && dispatches == 2 && File.Exists(pending), "A malformed record stays pending");
+        Require(damaged.Outcome == RecipeRunOutcome.Unknown && dispatches == 3 && File.Exists(pending), "A malformed record stays pending");
         Console.WriteLine("PASS: restart-required repairs are verified after a later boot without repeating the action; uncertain and malformed records stay pending.");
     }
 

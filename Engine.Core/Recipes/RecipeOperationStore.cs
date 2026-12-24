@@ -46,6 +46,8 @@ public interface IRecipeOperationLease : IDisposable
 public interface IRecipeRestartRecovery : IDisposable
 {
     string RestartRequiredBootIdentity { get; }
+    /// <summary>When the attempt was started, or null when the store can't tell.</summary>
+    DateTimeOffset? PreparedUtc => null;
     IReadOnlyDictionary<string, string> RecoveryParameters { get; }
     Task CompleteAsync(CancellationToken token = default);
 }
@@ -279,16 +281,18 @@ public sealed class FileRecipeOperationStore(string directory) : IRecipeOperatio
                 ? data.Deserialize(RecipeRecordJson.Default.DictionaryStringString) : new Dictionary<string, string>();
             if (parameters is null || parameters.Count > 32 || parameters.Any(pair => pair.Key.Length > 64 || pair.Value is null || pair.Value.Length > 256))
             { gate.Dispose(); return null; }
-            return new Recovery(gate, pending, boot, parameters);
+            DateTimeOffset? prepared = record.TryGetProperty("PreparedUtc", out var started) && started.ValueKind == JsonValueKind.String && started.TryGetDateTimeOffset(out var at) ? at : null;
+            return new Recovery(gate, pending, boot, prepared, parameters);
         }
         catch (Exception error) when (error is JsonException or IOException or UnauthorizedAccessException or InvalidOperationException or FormatException)
         { gate.Dispose(); return null; }
     }
 
-    private sealed class Recovery(FileStream gate, string pending, string boot, IReadOnlyDictionary<string, string> parameters) : IRecipeRestartRecovery
+    private sealed class Recovery(FileStream gate, string pending, string boot, DateTimeOffset? prepared, IReadOnlyDictionary<string, string> parameters) : IRecipeRestartRecovery
     {
         private int closed;
         public string RestartRequiredBootIdentity => boot;
+        public DateTimeOffset? PreparedUtc => prepared;
         public IReadOnlyDictionary<string, string> RecoveryParameters => parameters;
         public Task CompleteAsync(CancellationToken token = default)
         {
