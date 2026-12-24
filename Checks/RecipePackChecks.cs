@@ -153,7 +153,7 @@ internal static class RecipePackChecks
             throw new Exception("An expensive valid option pattern must produce a controlled pack validation issue.");
         recipe = recipe with { Options = [recipe.Options[0] with { Default = null }] };
         var problems = RecipeOptions.Resolve(recipe, new Dictionary<string, string> { ["target"] = new string('a', 64) + "!" }, out var values);
-        if (!problems.Any(problem => problem.Contains("time", StringComparison.OrdinalIgnoreCase)) || values.Count != 0)
+        if (!problems.Any(problem => problem.Contains("too long to check", StringComparison.Ordinal)) || values.Count != 0)
             throw new Exception("An expensive caller-supplied option must remain unresolved with a controlled problem.");
         foreach (int length in new[] { 511, 512, 513 })
         {
@@ -192,12 +192,12 @@ internal static class RecipePackChecks
             throw new Exception("An option with a default was rejected without the explicit flag.");
 
         var problems = RecipeOptions.Resolve(recipe, null, out _);
-        if (problems.Count != 1 || !problems[0].Contains("required")) throw new Exception("Missing required option was not reported.");
+        if (problems.Count != 1 || !problems[0].Contains("is missing: ", StringComparison.Ordinal)) throw new Exception("Missing required option was not reported.");
         if (RecipeOptions.Resolve(recipe, new Dictionary<string, string> { ["target"] = "bad name!" }, out _).Count != 1) throw new Exception("Option pattern was not enforced at run time.");
         if (RecipeOptions.Resolve(recipe, new Dictionary<string, string> { ["target"] = "Spooler", ["extra"] = "x" }, out _).Count != 1) throw new Exception("Unknown option was accepted.");
         if (RecipeOptions.Resolve(recipe, new Dictionary<string, string> { ["target"] = "Spooler" }, out var values).Count != 0 || values["target"] != "Spooler") throw new Exception("Valid option did not resolve.");
         var applied = RecipeOptions.Apply(recipe, values);
-        if (applied.Detect.Parameters["name"] != "Spooler" || applied.Action!.Parameters["name"] != "Spooler") throw new Exception("Option substitution did not reach the parameters.");
+        if (applied.Detect.Parameters["name"] != "Spooler" || applied.Action?.Parameters["name"] != "Spooler") throw new Exception("Option substitution did not reach the parameters.");
         if (recipe.Detect.Parameters["name"] != "${target}") throw new Exception("Substitution mutated the original recipe.");
         var defaulted = RecipeOptions.Resolve(recipe with { Options = [option with { Default = "Spooler", Required = false }] }, null, out var defaults);
         if (defaulted.Count != 0 || defaults["target"] != "Spooler") throw new Exception("Option default was not applied.");

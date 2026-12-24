@@ -95,7 +95,7 @@ internal static class NetworkChecks
         string[] kinds = [.. off.Select(radio => radio.Kind).Distinct(StringComparer.Ordinal)];
         bool hard = off.Any(radio => radio.Hard);
         Phrase says = kinds is [var one, var other]
-            ? hard ? (Phrase)$"{Exact(one)} and {Exact(other)} is switched off by a switch or key on the computer, or in its firmware settings." : (Phrase)$"{Exact(one)} and {Exact(other)} is switched off by a setting."
+            ? hard ? (Phrase)$"{Exact(one)} and {Exact(other)} are switched off by a switch or key on the computer, or in its firmware settings." : (Phrase)$"{Exact(one)} and {Exact(other)} are switched off by a setting."
             : hard ? (Phrase)$"{Exact(kinds[0])} is switched off by a switch or key on the computer, or in its firmware settings." : (Phrase)$"{Exact(kinds[0])} is switched off by a setting.";
         Phrase next = hard ? (Phrase)$"Look for a switch on the case or an airplane key. A command can't change this." : (Phrase)$"Turn airplane mode off, or run: {Exact("rfkill unblock " + (off.Length > 1 ? "all" : off[0].Kind == "Wi-Fi" ? "wifi" : "bluetooth"))}";
         // Someone may want it off. It is only a problem when the computer has no other connection.
@@ -169,12 +169,6 @@ internal static class NetworkChecks
         // The service of ufw always runs. Its settings say whether it does anything.
         if (system.Exists("/etc/ufw/ufw.conf") && system.ReadText("/etc/ufw/ufw.conf").Split('\n').Any(line => line.Trim().Equals("ENABLED=yes", StringComparison.OrdinalIgnoreCase))) on = [.. on, "ufw"];
         if (on.Length == 0) return Evidence.Info($"None of the usual firewalls is on (firewalld, ufw, nftables). Behind a home router that is common. On other networks, switch one on.");
-        // There are three that can be on.
-        return Evidence.Info(on switch
-        {
-            [var one] => (Phrase)$"The firewall {Exact(one)} is on.",
-            [var one, var two] => (Phrase)$"The firewall {Exact(one)} and {Exact(two)} is on.",
-            _ => (Phrase)$"The firewall {Exact(on[0])} and {Exact(on[1])} and {Exact(on[2])} is on."
-        });
+        return Evidence.Info(on is [var only] ? (Phrase)$"The firewall {Exact(only)} is on." : (Phrase)$"More than one firewall is on: {List(on)}.");
     }
 }

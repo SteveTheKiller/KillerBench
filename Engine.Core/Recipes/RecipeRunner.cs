@@ -77,8 +77,8 @@ public sealed class RecipeRunner(PrimitiveLibrary library, IRecipeJournal journa
             if (problems.Count == 1 && RecipeOptions.Unchosen(recipe, options.Options) is { ChooseFrom: { } list } unchosen)
                 return await OfferAsync(unchosen.Name, list).ConfigureAwait(false);
             if (!recipe.RequiresExplicitOptions || options.ExplicitOptionsConfirmed || options.Options is { Count: > 0 })
-                return Result(RecipeRunOutcome.Blocked, $"Options are incomplete or invalid: {Sentences(problems)} Nothing was inspected or changed.");
-            return Result(RecipeRunOutcome.RepairAvailable, $"This recipe needs options before it can run: {Sentences(problems)}");
+                return Result(RecipeRunOutcome.Blocked, $"Something is missing or not allowed: {Sentences(problems)} Nothing was looked at or changed.");
+            return Result(RecipeRunOutcome.RepairAvailable, $"KillerBench has to know more before this can run: {Sentences(problems)}");
         }
         recipe = RecipeOptions.Apply(recipe, optionValues);
         ActionResult? dispatchedAction = null;
@@ -99,7 +99,7 @@ public sealed class RecipeRunner(PrimitiveLibrary library, IRecipeJournal journa
                 // The record staying pending is the safe direction; it must not replace the outcome already computed.
                 catch (Exception error) when (computed is not null && error is IOException or UnauthorizedAccessException)
                 {
-                    computed = computed with { Detail = Sentences(Phrase.From(computed.Detail), $"The pending record could not be closed ({Exact(error.Message)}); later runs of this recipe stay blocked until it is reviewed.") };
+                    computed = computed with { Detail = Sentences(Phrase.From(computed.Detail), $"The repair's record couldn't be closed ({Exact(error.Message)}), so this repair stays blocked until somebody has looked at the record.") };
                 }
                 finally { operation.Dispose(); }
             }
@@ -172,12 +172,12 @@ public sealed class RecipeRunner(PrimitiveLibrary library, IRecipeJournal journa
                 }
 
                 if (recipe.Action is null)
-                    return Result(RecipeRunOutcome.NeedsAttention, Sentences(detected, $"This recipe is diagnostic only."));
+                    return Result(RecipeRunOutcome.NeedsAttention, Sentences(detected, $"This only checks. It can't repair anything."));
                 if (!options.AuthorizeRepair)
                     return Result(RecipeRunOutcome.RepairAvailable, Sentences(detected, $"Repair available: {Exact(Describe(recipe.Action))}"));
                 if (recipe.RequiresExplicitOptions && !options.ExplicitOptionsConfirmed)
-                    return Result(RecipeRunOutcome.RepairAvailable, Sentences(detected, recipe.Options.Count == 0 ? (Phrase)$"This repair requires explicit confirmation."
-                        : (Phrase)$"This repair requires explicit confirmation and options: {List(recipe.Options.Select(option => option.Required ? Exact(option.Name) : (Phrase)$"{Exact(option.Name)} (optional)"))}."));
+                    return Result(RecipeRunOutcome.RepairAvailable, Sentences(detected, recipe.Options.Count == 0 ? (Phrase)$"This repair needs your confirmation."
+                        : (Phrase)$"This repair needs your confirmation and these options: {List(recipe.Options.Select(option => option.Required ? Exact(option.Name) : (Phrase)$"{Exact(option.Name)} (optional)"))}."));
                 if (recipe.RequiresElevation && !options.Elevated)
                     return Result(RecipeRunOutcome.Blocked, Sentences($"Administrator access is required for this repair.", NoChange));
                 var action = library.FindAction(recipe.Action.Primitive)
@@ -220,14 +220,14 @@ public sealed class RecipeRunner(PrimitiveLibrary library, IRecipeJournal journa
                 {
                     await RecordAsync(recipe, RecipeJournalStage.Completed, "Skipped before dispatch: " + recheck.Evaluation.Detail, recheck.Result.Raw).ConfigureAwait(false);
                     return recheck.Evaluation.Verdict is ProbeVerdict.Clear or ProbeVerdict.Information
-                        ? Result(RecipeRunOutcome.Clear, Sentences($"The condition cleared before the repair ran.", NoChange))
+                        ? Result(RecipeRunOutcome.Clear, Sentences($"The problem was gone before the repair ran.", NoChange))
                         : Result(RecipeRunOutcome.Unknown, Sentences($"This has changed since KillerBench first looked, so it didn't repair anything: {Phrase.From(recheck.Evaluation.Detail)}", NoChange));
                 }
 
                 if (options.StillConfirmed is { } confirmed && !confirmed(recheck.Result))
                 {
                     await RecordAsync(recipe, RecipeJournalStage.Completed, "Skipped before dispatch: the finding is not the confirmed one.", recheck.Result.Raw).ConfigureAwait(false);
-                    return Result(RecipeRunOutcome.Blocked, Sentences($"The finding has changed since the repair was confirmed: {Phrase.From(recheck.Evaluation.Detail)}", $"Look again and confirm it again.", NoChange));
+                    return Result(RecipeRunOutcome.Blocked, Sentences($"What KillerBench found has changed since the repair was confirmed: {Phrase.From(recheck.Evaluation.Detail)}", $"Look again and confirm it again.", NoChange));
                 }
 
                 await RecordAsync(recipe, RecipeJournalStage.Prepared, "Dispatching " + Describe(recipe.Action), null).ConfigureAwait(false);
@@ -257,12 +257,12 @@ public sealed class RecipeRunner(PrimitiveLibrary library, IRecipeJournal journa
                     }
                     catch (OperationCanceledException) when (!token.IsCancellationRequested)
                     {
-                        actionResult = new ActionResult(true, false, "", (Phrase)$"The action exceeded its time limit.") { TimedOut = true };
+                        actionResult = new ActionResult(true, false, "", (Phrase)$"The repair took longer than it may.") { TimedOut = true };
                     }
                     // Dispatch already began, so a provider exception is a failure of unknown effect, never "no change".
                     catch (Exception error) when (error is not OperationCanceledException)
                     {
-                        actionResult = new ActionResult(true, false, "", (Phrase)$"The action threw: {Phrase.From(error.Message)}");
+                        actionResult = new ActionResult(true, false, "", (Phrase)$"It ended with an error: {Phrase.From(error.Message)}");
                     }
                 }
                 dispatchedAction = actionResult;
@@ -317,8 +317,8 @@ public sealed class RecipeRunner(PrimitiveLibrary library, IRecipeJournal journa
 
     private static Phrase UnsavedRecord => $"The repair ran, but KillerBench couldn't write down what it did. Don't start another repair before you have looked at the current state.";
     private static Phrase NoChange => $"No change was made.";
-    private static Phrase NoRepair => $"No automatic repair applies.";
-    private static Phrase NoneSelected => $"No repair selected.";
+    private static Phrase NoRepair => $"KillerBench has no repair for this.";
+    private static Phrase NoneSelected => $"So KillerBench offers no repair.";
 
     private Phrase RestartFirst() => library.SystemName is { } system ? (Phrase)$"Restart {Exact(system)}, then run this again; KillerBench verifies it without repeating it." : (Phrase)$"Restart the computer, then run this again; KillerBench verifies it without repeating it.";
 
@@ -346,11 +346,11 @@ public sealed class RecipeRunner(PrimitiveLibrary library, IRecipeJournal journa
         try
         {
             result = await primitive.ObserveAsync(probe.Parameters, timeout, deadline.Token).ConfigureAwait(false)
-                ?? PrimitiveResult.Unavailable((Phrase)$"The probe primitive returned no result.");
+                ?? PrimitiveResult.Unavailable((Phrase)$"The check gave no answer.");
         }
         catch (OperationCanceledException) when (!token.IsCancellationRequested)
         {
-            result = new PrimitiveResult(false, null, "", (Phrase)$"The probe exceeded its time limit.") { TimedOut = true };
+            result = new PrimitiveResult(false, null, "", (Phrase)$"The check took longer than it may.") { TimedOut = true };
         }
         return new(role, probe, result, Expectation.Evaluate(probe.Expect, result));
     }

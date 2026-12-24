@@ -36,6 +36,13 @@ public static class Say
     {
         int days = (int)time.TotalDays, hours = (int)time.TotalHours, minutes = (int)time.TotalMinutes, seconds = (int)time.TotalSeconds;
         return days >= 1 ? Plural(days, $"{1} day", $"{days} days") : hours >= 1 ? Plural(hours, $"{1} hour", $"{hours} hours")
-            : minutes >= 1 ? Plural(minutes, $"{1} minute", $"{minutes} minutes") : Plural(seconds, $"{1} second", $"{seconds} seconds");
+            : minutes >= 1 ? Plural(minutes, $"{1} minute", $"{minutes} minutes") : Seconds(seconds);
+    }
+
+    /// <summary>Always seconds, also when there are many, for times that somebody compares.</summary>
+    public static Phrase Seconds(double time)
+    {
+        long seconds = (long)Math.Round(time, MidpointRounding.AwayFromZero);
+        return Plural(seconds, $"{1} second", $"{seconds} seconds");
     }
 }

@@ -9,7 +9,7 @@ using KillerBench.Engine.Linux;
 /// The other files hold the same keys and are built into the windows. A sentence that is new or was changed shows here as missing, and an old one as left over.
 /// With KILLERBENCH_WRITE_TEXTS=1 the English lists are written again. With KILLERBENCH_TEXT_NOTES set to a folder, a list with notes for translators goes there.
 /// </summary>
-internal static class TextListChecks
+internal static partial class TextListChecks
 {
     /// <param name="Note">Where a sentence comes from, and what goes into its places.</param>
     private sealed record Text(string English, string? One, string Note)
@@ -30,12 +30,24 @@ internal static class TextListChecks
             // The first place wins, so nothing is translated twice.
             var own = texts.Where(text => Phrase.HasWords(text.English)).DistinctBy(text => text.English).Where(text => !known.TryGetValue(text.Key, out var other) || other.English != text.English).ToArray();
             foreach (var text in own)
+            {
                 if (!known.TryAdd(text.Key, text)) problems.Add("Two sentences have the key " + text.Key + ": \"" + known[text.Key].English + "\" and \"" + text.English + "\"");
+                // What is odd in English gets odd in every language, so it is put right before anybody translates it.
+                if (CodeWord().Match(text.English) is { Success: true } word) problems.Add("\"" + word.Value + "\" is a word of the code: " + text.English);
+                if (OddEnglish().IsMatch(text.English)) problems.Add("Not written right: " + text.English);
+            }
             Compare(Path.Combine(root, part), own, problems);
         }
         if (problems.Count > 0) throw new InvalidOperationException(problems.Count + " things are wrong with the engines' sentences:" + Environment.NewLine + string.Join(Environment.NewLine, problems.Take(60)));
         Console.WriteLine("PASS: " + known.Count + " sentences of the engines have a key of their own, and every translation has all of them with the right places and plurals.");
     }
+
+    // A value right behind a colon, two things that "is" something, and a sentence that begins with a command's name and never ends.
+    [System.Text.RegularExpressions.GeneratedRegex(@"[a-z]:\{|\{\d\} and \{\d\} is |^[a-z]+ wouldn't .*[^.:]$(?<!: \{\d\})")]
+    private static partial System.Text.RegularExpressions.Regex OddEnglish();
+
+    [System.Text.RegularExpressions.GeneratedRegex(@"\bprobe\b|primitive|\bthrew\b|validation|allowed pattern|control characters|\brecipe|explicit|No automatic|No repair selected|workflow|dispatch|eligib|coordinator|evidence|diagnostic", System.Text.RegularExpressions.RegexOptions.IgnoreCase)]
+    private static partial System.Text.RegularExpressions.Regex CodeWord();
 
     /// <summary>What a translation needs besides sentences: how a list, a decimal number and two sentences are put together.</summary>
     private static IEnumerable<Text> Core() =>

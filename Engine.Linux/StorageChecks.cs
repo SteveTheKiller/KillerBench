@@ -295,7 +295,7 @@ internal static partial class StorageChecks
         }
         return setUp is not null ? Evidence.Info(setUp) : Evidence.Info($"{Exact(snapper ? "Snapper" : "Timeshift")} is installed, but not set up. There is no snapshot to go back to.");
 
-        static PrimitiveResult Newest(string program, string date) => Evidence.Info($"{Exact(program)}'s newest snapshot to go back to is from {Exact(date)}.");
+        static PrimitiveResult Newest(string program, string date) => Evidence.Info($"The newest snapshot to go back to is from {Exact(date)}. {Exact(program)} made it.");
 
         string? Disk()
         {

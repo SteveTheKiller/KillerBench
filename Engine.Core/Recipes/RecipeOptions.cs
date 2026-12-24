@@ -46,17 +46,17 @@ public static partial class RecipeOptions
             string? value = supplied is not null && supplied.TryGetValue(option.Name, out string? given) ? given : option.Default;
             if (string.IsNullOrEmpty(value))
             {
-                if (option.Required) problems.Add((Phrase)$"Option '{Exact(option.Name)}' is required: {Phrase.From(option.Description)}");
+                if (option.Required) problems.Add((Phrase)$"The option {Exact(option.Name)} is missing: {Phrase.From(option.Description)}");
                 continue;
             }
-            if (value.Length > 512 || value.Any(char.IsControl)) { problems.Add((Phrase)$"Option '{Exact(option.Name)}' is too long or contains control characters."); continue; }
+            if (value.Length > 512 || value.Any(char.IsControl)) { problems.Add((Phrase)$"The option {Exact(option.Name)} is too long or has characters that nobody can see."); continue; }
             try
             {
                 if (option.Pattern is not null && !Regex.IsMatch(value, "^(?:" + option.Pattern + ")$", RegexOptions.None, TimeSpan.FromMilliseconds(100)))
-                { problems.Add((Phrase)$"Option '{Exact(option.Name)}' does not match its allowed pattern."); continue; }
+                { problems.Add((Phrase)$"The option {Exact(option.Name)} can't have this value."); continue; }
             }
             catch (RegexMatchTimeoutException)
-            { problems.Add((Phrase)$"Option '{Exact(option.Name)}' pattern exceeded its validation time limit."); continue; }
+            { problems.Add((Phrase)$"The value of the option {Exact(option.Name)} took too long to check."); continue; }
             resolved[option.Name] = value;
         }
         if (supplied is not null)

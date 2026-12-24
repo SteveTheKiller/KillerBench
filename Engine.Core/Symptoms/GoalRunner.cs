@@ -278,11 +278,11 @@ public sealed class GoalRunner(SymptomCatalog catalog, IReadOnlyList<RecipePack>
         try
         {
             result = await primitive.ObserveAsync(probe.Parameters, TimeSpan.FromMinutes(5), deadline.Token).ConfigureAwait(false)
-                ?? PrimitiveResult.Unavailable("The probe primitive returned no result.");
+                ?? PrimitiveResult.Unavailable("The check gave no answer.");
         }
         catch (OperationCanceledException) when (!token.IsCancellationRequested)
         {
-            result = new PrimitiveResult(false, null, "", "The probe exceeded its time limit.") { TimedOut = true };
+            result = new PrimitiveResult(false, null, "", "The check took longer than it may.") { TimedOut = true };
         }
         return new("triage", probe, result, Expectation.Evaluate(probe.Expect, result));
     }

@@ -48,7 +48,7 @@ internal sealed class ProgramStarter(IReadOnlyList<string> folders)
         {
             Stop(process);
             token.ThrowIfCancellationRequested();
-            throw new IncompleteException($"{Exact(call.Tool)} didn't answer within {call.Limit.TotalSeconds:0.#} seconds.");
+            throw new IncompleteException($"{Exact(call.Tool)} didn't answer within {Say.Seconds(call.Limit.TotalSeconds)}.");
         }
         if (!output.Whole || !error.Whole) throw new IncompleteException($"{Exact(call.Tool)} answered more than KillerBench reads.");
         return call.Accept(new(await end.ConfigureAwait(false), output.Text, error.Text));

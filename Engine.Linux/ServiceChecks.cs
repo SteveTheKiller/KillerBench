@@ -115,9 +115,9 @@ internal static partial class ServiceChecks
         var found = new Evidence();
         var chain = await system.RunAsync(new("systemd-analyze", "critical-chain", "--no-pager"), token).ConfigureAwait(false);
         foreach (var step in ChainStep().Matches(chain.Output).Select(step => (Unit: step.Groups[1].Value, Took: Seconds(step.Groups[2].Value))).Where(step => step.Took >= 1).OrderByDescending(step => step.Took).Take(10))
-            found.Found(step.Unit, detail: $"{step.Took:0} seconds");
-        return found.Count == 0 ? Evidence.Bad($"The system needed {seconds:0} seconds to start.")
-            : found.Result($"", names => $"The system needed {seconds:0} seconds to start. It waited longest for: {names}.", $"Look at the whole order with: {Exact("systemd-analyze critical-chain")}");
+            found.Found(step.Unit, detail: Say.Seconds(step.Took));
+        return found.Count == 0 ? Evidence.Bad($"The system needed {Say.Seconds(seconds)} to start.")
+            : found.Result($"", names => $"The system needed {Say.Seconds(seconds)} to start. It waited longest for: {names}.", $"Look at the whole order with: {Exact("systemd-analyze critical-chain")}");
     }
 
     private static Task<PrimitiveResult> AutostartAsync(ILinuxSystem system, CancellationToken token)

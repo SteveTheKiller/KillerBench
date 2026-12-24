@@ -57,7 +57,7 @@ internal static class RecipeOperationChecks
             RecipeRunResult result;
             try { result = await new RecipeRunner(live, new MemoryRecipeJournal(), new UnclosableStore()).RunAsync(verifiable, new RecipeRunOptions { AuthorizeRepair = true }); }
             catch (IOException error) { throw new Exception("A failure closing the pending record replaced the verified result: " + error.Message); }
-            if (result.Outcome != RecipeRunOutcome.Repaired || !result.Detail.Contains("pending record could not be closed", StringComparison.Ordinal))
+            if (result.Outcome != RecipeRunOutcome.Repaired || !result.Detail.Contains("record couldn't be closed", StringComparison.Ordinal))
                 throw new Exception("An unclosable pending record was not surfaced on the verified result: " + result.Outcome + " " + result.Detail);
         }
         using (var stopped = new CancellationTokenSource())
@@ -82,7 +82,7 @@ internal static class RecipeOperationChecks
         var library = new PrimitiveLibrary("Fixture").AddProbe(new RepairableProbe()).AddAction(new TimeoutAction(() => attempts++));
         var first = await new RecipeRunner(library, new FileRecipeJournal(Path.Combine(root, "first.jsonl")), new FileRecipeOperationStore(root))
             .RunAsync(recipe, new RecipeRunOptions { AuthorizeRepair = true });
-        var changed = recipe with { Version = 2, Action = recipe.Action! with { Parameters = new Dictionary<string, string> { ["desired"] = "different" } } };
+        var changed = recipe with { Version = 2, Action = new ActionSpec("fixture.repair", new Dictionary<string, string> { ["desired"] = "different" }) };
         var second = await new RecipeRunner(library, new FileRecipeJournal(Path.Combine(root, "second.jsonl")), new FileRecipeOperationStore(root))
             .RunAsync(changed, new RecipeRunOptions { AuthorizeRepair = true });
         if (!first.ExecutionUncertain || !second.ExecutionUncertain || attempts != 1)

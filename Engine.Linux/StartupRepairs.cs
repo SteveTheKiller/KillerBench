@@ -56,7 +56,7 @@ internal static partial class StartupRepairs
         // What a person put on hold, or brought here without a package, isn't for KillerBench to take away.
         ProbeChoice[] possible = [.. old.Where(kernel => packages[kernel].Any(package => package.State[1] == 'i' && package.Name.StartsWith("linux-image-", StringComparison.Ordinal)) && packages[kernel].All(package => package.State[0] != 'h'))
             .Select(kernel => new ProbeChoice(kernel, kernel) { Detail = Say.Size((ulong)packages[kernel].Sum(package => (decimal)package.Size) + (ulong)Kernels.StartupFiles(kernel).Sum(file => system.Facts(file)?.Size ?? 0)) })];
-        return possible.Length > 0 ? Evidence.Fixable($"Kernels that aren't needed anymore:{possible.Length}. These stay: {stay}.", possible)
+        return possible.Length > 0 ? Evidence.Fixable($"Kernels that aren't needed anymore: {possible.Length}. These stay: {stay}.", possible)
             : Evidence.Good($"The older kernels are on hold or didn't come from a package, so they stay: {List(old)}.");
     }
 
@@ -72,7 +72,7 @@ internal static partial class StartupRepairs
         if (practice.ExitCode != 0 || !goes.SetEquals(packages.Select(package => package.Name)))
         {
             string? why = practice.Error.Split('\n').FirstOrDefault(line => line.Contains(" depends on ", StringComparison.Ordinal))?.Trim();
-            return Evidence.Bad(why is null ? (Phrase)$"dpkg wouldn't remove kernel {Exact(kernel)}" : (Phrase)$"dpkg wouldn't remove kernel {Exact(kernel)}: {Exact(why)}", $"See why with: {Exact("dpkg --dry-run --purge " + string.Join(' ', packages.Select(package => package.Name)))}");
+            return Evidence.Bad(why is null ? (Phrase)$"dpkg wouldn't remove kernel {Exact(kernel)}." : (Phrase)$"dpkg wouldn't remove kernel {Exact(kernel)}: {Exact(why)}", $"See why with: {Exact("dpkg --dry-run --purge " + string.Join(' ', packages.Select(package => package.Name)))}");
         }
         // Only one of the others may be able to start, and a person has to know that before they agree.
         string[] kept = Kept(system, Kernels.Installed(system)), start = [.. kept.Where(other => Kernels.StartupFile(system, other) is { Whole: true })];
@@ -155,7 +155,7 @@ internal static partial class StartupRepairs
         string practice = (await system.RunAsync(new("grub-mkconfig") { Limit = TimeSpan.FromMinutes(10) }, CancellationToken.None).ConfigureAwait(false)).Output;
         if (BootChecks.NotStarted(system, practice) is { Count: > 0 } wrong) throw new IncompleteException($"The new menu wouldn't start these kernels as it should either: {List(wrong.Select(item => item.Kernel))}. The old one stays.");
         if (Lost(system.ReadText(Menu), practice) is { Length: > 0 } lost)
-            throw new IncompleteException($"The new menu wouldn't have these systems anymore:{List(lost)}. The old one stays. Let GRUB look for other systems with {Exact("GRUB_DISABLE_OS_PROBER=false")} in {Exact("/etc/default/grub")}, and try again.");
+            throw new IncompleteException($"The new menu wouldn't have these systems anymore: {List(lost)}. The old one stays. Let GRUB look for other systems with {Exact("GRUB_DISABLE_OS_PROBER=false")} in {Exact("/etc/default/grub")}, and try again.");
         await system.RunAsync(new("cp", "--force", "--preserve", "--", Menu, OldMenu) { Changes = true }, token).ConfigureAwait(false);
         return new("update-grub");
     }
@@ -167,7 +167,7 @@ internal static partial class StartupRepairs
         if (valid.ExitCode != 0) return Evidence.Bad($"GRUB can't read its new menu: {Exact(valid.Error.Split('\n')[0])}", back);
         string menu = system.ReadText(Menu);
         if (BootChecks.NotStarted(system, menu) is { Count: > 0 } wrong) return Evidence.Bad($"The boot menu still doesn't start these kernels as it should: {List(wrong.Select(item => item.Kernel))}.");
-        return system.Exists(OldMenu) && Lost(system.ReadText(OldMenu), menu) is { Length: > 0 } lost ? Evidence.Bad($"These systems aren't on the menu anymore:{List(lost)}.", back) : Evidence.Good($"The boot menu starts every kernel.");
+        return system.Exists(OldMenu) && Lost(system.ReadText(OldMenu), menu) is { Length: > 0 } lost ? Evidence.Bad($"These systems aren't on the menu anymore: {List(lost)}.", back) : Evidence.Good($"The boot menu starts every kernel.");
     }
 
     // The other systems that GRUB found on the disks, by the id that it gives them. The title can change.

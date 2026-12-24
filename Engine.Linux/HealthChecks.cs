@@ -95,7 +95,7 @@ internal static partial class HealthChecks
                 {
                     string path = "/sys/devices/system/edac/mc/" + memory + "/" + file;
                     if (system.Exists(path) && long.Parse(system.ReadText(path), CultureInfo.InvariantCulture) is > 0 and var errors)
-                        found.Found(memory + "/" + file, corrected ? (Phrase)$"memory ({errors} errors that were corrected)" : (Phrase)$"memory ({errors} errors that couldn't be corrected)");
+                        found.Found(memory + "/" + file, corrected ? Plural(errors, $"memory ({1} error that was corrected)", $"memory ({errors} errors that were corrected)") : Plural(errors, $"memory ({1} error that couldn't be corrected)", $"memory ({errors} errors that couldn't be corrected)"));
                 }
         });
         await found.ReadAsync(async () =>

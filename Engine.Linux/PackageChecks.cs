@@ -295,7 +295,7 @@ internal static partial class PackageChecks
         int days = end.DayNumber - DateOnly.FromDateTime(system.Now.UtcDateTime).DayNumber;
         string date = end.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
         return Task.FromResult(days < 0 ? Evidence.Bad($"{name} hasn't been getting its regular updates since {Exact(date)}.", $"Back up your files, then move to a newer version.")
-            : days <= EndIsNearDays ? Evidence.Info($"{name} gets updates until {Exact(date)}. That is in {days} days.", $"Plan the move to a newer version.")
+            : days <= EndIsNearDays ? Evidence.Info(days == 0 ? (Phrase)$"{name} gets updates until {Exact(date)}. That is today." : Plural(days, $"{name} gets updates until {Exact(date)}. That is tomorrow.", $"{name} gets updates until {Exact(date)}. That is in {days} days."), $"Plan the move to a newer version.")
             : Evidence.Good($"{name} gets updates until {Exact(date)}."));
 
         DateOnly? EndDate()
