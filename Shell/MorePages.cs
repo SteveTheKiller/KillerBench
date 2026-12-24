@@ -62,12 +62,28 @@ public partial class MainWindow
 
     private static string TitleOf(string area) => ToolCategories.Single(own => own.Id == area).Title;
 
+    /// <summary>For an area itself: everything it has, its problems, and then other problems.</summary>
+    private MoreGroup[] InArea(ToolCategory area)
+    {
+        var here = Problems.In(area.Id);
+        return
+        [
+            new("", [.. area.Tools.Select(kind => CheckItem(WorkflowCatalog.All.Single(check => check.Kind == kind)))]) { Whole = true },
+            new(LocalizedText.Get("Str_Advanced_Repairs"), [.. area.Repairs.Select(ToolItem)]) { Whole = true },
+            ProblemGroup(LocalizedText.Get("Str_Search_Problems"), here),
+            MoreProblems(here)
+        ];
+    }
+
     /// <summary>The rest of the area's problems, then those of the other areas. None that stands on the page already.</summary>
     private MoreGroup[] OtherProblems(string area, params IEnumerable<Symptom> shown)
     {
         Symptom[] here = [.. Problems.In(area).Except(shown)];
-        return [ProblemGroup(LocalizedText.Format("Str_More_AreaProblems", TitleOf(area)), here), ProblemGroup(LocalizedText.Get("Str_More_Problems"), SomeProblems(here.Concat(shown)))];
+        return [ProblemGroup(LocalizedText.Format("Str_More_AreaProblems", TitleOf(area)), here), MoreProblems([.. here, .. shown])];
     }
+
+    /// <summary>Problems of the whole computer. Where the page has none of its own, they aren't more of anything, so it asks what is wrong.</summary>
+    private MoreGroup MoreProblems(IReadOnlyCollection<Symptom> shown) => ProblemGroup(LocalizedText.Get(shown.Count > 0 ? "Str_More_Problems" : "Str_Guided_Title"), SomeProblems(shown));
 
     /// <summary>The first problem of every area, then the second of every area, and so on. The search has them all.</summary>
     private IEnumerable<Symptom> SomeProblems(params IEnumerable<Symptom> except) =>
@@ -107,7 +123,13 @@ public partial class MainWindow
         if (CheckTabs.SelectedItem is not CheckTab tab) return;
         if (tab.Problem is { } problem) ShowMore(PageMore, PageScroll, AfterProblem(problem));
         else if (tab.Repair is { } repair) ShowMore(PageMore, PageScroll, AfterTool(repair.Id));
+        else if (tab.Workflow is { } check) ShowMore(ToolMore, ToolScroll, AfterTool(check.Key));
+        else if (CurrentArea is { } area) ShowMore(AreaMore, AreaCheckScroll, InArea(area));
     }
+
+    /// <summary>What an area leads on to when it was opened from Home. Once it has been checked, its results stand above that.</summary>
+    private void ShowAreaSummaryMore(ToolCategory area, bool recorded) =>
+        ShowMore(AreaSummaryMore, AreaEvidencePanel, recorded ? [AreaGroup(area.Id), .. OtherProblems(area.Id)] : InArea(area));
 
     private void ShowReportMore(PageReport report)
     {

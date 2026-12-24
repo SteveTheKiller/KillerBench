@@ -12,6 +12,17 @@ internal static class RepairEffects
         ? "Starts the service " + service.Name + " and the services it needs. " + service.Then + " KillerBench changes no settings, and afterward it only checks that the service keeps running. " + service.Try
         : Other(kind);
 
+    /// <summary>A repair's name and what it is good for in a line or two, for a page that only lists it. Before anyone confirms it,
+    /// <see cref="Of"/> says everything, also what can go wrong. Null for one that only checks.</summary>
+    public static (string Title, string About)? InShort(RepairKind kind) => kind switch
+    {
+        RepairKind.WmiProvider => null,
+        RepairKind.DnsCache => (Repairs.Plan(kind).Title, "Windows forgets the names it has remembered, and looks up the one you entered again."),
+        _ => Service(kind) is { } service ? ("Start " + service.Name, service.Then) : (Repairs.Plan(kind).Title, FirstSentence(Other(kind)))
+    };
+
+    private static string FirstSentence(string text) => text.IndexOf(". ", StringComparison.Ordinal) is > 0 and var end ? text[..(end + 1)] : text;
+
     /// <summary>The name of the service that a repair starts, as Windows shows it. Null for a repair that isn't a plain service start.</summary>
     public static string? ServiceName(RepairKind kind) => Service(kind)?.Name;
 

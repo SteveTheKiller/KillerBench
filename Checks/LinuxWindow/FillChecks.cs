@@ -4,6 +4,7 @@ using Avalonia.Controls;
 using Avalonia.VisualTree;
 using KillerBench.Controls;
 using KillerBench.Engine.Linux;
+using KillerBench.Shell;
 using static ScanChecks;
 
 /// <summary>Pages say what they lead on to in the room that is left, at every size of the window, and those cards open what they name.
@@ -48,9 +49,59 @@ internal static class FillChecks
             real.Click(real.Named<Button>("MainGo"));
             await Report(real);
             Fills(real, "A check's report", "ReportScroll", "ReportMore");
+            Same(LinuxChecks.All.Single(check => check.Id == "network.clock").Title + ", Network", Heading(real), "the heading of a check and the area under it");
+
+            // An area lists all of its checks, on its own tab and opened from Home, and then the problems it is there for.
+            var areas = real.Named<ListBox>("CategoryList");
+            foreach (var area in areas.Items.OfType<ToolCategory>().ToArray())
+            {
+                real.Click(Row(areas, area.Id));
+                real.Named<ListBox>("CheckTabs").SelectedIndex = 0;
+                real.Settle();
+                Lists(real, area, "The area ", "AreaCheckScroll", "AreaMore");
+                if (area.Tone != "NotChecked") continue;
+                Summary(real, area);
+                Lists(real, area, "From Home, the area ", "AreaEvidencePanel", "AreaSummaryMore");
+            }
+
+            // The full scan belongs to no area, so nothing stands under its name.
+            real.Click(real.Named<Button>("SidebarHome"));
+            real.Click(real.Named<Button>("OverviewCheckButton"));
+            await Report(real);
+            Same("Full system scan", real.Named<TextBlock>("CategoryTitle").Text, "the heading of the full scan");
+            True(!real.Named<TextBlock>("CategoryDescription").IsVisible, "the full scan names no area");
+            Fills(real, "The full scan's report", "ReportScroll", "ReportMore");
+
+            // Once an area was checked, its results come first, and what else it has stands under them.
+            foreach (var area in areas.Items.OfType<ToolCategory>().ToArray())
+            {
+                Summary(real, area);
+                Fills(real, "From Home, the checked area " + area.Id, "AreaEvidencePanel", "AreaSummaryMore");
+                Same("More in " + area.Title, Groups(real, "AreaSummaryMore")[0].Title, "what comes under the results of " + area.Id);
+            }
         }
         finally { Size(real, before); }
     }
+
+    // Moving to a part with the keyboard shows its summary and runs nothing.
+    private static void Summary(RealWindow real, ToolCategory area)
+    {
+        real.Click(real.Named<Button>("SidebarHome"));
+        var parts = real.Named<ListBox>("SystemAreas");
+        parts.SelectedItem = null;
+        parts.SelectedItem = area;
+        real.Settle();
+    }
+
+    private static void Lists(RealWindow real, ToolCategory area, string page, string scroll, string host)
+    {
+        Fills(real, page + area.Id, scroll, host);
+        Same(string.Join(", ", area.Tools.Select(check => check.Title)),
+            string.Join(", ", Groups(real, host)[0].Cards.Children.Where(card => card.IsVisible).SelectMany(card => card.GetVisualDescendants().OfType<Button>()).Select(AutomationProperties.GetName)),
+            page + area.Id + " lists");
+    }
+
+    private static string Heading(RealWindow real) => real.Named<TextBlock>("CategoryTitle").Text + ", " + real.Named<TextBlock>("CategoryDescription").Text;
 
     // ---- What is measured ----
 

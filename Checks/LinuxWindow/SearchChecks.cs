@@ -105,7 +105,7 @@ internal static class SearchChecks
         True(real.Named<TextBlock>("AreaTitle") is { IsEffectivelyVisible: true, Text: "Diagnostics" }, "an area opens its summary");
         await Open(real, list, "drive health", "Drive health");
         Same("Drive health", Tab(real).Title, "a check opens its tab");
-        Same("Storage", real.Named<TextBlock>("CategoryTitle").Text, "the area is the heading there");
+        Same("Drive health, Storage", real.Named<TextBlock>("CategoryTitle").Text + ", " + real.Named<TextBlock>("CategoryDescription").Text, "its heading and the area under it");
         // The report is found by the advice in it.
         await Open(real, list, "check the volume", "No sound");
         Contains(real.Named<TextBox>("EvidenceBox").Text ?? "", "check the volume", "the line of the report");

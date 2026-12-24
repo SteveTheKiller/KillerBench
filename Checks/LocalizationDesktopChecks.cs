@@ -141,7 +141,7 @@ internal static class LocalizationDesktopChecks
             // A language change made on the Tools page retitles the area's check buttons and every tab, also between two
             // left-to-right languages.
             navigation.SelectedItem = tools;
-            var areaChecks = (ItemsControl)window.FindName("AreaCheckList");
+            var areaChecks = (Panel)window.FindName("AreaMore");
             var checkTabs = (ListBox)window.FindName("CheckTabs");
             ((ListBox)window.FindName("CategoryList")).SelectedIndex = 0;
             checkTabs.SelectedIndex = 0;
@@ -169,9 +169,8 @@ internal static class LocalizationDesktopChecks
                 // The area tab's check buttons follow it too.
                 checkTabs.SelectedIndex = 0;
                 window.UpdateLayout();
-                var first = areaChecks.Items[0];
-                string expected = (string)KillerBench.Controls.WorkflowTitleConverter.Instance.Convert(first, typeof(string), null!, System.Globalization.CultureInfo.CurrentCulture);
-                var row = areaChecks.ItemContainerGenerator.ContainerFromItem(first);
+                string expected = KillerBench.Controls.LocalizedText.Workflow(WorkflowKind.CommonProblems);
+                var row = Descendants(areaChecks).OfType<Button>().FirstOrDefault();
                 // The button's first text that is not a private-use glyph is its title.
                 string shown = row is null ? "(no row)" : Descendants(row).OfType<TextBlock>().Select(text => text.Text)
                     .FirstOrDefault(text => text.Length > 0 && text[0] < '') ?? "(no title)";

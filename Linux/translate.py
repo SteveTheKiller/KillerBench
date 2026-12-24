@@ -5,7 +5,7 @@ sys.dont_write_bytecode=True
 sys.path.insert(0,os.path.join(os.path.dirname(os.path.abspath(__file__)),'Kit'))
 import wpf2ava as w
 w.configure(namespaces='xmlns:bench="using:KillerBench.Shell" xmlns:list="using:KillerBench.Engine.Core.Checks"',own_hints={'TitleSearchHint'},
- rows={'CategoryList':'bench:ToolCategory','SystemAreas':'bench:ToolCategory','CheckTabs':'bench:CheckTab','AreaChoice':'list:BenchTool','TitleSearchResults':'bench:SearchDestination',
+ rows={'CategoryList':'bench:ToolCategory','SystemAreas':'bench:ToolCategory','CheckTabs':'bench:CheckTab','TitleSearchResults':'bench:SearchDestination',
   'SessionHistory':'bench:SessionReport','{Binding Checks}':'bench:SessionCheck'})
 CONTROLS={'WordmarkFont','WordmarkAccentFont','BrandSansFont','PrimaryButton','OutlineButton','BareButton','DarkTextBox','TextBox','DialogPickerTextBox','ComboBox','ComboBoxItem','DarkComboItem','DarkComboBox','Button',
  'PickerPlaceRow','PickerRow','PickerName','PickerMeta','PickerViewBtn','PickerColBtn','RowTemplate','IconTemplate','DetailsTemplate','PanelStack','PanelListCols','PanelIconGrid','DarkDataGridRow','DarkDataGridCell',
@@ -14,7 +14,7 @@ CONTROLS={'WordmarkFont','WordmarkAccentFont','BrandSansFont','PrimaryButton','O
  'ScrollCueBase','ScrollTopCue','ScrollBottomCueBrush','ScrollBottomCue','ScrollLeftCueBrush','ScrollLeftCue','ScrollRightCue'}
 # The page shows its text, its area's checks and its report. Every option below belongs to a Windows tool, and so do the old findings list,
 # the repair list beside it, and the captures and saved workflows. They aren't on Linux at all, instead of being there and hidden.
-WINDOWS_ONLY=('DetailsPanel','MainAutoRepair','NativeCapabilityStatus','RecipeSelectionPanel','AdvancedTools','KnowledgeTools','ComponentCleanupSettings',
+WINDOWS_ONLY=('DetailsPanel','MainAutoRepair','NativeCapabilityStatus','RecipeSelectionPanel','AdvancedTools','KnowledgeTools','ComponentCleanupSettings','CheckAbout','CheckFixes','ToolMore',
  'MainWorkflow','CategoryWorkflow','SymptomChips','OverviewOpenCaptureButton','HistoryOpenCaptureButton','OpenSavedWorkflowButton','SessionSourcesExpander')
 def named(e,name):
     return next((x for x in e.getElementsByTagName('*') if x.getAttribute('x:Name')==name),None)
@@ -39,19 +39,17 @@ def page(e):
     for name in WINDOWS_ONLY:
         x=named(e,name)
         if x is not None: drop(x)
-    # Windows fills both lists from its workflow boxes. Here the window fills them, and a row is a check or a repair of the engine's list.
-    for name in('AreaCheckList','AreaRepairList','CheckTabs'):
-        for a in('ItemsSource','IsEnabled'):
-            if named(e,name).hasAttribute(a): named(e,name).removeAttribute(a)
+    # Windows locks the tabs with its workflow box. Here the window locks them itself.
+    for a in('ItemsSource','IsEnabled'):
+        if named(e,'CheckTabs').hasAttribute(a): named(e,'CheckTabs').removeAttribute(a)
     # Nothing can be dropped on this window: captures belong to Windows.
     for a in('AllowDrop','Drop','PreviewDragOver'): e.removeAttribute(a)
     # Avalonia's lists have no groups, so the search puts its headings between the rows itself.
     drop(w.kids(named(e,'TitleSearchResults'))[0])
     for x in list(e.getElementsByTagName('*')):
         for a,v in list(x.attributes.items()):
-            if 'WorkflowTitleConverter' in v: x.setAttribute(a,'{Binding Title}')
             # A native build has to know what the selected thing is.
-            elif v=='{Binding SelectedItem.Title, ElementName=CheckTabs}': x.setAttribute(a,'{Binding ((bench:CheckTab)SelectedItem).Title, ElementName=CheckTabs}')
+            if v=='{Binding SelectedItem.Title, ElementName=CheckTabs}': x.setAttribute(a,'{Binding ((bench:CheckTab)SelectedItem).Title, ElementName=CheckTabs}')
             elif v in FACE: x.setAttribute(a,FACE[v])
         # A tab can be the area's own and can be running. Both would become one class, so each gets a name that Areas.Linux.cs sets.
         if x.tagName=='DataTrigger' and x.getAttribute('Binding') in TAB_STATES: x.setAttribute('Value',TAB_STATES[x.getAttribute('Binding')])

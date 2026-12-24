@@ -294,6 +294,8 @@ internal static class Program
             if (args is ["--only", "problem-search"]) return IsolatedDesktop.Run("--isolated-problem-search");
             if (args is ["--isolated-page-fill"]) return PageFillChecks.Run();
             if (args is ["--only", "page-fill"]) return IsolatedDesktop.Run("--isolated-page-fill");
+            if (args is ["--isolated-declutter"]) return DeclutterChecks.Run();
+            if (args is ["--only", "declutter"]) return IsolatedDesktop.Run("--isolated-declutter");
             if (args is ["--isolated-repair-pages"]) return RepairPageChecks.Run();
             if (args is ["--only", "repair-pages"]) return IsolatedDesktop.Run("--isolated-repair-pages");
             if (args is ["--isolated-open-repairs"]) return OpenRepairChecks.Run();
@@ -1867,8 +1869,9 @@ internal static class Program
                         Require(((TextBlock)window.FindName("RecipeSelectionSummary")).Text.StartsWith("1 selected; 2 checks") &&
                             ((CheckBox)window.FindName("MainAutoRepair")).IsChecked != true, "Advanced selection explains prerequisites and leaves repairs off");
                         var effects = (TextBlock)window.FindName("RecipeEffectsSummary");
+                        string unrelated = Repairs.Plan(RepairKind.PrintQueues).Effects;
                         Require(effects.Text.Contains(Repairs.Plan(RepairKind.SystemFiles).Effects) &&
-                            effects.Text.Contains(Repairs.Plan(RepairKind.ComponentStore).Effects) && !effects.Text.Contains("waiting print jobs"),
+                            effects.Text.Contains(Repairs.Plan(RepairKind.ComponentStore).Effects) && !effects.Text.Contains(unrelated),
                             "Selected repair review includes prerequisite effects without unrelated actions");
                         var effectsPanel = (Expander)((ScrollViewer)effects.Parent).Parent;
                         effectsPanel.IsExpanded = true;
@@ -1878,7 +1881,7 @@ internal static class Program
                         Require(effects.Text == (string)window.FindResource("Str_Advanced_NoRecipes") &&
                             !effects.Text.Contains(Repairs.Plan(RepairKind.SystemFiles).Effects), "Empty selection clears the repair-effects review");
                         toggle.IsChecked = false;
-                        Require(effects.Text.Contains("waiting print jobs"), "Full recipe review restores all action effects");
+                        Require(effects.Text.Contains(unrelated), "Full recipe review restores all action effects");
                         effectsPanel.IsExpanded = false;
                         recipePanel.IsExpanded = false;
                         window.UpdateLayout();
@@ -1913,7 +1916,7 @@ internal static class Program
                         openTabs[0].Workflow is null && openTabs.Count(tab => Equals(tab.Workflow, tool)) == 1 &&
                         checkTabs.IsVisible && tabFoot >= 0 && tabFoot <= 2 &&
                         System.Windows.Automation.AutomationProperties.GetName(activeTab!) == KillerBench.Controls.LocalizedText.Workflow(tool.Kind) &&
-                        ((FrameworkElement)window.FindName("ToolScroll")).IsVisible && !((FrameworkElement)window.FindName("AreaCheckList")).IsVisible &&
+                        ((FrameworkElement)window.FindName("ToolScroll")).IsVisible && !((FrameworkElement)window.FindName("AreaMore")).IsVisible &&
                         window.FindName("CheckListPane") is null && window.FindName("CheckRows") is null &&
                         !((FrameworkElement)window.FindName("CategoryWorkflow")).IsVisible && ((FrameworkElement)window.FindName("MainGo")).IsVisible &&
                         ((FrameworkElement)window.FindName("MainGo")).Parent is StackPanel { Parent: Grid header } && Grid.GetColumn((UIElement)((FrameworkElement)window.FindName("MainGo")).Parent) == 2 &&
@@ -2685,9 +2688,9 @@ internal static class Program
         var tabs = (ListBox)window.FindName("CheckTabs");
         tabs.SelectedIndex = 0;
         Settle(window);
-        var list = (ItemsControl)window.FindName("AreaCheckList");
+        var list = (Panel)window.FindName("AreaMore");
         Require(list.IsVisible, "The area tab shows the area's checks before one is opened: " + tool.Kind);
-        FindButtons(list).Single(button => Equals(button.DataContext, tool)).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        FindButtons(list).First(button => System.Windows.Automation.AutomationProperties.GetName(button) == KillerBench.Controls.LocalizedText.Workflow(tool.Kind)).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         Settle(window);
     }
 
@@ -2702,7 +2705,7 @@ internal static class Program
         var allTools = (ComboBox)window.FindName("MainWorkflow");
         var areas = (ListBox)window.FindName("CategoryList");
         var options = (FrameworkElement)window.FindName("ToolScroll");
-        var areaChecks = (ItemsControl)window.FindName("AreaCheckList");
+        var areaChecks = (Panel)window.FindName("AreaMore");
         var output = (FrameworkElement)window.FindName("TerminalPanel");
         var open = tabs.Items.Cast<KillerBench.Shell.CheckTab>().ToArray();
         Require(open.Length == WorkflowCatalog.All.Count + 1 && open.Skip(1).Select(tab => tab.Workflow!.Kind).Distinct().Count() == WorkflowCatalog.All.Count,
@@ -2723,9 +2726,9 @@ internal static class Program
         tabs.SelectedIndex = 0;
         Settle(window);
         var area = areas.SelectedItem!;
-        int areaToolCount = ((System.Collections.IEnumerable)area.GetType().GetProperty("Tools")!.GetValue(area)!).Cast<object>().Count();
+        string[] areaTools = [.. ((System.Collections.IEnumerable)area.GetType().GetProperty("Tools")!.GetValue(area)!).Cast<WorkflowKind>().Select(KillerBench.Controls.LocalizedText.Workflow)];
         Require(areaChecks.IsVisible && !options.IsVisible && !((FrameworkElement)window.FindName("MainGo")).IsVisible &&
-            FindButtons(areaChecks).Count(button => button.DataContext is WorkflowDefinition) == areaToolCount &&
+            FindButtons(areaChecks).Take(areaTools.Length).Select(System.Windows.Automation.AutomationProperties.GetName).SequenceEqual(areaTools) &&
             System.Windows.Automation.AutomationProperties.GetName(TabContainer(tabs, open[0])) == area.ToString(),
             "The area tab is named for the area and lists every check in it, with nothing to start until a check is open");
 
@@ -2769,9 +2772,16 @@ internal static class Program
         areas.SelectedItem = areas.Items.Cast<object>().Single(item => item.ToString() == "Maintenance");
         Settle(window);
         Require(tabs.SelectedIndex == 0, "Browsing to an area lands on its own tab");
-        Call("OpenAreaTool", WorkflowKind.Cleanup);
+        // Going Home shows the summary that was open there, and the sidebar follows it.
+        object maintenance = areas.SelectedItem;
+        ((ListBox)window.FindName("WorkspaceNavigation")).SelectedIndex = 0;
+        ((ListBox)window.FindName("SystemAreas")).SelectedItem = maintenance;
+        Call("ShowAreaEvidence");
+        FindButtons((Panel)window.FindName("AreaSummaryMore")).First(button => System.Windows.Automation.AutomationProperties.GetName(button) == KillerBench.Controls.LocalizedText.Workflow(WorkflowKind.Cleanup))
+            .RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Settle(window);
         Require(tabs.SelectedItem is KillerBench.Shell.CheckTab { Workflow.Kind: WorkflowKind.Cleanup } && options.IsVisible,
-            "An area summary's button opens the area's first check in its tab");
+            "A card in an area's summary opens the area's first check in its tab");
         areas.SelectedItem = areas.Items.Cast<object>().Single(item => item.ToString() == "Network");
         Settle(window);
         Call("OnReviewRepairOptions", WorkflowKind.Network);

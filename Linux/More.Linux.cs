@@ -54,12 +54,22 @@ public partial class MainWindow
     private MoreGroup AreaGroup(ToolCategory area, params IEnumerable<string> except) =>
         new(LocalizedText.Format("Str_More_Area", area.Title), [.. area.Tools.Where(tool => !except.Contains(tool.Id, StringComparer.Ordinal)).Select(CheckItem)]);
 
+    /// <summary>For an area itself: all of its checks, its problems, and then other problems.</summary>
+    private MoreGroup[] InArea(ToolCategory area)
+    {
+        var here = LinuxSymptoms.Index.In(area.Name);
+        return [new("", [.. area.Tools.Select(CheckItem)]) { Whole = true }, ProblemGroup(LocalizedText.Get("Str_Search_Problems"), here), MoreProblems(here)];
+    }
+
     /// <summary>The rest of the area's problems, then those of the other areas. None that stands on the page already.</summary>
     private MoreGroup[] OtherProblems(ToolCategory area, params IEnumerable<Symptom> shown)
     {
         Symptom[] here = [.. LinuxSymptoms.Index.In(area.Name).Except(shown)];
-        return [ProblemGroup(LocalizedText.Format("Str_More_AreaProblems", area.Title), here), ProblemGroup(LocalizedText.Get("Str_More_Problems"), SomeProblems(here.Concat(shown)))];
+        return [ProblemGroup(LocalizedText.Format("Str_More_AreaProblems", area.Title), here), MoreProblems([.. here, .. shown])];
     }
+
+    /// <summary>Problems of the whole computer. Where the page has none of its own, they aren't more of anything, so it asks what is wrong.</summary>
+    private MoreGroup MoreProblems(IReadOnlyCollection<Symptom> shown) => ProblemGroup(LocalizedText.Get(shown.Count > 0 ? "Str_More_Problems" : "Str_Guided_Title"), SomeProblems(shown));
 
     // The first of every area, then the second of every area, and so on, so that each part of the computer has its turn.
     private static IEnumerable<T> InTurns<T>(Func<ToolCategory, IEnumerable<T>> of) =>
@@ -86,11 +96,7 @@ public partial class MainWindow
     private MoreGroup[] AfterScan(ToolCategory? area)
     {
         Symptom[] here = area is null ? [] : [.. LinuxSymptoms.Index.In(area.Name)];
-        return
-        [
-            ProblemGroup(area is null ? "" : LocalizedText.Format("Str_More_AreaProblems", area.Title), here),
-            ProblemGroup(LocalizedText.Get(area is null ? "Str_Guided_Title" : "Str_More_Problems"), SomeProblems(here))
-        ];
+        return [ProblemGroup(area is null ? "" : LocalizedText.Format("Str_More_AreaProblems", area.Title), here), MoreProblems(here)];
     }
 
     // ---- The pages ----
@@ -98,9 +104,14 @@ public partial class MainWindow
     /// <summary>What the open tab leads on to. Built again whenever a result arrives, because the cards say how each one went.</summary>
     private void ShowTabMore()
     {
-        if (CheckTabs.SelectedItem is not CheckTab { IsArea: false } tab) return;
-        ShowMore(PageMore, PageScroll, tab.Problem is { } problem ? AfterProblem(problem) : tab.Checks is [var only] ? AfterCheck(only) : AfterScan(null));
+        if (CheckTabs.SelectedItem is not CheckTab tab) return;
+        if (!tab.IsArea) ShowMore(PageMore, PageScroll, tab.Problem is { } problem ? AfterProblem(problem) : tab.Checks is [var only] ? AfterCheck(only) : AfterScan(null));
+        else if (CurrentArea is { } area) ShowMore(AreaMore, AreaCheckScroll, InArea(area));
     }
+
+    /// <summary>What an area leads on to when it was opened from Home. Once it has been checked, its results stand above that.</summary>
+    private void ShowAreaSummaryMore(ToolCategory area, bool recorded) =>
+        ShowMore(AreaSummaryMore, AreaEvidencePanel, recorded ? [AreaGroup(area), .. OtherProblems(area)] : InArea(area));
 
     private void ShowReportMore(PageReport report) => ShowMore(ReportMore, ReportScroll,
         report.Problem is { } problem ? AfterProblem(problem)

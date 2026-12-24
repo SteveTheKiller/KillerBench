@@ -71,7 +71,7 @@ internal static class CheckTabLockChecks
         var stop = (Button)window.FindName("CancelButton");
         var areas = (ListBox)window.FindName("CategoryList");
         var homeAreas = (System.Windows.Controls.Primitives.Selector)window.FindName("SystemAreas");
-        var list = (ItemsControl)window.FindName("AreaCheckList");
+        var list = (Panel)window.FindName("AreaMore");
         var picker = (ComboBox)window.FindName("MainWorkflow");
         pages.SelectedIndex = 1;
         Pump(300);

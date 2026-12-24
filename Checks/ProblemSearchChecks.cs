@@ -133,7 +133,7 @@ internal static class ProblemSearchChecks
         Invoke(window, "OpenCheck", WorkflowKind.Printing);
         Pump(150);
         Expect(Tab(window) is { Workflow.Kind: WorkflowKind.Printing } && !Named<UIElement>(window, "TerminalPanel").IsVisible && !Named<UIElement>(window, "PageScroll").IsVisible, "A check still opens as before.");
-        Same("its area", "Devices", Named<TextBlock>(window, "CategoryTitle").Text);
+        Same("its heading and the area under it", "Printing, Devices", Heading(window));
         tabs.SelectedItem = problem;
         Pump(150);
         Expect(Named<UIElement>(window, "TerminalPanel").IsVisible && Report(window).FirstOrDefault() == "2 problems found", "Coming back to the problem brings its report back.");

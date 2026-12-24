@@ -184,28 +184,24 @@ public partial class MainWindow
         OpenSelectedAreaFromSidebar();
     }
 
-    /// <summary>The page's head and its list of checks.</summary>
+    /// <summary>The page's head and what the area lists.</summary>
     private void ShowCurrentArea()
     {
         if (CurrentArea is not { } area) return;
         ToolArt.Id = area.Id;
         ShowPageHeading();
-        if (!ReferenceEquals(AreaCheckList.ItemsSource, area.Tools)) AreaCheckList.ItemsSource = area.Tools;
-        AreaRepairs.Visibility = Visibility.Collapsed;
+        if (CheckTabs.SelectedItem is CheckTab { IsArea: true }) ShowTabMore();
     }
 
-    /// <summary>A problem is the heading of its own page, with its area under it. Everywhere else the area is the heading.</summary>
+    /// <summary>A check or a problem is the heading of its own page, with its area under it. On the area's own tab the area is the heading.
+    /// The full scan stands in no area.</summary>
     private void ShowPageHeading()
     {
         if (CurrentArea is not { } area) return;
-        string? page = CheckTabs.SelectedItem is CheckTab { Problem: not null } tab ? tab.Title : null;
-        CategoryTitle.Text = page ?? area.Title;
-        CategoryDescription.Text = page is null ? area.Description : area.Title;
-    }
-
-    private void OnAreaCheckOpen(object? sender, RoutedEventArgs e)
-    {
-        if ((sender as FrameworkElement)?.DataContext is BenchTool check) OpenCheck(check);
+        var page = CheckTabs.SelectedItem is CheckTab { IsArea: false } tab ? tab : null;
+        CategoryTitle.Text = page?.Title ?? area.Title;
+        CategoryDescription.Text = page is null ? area.Description : page.Home is null ? "" : area.Title;
+        CategoryDescription.Visibility = CategoryDescription.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private void OpenCheck(BenchTool tool)
@@ -261,6 +257,7 @@ public partial class MainWindow
             }
             BuildCheckPage(tab);
         }
+        else ShowTabMore();
         ShowPageHeading();
         RefreshCheckActions();
         if (e.AddedItems.Count > 0) { AreaCheckScroll.ScrollToTop(); PageScroll.ScrollToTop(); }

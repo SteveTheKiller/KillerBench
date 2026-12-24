@@ -160,7 +160,7 @@ internal static class DemoScreenshotChecks
             Require(evidence.IsVisible && !((FrameworkElement)window.FindName("OverviewPage")).IsVisible,
                 "Choosing an area swaps its details in over the map instead of beside it.");
             // Overview map parts are transparent hotspots over the drawn machine, not cards, so only review cards carry grain.
-            var areaCard = ((StackPanel)window.FindName("AreaReviewCards")).Children.OfType<Border>().First();
+            var areaCard = ((StackPanel)window.FindName("AreaSummaryMore")).Children.OfType<KillerBench.Controls.ColumnsPanel>().First().Children.OfType<Border>().First();
             foreach (FrameworkElement card in new FrameworkElement[] { areaCard })
             {
                 grain.IsChecked = true;

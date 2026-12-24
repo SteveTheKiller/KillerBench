@@ -52,6 +52,9 @@ public static class Repairs
     /// <summary>The service that a repair starts, as Windows names it. Null when it does something else.</summary>
     public static string? ServiceName(RepairKind kind) => RepairEffects.ServiceName(kind);
 
+    /// <summary>A repair's name and what it is good for in a line or two, for a page that only lists it. Null for one that only checks.</summary>
+    public static (string Title, string About)? InShort(RepairKind kind) => RepairEffects.InShort(kind);
+
     private static (string Title, IReadOnlyList<RepairStep> Steps) Commands(RepairKind kind) => kind switch
     {
         RepairKind.ComponentStore => ("Repair component store",

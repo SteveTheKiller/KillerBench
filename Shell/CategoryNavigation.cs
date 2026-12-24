@@ -105,19 +105,18 @@ public partial class MainWindow
             if (CategoryWorkflow.ItemsSource is not WorkflowDefinition[] current || !current.Select(w => w.Kind).SequenceEqual(category.Tools))
             {
                 CategoryWorkflow.ItemsSource = category.Tools.Select(kind => WorkflowCatalog.All.Single(w => w.Kind == kind)).ToArray();
-                AreaRepairList.ItemsSource = category.Repairs;
-                AreaRepairs.Visibility = category.Repairs.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+                if (CheckTabs.SelectedItem is CheckTab { IsArea: true }) ShowTabMore();
             }
             CategoryWorkflow.SelectedItem = workflow;
         }
         finally { synchronizingNavigation = false; }
     }
 
-    /// <summary>A problem or a repair is the heading of its own page, with its area under it. Everywhere else the area is the heading.</summary>
+    /// <summary>A check, a problem or a repair is the heading of its own page, with its area under it. On the area's own tab the area is the heading.</summary>
     private void ShowPageHeading()
     {
         if (CurrentArea is not { } area) return;
-        string? page = CheckTabs.SelectedItem is CheckTab { PageArea: not null } tab ? tab.Title : null;
+        string? page = CheckTabs.SelectedItem is CheckTab { IsArea: false } tab ? tab.Title : null;
         CategoryTitle.Text = page ?? area.Title;
         CategoryDescription.Text = page is null ? area.Description : area.Title;
     }

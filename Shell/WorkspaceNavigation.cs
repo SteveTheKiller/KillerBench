@@ -113,6 +113,8 @@ public partial class MainWindow
         SystemAreas.SelectedIndex = 0;
         SystemAreas.ItemContainerGenerator.StatusChanged += (_, _) => LabelMachineParts();
         OverviewScroll.LayoutUpdated += (_, _) => FitSystemMap();
+        // A review of files or programs locks this box, and the tabs and the cards with it.
+        MainWorkflow.IsEnabledChanged += (_, _) => EnableMore(MainWorkflow.IsEnabled);
         ShowHistoryMore();
     }
 
@@ -305,7 +307,7 @@ public partial class MainWindow
         // A Home scan keeps the map live so its part can pulse; RunSymptom ignores clicks until it finishes.
         SystemAreas.IsEnabled = !busy || homeScanPart is not null;
         SessionHistory.IsEnabled = !busy;
-        EnableMore(!busy);
+        EnableMore(!busy && MainWorkflow.IsEnabled);
     }
 
     private void SetAreaEvidenceMode(bool area)

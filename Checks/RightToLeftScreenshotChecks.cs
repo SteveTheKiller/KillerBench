@@ -124,7 +124,7 @@ internal static class RightToLeftScreenshotChecks
         ((Button)window.FindName("OutputBackButton")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         ((ListBox)window.FindName("CheckTabs")).SelectedIndex = 0;
         Settle(window);
-        foreach (string list in new[] { "AreaCheckList", "AreaReviewCards" })
+        foreach (string list in new[] { "AreaMore", "AreaSummaryMore" })
         {
             var arrows = Descendants<TextBlock>((DependencyObject)window.FindName(list)).Where(text => text.Text is "" or "").ToArray();
             Require(arrows.Length > 0, list + " shows no check arrows");

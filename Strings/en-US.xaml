@@ -270,6 +270,7 @@
   <sys:String x:Key="Str_More_Fixes">What KillerBench can fix here</sys:String>
   <sys:String x:Key="Str_More_Helps">Problems this helps with</sys:String>
   <sys:String x:Key="Str_More_Similar">Similar problems</sys:String>
+  <sys:String x:Key="Str_More_CanFix">What KillerBench can fix</sys:String>
   <sys:String x:Key="Str_More_Checks">Checks that go further</sys:String>
   <sys:String x:Key="Str_More_Area">More in {0}</sys:String>
   <sys:String x:Key="Str_More_AreaProblems">Other problems in {0}</sys:String>

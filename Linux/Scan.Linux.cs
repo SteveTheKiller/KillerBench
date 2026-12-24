@@ -161,7 +161,7 @@ public partial class MainWindow
 
     private void SetBusy(bool busy)
     {
-        MainGo.IsEnabled = CheckTabs.IsEnabled = AreaCheckList.IsEnabled = OverviewCheckButton.IsEnabled = WorkspaceNavigation.IsEnabled = SessionHistory.IsEnabled = !busy;
+        MainGo.IsEnabled = CheckTabs.IsEnabled = OverviewCheckButton.IsEnabled = WorkspaceNavigation.IsEnabled = SessionHistory.IsEnabled = !busy;
         // A run that began on Home keeps the machine live, so its part can pulse. Clicks on it wait.
         SystemAreas.IsEnabled = !busy || homeScanPart is not null;
         CancelButton.IsEnabled = busy;
@@ -340,11 +340,8 @@ public partial class MainWindow
             if (review.Length == 0) AreaReviewCards.Children.Add(AreaCard(Body(Words(report).Explain, 13, new Thickness(0))));
             if (review.Length > 2) AreaReviewCards.Children.Add(Body(LocalizedText.Format("Str_Report_MoreReviewItems", review.Length - 2), 12, new Thickness(0, 0, 0, 8), "MutedTextBrush"));
         }
-        else
-        {
-            AreaState.SetResourceReference(TextBlock.TextProperty, "Str_Workspace_NotChecked");
-            foreach (var check in area.Tools.Take(3)) AreaReviewCards.Children.Add(MoreCard(CheckItem(check)));
-        }
+        else AreaState.SetResourceReference(TextBlock.TextProperty, "Str_Workspace_NotChecked");
+        ShowAreaSummaryMore(area, recorded);
         SetAreaEvidenceMode(true);
         ReportPane.Visibility = ConsolePane.Visibility = StartGuide.Visibility = ConsoleSearchPanel.Visibility = Visibility.Collapsed;
         SetOutputOpen(true);

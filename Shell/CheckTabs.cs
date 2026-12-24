@@ -105,13 +105,6 @@ public partial class MainWindow
         OpenCheckTab(workflow);
     }
 
-    private void OnAreaCheckOpen(object sender, RoutedEventArgs e)
-    {
-        if (sender is not FrameworkElement choice) return;
-        if (choice.DataContext is WorkflowDefinition workflow) OpenCheckTab(workflow);
-        else if (choice.DataContext is BenchTool repair) OpenRepair(repair);
-    }
-
     private void OnCheckTabSelected(object sender, SelectionChangedEventArgs e)
     {
         // A tab left while its report was showing gets the report back when it is chosen again.
@@ -142,8 +135,8 @@ public partial class MainWindow
                 // The area is the one of the check MainWorkflow holds, so it moves to the page's area with that area's first check.
                 if (CurrentArea?.Id != area)
                     MainWorkflow.SelectedItem = WorkflowCatalog.All.Single(check => check.Kind == ToolCategories.Single(category => category.Id == area).Tools[0]);
-                BuildPage(tab);
             }
+            BuildPage(tab);
             if (e.AddedItems.Count > 0) { ToolScroll.ScrollToTop(); AreaCheckScroll.ScrollToTop(); PageScroll.ScrollToTop(); }
             if (idle && !(tab.ShowingReport && OpenTabReport(tab))) SetOutputOpen(false);
         }
@@ -158,7 +151,23 @@ public partial class MainWindow
     {
         if (tab.Problem is { } problem) BuildProblemPage(problem);
         else if (tab.Repair is { } repair) BuildRepairPage(repair);
+        else if (tab.Workflow is { } check) BuildCheckPage(check);
         ShowTabMore();
+    }
+
+    /// <summary>What a check says before it runs. Its options stand between the two parts.</summary>
+    private void BuildCheckPage(WorkflowDefinition check)
+    {
+        CheckAbout.Text = WindowsBench.List.Find(check.Key)?.About;
+        CheckFixes.Children.Clear();
+        // The full scan has the repairs of nearly every check, and it runs none of them.
+        if (check.Kind == WorkflowKind.CommonProblems) return;
+        (string Title, string About)[] fixes = [.. RecipeCatalog.ForWorkflow(check.Kind).Select(recipe => Repairs.InShort(recipe.Action)).OfType<(string, string)>()];
+        if (fixes.Length == 0) return;
+        var heading = Heading(LocalizedText.Get("Str_More_CanFix"), 13);
+        heading.Margin = new Thickness(0, 14, 0, 5);
+        CheckFixes.Children.Add(heading);
+        CheckFixes.Children.Add(Facts(fixes));
     }
 
     /// <summary>The area tab only lists checks, so it has nothing to start, and neither has a problem that comes with nothing but

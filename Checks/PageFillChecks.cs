@@ -28,6 +28,9 @@ internal static class PageFillChecks
                 Settles(window);
                 Problem(window);
                 Repair(window);
+                Check(window);
+                Areas(window);
+                Locks(window);
                 Opens(window);
                 Runs(window, desk);
                 Saved(window, saved);
@@ -103,6 +106,79 @@ internal static class PageFillChecks
         string page = Lines(window, "PageBody");
         Expect(page.Contains("How it goes\nLook\n", StringComparison.Ordinal) && page.Contains("Nothing happens before you select Fix now.", StringComparison.Ordinal), "The page says how the repair goes: " + page);
         Expect(!Find<Button>(Named<Panel>(window, "PageBody")).Any(), "And there is still no way to repair before a look.");
+    }
+
+    private static void Check(MainWindow window)
+    {
+        // One that starts a service, one that only looks, one with many options, one that has many repairs, and the one that runs everything.
+        foreach (var kind in new[] { WorkflowKind.StorageService, WorkflowKind.StorageSpaces, WorkflowKind.Privacy, WorkflowKind.WindowsUpdate, WorkflowKind.CommonProblems })
+        {
+            Invoke(window, "OpenCheck", kind);
+            Pump(150);
+            Fills(window, "The check " + kind, "ToolScroll", "ToolMore");
+        }
+        Invoke(window, "OpenCheck", WorkflowKind.StorageService);
+        Pump(150);
+        Same("the heading of a check and the area under it", "Storage Service, Storage", Heading(window));
+        Same("what it looks at", "Looks at the service behind the storage settings and external drives.", Named<TextBlock>(window, "CheckAbout").Text);
+        Same("what it can fix", "What KillerBench can fix\nStart Storage Service\nWork on drives that Windows has already planned can go on. No drive or file is changed by KillerBench.", Lines(window, "CheckFixes"));
+        Same("the first thing it leads on to", "Problems this helps with", Groups(window, "ToolMore")[0].Title);
+        Invoke(window, "OpenCheck", WorkflowKind.StorageSpaces);
+        Pump(150);
+        Same("the fixes of a check that only looks", "", Lines(window, "CheckFixes"));
+
+        // Whoever allows repairs on one check has allowed them there and nowhere else.
+        Invoke(window, "OpenCheck", WorkflowKind.StorageService);
+        Pump(150);
+        var repairs = Named<CheckBox>(window, "MainAutoRepair");
+        repairs.IsChecked = true;
+        Pump(50);
+        Expect(repairs.IsVisible && repairs.IsChecked == true, "Repairs are allowed on this check.");
+        Click(Find<Button>(Named<Panel>(window, "ToolMore")).First(card => AutomationProperties.GetName(card) == "Optimize Drives service"));
+        Pump(150);
+        Same("the page that the card opens", "Optimize Drives service, Storage", Heading(window));
+        Expect(repairs.IsVisible && repairs.IsChecked == false, "Repairs that were allowed on one check aren't allowed on the next one.");
+    }
+
+    private static void Areas(MainWindow window)
+    {
+        var areas = Named<ListBox>(window, "CategoryList");
+        var parts = Named<ListBox>(window, "SystemAreas");
+        foreach (var area in WindowsBench.List.Areas)
+        {
+            object choice = areas.Items.Cast<object>().Single(own => Text(own, "Id") == area.Id);
+            areas.SelectedItem = choice;
+            Named<ListBox>(window, "WorkspaceNavigation").SelectedIndex = 1;
+            Named<ListBox>(window, "CheckTabs").SelectedIndex = 0;
+            Pump(150);
+            var sizes = area.Id is "Privacy" or "Storage" or "Repair" ? Sizes : [Sizes[0]];
+            Lists("AreaCheckScroll", "AreaMore", "The area ");
+
+            // The same from Home.
+            Named<ListBox>(window, "WorkspaceNavigation").SelectedIndex = 0;
+            parts.SelectedItem = choice;
+            Invoke(window, "ShowAreaEvidence");
+            Pump(150);
+            Lists("AreaEvidencePanel", "AreaSummaryMore", "From Home, the area ");
+
+            void Lists(string scroll, string host, string page)
+            {
+                bool repairs = WindowsBench.Repairs(area.Id).Count > 0;
+                Fills(window, page + area.Id, scroll, host, repairs ? 2 : 1, sizes);
+                string[] shown = [.. Groups(window, host).Take(repairs ? 2 : 1).SelectMany(group => Find<Button>(group.Cards)).Where(card => card.IsVisible).Select(AutomationProperties.GetName)];
+                Same(page + area.Id + " lists all that it has", string.Join(", ", area.Tools.Select(tool => tool.Title)), string.Join(", ", shown));
+                Expect(repairs == Groups(window, host).Any(group => group.Title == "Repairs"), page + area.Id + " has a heading for its repairs when it has some.");
+            }
+        }
+    }
+
+    // A review of files or programs locks the tabs without the rest of the window, and then no card may open another page either.
+    private static void Locks(MainWindow window)
+    {
+        Named<ComboBox>(window, "MainWorkflow").IsEnabled = false;
+        Expect(!Named<UIElement>(window, "PageMore").IsEnabled && !Named<UIElement>(window, "AreaMore").IsEnabled, "The cards lock with the tabs.");
+        Named<ComboBox>(window, "MainWorkflow").IsEnabled = true;
+        Expect(Named<UIElement>(window, "PageMore").IsEnabled && Named<UIElement>(window, "AreaMore").IsEnabled, "And they unlock with them.");
     }
 
     private static void Opens(MainWindow window)
@@ -192,7 +268,11 @@ internal static class PageFillChecks
 
     // ---- What is measured ----
 
-    private static void Fills(MainWindow window, string page, string scrollName, string hostName, params (double Width, double Height)[] sizes)
+    private static void Fills(MainWindow window, string page, string scrollName, string hostName, params (double Width, double Height)[] sizes) =>
+        Fills(window, page, scrollName, hostName, 1, sizes);
+
+    /// <param name="own">How many of the first groups belong to the page itself, so that they may reach below the pane.</param>
+    private static void Fills(MainWindow window, string page, string scrollName, string hostName, int own, (double Width, double Height)[] sizes)
     {
         foreach (var size in sizes.Length > 0 ? sizes : Sizes)
         {
@@ -210,7 +290,7 @@ internal static class PageFillChecks
             Expect(free <= scroll.ViewportHeight / 6 + 1 || hidden == 0, at + free.ToString("0") + " of " + scroll.ViewportHeight.ToString("0") + " are empty while " + hidden + " cards are left out.");
             Expect(free < scroll.ViewportHeight / 3, at + "more than a third is empty, " + free.ToString("0") + " of " + scroll.ViewportHeight.ToString("0") + ".");
             // Only what fits best may stand below the pane. Of the rest, the last row may reach over its edge where a gap would be left otherwise.
-            foreach (var card in cards.Where(card => card.IsVisible && !groups[0].Cards.Children.Contains(card)))
+            foreach (var card in cards.Where(card => card.IsVisible && !groups.Take(own).Any(group => group.Cards.Children.Contains(card))))
                 Expect(card.TranslatePoint(new(), scroll).Y < scroll.ActualHeight, at + "a card of a later group is out of sight.");
             foreach (var (title, panel) in groups)
                 foreach (var row in panel.Children.Cast<UIElement>().Where(card => card.IsVisible).GroupBy(card => Math.Round(card.TranslatePoint(new(), panel).Y)))

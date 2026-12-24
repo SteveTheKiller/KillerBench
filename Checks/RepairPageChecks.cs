@@ -1,4 +1,5 @@
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using KillerBench.Shell;
 using static BenchWindow;
@@ -30,14 +31,9 @@ internal static class RepairPageChecks
     {
         Named<ListBox>(window, "WorkspaceNavigation").SelectedIndex = 1;
         Area(window, "Storage");
-        var list = Named<ItemsControl>(window, "AreaRepairList");
-        Expect(list.IsVisible && Lines(window, "AreaRepairs").Split('\n') is ["Repairs", _, "Assign a drive letter"], "The area lists its repairs under a heading of their own: " + Lines(window, "AreaRepairs"));
-        Expect(Find<Button>(Named<ItemsControl>(window, "AreaCheckList")).Count() == WorkflowsIn("Storage"), "And the checks stay what they were.");
-        Area(window, "Privacy");
-        Expect(!Named<UIElement>(window, "AreaRepairs").IsVisible, "An area without such a repair has no empty heading.");
-
-        Area(window, "Storage");
-        Click(Find<Button>(list).Single());
+        // Page by page, PageFillChecks looks at what an area lists and under which headings.
+        Expect(Lines(window, "AreaMore").Contains("Repairs\n", StringComparison.Ordinal), "The area lists its repairs under a heading of their own: " + Lines(window, "AreaMore"));
+        Click(Find<Button>(Named<Panel>(window, "AreaMore")).Single(card => AutomationProperties.GetName(card) == "Assign a drive letter"));
         Pump(150);
         Expect(Tab(window) is { Title: "Assign a drive letter", IsArea: false, Workflow: null }, "It opens in a tab of its own.");
         Same("the page's heading and the area under it", "Assign a drive letter, Storage", Heading(window));
@@ -273,8 +269,6 @@ internal static class RepairPageChecks
         Invoke(window, "SelectAreaTab");
         Pump(100);
     }
-
-    private static int WorkflowsIn(string id) => WindowsBench.Workflows(WindowsBench.List.Areas.Single(area => area.Id == id)).Count;
 
     private static List<ComboBox> Choices(MainWindow window) => [.. Find<ComboBox>(Named<Panel>(window, "ReportContent")).Where(box => box.IsVisible)];
 

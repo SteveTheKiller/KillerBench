@@ -487,34 +487,11 @@
             <!-- The page model for the area's checks; the area tab's buttons show them. -->
             <ComboBox x:Name="CategoryWorkflow" Visibility="Collapsed" AutomationProperties.Name="{DynamicResource Str_Advanced_Workflows}" SelectionChanged="OnCategoryWorkflowSelected"/>
             <Grid Grid.Row="1">
-              <!-- The area tab: one button per check in the area, then one per repair that no check has. A button opens a tab of its own. -->
-              <ScrollViewer x:Name="AreaCheckScroll" Style="{StaticResource OverlayScrollViewer}" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Visibility="Collapsed">
-                <ScrollViewer.Resources>
-                  <ItemsPanelTemplate x:Key="AreaChoicePanel"><UniformGrid Columns="2" VerticalAlignment="Top"/></ItemsPanelTemplate>
-                  <DataTemplate x:Key="AreaChoice">
-                    <Border Margin="0,0,6,6" BorderThickness="1" Background="{DynamicResource ReportCardBrush}" BorderBrush="{DynamicResource PaneBorderBrush}" CornerRadius="{DynamicResource ControlCornerRadius}">
-                      <Grid>
-                        <Button Style="{StaticResource AreaChoiceButton}" FontFamily="{DynamicResource UiFont}" HorizontalContentAlignment="Stretch" Padding="12,0" MinHeight="40" Click="OnAreaCheckOpen"
-                                AutomationProperties.Name="{Binding Converter={x:Static icons:WorkflowTitleConverter.Instance}}">
-                          <DockPanel>
-                            <TextBlock DockPanel.Dock="Right" icons:SideArrow.Glyph="&#xE76C;" FontFamily="Segoe MDL2 Assets" FontSize="11" VerticalAlignment="Center" Foreground="{DynamicResource MutedTextBrush}" IsHitTestVisible="False"/>
-                            <TextBlock Text="{Binding Converter={x:Static icons:WorkflowTitleConverter.Instance}}" FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,8,8,8"/>
-                          </DockPanel>
-                        </Button>
-                        <Border Style="{StaticResource FlyoutGrain}"/>
-                      </Grid>
-                    </Border>
-                  </DataTemplate>
-                </ScrollViewer.Resources>
-                <StackPanel>
-                  <ItemsControl x:Name="AreaCheckList" ItemsSource="{Binding ItemsSource, ElementName=CategoryWorkflow}" IsEnabled="{Binding IsEnabled, ElementName=MainWorkflow}" Focusable="False" Margin="0,0,-6,0"
-                                ItemsPanel="{StaticResource AreaChoicePanel}" ItemTemplate="{StaticResource AreaChoice}" AutomationProperties.Name="{Binding Text, ElementName=CategoryTitle}"/>
-                  <StackPanel x:Name="AreaRepairs" Margin="0,10,0,0">
-                    <TextBlock Text="{DynamicResource Str_Advanced_Repairs}" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryBrush}" Margin="0,0,0,6"/>
-                    <ItemsControl x:Name="AreaRepairList" IsEnabled="{Binding IsEnabled, ElementName=MainWorkflow}" Focusable="False" Margin="0,0,-6,0"
-                                  ItemsPanel="{StaticResource AreaChoicePanel}" ItemTemplate="{StaticResource AreaChoice}" AutomationProperties.Name="{DynamicResource Str_Advanced_Repairs}"/>
-                  </StackPanel>
-                </StackPanel>
+              <!-- The area tab: a card per check in the area, then one per repair that no check has, then the area's problems (MoreSection.cs). A card
+                   opens a tab of its own. -->
+              <ScrollViewer x:Name="AreaCheckScroll" Style="{StaticResource OverlayScrollViewer}" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Visibility="Collapsed"
+                            AutomationProperties.Name="{Binding Text, ElementName=CategoryTitle}">
+                <StackPanel><StackPanel x:Name="AreaMore"/></StackPanel>
               </ScrollViewer>
               <!-- The tab of a page that isn't a check: a problem or a repair. The code fills it (Shell/ProblemView.cs, Shell/RepairPageView.cs). -->
               <ScrollViewer x:Name="PageScroll" Style="{StaticResource OverlayScrollViewer}" Padding="0,0,10,0" Visibility="Collapsed"
@@ -525,6 +502,7 @@
               <ScrollViewer x:Name="ToolScroll" Style="{StaticResource OverlayScrollViewer}" Padding="0,0,10,0"
                             VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="{Binding SelectedItem.Title, ElementName=CheckTabs}">
               <StackPanel x:Name="CheckDetailBody">
+              <TextBlock x:Name="CheckAbout" TextWrapping="Wrap" FontSize="13" Margin="0,0,0,14"/>
             <StackPanel x:Name="CheckDetail">
             <StackPanel x:Name="ServicingMonitorSettings" Visibility="Collapsed" Margin="0,0,0,8">
               <StackPanel.Resources><Style TargetType="CheckBox" BasedOn="{StaticResource {x:Type CheckBox}}"><Setter Property="Margin" Value="0,3,0,3"/></Style></StackPanel.Resources>
@@ -539,6 +517,7 @@
                 <TextBlock DockPanel.Dock="Right" Text="{Binding Value, ElementName=ServicingMonitorSamples, StringFormat={}{0:0}}" Margin="8,0,0,0"/>
                 <Slider x:Name="ServicingMonitorSamples" Minimum="1" Maximum="120" Value="3" TickFrequency="1" IsSnapToTickEnabled="True" AutomationProperties.Name="{DynamicResource Str_Peek_Snapshots}"/>
               </DockPanel>
+              <UniformGrid Columns="2">
               <CheckBox x:Name="ServicingMonitorEvents" Content="{DynamicResource Str_Peek_Events}" IsChecked="True"/>
               <CheckBox x:Name="ServicingMonitorHistory" Content="{DynamicResource Str_Peek_History}" IsChecked="True"/>
               <CheckBox x:Name="ServicingMonitorServices" Content="{DynamicResource Str_Peek_Services}" IsChecked="True"/>
@@ -550,6 +529,7 @@
               <CheckBox x:Name="ServicingMonitorDeliveryOptimization" Content="{DynamicResource Str_Peek_DeliveryOptimization}" IsChecked="True"/>
               <CheckBox x:Name="ServicingMonitorInstaller" Content="{DynamicResource Str_Peek_Installer}" IsChecked="True"/>
               <CheckBox x:Name="ServicingMonitorScheduledTask" Content="{DynamicResource Str_Peek_ScheduledTask}" IsChecked="True"/>
+              </UniformGrid>
             </StackPanel>
             <StackPanel x:Name="SearchSettings" Visibility="Collapsed" Margin="0,0,0,8">
               <CheckBox x:Name="SearchIndexRebuildConsent" Content="{DynamicResource Str_Search_Rebuild}" Checked="OnSearchIndexRebuildChanged" Unchecked="OnSearchIndexRebuildChanged"/>
@@ -586,11 +566,13 @@
                 <ComboBoxItem Content="{DynamicResource Str_Scope_RunningAccount}"/><ComboBoxItem Content="{DynamicResource Str_Scope_AllUsersAndNew}"/>
               </ComboBox>
               <TextBlock Text="{DynamicResource Str_Common_Applications}" Foreground="{DynamicResource MutedTextBrush}"/>
+              <UniformGrid Columns="3">
               <CheckBox x:Name="MaceOneDrive" Content="OneDrive" Checked="OnMaceOptionChanged" Unchecked="OnMaceOptionChanged"/>
               <CheckBox x:Name="MaceOutlook" Content="Outlook" Checked="OnMaceOptionChanged" Unchecked="OnMaceOptionChanged"/>
               <CheckBox x:Name="MaceOffice" Content="Office / Microsoft 365" Checked="OnMaceOptionChanged" Unchecked="OnMaceOptionChanged"/>
               <CheckBox x:Name="MaceProject" Content="Microsoft Project" Checked="OnMaceOptionChanged" Unchecked="OnMaceOptionChanged"/>
               <CheckBox x:Name="MaceTeams" Content="Microsoft Teams" Checked="OnMaceOptionChanged" Unchecked="OnMaceOptionChanged"/>
+              </UniformGrid>
               <TextBlock Text="{DynamicResource Str_Mace_FutureChoices}" Foreground="{DynamicResource MutedTextBrush}" Margin="0,6,0,0"/>
               <CheckBox x:Name="MaceRemoveData" Content="{DynamicResource Str_Mace_RemoveData}" Checked="OnMaceOptionChanged" Unchecked="OnMaceOptionChanged"/>
               <CheckBox x:Name="MaceRemoveCredentials" Content="{DynamicResource Str_Mace_RemoveCredentials}" Checked="OnMaceOptionChanged" Unchecked="OnMaceOptionChanged"/>
@@ -615,32 +597,34 @@
                 <ComboBoxItem Content="{DynamicResource Str_Scope_RunningAccount}"/><ComboBoxItem Content="{DynamicResource Str_Scope_AllUsers}"/>
               </ComboBox>
               <TextBlock Text="{DynamicResource Str_Orca_ResetAreas}" Foreground="{DynamicResource MutedTextBrush}"/>
+              <UniformGrid Columns="3">
               <CheckBox x:Name="OrcaClearCaches" Content="{DynamicResource Str_Orca_Caches}" IsChecked="True" Checked="OnOrcaOptionChanged" Unchecked="OnOrcaOptionChanged"/>
               <CheckBox x:Name="OrcaResetProfiles" Content="{DynamicResource Str_Orca_Profiles}" Checked="OnOrcaOptionChanged" Unchecked="OnOrcaOptionChanged"/>
               <CheckBox x:Name="OrcaResetAuthentication" Content="{DynamicResource Str_Orca_Authentication}" Checked="OnOrcaOptionChanged" Unchecked="OnOrcaOptionChanged"/>
               <CheckBox x:Name="OrcaDeleteOst" Content="{DynamicResource Str_Orca_OstFiles}" Checked="OnOrcaOptionChanged" Unchecked="OnOrcaOptionChanged"/>
               <CheckBox x:Name="OrcaRemoveAddIns" Content="{DynamicResource Str_Orca_AddIns}" Checked="OnOrcaOptionChanged" Unchecked="OnOrcaOptionChanged"/>
               <CheckBox x:Name="OrcaReinstallNew" Content="{DynamicResource Str_Orca_ReinstallNew}" Checked="OnOrcaOptionChanged" Unchecked="OnOrcaOptionChanged"/>
+              </UniformGrid>
               <TextBlock Text="{DynamicResource Str_Orca_Boundary}" TextWrapping="Wrap" Foreground="{DynamicResource MutedTextBrush}" Margin="0,6,0,0"/>
             </StackPanel>
             <StackPanel x:Name="DepotSettings" Visibility="Collapsed" Margin="0,0,0,8">
               <TextBlock Text="{DynamicResource Str_Depot_Description}" TextWrapping="Wrap"/>
               <TextBlock Text="{DynamicResource Str_Common_Applications}" Foreground="{DynamicResource MutedTextBrush}" Margin="0,12,0,6"/>
-              <UniformGrid Columns="2">
+              <UniformGrid Columns="3">
                 <CheckBox x:Name="DepotMicrosoft365" Content="Microsoft 365"/><CheckBox x:Name="DepotOneDrive" Content="OneDrive"/>
                 <CheckBox x:Name="DepotTeams" Content="Teams"/><CheckBox x:Name="DepotChrome" Content="Chrome"/>
                 <CheckBox x:Name="DepotAcrobat" Content="Acrobat Reader"/><CheckBox x:Name="DepotZoom" Content="Zoom"/>
                 <CheckBox x:Name="DepotSevenZip" Content="7-Zip"/>
               </UniformGrid>
               <TextBlock Text="{DynamicResource Str_Common_Configuration}" Foreground="{DynamicResource MutedTextBrush}" Margin="0,14,0,6"/>
-              <StackPanel>
+              <UniformGrid Columns="3">
                 <CheckBox x:Name="DepotUpdates" Content="{DynamicResource Str_Depot_WindowsUpdates}"/><CheckBox x:Name="DepotComputerName" Content="{DynamicResource Str_Depot_ComputerName}"/>
                 <CheckBox x:Name="DepotLocalAdmin" Content="{DynamicResource Str_Depot_LocalAdministrator}"/><CheckBox x:Name="DepotAdminReview" Content="{DynamicResource Str_Depot_AdministratorReview}"/>
                 <CheckBox x:Name="DepotExtensions" Content="{DynamicResource Str_Apps_ReviewExtensions}"/><CheckBox x:Name="DepotCleanup" Content="{DynamicResource Str_Depot_Cleanup}"/>
                 <CheckBox x:Name="DepotEdge" Content="Edge"/><CheckBox x:Name="DepotPrivacy" Content="{DynamicResource Str_Depot_Privacy}"/>
                 <CheckBox x:Name="DepotTaskbar" Content="{DynamicResource Str_Depot_Taskbar}"/><CheckBox x:Name="DepotStartMenu" Content="{DynamicResource Str_Depot_StartMenu}"/>
                 <CheckBox x:Name="DepotNotifications" Content="{DynamicResource Str_Depot_Notifications}"/>
-              </StackPanel>
+              </UniformGrid>
               <TextBlock Text="{DynamicResource Str_Depot_Boundary}" TextWrapping="Wrap" Foreground="{DynamicResource MutedTextBrush}" Margin="0,6,0,0"/>
             </StackPanel>
             <StackPanel x:Name="DebloatSettings" Visibility="Collapsed" Margin="0,0,0,8">
@@ -648,7 +632,7 @@
               <ComboBox x:Name="DebloatScopeChoice" SelectedIndex="0" Margin="0,6,0,4" AutomationProperties.Name="{DynamicResource Str_Common_AccountScope}">
                 <ComboBoxItem Content="{DynamicResource Str_Scope_RunningAccount}"/><ComboBoxItem Content="{DynamicResource Str_Scope_AllProfiles}"/>
               </ComboBox>
-              <StackPanel>
+              <UniformGrid Columns="3">
                 <CheckBox x:Name="DebloatRecallAi" Content="{DynamicResource Str_Debloat_RecallAi}"/><CheckBox x:Name="DebloatTelemetry" Content="{DynamicResource Str_Debloat_Telemetry}"/>
                 <CheckBox x:Name="DebloatSearch" Content="{DynamicResource Str_Debloat_Search}"/><CheckBox x:Name="DebloatConsumer" Content="{DynamicResource Str_Debloat_Consumer}"/>
                 <CheckBox x:Name="DebloatStart" Content="{DynamicResource Str_Debloat_Start}"/><CheckBox x:Name="DebloatNotifications" Content="{DynamicResource Str_Depot_Notifications}"/>
@@ -658,7 +642,7 @@
                 <CheckBox x:Name="DebloatDell" Content="{DynamicResource Str_Debloat_DellSoftware}"/><CheckBox x:Name="DebloatAsusAcer" Content="{DynamicResource Str_Debloat_AsusAcerSoftware}"/>
                 <CheckBox x:Name="DebloatLenovo" Content="{DynamicResource Str_Debloat_LenovoSoftware}"/><CheckBox x:Name="DebloatThirdParty" Content="{DynamicResource Str_Debloat_ThirdPartyApps}"/>
                 <CheckBox x:Name="DebloatVendorData" Content="{DynamicResource Str_Debloat_VendorData}"/>
-              </StackPanel>
+              </UniformGrid>
               <ComboBox x:Name="DebloatOfficeCulture" SelectedIndex="0" Margin="0,6,0,0" IsEnabled="{Binding IsChecked, ElementName=DebloatOfficeLanguages}" AutomationProperties.Name="{DynamicResource Str_Debloat_ChooseOfficeLanguage}">
                 <ComboBoxItem Content="{DynamicResource Str_Debloat_ChooseOfficeLanguage}" Tag=""/>
                 <ComboBoxItem Content="{DynamicResource Str_Language_EnglishUnitedStates}" Tag="en-us"/><ComboBoxItem Content="{DynamicResource Str_Language_EnglishUnitedKingdom}" Tag="en-gb"/>
@@ -1169,7 +1153,10 @@
               <TextBlock Text="{DynamicResource Str_Knowledge_ContextLabel}" Margin="0,0,0,4"/>
               <TextBox x:Name="KnowledgeContext" AutomationProperties.Name="{DynamicResource Str_Knowledge_ContextLabel}" ToolTip="{DynamicResource Str_Knowledge_ContextTip}" Margin="0,0,0,8"/>
               <Button x:Name="KnowledgeActionsButton" Content="{DynamicResource Str_Knowledge_PackActions}" Click="OnKnowledgeMenu" HorizontalAlignment="Left"/>
-            </StackPanel></Expander></StackPanel></Expander></StackPanel></ScrollViewer>
+            </StackPanel></Expander></StackPanel></Expander>
+            <!-- What the check can fix, and what a person may want from there (Shell/CheckTabs.cs, Shell/MorePages.cs). -->
+            <StackPanel x:Name="CheckFixes"/>
+            <StackPanel x:Name="ToolMore"/></StackPanel></ScrollViewer>
             </Grid>
           </Grid>
         </Border></Grid>
@@ -1405,7 +1392,7 @@
             </Border>
             <TextBlock x:Name="StartGuide" Grid.Row="3" Visibility="Collapsed" TextWrapping="Wrap" Foreground="{DynamicResource TextBrush}" LineHeight="18" Margin="0,4,0,0"/>
             <!-- Negative margins run the scrollbar flush to the pane edge; the content keeps the pane padding. -->
-            <ScrollViewer x:Name="AreaEvidencePanel" Grid.Row="3" Grid.RowSpan="3" Margin="0,0,-14,-14" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <ScrollViewer x:Name="AreaEvidencePanel" Style="{StaticResource ShadowScrollViewer}" Grid.Row="3" Grid.RowSpan="3" Margin="0,0,-14,-14" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
               <StackPanel Margin="4,6,18,14">
                 <TextBlock x:Name="AreaDescription" TextWrapping="Wrap" Foreground="{DynamicResource MutedTextBrush}" FontSize="13" Margin="0,0,0,18"/>
                 <Grid x:Name="AreaCoverageChart" Visibility="Collapsed" Margin="0,0,0,14"/>
@@ -1416,6 +1403,7 @@
                 <TextBlock x:Name="AreaBeforeCheck" Text="{DynamicResource Str_Area_BeforeCheck}" TextWrapping="Wrap" Foreground="{DynamicResource MutedTextBrush}" FontSize="12" Margin="0,0,0,12"/>
                 <StackPanel x:Name="AreaReviewCards"/>
                 <WrapPanel x:Name="AreaDetailActions" Visibility="Collapsed" Margin="0,8,0,6"><Button x:Name="AreaFullReportButton" Content="{DynamicResource Str_Area_FullReport}" Click="OnAreaOpenReport" Margin="0,0,8,6"/><Button x:Name="AreaRawEvidenceButton" Content="{DynamicResource Str_Session_RawOutput}" Tag="raw" Click="OnAreaOpenReport" Margin="0,0,0,6"/></WrapPanel>
+                <StackPanel x:Name="AreaSummaryMore"/>
               </StackPanel>
             </ScrollViewer>
             <Border x:Name="ReportPane" Grid.Row="3" Margin="0,0,-14,0" Visibility="Collapsed">

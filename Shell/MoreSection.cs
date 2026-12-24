@@ -13,7 +13,12 @@ internal sealed record MoreItem(string Title, string About, Action Open)
     public string Tone { get; init; } = "MutedTextBrush";
 }
 
-internal sealed record MoreGroup(string Title, IReadOnlyList<MoreItem> Items);
+/// <param name="Title">Empty for what the page itself is a list of.</param>
+internal sealed record MoreGroup(string Title, IReadOnlyList<MoreItem> Items)
+{
+    /// <summary>All of it is shown, also when the page has to be scrolled for it.</summary>
+    public bool Whole { get; init; }
+}
 
 // Under what a page says for itself stands what a person may want from there: the checks that go further, similar problems, the area's other tools.
 // It fills the room that is left and no more, so no page ends in an empty pane, and none becomes a long list.
@@ -59,7 +64,7 @@ public partial class MainWindow
     {
         private readonly StackPanel host;
         private readonly ScrollViewer scroll;
-        private readonly List<(TextBlock Heading, ColumnsPanel Cards)> parts = [];
+        private readonly List<(TextBlock Heading, ColumnsPanel Cards, bool Whole)> parts = [];
         private (double Width, double Taken, double Pane)? fitted;
         private double? settled;
         // The outside of the pane for which the last row reaches over its edge. Null when everything shown fits.
@@ -88,7 +93,7 @@ public partial class MainWindow
                 foreach (var item in group.Items) cards.Children.Add(MoreCard(item));
                 host.Children.Add(heading);
                 host.Children.Add(cards);
-                parts.Add((heading, cards));
+                parts.Add((heading, cards, group.Whole));
             }
         }
 
@@ -111,13 +116,13 @@ public partial class MainWindow
             (fitted, settled) = (now, null);
             double room = scroll.ViewportHeight - taken + CardGap, gap = scroll.ViewportHeight / 6;
             bool everything = true, first = true;
-            foreach (var (heading, cards) in parts)
+            foreach (var (heading, cards, whole) in parts)
             {
-                heading.Visibility = Visibility.Visible;
+                heading.Visibility = heading.Text is { Length: > 0 } ? Visibility.Visible : Visibility.Collapsed;
                 heading.Measure(new Size(host.ActualWidth, double.PositiveInfinity));
                 // What fits best is always there, even where the page is full already and has to be scrolled for it.
                 double left = room - heading.DesiredSize.Height;
-                double used = cards.ShowRows(host.ActualWidth, everything ? left : 0, gap, first || everything && room > gap ? 1 : 0, out bool all);
+                double used = cards.ShowRows(host.ActualWidth, whole ? double.PositiveInfinity : everything ? left : 0, gap, first || everything && room > gap ? 1 : 0, out bool all);
                 first = false;
                 // A group of which not one row fits makes way for the next one.
                 if (used <= 0) { heading.Visibility = Visibility.Collapsed; continue; }

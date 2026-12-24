@@ -62,12 +62,8 @@ public partial class MainWindow
             if (problems.Length > 2)
                 AreaReviewCards.Children.Add(Body(LocalizedText.Format("Str_Report_MoreReviewItems", problems.Length - 2), 12, new Thickness(0, 0, 0, 8), "MutedTextBrush"));
         }
-        else
-        {
-            AreaState.SetResourceReference(TextBlock.TextProperty, "Str_Workspace_NotChecked");
-            foreach (var kind in area.Tools.Take(3))
-                AreaReviewCards.Children.Add(MoreCard(CheckItem(WorkflowCatalog.All.Single(check => check.Kind == kind)) with { Open = () => OpenAreaTool(kind) }));
-        }
+        else AreaState.SetResourceReference(TextBlock.TextProperty, "Str_Workspace_NotChecked");
+        ShowAreaSummaryMore(area, recorded);
         SetAreaEvidenceMode(true);
         ReportPane.Visibility = ConsolePane.Visibility = StartGuide.Visibility = ConsoleSearchPanel.Visibility = Visibility.Collapsed;
         SetOutputOpen(true);
@@ -118,16 +114,6 @@ public partial class MainWindow
         // Binary units with Explorer's labels, so the bar reads the same as the drive's Properties page.
         while (bytes >= 1024 && unit < units.Length - 1) { bytes /= 1024; unit++; }
         return bytes.ToString(bytes >= 100 || unit == 0 ? "N0" : "N1", CultureInfo.CurrentCulture) + " " + units[unit];
-    }
-
-    private void OpenAreaTool(WorkflowKind kind)
-    {
-        if (!CanSearchWorkspace) return;
-        MainAutoRepair.IsChecked = false;
-        ShowToolsWorkspace();
-        OpenCheck(kind);
-        SynchronizeNavigation();
-        CategoryWorkflow.Focus();
     }
 
     private void OnAreaOpenReport(object sender, RoutedEventArgs e)
