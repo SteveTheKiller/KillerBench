@@ -1,6 +1,8 @@
 using System.IO;
 using System.Text.Encodings.Web;
 using System.Text.Json;
+using KillerBench.Engine.Core.Checks;
+using KillerBench.Engine.Core.Symptoms;
 using KillerBench.Engine.Core.Texts;
 using KillerBench.Engine.Linux;
 
@@ -8,12 +10,15 @@ using KillerBench.Engine.Linux;
 /// The engines' sentences and their translations in Texts. en-US.json has every English sentence behind its key and is only for people who translate.
 /// The other files hold the same keys and are built into the windows. A sentence that is new or was changed shows here as missing, and an old one as left over.
 /// With KILLERBENCH_WRITE_TEXTS=1 the English lists are written again. With KILLERBENCH_TEXT_NOTES set to a folder, a list with notes for translators goes there.
+/// With KILLERBENCH_TAKE_TEXTS set to a folder, what the translators wrote in its folders, one for each language, goes into the languages' files.
 /// </summary>
 internal static partial class TextListChecks
 {
     /// <param name="Note">Where a sentence comes from, and what goes into its places.</param>
     private sealed record Text(string English, string? One, string Note)
     {
+        /// <summary>The places that take a number.</summary>
+        public IReadOnlyList<int> Numbers { get; init; } = [];
         public string Key => PhraseBook.Key(English);
     }
 
@@ -55,11 +60,13 @@ internal static partial class TextListChecks
         new("1.5", null, "How a decimal number is written, always three characters"),
         new("{0}, {1}", null, "Two things in a list, with what stands between them"),
         new("{0} {1}", null, "Two sentences, one after the other, with what stands between them"),
+        .. Enum.GetValues<CheckStatus>().Select(status => Fixed(ScanText.Name(status), "One or two words for how a check ended, in front of the check's name" + (status == CheckStatus.NotPresent ?". This computer doesn't have what the check looks at, such as a battery" : ""))),
         .. Read(typeof(Phrase).Assembly)
     ];
 
     private static IEnumerable<Text> Linux()
     {
+        foreach (string area in LinuxChecks.Areas) yield return Fixed(LinuxChecks.AboutArea(area), "What a part of the computer is about, under its name");
         foreach (var check in LinuxChecks.All)
         {
             yield return Fixed(check.Title, "Name of the check " + check.Id);
@@ -95,7 +102,8 @@ internal static partial class TextListChecks
         if (read.Lost.Count > 0) throw new InvalidOperationException("Here a phrase becomes plain text at once, and nothing can translate it: " + string.Join(", ", read.Lost));
         // One sentence can stand in several places. If one of them counts, its form for one is needed.
         return read.Patterns.GroupBy(pattern => pattern.English, StringComparer.Ordinal).Select(same => new Text(same.Key, same.Select(pattern => pattern.One).FirstOrDefault(one => one is not null),
-            string.Join("; ", same.First().Holes.Select((kind, place) => "{" + place + "} is a " + kind).Append("in " + same.First().Where))));
+            string.Join("; ", same.First().Holes.Select((kind, place) => "{" + place + "} is a " + kind).Append("in " + string.Join(", ", same.Select(pattern => pattern.Where).Distinct(StringComparer.Ordinal)))))
+        { Numbers = [.. same.First().Holes.Select((kind, place) => (kind, place)).Where(hole => hole.kind == "number").Select(hole => hole.place)] });
     }
 
     private static void Compare(string folder, Text[] texts, List<string> problems)
@@ -110,6 +118,7 @@ internal static partial class TextListChecks
         {
             if (KillerBench.Services.LocaleManager.FileFor(locale) is not { } language) continue;
             string file = Path.Combine(folder, language + ".json"), name = Path.GetFileName(folder) + "/" + language;
+            if (Environment.GetEnvironmentVariable("KILLERBENCH_TAKE_TEXTS") is { Length: > 0 } from && Directory.Exists(Path.Combine(from, language))) Take(Path.Combine(from, language), file, texts);
             if (!File.Exists(file)) { problems.Add(name + " isn't there."); continue; }
             using var json = JsonDocument.Parse(File.ReadAllBytes(file));
             var entries = json.RootElement.EnumerateObject().ToArray();
@@ -120,6 +129,20 @@ internal static partial class TextListChecks
                 else problems.AddRange(Wrong(language, text, value).Select(what => name + " " + text.Key + " " + what + ": " + value.GetRawText()));
             foreach (string old in translated.Keys.Except(texts.Select(text => text.Key), StringComparer.Ordinal)) problems.Add(name + " still has " + old + ", which no sentence uses: " + translated[old].GetRawText());
         }
+    }
+
+    /// <summary>Puts what a translator wrote into a language's file, in the order of the English list. What the translator doesn't have stays, and what no sentence uses goes.</summary>
+    private static void Take(string from, string file, Text[] texts)
+    {
+        var said = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
+        foreach (string part in new[] { file }.Where(File.Exists).Concat(Directory.EnumerateFiles(from, "*.json").Order(StringComparer.Ordinal)))
+        {
+            using var json = JsonDocument.Parse(File.ReadAllBytes(part));
+            foreach (var entry in json.RootElement.EnumerateObject()) said[entry.Name] = entry.Value.Clone();
+        }
+        var list = new Dictionary<string, JsonElement>();
+        foreach (var text in texts) if (said.TryGetValue(text.Key, out var value)) list[text.Key] = value;
+        if (list.Count > 0) File.WriteAllText(file, JsonSerializer.Serialize(list, Readable) + "\n");
     }
 
     private static string Write(Text[] texts)
@@ -147,8 +170,16 @@ internal static partial class TextListChecks
             if (words.Contains('\u2013', StringComparison.Ordinal) || words.Contains('\u2014', StringComparison.Ordinal)) yield return "has a dash";
             if (words.Count(letter => letter == '\n') != text.English.Count(letter => letter == '\n')) yield return "has other line breaks";
             if (Phrase.Places(words)?.Order().ToArray() is not { } there) yield return "has a brace that belongs to no place";
-            // "One file" doesn't have to name its number. Every other place has to be there, and once.
-            else if (!there.SequenceEqual(places) && !(form is PluralForm.One or PluralForm.Two && there.SequenceEqual(places.Where(place => place != 0)))) yield return "has the places " + string.Join(", ", there) + " and not " + string.Join(", ", places);
+            else if (!there.SequenceEqual(places) && !text.Numbers.Any(number => there.SequenceEqual(places.Where(place => place != number)) && MayLeaveOut(form, number)))
+                yield return "has the places " + string.Join(", ", there) + " and not " + string.Join(", ", places);
+        }
+
+        // "One file" and "tomorrow" don't have to name their number, but only where no other number has that form: in Russian 21 is a "one" too.
+        // In French 0 is one, so there the English has to leave the number out as well.
+        bool MayLeaveOut(string form, int number)
+        {
+            int[] same = [.. Enumerable.Range(0, 1000).Where(count => PluralForm.Of(language, count) == form)];
+            return same is [_] || same is [0, _] && text.One is { } one && Phrase.Places(one)?.Contains(number) == false;
         }
     }
 

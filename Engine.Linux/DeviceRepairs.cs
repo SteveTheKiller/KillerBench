@@ -82,7 +82,7 @@ internal static partial class DeviceRepairs
     // The line also holds the name of the person who sent it. That stays out of every record.
     private static async Task<IReadOnlyList<ProbeChoice>> WaitingAsync(ILinuxSystem system, CancellationToken token) =>
         [.. (await system.RunAsync(new("lpstat", "-o"), token).ConfigureAwait(false)).Lines.Select(line => PrintJob().Match(line) is { Success: true } job
-            ? new ProbeChoice(job.Groups[1].Value, job.Groups[1].Value) { Detail = (Phrase)$"{Say.Size(ulong.Parse(job.Groups[2].Value, CultureInfo.InvariantCulture))}, sent {Exact(job.Groups[3].Value)}" } : throw new FormatException("lpstat -o."))];
+            ? new ProbeChoice(job.Groups[1].Value, job.Groups[1].Value) { Detail = (Phrase)$"{Say.Size(ulong.Parse(job.Groups[2].Value, CultureInfo.InvariantCulture))}, waiting since {Exact(job.Groups[3].Value)}" } : throw new FormatException("lpstat -o."))];
 
     private static async Task<PrimitiveResult> SilentAsync(ILinuxSystem system, CancellationToken token)
     {

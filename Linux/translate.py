@@ -62,7 +62,7 @@ def page(e):
         if x.getAttribute('Style')=='{StaticResource OverlayScrollViewer}': x.setAttribute('Style','{StaticResource ShadowScrollViewer}'); w.hand['overlay scroll viewer']+=1
     # Windows can open a saved workflow in History. Here it has this session's results.
     for x in e.getElementsByTagName('TextBlock'):
-        if x.getAttribute('Text')=='{DynamicResource Str_Workspace_HistoryHint}': x.setAttribute('Text','Results from this session. They show how things were when they were checked.')
+        if x.getAttribute('Text')=='{DynamicResource Str_Workspace_HistoryHint}': x.setAttribute('Text','{DynamicResource Str_Workspace_SessionHint}')
     # Nobody guesses that the power supply stands for starting up, so a part of the machine says what it checks.
     for x in named(e,'SystemAreas').getElementsByTagName('Setter'):
         if x.getAttribute('Property')=='ToolTip': x.setAttribute('Value','{Binding Hint}')

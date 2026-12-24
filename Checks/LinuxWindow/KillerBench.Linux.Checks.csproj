@@ -12,5 +12,9 @@
     <ProjectReference Include="../../Linux/KillerBench.Linux.csproj" />
     <!-- The recorded computers and the played helper. Those that run the command line stay out, because it isn't in this program. -->
     <Compile Include="../Linux/*.cs" Exclude="../Linux/LinuxEngineChecks.cs;../Linux/LinuxCommandChecks.cs;../Linux/LinuxRepairCommandChecks.cs;../Linux/LinuxTerminalChecks.cs" Link="Recorded/%(Filename)%(Extension)" />
+    <!-- Every English text there is, from which the language check makes a language of its own. -->
+    <EmbeddedResource Include="../../Strings/en-US.xaml" LogicalName="en-US.xaml" />
+    <EmbeddedResource Include="../../Texts/Core/en-US.json" LogicalName="Core.json" />
+    <EmbeddedResource Include="../../Texts/Linux/en-US.json" LogicalName="Linux.json" />
   </ItemGroup>
 </Project>

@@ -39,8 +39,8 @@ internal static class LinuxDeviceRepairChecks
         const string Id = "devices.print-job-cancel", Cancel = "cancel Office_HP-12";
         await using var desk = new RepairSample(scratch, Id, "job");
         var preview = await desk.LookAsync(Office());
-        LinuxSample.Require(preview.Choices is [{ Value: "Office_HP-12", Detail: "1 MB, sent Tue 22 Dec 2026 09:10:11 AM CET" }, { Value: "Office_HP-13" }], "Each job can be picked, with its size and time: " + string.Join(" | ", (preview.Choices ?? []).Select(item => item.Value + ": " + item.Detail)) + preview.Detail);
-        LinuxSample.Require(!(preview.Detail + string.Join("", preview.Choices!.Select(item => item.Label + item.Detail))).Contains("some", StringComparison.Ordinal), "Who sent it isn't shown.");
+        LinuxSample.Require(preview.Choices is [{ Value: "Office_HP-12", Detail: "1 MB, waiting since Tue 22 Dec 2026 09:10:11 AM CET" }, { Value: "Office_HP-13" }], "Each job can be picked, with its size and time: " + string.Join(" | ", (preview.Choices ?? []).Select(item => item.Value + ": " + item.Detail)) + preview.Detail);
+        LinuxSample.Require(!(preview.Detail + string.Join("", (preview.Choices ?? []).Select(item => item.Label + item.Detail))).Contains("some", StringComparison.Ordinal), "Who sent it isn't shown.");
         await desk.RepairedAsync(Office(), Office(root: true).Change(Cancel, computer => computer.AfterWaiting(1, later => later.Answer(Jobs, OnlyTheOther))), Cancel, "Office_HP-12");
         await desk.UnprovenAsync(Office(), Office(root: true).Change(Cancel, _ => { }), "still there", "Office_HP-12");
         await desk.NothingAsync(Office().Answer(Jobs, ""), RecipeRunOutcome.Clear, "Without a job there is nothing to cancel.");

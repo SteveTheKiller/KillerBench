@@ -7,6 +7,7 @@
     ("colors", ColorChecks.RunAsync),
     ("repair", RepairChecks.RunAsync),
     ("deeper", RepairChecks.RunDeeperAsync),
+    ("language", LanguageChecks.RunAsync),
     ("shell", ShellChecks.RunAsync),
     ("update", UpdateChecks.RunAsync),
     ("menu-entry", MenuEntryChecks.RunAsync),

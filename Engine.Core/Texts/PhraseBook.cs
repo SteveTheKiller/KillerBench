@@ -12,7 +12,10 @@ public sealed class PhraseBook
 {
     private readonly Dictionary<string, Dictionary<string, string>> entries = new(StringComparer.Ordinal);
 
-    private PhraseBook(string language) => Language = language;
+    private const string LeftToRightMark = "\u200E", RightToLeftMark = "\u200F";
+    private readonly bool rightToLeft;
+
+    private PhraseBook(string language) => (Language, rightToLeft) = (language, language.Split('-')[0] is "ar" or "he" or "fa" or "ur");
 
     /// <summary>Such as de-DE.</summary>
     public string Language { get; }
@@ -44,7 +47,23 @@ public sealed class PhraseBook
     }
 
     /// <summary>What to show for an English text of the engine. Text without a translation comes back as it is.</summary>
-    public string Say(string english) => Phrase.From(english).In(this);
+    public string Say(string english)
+    {
+        string said = Phrase.From(english).In(this);
+        // Avalonia puts a period that ends a paragraph behind a name or a number on its right, also where the sentence reads from right to left.
+        return rightToLeft && EndsAfterLeftToRight(said) ? said + RightToLeftMark : said;
+    }
+
+    private static bool EndsAfterLeftToRight(string text)
+    {
+        int last = text.Length - 1;
+        while (last >= 0 && char.IsPunctuation(text[last])) last--;
+        return last >= 0 && last < text.Length - 1 && (text[last] == LeftToRightMark[0] || char.IsAsciiLetterOrDigit(text[last]));
+    }
+
+    /// <summary>A name, a command or an English sentence as it is shown in this language. Among words that read from right to left it gets the marks that
+    /// keep its own order. They can't be seen, and what is copied or saved is never taken from here.</summary>
+    internal string AsItIs(string text) => !rightToLeft || text.Length == 0 || text.FirstOrDefault(char.IsLetter) is >= '\u0590' and <= '\u08FF' or >= '\uFB1D' and <= '\uFDFF' or >= '\uFE70' and <= '\uFEFF' ? text : LeftToRightMark + text + LeftToRightMark;
 
     /// <summary>The translated pattern. Null when there is none.</summary>
     internal string? Find(string pattern, long? number = null)

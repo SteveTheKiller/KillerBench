@@ -4,6 +4,7 @@ using System.Windows.Input;
 using KillerBench.Controls;
 using KillerBench.Engine.Core.Checks;
 using KillerBench.Engine.Core.Symptoms;
+using KillerBench.Engine.Core.Texts;
 using KillerBench.Engine.Linux;
 using KillerBench.Services;
 using Avalonia.VisualTree;
@@ -14,7 +15,7 @@ namespace KillerBench.Shell;
 /// <summary>One part of the computer: its checks, and what they last came to.</summary>
 /// <param name="id">The picture that stands for the area, on Home and in the lists.</param>
 /// <param name="name">The engine's name for it.</param>
-/// <param name="title">The window's name for it, one word as the sidebar has room for: a text's key.</param>
+/// <param name="title">The window's name for it, one word as the sidebar has room for: a text's key, or a word of the engine.</param>
 /// <param name="glyph">Its icon in the sidebar.</param>
 public sealed class ToolCategory(string id, string name, string title, char glyph) : INotifyPropertyChanged
 {
@@ -25,18 +26,9 @@ public sealed class ToolCategory(string id, string name, string title, char glyp
     public string Id => id;
     /// <summary>What the engine calls it.</summary>
     internal string Name => name;
-    public string Title => title.StartsWith("Str_", StringComparison.Ordinal) ? LocalizedText.Get(title) : title;
+    public string Title => title.StartsWith("Str_", StringComparison.Ordinal) ? LocalizedText.Get(title) : LocalizedText.Of(title);
     /// <summary>What it is about, in one sentence.</summary>
-    public string Description => id switch
-    {
-        "Updates" => "Waiting updates, installs that were cut off, damaged packages, Flatpak and Snap.",
-        "Repair" => "Services that failed or keep restarting, timers, and the programs that start with the desktop.",
-        "Storage" => "Room on the disks, errors of file systems and drives, RAID, snapshots and the list of disks to mount.",
-        "Startup" => "Startup files, the boot menu, Secure Boot, and how the last shutdown went.",
-        "Network" => "The connection, name lookup, Wi-Fi and Bluetooth, the firewall and the clock.",
-        "Devices" => "Drivers, firmware updates, printers, sound, battery and temperature.",
-        _ => "Memory, crashes, hardware errors, the size of the logs, sign-in files and encryption."
-    };
+    public string Description => LocalizedText.Of(LinuxChecks.AboutArea(name));
     /// <summary>What a part of the machine says about itself on Home.</summary>
     public string Hint => Title + ": " + Description;
     public string Icon { get; } = glyph.ToString();
@@ -83,7 +75,9 @@ public sealed class CheckTab : INotifyPropertyChanged
     internal LinuxRepair? Repair { get; private init; }
     /// <summary>The problem in a person's words that this page looks into.</summary>
     internal Symptom? Problem { get; private init; }
-    public string Title => title();
+    public string Title => LocalizedText.Of(EnglishTitle);
+    /// <summary>The same as the engine calls it, for a report that is saved. An area and the full scan have the window's own name.</summary>
+    internal string EnglishTitle => title();
     public string Icon => icon();
     public string CloseName => LocalizedText.Get("Str_Content_Close") + ": " + Title;
     /// <summary>The tab was showing its report when it was left, so coming back shows the report again.</summary>
@@ -114,7 +108,7 @@ public partial class MainWindow
         new("Updates", "Packages and updates", "Str_Category_Updates", '\uE895'),
         new("Repair", "Services and startup", "Services", '\uEC87'),
         new("Storage", "Storage", "Str_Category_Storage", '\uEDA2'),
-        new("Startup", "Starting up", "Str_Task_Startup", '\uE7E8'),
+        new("Startup", "Starting up", "Str_Category_Startup", '\uE7E8'),
         new("Network", "Network and clock", "Str_Category_Network", '\uE968'),
         new("Devices", "Devices", "Str_Category_Devices", '\uE772'),
         new("Diagnostics", "System health and signing in", "Str_Category_Diagnostics", '\uE9D9'),
@@ -140,7 +134,6 @@ public partial class MainWindow
         SystemAreas.ContainerPrepared += (_, e) =>
         {
             MachineMapPanel.SetPart(e.Container, ToolCategories[e.Index].Id);
-            Avalonia.Automation.AutomationProperties.SetHelpText(e.Container, ToolCategories[e.Index].Description);
             e.Container.ClipToBounds = false;  // its glow, badge and tag reach over its edge, as they may in WPF
             ShowPartState(ToolCategories[e.Index]);
         };
@@ -166,6 +159,7 @@ public partial class MainWindow
     private void ShowPartState(ToolCategory area)
     {
         if (SystemAreas.ContainerFromItem(area) is not ListBoxItem part) return;
+        Avalonia.Automation.AutomationProperties.SetHelpText(part, area.Description);
         Wpf.SetSwitch(part, area.Tone);
         part.Classes.Set("v-Running", area.IsRunning);
         part.Classes.Set("demo", area.IsDemo);
@@ -233,17 +227,17 @@ public partial class MainWindow
         if (tab.Checks is not { } checks) return;
         if (tab.Problem is { } problem)
         {
-            PageBody.Children.Add(Body(problem.Description, 13, new Thickness(0, 0, 0, 14)));
+            PageBody.Children.Add(Body(LocalizedText.Of(problem.Description), 13, new Thickness(0, 0, 0, 14)));
             PageBody.Children.Add(Heading(LocalizedText.Get("Str_Problem_Checked"), 13));
-            PageBody.Children.Add(Facts(checks.Select(step => (step.Title, step.About))));
+            PageBody.Children.Add(Facts(checks.Select(step => (LocalizedText.Of(step.Title), LocalizedText.Of(step.About)))));
             if (problem.Guidance.Length == 0) return;
             PageBody.Children.Add(Heading(LocalizedText.Get("Str_Problem_Otherwise"), 13));
-            PageBody.Children.Add(Body(problem.Guidance, 13, new Thickness(0, 0, 0, 4)));
+            PageBody.Children.Add(Body(LocalizedText.Of(problem.Guidance), 13, new Thickness(0, 0, 0, 4)));
             return;
         }
-        if (checks is [var only]) { PageBody.Children.Add(Body(only.About, 13, new Thickness(0, 0, 0, 4))); return; }
+        if (checks is [var only]) { PageBody.Children.Add(Body(LocalizedText.Of(only.About), 13, new Thickness(0, 0, 0, 4))); return; }
         PageBody.Children.Add(Heading(LocalizedText.Get("Str_Problem_Checked"), 13));
-        PageBody.Children.Add(Facts(ToolCategories.Where(area => checks.Any(area.Has)).Select(area => (area.Title, string.Join(", ", checks.Where(area.Has).Select(check => check.Title))))));
+        PageBody.Children.Add(Facts(ToolCategories.Where(area => checks.Any(area.Has)).Select(area => (area.Title, LocalizedText.Of((Phrase)$"{Wording.List(checks.Where(area.Has).Select(check => Phrase.From(check.Title)))}")))));
     }
 
     private void OnCheckTabSelected(object? sender, SelectionChangedEventArgs e)

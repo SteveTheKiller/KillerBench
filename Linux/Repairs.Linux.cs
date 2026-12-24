@@ -22,12 +22,12 @@ public partial class MainWindow
     {
         PageBody.Children.Clear();
         PageBody.Children.Add(Heading(LocalizedText.Get("Str_Results_ConfirmTitle"), 13));
-        PageBody.Children.Add(Body(repair.Effects, 13, new Thickness(0, 0, 0, 14)));
+        PageBody.Children.Add(Body(LocalizedText.Of(repair.Effects), 13, new Thickness(0, 0, 0, 14)));
         PageBody.Children.Add(Heading(LocalizedText.Get("Str_Repair_Steps"), 13));
         PageBody.Children.Add(Facts(RepairSteps(repair)));
         if (NoWay(repair) is not { } why) return;
         PageBody.Children.Add(Heading(LocalizedText.Get("Str_Report_NextStep"), 13));
-        PageBody.Children.Add(Body(why.Explain(), 13, new Thickness(0, 0, 0, 4)));
+        PageBody.Children.Add(Body(LocalizedText.Of(why.Explain()), 13, new Thickness(0, 0, 0, 4)));
         if (why.Install is { } command) PageBody.Children.Add(CopyButton(command));
     }
 
@@ -47,7 +47,7 @@ public partial class MainWindow
         yield return (L("Str_Repair_StepLook"), L("Str_Repair_StepLookHint") + (Desk.Current.AsksToLook(repair) ? " " + L("Str_Repair_Password") : ""));
         if (repair.Choice is not null) yield return (L("Str_Repair_StepChoose"), L("Str_Repair_StepChooseHint"));
         yield return (L("Str_Repair_StepConfirm"), L("Str_Repair_StepConfirmHint") + " " + L(Desk.Current.AsksToRepair(repair) ? "Str_Repair_Password" : "Str_Repair_NoPassword"));
-        yield return (L("Str_Repair_StepProof"), LocalizedText.Format("Str_Repair_Proven", repair.Scope));
+        yield return (L("Str_Repair_StepProof"), LocalizedText.Format("Str_Repair_Proven", LocalizedText.Of(repair.Scope)));
     }
 
     /// <summary>Why this repair can't be done from here, although it is offered on this system. Null when it can.</summary>
@@ -157,7 +157,7 @@ public partial class MainWindow
         var buttons = new StackPanel();
         foreach (var repair in row.Repairs.Where(id => id != except?.Id).Select(LinuxRepairs.Find).OfType<LinuxRepair>())
         {
-            var button = OfferButton(repair.Title);
+            var button = OfferButton(LocalizedText.Of(repair.Title));
             button.Click += (_, _) => FollowOffer(repair);
             buttons.Children.Add(button);
         }
@@ -186,12 +186,12 @@ public partial class MainWindow
             RepairEnd.Restart => (L("Str_Recipe_RestartRequired"), L("Str_Repair_RestartDetail"), "StatusLookTextBrush"),
             RepairEnd.OpenBefore => (L("Str_Review_StillOpen"), L("Str_Review_StillOpenDetail"), "StatusLookTextBrush"),
             RepairEnd.Unproven => (L("Str_Recipe_VerificationIncomplete"), L("Str_Repair_UnprovenDetail"), "StatusLookTextBrush"),
-            RepairEnd.Ready => (L("Str_Recipe_RepairAvailable"), NoWay(run.Repair)?.Explain() ?? L("Str_Results_CanFixAll"), "StatusFixTextBrush"),
+            RepairEnd.Ready => (L("Str_Recipe_RepairAvailable"), NoWay(run.Repair) is { } why ? LocalizedText.Of(why.Explain()) : L("Str_Results_CanFixAll"), "StatusFixTextBrush"),
             RepairEnd.Choose => (L("Str_Recipe_RepairAvailable"), L("Str_Repair_ChooseDetail") + (Desk.Current.AsksToLook(run.Repair) ? " " + L("Str_Repair_Password") : ""), "StatusFixTextBrush"),
             RepairEnd.Nothing => (L("Str_Repair_Nothing"), L("Str_Repair_NothingDetail"), "StatusClearTextBrush"),
             RepairEnd.NotHere => (L("Str_Results_OneProblem"), L("Str_Results_CantFix"), "StatusLookTextBrush"),
             RepairEnd.NotDone => (L("Str_Recipe_Stopped"), L("Str_Repair_UnknownDetail"), "TextBrush"),
-            _ when run.Answer is { Kind: HelperEnd.NotInstalled } missing => (L("Str_Recipe_Unknown"), missing.Explain(), "TextBrush"),
+            _ when run.Answer is { Kind: HelperEnd.NotInstalled } missing => (L("Str_Recipe_Unknown"), LocalizedText.Of(missing.Explain()), "TextBrush"),
             _ => (L(run.Answer is null ? "Str_Recipe_Stopped" : "Str_Recipe_Unknown"), L("Str_Repair_UnknownDetail"), "TextBrush")
         };
     }
@@ -249,7 +249,7 @@ public partial class MainWindow
         host.Children.Add(Heading(LocalizedText.Get("Str_Repair_Which"), 13));
         var cards = new ColumnsPanel { Margin = new Thickness(0, 0, 0, 8) };
         foreach (var item in choices)
-            cards.Children.Add(MoreCard(new(item.Label, item.Detail ?? ""), async () => await LookAtRepairAsync(repair, new Dictionary<string, string> { [choice.Option] = item.Value })));
+            cards.Children.Add(MoreCard(new(LocalizedText.Of(item.Label), LocalizedText.Of(item.Detail ?? "")), async () => await LookAtRepairAsync(repair, new Dictionary<string, string> { [choice.Option] = item.Value })));
         host.Children.Add(cards);
     }
 
@@ -259,8 +259,8 @@ public partial class MainWindow
         var title = Body(LocalizedText.Get("Str_Results_ConfirmTitle"), 15, new Thickness(0, 0, 0, 8));
         title.FontWeight = FontWeights.SemiBold;
         body.Children.Add(title);
-        if (run.Target is { } target) body.Children.Add(Body("•  " + target, 13, new Thickness(0, 0, 0, 4)));
-        body.Children.Add(Body(run.Repair.Effects, 13, new Thickness(0, 0, 0, 4)));
+        if (run.Target is { } target) body.Children.Add(Body("•  " + LocalizedText.Of(target), 13, new Thickness(0, 0, 0, 4)));
+        body.Children.Add(Body(LocalizedText.Of(run.Repair.Effects), 13, new Thickness(0, 0, 0, 4)));
         // The confirmation covers every one of these, so every one is there, however many there are.
         if (run.Preview?.Changes is { Count: > 0 } changes)
         {
@@ -268,7 +268,7 @@ public partial class MainWindow
             heading.FontWeight = FontWeights.SemiBold;
             body.Children.Add(heading);
             var list = new ColumnsPanel();
-            foreach (var change in changes) list.Children.Add(Body("•  " + change.Label + (change.Detail is null ? "" : ": " + change.Detail), 12.5, new Thickness(0, 0, 12, 3)));
+            foreach (var change in changes) list.Children.Add(Body("•  " + LocalizedText.Of(change.Label) + (change.Detail is null ? "" : ": " + LocalizedText.Of(change.Detail)), 12.5, new Thickness(0, 0, 12, 3)));
             body.Children.Add(list);
         }
         if (run.Undo is { } undo) body.Children.Add(Body(LocalizedText.Format("Str_Repair_Undo", undo), 13, new Thickness(0, 4, 0, 0)));

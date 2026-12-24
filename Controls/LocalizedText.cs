@@ -16,6 +16,10 @@ public static partial class LocalizedText
     public static string Format(string key, params object?[] args) =>
         string.Format(CultureInfo.CurrentCulture, Get(key), args);
 
+    /// <summary>What the engine said, in the selected language. The engine writes in English, and what has no translation stays that way.
+    /// A text that is in the selected language already comes back as it is. For showing only: what is saved or copied stays English.</summary>
+    public static string Of(string english) => Services.EngineTexts.Of(english);
+
     public static string Choice(Enum value) =>
         Application.Current?.TryFindResource("Str_Choice_" + value.GetType().Name + "_" + value) as string
         ?? value.ToString();

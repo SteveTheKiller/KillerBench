@@ -39,7 +39,7 @@ internal static class RecipeEngineChecks
             (await bench.RunAsync(recipe)).Detail);
 
         var unsaved = new Bench { State = "repairable", Act = bench.Act, System = system, Store = new RestartRefusingStore() };
-        Same("The repair requires a restart, but its recovery record could not be updated. Restart " + named + ", then review this repair before running it again.",
+        Same("The repair requires a restart, but its record couldn't be updated. Restart " + named + ", then review this repair before running it again.",
             (await unsaved.RunAsync(recipe)).Detail);
     }
 

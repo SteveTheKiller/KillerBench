@@ -63,7 +63,7 @@ public sealed class Phrase
     {
         ArgumentNullException.ThrowIfNull(book);
         long? number = Counted?.Number ?? values.OfType<Number>().Select(value => value.Whole).FirstOrDefault();
-        return (book.Find(Pattern, number) ?? (HasWords(Pattern) ? null : Pattern)) is { } translated ? With(translated, book) : English;
+        return (book.Find(Pattern, number) ?? (HasWords(Pattern) ? null : Pattern)) is { } translated ? With(translated, book) : book.AsItIs(English);
     }
 
     /// <summary>False for a pattern that only puts its values together, such as "{0}: {1}". It needs no translation.</summary>
@@ -137,7 +137,7 @@ public sealed class Phrase
 
     private static string Text(object value, PhraseBook? book) => value switch
     {
-        Exact exact => exact.Text,
+        Exact exact => book is null ? exact.Text : book.AsItIs(exact.Text),
         Number number => book is null ? number.Text : number.Text.Replace('.', book.DecimalMark),
         Phrase phrase => book is null ? phrase.English : phrase.In(book),
         IReadOnlyList<Phrase> list => List(list, book),

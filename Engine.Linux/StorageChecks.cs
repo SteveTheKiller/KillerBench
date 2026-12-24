@@ -190,7 +190,7 @@ internal static partial class StorageChecks
         {
             string name = Text("vg_name") + "/" + Text("lv_name"), state = Text("lv_attr");
             // The first letter is the kind of volume, the ninth its health.
-            Phrase? wrong = state[8] switch { 'p' => (Phrase)$"A disk is missing", 'r' => (Phrase)$"It has to be refreshed", 'F' => (Phrase)$"It has failed", 'D' => (Phrase)$"It has no room left", 'M' => (Phrase)$"It can only be read now", _ => null };
+            Phrase? wrong = state[8] switch { 'p' => (Phrase)$"A disk is missing", 'r' => (Phrase)$"Writing to one of its disks failed", 'F' => (Phrase)$"It has failed", 'D' => (Phrase)$"It has no room left", 'M' => (Phrase)$"It can only be read now", _ => null };
             double full = Math.Max(Percent("data_percent"), Percent("metadata_percent"));
             if (wrong is not null) found.Found(name, detail: wrong);
             else if (state[0] is 't' or 's' or 'S' && full >= FullPoolPercent) found.Found(name, detail: $"It is {full:0} percent full");

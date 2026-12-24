@@ -17,6 +17,13 @@ public sealed class MachineMapPanel : DrawnPanel
     public static string GetPart(DependencyObject element) => element.GetValue(PartProperty) as string ?? "";
     public static void SetPart(DependencyObject element, string value) => element.SetValue(PartProperty, value);
 
+    // The words in the picture are drawn, so a change of the language draws it again.
+    public MachineMapPanel()
+    {
+        Loaded += (_, _) => { LocaleManager.LocaleChanged -= InvalidateVisual; LocaleManager.LocaleChanged += InvalidateVisual; };
+        Unloaded += (_, _) => LocaleManager.LocaleChanged -= InvalidateVisual;
+    }
+
     // True while the panel draws the machine, so item templates can hide their list text and show only the glow.
     public static readonly DependencyProperty IsDrawnProperty = DependencyProperty.RegisterAttached("IsDrawn", typeof(bool),
         typeof(MachineMapPanel), new FrameworkPropertyMetadata(false));
@@ -186,8 +193,8 @@ public sealed class MachineMapPanel : DrawnPanel
         dc.DrawRoundedRectangle(Dark, null, new Rect(cam.X + 14, cam.Y + 12, cam.Width - 28, 14), 7, 7);
         dc.DrawEllipse(Lens, Line(MetalEdge, 1), new Point(cam.X + cam.Width / 2, cam.Y + 19), 4.5, 4.5);
         DrawUpdates(dc, Parts["Updates"], "Windows Update");
-        DrawChart(dc, Parts["Diagnostics"], "Reliability");
-        DrawList(dc, Parts["Onboarding"], "Setup");
+        DrawChart(dc, Parts["Diagnostics"], LocalizedText.Get("Str_Map_Reliability"));
+        DrawList(dc, Parts["Onboarding"], LocalizedText.Get("Str_Map_Setup"));
 
         // Apps: a grid of app icons.
         var apps = Parts["Apps"];
@@ -203,9 +210,9 @@ public sealed class MachineMapPanel : DrawnPanel
         dc.DrawGeometry(Blue, null, shield);
         Upright(dc, security.X + 19, () => dc.DrawGeometry(null, Line(Brushes.White, 2.5), Geometry.Parse($"M{security.X + 12},{security.Y + 20} l5,5 l9,-9")));
 #else
-        DrawUpdates(dc, Parts["Updates"], "Packages");
-        DrawList(dc, Parts["Repair"], "Services");
-        DrawChart(dc, Parts["Diagnostics"], "System health");
+        DrawUpdates(dc, Parts["Updates"], LocalizedText.Get("Str_Map_Packages"));
+        DrawList(dc, Parts["Repair"], LocalizedText.Get("Str_Map_Services"));
+        DrawChart(dc, Parts["Diagnostics"], LocalizedText.Get("Str_Map_Health"));
 #endif
     }
 

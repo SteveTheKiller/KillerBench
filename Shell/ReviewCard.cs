@@ -30,7 +30,7 @@ internal sealed record ReviewCard(string Title, string About)
 // The Windows and the Linux window share this card. What stands on it comes from OpenRepairsView.cs and OpenRepairs.Linux.cs.
 public partial class MainWindow
 {
-    /// <summary>What a look said, in the form of every other result.</summary>
+    /// <summary>What a look said, in the form of every other result, which says it in the window's language.</summary>
     private static Grid ReviewAnswer(CheckResult row, string title)
     {
         var answer = BuildResultsTable([row], name => name.Length > 0 ? name : title, detail => detail);

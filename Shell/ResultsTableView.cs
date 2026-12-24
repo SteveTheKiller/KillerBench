@@ -80,18 +80,18 @@ public partial class MainWindow
             var status = Cell(table, row, 0, LocalizedText.Get(state), 12, StatusBrush(brush));
             status.TextWrapping = TextWrapping.NoWrap;
             status.FontWeight = FontWeights.SemiBold;
-            Cell(table, row, 1, name(result.Title), 12.5, "TextBrush").FontWeight = FontWeights.SemiBold;
-            Cell(table, row, 2, detail(result.Detail), 12.5, "TextBrush");
+            Cell(table, row, 1, LocalizedText.Of(name(result.Title)), 12.5, "TextBrush").FontWeight = FontWeights.SemiBold;
+            Cell(table, row, 2, LocalizedText.Of(detail(result.Detail)), 12.5, "TextBrush");
             if (offers[index] is { } offered)
             {
                 var both = new StackPanel { Margin = new Thickness(8, 6, 8, 6) };
                 both.Children.Add(offered);
-                if (result.Next is { } byHand) both.Children.Add(Body(byHand, 12, new Thickness(0, 6, 0, 0), "MutedTextBrush"));
+                if (result.Next is { } byHand) both.Children.Add(Body(LocalizedText.Of(byHand), 12, new Thickness(0, 6, 0, 0), "MutedTextBrush"));
                 Grid.SetRow(both, row);
                 Grid.SetColumn(both, 3);
                 table.Children.Add(both);
             }
-            else if (result.Next is { } next) Cell(table, row, 3, next, 12.5, "TextBrush").ToolTip = nextHint?.Invoke(result);
+            else if (result.Next is { } next) Cell(table, row, 3, LocalizedText.Of(next), 12.5, "TextBrush").ToolTip = nextHint?.Invoke(result);
         }
         return table;
     }

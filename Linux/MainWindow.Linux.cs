@@ -35,7 +35,7 @@ public partial class MainWindow : Window
         SetOutputOpen(false);
         // As high as the Windows window opens. That one measures Home first, and here Home has no machine to measure before it is shown.
         Height = 793;
-        Report(LocalizedText.Get("Str_Welcome_Status"));
+        Report(welcomeStatus);
         LocaleManager.LocaleChanged += RefreshLanguage;
         Closed += (_, _) => { LocaleManager.LocaleChanged -= RefreshLanguage; readCancellation?.Cancel(); };
         // After the first paint, as on Windows: what is new in this version, and then whether there is a newer one.
@@ -108,11 +108,17 @@ public partial class MainWindow : Window
         CancelButton.IsEnabled = false;
     }
 
+    // What the footer says first, kept so that a change of the language can say it again while it is still there.
+    private string welcomeStatus = LocalizedText.Get("Str_Welcome_Status");
+
     // Text that code sets does not follow the language by itself, so a change sets it again.
     private void RefreshLanguage()
     {
+        string welcome = LocalizedText.Get("Str_Welcome_Status");
+        if (StatusLabel.Text == welcomeStatus) StatusLabel.Text = welcome;
+        welcomeStatus = welcome;
         ReflowCaption();
-        foreach (var area in ToolCategories) area.Refresh();
+        RefreshMap();
         RefreshCheckTabTitles();
         ShowCurrentArea();
         RefreshSessionHistory();

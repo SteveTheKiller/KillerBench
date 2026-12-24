@@ -767,6 +767,7 @@
   <sys:String x:Key="Str_Category_Repair_Description">Use this after a diagnosis identifies a problem. Repairs require confirmed evidence and explicit approval.</sys:String>
   <sys:String x:Key="Str_Category_Updates">Updates</sys:String>
   <sys:String x:Key="Str_Category_Updates_Description">Watch servicing activity, review available updates and repair the Windows Update chain.</sys:String>
+  <sys:String x:Key="Str_Category_Startup">Startup</sys:String>
   <sys:String x:Key="Str_Category_Devices">Devices</sys:String>
   <sys:String x:Key="Str_Category_Devices_Description">Printing, audio, cameras, Bluetooth, input and the services behind attached hardware.</sys:String>
   <sys:String x:Key="Str_Category_Network">Network</sys:String>
@@ -1493,12 +1494,18 @@
   <sys:String x:Key="Str_Overview_Review">To review: {0}</sys:String>
   <sys:String x:Key="Str_Overview_Unknown">Unknown: {0}</sys:String>
   <sys:String x:Key="Str_Overview_Fine">Fine: {0}</sys:String>
+  <sys:String x:Key="Str_Map_Reliability">Reliability</sys:String>
+  <sys:String x:Key="Str_Map_Setup">Setup</sys:String>
+  <sys:String x:Key="Str_Map_Packages">Packages</sys:String>
+  <sys:String x:Key="Str_Map_Services">Services</sys:String>
+  <sys:String x:Key="Str_Map_Health">System health</sys:String>
   <sys:String x:Key="Str_Area_SpaceUsed">{0}: {1} used of {2}</sys:String>
   <sys:String x:Key="Str_Workspace_NotChecked">Not checked</sys:String>
   <sys:String x:Key="Str_Workspace_SelectArea">Choose a system area</sys:String>
   <sys:String x:Key="Str_Workspace_ReviewArea">Review this area</sys:String>
   <sys:String x:Key="Str_Workspace_GuidedHint">Choose where the problem appears. Review the selected diagnostics before running them.</sys:String>
   <sys:String x:Key="Str_Workspace_HistoryHint">Review results from this session or open a saved workflow. Results show how things were when they were checked, not how they are now.</sys:String>
+  <sys:String x:Key="Str_Workspace_SessionHint">Results from this session. They show how things were when they were checked.</sys:String>
   <sys:String x:Key="Str_Workspace_SessionEmpty">No results in this session.</sys:String>
   <sys:String x:Key="Str_Workspace_ReadOnly">Read-only diagnostics</sys:String>
   <sys:String x:Key="Str_Workspace_Evidence">Evidence and next steps</sys:String>

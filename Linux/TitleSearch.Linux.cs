@@ -82,13 +82,15 @@ public partial class MainWindow
         string words = TitleSearchBox.Text?.Trim() ?? "";
         if (!CanSearchWorkspace || words.Length == 0) return;
         bool Matches(string text) => text.Contains(words, StringComparison.CurrentCultureIgnoreCase);
+        // What the engine calls something is found by its English name too.
+        bool Named(string english) => Matches(english) || Matches(LocalizedText.Of(english));
         var rows = new List<SearchDestination>();
         bool more = false;
         Add("Str_Search_Areas", ToolCategories.Where(area => Matches(area.Title) || Matches(area.Description)).Select(area => new SearchDestination(area.Title, area.Description, area.Id) { Area = area }));
-        Add("Str_Shell_Tools", ToolCategories.SelectMany(area => area.Tools.Where(check => Matches(check.Title)), (area, check) => new SearchDestination(check.Title, area.Title, area.Id) { Check = check })
-            .Concat(ToolCategories.SelectMany(area => RepairsIn(area).Where(repair => Matches(repair.Title)), (area, repair) => new SearchDestination(repair.Title, area.Title, area.Id) { Repair = repair })));
-        Add("Str_Search_Problems", LinuxSymptoms.Catalog.Search(words, MostHits + 1).Select(problem => new SearchDestination(problem.Title, problem.Description, AreaOf(LinuxSymptoms.Checks(problem.Id)[0]).Id) { Problem = problem }));
-        Add("Str_Text_Evidence", Enumerable.Reverse(session).Where(report => Matches(report.Title) || Matches(report.Raw))
+        Add("Str_Shell_Tools", ToolCategories.SelectMany(area => area.Tools.Where(check => Named(check.Title)), (area, check) => new SearchDestination(LocalizedText.Of(check.Title), area.Title, area.Id) { Check = check })
+            .Concat(ToolCategories.SelectMany(area => RepairsIn(area).Where(repair => Named(repair.Title)), (area, repair) => new SearchDestination(LocalizedText.Of(repair.Title), area.Title, area.Id) { Repair = repair })));
+        Add("Str_Search_Problems", LinuxSymptoms.Catalog.Search(words, MostHits + 1, LocalizedText.Of).Select(problem => new SearchDestination(LocalizedText.Of(problem.Title), LocalizedText.Of(problem.Description), AreaOf(LinuxSymptoms.Checks(problem.Id)[0]).Id) { Problem = problem }));
+        Add("Str_Text_Evidence", Enumerable.Reverse(session).Where(report => Matches(report.Title) || Matches(report.Raw) || report.Scan.Checks.Any(row => Named(row.Title) || Named(row.Detail) || Named(row.Next ?? "")))
             .Select(report => new SearchDestination(report.Title, report.Scan.StartedUtc.ToLocalTime().ToString("t", CultureInfo.CurrentCulture) + ", " + Words(report).Headline, "Diagnostics") { Report = report }));
         TitleSearchResults.ItemsSource = rows;
         TitleSearchStatus.Text = rows.Count == 0 ? LocalizedText.Get("Str_Search_NoMatches") : more ? LocalizedText.Format("Str_Search_Limit", MostHits) : "";
@@ -119,9 +121,11 @@ public partial class MainWindow
         else if (chosen.Report is { } report)
         {
             WorkspaceNavigation.SelectedIndex = 2;
-            SearchBox.Text = report.Raw.Contains(words, StringComparison.CurrentCultureIgnoreCase) ? words : "";
-            ShowReport(report, raw: true);
-            EvidenceBox.Focus();
+            // The raw output is English. Words of another language stand in the report itself.
+            bool raw = report.Raw.Contains(words, StringComparison.CurrentCultureIgnoreCase);
+            SearchBox.Text = raw ? words : "";
+            ShowReport(report, raw);
+            if (raw) EvidenceBox.Focus();
         }
         else
         {

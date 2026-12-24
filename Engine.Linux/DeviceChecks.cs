@@ -230,7 +230,7 @@ internal static partial class DeviceChecks
                 // A board has places for sensors where nothing is connected. They show 127 degrees and name no limit.
                 if ((Degrees(start + "_crit") ?? (OwnSensors.Contains(name, StringComparer.Ordinal) ? UsualLimit : null)) is not { } limit || Degrees(start + "_input") is not { } now) continue;
                 hottest = Math.Max(hottest, now);
-                if (now >= limit - NearTheLimit) found.Found(chip + "/" + file, $"{Exact(name)} at {Celsius(now)}", $"It is close to its limit");
+                if (now >= limit - NearTheLimit) found.Found(chip + "/" + file, $"{Exact(name)} ({Celsius(now)})", $"It is close to its limit");
             }
         if (hottest > 0) says.Add($"The hottest sensor shows {Celsius(hottest)}.");
         if (found.Count == 0 && says.Count == 0) return Task.FromResult(Evidence.Absent($"This computer has no battery and shows no temperatures."));

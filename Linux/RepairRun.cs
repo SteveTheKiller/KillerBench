@@ -1,6 +1,7 @@
 using KillerBench.Controls;
 using KillerBench.Engine.Core.Checks;
 using KillerBench.Engine.Core.Recipes;
+using KillerBench.Engine.Core.Texts;
 using KillerBench.Engine.Linux;
 
 namespace KillerBench;
@@ -49,7 +50,10 @@ internal sealed record RepairRun(LinuxRepair Repair, IReadOnlyDictionary<string,
 
     /// <summary>What was picked for it, such as one service.</summary>
     public string? Target => Repair.Choice is { } choice ? Options.GetValueOrDefault(choice.Option) : null;
-    public string Title => Repair.Title + (Target is { } target ? ": " + target : "");
+    public string Title => Named(Repair.Title, Target);
+
+    /// <summary>A repair and what it is about, so that another language can say it.</summary>
+    internal static string Named(string repair, string? target) => target is null ? repair : (Phrase)$"{Phrase.From(repair)}: {Wording.Exact(target)}";
 
     private string Detail => Answer is null ? LocalizedText.Get("Str_Repair_StoppedDetail")
         : Fixing ? Answer.Reply?.Repair?.Detail ?? Answer.Reply?.Text ?? Answer.Explain()

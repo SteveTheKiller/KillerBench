@@ -49,4 +49,9 @@
     <ProjectReference Include="Engine.Windows\KillerBench.Engine.Windows.csproj" />
     <ProjectReference Include="Cli\KillerBench.Cli.csproj" />
   </ItemGroup>
+  <!-- What the engine says, in the other languages. en-US.json is only the list to translate from. -->
+  <Import Project="Texts\Texts.targets" />
+  <ItemGroup>
+    <EngineText Include="Texts\Core\*.json" Exclude="Texts\Core\en-US.json" Part="Core" />
+  </ItemGroup>
 </Project>

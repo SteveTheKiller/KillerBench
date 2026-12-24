@@ -11,6 +11,8 @@ public abstract class DrawnPanel : Avalonia.Controls.Panel
         layer = new(this) { ZIndex = -1, IsHitTestVisible = false };
         // Behind the last child in the list, so the children keep the places Panel gives them. ZIndex puts it below them.
         VisualChildren.Add(layer);
+        // It isn't a child in the list, so it doesn't inherit the reading direction. Without it the children would turn around and the picture wouldn't.
+        layer.Bind(FlowDirectionProperty, this.GetObservable(FlowDirectionProperty));
     }
 
     protected Avalonia.Controls.Controls InternalChildren => Children;

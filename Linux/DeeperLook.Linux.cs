@@ -28,7 +28,7 @@ public partial class MainWindow
             report = new(CheckKey + check.Id, () => check.Title, report.Scan with { Checks = [row] }, [check]);
         }
         using var stop = new CancellationTokenSource();
-        BeginRun(stop, report.Key, report.Title, null);
+        BeginRun(stop, report.Key, report.Name(), null);
         AppendOutput(LocalizedText.Get("Str_Repair_Password"));
         HelperAnswer? answer = null;
         ScanResult? full = null;
@@ -50,7 +50,7 @@ public partial class MainWindow
         if (full is not null) { Register(report with { Scan = full, Deeper = true }, show: true); return; }
         // The report from before comes back, and the footer says why there is nothing new. Stop can come before the password or after it.
         ShowReport(report);
-        string why = wrong ?? (answer is null ? LocalizedText.Get("Str_Repair_StoppedDetail") : answer.Kind == HelperEnd.Dismissed ? LocalizedText.Get("Str_Deeper_None") : answer.Reply?.Text ?? answer.Explain());
+        string why = LocalizedText.Of(wrong ?? (answer is null ? LocalizedText.Get("Str_Repair_StoppedDetail") : answer.Kind == HelperEnd.Dismissed ? LocalizedText.Get("Str_Deeper_None") : answer.Reply?.Text ?? answer.Explain()));
         SetScanLight("incomplete", why);
         Report(why);
     }

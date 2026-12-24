@@ -145,7 +145,7 @@ internal static partial class HealthChecks
             {
                 if (system.Facts(system.Home + "/" + name) is { } file && file.Owner != system.UserId) found.Found("~/" + name);
             });
-        return Task.FromResult(found.Result($"The files that the desktop needs to start belong to this account.", names => $"These belong to someone else, so the desktop may not start: {names}.", _ => $"Give them back with: {Exact(GiveBack([.. found.Values]))}"));
+        return Task.FromResult(found.Result($"The files that the desktop needs to start belong to this account.", names => $"These belong to someone else, so the desktop may not start: {names}.", _ => $"Make them yours again with: {Exact(GiveBack([.. found.Values]))}"));
     }
 
     // Of the home folder only the folder itself, because things in it can belong to someone else on purpose. What lies in another folder of the list goes along with it.

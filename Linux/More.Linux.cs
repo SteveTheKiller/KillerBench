@@ -17,13 +17,13 @@ public partial class MainWindow
     private MoreItem CheckItem(BenchTool check)
     {
         var (state, tone) = LastResult(check);
-        return new(check.Title, check.About, () => { ShowToolsWorkspace(); OpenCheck(check); SetOutputOpen(false); }) { State = state, Tone = tone };
+        return new(LocalizedText.Of(check.Title), LocalizedText.Of(check.About), () => { ShowToolsWorkspace(); OpenCheck(check); SetOutputOpen(false); }) { State = state, Tone = tone };
     }
 
     private MoreItem ProblemItem(Symptom problem)
     {
         var last = LatestReport(ProblemKey(problem));
-        return new(problem.Title, problem.Description, () => { ShowToolsWorkspace(); OpenProblem(problem); SetOutputOpen(false); })
+        return new(LocalizedText.Of(problem.Title), LocalizedText.Of(problem.Description), () => { ShowToolsWorkspace(); OpenProblem(problem); SetOutputOpen(false); })
         {
             State = last is null ? null : CheckedAt(Words(last).Headline, last),
             Tone = last is null ? "MutedTextBrush" : Words(last).Tone
@@ -33,7 +33,7 @@ public partial class MainWindow
     private MoreItem RepairItem(LinuxRepair repair)
     {
         var last = LatestReport(RepairKey(repair));
-        return new(repair.Title, repair.Effects, () => { if (Idle) ShowRepair(repair); })
+        return new(LocalizedText.Of(repair.Title), LocalizedText.Of(repair.Effects), () => { if (Idle) ShowRepair(repair); })
         {
             State = last is null ? null : CheckedAt(Words(last).Headline, last),
             Tone = last is null ? "MutedTextBrush" : Words(last).Tone
@@ -78,9 +78,9 @@ public partial class MainWindow
     ];
 
     /// <summary>What is only said about an area: what each of its checks looks at.</summary>
-    private static IEnumerable<MoreGroup> AboutArea(ToolCategory area) => area.Tools.Select(check => LooksGroup(LocalizedText.Format("Str_More_LooksOf", check.Title), check.Looks));
+    private static IEnumerable<MoreGroup> AboutArea(ToolCategory area) => area.Tools.Select(check => LooksGroup(LocalizedText.Format("Str_More_LooksOf", LocalizedText.Of(check.Title)), check.Looks));
 
-    private static MoreGroup LooksGroup(string title, IReadOnlyList<ToolDetail> looks) => new(title, [.. looks.Select(look => new MoreItem(look.Name, look.About))]);
+    private static MoreGroup LooksGroup(string title, IReadOnlyList<ToolDetail> looks) => new(title, [.. looks.Select(look => new MoreItem(LocalizedText.Of(look.Name), LocalizedText.Of(look.About)))]);
 
     /// <summary>The rest of the area's problems, without the ones that stand on the page already.</summary>
     private MoreGroup OtherProblems(ToolCategory area, params IEnumerable<Symptom> shown) =>

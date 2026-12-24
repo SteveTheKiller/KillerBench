@@ -72,7 +72,7 @@ internal static partial class StartupRepairs
         if (practice.ExitCode != 0 || !goes.SetEquals(packages.Select(package => package.Name)))
         {
             string? why = practice.Error.Split('\n').FirstOrDefault(line => line.Contains(" depends on ", StringComparison.Ordinal))?.Trim();
-            return Evidence.Bad(why is null ? (Phrase)$"dpkg wouldn't remove kernel {Exact(kernel)}." : (Phrase)$"dpkg wouldn't remove kernel {Exact(kernel)}: {Exact(why)}", $"See why with: {Exact("dpkg --dry-run --purge " + string.Join(' ', packages.Select(package => package.Name)))}");
+            return Evidence.Bad(why is null ? (Phrase)$"dpkg refuses to remove kernel {Exact(kernel)}." : (Phrase)$"dpkg refuses to remove kernel {Exact(kernel)}: {Exact(why)}", $"See why with: {Exact("dpkg --dry-run --purge " + string.Join(' ', packages.Select(package => package.Name)))}");
         }
         // Only one of the others may be able to start, and a person has to know that before they agree.
         string[] kept = Kept(system, Kernels.Installed(system)), start = [.. kept.Where(other => Kernels.StartupFile(system, other) is { Whole: true })];

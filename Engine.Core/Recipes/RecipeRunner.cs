@@ -275,15 +275,15 @@ public sealed class RecipeRunner(PrimitiveLibrary library, IRecipeJournal journa
                 if (actionResult.TimedOut)
                     return Result(RecipeRunOutcome.Unknown, $"The repair took too long and may still be changing something, so its result wasn't checked.", actionResult, uncertain: true);
                 if (!actionResult.Succeeded)
-                    return Result(RecipeRunOutcome.Unknown, actionResult.Error is { } wrong ? (Phrase)$"The repair reported an error, so it isn't certain what it changed. Look at the current state before you try again: {Phrase.From(wrong)}"
-                        : (Phrase)$"The repair reported an error, so it isn't certain what it changed. Look at the current state before you try again: nothing says what went wrong.", actionResult, uncertain: true);
+                    return Result(RecipeRunOutcome.Unknown, Sentences($"The repair reported an error, so it isn't certain what it changed. Look at the current state before you try again.",
+                        actionResult.Error is { } wrong ? (Phrase)$"The error: {Phrase.From(wrong)}" : (Phrase)$"Nothing says what went wrong."), actionResult, uncertain: true);
                 if (actionResult.RestartRequired)
                 {
                     // The barrier stays; recording the boot is what lets a run after the restart verify instead of staying blocked.
                     try { await operation.RecordRestartRequiredAsync(dispatchBootIdentity, actionResult.RecoveryParameters, CancellationToken.None).ConfigureAwait(false); }
                     catch (Exception error) when (error is IOException or UnauthorizedAccessException)
                     {
-                        return Result(RecipeRunOutcome.RestartRequired, Sentences($"The repair requires a restart, but its recovery record could not be updated.",
+                        return Result(RecipeRunOutcome.RestartRequired, Sentences($"The repair requires a restart, but its record couldn't be updated.",
                             library.SystemName is { } system ? (Phrase)$"Restart {Exact(system)}, then review this repair before running it again." : (Phrase)$"Restart the computer, then review this repair before running it again."), actionResult);
                     }
                     return Result(RecipeRunOutcome.RestartRequired, Sentences($"The repair requires a restart before it can be verified.", RestartFirst()), actionResult);

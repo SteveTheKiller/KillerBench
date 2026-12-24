@@ -3,6 +3,18 @@ namespace KillerBench.Engine.Linux;
 /// <summary>What each check looks at, in one sentence. The window shows it on the check's page before the check runs.</summary>
 internal static class CheckTexts
 {
+    /// <summary>What each area is about, in one sentence.</summary>
+    internal static readonly IReadOnlyDictionary<string, string> Areas = new Dictionary<string, string>(StringComparer.Ordinal)
+    {
+        ["Packages and updates"] = "Waiting updates, installs that were cut off, damaged packages, Flatpak and Snap.",
+        ["Services and startup"] = "Services that failed or keep restarting, timers, and the programs that start with the desktop.",
+        ["Storage"] = "Room on the disks, errors of file systems and drives, RAID, snapshots and the list of disks to mount.",
+        ["Starting up"] = "Startup files, the boot menu, Secure Boot, and how the last shutdown went.",
+        ["Network and clock"] = "The connection, name lookup, Wi-Fi and Bluetooth, the firewall and the clock.",
+        ["Devices"] = "Drivers, firmware updates, printers, sound, battery and temperature.",
+        ["System health and signing in"] = "Memory, crashes, hardware errors, the size of the logs, sign-in files and encryption."
+    };
+
     internal static readonly IReadOnlyDictionary<string, string> About = new Dictionary<string, string>
     {
         ["packages.unfinished"] = "Looks for packages whose install or update was cut off in the middle.",

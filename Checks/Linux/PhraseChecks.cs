@@ -10,6 +10,7 @@ internal static class PhraseChecks
     {
         KeepTheirEnglish();
         CanBeTranslated();
+        ReadsFromRightToLeft();
         CountInEveryLanguage();
         GoThroughJson();
         Console.WriteLine("PASS: a sentence keeps its English text, its pattern and its values, and is said in another language with the right plural.");
@@ -66,6 +67,22 @@ internal static class PhraseChecks
 
         var japanese = Book("ja-JP", ("{0}, {1}", "\"{0}、{1}\""), ("{0} {1}", "\"{0}{1}\""), ("The disk is full.", "\"ディスクがいっぱいです。\""), ("Errors: {0}.", "\"エラー: {0}。\""));
         Same(japanese.Say(Sentences($"The disk is full.", $"Errors: {List(["a", "b", "c"])}.")), "ディスクがいっぱいです。エラー: a、b、c。");
+    }
+
+    // In a sentence that reads from right to left, a command would show its parts in the wrong order, and an English sentence its period in front.
+    // A period behind a name or a number at the end would stand on its right on Linux, where the sentence comes from.
+    private static void ReadsFromRightToLeft()
+    {
+        var arabic = Book("ar", ("Errors: {0}.", "\"أخطاء: {0}.\""), ("Room: {0}", "\"مساحة: {0}\""));
+        Same(arabic.Say((Phrase)$"Errors: {Exact("sudo apt update && ls -l /")}."), "أخطاء: \u200Esudo apt update && ls -l /\u200E.\u200F");
+        Same(arabic.Say((Phrase)$"Errors: {List(["/", "/home"])}."), "أخطاء: \u200E/\u200E, \u200E/home\u200E.\u200F");
+        Same(arabic.Say((Phrase)$"Errors: {5}."), "أخطاء: 5.\u200F");
+        Same(arabic.Say((Phrase)$"Room: {12}"), "مساحة: 12");
+        Same(arabic.Say("Nobody translated this (yet)."), "\u200ENobody translated this (yet).\u200E");
+        Same(arabic.Say((Phrase)$"Errors: {Exact("ملف")}."), "أخطاء: ملف.");
+        Same(arabic.Say("مترجم من قبل."), "مترجم من قبل.");
+        Same(arabic.Say(""), "");
+        Same(Book("de-DE").Say("Nobody translated this."), "Nobody translated this.");
     }
 
     private static void CountInEveryLanguage()

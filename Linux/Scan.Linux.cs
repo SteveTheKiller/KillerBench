@@ -13,13 +13,14 @@ using KillerFamily.Compat;
 namespace KillerBench.Shell;
 
 /// <summary>What a run came to. Key is the tab or the area it belongs to.</summary>
-/// <param name="Name">Its title in the language of the moment.</param>
+/// <param name="Name">Its title. That of a check, a problem or a repair is English, as the whole text that is saved.</param>
 /// <param name="Plan">The checks it was to run. "Check again" runs them once more. Empty for a problem: its checks are judged for the
 /// problem and not for the computer, so no area is scored by them.</param>
 internal sealed record PageReport(string Key, Func<string> Name, ScanResult Scan, IReadOnlyList<LinuxCheck> Plan)
 {
     public bool Stopped { get; init; }
-    public string Title => Name();
+    /// <summary>The same in the language of the moment.</summary>
+    public string Title => LocalizedText.Of(Name());
     public ResultsTable Table => ResultsTable.From(Scan.Checks, stopped: Stopped);
     /// <summary>The problem that was looked into, when it was one.</summary>
     public Symptom? Problem { get; init; }
@@ -28,7 +29,7 @@ internal sealed record PageReport(string Key, Func<string> Name, ScanResult Scan
     /// <summary>The answers of root are in it, so nobody is asked for the password again.</summary>
     public bool Deeper { get; init; }
     /// <summary>Its title and what to try next, for the text and for the file that is saved.</summary>
-    public ScanSubject Subject => new(Title, Problem?.Guidance, Repair?.Changed == true) { Stopped = Stopped };
+    public ScanSubject Subject => new(Name(), Problem?.Guidance, Repair?.Changed == true) { Stopped = Stopped };
     public string Raw => ScanText.Write(Scan, Subject);
 }
 
@@ -65,7 +66,7 @@ public partial class MainWindow
     {
         if (CheckTabs.SelectedItem is CheckTab { Repair: { } repair }) await LookAtRepairAsync(repair);
         else if (CheckTabs.SelectedItem is CheckTab { Problem: { } problem }) await RunProblemAsync(problem);
-        else if (CheckTabs.SelectedItem is CheckTab { Checks: { } checks } tab) await RunChecksAsync(tab.Key, () => tab.Title, checks);
+        else if (CheckTabs.SelectedItem is CheckTab { Checks: { } checks } tab) await RunChecksAsync(tab.Key, () => tab.EnglishTitle, checks);
     }
 
     private async void OnOverviewCheck(object? sender, RoutedEventArgs e)
@@ -73,7 +74,7 @@ public partial class MainWindow
         if (!MayRun()) return;
         ShowToolsWorkspace();
         OpenPage(CheckTab.FullScan, _ => CheckTab.ForFullScan());
-        if (CheckTabs.SelectedItem is CheckTab { Checks: { } checks } tab) await RunChecksAsync(tab.Key, () => tab.Title, checks);
+        if (CheckTabs.SelectedItem is CheckTab { Checks: { } checks } tab) await RunChecksAsync(tab.Key, () => tab.EnglishTitle, checks);
     }
 
     /// <summary>Runs checks and shows their report. With a part of Home, Home stays and the part shows how it went.</summary>
@@ -84,11 +85,13 @@ public partial class MainWindow
         var found = new List<CheckResult>();
         var started = DateTimeOffset.UtcNow;
         BeginRun(stop, key, name(), part);
+        var ends = Enum.GetValues<CheckStatus>().ToDictionary(status => status, status => LocalizedText.Of(ScanText.Name(status)));
+        int widest = ends.Values.Max(word => word.Length);
         // Made on the window's thread, so every answer arrives there and in order.
         var progress = new Progress<CheckResult>(result =>
         {
             found.Add(result);
-            AppendOutput("  " + ScanText.Name(result.Status).PadRight(12) + result.Title);
+            AppendOutput("  " + ends[result.Status].PadRight(widest) + " " + LocalizedText.Of(result.Title));
             SetScanFraction((double)found.Count / checks.Count);
         });
         PageReport report;
@@ -138,6 +141,7 @@ public partial class MainWindow
 
     private void BeginRun(CancellationTokenSource stop, string key, string title, ToolCategory? part)
     {
+        title = LocalizedText.Of(title);
         readCancellation = stop;
         runningKey = key;
         runningWorkflowName = title;
@@ -193,9 +197,10 @@ public partial class MainWindow
         }
     }
 
+    /// <summary>What a person follows while something runs, so it is in their language. The report's own text replaces it afterward.</summary>
     private void AppendOutput(string line)
     {
-        EvidenceBox.AppendText(line + "\n");
+        EvidenceBox.AppendText(LocalizedText.Of(line) + "\n");
         EvidenceBox.ScrollToEnd();
     }
 
@@ -280,7 +285,7 @@ public partial class MainWindow
         if (report.Scan.Checks.Count > 0) host.Children.Add(BuildResultsTable(report.Table.Rows, name => name, detail => detail, offer: row => Offers(report, row)));
         if (report.Problem is not { Guidance.Length: > 0 } asked) return;
         host.Children.Add(Heading(LocalizedText.Get("Str_Report_NextStep"), 13));
-        host.Children.Add(Body(asked.Guidance, 13, new Thickness(0, 0, 0, 12)));
+        host.Children.Add(Body(LocalizedText.Of(asked.Guidance), 13, new Thickness(0, 0, 0, 12)));
     }
 
     /// <summary>The report's text with numbered lines, and only those that have the filter's word.</summary>
@@ -359,10 +364,10 @@ public partial class MainWindow
             BuildAreaStateChart(score);
             var report = AreaReport(area);
             foreach (var disk in report.Scan.Checks.Where(check => check.Status != CheckStatus.Incomplete).SelectMany(check => check.Disks ?? []).Where(disk => disk.Total > 0).Take(6))
-                AreaMetricChart.Children.Add(SpaceBar(LocalizedText.Format("Str_Area_SpaceUsed", disk.Name, Say.Size(disk.Used), Say.Size(disk.Total)), (double)disk.Used / disk.Total, disk.IsFull ? "WarnBrush" : "OkBrush"));
+                AreaMetricChart.Children.Add(SpaceBar(LocalizedText.Format("Str_Area_SpaceUsed", disk.Name, LocalizedText.Of(Say.Size(disk.Used)), LocalizedText.Of(Say.Size(disk.Total))), (double)disk.Used / disk.Total, disk.IsFull ? "WarnBrush" : "OkBrush"));
             if (AreaMetricChart.Children.Count > 0) AreaMetricChart.Visibility = Visibility.Visible;
             CheckResult[] review = [.. report.Table.Rows.Where(row => row.Status is CheckStatus.Problem or CheckStatus.Incomplete)];
-            foreach (var row in review.Take(2)) AreaReviewCards.Children.Add(ReviewCard(row.Title, LocalizedText.Get(StateWord(row)), row.Detail));
+            foreach (var row in review.Take(2)) AreaReviewCards.Children.Add(ReviewCard(LocalizedText.Of(row.Title), LocalizedText.Get(StateWord(row)), LocalizedText.Of(row.Detail)));
             if (review.Length == 0) AreaReviewCards.Children.Add(AreaCard(Body(Words(report).Explain, 13, new Thickness(0))));
             if (review.Length > 2) AreaReviewCards.Children.Add(Body(LocalizedText.Format("Str_Report_MoreReviewItems", review.Length - 2), 12, new Thickness(0, 0, 0, 8), "MutedTextBrush"));
         }
@@ -441,7 +446,7 @@ public partial class MainWindow
     {
         var selected = (SessionHistory.SelectedItem as SessionReport)?.Report;
         SessionReport[] rows = [.. session.Select(report => new SessionReport(report.Title + " · " + report.Scan.StartedUtc.ToLocalTime().ToString("t", CultureInfo.CurrentCulture), Words(report).Headline,
-            [.. report.Table.Rows.Select(row => new SessionCheck(row.Title, LocalizedText.Get(StateWord(row)), (Brush)FindResource(StateBrush(row))))]) { Report = report })];
+            [.. report.Table.Rows.Select(row => new SessionCheck(LocalizedText.Of(row.Title), LocalizedText.Get(StateWord(row)), (Brush)FindResource(StateBrush(row))))]) { Report = report })];
         SessionHistory.ItemsSource = rows;
         SessionHistory.SelectedItem = rows.FirstOrDefault(row => ReferenceEquals(row.Report, selected));
         HistoryEmpty.Visibility = rows.Length == 0 ? Visibility.Visible : Visibility.Collapsed;

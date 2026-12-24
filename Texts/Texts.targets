@@ -1,0 +1,14 @@
+<Project>
+  <!-- The engines' sentences in the other languages (Services/EngineTexts.cs reads them). A window names its files as EngineText with their Part, and each
+       part goes in as one zip, because plain they would take several times the room in the installed program. -->
+  <Target Name="ZipEngineTexts" BeforeTargets="AssignTargetPaths" Inputs="@(EngineText)" Outputs="$(IntermediateOutputPath)Texts.%(EngineText.Part).zip">
+    <RemoveDir Directories="$(IntermediateOutputPath)Texts\%(EngineText.Part)" />
+    <Copy SourceFiles="@(EngineText)" DestinationFolder="$(IntermediateOutputPath)Texts\%(EngineText.Part)" />
+    <ZipDirectory SourceDirectory="$(IntermediateOutputPath)Texts\%(EngineText.Part)" DestinationFile="$(IntermediateOutputPath)Texts.%(EngineText.Part).zip" Overwrite="true" />
+  </Target>
+  <Target Name="EmbedEngineTexts" BeforeTargets="AssignTargetPaths" AfterTargets="ZipEngineTexts" Condition="'@(EngineText)' != ''">
+    <ItemGroup>
+      <EmbeddedResource Include="$(IntermediateOutputPath)Texts.%(EngineText.Part).zip" LogicalName="Texts.%(EngineText.Part)" />
+    </ItemGroup>
+  </Target>
+</Project>
