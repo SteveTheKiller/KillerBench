@@ -39,7 +39,7 @@ Let's get you set up.</string>
     <string key="CheckOptions">Check installation options</string>
     <string key="InstallRuntime">Install the .NET 10 Desktop Runtime, then return to setup.</string>
     <string key="Installing">Installing KillerBench</string>
-    <string key="InstallingCopy">Almost there. We're putting everything in place...</string>
+    <string key="InstallingCopy">Almost there. Putting everything in place...</string>
     <string key="SetupReturned">Setup returned {0}.</string>
     <string key="InstallFailed">Installation failed</string>
     <string key="ChooseFolder">Choose where KillerBench will be installed</string>
@@ -183,7 +183,7 @@ Pojďme vše nastavit.</string>
     <string key="CheckOptions">Zkontrolujte možnosti instalace</string>
     <string key="InstallRuntime">Nainstalujte .NET 10 Desktop Runtime a poté se vraťte do instalace.</string>
     <string key="Installing">Instalace KillerBench</string>
-    <string key="InstallingCopy">Už to bude. Vše připravujeme...</string>
+    <string key="InstallingCopy">Už to bude. Vše se připravuje...</string>
     <string key="SetupReturned">Instalátor vrátil {0}.</string>
     <string key="InstallFailed">Instalace selhala</string>
     <string key="ChooseFolder">Vyberte, kam se má KillerBench nainstalovat</string>
@@ -327,7 +327,7 @@ Vamos a configurarlo.</string>
     <string key="CheckOptions">Revisa las opciones de instalación</string>
     <string key="InstallRuntime">Instala .NET 10 Desktop Runtime y vuelve al instalador.</string>
     <string key="Installing">Instalando KillerBench</string>
-    <string key="InstallingCopy">Ya casi está. Estamos poniendo todo en su lugar...</string>
+    <string key="InstallingCopy">Ya casi está. Poniendo todo en su lugar...</string>
     <string key="SetupReturned">El instalador devolvió {0}.</string>
     <string key="InstallFailed">Error de instalación</string>
     <string key="ChooseFolder">Elige dónde se instalará KillerBench</string>
@@ -399,7 +399,7 @@ Commençons l'installation.</string>
     <string key="CheckOptions">Vérifier les options d'installation</string>
     <string key="InstallRuntime">Installez .NET 10 Desktop Runtime, puis revenez à l'installation.</string>
     <string key="Installing">Installation de KillerBench</string>
-    <string key="InstallingCopy">Presque terminé. Nous mettons tout en place...</string>
+    <string key="InstallingCopy">Presque terminé. Mise en place en cours...</string>
     <string key="SetupReturned">Le programme d'installation a renvoyé {0}.</string>
     <string key="InstallFailed">Échec de l'installation</string>
     <string key="ChooseFolder">Choisissez où installer KillerBench</string>
@@ -471,7 +471,7 @@ Kezdjük a beállítást.</string>
     <string key="CheckOptions">Ellenőrizze a telepítési beállításokat</string>
     <string key="InstallRuntime">Telepítse a .NET 10 Desktop Runtime csomagot, majd térjen vissza a telepítőhöz.</string>
     <string key="Installing">KillerBench telepítése</string>
-    <string key="InstallingCopy">Mindjárt kész. Mindent a helyére teszünk...</string>
+    <string key="InstallingCopy">Mindjárt kész. Minden a helyére kerül...</string>
     <string key="SetupReturned">A telepítő visszatérési értéke: {0}.</string>
     <string key="InstallFailed">A telepítés sikertelen</string>
     <string key="ChooseFolder">Válassza ki a KillerBench telepítési helyét</string>
@@ -687,7 +687,7 @@ Procediamo con la configurazione.</string>
     <string key="CheckOptions">Орнату параметрлерін тексеріңіз</string>
     <string key="InstallRuntime">.NET 10 Desktop Runtime орнатып, содан кейін орнату бағдарламасына оралыңыз.</string>
     <string key="Installing">KillerBench орнатылуда</string>
-    <string key="InstallingCopy">Аяқталуға жақын. Барлығын дайындап жатырмыз...</string>
+    <string key="InstallingCopy">Аяқталуға жақын. Барлығы дайындалып жатыр...</string>
     <string key="SetupReturned">Орнату бағдарламасы {0} кодын қайтарды.</string>
     <string key="InstallFailed">Орнату сәтсіз аяқталды</string>
     <string key="ChooseFolder">KillerBench орнатылатын орынды таңдаңыз</string>
@@ -759,7 +759,7 @@ La oss få deg i gang.</string>
     <string key="CheckOptions">Kontroller installasjonsvalgene</string>
     <string key="InstallRuntime">Installer .NET 10 Desktop Runtime, og gå deretter tilbake til installasjonen.</string>
     <string key="Installing">Installerer KillerBench</string>
-    <string key="InstallingCopy">Nesten ferdig. Vi setter alt på plass...</string>
+    <string key="InstallingCopy">Nesten ferdig. Alt settes på plass...</string>
     <string key="SetupReturned">Installasjonen returnerte {0}.</string>
     <string key="InstallFailed">Installasjonen mislyktes</string>
     <string key="ChooseFolder">Velg hvor KillerBench skal installeres</string>
@@ -831,7 +831,7 @@ Rozpocznijmy konfigurację.</string>
     <string key="CheckOptions">Sprawdź opcje instalacji</string>
     <string key="InstallRuntime">Zainstaluj .NET 10 Desktop Runtime, a następnie wróć do instalatora.</string>
     <string key="Installing">Instalowanie KillerBench</string>
-    <string key="InstallingCopy">Już prawie gotowe. Przygotowujemy wszystko...</string>
+    <string key="InstallingCopy">Już prawie gotowe. Trwa przygotowywanie...</string>
     <string key="SetupReturned">Instalator zwrócił {0}.</string>
     <string key="InstallFailed">Instalacja nie powiodła się</string>
     <string key="ChooseFolder">Wybierz miejsce instalacji KillerBench</string>
@@ -903,7 +903,7 @@ Vamos configurar tudo.</string>
     <string key="CheckOptions">Verificar as opções de instalação</string>
     <string key="InstallRuntime">Instale o .NET 10 Desktop Runtime e depois volte à instalação.</string>
     <string key="Installing">Instalando o KillerBench</string>
-    <string key="InstallingCopy">Quase lá. Estamos colocando tudo no lugar...</string>
+    <string key="InstallingCopy">Quase lá. Colocando tudo no lugar...</string>
     <string key="SetupReturned">A instalação retornou {0}.</string>
     <string key="InstallFailed">Falha na instalação</string>
     <string key="ChooseFolder">Escolha onde o KillerBench será instalado</string>
@@ -975,7 +975,7 @@ Vamos configurar tudo.</string>
     <string key="CheckOptions">Проверьте параметры установки</string>
     <string key="InstallRuntime">Установите .NET 10 Desktop Runtime, затем вернитесь к установке.</string>
     <string key="Installing">Установка KillerBench</string>
-    <string key="InstallingCopy">Почти готово. Подготавливаем все необходимое...</string>
+    <string key="InstallingCopy">Почти готово. Подготавливается все необходимое...</string>
     <string key="SetupReturned">Программа установки вернула {0}.</string>
     <string key="InstallFailed">Ошибка установки</string>
     <string key="ChooseFolder">Выберите место установки KillerBench</string>
@@ -1047,7 +1047,7 @@ Kuruluma başlayalım.</string>
     <string key="CheckOptions">Kurulum seçeneklerini kontrol edin</string>
     <string key="InstallRuntime">.NET 10 Desktop Runtime'ı yükleyin, ardından kuruluma dönün.</string>
     <string key="Installing">KillerBench yükleniyor</string>
-    <string key="InstallingCopy">Neredeyse bitti. Her şeyi hazırlıyoruz...</string>
+    <string key="InstallingCopy">Neredeyse bitti. Her şey hazırlanıyor...</string>
     <string key="SetupReturned">Kurulum {0} kodunu döndürdü.</string>
     <string key="InstallFailed">Kurulum başarısız oldu</string>
     <string key="ChooseFolder">KillerBench'in yükleneceği yeri seçin</string>
@@ -1119,7 +1119,7 @@ Hãy bắt đầu thiết lập.</string>
     <string key="CheckOptions">Kiểm tra tùy chọn cài đặt</string>
     <string key="InstallRuntime">Cài đặt .NET 10 Desktop Runtime, rồi quay lại trình thiết lập.</string>
     <string key="Installing">Đang cài đặt KillerBench</string>
-    <string key="InstallingCopy">Sắp xong rồi. Chúng tôi đang đưa mọi thứ vào đúng chỗ...</string>
+    <string key="InstallingCopy">Sắp xong rồi. Đang đưa mọi thứ vào đúng chỗ...</string>
     <string key="SetupReturned">Trình thiết lập đã trả về {0}.</string>
     <string key="InstallFailed">Cài đặt thất bại</string>
     <string key="ChooseFolder">Chọn nơi KillerBench sẽ được cài đặt</string>
@@ -1191,7 +1191,7 @@ Hãy bắt đầu thiết lập.</string>
     <string key="CheckOptions">Перевірте параметри встановлення</string>
     <string key="InstallRuntime">Встановіть .NET 10 Desktop Runtime, а потім поверніться до встановлення.</string>
     <string key="Installing">Встановлення KillerBench</string>
-    <string key="InstallingCopy">Майже готово. Розкладаємо все по місцях...</string>
+    <string key="InstallingCopy">Майже готово. Усе розкладається по місцях...</string>
     <string key="SetupReturned">Програма встановлення повернула {0}.</string>
     <string key="InstallFailed">Не вдалося встановити</string>
     <string key="ChooseFolder">Виберіть, куди встановити KillerBench</string>
@@ -1406,7 +1406,7 @@ Hãy bắt đầu thiết lập.</string>
     <string key="CheckOptions">Preverite možnosti namestitve</string>
     <string key="InstallRuntime">Namestite .NET 10 Desktop Runtime in se nato vrnite v namestitveni program.</string>
     <string key="Installing">Nameščanje KillerBench</string>
-    <string key="InstallingCopy">Skoraj končano. Vse postavljamo na svoje mesto...</string>
+    <string key="InstallingCopy">Skoraj končano. Vse se postavlja na svoje mesto...</string>
     <string key="SetupReturned">Namestitev je vrnila {0}.</string>
     <string key="InstallFailed">Namestitev ni uspela</string>
     <string key="ChooseFolder">Izberite mesto namestitve KillerBench</string>
@@ -1476,7 +1476,7 @@ Nu sätter vi igång.</string>
     <string key="CheckOptions">Kontrollera installationsalternativen</string>
     <string key="InstallRuntime">Installera .NET 10 Desktop Runtime och gå sedan tillbaka till installationen.</string>
     <string key="Installing">Installerar KillerBench</string>
-    <string key="InstallingCopy">Snart klart. Vi lägger allt på plats...</string>
+    <string key="InstallingCopy">Snart klart. Allt läggs på plats...</string>
     <string key="SetupReturned">Installationen returnerade {0}.</string>
     <string key="InstallFailed">Installationen misslyckades</string>
     <string key="ChooseFolder">Välj var KillerBench ska installeras</string>
@@ -1620,7 +1620,7 @@ Nu sätter vi igång.</string>
     <string key="CheckOptions">التحقق من خيارات التثبيت</string>
     <string key="InstallRuntime">ثبّت .NET 10 Desktop Runtime، ثم عد إلى الإعداد.</string>
     <string key="Installing">جارٍ تثبيت KillerBench</string>
-    <string key="InstallingCopy">أوشكنا على الانتهاء. نضع كل شيء في مكانه...</string>
+    <string key="InstallingCopy">أوشك الأمر على الانتهاء. يجري وضع كل شيء في مكانه...</string>
     <string key="SetupReturned">أعاد الإعداد الرمز {0}.</string>
     <string key="InstallFailed">فشل التثبيت</string>
     <string key="ChooseFolder">اختر المكان الذي سيُثبَّت فيه KillerBench</string>
@@ -1692,7 +1692,7 @@ Nu sätter vi igång.</string>
     <string key="CheckOptions">בדיקת אפשרויות ההתקנה</string>
     <string key="InstallRuntime">יש להתקין את .NET 10 Desktop Runtime ולאחר מכן לחזור להתקנה.</string>
     <string key="Installing">מתקין את KillerBench</string>
-    <string key="InstallingCopy">כמעט סיימנו. מסדרים הכול במקום...</string>
+    <string key="InstallingCopy">כמעט מוכן. הכול מוכנס למקום...</string>
     <string key="SetupReturned">ההתקנה החזירה {0}.</string>
     <string key="InstallFailed">ההתקנה נכשלה</string>
     <string key="ChooseFolder">בחירת המקום שבו KillerBench יותקן</string>
@@ -1764,7 +1764,7 @@ Nu sätter vi igång.</string>
     <string key="CheckOptions">بررسی گزینه‌های نصب</string>
     <string key="InstallRuntime">.NET 10 Desktop Runtime را نصب کنید، سپس به برنامه نصب برگردید.</string>
     <string key="Installing">در حال نصب KillerBench</string>
-    <string key="InstallingCopy">تقریباً تمام است. همه‌چیز را سر جایش می‌گذاریم...</string>
+    <string key="InstallingCopy">تقریباً تمام است. همه‌چیز سر جایش قرار می‌گیرد...</string>
     <string key="SetupReturned">برنامه نصب {0} را برگرداند.</string>
     <string key="InstallFailed">نصب ناموفق بود</string>
     <string key="ChooseFolder">انتخاب کنید KillerBench در کجا نصب شود</string>
@@ -1836,7 +1836,7 @@ Nu sätter vi igång.</string>
     <string key="CheckOptions">انسٹالیشن کے اختیارات جانچیں</string>
     <string key="InstallRuntime">.NET 10 Desktop Runtime انسٹال کریں، پھر سیٹ اپ پر واپس آئیں۔</string>
     <string key="Installing">KillerBench انسٹال ہو رہا ہے</string>
-    <string key="InstallingCopy">بس ذرا سا اور۔ ہم سب کچھ اپنی جگہ پر رکھ رہے ہیں...</string>
+    <string key="InstallingCopy">بس ذرا سا اور۔ سب کچھ اپنی جگہ پر رکھا جا رہا ہے...</string>
     <string key="SetupReturned">سیٹ اپ نے {0} لوٹایا۔</string>
     <string key="InstallFailed">انسٹالیشن ناکام ہو گئی</string>
     <string key="ChooseFolder">منتخب کریں کہ KillerBench کہاں انسٹال ہوگا</string>
@@ -1908,7 +1908,7 @@ Nu sätter vi igång.</string>
     <string key="CheckOptions">इंस्टॉलेशन विकल्प जाँचें</string>
     <string key="InstallRuntime">.NET 10 Desktop Runtime इंस्टॉल करें, फिर सेटअप पर लौटें।</string>
     <string key="Installing">KillerBench इंस्टॉल हो रहा है</string>
-    <string key="InstallingCopy">बस लगभग हो गया। हम सब कुछ यथास्थान रख रहे हैं...</string>
+    <string key="InstallingCopy">बस लगभग हो गया। सब कुछ यथास्थान रखा जा रहा है...</string>
     <string key="SetupReturned">सेटअप ने {0} लौटाया।</string>
     <string key="InstallFailed">इंस्टॉलेशन विफल रहा</string>
     <string key="ChooseFolder">चुनें कि KillerBench कहाँ इंस्टॉल किया जाएगा</string>
@@ -1980,7 +1980,7 @@ Mari kita siapkan.</string>
     <string key="CheckOptions">Periksa opsi pemasangan</string>
     <string key="InstallRuntime">Pasang .NET 10 Desktop Runtime, lalu kembali ke penyiapan.</string>
     <string key="Installing">Memasang KillerBench</string>
-    <string key="InstallingCopy">Hampir selesai. Kami sedang menempatkan semuanya...</string>
+    <string key="InstallingCopy">Hampir selesai. Semuanya sedang ditempatkan...</string>
     <string key="SetupReturned">Penyiapan mengembalikan {0}.</string>
     <string key="InstallFailed">Pemasangan gagal</string>
     <string key="ChooseFolder">Pilih tempat KillerBench akan dipasang</string>

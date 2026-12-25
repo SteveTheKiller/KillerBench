@@ -32,7 +32,7 @@
   "064cc604": "{0}: a jelenlegi állapot ellenőrzése...",
   "06498d5e": "Az ellenőrzés nem adott választ.",
   "08fc514b": "Az ellenőrzés tovább tartott a megengedettnél.",
-  "8d8c78f1": "Valami hiányzik, vagy nem engedélyezett: {0} Semmit nem vizsgáltunk meg és nem változtattunk meg.",
+  "8d8c78f1": "Valami hiányzik, vagy nem engedélyezett: {0} Semmi sem lett megvizsgálva vagy megváltoztatva.",
   "34336ea5": "A KillerBench további adatokat vár, mielőtt ez futhatna: {0}",
   "03b374ab": "A javítás bejegyzését nem sikerült lezárni ({0}), ezért ez a javítás tiltva marad, amíg valaki meg nem nézi a bejegyzést.",
   "b00d0c67": "A bejegyzés sérült, ezért nem tudni, mit javított.",

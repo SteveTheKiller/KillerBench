@@ -1338,7 +1338,7 @@
   "d8680da4": "A biztonsági lapkát (TPM) törölni kell, mielőtt használni lehetne. A KillerBench ezt nem teszi meg, mert ez megsemmisíti a BitLocker, a Windows Hello és más programok kulcsait.",
   "e5897c6f": "A biztonsági lapkánál (TPM) valakinek meg kell ezt erősítenie a számítógép indulásakor. Erősítse meg ott vagy a firmware beállításaiban (BIOS vagy UEFI), majd nézze meg újra.",
   "7134b91e": "fut a következő szolgáltatás: {0}",
-  "5de5274c": "Bemutató: itt nem találtunk semmit.",
+  "5de5274c": "Bemutató: itt nincs találat.",
   "1346d3a2": "Az adapter be van kapcsolva.",
   "db9a8f16": "Az adapter ki van kapcsolva.",
   "8406df71": "A Windows kikapcsolhatja ezt az adaptert energiatakarékosságból, és ilyenkor a kapcsolat egy szünet vagy alvó állapot után megszakad.",

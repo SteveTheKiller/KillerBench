@@ -253,9 +253,9 @@
   <sys:String x:Key="Str_Search_All">Hiba, eszköz, eredmény keresése</sys:String>
   <sys:String x:Key="Str_Search_Areas">Diagnosztikai területek</sys:String>
   <sys:String x:Key="Str_Search_Problems">Hibák</sys:String>
-  <sys:String x:Key="Str_Problem_Checked">Amit ellenőrzünk</sys:String>
+  <sys:String x:Key="Str_Problem_Checked">Az ellenőrzés tárgya</sys:String>
   <sys:String x:Key="Str_Problem_NoCause">Nem található az ok</sys:String>
-  <sys:String x:Key="Str_Problem_NoCauseDetail">Minden, amit ellenőriztünk, rendben van, tehát az ok máshol van. A következő lépés lent megmondja, hol érdemes keresni.</sys:String>
+  <sys:String x:Key="Str_Problem_NoCauseDetail">Az ellenőrzésben minden rendben volt, tehát az ok máshol van. A következő lépés lent megmondja, hol érdemes keresni.</sys:String>
   <sys:String x:Key="Str_Repair_Nothing">Itt nincs mit javítani</sys:String>
   <sys:String x:Key="Str_Repair_NothingDetail">A KillerBench megnézte, és nem talált semmit, amin ez a javítás változtatna.</sys:String>
   <sys:String x:Key="Str_Repair_SeveralDetail">Több is van. A „Javítás” megkérdezi, melyikre gondol.</sys:String>
@@ -1204,7 +1204,7 @@
   <sys:String x:Key="Str_Guidance_DeviceAttention">Keresse meg az eszközt az Eszközkezelőben, és olvassa el ott a hibakódját. A hardverazonosítójából kiderül, a gyártó melyik illesztőprogramja illik hozzá. A kód önmagában nem bizonyítja, hogy az eszköz hibás.</sys:String>
   <sys:String x:Key="Str_Guidance_DeviceIncomplete">Az eszközöket nem sikerült teljesen beolvasni. Oldja meg az itt megnevezett problémát, és futtassa újra ezt az ellenőrzést, mielőtt eldönti, hogy egy illesztőprogram vagy eszköz figyelmet igényel-e.</sys:String>
   <sys:String x:Key="Str_Guidance_DeviceClear">A Windows által látott eszközök egyike sem igényel most figyelmet. Nézze meg a hiányzóként felsoroltakat, és próbálja ki a gondot okozó eszközt, mert amelyiket a Windows nem találja, az nincs ebben a listában.</sys:String>
-  <sys:String x:Key="Str_Guidance_DeviceNoChange">Nem engedélyeztünk vagy állítottunk alaphelyzetbe eszközt, és nem adtunk hozzá másik illesztőprogramot.</sys:String>
+  <sys:String x:Key="Str_Guidance_DeviceNoChange">Egyetlen eszköz sem lett engedélyezve vagy alaphelyzetbe állítva, és egyik sem kapott másik illesztőprogramot.</sys:String>
   <sys:String x:Key="Str_Guidance_InputAttention">Keresse meg az eszközt az Eszközkezelőben, és nézze meg, csatlakoztatva van-e, és megfelelő illesztőprogramot használ-e. Ha itt nincs felsorolva illesztőprogram, az nem bizonyítja, hogy nincs egy sem telepítve.</sys:String>
   <sys:String x:Key="Str_Guidance_InputClear">A beviteli eszközök beállításában nem talált hibát. Próbálja ki azt a billentyűzetet, egeret vagy billentyűt, amellyel gondja van.</sys:String>
   <sys:String x:Key="Str_Guidance_InputNoChange">Semmit sem rögzített abból, amit beírt, és sem eszközt, sem illesztőprogramot nem módosított.</sys:String>
@@ -1313,7 +1313,7 @@
   <sys:String x:Key="Str_ProfileResult_Blocked">A KillerBench még egyszer megnézte a profilt és a biztonsági mentés mappáját, és leállt, ezért nincs teljes másolat.</sys:String>
   <sys:String x:Key="Str_ProfileResult_Incomplete">A biztonsági mentés nem teljes.</sys:String>
   <sys:String x:Key="Str_ProfileResult_CheckInterruptedFirst">Mielőtt újabb másolatot készítene, használja a Megszakított biztonsági mentés ellenőrzése lehetőséget.</sys:String>
-  <sys:String x:Key="Str_ProfileResult_CopyStopped">A profil biztonsági mentését leállították. A mentés mappája és bejegyzése még megvan. Egyetlen profilt sem távolítottunk el.</sys:String>
+  <sys:String x:Key="Str_ProfileResult_CopyStopped">A profil biztonsági mentését leállították. A mentés mappája és bejegyzése még megvan. Egyetlen profil sem lett eltávolítva.</sys:String>
   <sys:String x:Key="Str_ProfileResult_CopyVerificationStopped">A biztonsági mentést leállították, mielőtt megerősítést nyert volna, hogy a másolat teljes.</sys:String>
   <sys:String x:Key="Str_ProfileResult_ConfirmDestination">Győződjön meg arról, hogy a mentés mappája és a profil a megfelelő, majd próbálja újra a mentést.</sys:String>
   <sys:String x:Key="Str_ProfileResult_RecoveryVerified">A félbeszakadt biztonsági mentés teljes, és a bejegyzését eltette. Semmit sem másolt vagy távolított el újra.</sys:String>
@@ -1332,7 +1332,7 @@
   <sys:String x:Key="Str_ProfileResult_ConfirmPaths">Győződjön meg róla, hogy a profil és a másolat mappája a megfelelő, majd ellenőrizze újra.</sys:String>
   <sys:String x:Key="Str_ProfileResult_ChangeBoundary">Mi változott</sys:String>
   <sys:String x:Key="Str_ProfileResult_VerifiedBoundary">Egyetlen profilt sem távolított el. A teljes másolat nem bizonyítja, hogy vissza is állítható, sem azt, hogy a fájlok minden tulajdonsága is átmásolódott.</sys:String>
-  <sys:String x:Key="Str_ProfileResult_IncompleteBoundary">Egyetlen profilt sem távolítottunk el. Az eddigi mentés és a bejegyzése még megvan.</sys:String>
+  <sys:String x:Key="Str_ProfileResult_IncompleteBoundary">Egyetlen profil sem lett eltávolítva. Az eddigi mentés és a bejegyzése még megvan.</sys:String>
   <sys:String x:Key="Str_ProfileResult_ReviewBoundary">Ez csak átnézés volt. Egyetlen profilt sem másolt vagy távolított el.</sys:String>
   <sys:String x:Key="Str_ProfileResult_ReviewPassed">Ennél a profilnál semmi sem tűnt fel. Ez nem jelenti azt, hogy törölhető.</sys:String>
   <sys:String x:Key="Str_ProfileResult_ReviewIncomplete">A profilt nem sikerült teljesen beolvasni.</sys:String>
@@ -1428,9 +1428,9 @@
   <sys:String x:Key="Str_About_UpdateDiskFull">Nincs elég szabad lemezterület a frissítés telepítéséhez. Semmi nem lett telepítve. Szabadítson fel helyet, majd próbálja újra.</sys:String>
   <sys:String x:Key="Str_About_UpdateSecurityRejected">A Windows biztonsági házirendje letiltotta a frissítést. Semmi nem lett telepítve.</sys:String>
   <sys:String x:Key="Str_About_UpdateElevationCanceled">A frissítés a Windows engedélykérő ablakánál megszakadt. Semmi nem lett telepítve. Újra megpróbálhatja.</sys:String>
-  <sys:String x:Key="Str_Export_NotAllowed">Semmit sem mentettünk el. Ez a fiók nem írhat ide: {0}.</sys:String>
-  <sys:String x:Key="Str_Export_Full">Semmit sem mentettünk el. Megtelt a lemez, amelyen ez van: {0}.</sys:String>
-  <sys:String x:Key="Str_Export_ReadOnly">Semmit sem mentettünk el. Most csak olvasható a lemez, amelyen ez van: {0}.</sys:String>
+  <sys:String x:Key="Str_Export_NotAllowed">Semmi sem lett elmentve. Ez a fiók nem írhat ide: {0}.</sys:String>
+  <sys:String x:Key="Str_Export_Full">Semmi sem lett elmentve. Megtelt a lemez, amelyen ez van: {0}.</sys:String>
+  <sys:String x:Key="Str_Export_ReadOnly">Semmi sem lett elmentve. Most csak olvasható a lemez, amelyen ez van: {0}.</sys:String>
   <sys:String x:Key="Str_ExportFailure_ChooseAgain">Mentés előtt válassza ki újra az exportálás célját.</sys:String>
   <sys:String x:Key="Str_ExportFailure_Changed">Az exportálás célja a megerősítés után megváltozott. Mentés előtt válassza ki újra.</sys:String>
   <sys:String x:Key="Str_ExportFailure_TooLarge">A meglévő célfájl meghaladja a felülírás 128 MiB-os korlátját. Válasszon új fájlnevet.</sys:String>
