@@ -743,7 +743,7 @@ Object.assign(I18N["id"] || (I18N["id"] = {}), {
   "t133": "Menggunakan tema aplikasi yang aktif untuk konsol, laporan, konfirmasi, serta dialog Buka, Simpan, dan Folder.",
   "t1330": "Notepad terenkripsi sumber terbuka untuk Windows, Linux, dan Android",
   "t1331": "Kalender terenkripsi sumber terbuka untuk Windows, Linux, dan Android",
-  "t1332": "Album tangkapan layar terenkripsi sumber terbuka untuk Windows dan Linux",
+  "t1332": "Album tangkapan layar terenkripsi dan kamera virtual sumber terbuka untuk Windows dan Linux",
   "t1336": "Minta agen pilihan Anda untuk menjelaskan kode Windows, mendiagnosis PC ini, dan menjalankan perbaikan yang Anda izinkan dengan KillerBench.",
   "t1337": "Instal <span class=\"killermcp-wordmark\">Killer<span class=\"killermcp-accent\">MCP</span></span>",
   "t1338": "KillerMCP menyertakan seluruh 81 utilitas KillerTools ditambah alat dari aplikasi Killer yang didukung dalam satu koneksi lokal. KillerMCP mendeteksi KillerBench dan menampilkan alat yang didukung oleh versi yang terinstal. Perbaikan tetap nonaktif sampai Anda mengizinkannya di KillerBench.",
