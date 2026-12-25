@@ -207,6 +207,17 @@ internal static class ShellChecks
         Same(accent.Tag, ThemeManager.AccentChoiceFor(Theme.Dark), "the accent after its color was clicked");
         real.Click(Items<Border>().Single(dot => dot.Name == "AccentStripDot2"));
         Same(Accent.Yellow, ThemeManager.AccentChoiceFor(Theme.Dark), "yellow again");
+
+        // The last switch changes the picker's icons at once. A picture that is missing from the app would show as the desktop's, without an error.
+        string? Folder() => PixelArt.NameOf(ShellIcons.Small("/tmp/some folder", true));
+        var killerIcons = Items<CheckBox>().Last();
+        Same("Killer icons", killerIcons.Content as string, "the last switch");
+        Same(LocalizedText.Get("Str_Theme_KillerIconsLinux"), ToolTip.GetTip(killerIcons) as string, "what it says it does");
+        Same("folder_icon", Folder(), "a folder's icon at first");
+        real.Click(killerIcons);
+        Same((string?)null, Folder(), "a folder's Killer icon after they were turned off");
+        real.Click(killerIcons);
+        Same("folder_icon", Folder(), "a folder's icon after they were turned on again");
         await Away();
 
         // A right click on an empty part of the sidebar has the look of its tabs.

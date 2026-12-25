@@ -39,6 +39,8 @@
     <Resource Include="Assets\AppIcon.ico" />
     <!-- Grab cursors for the family drag handles (Controls/DragCursors.cs). -->
     <Resource Include="Resources\*.cur" />
+    <!-- The file picker's icons (Icons\KillerIcons.cs). -->
+    <Resource Include="Resources\icons\**\*.png" />
     <!-- The What's new card reads this version's notes from it (Services/ReleaseNotes.cs). -->
     <EmbeddedResource Include="CHANGELOG.md" LogicalName="CHANGELOG.md" />
     <Content Include="Samples\*.log" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="Never" />

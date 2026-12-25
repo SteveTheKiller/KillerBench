@@ -1368,6 +1368,9 @@
                                         <CheckBox x:Name="FilmGrainCheck" Content="{DynamicResource Str_Theme_FilmGrain}"
                                                   Style="{StaticResource ThemeCheck}" Margin="0"
                                                   Click="OnFilmGrain"/>
+                                        <CheckBox x:Name="KillerIconsCheck" Content="{DynamicResource Str_Theme_KillerIcons}"
+                                                  Style="{StaticResource ThemeCheck}" Margin="0"
+                                                  Click="OnKillerIcons"/>
                                     </StackPanel>
                                 </Grid>
                             </ContextMenu></Button.ContextMenu></Button>

@@ -63,9 +63,9 @@ internal static class FilePickerListingChecks
             Pump(() => hung.IsCompleted);
             if (hung.Exception?.InnerException is not TimeoutException) throw new Exception("A hung picker probe was not abandoned at its timeout.");
             Console.WriteLine("PASS S008: real picker public navigation stays responsive, rejects stale and closed publications, and completes 513 rows without showing a window.");
-            var failures = new[] { PictureShowsThumbnail(root), OnlineOnlyPictureIsNotRead(root), PhotoStandsUpright(root), PicturesAreSharp(root), LongNamesFitTheirRows(app, root), IconNamesFitTheirTiles(root), FilePickerNameChecks.Run(), CutOffTitleReadsItsOwnWay(), RightToLeftTextChecks.Run() }.OfType<string>().ToArray();
+            var failures = new[] { PictureShowsThumbnail(root), OnlineOnlyPictureIsNotRead(root), PhotoStandsUpright(root), PicturesAreSharp(root), KillerIconsUntilTurnedOff(root), LongNamesFitTheirRows(app, root), IconNamesFitTheirTiles(root), FilePickerNameChecks.Run(), CutOffTitleReadsItsOwnWay(), RightToLeftTextChecks.Run() }.OfType<string>().ToArray();
             if (failures.Length > 0) throw new Exception(string.Join(Environment.NewLine, failures));
-            Console.WriteLine("PASS: a picture shows its thumbnail, sharp and the right way up, without downloading an online-only one, long names fit their rows and icon tiles in both directions, and a cut-off title reads its own way.");
+            Console.WriteLine("PASS: a picture shows its thumbnail, sharp and the right way up, without downloading an online-only one, files and folders have the Killer icons until they are turned off, long names fit their rows and icon tiles in both directions, and a cut-off title reads its own way.");
         }
         finally { timer.Stop(); release.Set(); if (!picker.IsDirectoryListingBusy) picker.Close(); Directory.Delete(root, true); }
         return 0;
@@ -113,6 +113,33 @@ internal static class FilePickerListingChecks
         SaveRedSquare(small);
         var (wide, own) = (Shown(large)?.PixelWidth, Shown(small)?.PixelWidth);
         return (wide, own) == (96, 64) ? null : $"The picker must show a 400 pixel photo 96 wide and a 64 pixel picture 64 wide, not {wide} and {own}.";
+    }
+
+    // A picture that is missing from the app would show as Windows' own icon, without an error.
+    private static string? KillerIconsUntilTurnedOff(string root)
+    {
+        (string Path, bool IsFolder, string Icon)[] shown = [(root, true, "folder_icon"), (Path.Combine(root, "report.html"), false, "html_document_icon"), (Path.Combine(root, "drivers.zip"), false, "archive_document_icon")];
+        string? Icon((string Path, bool IsFolder, string) one, bool large) =>
+            (large ? ShellIcons.Large(one.Path, one.IsFolder) : ShellIcons.Small(one.Path, one.IsFolder)) is { } icon ? PixelArt.NameOf(icon) ?? "Windows' own" : "nothing";
+        try
+        {
+            foreach (var theme in new[] { Theme.Dark, Theme.SE98 })
+            {
+                ThemeManager.Apply(theme);
+                foreach (bool on in new[] { true, false, true })
+                {
+                    KillerIcons.Set(on);
+                    foreach (var one in shown)
+                        foreach (bool large in new[] { false, true })
+                        {
+                            string expected = !on ? "Windows' own" : theme == Theme.SE98 ? "98/" + one.Icon : one.Icon;
+                            if (Icon(one, large) is var icon && icon != expected) return $"With the Killer icons {(on ? "on" : "off")} in {theme}, {Path.GetFileName(one.Path)} must show {expected}, not {icon}.";
+                        }
+                }
+            }
+            return null;
+        }
+        finally { KillerIcons.Set(true); ThemeManager.Apply(Theme.Dark); }
     }
 
     /// <summary>The icon the picker's row shows for a picture, once the row has loaded it.</summary>

@@ -60,6 +60,8 @@ public partial class MainWindow
         syncingTheme = false;
         FilmGrainCheck.IsChecked = FilmGrain.Enabled;
         FilmGrainCheck.ToolTip = KillerFamily.Layout.ShortcutHints.WithHint(Resource("Str_Theme_FilmGrain"), "Alt+Shift+G");
+        KillerIconsCheck.IsChecked = KillerIcons.Enabled;
+        KillerIconsCheck.ToolTip = Resource(KillerIcons.TipKey);
         UpdateAccentStrip(false);
         OpenFamilyMenu(ThemeFlyout, ThemeButton);
     }
@@ -71,6 +73,8 @@ public partial class MainWindow
         FilmGrain.Set(!FilmGrain.Enabled);
         FilmGrainCheck.IsChecked = FilmGrain.Enabled;
     }
+    // The Killer icons for files and folders in the file picker, or the system's own (Icons/KillerIcons.cs).
+    private void OnKillerIcons(object sender, RoutedEventArgs e) => KillerIcons.Set(KillerIconsCheck.IsChecked == true);
     private void OnThemeSelected(object sender, RoutedEventArgs e)
     {
         if (syncingTheme || sender is not RadioButton { Tag: string name } || !Enum.TryParse<Theme>(name, out var theme)) return;
