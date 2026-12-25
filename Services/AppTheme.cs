@@ -83,7 +83,7 @@ namespace KillerBench.Services
             ApplyConsoleTokens(d);
             // The state words in a report. A dot or a stripe can be fainter than a word, so these start from the same
             // colors and move only as far as 4.5:1 needs on both row faces of the results table.
-            d["StatusFixTextBrush"] = StatusText(d, Color.FromRgb(0xE0, 0x44, 0x44));   // DangerRed, which is not a theme key
+            d["StatusFixTextBrush"] = StatusText(d, BrushColor(d, "DangerRed", Colors.Red));
             d["StatusLookTextBrush"] = StatusText(d, BrushColor(d, "WarnBrush", Colors.Goldenrod));
             d["StatusClearTextBrush"] = StatusText(d, BrushColor(d, "OkBrush", Colors.Green));
             d["StatusQuietTextBrush"] = StatusText(d, BrushColor(d, "MutedTextBrush", Colors.Gray));

@@ -23,6 +23,7 @@
 - The labels and the shield's check mark on the picture of the PC are no longer mirrored in right-to-left languages, and in Hebrew the ring beside it has the percent sign on the right of the number.
 - Chinese, Japanese and Korean characters in titles and headings match the size of the Latin letters beside them.
 - On the Light theme, yellow and orange text gets its gray outline as soon as the theme is chosen, instead of staying pale.
+- The violet shortcut group is lighter in most dark themes, where it was hard to read. The red of delete buttons, errors and a card's X is lighter there too, and darker in Light and 98SE.
 - In Trash Polka, the footer and the buttons keep their part of the picture when the window is resized or a page scrolls.
 - The Trash Polka theme's name is translated in every language, and so are the other theme names in Hindi, Indonesian and Persian and the Home tab in Korean and Swedish.
 
