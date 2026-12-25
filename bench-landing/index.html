@@ -6,21 +6,21 @@
 <link rel="preload" href="brand/KillerSans-Regular.ttf" as="font" type="font/ttf" crossorigin><link rel="preload" href="brand/Punktype.ttf" as="font" type="font/ttf" crossorigin><link rel="preload" href="brand/Lacquer-Regular.ttf" as="font" type="font/ttf" crossorigin>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="darkreader-lock">
-<title data-i18n="page_index_title">KillerBench | Diagnostic Workbench</title>
+<title data-i18n="page_index_title">KillerBench | Diagnostic Workbench for Windows and Linux</title>
 <link rel="canonical" href="https://killerbench.net/">
-<meta name="description" data-i18n-content="page_index_description" content="KillerBench is a Windows diagnostics, repair and maintenance toolbox. Download the installer or portable edition, review diagnostic evidence, and explicitly confirm supported repairs.">
+<meta name="description" data-i18n-content="page_index_description" content="A free workbench that finds out what is wrong with a Windows or Linux computer and repairs it. KillerBench checks first, shows what it found, and changes only what you confirm.">
 <link rel="icon" type="image/x-icon" href="brand/kb-icon.ico">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://killerbench.net/">
-<meta property="og:title" data-i18n-content="page_index_title" content="KillerBench | Diagnostic Workbench">
-<meta property="og:description" data-i18n-content="page_index_description" content="KillerBench is a Windows diagnostics, repair and maintenance toolbox. Download the installer or portable edition, review diagnostic evidence, and explicitly confirm supported repairs.">
+<meta property="og:title" data-i18n-content="page_index_title" content="KillerBench | Diagnostic Workbench for Windows and Linux">
+<meta property="og:description" data-i18n-content="page_index_description" content="A free workbench that finds out what is wrong with a Windows or Linux computer and repairs it. KillerBench checks first, shows what it found, and changes only what you confirm.">
 <meta property="og:image" content="https://killerbench.net/og-image.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:type" content="image/jpeg">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" data-i18n-content="page_index_title" content="KillerBench | Diagnostic Workbench">
-<meta name="twitter:description" data-i18n-content="page_index_description" content="KillerBench is a Windows diagnostics, repair and maintenance toolbox. Download the installer or portable edition, review diagnostic evidence, and explicitly confirm supported repairs.">
+<meta name="twitter:title" data-i18n-content="page_index_title" content="KillerBench | Diagnostic Workbench for Windows and Linux">
+<meta name="twitter:description" data-i18n-content="page_index_description" content="A free workbench that finds out what is wrong with a Windows or Linux computer and repairs it. KillerBench checks first, shows what it found, and changes only what you confirm.">
 <meta name="twitter:image" content="https://killerbench.net/og-image.jpg">
 <script defer src="https://koya.thekiller.net/script.js" data-website-id="6ad2af59-e807-4cfd-82b9-e108920096cf"></script>
 <link rel="stylesheet" href="kb.css?v=9">
@@ -98,6 +98,52 @@ html[data-theme="light"] .blurb h3, html[data-theme="light"] .feature-card h3 { 
 .package-commands code { font: 13px/1.6 Consolas, 'Courier New', monospace; white-space: pre; user-select: all; }
 .package-commands .manager { color: var(--accent); font-weight: 700; }
 .package-commands .verb { color: var(--text2); }
+.cta-row .gh-btn { grid-column: 1 / -1; }
+/* Linux tab: the files on the left, the repository on the right. */
+.lin { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 28px; }
+.lin h3 { margin: 0 0 10px; font-family: var(--kt-font-card-title); font-weight: normal; font-size: 17px; letter-spacing: .4px; color: var(--accent); text-shadow: none; }
+.lin-dl { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.lin-pkg, .lin-pkg:hover { text-decoration: none; filter: none; }
+.lin-pkg { display: grid; grid-template-columns: 22px minmax(0, 1fr); align-items: center; gap: 2px 10px; padding: 10px 12px; border: 1.5px solid var(--accent); border-radius: 6px; color: var(--text); }
+.lin-pkg:hover { background: color-mix(in srgb, var(--text) 10%, transparent); color: var(--text); }
+.lin-pkg.main { background: var(--btn); border-color: var(--btn); color: var(--btn-text); }
+.lin-pkg.main:hover { filter: brightness(1.2); background: var(--btn); color: var(--btn-text); }
+.lin-pkg svg { grid-row: 1 / 3; width: 20px; height: 20px; fill: currentColor; }
+.lin-pkg b { font-size: 14px; }
+.lin-pkg span { font-size: 12px; line-height: 1.35; opacity: .8; }
+.lin-pkg:focus-visible, .lin-os button:focus-visible, .lin-copy:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.lin-note { margin-top: 12px; font-size: 13px; line-height: 1.6; color: var(--text2); }
+.lin-lead { margin-bottom: 10px; font-size: 13.5px; line-height: 1.6; color: var(--text2); }
+/* The repository tabs are the family's document tabs (landing-tabs.css .tab and .feature-stage). */
+.lin-os { display: flex; flex-wrap: wrap; position: relative; z-index: 2; margin-bottom: -1px; padding-inline-end: 84px; }
+.lin-os button { position: relative; padding: 8px 15px 10px 13px; font: 13px var(--kt-font-ui); color: var(--muted); background: transparent; border: 1px solid transparent; border-bottom: 0; border-radius: 6px 6px 0 0; white-space: nowrap; cursor: pointer; }
+.lin-os button:hover { color: var(--text); }
+.lin-os button:not([aria-selected="true"]):not(:last-child):not(:has(+ [aria-selected="true"]))::after { content: ""; position: absolute; right: 0; top: 24%; bottom: 24%; width: 1px; background: linear-gradient(180deg, transparent, var(--tab-line) 30%, var(--tab-line) 70%, transparent); }
+.lin-os button[aria-selected="true"] { color: var(--text); border-color: var(--tab-line); z-index: 3;
+  background: linear-gradient(90deg, transparent, var(--accent) 30%, var(--accent) 70%, transparent) 12px calc(100% - 3px) / calc(100% - 24px) 2px no-repeat scroll,
+              var(--modal) var(--grain-img) repeat fixed; background-size: calc(100% - 24px) 2px, 256px 256px; }
+.lin-os button[aria-selected="true"]::before, .lin-os button[aria-selected="true"]::after { content: ""; position: absolute; bottom: 0; width: 7px; height: 7px; }
+.lin-os button[aria-selected="true"]::after { right: -7px; background: radial-gradient(circle at 100% 0, transparent 6px, var(--tab-line) 6px, var(--tab-line) 7px, var(--modal) 7px); }
+.lin-os button[aria-selected="true"]::before { left: -7px; background: radial-gradient(circle at 0 0, transparent 6px, var(--tab-line) 6px, var(--tab-line) 7px, var(--modal) 7px); }
+.lin-os button[aria-selected="true"]:first-child::before, .lin-os button[aria-selected="true"]:last-child::after { content: none; }
+.lin-term { position: relative; background: var(--modal) var(--grain-img) repeat fixed; background-size: 256px 256px; border: 1px solid var(--tab-line); border-radius: 7px; }
+.lin-os:has(> button:first-child[aria-selected="true"]) + .lin-term { border-top-left-radius: 0; }
+.lin-term pre { margin: 0; padding: 14px 16px; direction: ltr; text-align: left; }
+.lin-term pre[hidden] { display: none; }
+/* Long commands wrap inside the box. The prompt hangs in the left gutter, so a wrapped line lines up under its command. */
+.lin-term code { display: block; padding-left: 2ch; font: 12.5px/1.75 Consolas, 'Courier New', monospace; color: var(--text); white-space: pre-wrap; overflow-wrap: anywhere; }
+.lin-term .p { display: inline-block; width: 2ch; margin-left: -2ch; color: var(--accent); user-select: none; }
+.lin-copy { position: absolute; bottom: calc(100% + 4px); inset-inline-end: 0; padding: 4px 12px; border: 1px solid var(--accent); border-radius: 4px; background: transparent; color: var(--accent); font: inherit; font-size: 12px; cursor: pointer; }
+.lin-more { display: flow-root; margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--pane-border); }
+@media (max-width: 765px) { .lin { grid-template-columns: minmax(0, 1fr); gap: 22px; } }
+@media (max-width: 520px) { .lin-term { display: flex; flex-direction: column; } .lin-copy { position: static; order: 2; align-self: flex-end; margin: 0 8px 8px; } .lin-os { padding-inline-end: 0; } .lin-os + .lin-term { margin-top: 0; } }
+@media (max-width: 420px) { .lin-dl { grid-template-columns: minmax(0, 1fr); } }
+html[data-yellow-outline] .lin h3,
+html[data-yellow-outline] .lin-os button[aria-selected="true"],
+html[data-yellow-outline] .lin-copy,
+html[data-yellow-outline] .lin-term .p {
+  text-shadow: -1px -1px 0 #5A5A5A, 0px -1px 0 #5A5A5A, 1px -1px 0 #5A5A5A, -1px 0px 0 #5A5A5A, 1px 0px 0 #5A5A5A, -1px 1px 0 #5A5A5A, 0px 1px 0 #5A5A5A, 1px 1px 0 #5A5A5A !important;
+}
 .shotfade { --shot-ratio: 1600 / 1000; }
 .lightbox-close { position: absolute; top: 8px; inset-inline-end: 8px; background: rgba(0, 0, 0, 0.6); color: #f2f2f2; border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 6px; font-size: 20px; line-height: 1; min-width: 32px; min-height: 32px; cursor: pointer; }
 .lightbox-close:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -112,6 +158,7 @@ html[data-theme="light"] .blurb h3, html[data-theme="light"] .feature-card h3 { 
 <img class="tb-icon" src="brand/kb-icon.png" alt="KillerBench" width="44" height="44">
 <img class="wm-logo tb-wm" src="brand/killerbench-logo-dark-yellow.svg" alt="KillerBench">
 </a>
+<a class="tb-store" href="https://apps.microsoft.com/detail/XP8916TN4B47S0" target="_blank" rel="noopener" title="Get KillerBench from the Microsoft Store"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M3 7h18v13a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7zm5.5 3v3h3v-3h-3zm4 0v3h3v-3h-3zm-4 4v3h3v-3h-3zm4 0v3h3v-3h-3zM8 7V5.5a4 4 0 0 1 8 0V7h-2V5.5a2 2 0 0 0-4 0V7H8z"/></svg><span>Microsoft Store</span></a>
 <a class="tb-mcp-link" href="mcp.html" aria-label="KillerMCP"><img src="mcp.png" alt="" aria-hidden="true"><span class="tb-mcp-wordmark"><span>Killer</span><span class="tb-mcp-accent">MCP</span></span></a>
 <span class="tb-spacer"></span>
 <nav class="tb-nav">
@@ -182,11 +229,12 @@ html[data-theme="light"] .blurb h3, html[data-theme="light"] .feature-card h3 { 
 <span class="hero-wordmark-frame"><img class="wm-logo" src="brand/killerbench-logo-dark-yellow.svg" alt="KillerBench"></span>
 </div>
 <div class="hero2-copy">
-<p class="tagline" data-i18n="tagline">Choose a tool, review its options, and press Start check. Follow the evidence in Raw output or the Readable report. Supported repairs check current prerequisites, record the request, and verify the result.</p>
+<p class="tagline" data-i18n="tagline">A free workbench that finds out what is wrong with a Windows or Linux computer and repairs it. KillerBench checks first, shows what it found, and changes only what you confirm.</p>
 <div class="cta-row">
 <a href="https://killerbench.net/download" class="download-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 3h2v10l3-3 1.4 1.4L12 16.8l-5.4-5.4L8 10l3 3V3zM4 17h2v3h12v-3h2v5H4z"/></svg><span data-i18n="cta_install">Download installer</span></a>
 <a href="https://github.com/SteveTheKiller/KillerBench/releases/latest/download/KillerBench-Portable.exe" class="download-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 3h2v10l3-3 1.4 1.4L12 16.8l-5.4-5.4L8 10l3 3V3zM4 17h2v3h12v-3h2v5H4z"/></svg><span data-i18n="cta_portable">Download portable</span></a>
 <a href="https://github.com/SteveTheKiller/KillerBench/releases/latest/download/killerbench-cli.exe" class="download-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 3h2v10l3-3 1.4 1.4L12 16.8l-5.4-5.4L8 10l3 3V3zM4 17h2v3h12v-3h2v5H4z"/></svg><span data-i18n="cta_cli">Download CLI</span></a>
+<a href="#grp-3" class="gh-btn" id="linuxGet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4h2v7h3l-4 5-4-5h3V4zM5 18h14v2H5z"/></svg><span data-i18n="lin_get">Get it for Linux</span></a>
 </div>
 <div class="package-commands">
 <img class="terminal-icon" src="brand/killerterminal.png" alt="KillerTerminal" width="56" height="56">
@@ -196,18 +244,18 @@ html[data-theme="light"] .blurb h3, html[data-theme="light"] .feature-card h3 { 
 <div class="b-facts">
 <div class="row"><span class="k" data-i18n="ui_version">version</span>&nbsp;<span class="v">KillerBench v1.2.1</span></div>
 <div class="row"><span class="k" data-i18n="ui_released">released</span>&nbsp;<span class="v">2026-12-19</span></div>
-<div class="row"><span class="k" data-i18n="ui_platform">platform</span>&nbsp;<span class="v">Windows 10/11 x64</span></div>
+<div class="row"><span class="k" data-i18n="ui_platform">platform</span>&nbsp;<span class="v">Windows 10/11 x64, Linux x64</span></div>
 <div class="row"><span class="k" data-i18n="ui_checksums">checksums</span>&nbsp;<span class="v"><button class="sums-open" type="button" aria-haspopup="dialog" aria-controls="sums" data-i18n="sums_open">SHA-256 of every file</button></span></div>
 </div>
 </div>
 <div class="hero2-shots">
 <button class="shotfade" type="button">
-<img class="on" src="screenshots/13.png?v=20261223-tabs" data-idx="13" alt="" width="1600" height="1000">
-<img src="screenshots/02.png?v=20261223-tabs" data-idx="2" alt="" width="2240" height="1380">
-<img src="screenshots/03.png?v=20261223-tabs" data-idx="3" alt="" width="2160" height="1360">
-<img src="screenshots/06.png?v=20261223-tabs" data-idx="6" alt="" width="2280" height="1500">
-<img src="screenshots/09.png?v=20261223-tabs" data-idx="9" alt="" width="2000" height="1260">
-<img src="screenshots/11.png?v=20261223-tabs" data-idx="11" alt="" width="1280" height="900">
+<img class="on" src="screenshots/13.png?v=20261225" data-idx="13" alt="" width="1600" height="1000">
+<img src="screenshots/02.png?v=20261225" data-idx="2" alt="" width="2240" height="1380">
+<img src="screenshots/03.png?v=20261225" data-idx="3" alt="" width="2160" height="1360">
+<img src="screenshots/06.png?v=20261225" data-idx="6" alt="" width="2280" height="1500">
+<img src="screenshots/09.png?v=20261225" data-idx="9" alt="" width="2000" height="1260">
+<img src="screenshots/11.png?v=20261225" data-idx="11" alt="" width="1280" height="900">
 </button>
 <div class="feature-rail" role="tablist">
 <button class="feature-tab" type="button" role="tab" aria-selected="true">1</button>
@@ -224,27 +272,70 @@ html[data-theme="light"] .blurb h3, html[data-theme="light"] .feature-card h3 { 
 <h2 class="sec-h" id="features-title" data-i18n="features_h">Inside the workbench</h2>
 <div class="tabs" role="tablist">
 <button class="tab on" type="button" role="tab" id="grp-tab-0" aria-controls="grp-0" aria-selected="true" data-tab="0" data-i18n="grp_diagnose">Diagnostics &amp; reports</button>
+<button class="tab" type="button" role="tab" id="grp-tab-3" aria-controls="grp-3" aria-selected="false" data-tab="3">Linux</button>
 <button class="tab" type="button" role="tab" id="grp-tab-1" aria-controls="grp-1" aria-selected="false" data-tab="1" data-i18n="grp_repair">Guarded repairs</button>
 <button class="tab" type="button" role="tab" id="grp-tab-2" aria-controls="grp-2" aria-selected="false" data-tab="2" data-i18n="grp_secure">Encryption &amp; privacy</button>
 </div>
 <div class="feature-stage first-on">
 <div class="tabpanel on" data-panel="0" id="grp-0" role="tabpanel" aria-labelledby="grp-tab-0">
-<button class="fx-shot" type="button"><img src="screenshots/01.png?v=20261223-tabs" data-idx="1" alt="" width="1600" height="1000" loading="lazy"></button>
+<button class="fx-shot" type="button"><img src="screenshots/01.png?v=20261225" data-idx="1" alt="" width="1600" height="1000" loading="lazy"></button>
 <div class="fx-list">
 <div class="feature-card"><h3 data-i18n="f_sections_t">Twelve sections, one habit</h3><p data-i18n="f_sections_d">Diagnostics, Repair, Updates, Devices, Network, Apps, Maintenance, Onboarding, Security, BitLocker, Privacy and Storage. Every tool reads before it offers anything, and a full system scan ranks what needs attention.</p><p data-i18n="win_tabs">Home, the twelve areas and History are tabs in the sidebar, and the open one joins its page. Home shows how much was checked and what it found, above a picture of a PC: click the part that is acting up, and KillerBench checks it. An area page lists its checks, and each check you open gets its own tab with its options. History rows open in place, with Full report and Raw output buttons. Ctrl+K searches tools, diagnostic areas and loaded evidence in separate groups, and Ctrl+1 through Ctrl+3 open Home, the current area and History.</p></div>
 <div class="feature-card"><h3 data-i18n="f_evidence_t">No black boxes</h3><p data-i18n="f_evidence_d">Findings link to the event, log line or setting behind them. Incomplete evidence is never reported as healthy, and history stays history. Export the report straight into a ticket.</p></div>
 <div class="feature-card"><h3 data-i18n="f_local_t">No AI required</h3><p data-i18n="f_local_d">Diagnostics and report analysis run locally without an AI service or KillerBench account. Actions you select, such as downloads or recovery-key backup to Entra ID, can contact their destination. The same Engine powers the desktop app and command line.</p></div>
 </div>
 </div>
+<div class="tabpanel" data-panel="3" id="grp-3" role="tabpanel" aria-labelledby="grp-tab-3">
+<div class="lin">
+<div>
+<h3 data-i18n="lin_dl_t">Download</h3>
+<div class="lin-dl">
+<a class="lin-pkg main" href="https://github.com/SteveTheKiller/KillerBench/releases/latest/download/KillerBench-linux-amd64.deb"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4h2v7h3l-4 5-4-5h3V4zM5 18h14v2H5z"/></svg><b><bdi dir="ltr">.deb</bdi></b><span>Ubuntu, Debian</span></a>
+<a class="lin-pkg main" href="https://github.com/SteveTheKiller/KillerBench/releases/latest/download/KillerBench-linux-x86_64.rpm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4h2v7h3l-4 5-4-5h3V4zM5 18h14v2H5z"/></svg><b><bdi dir="ltr">.rpm</bdi></b><span>Fedora, openSUSE Leap 16</span></a>
+<a class="lin-pkg" href="https://github.com/SteveTheKiller/KillerBench/releases/latest/download/KillerBench-x86_64.AppImage"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4h2v7h3l-4 5-4-5h3V4zM5 18h14v2H5z"/></svg><b><bdi dir="ltr">AppImage</bdi></b><span data-i18n="lin_any">Any distribution</span></a>
+<a class="lin-pkg" href="https://github.com/SteveTheKiller/KillerBench/releases/latest/download/KillerBench-linux-x86_64.tar.gz"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4h2v7h3l-4 5-4-5h3V4zM5 18h14v2H5z"/></svg><b><bdi dir="ltr">.tar.gz</bdi></b><span data-i18n="lin_any">Any distribution</span></a>
+</div>
+<p class="lin-note" data-i18n="lin_dl_note">64-bit, for Ubuntu 22.04, Debian 12, Fedora, openSUSE Leap 16 and newer, with no .NET to install. Only the .deb and the .rpm can make repairs that need an administrator. The AppImage updates itself, a .deb or .rpm shows the command that updates it, and the .tar.gz opens the release page.</p>
+</div>
+<div>
+<h3 data-i18n="lin_repo_t">Install from the repository</h3>
+<p class="lin-lead" data-i18n="lin_repo_d">Add the Killer Tools repository once, and KillerBench updates with the rest of your system.</p>
+<div class="lin-os" role="tablist">
+<button type="button" role="tab" aria-selected="true" data-os="0">Ubuntu, Debian</button>
+<button type="button" role="tab" aria-selected="false" data-os="1">Fedora</button>
+<button type="button" role="tab" aria-selected="false" data-os="2">openSUSE</button>
+</div>
+<div class="lin-term">
+<button class="lin-copy" type="button" data-i18n="lin_copy">Copy</button>
+<pre><code><span class="p">$ </span>sudo wget -nv -NP /usr/share/keyrings https://packages.killertools.net/killertools.gpg
+<span class="p">$ </span>sudo wget -nv -NP /etc/apt/sources.list.d https://packages.killertools.net/killertools.sources
+<span class="p">$ </span>sudo apt update
+<span class="p">$ </span>sudo apt install killerbench</code></pre>
+<pre hidden><code><span class="p">$ </span>sudo curl -fsSL -o /etc/yum.repos.d/killertools.repo https://packages.killertools.net/killertools.repo
+<span class="p">$ </span>sudo dnf install killerbench</code></pre>
+<pre hidden><code><span class="p">$ </span>sudo zypper addrepo -f https://packages.killertools.net/killertools.repo
+<span class="p">$ </span>sudo zypper --gpg-auto-import-keys refresh killertools
+<span class="p">$ </span>sudo zypper install killerbench</code></pre>
+</div>
+</div>
+</div>
+<div class="lin-more">
+<button class="fx-shot" type="button"><img src="screenshots/17.png?v=20261225" data-idx="17" alt="" width="1880" height="1586" loading="lazy"></button>
+<div class="fx-list">
+<div class="feature-card"><h3 data-i18n="f_lin_check_t">46 checks</h3><p data-i18n="f_lin_check_d">KillerBench looks at packages, services, disks, startup, the network, devices and signing in. The search knows 24 everyday problems, such as no sound or a full disk, and looks for the cause.</p></div>
+<div class="feature-card"><h3 data-i18n="f_lin_fix_t">25 repairs</h3><p data-i18n="f_lin_fix_d">Each repair shows what it will change before you confirm it, and checks afterward that it worked. It is offered on the systems it was tested on, and everywhere else you get the command.</p></div>
+</div>
+</div>
+</div>
 <div class="tabpanel" data-panel="1" id="grp-1" role="tabpanel" aria-labelledby="grp-tab-1">
-<button class="fx-shot" type="button"><img src="screenshots/05.png?v=20261223-tabs" data-idx="5" alt="" width="2400" height="1710" loading="lazy"></button>
+<button class="fx-shot" type="button"><img src="screenshots/05.png?v=20261225" data-idx="5" alt="" width="2400" height="1710" loading="lazy"></button>
 <div class="fx-list">
 <div class="feature-card"><h3 data-i18n="f_proven_t">Fix only what is proven</h3><p data-i18n="f_proven_d">A repair is offered only when fresh evidence matches the exact problem. It needs your confirmation, rechecks everything right before it runs, and reads the result back before it says Verified.</p></div>
 <div class="feature-card"><h3 data-i18n="f_journal_t">Check before retrying</h3><p data-i18n="f_journal_d">Journaled repairs record a pending request before dispatch. If a request is interrupted, recovery checks what happened without automatically repeating the change.</p></div>
 </div>
 </div>
 <div class="tabpanel" data-panel="2" id="grp-2" role="tabpanel" aria-labelledby="grp-tab-2">
-<button class="fx-shot" type="button"><img src="screenshots/10.png?v=20261223-tabs" data-idx="10" alt="" width="2280" height="1400" loading="lazy"></button>
+<button class="fx-shot" type="button"><img src="screenshots/10.png?v=20261225" data-idx="10" alt="" width="2280" height="1400" loading="lazy"></button>
 <div class="fx-list">
 <div class="feature-card"><h3 data-i18n="f_bitlocker_t">Encryption without guesswork</h3><p data-i18n="f_bitlocker_d">Inspect protectors, back up recovery passwords to a file, Active Directory or Entra ID, encrypt Windows and data drives, turn on auto-unlock and prepare a TPM without ever clearing it.</p></div>
 <div class="feature-card"><h3 data-i18n="f_privacy_t">Make a laptop yours</h3><p data-i18n="f_privacy_d">Review and change privacy settings, app permissions and cloud search, then declutter Windows. Settings owned by policy or device management are left alone.</p></div>
@@ -317,6 +408,7 @@ html[data-theme="light"] .blurb h3, html[data-theme="light"] .feature-card h3 { 
 <span data-i18n="shot_apps">Installed applications, Black theme with the green accent - at 125% app zoom</span>
 <span data-i18n="shot_devices">Device problems, Dark theme with the magenta accent - devices with a problem code</span>
 <span data-i18n="shot_privacy">Privacy, Black theme with the yellow accent - settings and app permissions</span>
+<span data-i18n="shot_linux">KillerBench on Linux, Dark theme with the teal accent - Home after a full system scan</span>
 </div>
 
 <script src="landing-tabs.js?v=7"></script>
@@ -330,6 +422,7 @@ html[data-theme="light"] .blurb h3, html[data-theme="light"] .feature-card h3 { 
 <script src="kb-i18n-downloads.js?v=1"></script>
 <script src="kb-i18n-shots.js?v=2"></script>
 <script src="kb-i18n-window.js?v=2"></script>
+<script src="kb-i18n-linux.js?v=1"></script>
 <script src="trash-polka.js?v=2"></script>
 <script src="kb.js?v=9"></script>
 <script src="sums.js?v=1"></script>
@@ -339,7 +432,7 @@ html[data-theme="light"] .blurb h3, html[data-theme="light"] .feature-card h3 { 
   // Each localized description supplies alt text, a tooltip and the lightbox caption.
   var screenshots = ['shot_scan', 'shot_updates', 'shot_network', 'shot_print', 'shot_services', 'shot_log',
     'shot_cleanup', 'shot_newpc', 'shot_storage', 'shot_encryption', 'shot_shortcuts', 'shot_certs',
-    'shot_tp_scan', 'shot_apps', 'shot_devices', 'shot_privacy'];
+    'shot_tp_scan', 'shot_apps', 'shot_devices', 'shot_privacy', 'shot_linux'];
   var lightbox = document.getElementById('lightbox');
   var lightboxImg = document.getElementById('lightboxImg');
   var lightboxCaption = document.getElementById('lightboxCaption');
@@ -347,7 +440,7 @@ html[data-theme="light"] .blurb h3, html[data-theme="light"] .feature-card h3 { 
   var lastTrigger = null, lastIdx = 0;
   var background = [];
 
-  function file(n) { return 'screenshots/' + (n < 10 ? '0' : '') + n + '.png?v=20261223-tabs'; }
+  function file(n) { return 'screenshots/' + (n < 10 ? '0' : '') + n + '.png?v=20261225'; }
   function descriptionFor(n) {
     var caption = document.querySelector('[data-i18n="' + screenshots[n - 1] + '"]');
     return caption ? caption.textContent : '';
@@ -417,6 +510,34 @@ html[data-theme="light"] .blurb h3, html[data-theme="light"] .feature-card h3 { 
     if (b && idxOf(b)) openLightbox(b);
   });
   refreshDescriptions();
+
+  // Linux tab: one set of repository commands per distribution, and a button that copies the one showing.
+  var osTabs = document.querySelectorAll('.lin-os button');
+  var osBlocks = document.querySelectorAll('.lin-term pre');
+  osTabs.forEach(function (tab) {
+    tab.addEventListener('click', function () {
+      osTabs.forEach(function (t) { t.setAttribute('aria-selected', t === tab ? 'true' : 'false'); });
+      osBlocks.forEach(function (b, i) { b.hidden = String(i) !== tab.dataset.os; });
+    });
+  });
+  var copyBtn = document.querySelector('.lin-copy');
+  if (copyBtn) copyBtn.addEventListener('click', function () {
+    var shown = Array.prototype.filter.call(osBlocks, function (b) { return !b.hidden; })[0];
+    if (!shown || !navigator.clipboard) return;
+    var text = Array.prototype.map.call(shown.querySelector('code').childNodes, function (n) {
+      return n.nodeType === 1 && n.classList.contains('p') ? '' : n.textContent;
+    }).join('');
+    navigator.clipboard.writeText(text).then(function () {
+      var label = copyBtn.textContent;
+      copyBtn.textContent = '✓';
+      setTimeout(function () { copyBtn.textContent = label; }, 1200);
+    });
+  });
+  document.getElementById('linuxGet').addEventListener('click', function (e) {
+    e.preventDefault();
+    document.getElementById('grp-tab-3').click();
+    document.getElementById('features-title').scrollIntoView({ behavior: 'smooth' });
+  });
 })();
 </script>
 <script src="brand-layout.js?v=2"></script>
