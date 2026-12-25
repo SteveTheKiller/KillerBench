@@ -28,7 +28,7 @@ public static class WindowsMaintenancePack
             RequiresExplicitOptions = true,
             Limitations = "KillerBench can't tell beforehand whether the lists are damaged."
         },
-        new RecipeDefinition("printing.spool-clear", 1, "Clear the print spool", "Printing",
+        new RecipeDefinition("printing.spool-clear", 1, "Delete all waiting print jobs", "Printing",
             "No document is waiting anymore, and the print service runs",
             new ProbeSpec("file.count", new Dictionary<string, string> { ["folder"] = "spool-printers" }, new ExpectSpec(
             [
@@ -45,7 +45,7 @@ public static class WindowsMaintenancePack
             RequiresExplicitOptions = true,
             Limitations = "If a printer driver makes the print service stop, it will do so again with the next document. The check Printing can show which driver it is."
         },
-        new RecipeDefinition("network.mtu-set", 1, "Set an interface MTU", "Network",
+        new RecipeDefinition("network.mtu-set", 1, "Set the packet size of a connection (MTU)", "Network",
             "The network connection has the new MTU",
             new ProbeSpec("netip.mtu", new Dictionary<string, string> { ["name"] = "${interface}", ["family"] = "${family}" }, new ExpectSpec(
             [
@@ -68,7 +68,7 @@ public static class WindowsMaintenancePack
             RequiresExplicitOptions = true,
             Limitations = "KillerBench can't tell whether the number fits your network. It can't undo the change by itself, but it writes down the number that was set before."
         },
-        new RecipeDefinition("devices.problem-devices", 1, "Devices reporting a problem", "Devices",
+        new RecipeDefinition("devices.problem-devices", 1, "Devices with a problem", "Devices",
             "Whether Windows reports a problem with a connected device",
             new ProbeSpec("pnp.problem-devices", None, new ExpectSpec(
             [
@@ -79,7 +79,7 @@ public static class WindowsMaintenancePack
             Symptoms = ["devices.problem-code"],
             Limitations = "Devices that are hidden or not connected aren't on the list."
         },
-        new RecipeDefinition("devices.restart-device", 1, "Restart one device", "Devices",
+        new RecipeDefinition("devices.restart-device", 1, "Restart a device", "Devices",
             "Windows reports no problem with the device",
             new ProbeSpec("pnp.device-status", new Dictionary<string, string> { ["instance"] = "${instance}" }, new ExpectSpec(
             [
@@ -98,7 +98,7 @@ public static class WindowsMaintenancePack
             MayRequireRestart = true,
             Limitations = "Save your work first and choose carefully: the screen goes dark while a graphics card restarts, and open files can be lost when a drive does."
         },
-        new RecipeDefinition("storage.unlettered-volumes", 1, "Formatted volumes without a drive letter", "Storage",
+        new RecipeDefinition("storage.unlettered-volumes", 1, "Drives without a drive letter", "Storage",
             "Whether every drive with files on it has a letter",
             new ProbeSpec("volume.unlettered", None, new ExpectSpec(
             [
@@ -137,7 +137,7 @@ public static class WindowsMaintenancePack
             RequiresExplicitOptions = true,
             Limitations = "Only the drive you choose is changed. KillerBench doesn't check whether its files can be opened."
         },
-        new RecipeDefinition("apps.package-reregister", 1, "Re-register an installed app package", "Applications",
+        new RecipeDefinition("apps.package-reregister", 1, "Set up a Store app again", "Applications",
             "Windows reports no fault with the app",
             new ProbeSpec("appx.status", new Dictionary<string, string> { ["package"] = "${package}" }, new ExpectSpec(
             [
@@ -152,19 +152,19 @@ public static class WindowsMaintenancePack
             Verify = new ProbeSpec("appx.status", new Dictionary<string, string> { ["package"] = "${package}" }, ExpectSpec.ClearWhenEquals("Ok", ProbeVerdict.Attention)) { Name = "Package status" },
             Risk = RecipeRisk.Persistent,
             RequiresExplicitOptions = true,
-            Limitations = "This only counts for your account. If the app's files are damaged, it has to be installed again from the Store. Open the app afterward to see whether it works."
+            Limitations = "This only applies to your account. If the app's files are damaged, it has to be installed again from the Store. Open the app afterward to see whether it works."
         },
-        new RecipeDefinition("power.wake-timers", 1, "Active wake timers", "Power",
+        new RecipeDefinition("power.wake-timers", 1, "What can wake the computer", "Power",
             "Whether something is set to wake the computer",
             new ProbeSpec("powercfg.wake-timers", None, new ExpectSpec(
             [
                 new ExpectClause("equals", "0", ProbeVerdict.Clear),
-                new ExpectClause("any", "", ProbeVerdict.Attention) { Detail = "Something is set to wake the computer from sleep, and that empties the battery. The technical details name it. Usually it is a scheduled task or Windows Update." }
+                new ExpectClause("any", "", ProbeVerdict.Attention) { Detail = "Something is set to wake the computer from sleep, and that drains the battery. The technical details name it. Usually it is a scheduled task or Windows Update." }
             ])) { Name = "Wake timers" })
         {
             Symptoms = ["power.battery-drains"],
             RequiresElevation = true,
-            Limitations = "Other things can empty the battery too. The battery report of Windows shows more.\nCommand: powercfg /batteryreport"
+            Limitations = "Other things can drain the battery too. The battery report of Windows shows more.\nCommand: powercfg /batteryreport"
         }
     ]);
 }

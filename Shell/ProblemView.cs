@@ -28,19 +28,19 @@ public partial class MainWindow
     private void BuildProblemPage(Symptom problem)
     {
         PageBody.Children.Clear();
-        PageBody.Children.Add(Body(problem.Description, 13, new Thickness(0, 0, 0, 14)));
+        PageBody.Children.Add(Body(LocalizedText.Of(problem.Description), 13, new Thickness(0, 0, 0, 14)));
         if (CanLook(problem))
         {
             PageBody.Children.Add(Heading(LocalizedText.Get("Str_Problem_Checked"), 13));
-            PageBody.Children.Add(Facts(WindowsProblems.Steps(problem, Desk).Where(step => !WindowsProblems.NeedsValue(step)).Select(step => (step.Title, WindowsProblems.About(step)))));
+            PageBody.Children.Add(Facts(WindowsProblems.Steps(problem, Desk).Where(step => !WindowsProblems.NeedsValue(step)).Select(step => (LocalizedText.Of(step.Title), LocalizedText.Of(WindowsProblems.About(step))))));
             if (WindowsProblems.Advice(problem) is not { Length: > 0 } advice) return;
             PageBody.Children.Add(Heading(LocalizedText.Get("Str_Problem_Otherwise"), 13));
-            PageBody.Children.Add(Body(advice, 13, new Thickness(0, 0, 0, 4)));
+            PageBody.Children.Add(Body(LocalizedText.Of(advice), 13, new Thickness(0, 0, 0, 4)));
             return;
         }
         PageBody.Children.Add(Heading(LocalizedText.Get("Str_Report_NextStep"), 13));
         // The repairs and the check it names stand under it as cards, with what they do (MorePages.cs).
-        PageBody.Children.Add(Body(WindowsProblems.Advice(problem), 13, new Thickness(0, 0, 0, 4)));
+        PageBody.Children.Add(Body(LocalizedText.Of(WindowsProblems.Advice(problem)), 13, new Thickness(0, 0, 0, 4)));
     }
 
     private async Task RunProblemAsync(CheckTab tab, Symptom problem)
@@ -66,7 +66,7 @@ public partial class MainWindow
     {
         foreach (var repair in repairs.Where(WindowsRepairs.All.Contains).Distinct(StringComparer.Ordinal).Select(WindowsBench.List.Find).OfType<BenchTool>())
         {
-            var button = ResultsButton(repair.Title + "...", style);
+            var button = ResultsButton(LocalizedText.Of(repair.Title) + "...", style);
             button.Click += (_, _) => { ShowToolsWorkspace(); OpenRepair(repair); SetOutputOpen(false); };
             yield return button;
         }

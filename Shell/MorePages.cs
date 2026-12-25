@@ -26,20 +26,20 @@ public partial class MainWindow
     private MoreItem CheckItem(WorkflowDefinition check)
     {
         var (state, tone) = LastResult(LatestCheckSource(check.Kind));
-        return new(LocalizedText.Workflow(check.Kind), WindowsBench.List.Find(check.Key)?.About ?? "", () => { ShowToolsWorkspace(); OpenCheck(check.Kind); SetOutputOpen(false); }) { State = state, Tone = tone };
+        return new(LocalizedText.Workflow(check.Kind), LocalizedText.Of(WindowsBench.List.Find(check.Key)?.About ?? ""), () => { ShowToolsWorkspace(); OpenCheck(check.Kind); SetOutputOpen(false); }) { State = state, Tone = tone };
     }
 
     private MoreItem ToolItem(BenchTool tool)
     {
         if (WorkflowCatalog.Find(tool.Id) is { } check) return CheckItem(check);
         var (state, tone) = LastResult(LatestPageSource("repair " + tool.Id));
-        return new(tool.Title, tool.About, () => { ShowToolsWorkspace(); OpenRepair(tool); SetOutputOpen(false); }) { State = state, Tone = tone };
+        return new(LocalizedText.Of(tool.Title), LocalizedText.Of(tool.About), () => { ShowToolsWorkspace(); OpenRepair(tool); SetOutputOpen(false); }) { State = state, Tone = tone };
     }
 
     private MoreItem ProblemItem(Symptom problem)
     {
         var (state, tone) = LastResult(LatestPageSource("problem " + problem.Id));
-        return new(problem.Title, problem.Description, () => { ShowToolsWorkspace(); OpenProblem(problem); SetOutputOpen(false); }) { State = state, Tone = tone };
+        return new(LocalizedText.Of(problem.Title), LocalizedText.Of(problem.Description), () => { ShowToolsWorkspace(); OpenProblem(problem); SetOutputOpen(false); }) { State = state, Tone = tone };
     }
 
     /// <summary>How a check or a page ended the last time in this session, and when. Nothing for a result from an earlier day.</summary>
@@ -61,7 +61,7 @@ public partial class MainWindow
         [.. WindowsBench.List.Areas.Single(own => own.Id == area).Tools.Where(tool => !except.Contains(tool.Id, StringComparer.Ordinal)).Select(ToolItem)]);
 
     private static string TitleOf(string area) => ToolCategories.Single(own => own.Id == area).Title;
-    private static string TitleOf(BenchTool tool) => WorkflowCatalog.Find(tool.Id) is { } check ? LocalizedText.Workflow(check.Kind) : tool.Title;
+    private static string TitleOf(BenchTool tool) => WorkflowCatalog.Find(tool.Id) is { } check ? LocalizedText.Workflow(check.Kind) : LocalizedText.Of(tool.Title);
     private static IReadOnlyList<BenchTool> ToolsOf(string area) => WindowsBench.List.Areas.Single(own => own.Id == area).Tools;
 
     /// <summary>For an area itself: everything it has, its problems, and what its checks can fix and look at. Nothing from another area, however much
@@ -110,7 +110,7 @@ public partial class MainWindow
 
     /// <summary>The privacy settings have names in every language already, the ones that stand in the options of their check.</summary>
     private static MoreItem DetailItem(BenchTool tool, ToolDetail detail) =>
-        new((tool.Id == "privacy" ? PrivacyTextConverter.NameOf(detail.Name) : null) ?? detail.Name, detail.About);
+        new((tool.Id == "privacy" ? PrivacyTextConverter.NameOf(detail.Name) : null) ?? LocalizedText.Of(detail.Name), LocalizedText.Of(detail.About));
 
     /// <summary>The rest of the area's problems, without the ones that stand on the page already.</summary>
     private MoreGroup OtherProblems(string area, params IEnumerable<Symptom> shown) =>

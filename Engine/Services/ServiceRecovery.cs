@@ -1,6 +1,8 @@
 using Microsoft.Win32;
 using System.Runtime.Versioning;
 using System.Text.RegularExpressions;
+using KillerBench.Engine.Core.Texts;
+using static KillerBench.Engine.Core.Texts.Wording;
 
 namespace KillerBench.Engine.Services;
 
@@ -60,16 +62,16 @@ public static partial class ServiceRecovery
         ArgumentNullException.ThrowIfNull(dependencies);
         if (check.State != CheckState.Repairable) return check;
         if (!complete || dependencies.Count > 64 || dependencies.Any(d => d is null || !ValidDependencyName(d.Name) || d.Startup is not (0 or 1 or 2 or 3 or 4)))
-            return check with { State = CheckState.Unknown, Repair = null, Detail = "The service isn't running, and KillerBench can't see every other service it needs. So KillerBench doesn't start it." };
+            return check with { State = CheckState.Unknown, Repair = null, Detail = (Phrase)$"The service isn't running, and KillerBench can't see every other service it needs. So KillerBench doesn't start it." };
         string? target = check.Repair is { } repair ? ServiceName(repair) : null;
         if (target is null || dependencies.Any(d => string.Equals(d.Name, target, StringComparison.OrdinalIgnoreCase)) ||
             dependencies.Select(d => d.Name).Distinct(StringComparer.OrdinalIgnoreCase).Count() != dependencies.Count)
-            return check with { State = CheckState.Unknown, Repair = null, Detail = "The service isn't running, and the list of other services it needs is damaged. So KillerBench doesn't start it." };
+            return check with { State = CheckState.Unknown, Repair = null, Detail = (Phrase)$"The service isn't running, and the list of other services it needs is damaged. So KillerBench doesn't start it." };
         var disabled = dependencies.Where(d => d.Startup == 4).Select(d => d.Name).ToArray();
         return disabled.Length == 0 ? check : check with
         {
             State = CheckState.Attention, Repair = null,
-            Detail = "The service can't start, because it needs a service that is disabled: " + string.Join(", ", disabled) + ". Somebody may have disabled it on purpose, so KillerBench doesn't change that."
+            Detail = (Phrase)$"The service can't start, because it needs a service that is disabled: {List(disabled)}. Somebody may have disabled it on purpose, so KillerBench doesn't change that."
         };
     }
 
@@ -199,12 +201,12 @@ public static partial class ServiceRecovery
         demandStartAuthorized &= IsDemandStartKind(kind);
         string? expected = ServiceName(kind);
         if (expected is null || !MatchesService(result, expected))
-            return new(kind.ToString(), CheckState.Unknown, "Windows didn't answer about this service, so nobody knows whether it runs.", Evidence: result);
+            return new(kind.ToString(), CheckState.Unknown, NotAnswered, Evidence: result);
         if (startup is not (2 or 3))
-            return new(kind.ToString(), CheckState.Attention, "The service is missing or disabled, or its settings can't be read. Somebody may have disabled it on purpose, so KillerBench doesn't change that.", Evidence: result);
+            return new(kind.ToString(), CheckState.Attention, (Phrase)$"The service is missing or disabled, or its settings can't be read. Somebody may have disabled it on purpose, so KillerBench doesn't change that.", Evidence: result);
         if (startup == 3 && State(result) == 1 && !demandStartAuthorized)
             return new(kind.ToString(), CheckState.Information,
-                "The service isn't running. That can be normal, because Windows only starts it when something needs it. So KillerBench doesn't start it by itself.", Evidence: result);
+                (Phrase)$"The service isn't running. That can be normal, because Windows only starts it when something needs it. So KillerBench doesn't start it by itself.", Evidence: result);
         if (State(result) == 1)
         {
             var fields = ExitCodeLineRegex().Matches(result.Output);
@@ -215,47 +217,49 @@ public static partial class ServiceRecovery
                     !uint.TryParse(field.Groups[1].Value, out uint code) ||
                     (field.Groups[2].Success && (!uint.TryParse(field.Groups[2].Value, System.Globalization.NumberStyles.HexNumber,
                         System.Globalization.CultureInfo.InvariantCulture, out uint hex) || hex != code)))
-                    return new(kind.ToString(), CheckState.Unknown, "The service isn't running, and what Windows says about the reason can't be read. So KillerBench doesn't start it.", Evidence: result);
+                    return new(kind.ToString(), CheckState.Unknown, (Phrase)$"The service isn't running, and what Windows says about the reason can't be read. So KillerBench doesn't start it.", Evidence: result);
                 if (code == 1077)
                     return new WorkflowCheck(kind.ToString(), CheckState.Repairable,
-                        demandStartAuthorized ? "The service isn't running, and what you are looking into needs it. KillerBench can start it without changing any settings." :
-                        "The service should run, but nothing has started it since Windows started (1077). KillerBench can start it without changing any settings.", kind, result)
+                        demandStartAuthorized ? NeededNow :
+                        (Phrase)$"The service should run, but nothing has started it since Windows started (1077). KillerBench can start it without changing any settings.", kind, result)
                         { DemandStartAuthorized = demandStartAuthorized };
-                string? review = code switch
+                Phrase? review = code switch
                 {
-                    2 or 3 => "A file or folder of the service can't be found. Repair or reinstall the program it belongs to. Don't download single files for it from the Internet.",
-                    5 => "Windows denied the service access to something. Look at the account it runs with, and at what that account may do.",
-                    193 => "The program file of the service is damaged or made for another kind of Windows. Repair or reinstall the program it belongs to.",
-                    1053 or 1070 => "The service took too long to start. The computer may be very busy, or another service it needs isn't ready. The Windows event log says more.",
-                    1064 or 1067 => "The service crashed. The Windows event log says more. Think of what was installed or updated lately, and keep the crash files for whoever looks into it.",
-                    1057 or 1069 => "The service couldn't sign in with its account. The password may have changed, or the account is locked or may not run services.",
-                    1058 => "The service or a device it belongs to is disabled. Somebody may have done that on purpose.",
-                    1059 => "The service needs another service that in turn needs this one, so neither can start. Ask the maker of the program it belongs to.",
-                    1068 => "Another service that this one needs didn't start. Look at that one first.",
-                    1072 => "The service is about to be removed. Let the installer finish, or restart Windows, and look again.",
-                    1075 => "Another service that this one needs is missing or about to be removed.",
-                    1079 => "The service runs with another account than the services it shares a process with. Ask the maker of the program it belongs to.",
-                    1066 => "The service gave a reason of its own. Its number is in the technical details, and the program's own log may explain it.",
+                    2 or 3 => $"A file or folder of the service can't be found. Repair or reinstall the program it belongs to. Don't download single files for it from the Internet.",
+                    5 => $"Windows denied the service access to something. Look at the account it runs with, and at what that account may do.",
+                    193 => $"The program file of the service is damaged or made for another kind of Windows. Repair or reinstall the program it belongs to.",
+                    1053 or 1070 => $"The service took too long to start. The computer may be very busy, or another service it needs isn't ready. The Windows event log says more.",
+                    1064 or 1067 => $"The service crashed. The Windows event log says more. Think of what was installed or updated lately, and keep the crash files for whoever looks into it.",
+                    1057 or 1069 => $"The service couldn't sign in with its account. The password may have changed, or the account is locked or may not run services.",
+                    1058 => $"The service or a device it belongs to is disabled. Somebody may have done that on purpose.",
+                    1059 => $"The service needs another service that in turn needs this one, so neither can start. Ask the maker of the program it belongs to.",
+                    1068 => $"Another service that this one needs didn't start. Look at that one first.",
+                    1072 => $"The service is about to be removed. Let the installer finish, or restart Windows, and look again.",
+                    1075 => $"Another service that this one needs is missing or about to be removed.",
+                    1079 => $"The service runs with another account than the services it shares a process with. Ask the maker of the program it belongs to.",
+                    1066 => $"The service gave a reason of its own. Its number is in the technical details, and the program's own log may explain it.",
                     0 => null,
-                    _ => "The Windows event log and the program's own log may say why."
+                    _ => $"The Windows event log and the program's own log may say why."
                 };
                 if (review is not null)
                     return new(kind.ToString(), CheckState.Attention,
-                        $"The service isn't running, and the last thing it reported was error {code}. " +
-                        review + " KillerBench doesn't start it before somebody has looked into this.", Evidence: result);
+                        (Phrase)$"The service isn't running, and the last thing it reported was error {Exact(code.ToString(System.Globalization.CultureInfo.InvariantCulture))}. {review} KillerBench doesn't start it before somebody has looked into this.", Evidence: result);
             }
         }
         return State(result) switch
         {
-            4 => new(kind.ToString(), CheckState.Clear, "The service is running. Whether everything that needs it works isn't checked here.", Evidence: result),
+            4 => new(kind.ToString(), CheckState.Clear, (Phrase)$"The service is running. Whether everything that needs it works isn't checked here.", Evidence: result),
             1 => new WorkflowCheck(kind.ToString(), CheckState.Repairable,
-                demandStartAuthorized ? "The service isn't running, and what you are looking into needs it. KillerBench can start it without changing any settings." :
-                "The service should run, but it has stopped. KillerBench can start it without changing any settings.", kind, result)
+                demandStartAuthorized ? NeededNow :
+                (Phrase)$"The service should run, but it has stopped. KillerBench can start it without changing any settings.", kind, result)
                 { DemandStartAuthorized = demandStartAuthorized },
-            2 or 3 or 5 or 6 or 7 => new(kind.ToString(), CheckState.Attention, "The service is paused, or it is starting or stopping right now. Wait a moment and look again.", Evidence: result),
-            _ => new(kind.ToString(), CheckState.Unknown, "What Windows says about this service can't be read, so nobody knows whether it runs.", Evidence: result)
+            2 or 3 or 5 or 6 or 7 => new(kind.ToString(), CheckState.Attention, (Phrase)$"The service is paused, or it is starting or stopping right now. Wait a moment and look again.", Evidence: result),
+            _ => new(kind.ToString(), CheckState.Unknown, (Phrase)$"What Windows says about this service can't be read, so nobody knows whether it runs.", Evidence: result)
         };
     }
+
+    private static Phrase NotAnswered => $"Windows didn't answer about this service, so nobody knows whether it runs.";
+    private static Phrase NeededNow => $"The service isn't running, and what you are looking into needs it. KillerBench can start it without changing any settings.";
 
     internal static Task<WorkflowCheck> CheckAsync(RepairKind kind, CancellationToken token) =>
         CheckAsync(kind, false, token: token);
@@ -268,7 +272,7 @@ public static partial class ServiceRecovery
         using var key = root.OpenSubKey(@"SYSTEM\CurrentControlSet\Services\" + service);
         var result = await BoundedTool.RunAsync(new("sc.exe", ["query", service], true), TimeSpan.FromSeconds(15), token: token).ConfigureAwait(false);
         if (!MatchesService(result, service))
-            return new(kind.ToString(), CheckState.Unknown, "Windows didn't answer about this service, so nobody knows whether it runs.", Evidence: result);
+            return new(kind.ToString(), CheckState.Unknown, NotAnswered, Evidence: result);
         var check = Interpret(kind, result, key?.GetValue("Start") as int?, demandStartAuthorized);
         if (check.State != CheckState.Repairable || key is null) return check;
         var graph = ServiceDependencyGraph.Read(service, dependency =>
@@ -296,12 +300,12 @@ public static partial class ServiceRecovery
         check = check with { ServiceDependencies = snapshot };
         var assessed = check.State == CheckState.Repairable && graph.TargetStartup != 2 && !(graph.TargetStartup == 3 && check.DemandStartAuthorized)
             ? check with { State = CheckState.Unknown, Repair = null,
-                Detail = "The settings of the service changed while KillerBench looked at them, or can't be read. So KillerBench doesn't start it." }
+                Detail = (Phrase)$"The settings of the service changed while KillerBench looked at them, or can't be read. So KillerBench doesn't start it." }
             : check.State == CheckState.Repairable && graph.TargetDelayedAutoStart && !graph.DelayedStartWindowElapsed
             ? check with { State = CheckState.Attention, Repair = null,
-                Detail = "Windows starts this service a little later than the others, and its startup window isn't over yet. Look again in a few minutes." }
+                Detail = (Phrase)$"Windows starts this service a little later than the others, and its startup window isn't over yet. Look again in a few minutes." }
             : AssessDependencies(check, snapshot.Dependencies, snapshot.Complete);
-        return graph.Issues.Count == 0 ? assessed : assessed with { Detail = assessed.Detail + "\n" + string.Join("\n", graph.Issues) };
+        return graph.Issues.Count == 0 ? assessed : assessed with { Detail = (Phrase)$"{Phrase.From(assessed.Detail)}\n{Exact(string.Join("\n", graph.Issues))}" };
     }
 
     public static bool CanStart(RepairKind kind, WorkflowCheck check) => ServiceName(kind) is { } service &&

@@ -31,7 +31,7 @@ public sealed class WindowsTopCpuProbe : IProbePrimitive
         foreach (var item in usage) raw.Append(item.Name).Append(' ').Append(item.Percent.ToString("0.0", CultureInfo.InvariantCulture)).Append("%\n");
         var top = usage[0];
         return new PrimitiveResult(true, top.Percent.ToString("0.0", CultureInfo.InvariantCulture), raw.ToString())
-        { Detail = "The busiest program was " + top.Name + ". It used " + top.Percent.ToString("0.0", CultureInfo.InvariantCulture) + "% of the processor. KillerBench watched for " + seconds + " s." };
+        { Detail = (Phrase)$"The busiest program was {Exact(top.Name)}. It used {top.Percent:0.0}% of the processor. KillerBench watched for {seconds} s." };
     }
 
     private static Dictionary<(int Id, string Name), TimeSpan> Sample()
@@ -76,7 +76,7 @@ public sealed partial class WindowsBcdBootSequenceProbe : IProbePrimitive
         if (!BootManagerIdentifierPattern().IsMatch(result.Output))
             return PrimitiveResult.Unavailable("bcdedit output did not describe the {bootmgr} entry.");
         var matches = BootSequencePattern().Matches(result.Output);
-        if (matches.Count == 0) return new PrimitiveResult(true, null, raw) { Detail = "No one-time boot sequence is set." };
+        if (matches.Count == 0) return new PrimitiveResult(true, null, raw) { Detail = (Phrase)$"Nothing special is planned for the next start." };
         if (matches.Count > 1) return new PrimitiveResult(false, null, raw, "bcdedit reported more than one bootsequence field.");
         // bcdedit lists further sequence entries on indented continuation lines below the field.
         var entries = new List<string> { matches[0].Groups[1].Value.Trim() };
@@ -87,7 +87,7 @@ public sealed partial class WindowsBcdBootSequenceProbe : IProbePrimitive
         if (entries.Any(entry => !EntryPattern().IsMatch(entry)))
             return new PrimitiveResult(false, null, raw, "bcdedit reported a boot sequence entry that is not an identifier.");
         string value = string.Join(" ", entries);
-        return new PrimitiveResult(true, value, raw) { Detail = "A one-time boot sequence is set: " + value + "." };
+        return new PrimitiveResult(true, value, raw) { Detail = (Phrase)$"Something else is planned for the next start: {Exact(value)}." };
     }
 
     [GeneratedRegex(@"^\{[^{}\s]+\}$", RegexOptions.CultureInvariant)]
@@ -145,7 +145,7 @@ public sealed class WindowsExplorerRestartAction(Func<bool>? elevated = null) : 
     {
         if (!OperatingSystem.IsWindows()) return new ActionResult(false, false, "", "Explorer restart requires Windows.");
         if (elevated())
-            return new ActionResult(false, false, "", "KillerBench is running as administrator, and Windows Explorer would then get administrator rights too. So nothing was closed or started. Open KillerBench without administrator rights and try again.");
+            return new ActionResult(false, false, "", (Phrase)$"KillerBench is running as administrator, and Windows Explorer would then get administrator rights too. So nothing was closed or started. Open KillerBench without administrator rights and try again.");
         int ended = 0;
         bool killAttempted = false;
         try

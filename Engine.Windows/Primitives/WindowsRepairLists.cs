@@ -48,5 +48,5 @@ public sealed class WindowsListProbe(string name, string tool, string line, Func
 
     public PrimitiveResult Interpret(ToolResult result) => WindowsNetAdapterPrimitives.Lines(result, tool, lines =>
         lines.All(pattern.IsMatch) ? new PrimitiveResult(true, lines.Length.ToString(CultureInfo.InvariantCulture), string.Join("\n", lines))
-            : PrimitiveResult.Unavailable(tool + " answered with something that wasn't recognized."));
+            : PrimitiveResult.Unavailable((Phrase)$"{Exact(tool)} answered with something that wasn't recognized."));
 }

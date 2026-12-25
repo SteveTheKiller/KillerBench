@@ -36,6 +36,9 @@ public static class WindowsBench
         return [.. area.Tools.Select(tool => WorkflowCatalog.Find(tool.Id)).OfType<WorkflowDefinition>()];
     }
 
+    /// <summary>A number of days, for a page that lets a person choose one.</summary>
+    public static string Days(long number) => Plural(number, $"{1} day", $"{number} days");
+
     /// <summary>The name of the tool that has this repair: the one with the fewest others, because the full scan has them all. Null when no tool has it.</summary>
     public static string? HomeOf(string recipe) => Homes.GetValueOrDefault(recipe);
 

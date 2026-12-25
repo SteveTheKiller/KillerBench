@@ -43,8 +43,11 @@ internal static class WindowsServicePackChecks
         foreach (var source in sources)
         {
             var converted = pack.Recipes.Single(recipe => recipe.Id == source.Id);
-            if (converted.Version != source.Version || converted.Title != source.Title || converted.VerificationScope != source.VerificationScope || converted.Area != source.Area)
+            if (converted.Version != source.Version || converted.Area != source.Area)
                 throw new Exception("Pack recipe " + source.Id + " drifted from the catalog entry.");
+            string? windowsName = Repairs.ServiceName(source.Action);
+            if (windowsName is null || converted.Title != windowsName || converted.VerificationScope != "The service " + windowsName + " is running")
+                throw new Exception("Pack recipe " + source.Id + " isn't called what Windows calls its service: " + converted.Title + ", " + converted.VerificationScope);
             foreach (string dependency in source.Dependencies)
                 if (!packIds.Contains(dependency)) throw new Exception("Service recipe " + source.Id + " depends on " + dependency + ", which is not a service recipe.");
             if (!converted.Dependencies.SequenceEqual(source.Dependencies)) throw new Exception("Pack recipe " + source.Id + " lost a dependency.");

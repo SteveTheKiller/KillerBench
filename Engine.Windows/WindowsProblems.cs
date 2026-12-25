@@ -37,7 +37,7 @@ public static partial class WindowsProblems
         ArgumentNullException.ThrowIfNull(step);
         if (ToolTexts.Steps.TryGetValue(step.Id, out string? about)) return about;
         return RecipeCatalog.All.FirstOrDefault(own => own.Id == step.Id) is { } service && Repairs.ServiceName(service.Action) is { } name
-            ? "Looks whether the service " + name + " runs. If it has stopped, KillerBench can start it." : "";
+            ? (Phrase)$"Checks whether the service {Phrase.From(name)} runs. If it has stopped, KillerBench can start it." : "";
     }
 
     /// <summary>What a person can do next. The command line's own commands stand in brackets there, and a window has buttons for them.</summary>
@@ -71,8 +71,8 @@ public static partial class WindowsProblems
         var cause = steps.LastOrDefault(step => step.Action is not null && !NeedsValue(step));
         return new(new(problem.Id, problem.Title, GoalOutcome.NeedsHuman, "Demo.", []), new(machine, DateTimeOffset.UtcNow, TimeSpan.Zero,
             [.. steps.Where(step => !NeedsValue(step)).Select(step => step == cause
-                ? new CheckResult(step.Id, step.Area, step.Title, CheckStatus.Problem, "Demo: this is what was found.") { Repairs = [step.Id], Next = RepairTitle(step) }
-                : new CheckResult(step.Id, step.Area, step.Title, CheckStatus.Healthy, "Demo: nothing was found here."))]))
+                ? new CheckResult(step.Id, step.Area, step.Title, CheckStatus.Problem, (Phrase)$"Demo: this is what was found.") { Repairs = [step.Id], Next = RepairTitle(step) }
+                : new CheckResult(step.Id, step.Area, step.Title, CheckStatus.Healthy, (Phrase)$"Demo: nothing was found here."))]))
         { Offers = [.. steps.Where(NeedsValue).Select(step => step.Id)] };
     }
 

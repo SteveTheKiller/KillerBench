@@ -63,7 +63,7 @@ public sealed partial class WindowsDisabledAdaptersProbe : IProbePrimitive
             if (parts[1].Equals("Disabled", StringComparison.OrdinalIgnoreCase) || parts[2].Equals("Down", StringComparison.OrdinalIgnoreCase)) disabled++;
         }
         return new PrimitiveResult(true, disabled.ToString(CultureInfo.InvariantCulture), string.Join("\n", lines))
-        { Detail = lines.Length == 0 ? "Windows sees no network adapter at all. Its driver may be missing." : disabled == 0 ? "Every network adapter is turned on. Windows sees " + lines.Length + "." : "Network adapters that are turned off: " + disabled + " of " + lines.Length + "." };
+        { Detail = lines.Length == 0 ? (Phrase)$"Windows sees no network adapter at all. Its driver may be missing." : disabled == 0 ? (Phrase)$"Every network adapter is turned on. Windows sees {lines.Length}." : (Phrase)$"Network adapters that are turned off: {disabled} of {lines.Length}." };
     });
 }
 
@@ -84,7 +84,7 @@ public sealed class WindowsAdapterAdminStatusProbe : IProbePrimitive
 
     public static PrimitiveResult Interpret(ToolResult result) => WindowsNetAdapterPrimitives.Lines(result, "Get-NetAdapter", lines =>
         lines.Length == 1 && lines[0] is "Up" or "Down"
-            ? new PrimitiveResult(true, lines[0], lines[0]) { Detail = lines[0] == "Up" ? "The adapter is turned on." : "The adapter is turned off. Somebody may have done that on purpose." }
+            ? new PrimitiveResult(true, lines[0], lines[0]) { Detail = lines[0] == "Up" ? (Phrase)$"The adapter is turned on." : (Phrase)$"The adapter is turned off. Somebody may have done that on purpose." }
             : PrimitiveResult.Unavailable("Adapter status output was not recognized."));
 }
 
@@ -107,9 +107,9 @@ public sealed class WindowsAdapterPowerSavingProbe : IProbePrimitive
         lines.Length == 1 && lines[0] is "Enabled" or "Disabled" or "Unsupported"
             ? new PrimitiveResult(true, lines[0], lines[0]) { Detail = lines[0] switch
                 {
-                    "Enabled" => "Windows may turn this adapter off to save power, and then the connection drops after a pause or after sleep.",
-                    "Disabled" => "Windows doesn't turn this adapter off to save power.",
-                    _ => "This adapter has no setting for saving power, so that isn't the cause."
+                    "Enabled" => (Phrase)$"Windows may turn this adapter off to save power, and then the connection drops after a pause or after sleep.",
+                    "Disabled" => (Phrase)$"Windows doesn't turn this adapter off to save power.",
+                    _ => (Phrase)$"This adapter has no setting for saving power, so that isn't the cause."
                 } }
             : PrimitiveResult.Unavailable("Power management output was not recognized."));
 }

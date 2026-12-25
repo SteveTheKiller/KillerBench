@@ -313,11 +313,11 @@ internal static partial class StorageChecks
         // Btrfs and disks with this option clean up all the time.
         bool waits = Mounts.Disks(system).Any(disk => disk.Type is "ext4" or "xfs" or "btrfs" or "f2fs" && !disk.DiskOptions.Any(option => option.StartsWith("discard", StringComparison.Ordinal))
             && (disk.Source.StartsWith("/dev/mapper/", StringComparison.Ordinal) || fast.Any(name => disk.Source.StartsWith("/dev/" + name, StringComparison.Ordinal))));
-        if (!waits) return Evidence.Good($"The SSD is told right away which room is free.");
+        if (!waits) return Evidence.Good($"The SSD is told right away which space is free.");
         var timer = (await system.RunAsync(new("systemctl", "show", "fstrim.timer", "--property=LoadState,ActiveState,UnitFileState"), token).ConfigureAwait(false)).Lines.ToArray();
         if (!timer.Any(line => line.StartsWith("ActiveState=", StringComparison.Ordinal))) throw new FormatException("systemctl show.");
-        Phrase wrong = $"Nothing tells the SSD which room is free, so it gets slower over time.";
-        return timer.Contains("ActiveState=active") ? Evidence.Good($"The SSD is told every week which room is free.")
+        Phrase wrong = $"Nothing tells the SSD which space is free, so it gets slower over time.";
+        return timer.Contains("ActiveState=active") ? Evidence.Good($"The SSD is told every week which space is free.")
             : timer.Contains("LoadState=loaded") ? Evidence.Fixable(wrong, $"Switch the weekly job on with: {Exact("sudo systemctl enable --now fstrim.timer")}")
             : Evidence.Bad(wrong, $"The weekly job {Exact("fstrim.timer")} is locked or isn't installed. It comes with the package {Exact("util-linux")}.");
 

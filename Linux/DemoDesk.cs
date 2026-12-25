@@ -125,7 +125,7 @@ internal class DemoDesk : Desk
         "storage.errors" => $"No file system has recorded an error.",
         "storage.health" => $"Every drive that reports its health is fine.",
         "storage.fstab" => $"Every disk in the mount list is there.",
-        "storage.trim" => $"The SSD is told every week which room is free.",
+        "storage.trim" => $"The SSD is told every week which space is free.",
         "boot.startup-files" => $"Every kernel has its startup file.",
         "boot.last-shutdown" => $"The computer was shut down properly the last time, on {Exact("2026-12-22 23:14")}.",
         "boot.secure" => $"Secure Boot is on.",

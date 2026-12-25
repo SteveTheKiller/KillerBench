@@ -35,15 +35,17 @@ internal static partial class TextListChecks
         }
         var problems = new List<string>();
         var known = new Dictionary<string, Text>(StringComparer.Ordinal);
-        foreach (var (part, texts) in new[] { ("Core", Core()), ("Linux", Linux()) })
+        Text[] core = [];
+        foreach (var (part, texts) in new[] { ("Core", Core()), ("Linux", Linux()), ("Windows", Windows()) })
         {
-            // The first place wins, so nothing is translated twice.
-            var own = texts.Where(text => Phrase.HasWords(text.English)).DistinctBy(text => text.English).Where(text => !known.TryGetValue(text.Key, out var other) || other.English != text.English).ToArray();
+            // Every window has the first part and one of the others, so what stands in the first one isn't needed again.
+            var own = texts.Where(text => Phrase.HasWords(text.English)).DistinctBy(text => text.English).ExceptBy(core.Select(text => text.English), text => text.English).ToArray();
+            if (core.Length == 0) core = own;
             foreach (var text in own)
             {
-                if (!known.TryAdd(text.Key, text)) problems.Add("Two sentences have the key " + text.Key + ": \"" + known[text.Key].English + "\" and \"" + text.English + "\"");
+                if (!known.TryAdd(text.Key, text) && known[text.Key].English != text.English) problems.Add("Two sentences have the key " + text.Key + ": \"" + known[text.Key].English + "\" and \"" + text.English + "\"");
                 // What is odd in English gets odd in every language, so it is put right before anybody translates it.
-                if (CodeWord().Match(text.English) is { Success: true } word) problems.Add("\"" + word.Value + "\" is a word of the code: " + text.English);
+                if (CodeWord().Match(WindowsName().Replace(text.English, "")) is { Success: true } word) problems.Add("\"" + word.Value + "\" is a word of the code: " + text.English);
                 if (OddEnglish().IsMatch(text.English)) problems.Add("Not written right: " + text.English);
             }
             Compare(Path.Combine(root, part), own, problems);
@@ -53,12 +55,16 @@ internal static partial class TextListChecks
         Console.WriteLine("PASS: " + known.Count + " sentences of the engines have a key of their own, and every translation has all of them with the right places and plurals.");
     }
 
-    // A value right behind a colon, two things that "is" something, and a sentence that begins with a command's name and never ends.
-    [System.Text.RegularExpressions.GeneratedRegex(@"[a-z]:\{|\{\d\} and \{\d\} is |^[a-z]+ wouldn't .*[^.:]$(?<!: \{\d\})")]
+    // A value right behind a colon, two things that "is" something, a sentence that begins with a command's name and never ends, and words that nobody puts like this in English.
+    [System.Text.RegularExpressions.GeneratedRegex(@"[a-z]:\{|\{\d\} and \{\d\} is |^[a-z]+ wouldn't .*[^.:]$(?<!: \{\d\})|\b[Ll]ooks? (?:whether|which|how|what|where|when)\b|\bin the network\b(?! settings)")]
     private static partial System.Text.RegularExpressions.Regex OddEnglish();
 
     [System.Text.RegularExpressions.GeneratedRegex(@"\bprobe\b|primitive|\bthrew\b|validation|allowed pattern|control characters|\brecipe|explicit|No automatic|No repair selected|workflow|dispatch|eligib|coordinator|evidence|diagnostic", System.Text.RegularExpressions.RegexOptions.IgnoreCase)]
     private static partial System.Text.RegularExpressions.Regex CodeWord();
+
+    // What Windows itself calls a service, a program or a setting, and what a person types who is looking for it.
+    [System.Text.RegularExpressions.GeneratedRegex("Diagnostic Policy Service|Memory Diagnostic|MemoryDiagnostics-Results|App diagnostics", System.Text.RegularExpressions.RegexOptions.IgnoreCase)]
+    private static partial System.Text.RegularExpressions.Regex WindowsName();
 
     /// <summary>What a translation needs besides sentences: how a list, a decimal number and two sentences are put together.</summary>
     private static IEnumerable<Text> Core() =>
@@ -97,6 +103,66 @@ internal static partial class TextListChecks
             yield return Fixed(repair.Scope, "What is proven after the repair \"" + repair.Title + "\". It stands in the middle of a sentence");
         }
         foreach (var text in Read(typeof(LinuxChecks).Assembly)) yield return text;
+    }
+
+    /// <summary>The pages of checks, problems and repairs, and what is answered on them. What the 101 checks answer isn't here and stays English.</summary>
+    private static IEnumerable<Text> Windows()
+    {
+        // A text that has values is a phrase, and those are read from the code below.
+        return All().Where(text => !Phrase.From(text.English).Varies).Select(text => Fixed(text.English, text.Note))
+            .Concat(Read(typeof(ServiceRecovery).Assembly)).Concat(Read(typeof(WindowsBench).Assembly));
+
+        static IEnumerable<(string English, string Note)> All()
+        {
+            foreach (var tool in WindowsBench.List.Areas.SelectMany(area => area.Tools))
+            {
+                string name = tool.Title;
+                yield return (tool.About, "What \"" + name + "\" does");
+                foreach (var look in tool.Looks)
+                {
+                    // The names of the privacy settings are in the window's own texts.
+                    if (KillerBench.Controls.PrivacyTextConverter.NameOf(look.Name) is null) yield return (look.Name, "A thing that the check \"" + name + "\" looks at");
+                    yield return (look.About, "About \"" + look.Name + "\"");
+                }
+                foreach (var change in tool.Changes)
+                {
+                    yield return (change.Name, "A thing that can be changed in \"" + name + "\"");
+                    yield return (change.About, "About \"" + change.Name + "\"");
+                }
+            }
+            yield return ("Windows volume", "A choice in a list of drives: the drive that Windows is on. The others are called C:, D: and so on");
+            var desk = RecipeDesk.ForThisComputer();
+            foreach (var problem in desk.Problems.Symptoms)
+            {
+                yield return (problem.Title, "Name of a problem that a person has");
+                yield return (problem.Description, "About \"" + problem.Title + "\"");
+                yield return (WindowsProblems.Advice(problem), "What else to try for \"" + problem.Title + "\"");
+                yield return (SymptomCatalog.SearchWords(problem), "What a person types into the search for \"" + problem.Title + "\". Not a translation word by word: what people really type in your language, 4 to 9 of them, lower case, with a comma and a space between them");
+            }
+            var pages = desk.Problems.Symptoms.SelectMany(problem => WindowsProblems.Steps(problem, desk)).Select(step => step.Id).Concat(WindowsRepairs.All).ToHashSet(StringComparer.Ordinal);
+            foreach (var recipe in WindowsPacks.All().SelectMany(pack => pack.Recipes))
+            {
+                // History names every repair that was cut off, also one that only the command line has.
+                yield return (recipe.Title, "Name of the " + (recipe.DiagnosticOnly ? "check " : "repair ") + recipe.Id + ", as a heading and on buttons");
+                if (!pages.Contains(recipe.Id)) continue;
+                yield return (WindowsProblems.About(recipe), "What \"" + recipe.Title + "\" looks at");
+                yield return (recipe.Limitations, "What \"" + recipe.Title + "\" can't do or tell");
+                yield return (recipe.Action?.Effects ?? "", "What the repair \"" + recipe.Title + "\" does and what can go wrong");
+                if (recipe.Action is not null) yield return (recipe.VerificationScope, "What is proven after the repair \"" + recipe.Title + "\". It stands in the middle of a sentence");
+                foreach (var probe in recipe.Preconditions.Append(recipe.Detect).Append(recipe.Verify).Append(recipe.RestartVerify).OfType<KillerBench.Engine.Core.Recipes.ProbeSpec>())
+                    foreach (var clause in probe.Expect.Clauses) yield return (clause.Detail ?? "", "What \"" + recipe.Title + "\" found");
+            }
+            foreach (var kind in Enum.GetValues<RepairKind>())
+            {
+                var plan = Repairs.Plan(kind);
+                yield return (Repairs.ServiceName(kind) ?? "", "Name of a Windows service, as Windows shows it in your language");
+                yield return (plan.Title, "Name of the repair " + kind + ", as a heading and on buttons");
+                yield return (plan.Effects, "What the repair \"" + plan.Title + "\" does and what can go wrong");
+                if (Repairs.InShort(kind) is not { } brief) continue;
+                yield return (brief.Title, "Name of the repair " + kind + ", in a list of what can be fixed");
+                yield return (brief.About, "What \"" + brief.Title + "\" is good for");
+            }
+        }
     }
 
     /// <summary>A sentence from a list, which has no values.</summary>
@@ -203,7 +269,7 @@ internal static partial class TextListChecks
         if (read.Lost.Count(where => where.StartsWith(nameof(PhraseSamples), StringComparison.Ordinal)) != 1) throw new InvalidOperationException("A phrase that becomes plain text at once is found.");
     }
 
-    private static string FindRoot()
+    internal static string FindRoot()
     {
         foreach (string start in new[] { Directory.GetCurrentDirectory(), AppContext.BaseDirectory })
             for (var directory = new DirectoryInfo(start); directory is not null; directory = directory.Parent)

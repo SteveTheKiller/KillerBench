@@ -135,11 +135,14 @@ public partial class MainWindow : Window
         BitLockerOperationChoice.Items.Refresh();
         BitLockerEncryptionChoice.Items.Refresh();
         BitLockerDestination.Items.Refresh();
+        StorageVolumeChoice.Items.Refresh();
+        ProfileAgeText.GetBindingExpression(TextBlock.TextProperty)?.UpdateTarget();
+        LabelRailButtons();
         // A closed combo box keeps the old text for its selection until the selection changes.
         refreshingLanguage = true;
         try
         {
-            foreach (var box in new ComboBox[] { CategoryWorkflow, BitLockerOperationChoice, BitLockerEncryptionChoice, BitLockerDestination })
+            foreach (var box in new ComboBox[] { CategoryWorkflow, BitLockerOperationChoice, BitLockerEncryptionChoice, BitLockerDestination, StorageVolumeChoice })
             {
                 int index = box.SelectedIndex;
                 if (index < 0) continue;
@@ -256,7 +259,7 @@ public partial class MainWindow : Window
     private string SourceTitle(TextEvidence source) =>
         workflowSummaries.TryGetValue(source, out var result)
             ? ResultTitle(result, workflowReportTitles.TryGetValue(source, out string? title) ? title : null)
-            : pageReports.TryGetValue(source, out var page) ? page.Title
+            : pageReports.TryGetValue(source, out var page) ? page.ShownTitle
             : source.Source == "Synthetic demonstration" ? Controls.LocalizedText.Get("Str_Text_Evidence") : Path.GetFileName(source.Source);
 
     private void ShowEvidence()

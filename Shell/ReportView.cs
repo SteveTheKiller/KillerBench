@@ -81,14 +81,14 @@ public partial class MainWindow
             ReportContent.Children.Add(Body(LocalizedText.Get("Str_Report_NoProblem"), 12, new Thickness(0, 0, 0, 12)));
         foreach (var check in problems.Take(visibleProblems))
             ReportContent.Children.Add(Card(DisplayReportCheckName(check.Name), LocalizedText.Choice(check.EffectiveState), result.Kind is WorkflowKind.Profiles or WorkflowKind.BitLocker ? LocalizeBitLockerResultText(LocalizeProfileResultText(check.Detail)) : result.Kind == WorkflowKind.AppPackages ? LocalizePackageReviewText(check.Detail) : check.Detail,
-                check.Repair is null ? null : Repairs.Plan(check.Repair.Value).Effects, ToneBrush(check.EffectiveState)));
+                check.Repair is { } fix ? LocalizedText.Of(Repairs.Plan(fix).Effects) : null, ToneBrush(check.EffectiveState)));
 
         int visibleRecipes = Math.Min(reviewRecipes.Length, maximumVisibleReviewItems - visibleProblems);
         foreach (var recipe in reviewRecipes.Take(visibleRecipes))
         {
             string recipeTitle = RecipeCatalog.All.FirstOrDefault(item => item.Id == recipe.RecipeId)?.Title ?? recipe.RecipeId;
-            ReportContent.Children.Add(Card(recipeTitle, DescribeRecipeOutcome(recipe), recipe.Detail,
-                recipe.Repair is null ? null : Repairs.Plan(recipe.Repair.Kind).Effects,
+            ReportContent.Children.Add(Card(LocalizedText.Of(recipeTitle), DescribeRecipeOutcome(recipe), recipe.Detail,
+                recipe.Repair is { } done ? LocalizedText.Of(Repairs.Plan(done.Kind).Effects) : null,
                 recipe.EffectiveOutcome is RecipeOutcome.RepairAvailable ? "DangerRed" : recipe.EffectiveOutcome is RecipeOutcome.Unknown or RecipeOutcome.Blocked or RecipeOutcome.Canceled ? "MutedTextBrush" : "WarnBrush"));
         }
         int additionalReviewItems = problems.Length + reviewRecipes.Length - visibleProblems - visibleRecipes;
@@ -114,7 +114,7 @@ public partial class MainWindow
         foreach (var action in result.Actions)
             ReportContent.Children.Add(Card(LocalizeBitLockerResultText(action.Name), LocalizedStatus(action.Status), action.Detail, LocalizeBitLockerResultText(LocalizeProfileResultText(LocalizeReportGuidance(action.NextAction)))));
         foreach (var repair in result.Repairs)
-            ReportContent.Children.Add(Card(Repairs.Plan(repair.Kind).Title, LocalizedStatus(repair.Status),
+            ReportContent.Children.Add(Card(LocalizedText.Of(Repairs.Plan(repair.Kind).Title), LocalizedStatus(repair.Status),
                 Repairs.IsVerified(repair) ? LocalizedText.Get("Str_Report_RepairVerified") : LocalizedText.Get("Str_Report_RepairNotVerified"),
                 repair.RequiresRestart ? LocalizedText.Get("Str_Report_RestartThenRerun") : LocalizedText.Get("Str_Report_TestFeature"),
                 Repairs.IsVerified(repair) ? "OkBrush" : "WarnBrush"));

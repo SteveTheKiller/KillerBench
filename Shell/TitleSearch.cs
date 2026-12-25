@@ -83,17 +83,19 @@ public partial class MainWindow
         titleSearchCancellation = cancellation;
         const int limit = 12;
         bool Matches(string value) => value.Contains(query, StringComparison.CurrentCultureIgnoreCase);
+        // What the engine calls something is found by its English name too.
+        bool Named(string english) => Matches(english) || Matches(LocalizedText.Of(english));
         var results = ToolCategories.Where(area => Matches(area.Title) || Matches(area.Description))
             .Take(limit).Select(area => new SearchDestination(LocalizedText.Get("Str_Search_Areas"), area.Title, area.Description, Area: area)).ToList();
-        var tools = WorkflowCatalog.All.Where(tool => Matches(LocalizedText.Workflow(tool.Kind)))
+        var tools = WorkflowCatalog.All.Where(tool => Matches(tool.Title) || Matches(LocalizedText.Workflow(tool.Kind)))
             .Take(limit + 1).ToArray();
         results.AddRange(tools.Take(limit).Select(tool => new SearchDestination(LocalizedText.Get("Str_Shell_Tools"),
             LocalizedText.Workflow(tool.Kind), CategoryOf(tool.Kind).Title, Tool: tool) { ArtId = CategoryOf(tool.Kind).Id }));
-        results.AddRange(ToolCategories.SelectMany(area => area.Repairs.Where(repair => Matches(repair.Title)), (area, repair) => new SearchDestination(LocalizedText.Get("Str_Shell_Tools"),
-            repair.Title, area.Title, Repair: repair) { ArtId = area.Id }).Take(limit));
-        var problems = Desk.Problems.Search(query, limit + 1);
+        results.AddRange(ToolCategories.SelectMany(area => area.Repairs.Where(repair => Named(repair.Title)), (area, repair) => new SearchDestination(LocalizedText.Get("Str_Shell_Tools"),
+            LocalizedText.Of(repair.Title), area.Title, Repair: repair) { ArtId = area.Id }).Take(limit));
+        var problems = Desk.Problems.Search(query, limit + 1, LocalizedText.Of);
         results.AddRange(problems.Take(limit).Select(problem => new SearchDestination(LocalizedText.Get("Str_Search_Problems"),
-            problem.Title, problem.Description, Problem: problem) { ArtId = WindowsBench.AreaOf(problem) }));
+            LocalizedText.Of(problem.Title), LocalizedText.Of(problem.Description), Problem: problem) { ArtId = WindowsBench.AreaOf(problem) }));
         var snapshot = sources.ToArray();
         try
         {

@@ -7,7 +7,7 @@ using static BenchWindow;
 /// <summary>Repairs that were cut off, at the top of History: a person sees them, looks at them again, and closes them.</summary>
 internal static class OpenRepairChecks
 {
-    private const string Spool = "Clear the print spool";
+    private const string Spool = "Delete all waiting print jobs";
 
     internal static int Run()
     {
@@ -56,7 +56,7 @@ internal static class OpenRepairChecks
     private static void FromTheRepair(MainWindow window, FakeDesk desk)
     {
         int changed = desk.Changed.Count;
-        Open(window, "print spool", Spool);
+        Open(window, "waiting print", Spool);
         BenchWindow.Click(Named<Button>(window, "MainGo"));
         Finish(window);
         Same("its page says that it is open", "This repair is still open from before", Report(window).ElementAtOrDefault(0));
@@ -138,7 +138,7 @@ internal static class OpenRepairChecks
         finally { mode.SetValue(null, false); }
     }
 
-    private static void CutOff(FakeDesk desk, string id)
+    internal static void CutOff(FakeDesk desk, string id)
     {
         var (answer, change) = (desk.Answer, desk.Change);
         desk.Answer = (_, _) => FakeDesk.Says("3", "3 files");

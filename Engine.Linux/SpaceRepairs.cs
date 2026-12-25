@@ -41,7 +41,7 @@ internal static class SpaceRepairs
             Personal = true,
             InContainers = true
         },
-        new("storage.trim-weekly", "storage.trim", "Tell the SSD every week which room is free", "Switches on the weekly job fstrim.timer. A few very old SSDs handle it badly.",
+        new("storage.trim-weekly", "storage.trim", "Tell the SSD every week which space is free", "Switches on the weekly job fstrim.timer. A few very old SSDs handle it badly.",
             "the job is switched on and has a next run", Machines, new(StorageChecks.TrimAsync, (_, _) => new("systemctl", "enable", "--now", "fstrim.timer"), TrimOnAsync)) { Undo = (_, _) => "sudo systemctl disable --now fstrim.timer" }
     ];
 

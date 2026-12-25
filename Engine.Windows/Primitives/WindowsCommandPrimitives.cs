@@ -34,9 +34,9 @@ public sealed partial class WindowsBcdSafebootProbe : IProbePrimitive
             return PrimitiveResult.Unavailable("bcdedit output did not describe the {current} entry.");
         var matches = SafebootPattern().Matches(result.Output);
         if (matches.Count > 1) return PrimitiveResult.Unavailable("bcdedit reported more than one safeboot value.");
-        if (matches.Count == 0) return new PrimitiveResult(true, null, raw) { Detail = "No safeboot value is set on the current boot entry." };
+        if (matches.Count == 0) return new PrimitiveResult(true, null, raw) { Detail = (Phrase)$"Windows isn't set to start in Safe Mode." };
         string mode = matches[0].Groups[1].Value;
-        return new PrimitiveResult(true, mode, raw) { Detail = "The current boot entry is set to boot into Safe Mode (" + mode + ")." };
+        return new PrimitiveResult(true, mode, raw) { Detail = (Phrase)$"Windows is set to start in Safe Mode every time ({Exact(mode)})." };
     }
 }
 
@@ -105,7 +105,7 @@ public sealed class WindowsProcessRunningProbe : IProbePrimitive
                 int count = processes.Count(process => scope == "all" || process.SessionId == currentSession);
                 string context = scope == "current-session" ? " in the current session" : "";
                 return Task.FromResult(new PrimitiveResult(true, count > 0 ? "Running" : "NotRunning", count + " process(es) named " + name + context)
-                { Detail = count > 0 ? count + " " + name + " process(es) running" + context + "." : "No " + name + " process is running" + context + "." });
+                { Detail = count > 0 ? (Phrase)$"The program {Exact(name)} is running." : (Phrase)$"The program {Exact(name)} isn't running." });
             }
             finally { foreach (var process in processes) process.Dispose(); }
         }
@@ -122,7 +122,7 @@ public sealed class WindowsProcessRunningProbe : IProbePrimitive
 /// </summary>
 public sealed class WindowsExplorerStartAction(Func<bool>? elevated = null) : IActionPrimitive
 {
-    private const string ElevatedRefusal = "KillerBench is running as administrator, and Windows Explorer would then get administrator rights too. So nothing was started. Open KillerBench without administrator rights and try again.";
+    private static Phrase ElevatedRefusal => $"KillerBench is running as administrator, and Windows Explorer would then get administrator rights too. So nothing was started. Open KillerBench without administrator rights and try again.";
     private readonly Func<bool> elevated = elevated ?? KillerBench.Engine.SystemHealth.WindowsState.IsAdministrator;
 
     public string Name => "explorer.start";

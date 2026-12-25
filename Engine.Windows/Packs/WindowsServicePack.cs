@@ -48,7 +48,9 @@ public static class WindowsServicePack
             new ExpectClause("any", "", ProbeVerdict.Unknown)
         ]);
         var plan = Repairs.Plan(recipe.Action);
-        return new RecipeDefinition(recipe.Id, recipe.Version, recipe.Title, recipe.Area, recipe.VerificationScope,
+        // A step on a service is called what Windows calls the service. That it runs is all that is proven, and the limitations below say so.
+        string name = Repairs.ServiceName(recipe.Action) ?? recipe.Title;
+        return new RecipeDefinition(recipe.Id, recipe.Version, name, recipe.Area, (Phrase)$"The service {Phrase.From(name)} is running",
             new ProbeSpec("service.check", target, expect) { Name = "Service state and dependencies" })
         {
             Dependencies = [.. recipe.Dependencies.Where(included.Contains)],

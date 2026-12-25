@@ -41,10 +41,16 @@ public partial class MainWindow
     private static string ShortcutKeys(string labelKey) =>
         KsAll.FirstOrDefault(binding => binding.LabelKey == labelKey).Keys ?? "";
 
-    private void InitializeShortcuts()
+    // These two have no command of their own that writes their hint, so it is written again when the language changes.
+    private void LabelRailButtons()
     {
         ShortcutButton.ToolTip = KillerFamily.Layout.ShortcutHints.WithHint(Resource("Str_KS_ThisList"), "F1");
         SettingsButton.ToolTip = KillerFamily.Layout.ShortcutHints.WithHint(Resource("Str_Settings_Title"), "Ctrl+,");
+    }
+
+    private void InitializeShortcuts()
+    {
+        LabelRailButtons();
         RoutedUICommand[] destinations = [WorkbenchCommands.Overview, WorkbenchCommands.Tools, WorkbenchCommands.History];
         for (int index = 0; index < destinations.Length; index++)
         {

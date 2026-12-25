@@ -63,11 +63,16 @@ public partial class MainWindow
         string Shown(string detail) =>
             result.Kind is WorkflowKind.Profiles or WorkflowKind.BitLocker ? LocalizeBitLockerResultText(LocalizeProfileResultText(detail))
             : result.Kind == WorkflowKind.AppPackages ? LocalizePackageReviewText(detail) : detail;
-        // Most checks answer in English only. The window says so, or it looks as if a translation was forgotten.
-        if (LocaleManager.LanguageTag != "en-US" && table.Rows.Any(row => row.Detail.Length > 0 && Shown(row.Detail) == row.Detail))
-            host.Children.Add(Body(LocalizedText.Get("Str_Results_InEnglish"), 12, new Thickness(0, 0, 0, 6), "MutedTextBrush"));
+        NoteEnglish(host, table.Rows, Shown);
         host.Children.Add(BuildResultsTable(table.Rows, DisplayReportCheckName, Shown,
-            row => row.Repairs is [var repair] && Enum.TryParse<RepairKind>(repair, out var kind) ? Repairs.Plan(kind).Effects : null));
+            row => row.Repairs is [var repair] && Enum.TryParse<RepairKind>(repair, out var kind) ? LocalizedText.Of(Repairs.Plan(kind).Effects) : null));
+    }
+
+    // Many answers are there in English only. The window says so above them, or it looks as if a translation was forgotten.
+    private static void NoteEnglish(StackPanel host, IReadOnlyList<CheckResult> rows, Func<string, string> shown)
+    {
+        if (LocaleManager.LanguageTag != "en-US" && rows.Any(row => row.Detail.Length > 0 && LocalizedText.Of(shown(row.Detail)) == row.Detail))
+            host.Children.Add(Body(LocalizedText.Get("Str_Results_InEnglish"), 12, new Thickness(0, 0, 0, 6), "MutedTextBrush"));
     }
 
     // Fix asks once, in place: what will change, then Fix now or Cancel. Nothing runs until Fix now.
@@ -81,9 +86,10 @@ public partial class MainWindow
         {
             // Name the problem the way its row does; the engine's step title stays in the tooltip.
             var plan = Repairs.Plan(kind);
+            string repair = LocalizedText.Of(plan.Title);
             var owner = result.Checks.FirstOrDefault(check => check.EffectiveState == CheckState.Repairable && check.Repair == kind);
-            var line = Body("•  " + LocalizedText.Format("Str_Results_FixLine", owner is null ? plan.Title : DisplayReportCheckName(owner.Name)), 13, new Thickness(0, 0, 0, 4));
-            line.ToolTip = plan.Title + "\n\n" + plan.Effects;
+            var line = Body("•  " + LocalizedText.Format("Str_Results_FixLine", owner is null ? repair : DisplayReportCheckName(owner.Name)), 13, new Thickness(0, 0, 0, 4));
+            line.ToolTip = repair + "\n\n" + LocalizedText.Of(plan.Effects);
             body.Children.Add(line);
         }
         body.Children.Add(Body(LocalizedText.Get("Str_Results_ConfirmNote"), 12, new Thickness(0, 6, 0, 10), "MutedTextBrush"));

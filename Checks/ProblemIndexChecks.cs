@@ -44,10 +44,11 @@ internal static class ProblemIndexChecks
         foreach (var problem in problems.Symptoms) Require(!index.Like(problem).Contains(problem), problem.Id + " isn't like itself.");
         Require(index.Like(problems.Symptoms.Single(problem => problem.Id == "storage.usb-drive-not-mounting")).Any(found => found.Id == "perf.disk-100-percent"), "Two problems that look at the same service are alike, also from two areas.");
         // A problem's page lists its steps before anything runs, so a step says what it looks at and never sounds as if it would change something by itself.
+        string[] looking = ["Looks ", "Checks ", "Watches "];
         string[] silent = [.. problems.Symptoms.SelectMany(problem => WindowsProblems.Steps(problem, bench.Desk)).Where(step => !WindowsProblems.NeedsValue(step)).DistinctBy(step => step.Id)
-            .Where(step => WindowsProblems.About(step) is var about && !((about.StartsWith("Looks ", StringComparison.Ordinal) || about.StartsWith("Watches ", StringComparison.Ordinal)) && about.EndsWith('.'))).Select(step => step.Id)];
+            .Where(step => WindowsProblems.About(step) is var about && !(looking.Any(word => about.StartsWith(word, StringComparison.Ordinal)) && about.EndsWith('.'))).Select(step => step.Id)];
         Require(silent.Length == 0, "Every step says what it looks at. These don't: " + string.Join(" ", silent));
-        Same("The service's own name", "Looks whether the service Print Spooler runs. If it has stopped, KillerBench can start it.", WindowsProblems.About(bench.Desk.Recipe("printing.spooler") ?? throw new InvalidOperationException("There is no recipe for the print spooler.")));
+        Same("The service's own name", "Checks whether the service Print Spooler runs. If it has stopped, KillerBench can start it.", WindowsProblems.About(bench.Desk.Recipe("printing.spooler") ?? throw new InvalidOperationException("There is no recipe for the print spooler.")));
         // Every problem is in the area that its page stands in.
         foreach (var problem in problems.Symptoms) Require(index.In(WindowsBench.AreaOf(problem)).Contains(problem), problem.Id + " is in its area.");
     }

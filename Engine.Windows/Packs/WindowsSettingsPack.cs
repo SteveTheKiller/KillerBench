@@ -13,7 +13,7 @@ public static class WindowsSettingsPack
 
     public static RecipePack Build() => new(RecipePack.CurrentSchemaVersion, PackId, 1, WindowsPrimitiveLibrary.Platform, "Windows settings and boot state",
     [
-        new RecipeDefinition("power.fast-startup-disable", 1, "Disable Fast Startup", "Power",
+        new RecipeDefinition("power.fast-startup-disable", 1, "Turn off Fast Startup", "Power",
             "Fast Startup is turned off",
             new ProbeSpec("registry.value", Registry("HKLM", @"SYSTEM\CurrentControlSet\Control\Session Manager\Power", "HiberbootEnabled"), new ExpectSpec(
             [
@@ -29,11 +29,11 @@ public static class WindowsSettingsPack
             Risk = RecipeRisk.Persistent,
             RequiresElevation = true,
             RequiresExplicitOptions = true,
-            Limitations = "It counts from the next shutdown on. KillerBench checks the setting, not how the computer starts.",
+            Limitations = "It takes effect at the next shutdown. KillerBench checks the setting, not how the computer starts.",
             Rollback = new ActionSpec("registry.set-dword", new Dictionary<string, string>(Registry("HKLM", @"SYSTEM\CurrentControlSet\Control\Session Manager\Power", "HiberbootEnabled")) { ["value"] = "1" })
                 { Timeout = TimeSpan.FromSeconds(10), Effects = "Turns Fast Startup on again." }
         },
-        new RecipeDefinition("boot.safeboot-clear", 1, "Clear a stuck Safe Mode boot flag", "Windows",
+        new RecipeDefinition("boot.safeboot-clear", 1, "Stop starting in Safe Mode", "Windows",
             "Windows is no longer set to start in Safe Mode",
             new ProbeSpec("bcd.safeboot", new Dictionary<string, string>(), new ExpectSpec(
             [
@@ -43,13 +43,13 @@ public static class WindowsSettingsPack
             ])) { Name = "Safe Mode boot flag" })
         {
             Symptoms = ["boot.safe-mode-stuck"],
-            Action = new ActionSpec("bcd.safeboot-clear", new Dictionary<string, string>()) { Timeout = TimeSpan.FromSeconds(15), Effects = "Windows starts normally again from the next restart on. Nothing else about starting up changes.\nCommand: bcdedit /deletevalue {current} safeboot" },
+            Action = new ActionSpec("bcd.safeboot-clear", new Dictionary<string, string>()) { Timeout = TimeSpan.FromSeconds(15), Effects = "Windows starts normally again, beginning with the next restart. Nothing else about starting up changes.\nCommand: bcdedit /deletevalue {current} safeboot" },
             Risk = RecipeRisk.Persistent,
             RequiresElevation = true,
             MayRequireRestart = true,
             Limitations = "If Windows starts in Safe Mode again, the box Safe boot is still ticked in System Configuration (msconfig), on the tab Boot. Clear it there."
         },
-        new RecipeDefinition("profile.temporary-detect", 1, "Detect a temporary-profile registry backup entry", "Applications",
+        new RecipeDefinition("profile.temporary-detect", 1, "Temporary profile", "Applications",
             "Whether Windows has set an account's own profile aside",
             new ProbeSpec("registry.subkeys", new Dictionary<string, string> { ["hive"] = "HKLM", ["key"] = @"SOFTWARE\Microsoft\Windows NT\CurrentVersion\ProfileList" }, new ExpectSpec(
             [
@@ -61,7 +61,7 @@ public static class WindowsSettingsPack
             Symptoms = ["profile.temporary"],
             Limitations = "KillerBench only looks for that entry. It doesn't check whether the profile's folder or files are damaged, and it doesn't rename anything."
         },
-        new RecipeDefinition("shell.explorer-start", 1, "Start the Windows shell when it is not running", "Windows",
+        new RecipeDefinition("shell.explorer-start", 1, "Start the desktop and taskbar", "Windows",
             "Windows Explorer is running",
             new ProbeSpec("process.running", new Dictionary<string, string> { ["name"] = "explorer", ["scope"] = "current-session" }, new ExpectSpec(
             [
@@ -75,7 +75,7 @@ public static class WindowsSettingsPack
             Risk = RecipeRisk.Reversible,
             Limitations = "KillerBench only sees whether Windows Explorer runs, not whether it is frozen. If it is frozen, restart it instead."
         },
-        new RecipeDefinition("security.fips-policy-enable", 1, "Enable the FIPS algorithm policy", "Security",
+        new RecipeDefinition("security.fips-policy-enable", 1, "Turn on FIPS mode", "Security",
             "The FIPS policy is turned on",
             new ProbeSpec("registry.value", Registry("HKLM", Fips, "Enabled"), new ExpectSpec(
             [
@@ -106,7 +106,7 @@ public static class WindowsSettingsPack
             MayRequireRestart = true,
             Limitations = "Programs follow it only after they have been started again. KillerBench checks the setting, and your organization's rules can turn it off again."
         },
-        new RecipeDefinition("security.tpm-initialize", 1, "Prepare the TPM", "Security",
+        new RecipeDefinition("security.tpm-initialize", 1, "Set up the security chip (TPM)", "Security",
             "The TPM is ready",
             new ProbeSpec("tpm.status", new Dictionary<string, string>(), new ExpectSpec(
             [

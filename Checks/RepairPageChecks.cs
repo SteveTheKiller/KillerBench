@@ -85,7 +85,7 @@ internal static class RepairPageChecks
         ClickReport(window, "Fix it");
         Same("buttons", "Fix now, Cancel", Buttons(window));
         var choices = Choices(window);
-        Same("which one", "Disk 2, partition 1; Disk 3, partition 2", string.Join("; ", choices[0].Items.Cast<object>().Select(item => Text(item, "Label"))));
+        Same("which one", "Disk 2, partition 1; Disk 3, partition 2", string.Join("; ", choices[0].Items.Cast<object>().Select(item => item.ToString())));
         Expect(Find<TextBlock>(choices[0]).Any(text => text.IsVisible && text.Text == "Disk 2, partition 1"), "The closed list shows the name: " + string.Join("|", Find<TextBlock>(choices[0]).Select(text => text.Text)));
         Same("which letter", "G H", string.Join(" ", choices[1].Items.Cast<object>()));
         Same("what is chosen first", "0 0", choices[0].SelectedIndex + " " + choices[1].SelectedIndex);
@@ -135,7 +135,7 @@ internal static class RepairPageChecks
         string mtu = "1200";
         desk.Answer = (probe, _) => probe switch { "list.interfaces" => FakeDesk.Says("1", "Office VPN|IPv6|1200"), "netip.mtu" => FakeDesk.Says(mtu, mtu), _ => null };
         desk.Change = (_, values) => { mtu = "1400"; return new(true, true, ""); };
-        Open(window, "interface mtu", "Set an interface MTU");
+        Open(window, "mtu", "Set the packet size of a connection (MTU)");
         Start(window);
         Same("a single one needs no choice", "KillerBench can fix this for you.", Report(window).ElementAtOrDefault(1));
         ClickReport(window, "Fix it");
@@ -156,7 +156,7 @@ internal static class RepairPageChecks
     private static void Endings(MainWindow window, FakeDesk desk)
     {
         desk.Answer = (_, _) => FakeDesk.Says("Direct", "Direct access (no proxy server).");
-        Open(window, "winhttp proxy", "Reset the WinHTTP proxy");
+        Open(window, "reset the proxy", "Reset the proxy of Windows services");
         Start(window);
         Same("nothing to repair", "Nothing to repair here", Report(window).ElementAtOrDefault(0));
         Same("nothing to press", "Check again", Buttons(window));
@@ -164,7 +164,7 @@ internal static class RepairPageChecks
         bool cleared = false;
         desk.Answer = (_, _) => cleared ? new PrimitiveResult(true, null, "") : FakeDesk.Says("Minimal", "safeboot Minimal");
         desk.Change = (_, _) => { cleared = true; return new(true, true, "") { RestartRequired = true }; };
-        Open(window, "safe mode boot", "Clear a stuck Safe Mode boot flag");
+        Open(window, "in safe mode", "Stop starting in Safe Mode");
         Start(window);
         ClickReport(window, "Fix it");
         ClickReport(window, "Fix now");
@@ -175,7 +175,7 @@ internal static class RepairPageChecks
         // The command cleared the queue and then said that it couldn't. Nobody knows, and the window says so.
         desk.Answer = (_, _) => FakeDesk.Says("3", "3 files");
         desk.Change = (_, _) => new(true, false, "", "The spooler did not start again.");
-        Open(window, "print spool", "Clear the print spool");
+        Open(window, "waiting print", "Delete all waiting print jobs");
         Start(window);
         ClickReport(window, "Fix it");
         ClickReport(window, "Fix now");
@@ -184,7 +184,7 @@ internal static class RepairPageChecks
         Same("and it isn't started again", "Unfinished repairs, Check again", Buttons(window));
 
         desk.Answer = (_, _) => null;
-        Open(window, "disabled network adapter", "Enable a disabled network adapter");
+        Open(window, "turn on a network", "Turn on a network adapter");
         Start(window);
         Same("what can't be read isn't fine", "Could not determine", Report(window).ElementAtOrDefault(0));
         Same("and isn't offered", "Check again", Buttons(window));
@@ -195,7 +195,7 @@ internal static class RepairPageChecks
         int before = desk.Changed.Count;
         desk.Elevated = false;
         desk.Answer = (_, _) => FakeDesk.Says("1", "HiberbootEnabled 1");
-        Open(window, "fast startup", "Disable Fast Startup");
+        Open(window, "fast startup", "Turn off Fast Startup");
         Expect(Lines(window, "PageBody").Contains("Run KillerBench as administrator", StringComparison.Ordinal), "The page says that it needs an administrator.");
         Start(window);
         Same("it was found", "Repair available", Report(window).ElementAtOrDefault(0));
@@ -203,7 +203,7 @@ internal static class RepairPageChecks
         Same("without the rights it isn't offered", "Check again", Buttons(window));
         // Windows doesn't let this one be looked at without the rights either.
         desk.Answer = (_, _) => PrimitiveResult.Unavailable("Access is denied.");
-        Open(window, "fast startup", "Disable Fast Startup");
+        Open(window, "fast startup", "Turn off Fast Startup");
         Start(window);
         Same("it can't be told", "Could not determine", Report(window).ElementAtOrDefault(0));
         Expect(Report(window).ElementAtOrDefault(1)?.StartsWith("Run KillerBench as administrator", StringComparison.Ordinal) == true, "And the report says what would help: " + Report(window).ElementAtOrDefault(1));
@@ -229,9 +229,9 @@ internal static class RepairPageChecks
         desk.Answer = (_, _) => FakeDesk.Says("Clear", "It runs.");
         Open(window, "code 43", "A device shows a problem code");
         Start(window);
-        Expect(Buttons(window).Contains("Restart one device...", StringComparison.Ordinal), "A problem's report opens the repair that wants to be told which one: " + Buttons(window));
-        ClickReport(window, "Restart one device...");
-        Expect(Tab(window) is { Title: "Restart one device" } && !Named<UIElement>(window, "TerminalPanel").IsVisible, "And lands on its page.");
+        Expect(Buttons(window).Contains("Restart a device...", StringComparison.Ordinal), "A problem's report opens the repair that wants to be told which one: " + Buttons(window));
+        ClickReport(window, "Restart a device...");
+        Expect(Tab(window) is { Title: "Restart a device" } && !Named<UIElement>(window, "TerminalPanel").IsVisible, "And lands on its page.");
 
         desk.Answer = (_, _) => FakeDesk.Says("1", "HiberbootEnabled 1");
         int before = desk.Changed.Count;

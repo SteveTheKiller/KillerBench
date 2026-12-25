@@ -248,7 +248,7 @@ Symptom ids are lower-case dotted identifiers and match `WindowsSymptomCatalog` 
 | Symptom | Likely causes in order | Detect | Repair | Verify | Status |
 | --- | --- | --- | --- | --- | --- |
 | hardware.whea-errors | CPU, memory, PCIe faults | Hardware Errors workflow | Out: hardware | n/a | diag |
-| hardware.memory-suspect | ECC or random crashes | bcd.bootsequence probe (hardware.memory-diagnostic recipe) | Schedule Windows Memory Diagnostic (explicit option, restart) | Boot sequence names {memdiag} | pack |
+| hardware.memory-suspect | ECC or random crashes | bcd.bootsequence probe (hardware.memory-diagnostic recipe) | Test the memory at the next start (explicit option, restart) | Boot sequence names {memdiag} | pack |
 | hardware.unexpected-shutdowns | Power loss, thermal, bug check | Shutdown history | None automatic | n/a | diag |
 | hardware.driver-install-failed | SetupAPI failures | Driver Install History workflow | None automatic | n/a | diag |
 

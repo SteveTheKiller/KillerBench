@@ -59,14 +59,14 @@ internal static class WindowsRepairChecks
             "Healthy Ethernet: The adapter is on. | Problem Wi-Fi: The adapter is turned off.", "Wi-Fi {adapter=Wi-Fi}").ConfigureAwait(false);
         await List("network.wifi-power-saving", [("list.wireless", "WLAN|Enabled|Intel Wi-Fi 6E\nWi-Fi 2|Unreadable|USB adapter")],
             "Problem WLAN: Windows may turn this adapter off to save power, and then the connection drops after a pause or after sleep. | Incomplete Wi-Fi 2: The power saving of this adapter couldn't be read.", "WLAN {adapter=WLAN}").ConfigureAwait(false);
-        await List("network.wifi-power-saving", [("list.wireless", "")], "Information Wireless adapter power saving: This computer has no wireless adapter that is switched on.", "").ConfigureAwait(false);
+        await List("network.wifi-power-saving", [("list.wireless", "")], "Information Stop Wi-Fi from saving power: This computer has no wireless adapter that is switched on.", "").ConfigureAwait(false);
         await List("network.mtu-set", [("list.interfaces", "Ethernet|IPv4|1500\nOffice VPN|IPv6|1200")],
             "Information Ethernet, IPv4: The MTU is 1500 bytes. | Problem Office VPN, IPv6: The MTU is 1200 bytes. IPv6 and many VPNs need at least 1280.",
             // What has a fault can be picked first.
             "Office VPN, IPv6 {family=IPv6,interface=Office VPN}; Ethernet, IPv4 {family=IPv4,interface=Ethernet}").ConfigureAwait(false);
         await List("devices.restart-device", [("pnp.problem-devices", @"USB\VID_1234&PID_5678\ABC|USB|Error|USB scanner" + "\n" + @"ROOT\BAD NAME\0|System|Degraded|")],
             @"Problem USB scanner: Windows reports: Error. USB\VID_1234&PID_5678\ABC | Problem ROOT\BAD NAME\0: Windows reports: Degraded. ROOT\BAD NAME\0", @"USB scanner {instance=USB\VID_1234&PID_5678\ABC}").ConfigureAwait(false);
-        await List("devices.restart-device", [("pnp.problem-devices", "")], "Healthy Restart one device: No device reports a problem.", "").ConfigureAwait(false);
+        await List("devices.restart-device", [("pnp.problem-devices", "")], "Healthy Restart a device: No device reports a problem.", "").ConfigureAwait(false);
         await List("storage.assign-letter", [("volume.unlettered", Partitions), ("list.free-letters", "G\nH")],
             "Problem Disk 2, partition 1: 931.5 GB, NTFS, no drive letter. | Problem Disk 3, partition 2: 14.9 GB, exFAT, no drive letter.",
             "Disk 2, partition 1 {disk=2,fingerprint=0A1B2C3D4E5F,partition=1}; Disk 3, partition 2 {disk=3,fingerprint=AABBCCDDEEFF,partition=2}").ConfigureAwait(false);

@@ -321,7 +321,7 @@
                       </DataTemplate></ItemsControl.ItemTemplate>
                     </ItemsControl>
                   </StackPanel>
-                  <StackPanel x:Name="OverviewMapActions" Grid.Column="2" VerticalAlignment="Center" Margin="20,0,0,0"><Button x:Name="OverviewCheckButton" Content="{DynamicResource Str_Main_RunDiagnosis}" Click="OnOverviewCheck" Margin="0,0,0,8"/><Button x:Name="OverviewOpenCaptureButton" Content="{DynamicResource Str_OpenCapture}" Click="OnOpenCapture"/></StackPanel>
+                  <StackPanel x:Name="OverviewMapActions" Grid.Column="2" VerticalAlignment="Center" Margin="20,0,0,0"><Button x:Name="OverviewCheckButton" Content="{DynamicResource Str_Main_RunDiagnosis}" Click="OnOverviewCheck" Margin="0,0,0,8"/><Button x:Name="OverviewOpenCaptureButton" Content="{DynamicResource Str_OpenCapture}" AutomationProperties.Name="{DynamicResource Str_OpenCapture}" Click="OnOpenCapture"/></StackPanel>
                 </Grid>
                 </Border>
                 </Viewbox>
@@ -401,7 +401,7 @@
                 </StackPanel>
                 <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
                   <Button x:Name="OpenSavedWorkflowButton" Content="{DynamicResource Str_Advanced_OpenWorkflow}" Click="OnOpenWorkflowJournal" ToolTip="{DynamicResource Str_Advanced_OpenWorkflowTip}" Margin="0,0,8,0"/>
-                  <Button x:Name="HistoryOpenCaptureButton" Content="{DynamicResource Str_OpenCapture}" Click="OnOpenCapture"/>
+                  <Button x:Name="HistoryOpenCaptureButton" Content="{DynamicResource Str_OpenCapture}" AutomationProperties.Name="{DynamicResource Str_OpenCapture}" Click="OnOpenCapture"/>
                 </StackPanel>
               </Grid>
               <!-- Repairs that were cut off (OpenRepairsView.cs). Nothing stands here while none is open. -->
@@ -737,7 +737,7 @@
             <StackPanel x:Name="ProfileSettings" Visibility="Collapsed" Margin="0,0,0,6">
               <TextBlock Text="{DynamicResource Str_Profile_MinimumAge}"/>
               <Slider x:Name="ProfileAge" AutomationProperties.Name="{DynamicResource Str_Profile_MinimumAge}" Minimum="1" Maximum="3650" Value="90" TickFrequency="1" IsSnapToTickEnabled="True" Width="240" HorizontalAlignment="Left"/>
-              <TextBlock Text="{Binding ElementName=ProfileAge, Path=Value, StringFormat={}{0:0} days}"/>
+              <TextBlock x:Name="ProfileAgeText" Text="{Binding ElementName=ProfileAge, Path=Value, Converter={x:Static icons:EngineTextConverter.Instance}}"/>
               <CheckBox x:Name="ProfileDependencyCheck" Content="{DynamicResource Str_Profile_CheckDependencies}" IsChecked="True"/>
               <Expander x:Name="ProfileSelectionExpander" Header="{DynamicResource Str_Profile_SelectAfterReview}" Foreground="{DynamicResource TextBrush}">
                 <StackPanel>
@@ -1058,7 +1058,9 @@
             </StackPanel>
             <StackPanel x:Name="StorageSettings" Visibility="Collapsed" Margin="0,0,0,6">
               <TextBlock Text="{DynamicResource Str_Storage_Volume}"/>
-              <ComboBox x:Name="StorageVolumeChoice" AutomationProperties.Name="{DynamicResource Str_Storage_Volume}"/>
+              <ComboBox x:Name="StorageVolumeChoice" AutomationProperties.Name="{DynamicResource Str_Storage_Volume}">
+                <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Converter={x:Static icons:EngineTextConverter.Instance}}"/></DataTemplate></ComboBox.ItemTemplate>
+              </ComboBox>
               <TextBlock Text="{DynamicResource Str_Storage_Description}" TextWrapping="Wrap" Foreground="{DynamicResource MutedTextBrush}" Margin="0,4,0,0"/>
               <CheckBox x:Name="StorageRepairReview" Content="{DynamicResource Str_Storage_RepairReview}" Margin="0,8,0,4" AutomationProperties.Name="{DynamicResource Str_Storage_RepairReview}" Checked="OnStorageRepairConsentChanged" Unchecked="OnStorageRepairConsentChanged"/>
               <ComboBox x:Name="StorageRepairModeChoice" SelectedIndex="0" IsEnabled="{Binding IsChecked, ElementName=StorageRepairReview}" AutomationProperties.Name="{DynamicResource Str_Storage_RepairReview}" SelectionChanged="OnStorageRepairModeChanged">

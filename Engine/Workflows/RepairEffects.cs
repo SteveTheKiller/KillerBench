@@ -1,3 +1,6 @@
+using KillerBench.Engine.Core.Texts;
+using static KillerBench.Engine.Core.Texts.Wording;
+
 namespace KillerBench.Engine.Workflows;
 
 /// <summary>
@@ -8,9 +11,17 @@ internal static class RepairEffects
 {
     private const string NeverAlone = " It never runs by itself.";
 
-    public static string Of(RepairKind kind) => Service(kind) is { } service
-        ? "Starts the service " + service.Name + " and the services it needs. " + service.Then + " KillerBench changes no settings, and afterward it only checks that the service keeps running. " + service.Try
-        : Other(kind);
+    public static Phrase Of(RepairKind kind)
+    {
+        if (Service(kind) is { } service)
+            return $"Starts the service {Phrase.From(service.Name)} and the services it needs. {Phrase.From(service.Then)} KillerBench changes no settings, and afterward it only checks that the service keeps running. {Phrase.From(service.Try)}";
+        // The first sentence also stands alone, and the last one ends many of them. So each is translated once.
+        string all = Other(kind);
+        bool alone = all.EndsWith(NeverAlone, StringComparison.Ordinal);
+        if (alone) all = all[..^NeverAlone.Length];
+        string first = FirstSentence(all);
+        return Sentences(Phrase.From(first), first.Length < all.Length ? Phrase.From(all[(first.Length + 1)..]) : null, alone ? Phrase.From(NeverAlone[1..]) : null);
+    }
 
     /// <summary>A repair's name and what it is good for in a line or two, for a page that only lists it. Before anyone confirms it,
     /// <see cref="Of"/> says everything, also what can go wrong. Null for one that only checks.</summary>
@@ -18,7 +29,7 @@ internal static class RepairEffects
     {
         RepairKind.WmiProvider => null,
         RepairKind.DnsCache => (Repairs.Plan(kind).Title, "Windows forgets the names it has remembered, and looks up the one you entered again."),
-        _ => Service(kind) is { } service ? ("Start " + service.Name, service.Then) : (Repairs.Plan(kind).Title, FirstSentence(Other(kind)))
+        _ => (Repairs.Plan(kind).Title, Service(kind)?.Then ?? FirstSentence(Other(kind)))
     };
 
     private static string FirstSentence(string text) => text.IndexOf(". ", StringComparison.Ordinal) is > 0 and var end ? text[..(end + 1)] : text;
@@ -59,8 +70,8 @@ internal static class RepairEffects
         RepairKind.NetworkSetupService => ("Network Setup Service", "Windows can finish setting up a network adapter if that was still waiting.", "Look at the network connections to see whether it helped."),
         RepairKind.NetworkStoreInterfaceService => ("Network Store Interface", "Programs hear from Windows again when the network changes.", "Open a web page to see whether the connection works."),
         RepairKind.RemoteAccessConnectionManagerService => ("Remote Access Connection Manager", "VPN and dial-up connections can be made again. KillerBench doesn't start one.", "Connect the VPN again to see whether it works."),
-        RepairKind.FunctionDiscoveryProviderHostService => ("Function Discovery Provider Host", "Programs can find devices and computers in the network again.", "Open Network in File Explorer to see whether it works."),
-        RepairKind.FunctionDiscoveryResourcePublicationService => ("Function Discovery Resource Publication", "Other computers may see this one in the network, if network discovery is on and the firewall allows it.", "Look for this computer from another one to see whether it works."),
+        RepairKind.FunctionDiscoveryProviderHostService => ("Function Discovery Provider Host", "Programs can find devices and computers on the network again.", "Open Network in File Explorer to see whether it works."),
+        RepairKind.FunctionDiscoveryResourcePublicationService => ("Function Discovery Resource Publication", "Other computers may see this one on the network, if network discovery is on and the firewall allows it.", "Look for this computer from another one to see whether it works."),
         RepairKind.ServerService => ("Server", "Folders and printers that this computer shares can be reached by others right away, with the permissions they already have.", "Open a shared folder from another computer to see whether it works."),
 
         // Security, sign-in and remote access
@@ -149,7 +160,7 @@ internal static class RepairEffects
 
         // Network and time
         RepairKind.DnsCache => "Looks up the name you entered once more. If it still isn't found, Windows forgets all the names it has remembered and looks this one up again. Your network settings stay as they are.",
-        RepairKind.DhcpLease => "Asks the router for a new network address, for each connected adapter that has none or whose address has run out. The address and other network settings can change, and connections can break off. An address that you set by hand stays as it is.",
+        RepairKind.DhcpLease => "Asks the router for a new network address, for each connected adapter that has none or whose address has expired. The address and other network settings can change, and connections can break off. An address that you set by hand stays as it is.",
         RepairKind.FirewallProfiles => "You choose which firewall profiles to turn on: Domain, Private or Public. Only those that are off and aren't managed by your organization are turned on. The firewall rules stay as they are, so programs without a rule can lose their connection." + NeverAlone,
         RepairKind.TimeSynchronization => "Sets the clock from the time server that is already chosen, and starts the service Windows Time for that if it has to. The time can jump, and that can't be undone. Which server is used stays as it is.",
         RepairKind.TimeSourceConfiguration => "You choose where the clock gets its time from: your organization's domain or a time server that you name. Windows saves that and sets the clock right away. A source that your organization manages isn't changed. KillerBench can't tell whether the source you choose can be trusted." + NeverAlone,
@@ -169,8 +180,8 @@ internal static class RepairEffects
 
         // Drives and restore points
         RepairKind.StorageFileSystem => "You choose a drive with errors, and whether only the known ones are repaired or the whole drive is searched first. Programs can't use the drive meanwhile, so close files that are open on it. The drive that Windows runs from is repaired at the next restart. Back up what matters first, because this can't be undone." + NeverAlone,
-        RepairKind.VolumeOptimization => "You choose a built-in drive and how to optimize it: what Windows recommends, telling an SSD which room is free, or defragmenting. It can take long and keep the drive busy. Your files and the times that Windows has planned stay as they are." + NeverAlone,
-        RepairKind.SystemRestorePoint => "You enter a description, and Windows creates one restore point. Restore points that are already there stay, unless Windows needs their room. KillerBench can't tell whether going back to it would work." + NeverAlone,
+        RepairKind.VolumeOptimization => "You choose a built-in drive and how to optimize it: what Windows recommends, telling an SSD which space is free, or defragmenting. It can take long and keep the drive busy. Your files and the times that Windows has planned stay as they are." + NeverAlone,
+        RepairKind.SystemRestorePoint => "You enter a description, and Windows creates one restore point. Restore points that are already there stay, unless Windows needs their space. KillerBench can't tell whether going back to it would work." + NeverAlone,
         RepairKind.PreviousWindowsInstallationRemoval => "Removes the earlier version of Windows that is kept to go back to. After this you can't go back to it, and that can't be undone. Copy anything you still need from the folder Windows.old first. Windows may delete the rest of the files later. It only runs after you confirm it." + NeverAlone,
         RepairKind.SearchIndexRebuild => "Windows Search stops for a moment and starts again with an empty index. The old one is kept. Until the new one is complete, which can take hours, a search finds only part of your files. Which folders are searched stays as it is. It only runs after you confirm it." + NeverAlone,
 
@@ -184,7 +195,7 @@ internal static class RepairEffects
 
         // Programs and the event log
         RepairKind.OrcaCacheReset => "Moves the files that Outlook stores to work faster (its cache) aside, so that it builds new ones. Close Outlook first. Your mail, accounts and settings stay, and the old files are kept. It only runs after you confirm it." + NeverAlone,
-        RepairKind.EventChannelEnable => "You choose one of the logs that Windows keeps but doesn't write to, and it is turned on. Events are recorded from then on and take up some room. All other logs stay as they are, and one that your organization manages isn't changed." + NeverAlone,
+        RepairKind.EventChannelEnable => "You choose one of the logs that Windows keeps but doesn't write to, and it is turned on. Events are recorded from then on and take up some space. All other logs stay as they are, and one that your organization manages isn't changed." + NeverAlone,
         _ => throw new ArgumentOutOfRangeException(nameof(kind))
     };
 }

@@ -295,6 +295,8 @@ internal static class Program
             if (args is ["--only", "problem-search"]) return IsolatedDesktop.Run("--isolated-problem-search");
             if (args is ["--isolated-page-fill"]) return PageFillChecks.Run();
             if (args is ["--only", "page-fill"]) return IsolatedDesktop.Run("--isolated-page-fill");
+            if (args is ["--isolated-window-language"]) return WindowLanguageChecks.Run();
+            if (args is ["--only", "window-language"]) return IsolatedDesktop.Run("--isolated-window-language");
             if (args is ["--isolated-declutter"]) return DeclutterChecks.Run();
             if (args is ["--only", "declutter"]) return IsolatedDesktop.Run("--isolated-declutter");
             if (args is ["--isolated-page-colors"]) return PageColorChecks.Run();

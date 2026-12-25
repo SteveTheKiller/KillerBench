@@ -20,11 +20,11 @@ public partial class MainWindow
         PageBody.Children.Clear();
         if (Desk.Recipe(repair.Id) is not { Action: { } action } recipe) return;
         PageBody.Children.Add(Heading(LocalizedText.Get("Str_Results_ConfirmTitle"), 13));
-        PageBody.Children.Add(Body(action.Effects, 13, new Thickness(0, 0, 0, 14)));
+        PageBody.Children.Add(Body(LocalizedText.Of(action.Effects), 13, new Thickness(0, 0, 0, 14)));
         PageBody.Children.Add(Heading(LocalizedText.Get("Str_Repair_Steps"), 13));
         PageBody.Children.Add(Facts(RepairSteps(recipe)));
         PageBody.Children.Add(Heading(LocalizedText.Get("Str_Report_ScopeAndLimits"), 13));
-        PageBody.Children.Add(Body(recipe.Limitations, 13, new Thickness(0, 0, 0, 14)));
+        PageBody.Children.Add(Body(LocalizedText.Of(recipe.Limitations), 13, new Thickness(0, 0, 0, 14)));
         if (WrongStart(recipe) is not { } why) return;
         PageBody.Children.Add(Heading(LocalizedText.Get("Str_Report_NextStep"), 13));
         PageBody.Children.Add(Body(why, 13, new Thickness(0)));
@@ -146,15 +146,15 @@ public partial class MainWindow
         var values = look.Inputs.ToDictionary(input => input.Option, input => input.Default, StringComparer.Ordinal);
         void Ready() => now.IsEnabled = (look.Targets.Count == 0 || target is not null) && WindowsRepairs.Accepts(look, target, values);
 
-        if (target is not null) body.Children.Add(Body("•  " + target.Label, 13, new Thickness(0, 0, 0, 4)));
+        if (target is not null) body.Children.Add(Body("•  " + LocalizedText.Of(target.Label), 13, new Thickness(0, 0, 0, 4)));
         else if (look.Targets.Count > 1)
         {
             var about = Body("", 12, new Thickness(0, 0, 0, 10), "MutedTextBrush");
-            var which = new ComboBox { ItemsSource = look.Targets, MinWidth = 260, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 0, 0, 4) };
+            var which = new ComboBox { ItemsSource = look.Targets.Select(one => new ShownTarget(one)).ToArray(), MinWidth = 260, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 0, 0, 4) };
             which.SelectionChanged += (_, _) =>
             {
-                target = which.SelectedItem as RepairTarget;
-                about.Text = target?.Detail ?? "";
+                target = (which.SelectedItem as ShownTarget)?.Target;
+                about.Text = LocalizedText.Of(target?.Detail ?? "");
                 Ready();
             };
             // One with a fault is most likely the one. Where none has a fault, a person has to say which.
@@ -178,14 +178,20 @@ public partial class MainWindow
                 field = text;
             }
             field.Margin = new Thickness(0, 0, 0, 10);
-            AddLabeled(body, input.Label, field);
+            AddLabeled(body, LocalizedText.Of(input.Label), field);
         }
-        body.Children.Add(Body(look.Recipe.Action?.Effects ?? "", 13, new Thickness(0, 0, 0, 4)));
+        body.Children.Add(Body(LocalizedText.Of(look.Recipe.Action?.Effects ?? ""), 13, new Thickness(0, 0, 0, 4)));
         body.Children.Add(Body(LocalizedText.Get("Str_Results_ConfirmNote"), 12, new Thickness(0, 6, 0, 10), "MutedTextBrush"));
 
         now.Click += async (_, _) => await RunRepairFromReportAsync(look, fix: true, target, new Dictionary<string, string>(values, StringComparer.Ordinal));
         AddConfirmButtons(confirm, actions, body, now);
         Ready();
+    }
+
+    /// <summary>What a repair can be pointed at, as the list shows it.</summary>
+    private sealed record ShownTarget(RepairTarget Target)
+    {
+        public override string ToString() => LocalizedText.Of(Target.Label);
     }
 
     private static void AddLabeled(StackPanel body, string label, FrameworkElement field)

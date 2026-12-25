@@ -375,7 +375,7 @@ public partial class MainWindow
         // The timers are named one by one, as they are chosen on the page.
         string chosen = plan.Kind == RepairKind.PowerTimers
             ? "\n\n" + string.Join("\n", new[] { DebloatSleepAc, DebloatSleepDc, DebloatDisplayAc, DebloatDisplayDc }.Select(timer => timer.Text)) : "";
-        var question = new Controls.ConfirmDialog(plan.Title, plan.Effects + chosen, Controls.LocalizedText.Get("Str_Results_FixNow")) { Owner = this };
+        var question = new Controls.ConfirmDialog(Controls.LocalizedText.Of(plan.Title), Controls.LocalizedText.Of(plan.Effects) + chosen, Controls.LocalizedText.Get("Str_Results_FixNow")) { Owner = this };
         question.ShowDialog();
         return question.Confirmed;
     }

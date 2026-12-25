@@ -12,7 +12,7 @@ public static class WindowsNetworkPack
 
     public static RecipePack Build() => new(RecipePack.CurrentSchemaVersion, PackId, 1, WindowsPrimitiveLibrary.Platform, "Windows network adapters",
     [
-        new RecipeDefinition("network.disabled-adapters", 1, "Disabled physical network adapters", "Network",
+        new RecipeDefinition("network.disabled-adapters", 1, "Network adapters that are turned off", "Network",
             "Whether each network adapter is turned on, not whether it connects",
             new ProbeSpec("netadapter.disabled-physical", new Dictionary<string, string>(), new ExpectSpec(
             [
@@ -23,7 +23,7 @@ public static class WindowsNetworkPack
             Symptoms = ["network.adapter-missing"],
             Limitations = "An adapter can be turned off on purpose, so KillerBench only turns one on when you choose it."
         },
-        new RecipeDefinition("network.adapter-enable", 1, "Enable a disabled network adapter", "Network",
+        new RecipeDefinition("network.adapter-enable", 1, "Turn on a network adapter", "Network",
             "The adapter is turned on",
             new ProbeSpec("netadapter.admin-status", AdapterTarget, new ExpectSpec(
             [
@@ -41,7 +41,7 @@ public static class WindowsNetworkPack
             RequiresExplicitOptions = true,
             Limitations = "KillerBench only checks that the adapter is on. Whether it connects can also depend on its driver, the cable or the Wi-Fi network."
         },
-        new RecipeDefinition("network.wifi-power-saving", 1, "Wireless adapter power saving", "Network",
+        new RecipeDefinition("network.wifi-power-saving", 1, "Stop Wi-Fi from saving power", "Network",
             "Windows keeps the adapter powered",
             new ProbeSpec("netadapter.power-saving", AdapterTarget, new ExpectSpec(
             [
@@ -60,7 +60,7 @@ public static class WindowsNetworkPack
             RequiresExplicitOptions = true,
             Limitations = "Wi-Fi can also drop because of the driver, the router or the distance to it, and KillerBench doesn't check those."
         },
-        new RecipeDefinition("network.winhttp-proxy-reset", 1, "Reset the WinHTTP proxy", "Network",
+        new RecipeDefinition("network.winhttp-proxy-reset", 1, "Reset the proxy of Windows services", "Network",
             "Windows services connect without a proxy server",
             new ProbeSpec("winhttp.proxy", new Dictionary<string, string>(), new ExpectSpec(
             [

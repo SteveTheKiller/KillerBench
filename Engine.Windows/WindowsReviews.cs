@@ -35,14 +35,14 @@ public static class WindowsReviews
                 var (targets, unreadable) = await WindowsRepairs.EverythingAsync(recipe, desk, token).ConfigureAwait(false);
                 var fits = targets.SelectMany(target => WindowsRepairs.Fillings(recipe, target).Select(values => (target.Label, Values: values))).FirstOrDefault(pair => Fits(recipe, pair.Values, identity));
                 if (fits.Values is null)
-                    return Row(CheckStatus.Incomplete, unreadable is null ? "What this repair was working on isn't on this computer anymore, or it has another name now. Look at it yourself before you close the record."
-                        : "What this repair was working on can't be told, because this list couldn't be read: " + unreadable);
+                    return Row(CheckStatus.Incomplete, unreadable is null ? (Phrase)$"What this repair was working on isn't on this computer anymore, or it has another name now. Look at it yourself before you close the record."
+                        : (Phrase)$"What this repair was working on can't be told, because this list couldn't be read: {Phrase.From(unreadable)}");
                 label = fits.Label;
                 values = fits.Values;
                 result = await review.CheckAsync(open, values, token).ConfigureAwait(false);
             }
             if (result.Now is not { } now) return Row(CheckStatus.Incomplete, result.Detail);
-            if (now.Outcome == RecipeRunOutcome.Canceled) return Row(CheckStatus.Incomplete, "Stopped. Nothing was changed.");
+            if (now.Outcome == RecipeRunOutcome.Canceled) return Row(CheckStatus.Incomplete, (Phrase)$"Stopped. Nothing was changed.");
             if (now.EffectiveOutcome == RecipeRunOutcome.Repaired) return Row(CheckStatus.Healthy, now.Detail) with { Confirmed = true };
             // While it waits for a restart, what is seen now can still change.
             if (open.State == OpenRepairState.WaitsForRestart || recipe is null) return Row(CheckStatus.Incomplete, now.Detail);
@@ -60,7 +60,7 @@ public static class WindowsReviews
                 return WindowsProblems.Row(look, await new RecipeRunner(desk.Library, desk.OpenJournal("review"), desk.Store).RunAsync(look, new() { Elevated = desk.Elevated(), Options = values }, token).ConfigureAwait(false));
             }
         }
-        catch (OperationCanceledException) when (token.IsCancellationRequested) { return Row(CheckStatus.Incomplete, "Stopped. Nothing was changed."); }
+        catch (OperationCanceledException) when (token.IsCancellationRequested) { return Row(CheckStatus.Incomplete, (Phrase)$"Stopped. Nothing was changed."); }
 
         RepairRecheck Row(CheckStatus status, string detail) => new(open, new(open.Id, recipe?.Area ?? "", label, status, detail), false);
     }

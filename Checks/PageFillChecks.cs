@@ -89,7 +89,7 @@ internal static class PageFillChecks
         Open(window, "no internet", "No Internet access");
         Fills(window, "A problem with several steps", "PageScroll", "PageMore");
         string page = Lines(window, "PageBody");
-        Expect(page.Contains("Looks whether the service DHCP Client runs.", StringComparison.Ordinal), "Each step says what it looks at: " + page);
+        Expect(page.Contains("Checks whether the service DHCP Client runs.", StringComparison.Ordinal), "Each step says what it looks at: " + page);
         Expect(page.Contains("If nothing turns up\n", StringComparison.Ordinal) && page.Contains("the check Network looks at", StringComparison.Ordinal), "And the page says where it goes on if that finds nothing: " + page);
         Same("the first group of a problem", "Checks that go further", Groups(window, "PageMore")[0].Title);
         // Another theme has other letters, so it is fitted again.

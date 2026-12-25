@@ -18,6 +18,8 @@ public partial class MainWindow
     /// <summary>What a page came to. Key is the tab it belongs to.</summary>
     private sealed record PageReport(string Key, string Title, ScanResult Scan)
     {
+        /// <summary>The title in the window's language. What is saved keeps the English one.</summary>
+        public string ShownTitle => LocalizedText.Of(Title);
         public Symptom? Problem { get; init; }
         public RepairLook? Repair { get; init; }
         /// <summary>Repairs that first want to be told what to repair, so nothing was looked at for them.</summary>
@@ -80,7 +82,7 @@ public partial class MainWindow
         if (OnToolsPage && checkTabs.FirstOrDefault(tab => tab.Key == report.Key) is { } own) CheckTabs.SelectedItem = own;
         RenderPageReport(report);
         SetOutputView();
-        Report(() => report.Title + ": " + PageVerdict(report).Headline);
+        Report(() => report.ShownTitle + ": " + PageVerdict(report).Headline);
         SetScanLight(report.Repair is { } look ? RepairLight(look) : report.Table.Verdict switch { ResultsVerdict.Problems => "attention", ResultsVerdict.Incomplete => "incomplete", _ => "ready" }, () => PageVerdict(report).Headline);
     }
 
@@ -117,33 +119,37 @@ public partial class MainWindow
         ShowReportMore(report);
         var host = new StackPanel();
         ReportContent.Children.Add(host);
-        AddVerdict(host, PageVerdict(report), report.Title, report.Scan.StartedUtc);
+        AddVerdict(host, PageVerdict(report), report.ShownTitle, report.Scan.StartedUtc);
         var actions = new WrapPanel { Margin = new Thickness(0, 4, 0, 12) };
         if (report.Problem is { } problem)
             foreach (var button in ProblemButtons(report, problem)) actions.Children.Add(button);
         if (report.Repair is { } look) AddRepairActions(host, actions, look);
         foreach (var button in actions.Children.OfType<Button>()) button.Margin = new Thickness(0, 0, 8, 6);
         if (actions.Children.Count > 0) host.Children.Add(actions);
-        if (report.Scan.Checks.Count > 0) host.Children.Add(BuildResultsTable(report.Table.Rows, name => name, detail => detail));
+        if (report.Scan.Checks.Count > 0)
+        {
+            NoteEnglish(host, report.Table.Rows, detail => detail);
+            host.Children.Add(BuildResultsTable(report.Table.Rows, name => name, detail => detail));
+        }
         if (string.IsNullOrWhiteSpace(report.Advice)) return;
         host.Children.Add(Heading(LocalizedText.Get("Str_Report_NextStep"), 13));
-        host.Children.Add(Body(report.Advice, 13, new Thickness(0, 0, 0, 12)));
+        host.Children.Add(Body(LocalizedText.Of(report.Advice), 13, new Thickness(0, 0, 0, 12)));
     }
 
     private (string Headline, string Explain, string Tone) PageVerdict(PageReport report)
     {
-        if (report.Repair is { } look) return RepairVerdict(look, report.Title);
+        if (report.Repair is { } look) return RepairVerdict(look, report.ShownTitle);
         var table = report.Table;
         // Somebody has this problem, so "everything checked out" would be the wrong thing to say to them.
         return report.Problem is not null && table.Verdict == ResultsVerdict.AllGood
             ? (LocalizedText.Get("Str_Problem_NoCause"), LocalizedText.Get("Str_Problem_NoCauseDetail"), "StatusClearTextBrush")
-            : VerdictWords(table, table.Rows.Count(row => row.CanFix), report.Title);
+            : VerdictWords(table, table.Rows.Count(row => row.CanFix), report.ShownTitle);
     }
 
-    private SessionEntry PageEntry(TextEvidence source, PageReport report) => new(source, report.Title + " · " + report.Scan.StartedUtc.ToLocalTime().ToString("t"))
+    private SessionEntry PageEntry(TextEvidence source, PageReport report) => new(source, report.ShownTitle + " · " + report.Scan.StartedUtc.ToLocalTime().ToString("t"))
     {
         Summary = PageVerdict(report).Headline,
-        Checks = report.Table.Rows.Select(row => HistoryRow(row.Title, row.Status switch
+        Checks = report.Table.Rows.Select(row => HistoryRow(LocalizedText.Of(row.Title), row.Status switch
         {
             CheckStatus.Problem => row.CanFix ? CheckState.Repairable : CheckState.Attention,
             CheckStatus.Incomplete => CheckState.Unknown,

@@ -53,5 +53,6 @@
   <Import Project="Texts\Texts.targets" />
   <ItemGroup>
     <EngineText Include="Texts\Core\*.json" Exclude="Texts\Core\en-US.json" Part="Core" />
+    <EngineText Include="Texts\Windows\*.json" Exclude="Texts\Windows\en-US.json" Part="Windows" />
   </ItemGroup>
 </Project>

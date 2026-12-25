@@ -23,9 +23,9 @@ public sealed class WindowsTpmStatusProbe : IProbePrimitive
         if (parts.Length != 4 || parts.Any(p => p is not ("True" or "False"))) return PrimitiveResult.Unavailable("TPM status output was not recognized.");
         bool present = parts[0] == "True", ready = parts[1] == "True";
         string raw = "present=" + parts[0] + ";ready=" + parts[1] + ";enabled=" + parts[2] + ";owned=" + parts[3];
-        return !present ? new PrimitiveResult(true, "Absent", raw) { Detail = "No TPM is visible to Windows. It may be missing or turned off in the firmware settings." }
-            : ready ? new PrimitiveResult(true, "Ready", raw) { Detail = "The security chip (TPM) is ready for BitLocker and Windows Hello." }
-            : new PrimitiveResult(true, "NotReady", raw) { Detail = "The TPM is present but not ready. Windows can usually provision it without clearing it." };
+        return !present ? new PrimitiveResult(true, "Absent", raw) { Detail = (Phrase)$"Windows sees no security chip (TPM). It may be missing, or turned off in the settings of the computer's firmware (BIOS or UEFI)." }
+            : ready ? new PrimitiveResult(true, "Ready", raw) { Detail = (Phrase)$"The security chip (TPM) is ready for BitLocker and Windows Hello." }
+            : new PrimitiveResult(true, "NotReady", raw) { Detail = (Phrase)$"The security chip (TPM) is there, but it isn't set up yet. Windows can usually do that without clearing it." };
     });
 }
 
@@ -55,11 +55,11 @@ public sealed class WindowsTpmInitializeAction : IActionPrimitive
         if (result.ExitCode != 0) return MutationBoundary.Failed(result, raw, "Initialize-Tpm failed: " + result.Error.Trim());
         string text = MutationBoundary.Output(result);
         if (text == "AlreadyReady") return new ActionResult(false, true, raw, "The TPM was already ready; nothing changed.");
-        if (text == "Absent") return new ActionResult(false, false, raw, "No TPM is visible to Windows. Turn it on in the firmware settings.");
+        if (text == "Absent") return new ActionResult(false, false, raw, (Phrase)$"Windows sees no security chip (TPM). It may be missing, or turned off in the settings of the computer's firmware (BIOS or UEFI).");
         var parts = text.Split('|');
         if (parts.Length != 5 || parts.Any(p => p is not ("True" or "False"))) return new ActionResult(true, false, raw, "Initialize-Tpm output was not recognized.");
-        if (parts[3] == "True") return new ActionResult(true, false, raw, "The TPM needs to be cleared before it can be used. KillerBench does not clear a TPM because that destroys keys held by BitLocker, Windows Hello and other software.");
-        if (parts[4] == "True") return new ActionResult(true, false, raw, "The TPM needs a physical-presence confirmation at boot. Confirm it in the firmware settings, then check again.");
+        if (parts[3] == "True") return new ActionResult(true, false, raw, (Phrase)$"The security chip (TPM) has to be cleared before it can be used. KillerBench doesn't do that, because it destroys the keys of BitLocker, Windows Hello and other programs.");
+        if (parts[4] == "True") return new ActionResult(true, false, raw, (Phrase)$"The security chip (TPM) needs somebody to confirm this when the computer starts. Confirm it there or in the settings of the firmware (BIOS or UEFI), then look again.");
         bool restart = parts[1] == "True" || parts[2] == "True";
         return new ActionResult(true, parts[0] == "True" || restart, raw, parts[0] == "True" || restart ? null : "Initialize-Tpm finished but the TPM is not ready.") { RestartRequired = restart };
     }

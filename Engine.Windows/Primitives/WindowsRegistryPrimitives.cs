@@ -16,6 +16,8 @@ public static class WindowsRegistryPrimitives
             ? new(true, false, "", "The registry write was sent but could not be confirmed: " + exception.Message + " Check the current value before retrying.")
             : new(false, false, "", "Registry value could not be written: " + exception.Message);
 
+    internal static Phrase NoPlace => $"Windows has no place for this setting yet (its registry key is missing), and KillerBench doesn't create one.";
+
     public const string KeyPattern = @"[A-Za-z0-9_][A-Za-z0-9_\\ .{}()-]{0,255}";
     public const string NamePattern = @"[A-Za-z0-9_ .(){}-]{1,255}";
 
@@ -77,14 +79,14 @@ public sealed class WindowsRegistryValueProbe : IProbePrimitive
         using (key)
         {
             string name = parameters["name"];
-            if (key is null) return Task.FromResult(new PrimitiveResult(true, null, "key absent") { Detail = "The registry key does not exist." });
+            if (key is null) return Task.FromResult(new PrimitiveResult(true, null, "key absent") { Detail = (Phrase)$"This setting isn't in the registry." });
             try
             {
                 object? data = key.GetValue(name, null, RegistryValueOptions.DoNotExpandEnvironmentNames);
-                if (data is null) return Task.FromResult(new PrimitiveResult(true, null, "value absent") { Detail = "The registry value does not exist." });
+                if (data is null) return Task.FromResult(new PrimitiveResult(true, null, "value absent") { Detail = (Phrase)$"This setting isn't in the registry." });
                 var kind = key.GetValueKind(name);
                 string? rendered = WindowsRegistryPrimitives.Render(data, kind);
-                return Task.FromResult(new PrimitiveResult(true, rendered, kind + ": " + rendered) { Detail = name + " is set to " + rendered + "." });
+                return Task.FromResult(new PrimitiveResult(true, rendered, kind + ": " + rendered) { Detail = (Phrase)$"{Exact(name)} is set to {Exact(rendered ?? "")}." });
             }
             catch (Exception exception) when (exception is System.Security.SecurityException or UnauthorizedAccessException or IOException)
             {
@@ -109,13 +111,13 @@ public sealed class WindowsRegistrySubkeysProbe : IProbePrimitive
         if (!WindowsRegistryPrimitives.TryOpen(parameters, false, out var key, out string error)) return Task.FromResult(PrimitiveResult.Unavailable(error));
         using (key)
         {
-            if (key is null) return Task.FromResult(new PrimitiveResult(true, null, "key absent") { Detail = "The registry key does not exist." });
+            if (key is null) return Task.FromResult(new PrimitiveResult(true, null, "key absent") { Detail = (Phrase)$"This place isn't in the registry." });
             try
             {
                 var names = key.GetSubKeyNames();
                 if (names.Length > 4096) return Task.FromResult(new PrimitiveResult(false, null, names.Length + " subkeys", "Too many subkeys to retain.") { Truncated = true });
                 string joined = string.Join(";", names.Order(StringComparer.OrdinalIgnoreCase));
-                return Task.FromResult(new PrimitiveResult(true, joined, joined) { Detail = names.Length + " subkey(s)." });
+                return Task.FromResult(new PrimitiveResult(true, joined, joined) { Detail = (Phrase)$"Entries in this place of the registry: {names.Length}." });
             }
             catch (Exception exception) when (exception is System.Security.SecurityException or UnauthorizedAccessException or IOException)
             {
@@ -147,7 +149,7 @@ public sealed class WindowsRegistrySetDwordAction : IActionPrimitive
         if (!WindowsRegistryPrimitives.TryOpen(parameters, true, out var key, out string error)) return Task.FromResult(new ActionResult(false, false, "", error));
         using (key)
         {
-            if (key is null) return Task.FromResult(new ActionResult(false, false, "", "Windows has no place for this setting yet (its registry key is missing), and KillerBench doesn't create one."));
+            if (key is null) return Task.FromResult(new ActionResult(false, false, "", WindowsRegistryPrimitives.NoPlace));
             string name = parameters["name"];
             bool attempted = false, wrote = false;
             try
@@ -197,7 +199,7 @@ public sealed class WindowsRegistrySetStringAction : IActionPrimitive
         if (!WindowsRegistryPrimitives.TryOpen(parameters, true, out var key, out string error)) return Task.FromResult(new ActionResult(false, false, "", error));
         using (key)
         {
-            if (key is null) return Task.FromResult(new ActionResult(false, false, "", "Windows has no place for this setting yet (its registry key is missing), and KillerBench doesn't create one."));
+            if (key is null) return Task.FromResult(new ActionResult(false, false, "", WindowsRegistryPrimitives.NoPlace));
             string name = parameters["name"];
             bool attempted = false, wrote = false;
             try

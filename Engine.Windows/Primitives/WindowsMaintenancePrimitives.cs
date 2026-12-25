@@ -51,10 +51,10 @@ public sealed class WindowsFileCountProbe : IProbePrimitive
         try
         {
             using var source = MaintenanceDirectoryScope.Open(sourceAnchor(folder, target.Path), target.Path);
-            if (!source.Exists) return Task.FromResult(new PrimitiveResult(true, "0", "absent: " + target.Path) { Detail = "The folder does not exist." });
+            if (!source.Exists) return Task.FromResult(new PrimitiveResult(true, "0", "absent: " + target.Path) { Detail = (Phrase)$"The folder doesn't exist." });
             int count = source.EnumerateFiles(target.Filter).Take(10001).Count();
             if (count > 10000) return Task.FromResult(new PrimitiveResult(false, null, target.Path, "More than 10,000 files; not counted.") { Truncated = true });
-            return Task.FromResult(new PrimitiveResult(true, count.ToString(CultureInfo.InvariantCulture), target.Path) { Detail = count + " file(s) in " + target.Path + "." });
+            return Task.FromResult(new PrimitiveResult(true, count.ToString(CultureInfo.InvariantCulture), target.Path) { Detail = Plural(count, $"There is one file in {Exact(target.Path)}.", $"There are {count} files in {Exact(target.Path)}.") });
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or System.Security.SecurityException)
         {
@@ -333,7 +333,7 @@ public sealed class WindowsInterfaceMtuProbe : IProbePrimitive
 
     public static PrimitiveResult Interpret(ToolResult result) => WindowsNetAdapterPrimitives.Lines(result, "Get-NetIPInterface", lines =>
         lines.Length == 1 && int.TryParse(lines[0], NumberStyles.None, CultureInfo.InvariantCulture, out int mtu) && mtu is >= 68 and <= 65535
-            ? new PrimitiveResult(true, mtu.ToString(CultureInfo.InvariantCulture), lines[0]) { Detail = "The interface MTU is " + mtu + " bytes." }
+            ? new PrimitiveResult(true, mtu.ToString(CultureInfo.InvariantCulture), lines[0]) { Detail = (Phrase)$"The MTU is {Exact(mtu.ToString(CultureInfo.InvariantCulture))} bytes." }
             : PrimitiveResult.Unavailable("MTU output was not recognized."));
 }
 
@@ -436,10 +436,10 @@ public sealed partial class WindowsWakeTimersProbe : IProbePrimitive
         if (result.TimedOut) return new PrimitiveResult(false, null, raw, "powercfg timed out.") { TimedOut = true };
         if (result.ExitCode != 0) return PrimitiveResult.Unavailable("powercfg exited with " + result.ExitCode + "; administrator access is required.");
         if (NoWakeTimersPattern().IsMatch(result.Output))
-            return new PrimitiveResult(true, "0", raw) { Detail = "Nothing is set to wake the computer from sleep." };
+            return new PrimitiveResult(true, "0", raw) { Detail = (Phrase)$"Nothing is set to wake the computer from sleep." };
         var owners = WakeTimerOwnerPattern().Matches(result.Output);
         if (owners.Count == 0) return PrimitiveResult.Unavailable("powercfg output was not recognized.");
         return new PrimitiveResult(true, owners.Count.ToString(CultureInfo.InvariantCulture), string.Join("\n", owners.Select(match => match.Groups[1].Value)))
-        { Detail = "Things that can wake the computer from sleep: " + owners.Count + "." };
+        { Detail = (Phrase)$"Things that can wake the computer from sleep: {owners.Count}." };
     }
 }

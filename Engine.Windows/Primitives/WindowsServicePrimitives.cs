@@ -82,11 +82,14 @@ public sealed class WindowsServiceRunningProbe : IProbePrimitive
         if (result.TimedOut) return new PrimitiveResult(false, null, raw, "Service observation timed out.") { TimedOut = true };
         if (result.Truncated) return new PrimitiveResult(false, null, raw, "Service observation output was truncated.") { Truncated = true };
         if (result.ExitCode == 0 && ServiceRecovery.MatchesService(result, service) && ServiceRecovery.State(result) == 4)
-            return new PrimitiveResult(true, "Running", raw) { Detail = "The " + service + " service is running." };
+            return new PrimitiveResult(true, "Running", raw) { Detail = (Phrase)$"The service {ShownName(service)} is running." };
         if (ServiceRecovery.MatchesService(result with { ExitCode = 0, Error = "" }, service) && ServiceRecovery.State(result with { ExitCode = 0, Error = "" }) is { } state)
-            return new PrimitiveResult(true, state == 4 ? "NotStable" : "NotRunning", raw) { Detail = "The " + service + (state == 4 ? " service doesn't stay running." : " service isn't running.") };
+            return new PrimitiveResult(true, state == 4 ? "NotStable" : "NotRunning", raw) { Detail = state == 4 ? (Phrase)$"The service {ShownName(service)} doesn't stay running." : (Phrase)$"The service {ShownName(service)} isn't running." };
         return PrimitiveResult.Unavailable(string.IsNullOrWhiteSpace(result.Error) ? "Service state could not be recognized." : result.Error.Trim());
     }
+
+    /// <summary>What Windows calls the service where a person sees it, such as Print Spooler for Spooler.</summary>
+    private static Phrase ShownName(string service) => WindowsServicePrimitives.ResolveKind(service) is { } kind && Repairs.ServiceName(kind) is { } name ? Phrase.From(name) : Exact(service);
 }
 
 /// <summary>Starts one supported service through the Engine's guarded start path, which rechecks eligibility and executable registration immediately before dispatch.</summary>

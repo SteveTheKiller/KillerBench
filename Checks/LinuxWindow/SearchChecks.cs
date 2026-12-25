@@ -46,7 +46,7 @@ internal static class SearchChecks
         Same("No sound", Tab(real).Title, "the open tab");
         Same("No sound, Devices", real.Named<TextBlock>("CategoryTitle").Text + ", " + real.Named<TextBlock>("CategoryDescription").Text, "the heading and the area under it");
         Contains(Page(real), "Nothing plays, or the sound settings show no device.", "the problem's sentence");
-        Contains(Page(real), "\nSound\nLooks where the sound goes and whether it is muted.", "the checks it looks at, each with its sentence");
+        Contains(Page(real), "\nSound\nChecks where the sound goes and whether it is muted.", "the checks it looks at, each with its sentence");
         real.Shoot("22-problem");
         real.Click(real.Named<Button>("MainGo"));
         await Report(real);

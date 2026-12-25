@@ -157,7 +157,7 @@ internal static class ProblemSearchChecks
         var history = Named<ListBox>(window, "SessionHistory");
         var entry = history.Items.Cast<object>().LastOrDefault();
         Expect(entry is not null && Text(entry, "Label").StartsWith("No Internet access · ", StringComparison.Ordinal) && Text(entry, "Summary") == "2 problems found", "History lists it with what came out: " + entry);
-        Same("with every step", "Repairable IP Helper availability|Attention DNS Client availability", string.Join("|", ((System.Collections.IEnumerable?)entry?.GetType().GetProperty("Checks", Any)?.GetValue(entry) ?? Array.Empty<object>())
+        Same("with every step", "Repairable IP Helper|Attention DNS Client", string.Join("|", ((System.Collections.IEnumerable?)entry?.GetType().GetProperty("Checks", Any)?.GetValue(entry) ?? Array.Empty<object>())
             .Cast<object>().Select(check => Text(check, "State") + " " + Text(check, "Name")).Take(2)));
         var picker = Invoke(window, "CreateExportPicker") as KillerBench.Controls.FileDialog;
         Expect(picker?.Filter.Contains("*.html", StringComparison.Ordinal) == true && picker.Filter.Contains("*.txt", StringComparison.Ordinal) && !picker.Filter.Contains("*.json", StringComparison.Ordinal), "It can be saved as a page and as text: " + picker?.Filter);
@@ -214,7 +214,7 @@ internal static class ProblemSearchChecks
     {
         Open(window, "clock is wrong", "Clock is wrong");
         Expect(!Named<Button>(window, "MainGo").IsVisible, "There is nothing to start where nothing can be checked.");
-        Expect(Lines(window, "PageBody").Contains("its small battery is empty", StringComparison.Ordinal), "The advice is on the page.");
+        Expect(Lines(window, "PageBody").Contains("the small battery inside it is dead", StringComparison.Ordinal), "The advice is on the page.");
         Click(Find<Button>(Named<Panel>(window, "PageMore")).First());
         Pump(150);
         Expect(Tab(window) is { Workflow.Kind: WorkflowKind.TimeService }, "Its first card opens the check that the advice names.");

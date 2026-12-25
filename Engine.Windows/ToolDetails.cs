@@ -26,7 +26,7 @@ internal static class ToolDetails
             new("Update sharing", "Whether updates also come from other computers and go on to them."),
             new("Online speech", "Whether what you say may go to Microsoft to be turned into text."),
             new("Web search", "Whether the search of Windows also looks on the internet."),
-            new("Network privacy", "Whether Windows tests the internet connection, and how it asks for other computers in the network.")
+            new("Network privacy", "Whether Windows tests the internet connection, and how it asks for other computers on the network.")
         ],
         ["bitlocker"] =
         [
@@ -91,7 +91,7 @@ internal static class ToolDetails
             new("Health", "What the drives report about their temperature, wear and errors."),
             new("Drives and controllers", "Whether Device Manager reports a problem with one."),
             new("Earlier errors", "What Windows wrote down about drives lately."),
-            new("Room that Windows takes", "How much shadow copies, such as restore points, and the paging file use."),
+            new("Space that Windows uses", "How much shadow copies, such as restore points, and the paging file use."),
             new("Upkeep", "Whether Storage Sense and Disk Cleanup are set up to run."),
             new("Limits", "Whether accounts may only use part of a drive.")
         ],

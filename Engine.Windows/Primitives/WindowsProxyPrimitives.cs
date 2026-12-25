@@ -78,9 +78,9 @@ public sealed class WindowsWinHttpProxyProbe : IProbePrimitive
     {
         if (lines.Length != 1 || !WindowsWinHttpProxy.TryDecode(lines[0], out bool direct, out string server, out int bypass))
             return PrimitiveResult.Unavailable("The stored WinHTTP proxy settings were not recognized.");
-        if (direct) return new PrimitiveResult(true, "Direct", "Direct") { Detail = "Windows services connect directly, without a proxy server." };
+        if (direct) return new PrimitiveResult(true, "Direct", "Direct") { Detail = (Phrase)$"Windows services connect directly, without a proxy server." };
         string raw = "Proxy|" + server + "|" + bypass.ToString(CultureInfo.InvariantCulture);
-        return new PrimitiveResult(true, "Proxy", raw) { Detail = "Windows services connect through the proxy server " + server + ". Addresses that go around it: " + bypass.ToString(CultureInfo.InvariantCulture) + "." };
+        return new PrimitiveResult(true, "Proxy", raw) { Detail = (Phrase)$"Windows services connect through the proxy server {Exact(server)}. Addresses that go around it: {bypass}." };
     });
 }
 

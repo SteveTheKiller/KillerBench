@@ -70,7 +70,7 @@ public partial class MainWindow
         });
     }
 
-    private string OpenRepairTitle(OpenRepair repair) => WindowsReviews.TitleOf(repair, Desk) ?? repair.Identity?.RecipeId ?? LocalizedText.Get("Str_Review_Unknown");
+    private string OpenRepairTitle(OpenRepair repair) => WindowsReviews.TitleOf(repair, Desk) is { } title ? LocalizedText.Of(title) : repair.Identity?.RecipeId ?? LocalizedText.Get("Str_Review_Unknown");
 
     private async Task CheckOpenRepairAsync(OpenRepair repair)
     {
@@ -86,8 +86,8 @@ public partial class MainWindow
             var desk = Desk;
             var seen = await Task.Run(() => WindowsReviews.CheckAsync(repair, desk, stop.Token));
             rechecks[repair.Id] = seen;
-            Report(OpenRepairTitle(repair) + ": " + seen.Row.Detail);
-            SetScanLight(seen.Row.Status switch { CheckStatus.Problem => "attention", CheckStatus.Incomplete => "incomplete", _ => "ready" }, seen.Row.Detail);
+            Report(() => OpenRepairTitle(repair) + ": " + LocalizedText.Of(seen.Row.Detail));
+            SetScanLight(seen.Row.Status switch { CheckStatus.Problem => "attention", CheckStatus.Incomplete => "incomplete", _ => "ready" }, () => LocalizedText.Of(seen.Row.Detail));
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidOperationException or NotSupportedException or SecurityException)
         {
