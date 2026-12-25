@@ -22,6 +22,16 @@
   "905e2938": "Proto KillerBench žádnou opravu nenabízí.",
   "c802a7dd": "Restartujte počítač a potom toto spusťte znovu. KillerBench to ověří, aniž by opravu opakoval.",
   "1d8a54b5": "Proveďte restart: {0}. Potom toto spusťte znovu. KillerBench to ověří, aniž by opravu opakoval.",
+  "01a0c353": "Zpráva: {0}",
+  "e54082ba": "Vytvořeno na tomto počítači programem {0}. Nic se nezměnilo a nic se neodeslalo.",
+  "66fe2111": "Vytvořeno na tomto počítači programem {0}. Nic se neodeslalo.",
+  "412060d5": "Zastaveno před koncem. Co tu není uvedeno, nebylo zkontrolováno.",
+  "88faee86": "Dále: {0}",
+  "938c3a14": {
+    "one": "a {0} další",
+    "few": "a {0} další",
+    "other": "a {0} dalších"
+  },
   "350dbe71": "{0} (volitelné)",
   "064cc604": "{0}: kontroluje se aktuální stav...",
   "06498d5e": "Kontrola nedala žádnou odpověď.",

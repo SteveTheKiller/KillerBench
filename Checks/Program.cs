@@ -2520,7 +2520,7 @@ internal static class Program
             typeof(KillerBench.Shell.MainWindow).GetMethod("RenderWorkflowReport", flags)!.Invoke(window, [largeWorkflow]);
             var reportContent = TechnicalReport(window);
             Require(reportContent.Children.OfType<Border>().Count() == 13 &&
-                reportContent.Children.OfType<TextBlock>().Any(block => block.Text.Contains("4 additional review items")),
+                reportContent.Children.OfType<TextBlock>().Any(block => block.Text == "More things to look at, in the raw output and in the saved report: 4"),
                 "Report caps the visible triage list while retaining the remaining review items");
             Require(LogicalDescendants((StackPanel)window.FindName("ReportContent")).OfType<Grid>().Single(table => Equals(table.Tag, "ResultsTable"))
                 .RowDefinitions.Count == 17, "The results table has one row for every check, however many there are");

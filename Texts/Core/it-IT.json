@@ -22,6 +22,15 @@
   "905e2938": "Quindi KillerBench non offre alcuna riparazione.",
   "c802a7dd": "Riavvia il computer, poi esegui di nuovo questo: KillerBench lo verifica senza ripeterlo.",
   "1d8a54b5": "Riavvia {0}, poi esegui di nuovo questo: KillerBench lo verifica senza ripeterlo.",
+  "01a0c353": "Rapporto: {0}",
+  "e54082ba": "Creato su questo computer da {0}. Non è stato modificato nulla e non è stato inviato nulla.",
+  "66fe2111": "Creato su questo computer da {0}. Non è stato inviato nulla.",
+  "412060d5": "Interrotto prima della fine. Ciò che non è elencato qui non è stato controllato.",
+  "88faee86": "Poi: {0}",
+  "938c3a14": {
+    "one": "e un altro",
+    "other": "e altri {0}"
+  },
   "350dbe71": "{0} (facoltativo)",
   "064cc604": "{0}: controllo dello stato attuale...",
   "06498d5e": "Il controllo non ha dato risposta.",

@@ -22,6 +22,15 @@
   "905e2938": "KillerBench ne propose donc aucune réparation.",
   "c802a7dd": "Redémarrez l’ordinateur, puis relancez ceci : KillerBench vérifie le résultat sans refaire la réparation.",
   "1d8a54b5": "Redémarrez {0}, puis relancez ceci : KillerBench vérifie le résultat sans refaire la réparation.",
+  "01a0c353": "Rapport : {0}",
+  "e54082ba": "Créé sur cet ordinateur par {0}. Rien n'a été modifié et rien n'a été envoyé.",
+  "66fe2111": "Créé sur cet ordinateur par {0}. Rien n'a été envoyé.",
+  "412060d5": "Arrêté avant la fin. Ce qui ne figure pas ici n'a pas été vérifié.",
+  "88faee86": "Ensuite : {0}",
+  "938c3a14": {
+    "one": "et {0} autre",
+    "other": "et {0} autres"
+  },
   "350dbe71": "{0} (facultatif)",
   "064cc604": "{0} : vérification de l’état actuel...",
   "06498d5e": "La vérification n’a donné aucune réponse.",

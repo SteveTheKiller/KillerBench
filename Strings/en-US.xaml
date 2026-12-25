@@ -1057,7 +1057,7 @@
   <sys:String x:Key="Str_Advanced_FullSelected">The full scan stays chosen.</sys:String>
   <sys:String x:Key="Str_Advanced_RecipesExcluded">Only the areas you chose are checked, so the list of repairs isn't used.</sys:String>
   <sys:String x:Key="Str_Advanced_NoRepairs">No repairs selected.</sys:String>
-  <sys:String x:Key="Str_Advanced_AllChecksSelected">Areas: {0}. Checks that know a repair: {1}. Nothing is repaired.</sys:String>
+  <sys:String x:Key="Str_Advanced_AllChecksSelected">Areas: {0}. Checks that have a repair: {1}. Nothing is repaired.</sys:String>
   <sys:String x:Key="Str_Advanced_NoRecipes">No check from this list is chosen. The general look at the computer still runs.</sys:String>
   <sys:String x:Key="Str_Advanced_RecipesSelected">Selected: {0}. Together with the checks these need: {1}. The general look at the computer still runs.</sys:String>
   <sys:String x:Key="Str_Advanced_ChecksOnly">These checks don't repair anything. Look at what they find before you choose a repair. The checks that they need are in this list too.</sys:String>
@@ -1497,10 +1497,10 @@
     <sys:String x:Key="Str_Install_ElevationCanceled">Setup was canceled at the Windows permission prompt. Nothing was installed. You can try again.</sys:String>
     <!-- Hints on options, only where they say more than the label -->
     <sys:String x:Key="Str_Hint_LookupHost">KillerBench asks the name server (DNS) that this computer uses for this name. Leave it empty to skip that.</sys:String>
-    <sys:String x:Key="Str_Hint_TcpHost">KillerBench connects to this computer once, without sending anything. Leave it empty to skip that.</sys:String>
+    <sys:String x:Key="Str_Hint_TcpHost">KillerBench connects once to the computer you enter here, without sending anything. Leave it empty to skip that.</sys:String>
     <sys:String x:Key="Str_Hint_TcpPort">A number from 1 to 65535. It belongs to the computer that KillerBench connects to.</sys:String>
     <sys:String x:Key="Str_Hint_Timeout">How many seconds KillerBench waits for each answer.</sys:String>
-    <sys:String x:Key="Str_Hint_AudioDefaults">Which standard devices the report describes. All sound devices and drivers are checked anyway.</sys:String>
+    <sys:String x:Key="Str_Hint_AudioDefaults">Which default devices the report describes. All sound devices and drivers are checked anyway.</sys:String>
     <sys:String x:Key="Str_Hint_RestoreDescription">You find the restore point under this name later. It can have up to 64 characters.</sys:String>
     <sys:String x:Key="Str_Hint_RepairMode">A spot repair fixes what Windows has already found. The other one takes the drive offline and checks all of it.</sys:String>
     <sys:String x:Key="Str_Hint_AllowDismount">Programs can't use this drive while the repair runs.</sys:String>

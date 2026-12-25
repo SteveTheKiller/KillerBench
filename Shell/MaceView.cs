@@ -41,7 +41,7 @@ public partial class MainWindow
         MacePackageRemovalConsent.IsChecked = false;
         MacePackageHint.Text = choices.Length == 0
             ? Controls.LocalizedText.Get("Str_Mace_PackageHint")
-            : Controls.LocalizedText.Of(Plural(choices.Length, $"One app can be removed. Choose it to see the last checks.", $"{choices.Length} apps can be removed. Choose one to see the last checks for it."));
+            : Controls.LocalizedText.Of(Plural(choices.Length, $"One app can be removed. Check it here first.", $"{choices.Length} apps can be removed. Choose one and check it here first."));
         RefreshMacePackageRemoval();
     }
 

@@ -39,7 +39,7 @@ internal static class LocalizationDesktopChecks
             var history = (ListBox)window.FindName("SessionHistory");
             var languageButton = (Button)window.FindName("LangButton");
             var languages = OpenLanguageMenu(languageButton);
-            var localeNames = LanguageChoices(languages).Select(item => item.Tag.ToString()!).ToArray();
+            var localeNames = LanguageChoices(languages).Select(item => item.Tag.ToString() ?? "").ToArray();
             languages.IsOpen = false;
             Require(localeNames.Length == 28 && localeNames.Distinct().Count() == 28, "The language menu offers twenty-eight distinct locales");
 
@@ -120,18 +120,19 @@ internal static class LocalizationDesktopChecks
                 ((Expander)window.FindName("KnowledgeTools")).IsExpanded = true;
                 ((TextBox)window.FindName("KnowledgeCode")).Text = "not-a-code";
                 ((Button)window.FindName("KnowledgeRunButton")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-                string status = ((TextBlock)window.FindName("StatusLabel")).Text;
+                string status = Seen((TextBlock)window.FindName("StatusLabel"));
                 Require(status == (string)window.FindResource("Str_Tkp_EnterWindowsCode"), "Windows code validation follows " + locale);
                 Require(locale == "EnUS" || status != englishInvalidCode, "Non-English validation does not silently fall back in " + locale);
                 categories.SelectedIndex = 3;
                 ((TextBox)window.FindName("KnowledgeCode")).Text = "-1";
                 ((Button)window.FindName("KnowledgeRunButton")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-                Require(((TextBlock)window.FindName("StatusLabel")).Text == (string)window.FindResource("Str_Tkp_EnterDeviceCode"), "Device code validation follows " + locale);
+                Require(Seen((TextBlock)window.FindName("StatusLabel")) == (string)window.FindResource("Str_Tkp_EnterDeviceCode"), "Device code validation follows " + locale);
                 var report = new WorkflowResult(WorkflowKind.Privacy, "LANGUAGE-FIXTURE", DateTimeOffset.UtcNow,
                     "No issues detected in checked scopes", [new("Fixture", CheckState.Clear, "Read-only fixture")], [], "read-only");
-                typeof(KillerBench.Shell.MainWindow).GetMethod("RenderNamedWorkflowReport", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(window, [report, null]);
+                var render = typeof(KillerBench.Shell.MainWindow).GetMethod("RenderNamedWorkflowReport", BindingFlags.Instance | BindingFlags.NonPublic) ?? throw new MissingMethodException("RenderNamedWorkflowReport");
+                render.Invoke(window, [report, null]);
                 window.UpdateLayout();
-                Require(Descendants((FrameworkElement)window.FindName("ReportContent")).OfType<TextBlock>().Any(block => block.Text == (string)window.FindResource("Str_Guidance_Privacy")),
+                Require(Descendants((FrameworkElement)window.FindName("ReportContent")).OfType<TextBlock>().Any(block => Seen(block) == (string)window.FindResource("Str_Guidance_Privacy")),
                     "Engine next-step guidance is localized in the real report in " + locale);
                 Require(Descendants(window).OfType<Button>().Where(button => button.IsVisible).All(button => button.Content is not string text || !text.StartsWith("Str_", StringComparison.Ordinal)), "Visible buttons resolve keys in " + locale);
                 checkedLocales++;
@@ -183,6 +184,9 @@ internal static class LocalizationDesktopChecks
         }
         finally { window.Close(); application.Shutdown(); }
     }
+
+    // Without the marks that keep a name or a period in its place among words that read from right to left. Nobody sees them.
+    private static string Seen(TextBlock block) => KillerBench.Engine.Core.Checks.ReportLanguage.Plain(block.Text);
 
     private static ContextMenu OpenLanguageMenu(Button button)
     {

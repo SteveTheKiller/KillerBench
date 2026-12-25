@@ -1409,9 +1409,9 @@
   "739e06c8": "Large files",
   "41b51e43": "Not finished, so some files may be missing. No file was changed",
   "39267a7c": "Checked. No file was changed",
-  "4674371c": {
-    "one": "One app can be removed. Choose it to see the last checks.",
-    "other": "{0} apps can be removed. Choose one to see the last checks for it."
+  "8a5fd55b": {
+    "one": "One app can be removed. Check it here first.",
+    "other": "{0} apps can be removed. Choose one and check it here first."
   },
   "36458e32": "This app can't be removed from here",
   "eb5f62ab": "This app can be removed. Nothing was removed yet. The red button works once you agree there",
