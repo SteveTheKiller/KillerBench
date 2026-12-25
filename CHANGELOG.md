@@ -7,9 +7,11 @@
 ### Fixed
 
 - Start check on Declutter Windows runs its review, instead of closing KillerBench with an error. Its three power changes say what will be different and wait for your yes.
+- A report can be saved as a web page in the Trash Polka theme, instead of closing KillerBench.
 - A check that was stopped before its end no longer says that everything checked out, and its area on Home isn't shown as clear.
 - A repair that needs a restart, such as the memory test, is checked after Windows has started again, instead of asking for a restart forever. That includes repairs started with an older version.
 - Setting a network adapter's MTU works on an adapter whose settings were never changed before, instead of failing halfway.
+- The technical details of a report show the time on your clock, instead of UTC without saying so.
 - Pictures show their thumbnails in the file dialog's icon view again, instead of a plain icon. They are sharp on scaled displays, phone photos stand upright, and a picture that is only online isn't downloaded just to show it.
 - A long name in the file dialog ends in "..." beside the last letter shown, in every language and every list, and keeps its beginning. In icon view it gets two lines.
 - A fast spin of the mouse wheel scrolls pages and dialogs the whole way, instead of losing turns while KillerBench is busy, and each turn moves them further.
@@ -31,6 +33,7 @@
 ### Changed
 
 - The names and descriptions of all checks, repairs and Windows services are in every language, and the search finds them by those words too. What a check finds is still written in English.
+- How a check or a repair ended, what to do next and the tip on each option are in everyday words and in every language. A saved report is in the language of the window too.
 - What a repair will do is said in everyday words before you confirm it, with what can go wrong, instead of in terms only a developer knows. The same goes for what a check says about a Windows service, and for many names: Clear the print spool is now Delete all waiting print jobs.
 - Every page uses its whole pane, instead of leaving most of it empty. A check says what it looks at and what it can fix, an area says what each of its checks is for, and checks, problems, repairs, reports and History lead on to what fits.
 - A check's name is the heading of its page, with its area under it, instead of the area's name on every page.
