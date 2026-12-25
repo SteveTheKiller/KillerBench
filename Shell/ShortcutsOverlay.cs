@@ -219,7 +219,7 @@ namespace KillerBench.Shell
         ///     KsCatFile    #00fff9   cyan
         ///     KsCatTools   #ffd319   yellow
         ///     KsCatEdit    #ff2975   hot pink
-        ///     KsCatNav     #8c1eff   violet
+        ///     KsCatNav     #c38aff   violet, as light as each theme needs to read on its card and keys
         ///     KsCatView    #f222ff   magenta
         ///     KsCatSearch  #00b3ff   azure
         ///     KsCatHelp    #39ff14   green
@@ -591,6 +591,13 @@ namespace KillerBench.Shell
             columns.Children.Add(left);
             columns.Children.Add(right);
 
+            static TextBlock KeyText(string keys) => new()
+            {
+                Text = keys, FontFamily = new FontFamily("Consolas"),
+                FontSize = 11.5, Margin = new Thickness(0, 0, 10, 0), TextWrapping = TextWrapping.Wrap,
+            };
+            double keyWidth = KeyColumn.Width(KsListHost, KeyText(""), Array.ConvertAll(KsAll, b => b.Keys), least: 104);
+
             // Groups in category order, each kept whole, each going to whichever column is shorter
             // so the two stay balanced without splitting a group at an arbitrary row. An action
             // with several keys (a compatibility alias) is one row, its keys joined.
@@ -627,13 +634,9 @@ namespace KillerBench.Shell
                 foreach (var (keys, labelKey) in rows)
                 {
                     var grid = new Grid { Margin = new Thickness(0, 0, 0, 6) };
-                    grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(104) });
+                    grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(keyWidth) });
                     grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-                    var keyText = new TextBlock
-                    {
-                        Text = keys, FontFamily = new FontFamily("Consolas"),
-                        FontSize = 11.5, Margin = new Thickness(0, 0, 10, 0), TextWrapping = TextWrapping.Wrap,
-                    };
+                    var keyText = KeyText(keys);
                     keyText.SetResourceReference(TextBlock.ForegroundProperty, "PrimaryBrush");
                     grid.Children.Add(keyText);
 
