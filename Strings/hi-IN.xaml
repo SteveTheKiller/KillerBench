@@ -607,14 +607,6 @@
   <sys:String x:Key="Str_Knowledge_DeviceCode">डिवाइस प्रबंधक कोड खोजें</sys:String>
   <sys:String x:Key="Str_Knowledge_DeviceCodeTip">अंतर्निहित डिवाइस प्रबंधक समस्या-कोड संदर्भ के साथ कोड फ़ील्ड का उपयोग करें; पैक की आवश्यकता नहीं</sys:String>
   <sys:String x:Key="Str_Session_Sources">सत्र स्रोत</sys:String>
-  <sys:String x:Key="Str_Card_Edit">इस कार्ड को अनुकूलित करें</sys:String>
-  <sys:String x:Key="Str_Card_EditDone">हो गया</sys:String>
-  <sys:String x:Key="Str_Card_EditReset">डिफ़ॉल्ट पर रीसेट करें</sys:String>
-  <sys:String x:Key="Str_Card_EditResetShort">रीसेट</sys:String>
-  <sys:String x:Key="Str_Card_Hidden">छिपे हुए</sys:String>
-  <sys:String x:Key="Str_Card_HiddenHint">छिपाने के लिए टाइल को यहाँ खींचें</sys:String>
-  <sys:String x:Key="Str_Card_AlwaysShown">हमेशा दिखाया जाता है</sys:String>
-  <sys:String x:Key="Str_Card_Moved">{0}, {2} में से स्थान {1}</sys:String>
   <sys:String x:Key="Str_Session_LoadSample">नमूना लोड करें</sys:String>
   <sys:String x:Key="Str_Session_RawOutput">कच्चा आउटपुट</sys:String>
   <sys:String x:Key="Str_Session_RawOutputTip">जाँचों और टूल ने जो कुछ लिखा।</sys:String>

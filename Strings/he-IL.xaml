@@ -607,14 +607,6 @@
   <sys:String x:Key="Str_Knowledge_DeviceCode">חיפוש קוד של Device Manager</sys:String>
   <sys:String x:Key="Str_Knowledge_DeviceCodeTip">שימוש בשדה הקוד עם מאגר הייחוס המובנה של קודי בעיות ב-Device Manager; אין צורך בחבילה</sys:String>
   <sys:String x:Key="Str_Session_Sources">מקורות ההפעלה</sys:String>
-  <sys:String x:Key="Str_Card_Edit">התאמה אישית של הכרטיס הזה</sys:String>
-  <sys:String x:Key="Str_Card_EditDone">סיום</sys:String>
-  <sys:String x:Key="Str_Card_EditReset">איפוס לברירת מחדל</sys:String>
-  <sys:String x:Key="Str_Card_EditResetShort">איפוס</sys:String>
-  <sys:String x:Key="Str_Card_Hidden">מוסתר</sys:String>
-  <sys:String x:Key="Str_Card_HiddenHint">גרור לכאן אריח כדי להסתיר אותו</sys:String>
-  <sys:String x:Key="Str_Card_AlwaysShown">מוצג תמיד</sys:String>
-  <sys:String x:Key="Str_Card_Moved">{0}, מיקום {1} מתוך {2}</sys:String>
   <sys:String x:Key="Str_Session_LoadSample">טעינת דוגמה</sys:String>
   <sys:String x:Key="Str_Session_RawOutput">פלט גולמי</sys:String>
   <sys:String x:Key="Str_Session_RawOutputTip">כל מה שהבדיקות והכלים כתבו.</sys:String>

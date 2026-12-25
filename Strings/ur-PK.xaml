@@ -607,14 +607,6 @@
   <sys:String x:Key="Str_Knowledge_DeviceCode">ڈیوائس مینیجر کا کوڈ تلاش کریں</sys:String>
   <sys:String x:Key="Str_Knowledge_DeviceCodeTip">بلٹ اِن ڈیوائس مینیجر مسئلہ کوڈ ریفرنس کے ساتھ کوڈ فیلڈ استعمال کریں؛ پیک کی ضرورت نہیں</sys:String>
   <sys:String x:Key="Str_Session_Sources">سیشن کے ماخذ</sys:String>
-  <sys:String x:Key="Str_Card_Edit">اس کارڈ کو حسبِ ضرورت بنائیں</sys:String>
-  <sys:String x:Key="Str_Card_EditDone">ہو گیا</sys:String>
-  <sys:String x:Key="Str_Card_EditReset">ڈیفالٹ پر بحال کریں</sys:String>
-  <sys:String x:Key="Str_Card_EditResetShort">ری سیٹ کریں</sys:String>
-  <sys:String x:Key="Str_Card_Hidden">چھپا ہوا</sys:String>
-  <sys:String x:Key="Str_Card_HiddenHint">چھپانے کے لیے ٹائل کو یہاں گھسیٹیں</sys:String>
-  <sys:String x:Key="Str_Card_AlwaysShown">ہمیشہ نظر آتا ہے</sys:String>
-  <sys:String x:Key="Str_Card_Moved">{0}، مقام {1} از {2}</sys:String>
   <sys:String x:Key="Str_Session_LoadSample">نمونہ لوڈ کریں</sys:String>
   <sys:String x:Key="Str_Session_RawOutput">خام آؤٹ پٹ</sys:String>
   <sys:String x:Key="Str_Session_RawOutputTip">جانچوں اور ٹولز نے جو کچھ لکھا، سب۔</sys:String>

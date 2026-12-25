@@ -607,14 +607,6 @@
   <sys:String x:Key="Str_Knowledge_DeviceCode">Slå upp kod i Enhetshanteraren</sys:String>
   <sys:String x:Key="Str_Knowledge_DeviceCodeTip">Använd kodfältet med den inbyggda referensen för problemkoder i Enhetshanteraren. Inget paket behövs</sys:String>
   <sys:String x:Key="Str_Session_Sources">Sessionskällor</sys:String>
-  <sys:String x:Key="Str_Card_Edit">Anpassa det här kortet</sys:String>
-  <sys:String x:Key="Str_Card_EditDone">Klar</sys:String>
-  <sys:String x:Key="Str_Card_EditReset">Återställ till standard</sys:String>
-  <sys:String x:Key="Str_Card_EditResetShort">Återställ</sys:String>
-  <sys:String x:Key="Str_Card_Hidden">Dold</sys:String>
-  <sys:String x:Key="Str_Card_HiddenHint">Dra en ruta hit för att dölja den</sys:String>
-  <sys:String x:Key="Str_Card_AlwaysShown">Visas alltid</sys:String>
-  <sys:String x:Key="Str_Card_Moved">{0}, position {1} av {2}</sys:String>
   <sys:String x:Key="Str_Session_LoadSample">Läs in exempel</sys:String>
   <sys:String x:Key="Str_Session_RawOutput">Rå utdata</sys:String>
   <sys:String x:Key="Str_Session_RawOutputTip">Allt som kontrollerna och verktygen har skrivit.</sys:String>

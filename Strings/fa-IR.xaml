@@ -607,14 +607,6 @@
   <sys:String x:Key="Str_Knowledge_DeviceCode">جست‌وجوی کد مدیر دستگاه</sys:String>
   <sys:String x:Key="Str_Knowledge_DeviceCodeTip">از فیلد کد با مرجع داخلی کدهای مشکل مدیر دستگاه استفاده کنید؛ بدون نیاز به بسته</sys:String>
   <sys:String x:Key="Str_Session_Sources">منابع نشست</sys:String>
-  <sys:String x:Key="Str_Card_Edit">سفارشی‌سازی این کارت</sys:String>
-  <sys:String x:Key="Str_Card_EditDone">انجام شد</sys:String>
-  <sys:String x:Key="Str_Card_EditReset">بازنشانی به پیش‌فرض</sys:String>
-  <sys:String x:Key="Str_Card_EditResetShort">بازنشانی</sys:String>
-  <sys:String x:Key="Str_Card_Hidden">پنهان</sys:String>
-  <sys:String x:Key="Str_Card_HiddenHint">برای پنهان کردن، یک کاشی را به اینجا بکشید</sys:String>
-  <sys:String x:Key="Str_Card_AlwaysShown">همیشه نمایان</sys:String>
-  <sys:String x:Key="Str_Card_Moved">{0}، جایگاه {1} از {2}</sys:String>
   <sys:String x:Key="Str_Session_LoadSample">بارگذاری نمونه</sys:String>
   <sys:String x:Key="Str_Session_RawOutput">خروجی خام</sys:String>
   <sys:String x:Key="Str_Session_RawOutputTip">همهٔ چیزهایی که بررسی‌ها و ابزارها نوشته‌اند.</sys:String>

@@ -73,7 +73,7 @@
   <sys:String x:Key="Str_Content_Close">닫기</sys:String>
   <sys:String x:Key="Str_Theme_Dark">어둡게</sys:String>
   <sys:String x:Key="Str_Theme_Light">밝게</sys:String>
-  <sys:String x:Key="Str_Theme_Black">검정</sys:String>
+  <sys:String x:Key="Str_Theme_Black">블랙</sys:String>
   <sys:String x:Key="Str_Theme_SE98">98SE</sys:String>
   <sys:String x:Key="Str_Theme_Blood">블러드</sys:String>
   <sys:String x:Key="Str_Theme_Greed">탐욕</sys:String>
@@ -607,14 +607,6 @@
   <sys:String x:Key="Str_Knowledge_DeviceCode">장치 관리자 코드 조회</sys:String>
   <sys:String x:Key="Str_Knowledge_DeviceCodeTip">기본 제공 장치 관리자 문제 코드 참조로 코드 필드를 조회합니다. 팩이 필요하지 않습니다</sys:String>
   <sys:String x:Key="Str_Session_Sources">세션 원본</sys:String>
-  <sys:String x:Key="Str_Card_Edit">이 카드 사용자 지정</sys:String>
-  <sys:String x:Key="Str_Card_EditDone">완료</sys:String>
-  <sys:String x:Key="Str_Card_EditReset">기본값으로 초기화</sys:String>
-  <sys:String x:Key="Str_Card_EditResetShort">초기화</sys:String>
-  <sys:String x:Key="Str_Card_Hidden">숨김</sys:String>
-  <sys:String x:Key="Str_Card_HiddenHint">숨기려면 타일을 여기로 드래그하세요</sys:String>
-  <sys:String x:Key="Str_Card_AlwaysShown">항상 표시</sys:String>
-  <sys:String x:Key="Str_Card_Moved">{0}, {2}개 중 {1}번째 위치</sys:String>
   <sys:String x:Key="Str_Session_LoadSample">샘플 불러오기</sys:String>
   <sys:String x:Key="Str_Session_RawOutput">원시 출력</sys:String>
   <sys:String x:Key="Str_Session_RawOutputTip">검사와 도구가 출력한 모든 내용입니다.</sys:String>

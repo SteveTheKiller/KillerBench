@@ -607,14 +607,6 @@
   <sys:String x:Key="Str_Knowledge_DeviceCode">البحث عن رمز إدارة الأجهزة</sys:String>
   <sys:String x:Key="Str_Knowledge_DeviceCodeTip">استخدم حقل الرمز مع المرجع المضمّن لرموز مشكلات إدارة الأجهزة، دون حاجة إلى حزمة</sys:String>
   <sys:String x:Key="Str_Session_Sources">مصادر الجلسة</sys:String>
-  <sys:String x:Key="Str_Card_Edit">تخصيص هذه البطاقة</sys:String>
-  <sys:String x:Key="Str_Card_EditDone">تم</sys:String>
-  <sys:String x:Key="Str_Card_EditReset">إعادة التعيين إلى الافتراضي</sys:String>
-  <sys:String x:Key="Str_Card_EditResetShort">إعادة تعيين</sys:String>
-  <sys:String x:Key="Str_Card_Hidden">مخفي</sys:String>
-  <sys:String x:Key="Str_Card_HiddenHint">اسحب مربعًا إلى هنا لإخفائه</sys:String>
-  <sys:String x:Key="Str_Card_AlwaysShown">معروض دائمًا</sys:String>
-  <sys:String x:Key="Str_Card_Moved">{0}، الموضع {1} من {2}</sys:String>
   <sys:String x:Key="Str_Session_LoadSample">تحميل عينة</sys:String>
   <sys:String x:Key="Str_Session_RawOutput">المخرجات الخام</sys:String>
   <sys:String x:Key="Str_Session_RawOutputTip">كل ما كتبته الفحوصات والأدوات.</sys:String>

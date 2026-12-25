@@ -599,14 +599,6 @@
   <sys:String x:Key="Str_Knowledge_DeviceCode">Знайти код Диспетчера пристроїв</sys:String>
   <sys:String x:Key="Str_Knowledge_DeviceCodeTip">Використайте поле коду з вбудованим довідником кодів проблем Диспетчера пристроїв; пакет не потрібен</sys:String>
   <sys:String x:Key="Str_Session_Sources">Джерела сеансу</sys:String>
-  <sys:String x:Key="Str_Card_Edit">Налаштувати цю картку</sys:String>
-  <sys:String x:Key="Str_Card_EditDone">Готово</sys:String>
-  <sys:String x:Key="Str_Card_EditReset">Скинути до типових</sys:String>
-  <sys:String x:Key="Str_Card_EditResetShort">Скинути</sys:String>
-  <sys:String x:Key="Str_Card_Hidden">Приховані</sys:String>
-  <sys:String x:Key="Str_Card_HiddenHint">Перетягніть плитку сюди, щоб приховати її</sys:String>
-  <sys:String x:Key="Str_Card_AlwaysShown">Завжди показано</sys:String>
-  <sys:String x:Key="Str_Card_Moved">{0}, позиція {1} з {2}</sys:String>
   <sys:String x:Key="Str_Session_LoadSample">Завантажити зразок</sys:String>
   <sys:String x:Key="Str_Session_RawOutput">Вихідні дані</sys:String>
   <sys:String x:Key="Str_Session_RawOutputTip">Усе, що записали перевірки та інструменти.</sys:String>
@@ -686,7 +678,7 @@
   <sys:String x:Key="Str_Debloat_DisplayBattery30">Екран від батареї: 30</sys:String>
   <sys:String x:Key="Str_Debloat_DisplayBattery60">Екран від батареї: 60</sys:String>
   <sys:String x:Key="Str_Debloat_DisplayBattery120">Екран від батареї: 120</sys:String>
-  <sys:String x:Key="Str_Depot_Privacy">Конфіденційність</sys:String>
+  <sys:String x:Key="Str_Depot_Privacy">Приватність</sys:String>
   <sys:String x:Key="Str_Debloat_HpSoftware">Програми HP</sys:String>
   <sys:String x:Key="Str_Debloat_DellSoftware">Програми Dell</sys:String>
   <sys:String x:Key="Str_Debloat_AsusAcerSoftware">Програми ASUS і Acer</sys:String>
@@ -775,7 +767,7 @@
   <sys:String x:Key="Str_Category_Security_Description">Перевіряйте захист, брандмауер, сертифікати та служби входу.</sys:String>
   <sys:String x:Key="Str_Category_BitLocker">BitLocker</sys:String>
   <sys:String x:Key="Str_Category_BitLocker_Description">Перевіряйте шифрування, засоби захисту й дані відновлення, потім створюйте їх резервні копії або захищайте диск.</sys:String>
-  <sys:String x:Key="Str_Category_Privacy">Конфіденційність</sys:String>
+  <sys:String x:Key="Str_Category_Privacy">Приватність</sys:String>
   <sys:String x:Key="Str_Category_Privacy_Description">Переглядайте та змінюйте дозволи застосунків, підказки, налаштування пошуку й реклами.</sys:String>
   <sys:String x:Key="Str_Category_Storage">Сховище</sys:String>
   <sys:String x:Key="Str_Category_Storage_Description">Перевіряйте диски, томи, дискові простори та служби обслуговування дисків.</sys:String>
@@ -793,7 +785,7 @@
   <sys:String x:Key="Str_Workflow_Cleanup">Очищення</sys:String>
   <sys:String x:Key="Str_Workflow_Defender">Microsoft Defender</sys:String>
   <sys:String x:Key="Str_Workflow_AvailableUpdates">Доступні оновлення</sys:String>
-  <sys:String x:Key="Str_Workflow_Privacy">Конфіденційність</sys:String>
+  <sys:String x:Key="Str_Workflow_Privacy">Приватність</sys:String>
   <sys:String x:Key="Str_Workflow_BitLocker">BitLocker</sys:String>
   <sys:String x:Key="Str_Workflow_ComponentCleanup">Очищення сховища компонентів</sys:String>
   <sys:String x:Key="Str_Workflow_Profiles">Профілі</sys:String>

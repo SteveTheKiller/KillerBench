@@ -607,14 +607,6 @@
   <sys:String x:Key="Str_Knowledge_DeviceCode">Cari kode Pengelola Perangkat</sys:String>
   <sys:String x:Key="Str_Knowledge_DeviceCodeTip">Gunakan kolom kode dengan referensi kode masalah Pengelola Perangkat bawaan; tidak perlu paket</sys:String>
   <sys:String x:Key="Str_Session_Sources">Sumber sesi</sys:String>
-  <sys:String x:Key="Str_Card_Edit">Sesuaikan kartu ini</sys:String>
-  <sys:String x:Key="Str_Card_EditDone">Selesai</sys:String>
-  <sys:String x:Key="Str_Card_EditReset">Atur ulang ke default</sys:String>
-  <sys:String x:Key="Str_Card_EditResetShort">Atur ulang</sys:String>
-  <sys:String x:Key="Str_Card_Hidden">Disembunyikan</sys:String>
-  <sys:String x:Key="Str_Card_HiddenHint">Seret ubin ke sini untuk menyembunyikannya</sys:String>
-  <sys:String x:Key="Str_Card_AlwaysShown">Selalu ditampilkan</sys:String>
-  <sys:String x:Key="Str_Card_Moved">{0}, posisi {1} dari {2}</sys:String>
   <sys:String x:Key="Str_Session_LoadSample">Muat contoh</sys:String>
   <sys:String x:Key="Str_Session_RawOutput">Keluaran mentah</sys:String>
   <sys:String x:Key="Str_Session_RawOutputTip">Semua yang ditulis pemeriksaan dan alat.</sys:String>
