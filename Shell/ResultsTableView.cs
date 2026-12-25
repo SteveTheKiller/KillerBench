@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media;
 using KillerBench.Controls;
 using KillerBench.Engine.Core.Checks;
 
@@ -93,8 +94,47 @@ public partial class MainWindow
             }
             else if (result.Next is { } next) Cell(table, row, 3, LocalizedText.Of(next), 12.5, "TextBrush").ToolTip = nextHint?.Invoke(result);
         }
+        // What was found keeps the most room, also when the table is narrow.
+        KeepWordsWhole(table, 1, 0.36);
+        if (steps) KeepWordsWhole(table, 3, 0.25);
         return table;
     }
+
+    // Names are one long word in some languages, and one that is broken in the middle looks like a mistake. So the column is as wide as
+    // its longest word, but never wider than its share of what the state leaves over.
+    private static void KeepWordsWhole(Grid table, int column, double share)
+    {
+        TextBlock[] cells = [.. table.Children.OfType<TextBlock>().Where(cell => Grid.GetColumn(cell) == column)];
+        double longest = 0;
+        object? font = null;
+        table.SizeChanged += (_, _) => Fit();
+        // A report is measured before it is in the window, and only there it gets the window's font and its way to set letters.
+        table.Loaded += (_, _) => Fit();
+
+        void Fit()
+        {
+            var now = (cells[0].FontFamily, TextOptions.GetTextFormattingMode(cells[0]));
+            if (!Equals(font, now)) (font, longest) = (now, cells.Max(LongestWord) + 17);
+            table.ColumnDefinitions[column].MinWidth = Math.Min(longest, Math.Max(0, Math.Floor((table.ActualWidth - table.ColumnDefinitions[0].ActualWidth) * share)));
+        }
+    }
+
+    private static double LongestWord(TextBlock cell)
+    {
+        double longest = 0;
+        foreach (System.Text.RegularExpressions.Match word in Unbroken().Matches(cell.Text ?? ""))
+        {
+            var alone = new TextBlock { Text = word.Value, FontFamily = cell.FontFamily, FontSize = cell.FontSize, FontWeight = cell.FontWeight };
+            TextOptions.SetTextFormattingMode(alone, TextOptions.GetTextFormattingMode(cell));
+            alone.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+            longest = Math.Max(longest, alone.DesiredSize.Width);
+        }
+        return Math.Ceiling(longest);
+    }
+
+    // A line may end after a hyphen, and between any two Chinese or Japanese characters.
+    [System.Text.RegularExpressions.GeneratedRegex(@"[^\s\-\p{IsCJKUnifiedIdeographs}\p{IsHiragana}\p{IsKatakana}]+-?")]
+    private static partial System.Text.RegularExpressions.Regex Unbroken();
 
     // The status colors are worked out against the theme's pane. The system's high contrast replaces that pane, so there
     // the words take its text color.

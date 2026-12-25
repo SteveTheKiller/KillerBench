@@ -71,6 +71,11 @@ internal static class ResultsTableChecks
             Shows(window, "a repair that worked", Result([new("Alpha service", CheckState.Clear, "It runs.")]) with { Repairs = [proven] },
                 "Fixed", "The fix ran, and the check came back clean afterward.", "Check again", "Status | Check | Result", "Clear | Alpha service | It runs.");
 
+            WholeWords(window, 718);
+            WholeWords(window, 620);
+            // With a large font in a small window there is no room for it. Then what was found counts more.
+            Expect(Columns(window, 385) is [_, var name, var found, var next] && found > name && found > next, "What was found has the widest column, also in a narrow table.");
+
             // What a check of Windows answers is only there in English. In a window that speaks another language, a line above the table says so.
             SaysEnglish(window, false);
             LocaleManager.Apply(Locale.De);
@@ -98,6 +103,40 @@ internal static class ResultsTableChecks
         // Pointing at a repair says what it would change.
         string[] effects = [.. result.Checks.Where(check => check.Repair is not null).Select(check => Repairs.Plan(check.Repair.GetValueOrDefault()).Effects)];
         Same(what + ", what the repair changes", string.Join(Environment.NewLine, effects), string.Join(Environment.NewLine, table.Children.OfType<TextBlock>().Select(cell => cell.ToolTip).OfType<string>()));
+    }
+
+    // Names are one long word in some languages. One that is broken in the middle looks like a mistake.
+    private static void WholeWords(MainWindow window, double width)
+    {
+        var table = Laid(window, width);
+        // A report is measured before it is in the window. Only there it gets the window's font, and letters that are whole pixels wide.
+        System.Windows.Documents.TextElement.SetFontFamily(table, new System.Windows.Media.FontFamily("Verdana"));
+        System.Windows.Media.TextOptions.SetTextFormattingMode(table, System.Windows.Media.TextFormattingMode.Display);
+        table.UpdateLayout();
+        foreach (var cell in table.Children.OfType<TextBlock>().Where(cell => Grid.GetColumn(cell) is 1 or 3))
+            foreach (string word in cell.Text.Split(' '))
+            {
+                var alone = new TextBlock { Text = word, FontFamily = cell.FontFamily, FontSize = cell.FontSize, FontWeight = cell.FontWeight };
+                System.Windows.Media.TextOptions.SetTextFormattingMode(alone, System.Windows.Media.TextFormattingMode.Display);
+                alone.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+                Expect(alone.DesiredSize.Width <= cell.ActualWidth + 0.5, "\"" + word + "\" is broken in a table that is " + width + " wide: it needs " + alone.DesiredSize.Width + " and has " + cell.ActualWidth + ".");
+            }
+    }
+
+    private static double[] Columns(MainWindow window, double width) => [.. Laid(window, width).ColumnDefinitions.Select(column => column.ActualWidth)];
+
+    private static Grid Laid(MainWindow window, double width)
+    {
+        var host = new StackPanel();
+        typeof(MainWindow).GetMethod("BuildResultsVerdict", Any)?.Invoke(window, [host, Result(
+            [
+                new("Netzwerklistendienst", CheckState.Repairable, "Der Dienst wird nicht ausgeführt, obwohl er laufen sollte. KillerBench kann ihn starten, ohne eine Einstellung zu ändern.", RepairKind.PrintSpooler),
+                new("Druckwarteschlange", CheckState.Clear, "Der Dienst wird ausgeführt."), new("DNS-Client", CheckState.Clear, "Der Dienst wird ausgeführt.")
+            ]), "Printing", false]);
+        host.Measure(new Size(width, double.PositiveInfinity));
+        host.Arrange(new Rect(0, 0, width, host.DesiredSize.Height));
+        host.UpdateLayout();
+        return host.Children.OfType<Grid>().Single(grid => grid.Tag is "ResultsTable");
     }
 
     private static void SaysEnglish(MainWindow window, bool expected)
