@@ -1,6 +1,7 @@
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 
 namespace KillerBench.Engine.Core.Texts;
 
@@ -8,7 +9,7 @@ namespace KillerBench.Engine.Core.Texts;
 /// The engine's sentences in one language. The English text of a sentence isn't in it. Its key stands for it, so the languages stay small,
 /// and a sentence that changes in English loses its old translation by itself.
 /// </summary>
-public sealed class PhraseBook
+public sealed partial class PhraseBook
 {
     private readonly Dictionary<string, Dictionary<string, string>> entries = new(StringComparer.Ordinal);
 
@@ -50,9 +51,16 @@ public sealed class PhraseBook
     public string Say(string english)
     {
         string said = Phrase.From(english).In(this);
+        if (!rightToLeft) return said;
+        // WPF gives the end of a bracket the direction of the sentence, so "SSD (TRIM)" would lose it to the other side.
+        said = NameWithBracket().Replace(said, "$0" + LeftToRightMark);
         // Avalonia puts a period that ends a paragraph behind a name or a number on its right, also where the sentence reads from right to left.
-        return rightToLeft && EndsAfterLeftToRight(said) ? said + RightToLeftMark : said;
+        return EndsAfterLeftToRight(said) ? said + RightToLeftMark : said;
     }
+
+    // A bracket that goes with the name in front of it, where the sentence goes on from right to left or ends.
+    [GeneratedRegex(@"(?<=[A-Za-z0-9\u200E] ?)\([^()\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFC]*[A-Za-z0-9\u200E]\)(?=[^\w\u200E]*(?:$|[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFC]))", RegexOptions.CultureInvariant)]
+    private static partial Regex NameWithBracket();
 
     private static bool EndsAfterLeftToRight(string text)
     {

@@ -462,7 +462,7 @@
   <sys:String x:Key="Str_Task_InspectDraftTip">קריאת זהות קובץ ההפעלה והתנגשויות גלויות של משימות בלי לרשום או להריץ דבר</sys:String>
   <sys:String x:Key="Str_Task_SaveDraft">שמירת טיוטה חדשה...</sys:String>
   <sys:String x:Key="Str_Task_SaveDraftTip">שמירה לקובץ JSON חדש; קבצים קיימים נשמרים</sys:String>
-  <sys:String x:Key="Str_Task_StartDate">תאריך התחלה ב-XML (YYYY-MM-DD)</sys:String>
+  <sys:String x:Key="Str_Task_StartDate">תאריך התחלה ב-XML (YYYY-MM-DD)&#x200E;</sys:String>
   <sys:String x:Key="Str_Task_StartDateTip">גבול ההתחלה בלוח השנה המקומי; טריגרים של הפעלה אינם משתמשים בתאריך הזה</sys:String>
   <sys:String x:Key="Str_Task_ExportXml">ייצוא XML של משימה מושבתת...</sys:String>
   <sys:String x:Key="Str_Task_ExportXmlTip">ייצוא קובץ סקירה חדש בהתאם לאזור הזמן של לוח השנה המקומי. לא נרשמת או מורצת משימה; קבצים קיימים נשמרים</sys:String>

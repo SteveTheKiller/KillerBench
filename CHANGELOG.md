@@ -28,7 +28,8 @@
 
 ### Changed
 
-- What a repair will do is said in everyday words before you confirm it, with what can go wrong, instead of in terms only a developer knows. The same goes for what a check says about a Windows service.
+- The names and descriptions of all checks, repairs and Windows services are in every language, and the search finds them by those words too. What a check finds is still written in English.
+- What a repair will do is said in everyday words before you confirm it, with what can go wrong, instead of in terms only a developer knows. The same goes for what a check says about a Windows service, and for many names: Clear the print spool is now Delete all waiting print jobs.
 - Every page uses its whole pane, instead of leaving most of it empty. A check says what it looks at and what it can fix, an area says what each of its checks is for, and checks, problems, repairs, reports and History lead on to what fits.
 - A check's name is the heading of its page, with its area under it, instead of the area's name on every page.
 - Home, the areas and History are tabs down the left, and the open one runs into its page like the tabs along the top, instead of a filled button. The activity log opens beside the app buttons, under the tabs.

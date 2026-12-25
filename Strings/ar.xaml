@@ -462,7 +462,7 @@
   <sys:String x:Key="Str_Task_InspectDraftTip">قراءة هوية الملف التنفيذي وتعارضات المهام المرئية دون تسجيل أو تشغيل أي شيء</sys:String>
   <sys:String x:Key="Str_Task_SaveDraft">حفظ مسودة جديدة...</sys:String>
   <sys:String x:Key="Str_Task_SaveDraftTip">الحفظ في ملف JSON جديد، مع الحفاظ على الملفات الموجودة</sys:String>
-  <sys:String x:Key="Str_Task_StartDate">تاريخ بدء XML (YYYY-MM-DD)</sys:String>
+  <sys:String x:Key="Str_Task_StartDate">تاريخ بدء XML (YYYY-MM-DD)&#x200E;</sys:String>
   <sys:String x:Key="Str_Task_StartDateTip">حد بدء التقويم المحلي. لا تستخدم مشغّلات بدء التشغيل هذا التاريخ</sys:String>
   <sys:String x:Key="Str_Task_ExportXml">تصدير XML للمهمة المعطلة...</sys:String>
   <sys:String x:Key="Str_Task_ExportXmlTip">تصدير ملف مراجعة جديد باستخدام المنطقة الزمنية للتقويم المحلي. لا يتم تسجيل أي مهمة أو تشغيلها، ويتم الحفاظ على الملفات الموجودة</sys:String>

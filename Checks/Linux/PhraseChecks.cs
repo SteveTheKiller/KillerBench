@@ -80,6 +80,13 @@ internal static class PhraseChecks
         Same(arabic.Say((Phrase)$"Room: {12}"), "مساحة: 12");
         Same(arabic.Say("Nobody translated this (yet)."), "\u200ENobody translated this (yet).\u200E");
         Same(arabic.Say((Phrase)$"Errors: {Exact("ملف")}."), "أخطاء: ملف.");
+        // WPF gives the end of a bracket the direction of the sentence, so "SSD (TRIM)" would lose it to the other side.
+        var brackets = Book("ar", ("Cleans.", "\"ينظف أقراص SSD (TRIM).\""), ("Reports.", "\"يقول Windows (1077) ذلك\""), ("Error {0}.", "\"خطأ Windows ({0}).\""), ("Chip.", "\"شريحة الأمان (TPM) جاهزة\""), ("Both.", "\"اتصال VPN (أو جدار)\""));
+        Same(brackets.Say("Cleans."), "ينظف أقراص SSD (TRIM)\u200E.\u200F");
+        Same(brackets.Say("Reports."), "يقول Windows (1077)\u200E ذلك");
+        Same(brackets.Say((Phrase)$"Error {Exact("0x5")}."), "خطأ Windows (\u200E0x5\u200E)\u200E.\u200F");
+        Same(brackets.Say("Chip."), "شريحة الأمان (TPM) جاهزة");
+        Same(brackets.Say("Both."), "اتصال VPN (أو جدار)");
         Same(arabic.Say("مترجم من قبل."), "مترجم من قبل.");
         Same(arabic.Say(""), "");
         Same(Book("de-DE").Say("Nobody translated this."), "Nobody translated this.");

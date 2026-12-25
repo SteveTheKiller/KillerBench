@@ -198,7 +198,7 @@
   <sys:String x:Key="Str_Debloat_Consumer">Verbraucherinhalte</sys:String>
   <sys:String x:Key="Str_Debloat_Start">Taskleiste und Start</sys:String>
   <sys:String x:Key="Str_Debloat_HighPerformance">Energieschema Höchstleistung</sys:String>
-  <sys:String x:Key="Str_Debloat_Timers">Ruhezustands- und Anzeigezeitgeber</sys:String>
+  <sys:String x:Key="Str_Debloat_Timers">Energiespar- und Bildschirmtimer</sys:String>
   <sys:String x:Key="Str_Debloat_Hibernation">Ruhezustand</sys:String>
   <sys:String x:Key="Str_Debloat_OfficeLanguages">Office-Sprachen</sys:String>
   <sys:String x:Key="Str_Debloat_ThirdPartyApps">Drittanbieter-Apps</sys:String>
@@ -1250,7 +1250,7 @@
   <sys:String x:Key="Str_PrivacyArea_InputPersonalization_Impact">Eingabepersonalisierung und Richtlinien zur impliziten Erfassung von Eingabe und Freihand prüfen.</sys:String>
   <sys:String x:Key="Str_PrivacyArea_ClipboardHistory_Title">Zwischenablageverlauf</sys:String>
   <sys:String x:Key="Str_PrivacyArea_ClipboardHistory_Impact">Ein eingeschränkter Verlauf beeinflusst den Zugriff auf zuvor kopierte Elemente.</sys:String>
-  <sys:String x:Key="Str_PrivacyArea_ClipboardSync_Title">Zwischenablagesynchronisierung</sys:String>
+  <sys:String x:Key="Str_PrivacyArea_ClipboardSync_Title">Zwischenablage synchronisieren</sys:String>
   <sys:String x:Key="Str_PrivacyArea_ClipboardSync_Impact">Eingeschränkte Synchronisierung beeinflusst das Kopieren zwischen Geräten. Der lokale Verlauf ist eine separate Auswahl.</sys:String>
   <sys:String x:Key="Str_PrivacyArea_Feedback_Title">Feedbackaufforderungen</sys:String>
   <sys:String x:Key="Str_PrivacyArea_Feedback_Impact">Feedbackbenachrichtigungen prüfen, ohne Diagnosedienste zu ändern.</sys:String>
@@ -1267,7 +1267,7 @@
   <sys:String x:Key="Str_PrivacySetting_advertising_id_Title">Werbe-ID</sys:String>
   <sys:String x:Key="Str_PrivacySetting_tailored_experiences_Title">Individuelle Benutzererfahrungen</sys:String>
   <sys:String x:Key="Str_PrivacySetting_online_speech_Title">Online-Spracherkennung</sys:String>
-  <sys:String x:Key="Str_PrivacySetting_clipboard_sync_Title">Zwischenablagesynchronisierung</sys:String>
+  <sys:String x:Key="Str_PrivacySetting_clipboard_sync_Title">Zwischenablage synchronisieren</sys:String>
   <sys:String x:Key="Str_PrivacySetting_app_launch_tracking_Title">Nachverfolgung von App-Starts</sys:String>
   <sys:String x:Key="Str_PrivacySetting_windows_tips_Title">Windows-Tipps</sys:String>
   <sys:String x:Key="Str_PrivacySetting_suggested_notifications_Title">Vorgeschlagene Benachrichtigungen</sys:String>

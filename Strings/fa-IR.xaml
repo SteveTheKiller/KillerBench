@@ -462,7 +462,7 @@
   <sys:String x:Key="Str_Task_InspectDraftTip">هویت فایل اجرایی و تعارض‌های قابل مشاهده وظیفه را بدون ثبت یا اجرای چیزی بخوانید</sys:String>
   <sys:String x:Key="Str_Task_SaveDraft">ذخیره پیش‌نویس جدید...</sys:String>
   <sys:String x:Key="Str_Task_SaveDraftTip">در یک فایل JSON جدید ذخیره شود؛ فایل‌های موجود حفظ می‌شوند</sys:String>
-  <sys:String x:Key="Str_Task_StartDate">تاریخ شروع XML (YYYY-MM-DD)</sys:String>
+  <sys:String x:Key="Str_Task_StartDate">تاریخ شروع XML (YYYY-MM-DD)&#x200E;</sys:String>
   <sys:String x:Key="Str_Task_StartDateTip">مرز شروع تقویم محلی؛ محرک‌های شروع سیستم از این تاریخ استفاده نمی‌کنند</sys:String>
   <sys:String x:Key="Str_Task_ExportXml">صادر کردن XML وظیفه غیرفعال...</sys:String>
   <sys:String x:Key="Str_Task_ExportXmlTip">یک فایل بررسی جدید را با منطقه زمانی تقویم محلی صادر کنید. هیچ وظیفه‌ای ثبت یا اجرا نمی‌شود؛ فایل‌های موجود حفظ می‌شوند</sys:String>
