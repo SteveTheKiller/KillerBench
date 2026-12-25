@@ -14,7 +14,7 @@
 - Setting a network adapter's MTU works on an adapter whose settings were never changed before, instead of failing halfway.
 - Names with umlauts, accents or another alphabet, such as those of devices, printers and apps, are shown as Windows has them, instead of with wrong characters. A network adapter with such a name can be checked and repaired too.
 - The technical details of a report show the time on your clock, instead of UTC without saying so.
-- A screen reader says which page is open in the sidebar, instead of calling Diagnostics selected on Home and History.
+- A screen reader speaks the messages at the bottom of the window, such as how a check ended. It also says which page is open in the sidebar, instead of calling Diagnostics selected on Home and History.
 - A fast spin of the mouse wheel scrolls pages and dialogs the whole way, instead of losing turns while KillerBench is busy, and each turn moves them further.
 - Words typed in the title bar's search box stand beside its icon and are no longer cut off, and its hint can be read to the end in every language, also in a small window. The list of results no longer opens by itself when you change the language.
 - Pictures show their thumbnails in the file dialog's icon view again, instead of a plain icon. They are sharp on scaled displays, phone photos stand upright, and a picture that is only online isn't downloaded just to show it.

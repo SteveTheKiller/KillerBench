@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Windows;
+using System.Windows.Automation.Peers;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
@@ -53,7 +54,14 @@ public partial class MainWindow
     }
     private static string ThemeLabel(Theme theme) => theme == Services.Theme.SE98 ? "98SE" : theme.ToString();
 
+    /// <summary>Says something in the footer. A screen reader speaks it, wherever the person is in the window.</summary>
     private void Report(string message)
+    {
+        ShowStatus(message);
+        UIElementAutomationPeer.CreatePeerForElement(StatusLabel)?.RaiseAutomationEvent(AutomationEvents.LiveRegionChanged);
+    }
+
+    private void ShowStatus(string message)
     {
         message = WithoutParameter(message);
         // The engine says it in English, and most of what it says about an option has a translation.
@@ -82,13 +90,16 @@ public partial class MainWindow
         footerLine = line;
     }
 
-    /// <summary>What a check says while it works. That is for the raw output, which is English, so another language gets the name of the check instead.</summary>
+    /// <summary>What a check says while it works. That is for the raw output, which is English, so another language gets the name of the check instead.
+    /// These lines come quickly, so a screen reader doesn't speak them. It speaks how the check ended.</summary>
     private void ReportWhileRunning(string line)
     {
-        if (Services.EngineTexts.CanSay(line)) { Report(line); return; }
+        if (Services.EngineTexts.CanSay(line)) { ShowStatus(line); return; }
         string name = runningWorkflowName ?? "";
         string Running() => name + ": " + Controls.LocalizedText.Get("Str_Status_Running");
-        if (StatusLabel.Text != Running()) Report(Running);
+        if (StatusLabel.Text == Running()) return;
+        ShowStatus(Running());
+        footerLine = Running;
     }
 
     private void RefreshFooterLanguage()

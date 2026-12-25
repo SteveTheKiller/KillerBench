@@ -311,6 +311,8 @@ internal static class Program
             if (args is ["--only", "open-repairs"]) return IsolatedDesktop.Run("--isolated-open-repairs");
             if (args is ["--isolated-results-table"]) return ResultsTableChecks.Run();
             if (args is ["--only", "results-table"]) return IsolatedDesktop.Run("--isolated-results-table");
+            if (args is ["--isolated-spoken-status"]) return SpokenStatusChecks.Run();
+            if (args is ["--only", "spoken-status"]) return IsolatedDesktop.Run("--isolated-spoken-status");
             if (args is ["--isolated-rail-menu-geometry"]) return RailMenuGeometryChecks.Run();
             if (args is ["--only", "rail-menu-geometry"]) return IsolatedDesktop.Run("--isolated-rail-menu-geometry");
             if (args is ["--isolated-machine-picture-direction"]) return MachinePictureDirectionChecks.Run();
