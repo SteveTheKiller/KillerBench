@@ -20,7 +20,8 @@ public sealed record HelperTalk(IReadOnlyList<HelperReply> Replies, int ExitCode
         ArgumentNullException.ThrowIfNull(start);
         ArgumentNullException.ThrowIfNull(request);
         start.RedirectStandardInput = start.RedirectStandardOutput = start.RedirectStandardError = true;
-        var process = Process.Start(start) ?? throw new Win32Exception();
+        var over = new TaskCompletionSource();
+        var process = await StartAsync(start, over.Task).ConfigureAwait(false);
         try
         {
             await process.StandardInput.BaseStream.WriteAsync(request.Write(), CancellationToken.None).ConfigureAwait(false);
@@ -56,6 +57,7 @@ public sealed record HelperTalk(IReadOnlyList<HelperReply> Replies, int ExitCode
         async Task<(int, string)> ReadAsync()
         {
             using (process)
+            try
             {
                 while (await process.StandardOutput.ReadLineAsync(CancellationToken.None).ConfigureAwait(false) is { } line)
                 {
@@ -67,7 +69,21 @@ public sealed record HelperTalk(IReadOnlyList<HelperReply> Replies, int ExitCode
                 await process.WaitForExitAsync(CancellationToken.None).ConfigureAwait(false);
                 return (process.ExitCode, (await error.ConfigureAwait(false)).Trim());
             }
+            finally { over.SetResult(); }
         }
+    }
+
+    /// <summary>pkexec ends when the thread that started it does, and an idle thread of the pool ends after 20 seconds, with the password box still open. So it gets a thread of its own that stays until the talk is over.</summary>
+    private static Task<Process> StartAsync(ProcessStartInfo start, Task over)
+    {
+        var begun = new TaskCompletionSource<Process>(TaskCreationOptions.RunContinuationsAsynchronously);
+        new Thread(() =>
+        {
+            try { begun.SetResult(Process.Start(start) ?? throw new Win32Exception()); }
+            catch (Exception error) { begun.SetException(error); return; }
+            over.Wait();
+        }) { IsBackground = true, Name = "Helper" }.Start();
+        return begun.Task;
     }
 
     private static bool Ended(Process process)

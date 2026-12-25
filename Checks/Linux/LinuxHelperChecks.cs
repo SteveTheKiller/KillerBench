@@ -338,6 +338,18 @@ internal static class LinuxHelperChecks
         (talk, canceled) = await TalkAsync("sleep 1; echo '{\"Kind\":\"Closed\",\"Closed\":\"Closed\"}'", stopAfter: 200, passwordBox: false);
         LinuxSample.Require(!canceled && talk is { GoesOn: false, Last.Closed: CloseRepairOutcome.Closed }, "What was done before the stop is reported.");
 
+        // pkexec ends when the thread that started it does, and an idle thread of the pool ends after 20 seconds. Somebody who types slowly keeps the password box.
+        Task<HelperTalk>? slow = null;
+        var brief = new Thread(() =>
+        {
+            slow = HelperTalk.RunAsync(new("setpriv", ["--pdeathsig", "TERM", "/bin/sh", "-c", "sleep 2; " + Last]), request, null, passwordBox: true, CancellationToken.None);
+            // Long enough for the program to say that it wants to end with this thread.
+            Thread.Sleep(700);
+        });
+        brief.Start();
+        brief.Join();
+        LinuxSample.Require(slow is not null && await slow is { Last.Text: "no", ExitCode: 0 }, "The password box stays open after the thread that asked for it is gone.");
+
         async Task<(HelperTalk?, bool)> TalkAsync(string script, int? stopAfter, bool passwordBox)
         {
             using var stop = new CancellationTokenSource();
