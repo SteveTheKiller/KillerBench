@@ -2,6 +2,8 @@ using System.IO;
 using System.Text.Json;
 using System.Windows;
 using KillerBench.Engine;
+using KillerBench.Engine.Core.Texts;
+using static KillerBench.Engine.Core.Texts.Wording;
 
 namespace KillerBench.Shell;
 
@@ -12,17 +14,25 @@ public partial class MainWindow
     private static WorkflowResult BuildHistoricalWorkflowReport(WorkflowJournalSnapshot review)
     {
         var kind = Enum.Parse<WorkflowKind>(review.Kind);
-        string coverage = review.CheckCount + " recorded check" + (review.CheckCount == 1 ? "" : "s") +
-            " and " + review.RepairCount + " recorded repair" + (review.RepairCount == 1 ? "" : "s") + ".";
         return new WorkflowResult(kind, review.Machine, review.StartedUtc,
             "Historical evidence - current verification required",
             [
-                new WorkflowCheck("Current health", CheckState.Unknown, WorkflowJournalSnapshot.Scope),
-                new WorkflowCheck("Recorded status", CheckState.Information, "The saved workflow recorded: " + review.RecordedStatus + "."),
-                new WorkflowCheck("Recorded coverage", CheckState.Information, coverage),
-                new WorkflowCheck("Source file", CheckState.Information, review.Source)
+                new WorkflowCheck((Phrase)$"Current health", CheckState.Unknown, OnlyAFile),
+                new WorkflowCheck((Phrase)$"Recorded status", CheckState.Information, (Phrase)$"The saved file says: {Recorded(review.RecordedStatus)}."),
+                new WorkflowCheck((Phrase)$"What is in the file", CheckState.Information, (Phrase)$"Checks: {review.CheckCount}. Repairs: {review.RepairCount}."),
+                new WorkflowCheck((Phrase)$"File", CheckState.Information, review.Source)
             ], [], review.Source);
     }
+
+    // Those that InWords takes from the window's own texts can't stand inside a sentence of the engine.
+    private static Phrase Recorded(string status) => Ending(status) ?? status switch
+    {
+        WorkflowStatus.NeedsAttention => NeedsALook,
+        WorkflowStatus.NoIssues => $"Nothing wrong was found in what was checked",
+        WorkflowStatus.RepairsVerified => Confirmed,
+        WorkflowStatus.RestartRequired => NeedsRestart,
+        _ => Exact(status)
+    };
 
     private void ShowSavedWorkflow(WorkflowJournalSnapshot review)
     {
@@ -66,7 +76,8 @@ public partial class MainWindow
         catch (Exception error) when (error is OperationCanceledException or IOException or InvalidDataException or
             UnauthorizedAccessException or ArgumentException or InvalidOperationException or NotSupportedException)
         {
-            Report(error is OperationCanceledException ? "Saved workflow review stopped or timed out." : "Saved workflow unavailable: " + error.Message);
+            Report(error is OperationCanceledException ? Controls.LocalizedText.Get("Str_Ui_ReadStopped")
+                : Controls.LocalizedText.Format("Str_Ui_Error", Controls.LocalizedText.Get("Str_Advanced_OpenWorkflow"), error.Message));
         }
         finally
         {

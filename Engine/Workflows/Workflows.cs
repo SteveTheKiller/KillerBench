@@ -37,9 +37,9 @@ public sealed record WorkflowResult(WorkflowKind Kind, string Machine, DateTimeO
     public int GetExitCode()
     {
         if (WasStopped) return 130;
-        if (Status == "Running") return 3;
+        if (Status == WorkflowStatus.Running) return 3;
         if (RequiresRestart) return 4;
-        if (Status == "Needs attention" || Checks.Count == 0 || Summary.ReviewItems > 0 ||
+        if (Status == WorkflowStatus.NeedsAttention || Checks.Count == 0 || Summary.ReviewItems > 0 ||
             Checks.Any(check => check.State == CheckState.Clear && (check.Evidence is { ExitCode: not 0 } or { TimedOut: true } or { Truncated: true } ||
                 !string.IsNullOrWhiteSpace(check.Evidence?.Error))) || Recipes.Any(recipe => recipe.ExecutionUncertain) ||
             Repairs.Any(repair => !KillerBench.Engine.Workflows.Repairs.IsVerified(repair)) || Actions.Any(action => !action.Verified)) return 3;
@@ -301,7 +301,7 @@ public static class Workflows
         IReadOnlyList<RecipeResult> recipeResults = [];
         IReadOnlyList<WorkflowCheck> partialInspection = [];
         var started = DateTimeOffset.UtcNow;
-        string status = "Running";
+        string status = WorkflowStatus.Running;
         await Save();
         try
         {
@@ -463,7 +463,7 @@ public static class Workflows
                 (c.State == CheckState.Repairable && !repairs.Any(r => r.Kind == c.Repair && Repairs.IsVerified(r))));
             bool restartRequired = repairs.Any(repair => repair.RequiresRestart) ||
                 recipeResults.Any(recipe => recipe.Outcome == RecipeOutcome.RestartRequired);
-            status = restartRequired ? "Restart required; run this workflow again after restarting to verify" : unresolved ? "Needs attention" : repairs.Count > 0 ? "Repairs verified in checked scopes" : "No issues detected in checked scopes";
+            status = restartRequired ? WorkflowStatus.RestartRequired : unresolved ? WorkflowStatus.NeedsAttention : repairs.Count > 0 ? WorkflowStatus.RepairsVerified : WorkflowStatus.NoIssues;
             if (blocked && plannedRecipes.Count > 0 && repairs.Count == 0 &&
                 checks.Any(check => check.Name == "Administrator" && check.State == CheckState.Attention && check.Evidence is null) &&
                 checks.All(check => check.Name == "Administrator"
@@ -471,33 +471,16 @@ public static class Workflows
                     : check.EffectiveState is CheckState.Clear or CheckState.Information &&
                         check.Evidence is not ({ ExitCode: not 0 } or { TimedOut: true } or { Truncated: true }) &&
                         string.IsNullOrWhiteSpace(check.Evidence?.Error)))
-                status = "Administrator access required; workflow incomplete";
+                status = WorkflowStatus.AdministratorNeeded;
             if (!unresolved && repairs.Count == 0 && kind is WorkflowKind.AvailableUpdates or WorkflowKind.Cleanup)
-                status = kind == WorkflowKind.AvailableUpdates ? "Discovery completed" : "Preview completed";
-            if (!unresolved && kind == WorkflowKind.Privacy) status = "Snapshot completed; effective privacy not evaluated";
-            if (!unresolved && kind == WorkflowKind.BitLocker) status = "BitLocker inspection completed; no protection changes";
-            if (!unresolved && kind == WorkflowKind.Profiles) status = "Profile review completed; no profiles removed";
-            if (!unresolved && kind == WorkflowKind.ComputerName) status = "Name review completed; no rename performed";
-            if (!unresolved && kind == WorkflowKind.Foxit) status = "Inventory completed; no changes performed";
-            if (!unresolved && kind == WorkflowKind.AppPackages) status = "Package state and deployment history reviewed; no packages changed";
-            if (!unresolved && kind == WorkflowKind.InstalledApps) status = "Application registrations and stability history reviewed; no applications changed";
-            if (!unresolved && kind == WorkflowKind.BrowserExtensions) status = "Browser extension identities reviewed; no browser or extension changed";
-            if (!unresolved && kind == WorkflowKind.StartupApplications) status = "Startup environment reviewed; no registrations changed";
-            if (!unresolved && kind == WorkflowKind.BackgroundTransfers) status = "Transfer inventory completed; no jobs changed";
-            if (!unresolved && kind == WorkflowKind.ScheduledTasks) status = "Task state and service history reviewed; no tasks changed";
-            if (!unresolved && kind == WorkflowKind.Certificates) status = "Certificate validity and local chain evidence reviewed; no certificates changed";
-            if (!unresolved && kind == WorkflowKind.WindowsActivation) status = "Windows licensing and sanitized activation history reviewed; no activation changes";
-            if (!unresolved && kind == WorkflowKind.StorageSpaces) status = "Storage Spaces pools and virtual disks reviewed; no storage changes";
-            if (!unresolved && kind == WorkflowKind.StartupPerformance) status = "Startup and shutdown history reviewed; no startup changes";
-            if (!unresolved && kind == WorkflowKind.HardwareErrors) status = "Hardware history and current provider evidence reviewed; no hardware changes";
-            if (!unresolved && kind == WorkflowKind.Applications) status = "Application stability history reviewed; current health not evaluated";
-            if (!unresolved && kind == WorkflowKind.DeviceProblems) status = "Device state and setup history reviewed; no device or driver changes";
-            if (!unresolved && requestedRecipes is { Count: 0 }) status = "Inspection completed; no recipes selected";
-            if (restartRequired) status = "Restart required; run this workflow again after restarting to verify";
+                status = kind == WorkflowKind.AvailableUpdates ? WorkflowStatus.UpdatesSearched : WorkflowStatus.CleanupPreviewed;
+            if (!unresolved && WorkflowStatus.Clean.TryGetValue(kind, out string? clean)) status = clean;
+            if (!unresolved && requestedRecipes is { Count: 0 }) status = WorkflowStatus.NoRepairsSelected;
+            if (restartRequired) status = WorkflowStatus.RestartRequired;
         }
-        catch (OperationCanceledException) { status = "Stopped; checks or verification may be incomplete"; }
+        catch (OperationCanceledException) { status = WorkflowStatus.Stopped; }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidOperationException or NotSupportedException or TimeoutException or System.Security.SecurityException or System.ComponentModel.Win32Exception)
-        { status = "Needs attention"; checks.Add(new("Workflow", CheckState.Unknown, e.Message)); }
+        { status = WorkflowStatus.NeedsAttention; checks.Add(new("Workflow", CheckState.Unknown, e.Message)); }
         checks.AddRange(partialInspection);
         await Save();
         progress?.Report(status);

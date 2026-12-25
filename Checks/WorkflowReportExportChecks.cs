@@ -24,15 +24,15 @@ internal static class WorkflowReportExportChecks
         var fixedOnly = result with { Checks = [problem, new("Restart", CheckState.Clear, "No restart is pending.")], Repairs = [repair], Status = "Repairs verified in checked scopes" };
         string fixedHtml = WorkflowReportExport.BuildHtml(fixedOnly, WorkflowReportScope.Diagnostics);
         string fixedText = WorkflowReportExport.BuildText(fixedOnly, WorkflowReportScope.Diagnostics);
-        string fixedProblems = fixedText.Split("PROBLEMS AND REVIEW ITEMS")[1].Split("REPAIRED AND VERIFIED")[0];
-        Require(fixedHtml.Contains("<strong>0</strong>Problems") && fixedHtml.Contains("<h2>Repaired and verified</h2>") && fixedHtml.Contains("Found before repair") &&
+        string fixedProblems = fixedText.Split("PROBLEMS AND THINGS TO LOOK AT")[1].Split("REPAIRED AND VERIFIED")[0];
+        Require(fixedHtml.Contains("<strong>0</strong>Problems") && fixedHtml.Contains("<h2>Repaired and verified</h2>") && fixedHtml.Contains("Found before the repair") &&
             fixedHtml.Split("System &lt;files&gt;").Length == 2 && fixedText.Contains("REPAIRED AND VERIFIED") &&
-            fixedProblems.Contains("No problem was established") && !fixedProblems.Contains("System <files>") &&
-            !fixedText.Split("REPAIRED AND VERIFIED")[1].Split("COMPLETED CHECKS")[0].Contains("Suggested action"),
+            fixedProblems.Contains("The finished checks found no problem.") && !fixedProblems.Contains("System <files>") &&
+            !fixedText.Split("REPAIRED AND VERIFIED")[1].Split("COMPLETED CHECKS")[0].Contains("What you can do"),
             "A verified recipe repair is kept as before-state evidence with zero current problems and no repeat repair suggestion");
         var unverified = fixedOnly with { Recipes = [fixedOnly.Recipes[0] with { Repair = skipped }], Repairs = [skipped] };
         string unverifiedText = WorkflowReportExport.BuildText(unverified, WorkflowReportScope.Diagnostics);
-        Require(unverifiedText.Split("PROBLEMS AND REVIEW ITEMS")[1].Split("COMPLETED CHECKS")[0].Contains("System <files>") &&
+        Require(unverifiedText.Split("PROBLEMS AND THINGS TO LOOK AT")[1].Split("COMPLETED CHECKS")[0].Contains("System <files>") &&
             !unverifiedText.Contains("REPAIRED AND VERIFIED"), "An unverified repair stays a review item");
 
         Require(WorkflowReport.NextAction(result) == "Review the unresolved findings below. No broader repair has been selected automatically." &&
@@ -48,23 +48,28 @@ internal static class WorkflowReportExportChecks
         string diagnostic = WorkflowReportExport.BuildHtml(result, WorkflowReportScope.Diagnostics, "Dark");
         Require(diagnostic.StartsWith("<!DOCTYPE html>", StringComparison.Ordinal) && diagnostic.Contains("Diagnostic report") &&
             diagnostic.Contains("<h2>Start here</h2>") && diagnostic.Contains("Review the unresolved findings below") &&
-            diagnostic.Contains("Area outcomes") && diagnostic.Contains("Problems and review items") && diagnostic.Contains("Completed checks") &&
+            diagnostic.Contains("Results by area") && diagnostic.Contains("Problems and things to look at") && diagnostic.Contains("Completed checks") &&
             diagnostic.Split("Network path readiness verdict", StringSplitOptions.None).Length == 2 && diagnostic.Contains("class='item verdict'"),
             "Diagnostic HTML is a structured standalone report");
         Require(diagnostic.Contains("&lt;script&gt;alert(&#39;fixture&#39;)&lt;/script&gt;") && !diagnostic.Contains("<script>alert('fixture')</script>"),
             "Report values are HTML encoded");
-        Require(!diagnostic.Contains("Steps taken") && !diagnostic.Contains("private\\journal.json"),
+        Require(!diagnostic.Contains("Steps started") && !diagnostic.Contains("private\\journal.json"),
             "Diagnostic report omits repair execution details and private journal paths");
 
         string full = WorkflowReportExport.BuildHtml(result, WorkflowReportScope.DiagnosticsAndRepairs, "retro98");
         Require(full.Contains("Diagnostic and repair report") && full.Contains("Actions and results") &&
-            full.Contains("Steps and dispatch status") && full.Contains("Verification") && full.Contains("theme-se98") &&
-            full.Contains("Command plan (not dispatched)") && full.Contains("Not dispatched. Final eligibility changed"),
+            full.Contains("Steps started: ") && full.Contains("Check afterward") && full.Contains("theme-se98") &&
+            full.Contains("Step that wasn&#39;t started") && full.Contains("Windows never got this command"),
             "Full HTML separates actions, results, and verification and accepts the app theme name");
-        foreach (string theme in new[] { "Dark", "Light", "Black", "Blood", "Greed", "Cyanotic", "98SE", "Ectoplasm", "Decay", "Malaise", "Sepulchre", "Delirium", "Mourning" })
-            Require(full.Contains("'" + theme + "'"), "HTML includes report theme: " + theme);
-        foreach (string accent in new[] { "red", "orange", "green", "teal", "blue", "purple" })
-            Require(full.Contains("['" + accent + "'"), "HTML includes report accent: " + accent);
+        foreach (string theme in new[] { "Dark", "Light", "Black", "Blood", "Greed", "Cyanotic", "98SE", "Ectoplasm", "Decay", "Malaise", "Sepulchre", "Delirium", "Mourning", "Trash Polka" })
+            Require(full.Contains(",\"" + theme + "\","), "HTML includes report theme: " + theme);
+        foreach (string accent in new[] { "red", "orange", "green", "teal", "blue", "purple", "yellow", "magenta" })
+            Require(full.Contains("[\"" + accent + "\","), "HTML includes report accent: " + accent);
+        // Saving a report passes the theme and the accent that the window has at that moment.
+        foreach (var theme in Enum.GetValues<KillerBench.Services.Theme>())
+            Require(WorkflowReportExport.BuildHtml(result, WorkflowReportScope.Diagnostics, theme.ToString()).Contains(" class='theme-", StringComparison.Ordinal), "A report can be saved in the theme " + theme);
+        foreach (var accent in Enum.GetValues<KillerBench.Services.Accent>())
+            Require(WorkflowReportExport.BuildHtml(result, WorkflowReportScope.Diagnostics, accentKey: accent.ToString()).Length > 0, "A report can be saved with the accent " + accent);
         var restartRecipe = result.Recipes[0] with { Outcome = RecipeOutcome.RestartRequired, Repair = null, Detail = "Restart pending." };
         Require(WorkflowReportExport.BuildHtml(result with { Repairs = [], Recipes = [restartRecipe] }, WorkflowReportScope.DiagnosticsAndRepairs).Contains("Restart required</h2>"),
             "A recipe restart requirement is visible in the full HTML report");
@@ -94,10 +99,10 @@ internal static class WorkflowReportExportChecks
 
         string text = WorkflowReportExport.BuildText(result, WorkflowReportScope.DiagnosticsAndRepairs);
         Require(text.Contains("START HERE") && text.Contains("Review the unresolved findings below") &&
-            text.Contains("PROBLEMS AND REVIEW ITEMS") && text.Contains("ACTIONS AND RESULTS") &&
-            text.Contains("AREA OUTCOMES") && text.Split("Network path readiness verdict", StringSplitOptions.None).Length == 2 &&
-            text.Contains("Verification:") && text.Contains("Command plan (not dispatched): sfc.exe /scannow") &&
-            text.Contains("Outcome: Not dispatched. Final eligibility changed") && !text.Contains(result.JournalPath) && !text.Contains(skipped.JournalPath),
+            text.Contains("PROBLEMS AND THINGS TO LOOK AT") && text.Contains("ACTIONS AND RESULTS") &&
+            text.Contains("RESULTS BY AREA") && text.Split("Network path readiness verdict", StringSplitOptions.None).Length == 2 &&
+            text.Contains("Check afterward: ") && text.Contains("Step that wasn't started: sfc.exe /scannow") &&
+            text.Contains("Result: Windows never got this command") && !text.Contains(result.JournalPath) && !text.Contains(skipped.JournalPath),
             "Text report retains readable sections without exposing the journal path");
         var prioritized = result with
         {

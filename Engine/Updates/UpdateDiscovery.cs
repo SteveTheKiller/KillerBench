@@ -8,7 +8,7 @@ public sealed record UpdateSearchOptions(bool Software = true, bool Drivers = fa
     public const string MicrosoftUpdateServiceId = "7971f918-a847-4430-9279-4a52d1efe18d";
     public string Criteria()
     {
-        if (!Software && !Drivers) throw new ArgumentException("Select software updates or drivers.");
+        if (!Software && !Drivers) throw new ArgumentException((Phrase)$"Choose software updates, drivers or both.");
         if (!Enum.IsDefined(Source)) throw new ArgumentException("Select a recognized update source.");
         return "IsInstalled=0 and IsHidden=0" + (Software && Drivers ? "" : Software ? " and Type='Software'" : " and Type='Driver'");
     }
@@ -132,9 +132,9 @@ public static class UpdateDiscovery
             {
                 string? id = item.GetProperty("id").GetString(), title = item.GetProperty("title").GetString();
                 int revision = item.GetProperty("revision").GetInt32(), type = item.GetProperty("type").GetInt32();
-                if (!Guid.TryParse(id, out var identity) || identity == Guid.Empty || revision < 0 || string.IsNullOrWhiteSpace(title) || title.Length > 4096 ||
+                if (id is null || !Guid.TryParse(id, out var identity) || identity == Guid.Empty || revision < 0 || string.IsNullOrWhiteSpace(title) || title.Length > 4096 ||
                     type is not (1 or 2) || (type == 1 && !options.Software) || (type == 2 && !options.Drivers) || !ids.Add((identity, revision))) return Unknown();
-                items.Add(new(id!, revision, title, type == 1 ? "Software" : "Driver", item.GetProperty("downloaded").GetBoolean(), item.GetProperty("license").GetBoolean()) { Behavior = ReadBehavior(item), Products = UpdateProducts.Read(item) });
+                items.Add(new(id, revision, title, type == 1 ? "Software" : "Driver", item.GetProperty("downloaded").GetBoolean(), item.GetProperty("license").GetBoolean()) { Behavior = ReadBehavior(item), Products = UpdateProducts.Read(item) });
             }
             return new(options, items, code != 2 || total > 500,
                 "Search used the existing configured source. Policies, pauses, service registration and update approvals were not changed.") { Evidence = result };
@@ -157,9 +157,9 @@ public static class UpdateDiscovery
             foreach (var category in categories.EnumerateArray())
             {
                 string? id = category.GetProperty("id").GetString(), name = category.GetProperty("name").GetString();
-                if (!Guid.TryParse(id, out var identity) || identity == Guid.Empty || !classificationIds.Add(identity) ||
+                if (id is null || !Guid.TryParse(id, out var identity) || identity == Guid.Empty || !classificationIds.Add(identity) ||
                     string.IsNullOrWhiteSpace(name) || name.Length > 256 || name.Any(char.IsControl)) return null;
-                classifications.Add(new(id!, name));
+                classifications.Add(new(id, name));
             }
             return new(input, impact, reboot, beta, classifications);
         }

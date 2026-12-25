@@ -51,7 +51,7 @@ internal static partial class TextListChecks
             Compare(Path.Combine(root, part), own, problems);
         }
         CompareSystem(problems);
-        if (problems.Count > 0) throw new InvalidOperationException(problems.Count + " things are wrong with the engines' sentences:" + Environment.NewLine + string.Join(Environment.NewLine, problems.Take(60)));
+        if (problems.Count > 0) throw new InvalidOperationException(problems.Count + " things are wrong with the engines' sentences:" + Environment.NewLine + string.Join(Environment.NewLine, problems.OrderBy(problem => problem.Contains(" doesn't have ", StringComparison.Ordinal)).Take(60)));
         Console.WriteLine("PASS: " + known.Count + " sentences of the engines have a key of their own, and every translation has all of them with the right places and plurals.");
     }
 
@@ -78,7 +78,11 @@ internal static partial class TextListChecks
 
     private static IEnumerable<Text> Linux()
     {
-        foreach (string area in LinuxChecks.Areas) yield return Fixed(LinuxChecks.AboutArea(area), "What a part of the computer is about, under its name");
+        foreach (string area in LinuxChecks.Areas)
+        {
+            yield return Fixed(area, "Name of a part of the computer, a heading in a saved report");
+            yield return Fixed(LinuxChecks.AboutArea(area), "What a part of the computer is about, under its name");
+        }
         foreach (var check in LinuxChecks.All)
         {
             yield return Fixed(check.Title, "Name of the check " + check.Id);
@@ -105,12 +109,12 @@ internal static partial class TextListChecks
         foreach (var text in Read(typeof(LinuxChecks).Assembly)) yield return text;
     }
 
-    /// <summary>The pages of checks, problems and repairs, and what is answered on them. What the 101 checks answer isn't here and stays English.</summary>
+    /// <summary>The pages of checks, problems and repairs, what is answered on them, and how things ended. What the 101 checks answer isn't here and stays English.</summary>
     private static IEnumerable<Text> Windows()
     {
         // A text that has values is a phrase, and those are read from the code below.
         return All().Where(text => !Phrase.From(text.English).Varies).Select(text => Fixed(text.English, text.Note))
-            .Concat(Read(typeof(ServiceRecovery).Assembly)).Concat(Read(typeof(WindowsBench).Assembly));
+            .Concat(Read(typeof(ServiceRecovery).Assembly)).Concat(Read(typeof(WindowsBench).Assembly)).Concat(Read(typeof(KillerBench.Shell.MainWindow).Assembly));
 
         static IEnumerable<(string English, string Note)> All()
         {
@@ -157,11 +161,12 @@ internal static partial class TextListChecks
                 var plan = Repairs.Plan(kind);
                 yield return (Repairs.ServiceName(kind) ?? "", "Name of a Windows service, as Windows shows it in your language");
                 yield return (plan.Title, "Name of the repair " + kind + ", as a heading and on buttons");
-                yield return (plan.Effects, "What the repair \"" + plan.Title + "\" does and what can go wrong");
+                foreach (string piece in RepairEffects.Pieces(kind)) yield return (piece, "From what the repair \"" + plan.Title + "\" does and what can go wrong. The whole text: " + plan.Effects);
                 if (Repairs.InShort(kind) is not { } brief) continue;
                 yield return (brief.Title, "Name of the repair " + kind + ", in a list of what can be fixed");
                 yield return (brief.About, "What \"" + brief.Title + "\" is good for");
             }
+            foreach (var area in CommonDiagnosticCatalog.All.Concat(CommonDiagnosticCatalog.SummaryAreas)) yield return (area.Description, "What the full scan looks at in its area " + area.Scope);
         }
     }
 
@@ -181,7 +186,7 @@ internal static partial class TextListChecks
     private static void Compare(string folder, Text[] texts, List<string> problems)
     {
         string list = Path.Combine(folder, "en-US.json"), written = Write(texts);
-        if (Environment.GetEnvironmentVariable("KILLERBENCH_WRITE_TEXTS") == "1") { Directory.CreateDirectory(folder); File.WriteAllText(list, written); }
+        if (Environment.GetEnvironmentVariable("KILLERBENCH_WRITE_TEXTS") == "1") { Directory.CreateDirectory(folder); Put(list, written); }
         if (Environment.GetEnvironmentVariable("KILLERBENCH_TEXT_NOTES") is { Length: > 0 } notes)
             File.WriteAllLines(Path.Combine(notes, Path.GetFileName(folder) + ".tsv"), texts.Select(text => string.Join('\t', text.Key, text.English.Replace("\n", "\\n", StringComparison.Ordinal), text.One ?? "", text.Note)));
         if (!File.Exists(list) || File.ReadAllText(list).ReplaceLineEndings("\n") != written) problems.Add("The list " + list + " is older than the code. Write it again with KILLERBENCH_WRITE_TEXTS=1.");
@@ -214,7 +219,17 @@ internal static partial class TextListChecks
         }
         var list = new Dictionary<string, JsonElement>();
         foreach (var text in texts) if (said.TryGetValue(text.Key, out var value)) list[text.Key] = value;
-        if (list.Count > 0) File.WriteAllText(file, JsonSerializer.Serialize(list, Readable) + "\n");
+        if (list.Count > 0) Put(file, JsonSerializer.Serialize(list, Readable) + "\n");
+    }
+
+    /// <summary>Git maps a file for a moment while it compares it, and nobody can write to it until then.</summary>
+    private static void Put(string file, string text)
+    {
+        for (int left = 40; ; left--)
+        {
+            try { File.WriteAllText(file, text); return; }
+            catch (IOException) when (left > 0) { Thread.Sleep(250); }
+        }
     }
 
     private static string Write(Text[] texts)

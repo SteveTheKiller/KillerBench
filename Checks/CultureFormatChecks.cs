@@ -35,10 +35,11 @@ internal static class CultureFormatChecks
         string expected = "2026-09-14 14:30:05 +00:00";
         Require(WorkflowReportExport.BuildText(result, WorkflowReportScope.Diagnostics).Contains("Started: " + expected, StringComparison.Ordinal),
             "Workflow text report writes the Gregorian invariant timestamp under " + culture);
-        Require(WorkflowReportExport.BuildHtml(result, WorkflowReportScope.Diagnostics).Contains("</b> " + expected, StringComparison.Ordinal),
+        Require(WorkflowReportExport.BuildHtml(result, WorkflowReportScope.Diagnostics).Contains("Started: " + expected, StringComparison.Ordinal),
             "Workflow HTML report writes the Gregorian invariant timestamp under " + culture);
 
-        var scenario = NativeValidationCatalog.Find("windows.system-files")!.Scenarios.Single(item => item.Kind == NativeValidationScenarioKind.Healthy);
+        var files = NativeValidationCatalog.Find("windows.system-files") ?? throw new Exception("The system files have no validation scenarios.");
+        var scenario = files.Scenarios.Single(item => item.Kind == NativeValidationScenarioKind.Healthy);
         var record = new NativeValidationRecord(NativeValidationEvidence.SchemaVersion, scenario.Id, "windows.system-files", 1,
             NativeValidationOutcome.Passed, "Windows 11 Pro", "24H2", "26100.1", "x64", "1.0.0", started,
             [.. scenario.RequiredArtifacts.Select((kind, index) => new NativeValidationArtifact(kind, "artifact-" + index + ".json", new string('a', 64)))], "note");

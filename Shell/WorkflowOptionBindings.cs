@@ -64,7 +64,8 @@ public static class DesktopWorkflowOptionBindings
             [WorkflowKind.AvailableUpdates] = Bindings(
                 ("software", "UpdateSoftware"), ("drivers", "UpdateDrivers"),
                 ("thirdPartyApplications", "UpdateThirdParty"), ("source", "UpdateSourceChoice")),
-            [WorkflowKind.Privacy] = [.. WorkflowOptionCatalog.ForWorkflow(WorkflowKind.Privacy)!.Options
+            [WorkflowKind.Privacy] = [.. (WorkflowOptionCatalog.ForWorkflow(WorkflowKind.Privacy) ??
+                throw new InvalidOperationException("The privacy check has no options.")).Options
                 .Select(option => new DesktopWorkflowOptionBinding(option.Key, "PrivacyAreas", Aggregate: true))],
             [WorkflowKind.BitLocker] = Bindings(
                 ("volume", "BitLockerVolume"), ("operation", "BitLockerOperationChoice"),
@@ -121,6 +122,28 @@ public static class DesktopWorkflowOptionBindings
                 ("includeScheduledTask", "ServicingMonitorScheduledTask"))
         };
 
+    /// <summary>What an option's label can't say, by the name of its control. The descriptions in the catalog are written for the command line.</summary>
+    public static IReadOnlyDictionary<string, string> Hints { get; } = new Dictionary<string, string>
+    {
+        ["NetworkLookupHost"] = "Str_Hint_LookupHost", ["NetworkTcpHost"] = "Str_Hint_TcpHost",
+        ["NetworkTcpPort"] = "Str_Hint_TcpPort", ["NetworkTimeoutSeconds"] = "Str_Hint_Timeout",
+        ["AudioDirectionChoice"] = "Str_Hint_AudioDefaults", ["AudioRoleChoice"] = "Str_Hint_AudioDefaults",
+        ["SystemRestoreDescription"] = "Str_Hint_RestoreDescription",
+        ["StorageRepairModeChoice"] = "Str_Hint_RepairMode", ["StorageAllowDismount"] = "Str_Hint_AllowDismount",
+        ["PrinterQueues"] = "Str_Hint_PrinterQueues",
+        ["InstallerProductScopeChoice"] = "Str_Hint_ProgramScope", ["InstalledApplicationScopeChoice"] = "Str_Hint_ProgramScope",
+        ["TimeSourceChoice"] = "Str_Hint_TimeSource", ["EventChannelChoice"] = "Str_Hint_EventChannel",
+        ["ProfileAge"] = "Str_Hint_ProfileAge", ["ProfileDependencyCheck"] = "Str_Hint_ProfileDependencies",
+        ["ProposedComputerName"] = "Str_Hint_ComputerName",
+        ["BitsScopeChoice"] = "Str_Hint_AllAccounts", ["AppPackageScopeChoice"] = "Str_Hint_AllAccounts",
+        ["FirewallDomainProfile"] = "Str_Hint_FirewallDomain", ["FirewallPrivateProfile"] = "Str_Hint_FirewallPrivate",
+        ["FirewallPublicProfile"] = "Str_Hint_FirewallPublic",
+        ["CleanupAge"] = "Str_Hint_CleanupAge", ["CleanupLimit"] = "Str_Hint_CleanupLimit",
+        ["UpdateSourceChoice"] = "Str_Hint_UpdateSource", ["UpdateThirdParty"] = "Str_Hint_UpdateThirdParty",
+        ["BitLockerUsedSpace"] = "Str_Hint_UsedSpace", ["BitLockerDestination"] = "Str_Hint_BitLockerDestination",
+        ["DefenderScanChoice"] = "Str_Hint_DefenderScan", ["ServicingMonitorSamples"] = "Str_Hint_Snapshots"
+    };
+
     private static DesktopWorkflowOptionBinding[] Bindings(params (string Key, string Control)[] values) =>
         [.. values.Select(value => new DesktopWorkflowOptionBinding(value.Key, value.Control))];
 }
@@ -170,7 +193,8 @@ public partial class MainWindow
             }
         }
 
-        control.ToolTip ??= option.Description;
+        if (control.ToolTip is null && DesktopWorkflowOptionBindings.Hints.TryGetValue(binding.ControlName, out string? hint))
+            control.SetResourceReference(FrameworkElement.ToolTipProperty, hint);
         System.Windows.Data.BindingOperations.SetBinding(control, AutomationProperties.HelpTextProperty,
             new System.Windows.Data.Binding(nameof(FrameworkElement.ToolTip)) { Source = control });
     }

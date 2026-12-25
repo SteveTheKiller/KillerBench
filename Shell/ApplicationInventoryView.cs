@@ -4,6 +4,7 @@ using System.Text;
 using System.Text.Json;
 using System.Windows;
 using KillerBench.Engine;
+using KillerBench.Engine.Core.Texts;
 
 namespace KillerBench.Shell;
 
@@ -48,12 +49,9 @@ public partial class MainWindow
             var checks = review.Locations.Select(location => new WorkflowCheck(location.Area,
                 location.State == "Unavailable" ? CheckState.Unknown : location.State == "Absent" ? CheckState.Clear : CheckState.Information,
                 location.Detail)).ToArray();
-            string status = review.Complete
-                ? "Application folder review complete. No folder contents were read or changed."
-                : "Application folder review incomplete. No folder contents were read or changed.";
+            Phrase status = review.Complete ? (Phrase)$"Checked. What is in the folders wasn't read or changed" : (Phrase)$"Not finished, so a folder may be missing. What is in them wasn't read or changed";
             AppendWorkflowOutput(review.Detail);
-            RegisterWorkflowResult(new WorkflowResult(WorkflowKind.InstalledApps, Environment.MachineName, DateTimeOffset.UtcNow,
-                status, checks, [], "Read-only application folder review. No journal was written."), "Application folder review");
+            RegisterLook(WorkflowKind.InstalledApps, $"App folders", status, checks, "Read-only application folder review. No journal was written.");
             Report(status);
             SetScanLight(review.Complete ? "ready" : "incomplete", status);
         }
@@ -135,8 +133,7 @@ public partial class MainWindow
             if (result.Comparable) text.AppendLine(result.Differences.Count + " registration differences.");
             foreach (var change in result.Differences)
             {
-                var app = change.After ?? change.Before!;
-                text.AppendLine(change.Change + ": " + app.View + "\\" + app.Key);
+                if ((change.After ?? change.Before) is { } app) text.AppendLine(change.Change + ": " + app.View + "\\" + app.Key);
                 if (change.Before is { } old) text.AppendLine("  Before: " + old.Name + " | " + old.Version + " | " + old.Publisher);
                 if (change.After is { } current) text.AppendLine("  After: " + current.Name + " | " + current.Version + " | " + current.Publisher);
             }
@@ -147,9 +144,8 @@ public partial class MainWindow
                 new WorkflowCheck("Registration differences", !result.Comparable ? CheckState.Unknown : result.Differences.Count == 0 ? CheckState.Clear : CheckState.Attention,
                     !result.Comparable ? "The saved inventories have incomplete or mismatched coverage, so differences cannot be established." : result.Differences.Count == 0 ? "No registration differences were identified." : result.Differences.Count + " registration difference" + (result.Differences.Count == 1 ? " was" : "s were") + " identified. Review the raw output before choosing any action.")
             };
-            string status = result.Comparable ? "Application inventory comparison complete. No applications changed." : "Application inventory comparison incomplete. No applications changed.";
-            RegisterWorkflowResult(new WorkflowResult(WorkflowKind.InstalledApps, Environment.MachineName, DateTimeOffset.UtcNow,
-                status, checks, [], "Read-only application inventory comparison. No journal was written."), "Application inventory comparison");
+            Phrase status = result.Comparable ? (Phrase)$"The two lists were compared. No app was changed" : (Phrase)$"The two lists can't be compared completely. No app was changed";
+            RegisterLook(WorkflowKind.InstalledApps, $"App lists before and after", status, checks, "Read-only application inventory comparison. No journal was written.");
             Report(status);
             SetScanLight(result.Comparable ? "ready" : "incomplete", status);
         }

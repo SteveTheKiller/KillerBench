@@ -40,7 +40,7 @@ public static class SystemRestoreCreation
     {
         description = description?.Trim() ?? "";
         if (description.Length is < 1 or > 64 || description.Any(char.IsControl))
-            throw new ArgumentException("Enter a restore point description from 1 through 64 printable characters.", nameof(description));
+            throw new ArgumentException((Phrase)$"Enter a description for the restore point, with 1 to 64 characters.", nameof(description));
         if (!Enum.IsDefined(reason)) throw new ArgumentOutOfRangeException(nameof(reason));
         return new(description, reason);
     }

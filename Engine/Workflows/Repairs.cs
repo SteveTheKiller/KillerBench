@@ -53,6 +53,23 @@ public static class Repairs
     /// <summary>The service that a repair starts, as Windows names it. Null when it does something else.</summary>
     public static string? ServiceName(RepairKind kind) => RepairEffects.ServiceName(kind);
 
+    /// <summary>The status of this repair when its check afterward found that it worked. Null when that check has no status of its own for it.</summary>
+    public static string? VerifiedStatus(RepairKind kind) => kind switch
+    {
+        RepairKind.DhcpLease => RepairStatus.DhcpVerified,
+        RepairKind.PrinterOffline => RepairStatus.PrinterOfflineVerified,
+        RepairKind.PrintQueues => RepairStatus.QueuesVerified,
+        RepairKind.ComponentCleanup => RepairStatus.ComponentCleanupVerified,
+        RepairKind.DefenderSignatures => RepairStatus.DefenderVerified,
+        RepairKind.TimeSynchronization => RepairStatus.TimeVerified,
+        RepairKind.WmiRepository => RepairStatus.WmiVerified,
+        RepairKind.WindowsRecoveryEnvironment => RepairStatus.RecoveryEnvironmentVerified,
+        RepairKind.PrintSpoolDirectory => RepairStatus.SpoolDirectoryVerified,
+        RepairKind.DeliveryOptimization => RepairStatus.DeliveryOptimizationVerified,
+        RepairKind.ComponentStore or RepairKind.SystemFiles => RepairStatus.NoCorruption,
+        _ => ServiceName(kind) is null ? null : RepairStatus.ServiceVerified
+    };
+
     /// <summary>A repair's name and what it is good for in a line or two, for a page that only lists it. Null for one that only checks.</summary>
     public static (string Title, string About)? InShort(RepairKind kind) => RepairEffects.InShort(kind);
 
@@ -172,14 +189,14 @@ public static class Repairs
             string path = Path.Combine(journalDirectory, "repair-" + Guid.NewGuid().ToString("N") + ".json");
             var results = new List<RepairStepResult>();
             var started = DateTimeOffset.UtcNow;
-            string status = "Prepared";
+            string status = RepairStatus.Prepared;
             bool recoveryPrepared = false;
             bool mutationDispatched = false;
             await Save();
             progress?.Report("Repair journal: " + path);
             foreach (var step in plan.Steps)
             {
-                if (cancellationToken.IsCancellationRequested) { status = "Stopped before next step; verification may be incomplete"; break; }
+                if (cancellationToken.IsCancellationRequested) { status = RepairStatus.StoppedBeforeNextStep; break; }
                 if (recoveryStore is not null && !step.Verification)
                 {
                     if (!recoveryPrepared)
@@ -188,7 +205,7 @@ public static class Repairs
                         recoveryPrepared = true;
                     }
                 }
-                status = "Running: " + step.Tool + " " + string.Join(" ", step.Arguments);
+                status = RepairStatus.Running + step.Tool + " " + string.Join(" ", step.Arguments);
                 await Save();
                 progress?.Report(status);
                 ToolResult result;
@@ -196,7 +213,7 @@ public static class Repairs
                 catch (RepairStepSkippedException skipped)
                 {
                     results.Add(new(step, skipped.Evidence) { CommandDispatched = false });
-                    status = "Repair step skipped before command dispatch: " + skipped.Message;
+                    status = RepairStatus.StepSkipped + skipped.Message;
                     if (recoveryStore is not null && recoveryPrepared && !mutationDispatched)
                     {
                         await recoveryStore.CompleteAsync(CancellationToken.None).ConfigureAwait(false);
@@ -208,8 +225,8 @@ public static class Repairs
                 catch (RepairDispatchDeferredException error)
                 {
                     status = mutationDispatched
-                        ? "Repair stopped before the next command: " + error.Message
-                        : "Repair skipped before command dispatch: " + error.Message;
+                        ? RepairStatus.StoppedBeforeCommand + error.Message
+                        : RepairStatus.Skipped + error.Message;
                     if (recoveryStore is not null && recoveryPrepared && !mutationDispatched)
                     {
                         await recoveryStore.CompleteAsync(CancellationToken.None).ConfigureAwait(false);
@@ -220,44 +237,44 @@ public static class Repairs
                 }
                 catch (TimeoutException)
                 {
-                    status = "Timed out waiting for command evidence; work may still be running. Remaining steps skipped; reassessment required.";
+                    status = RepairStatus.TimedOutWaiting;
                     await Save();
                     return Current();
                 }
                 catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
                 {
-                    status = "Stopped during command execution; machine changes may have occurred. Review the pending recovery record before retrying.";
+                    status = RepairStatus.StoppedWhileRunning;
                     await Save();
                     return Current();
                 }
                 catch (OperationCanceledException)
                 {
-                    status = "Execution interrupted by command provider; completion is unverified. Remaining steps skipped; reassessment required.";
+                    status = RepairStatus.Interrupted;
                     await Save();
                     return Current();
                 }
                 catch (Exception e) when (e is IOException or InvalidOperationException or System.ComponentModel.Win32Exception)
                 {
-                    status = "Execution failed: " + e.Message;
+                    status = RepairStatus.Failed + e.Message;
                     if (!step.Verification)
-                        status += (status.EndsWith('.') ? "" : ".") + " Machine changes may have occurred; remaining steps skipped; reassessment required.";
+                        status += (status.EndsWith('.') ? "" : ".") + " " + RepairStatus.MayHaveChanged;
                     await Save();
                     return Current();
                 }
                 results.Add(new(step, result));
                 if (!step.Verification) mutationDispatched = true;
-                if (result.TimedOut) { status = "Timed out; Windows may still be completing work. Remaining steps skipped; reassessment required"; break; }
-                if (result.ExitCode == 3010) { status = "Restart required; verification deferred"; break; }
-                if (result.ExitCode != 0) { status = $"Command failed with exit {result.ExitCode}; remaining steps skipped"; break; }
-                status = step.Verification ? VerificationStatus(kind, result) : "Repair command completed; verification pending";
+                if (result.TimedOut) { status = RepairStatus.TimedOut; break; }
+                if (result.ExitCode == 3010) { status = RepairStatus.RestartRequired; break; }
+                if (result.ExitCode != 0) { status = RepairStatus.CommandFailed(result.ExitCode); break; }
+                status = step.Verification ? VerificationStatus(kind, result) : RepairStatus.CommandCompleted;
                 if (step.Verification && kind == RepairKind.DhcpLease)
-                    status = DhcpRecovery.Verify(results) ? "Verification reported renewed adapters satisfy their retained address or lease-expiry conditions; connectivity remains untested" : "Renewed adapter lease state remains unverified; review required";
+                    status = DhcpRecovery.Verify(results) ? RepairStatus.DhcpVerified : RepairStatus.DhcpUnverified;
                 if (step.Verification && kind == RepairKind.PrinterOffline)
-                    status = (selected is null ? PrinterOfflineRecovery.Verify(results) : PrinterOfflineRecovery.VerifySelected(selected, results)) ? "Verification reported changed queues no longer use offline mode; physical printing remains untested" : "Changed queue settings remain unverified; review required";
+                    status = (selected is null ? PrinterOfflineRecovery.Verify(results) : PrinterOfflineRecovery.VerifySelected(selected, results)) ? RepairStatus.PrinterOfflineVerified : RepairStatus.PrinterOfflineUnverified;
                 if (step.Verification && kind == RepairKind.PrintQueues)
-                    status = (selected is not null && PrintRecovery.VerifySelected(selected, results)) ? "Verification reported selected resumed queues remain present and unpaused; physical printing remains untested" : "Selected resumed queues remain unverified; review required";
+                    status = (selected is not null && PrintRecovery.VerifySelected(selected, results)) ? RepairStatus.SelectedQueuesVerified : RepairStatus.SelectedQueuesUnverified;
                 if (step.Verification && results.Any(r => r.Result.Truncated))
-                    status = "Verification incomplete: command output was truncated. Review the journal and reassess before another repair.";
+                    status = RepairStatus.OutputTruncated;
                 await Save();
                 if (step.Verification && recoveryStore is not null && recoveryPrepared && IsVerified(Current()))
                 {
@@ -344,32 +361,28 @@ public static class Repairs
     private static string VerificationStatus(RepairKind kind, ToolResult result)
     {
         if (kind == RepairKind.ComponentCleanup)
-            return ComponentCleanup.Interpret(result).State == CheckState.Clear ? "Verification reported component-store cleanup no longer recommended; reclaimed space unmeasured" : "Component-store cleanup remains unverified or recommended; review required";
+            return ComponentCleanup.Interpret(result).State == CheckState.Clear ? RepairStatus.ComponentCleanupVerified : RepairStatus.ComponentCleanupUnverified;
         if (kind == RepairKind.DefenderSignatures)
-            return DefenderRecovery.Interpret(result).State == CheckState.Clear ? "Verification reported Defender signatures no longer out of date; malware scan excluded" : "Defender signature verification incomplete; review required";
+            return DefenderRecovery.Interpret(result).State == CheckState.Clear ? RepairStatus.DefenderVerified : RepairStatus.DefenderUnverified;
         if (kind == RepairKind.TimeSynchronization)
-            return TimeRecovery.Interpret(result).State == CheckState.Clear ? "Verification reported Windows Time synchronized; absolute accuracy remains unmeasured" : "Time synchronization remains unverified; review required";
+            return TimeRecovery.Interpret(result).State == CheckState.Clear ? RepairStatus.TimeVerified : RepairStatus.TimeUnverified;
         if (kind == RepairKind.WmiRepository)
-            return WmiRecovery.Interpret(result).State == CheckState.Clear ? "Verification reported WMI repository consistent; provider operation remains untested" : "WMI repository remains unverified; review required";
+            return WmiRecovery.Interpret(result).State == CheckState.Clear ? RepairStatus.WmiVerified : RepairStatus.WmiUnverified;
         if (kind == RepairKind.PrintQueues)
-            return PrintRecovery.Read(result) is { Count: > 0, Paused: 0 } ? "Verification reported local queues unpaused; physical printing remains untested" : "Print queue verification incomplete; review required";
+            return PrintRecovery.Read(result) is { Count: > 0, Paused: 0 } ? RepairStatus.QueuesVerified : RepairStatus.QueuesUnverified;
         if (kind == RepairKind.WindowsRecoveryEnvironment)
             return WindowsRecoveryDiagnostics.Interpret(result).State == CheckState.Clear
-                ? "Verification reported Windows Recovery Environment enabled; boot and repair operation remain untested"
-                : "Windows Recovery Environment remains disabled or unverified; review required";
+                ? RepairStatus.RecoveryEnvironmentVerified : RepairStatus.RecoveryEnvironmentUnverified;
         if (kind == RepairKind.PrintSpoolDirectory)
             return PrintSpoolDirectoryRecovery.Verify(result)
-                ? "Verification reported the Windows default print spool directory present on its fixed drive; write access and physical printing remain untested"
-                : "Print spool directory creation remains unverified; review required";
+                ? RepairStatus.SpoolDirectoryVerified : RepairStatus.SpoolDirectoryUnverified;
         if (kind == RepairKind.DeliveryOptimization)
             return ServiceRecovery.MatchesService(result, DeliveryOptimizationRecovery.ServiceName) && ServiceRecovery.State(result) == 4
-                ? "Verification reported Delivery Optimization running; transfer and update completion remain untested"
-                : "Delivery Optimization state remains unverified; review required";
+                ? RepairStatus.DeliveryOptimizationVerified : RepairStatus.DeliveryOptimizationUnverified;
         if (ServiceRecovery.ServiceName(kind) is { } service)
             return ServiceRecovery.MatchesService(result, service) && ServiceRecovery.State(result) == 4
-                ? "Verification reported service running; feature operation remains untested" : "Service identity or state remains unverified; review required";
+                ? RepairStatus.ServiceVerified : RepairStatus.ServiceUnverified;
         return Workflows.Interpret(kind, result).State == CheckState.Clear
-            ? "Verification reported no corruption in the checked scope; not an overall health verdict"
-            : "Verification command completed; review its output for the result";
+            ? RepairStatus.NoCorruption : RepairStatus.VerificationCompleted;
     }
 }

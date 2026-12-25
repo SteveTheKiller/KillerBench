@@ -235,15 +235,15 @@ public static class UpdateDataStoreReset
             search.Evidence is not { ExitCode: 0, TimedOut: false, Truncated: false } evidence ||
             !string.IsNullOrWhiteSpace(evidence.Error))
         {
-            reason = "A complete current Windows Update search failure is required.";
+            reason = (Phrase)$"This is only possible right after a search for updates has failed.";
             return false;
         }
         if (!EligibleCodes.Contains(unchecked((uint)code)))
         {
-            reason = "This HRESULT does not identify a structural Windows Update data-store fault that KillerBench can reset.";
+            reason = (Phrase)$"The error of the last search doesn't point to a damaged update database, so KillerBench doesn't reset it.";
             return false;
         }
-        reason = "The current search reported a recognized structural Windows Update data-store fault.";
+        reason = (Phrase)$"The error of the last search points to a damaged update database.";
         return true;
     }
 
@@ -632,7 +632,7 @@ public sealed class WindowsUpdateDataStoreResetHost : IUpdateDataStoreResetHost
         string source = Path.GetFullPath(sourcePath), destination = Path.GetFullPath(retainedPath);
         if (!Path.GetFileName(source).Equals("SoftwareDistribution", StringComparison.OrdinalIgnoreCase) ||
             !destination.StartsWith(source + ".KillerBench.", StringComparison.OrdinalIgnoreCase) ||
-            !Path.GetDirectoryName(source)!.Equals(Path.GetDirectoryName(destination), StringComparison.OrdinalIgnoreCase))
+            Path.GetDirectoryName(source) is not { } folder || !folder.Equals(Path.GetDirectoryName(destination), StringComparison.OrdinalIgnoreCase))
             throw new ArgumentException("Update-store retention paths are outside the expected boundary.");
         var step = new RepairStep(PrintRecovery.Tool,
             ["-NoLogo", "-NoProfile", "-NonInteractive", "-Command",

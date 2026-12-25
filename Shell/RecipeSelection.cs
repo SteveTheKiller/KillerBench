@@ -1,92 +1,14 @@
 using System.ComponentModel;
 using System.Windows;
 using System.Windows.Data;
+using KillerBench.Controls;
 using KillerBench.Engine;
 
 namespace KillerBench.Shell;
 
 public partial class MainWindow
 {
-
-    private static readonly IReadOnlyDictionary<RepairKind, string> AdvancedServiceNames = new Dictionary<RepairKind, string>
-    {
-        [RepairKind.PrintSpooler] = "Print Spooler",
-        [RepairKind.WindowsInstaller] = "Str_Workflow_Installer",
-        [RepairKind.WindowsManagement] = "Windows Management Instrumentation",
-        [RepairKind.DhcpClient] = "DHCP Client",
-        [RepairKind.DnsClient] = "DNS Client",
-        [RepairKind.IpHelper] = "IP Helper",
-        [RepairKind.VolumeShadowCopy] = "Volume Shadow Copy",
-        [RepairKind.SoftwareShadowProvider] = "Software Shadow Copy Provider",
-        [RepairKind.WindowsBackupService] = "Windows Backup",
-        [RepairKind.BlockLevelBackupEngineService] = "Block Level Backup Engine",
-        [RepairKind.UpdateService] = "Str_Workflow_WindowsUpdate",
-        [RepairKind.CryptographicServices] = "Str_Workflow_CryptographicService",
-        [RepairKind.ModulesInstaller] = "Str_Workflow_ModulesInstallerService",
-        [RepairKind.WindowsUpdateMedicService] = "Str_Workflow_WindowsUpdateMedicService",
-        [RepairKind.UpdateOrchestrator] = "Str_Workflow_UpdateOrchestratorService",
-        [RepairKind.WindowsSearch] = "Str_Workflow_Search",
-        [RepairKind.WindowsEventLog] = "Str_Workflow_EventLog",
-        [RepairKind.BaseFilteringEngine] = "Base Filtering Engine",
-        [RepairKind.WindowsFirewall] = "Windows Defender Firewall",
-        [RepairKind.WirelessAutoConfig] = "WLAN AutoConfig",
-        [RepairKind.WiredAutoConfig] = "Wired AutoConfig",
-        [RepairKind.BluetoothSupport] = "Bluetooth Support Service",
-        [RepairKind.CameraFrameServer] = "Windows Camera Frame Server",
-        [RepairKind.SmartCardService] = "Smart Card service",
-        [RepairKind.BiometricService] = "Windows Biometric Service",
-        [RepairKind.ServerService] = "Windows SMB server",
-        [RepairKind.TaskSchedulerService] = "Str_Workflow_TaskSchedulerService",
-        [RepairKind.DiagnosticPolicyService] = "Str_Workflow_DiagnosticPolicyService",
-        [RepairKind.WindowsErrorReportingService] = "Str_Workflow_WindowsErrorReportingService",
-        [RepairKind.WindowsEventCollectorService] = "Str_Workflow_WindowsEventCollectorService",
-        [RepairKind.RemoteAccessConnectionManagerService] = "Str_Workflow_RemoteAccessConnectionManagerService",
-        [RepairKind.RemoteDesktopServices] = "Str_Workflow_RemoteDesktopServices",
-        [RepairKind.WindowsRemoteManagement] = "Str_Workflow_WindowsRemoteManagement",
-        [RepairKind.SecurityCenterService] = "Str_Workflow_SecurityCenterService",
-        [RepairKind.NetworkConnectionsService] = "Str_Workflow_NetworkConnectionsService",
-        [RepairKind.WinHttpAutoProxyService] = "Str_Workflow_WinHttpAutoProxyService",
-        [RepairKind.WindowsConnectionManagerService] = "Str_Workflow_WindowsConnectionManagerService",
-        [RepairKind.NetworkSetupService] = "Str_Workflow_NetworkSetupService",
-        [RepairKind.AppReadinessService] = "Str_Workflow_AppReadinessService",
-        [RepairKind.StateRepositoryService] = "Str_Workflow_StateRepositoryService",
-        [RepairKind.UserProfileService] = "Str_Workflow_UserProfileService",
-        [RepairKind.CredentialManagerService] = "Str_Workflow_CredentialManagerService",
-        [RepairKind.ShellHardwareDetectionService] = "Str_Workflow_ShellHardwareDetectionService",
-        [RepairKind.DeviceInstallService] = "Str_Workflow_DeviceInstallService",
-        [RepairKind.AppxDeploymentService] = "Str_Workflow_AppxDeploymentService",
-        [RepairKind.ClientLicenseService] = "Str_Workflow_ClientLicenseService",
-        [RepairKind.StoreInstallService] = "Str_Workflow_StoreInstallService",
-        [RepairKind.WindowsLicenseManagerService] = "Str_Workflow_WindowsLicenseManagerService",
-        [RepairKind.PushToInstallService] = "Str_Workflow_PushToInstallService",
-        [RepairKind.WebAccountManagerService] = "Str_Workflow_WebAccountManagerService",
-        [RepairKind.MicrosoftAccountSignInService] = "Str_Workflow_MicrosoftAccountSignInService",
-        [RepairKind.StorageService] = "Str_Workflow_StorageService",
-        [RepairKind.OptimizeDrivesService] = "Str_Workflow_OptimizeDrivesService",
-        [RepairKind.WindowsImageAcquisitionService] = "Str_Workflow_WindowsImageAcquisitionService",
-        [RepairKind.FunctionDiscoveryProviderHostService] = "Str_Workflow_FunctionDiscoveryProviderHostService",
-        [RepairKind.FunctionDiscoveryResourcePublicationService] = "Str_Workflow_FunctionDiscoveryResourcePublicationService",
-        [RepairKind.HumanInterfaceDeviceService] = "Str_Workflow_HumanInterfaceDeviceService",
-        [RepairKind.PortableDeviceEnumeratorService] = "Str_Workflow_PortableDeviceEnumeratorService",
-        [RepairKind.WindowsFontCacheService] = "Str_Workflow_WindowsFontCacheService",
-        [RepairKind.DeviceAssociationService] = "Str_Workflow_DeviceAssociationService",
-        [RepairKind.TextInputManagementService] = "Str_Workflow_TextInputManagementService",
-        [RepairKind.DisplayEnhancementService] = "Str_Workflow_DisplayEnhancementService",
-        [RepairKind.ComPlusEventSystem] = "COM+ Event System",
-        [RepairKind.SystemEventNotificationService] = "System Event Notification Service",
-        [RepairKind.PowerService] = "Power service",
-        [RepairKind.PlugAndPlayService] = "Plug and Play service",
-        [RepairKind.UserManagerService] = "User Manager service",
-        [RepairKind.GroupPolicyClientService] = "Group Policy Client",
-        [RepairKind.NetworkStoreInterfaceService] = "Network Store Interface",
-        [RepairKind.RpcEndpointMapperService] = "RPC Endpoint Mapper",
-        [RepairKind.RemoteProcedureCallService] = "Remote Procedure Call",
-        [RepairKind.DcomServerProcessLauncherService] = "DCOM Server Process Launcher",
-        [RepairKind.BackgroundTasksInfrastructureService] = "Background Tasks Infrastructure",
-        [RepairKind.CoreMessagingService] = "CoreMessaging",
-    };
-
-    private static string AdvancedAreaTitle(DiagnosticArea area) => Controls.LocalizedText.Get(area.Scope switch
+    private static string AdvancedAreaTitle(DiagnosticArea area) => LocalizedText.Get(area.Scope switch
     {
         CommonDiagnosticScope.ScheduledTasks => "Str_Workflow_ScheduledTasks",
         CommonDiagnosticScope.ReliabilityHistory => "Str_Workflow_ReliabilityHistory",
@@ -99,45 +21,40 @@ public partial class MainWindow
         _ => "Str_Advanced_Catalog_Area" + area.Scope
     });
 
-    private static string AdvancedRecipeTitle(RepairRecipe recipe)
+    private static string AdvancedRecipeTitle(RepairRecipe recipe) => Repairs.ServiceName(recipe.Action) is { } service
+        ? LocalizedText.Format("Str_Advanced_Catalog_Availability", LocalizedText.Of(service))
+        : LocalizedText.Of(Repairs.Plan(recipe.Action).Title);
+
+    /// <summary>What a repair changes, and what the report says when it worked, because that also names what wasn't tested. A service's own text says both already.</summary>
+    private static string AdvancedRecipeEffects(RepairRecipe recipe)
     {
-        if (AdvancedServiceNames.TryGetValue(recipe.Action, out string? service))
-            return Controls.LocalizedText.Format("Str_Advanced_Catalog_Availability",
-                service.StartsWith("Str_", StringComparison.Ordinal) ? Controls.LocalizedText.Get(service) : service);
-        return Controls.LocalizedText.Get(recipe.Action switch
-        {
-            RepairKind.ComponentStore => "Str_Repair_ComponentStore",
-            RepairKind.SearchIndexRebuild => "Str_Search_Rebuild",
-            RepairKind.HighPerformancePowerPlan => "Str_Debloat_ActionHighPerformance",
-            RepairKind.HibernationDisable => "Str_Debloat_ActionDisableHibernation",
-            RepairKind.WindowsRecoveryEnvironment => "Str_Workflow_WindowsRecovery",
-            RepairKind.BackgroundTransfer => "Str_Workflow_BitsService",
-            _ => "Str_Advanced_Catalog_Recipe" + recipe.Action
-        });
+        string effects = LocalizedText.Of(recipe.Effects);
+        return Repairs.ServiceName(recipe.Action) is null && Repairs.VerifiedStatus(recipe.Action) is { } worked
+            ? effects + "\n" + LocalizedText.Format("Str_Common_Verifies", InWords(worked)) : effects;
     }
 
     private static string AdvancedGroupTitle(string area) => area switch
     {
-        "Applications" => Controls.LocalizedText.Get("Str_Common_Applications"),
-        "Audio" => Controls.LocalizedText.Get("Str_Workflow_Audio"),
-        "Devices" => Controls.LocalizedText.Get("Str_Category_Devices"),
-        "Network" => Controls.LocalizedText.Get("Str_Category_Network"),
-        "Printing" => Controls.LocalizedText.Get("Str_Workflow_Printing"),
-        "Security" => Controls.LocalizedText.Get("Str_Category_Security"),
-        "Windows services" => Controls.LocalizedText.Get("Str_Workflow_Services"),
-        "Storage" => Controls.LocalizedText.Get("Str_Category_Storage"),
-        "Windows Update" => Controls.LocalizedText.Get("Str_Workflow_WindowsUpdate"),
+        "Applications" => LocalizedText.Get("Str_Common_Applications"),
+        "Audio" => LocalizedText.Get("Str_Workflow_Audio"),
+        "Devices" => LocalizedText.Get("Str_Category_Devices"),
+        "Network" => LocalizedText.Get("Str_Category_Network"),
+        "Printing" => LocalizedText.Get("Str_Workflow_Printing"),
+        "Security" => LocalizedText.Get("Str_Category_Security"),
+        "Windows services" => LocalizedText.Get("Str_Workflow_Services"),
+        "Storage" => LocalizedText.Get("Str_Category_Storage"),
+        "Windows Update" => LocalizedText.Get("Str_Workflow_WindowsUpdate"),
         "Windows" => "Windows",
-        "Backup" => Controls.LocalizedText.Get("Str_Advanced_Catalog_GroupBackup"),
-        "Installation" => Controls.LocalizedText.Get("Str_Advanced_Catalog_GroupInstallation"),
-        "Power" => Controls.LocalizedText.Get("Str_Advanced_Catalog_GroupPower"),
-        "Remote access" => Controls.LocalizedText.Get("Str_Advanced_Catalog_GroupRemoteAccess"),
-        "Time" => Controls.LocalizedText.Get("Str_Advanced_Catalog_GroupTime"),
-        "Windows management" => Controls.LocalizedText.Get("Str_Advanced_Catalog_GroupWindowsManagement"),
-        _ => Controls.LocalizedText.Get("Str_Advanced_Catalog_GroupOther")
+        "Backup" => LocalizedText.Get("Str_Advanced_Catalog_GroupBackup"),
+        "Installation" => LocalizedText.Get("Str_Advanced_Catalog_GroupInstallation"),
+        "Power" => LocalizedText.Get("Str_Advanced_Catalog_GroupPower"),
+        "Remote access" => LocalizedText.Get("Str_Advanced_Catalog_GroupRemoteAccess"),
+        "Time" => LocalizedText.Get("Str_Advanced_Catalog_GroupTime"),
+        "Windows management" => LocalizedText.Get("Str_Advanced_Catalog_GroupWindowsManagement"),
+        _ => LocalizedText.Get("Str_Advanced_Catalog_GroupOther")
     };
 
-    private enum AdvancedCatalogCaption { AreaTitle, AreaReference, RecipeTitle, RecipeReference, GroupTitle }
+    private enum AdvancedCatalogCaption { AreaTitle, AreaAbout, RecipeTitle, RecipeAbout, GroupTitle }
 
     private sealed class AdvancedCatalogConverter(AdvancedCatalogCaption caption) : IValueConverter
     {
@@ -145,11 +62,9 @@ public partial class MainWindow
             => caption switch
             {
                 AdvancedCatalogCaption.AreaTitle when value is DiagnosticArea area => AdvancedAreaTitle(area),
-                AdvancedCatalogCaption.AreaReference when value is DiagnosticArea area =>
-                    Controls.LocalizedText.Get("Str_Advanced_Catalog_SourceReference") + "\n\n" + area.Description,
+                AdvancedCatalogCaption.AreaAbout when value is DiagnosticArea area => LocalizedText.Of(area.Description),
                 AdvancedCatalogCaption.RecipeTitle when value is RepairRecipe recipe => AdvancedRecipeTitle(recipe),
-                AdvancedCatalogCaption.RecipeReference when value is RepairRecipe recipe =>
-                    Controls.LocalizedText.Get("Str_Advanced_Catalog_SourceReference") + "\n\n" + recipe.Effects,
+                AdvancedCatalogCaption.RecipeAbout when value is RepairRecipe recipe => AdvancedRecipeEffects(recipe),
                 AdvancedCatalogCaption.GroupTitle => AdvancedGroupTitle(value?.ToString() ?? ""),
                 _ => Binding.DoNothing
             };
@@ -167,7 +82,7 @@ public partial class MainWindow
         });
         row.SetBinding(FrameworkElement.ToolTipProperty, new Binding
         {
-            Converter = new AdvancedCatalogConverter(recipe ? AdvancedCatalogCaption.RecipeReference : AdvancedCatalogCaption.AreaReference)
+            Converter = new AdvancedCatalogConverter(recipe ? AdvancedCatalogCaption.RecipeAbout : AdvancedCatalogCaption.AreaAbout)
         });
         row.SetBinding(System.Windows.Controls.Primitives.ToggleButton.IsCheckedProperty, new Binding("IsSelected")
         {
@@ -205,8 +120,8 @@ public partial class MainWindow
         if (focused) CustomizeRecipes?.IsChecked = false;
         MainAutoRepair.IsChecked = false;
         DiagnosticAreaSummary.Text = focused
-            ? Controls.LocalizedText.Format("Str_Advanced_AreasSelected", DiagnosticAreaList.SelectedItems.Count)
-            : Controls.LocalizedText.Get("Str_Advanced_FullSelected");
+            ? LocalizedText.Format("Str_Advanced_AreasSelected", DiagnosticAreaList.SelectedItems.Count)
+            : LocalizedText.Get("Str_Advanced_FullSelected");
         RecipeSelectionList?.Visibility = focused ? Visibility.Collapsed : Visibility.Visible;
         CustomizeRecipes?.IsEnabled = !focused;
         OnWorkflowOptionsChanged(this, null);
@@ -256,26 +171,23 @@ public partial class MainWindow
         ConfigureAdvancedChooserLabels();
         if (FocusDiagnosticAreas?.IsChecked == true)
         {
-            RecipeSelectionSummary.Text = Controls.LocalizedText.Get("Str_Advanced_RecipesExcluded");
-            RecipeEffectsSummary?.Text = Controls.LocalizedText.Get("Str_Advanced_NoRepairs");
+            RecipeSelectionSummary.Text = LocalizedText.Get("Str_Advanced_RecipesExcluded");
+            RecipeEffectsSummary?.Text = LocalizedText.Get("Str_Advanced_NoRepairs");
             return;
         }
         var ids = RecipeSelectionList.SelectedItems.Cast<RepairRecipe>().Select(recipe => recipe.Id).ToArray();
         var plan = RecipeCatalog.SelectForWorkflow(WorkflowKind.CommonProblems, ids);
         RecipeSelectionSummary.Text = CustomizeRecipes.IsChecked != true
-            ? Controls.LocalizedText.Format("Str_Advanced_AllChecksSelected", CommonDiagnosticCatalog.All.Count,
+            ? LocalizedText.Format("Str_Advanced_AllChecksSelected", CommonDiagnosticCatalog.All.Count,
                 RecipeCatalog.ForWorkflow(WorkflowKind.CommonProblems).Count)
-            : ids.Length == 0 ? Controls.LocalizedText.Get("Str_Advanced_NoRecipes")
-            : Controls.LocalizedText.Format("Str_Advanced_RecipesSelected", ids.Length, plan.Count);
+            : ids.Length == 0 ? LocalizedText.Get("Str_Advanced_NoRecipes")
+            : LocalizedText.Format("Str_Advanced_RecipesSelected", ids.Length, plan.Count);
         if (RecipeEffectsSummary is not null)
         {
             var reviewed = CustomizeRecipes.IsChecked == true ? plan : RecipeCatalog.ForWorkflow(WorkflowKind.CommonProblems);
-            RecipeEffectsSummary.Text = reviewed.Count == 0 ? Controls.LocalizedText.Get("Str_Advanced_NoRecipes") :
-                Controls.LocalizedText.Get("Str_Advanced_ChecksOnly") + "\n\n" +
-                Controls.LocalizedText.Get("Str_Advanced_Catalog_SourceReference") + "\n\n" +
-                string.Join("\n\n", reviewed.Select(recipe => AdvancedRecipeTitle(recipe) + "\n" + recipe.Effects + "\n" +
-                    Controls.LocalizedText.Format("Str_Common_Verifies", recipe.VerificationScope) +
-                    "\n" + NativeCapabilityLabel(recipe.Id)));
+            RecipeEffectsSummary.Text = reviewed.Count == 0 ? LocalizedText.Get("Str_Advanced_NoRecipes") :
+                LocalizedText.Get("Str_Advanced_ChecksOnly") + "\n\n" +
+                string.Join("\n\n", reviewed.Select(recipe => AdvancedRecipeTitle(recipe) + "\n" + AdvancedRecipeEffects(recipe) + "\n" + NativeCapabilityLabel(recipe.Id)));
         }
     }
 

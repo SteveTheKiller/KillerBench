@@ -1,6 +1,8 @@
 using KillerBench.Engine;
+using KillerBench.Engine.Core.Texts;
 using KillerBench.Controls;
 using System.Windows;
+using static KillerBench.Engine.Core.Texts.Wording;
 
 namespace KillerBench.Shell;
 
@@ -39,8 +41,7 @@ public partial class MainWindow
         MacePackageRemovalConsent.IsChecked = false;
         MacePackageHint.Text = choices.Length == 0
             ? Controls.LocalizedText.Get("Str_Mace_PackageHint")
-            : choices.Length + " supported package candidate" + (choices.Length == 1 ? "" : "s") +
-                " found. Select one to review the final safeguards.";
+            : Controls.LocalizedText.Of(Plural(choices.Length, $"One app can be removed. Choose it to see the last checks.", $"{choices.Length} apps can be removed. Choose one to see the last checks for it."));
         RefreshMacePackageRemoval();
     }
 
@@ -73,18 +74,15 @@ public partial class MainWindow
             "\n\nStart check stays review-only. The separate red removal control requires its own confirmation and repeats fresh exact evidence before one request.";
         BeginWorkflowOutput(WorkflowKind.Mace);
         AppendWorkflowOutput(text);
-        string status = eligibility.Eligible
-            ? "Exact package safeguards passed. The separate red control is available after its confirmation is selected."
-            : eligibility.Detail;
+        Phrase status = eligibility.Eligible ? (Phrase)$"This app can be removed. Nothing was removed yet. The red button works once you agree there" : (Phrase)$"This app can't be removed from here";
         var checks = new[]
         {
             new WorkflowCheck("Selected package safeguards", eligibility.Eligible ? CheckState.Information : CheckState.Unknown, eligibility.Detail),
             new WorkflowCheck("Removal boundary", CheckState.Information,
                 "Start check remains review-only. Any removal requires the separate red control, its own consent and a second confirmation after fresh safeguards pass.")
         };
-        RegisterWorkflowResult(new WorkflowResult(WorkflowKind.Mace, Environment.MachineName, DateTimeOffset.UtcNow,
-            status, checks, [], "Read-only app removal package plan. No journal was written."), "App removal package plan");
-        Report(status);
+        RegisterLook(WorkflowKind.Mace, $"App removal", status, checks, "Read-only app removal package plan. No journal was written.");
+        Report(eligibility.Eligible ? () => Controls.LocalizedText.Of(status) : Said(status, eligibility.Detail));
         RefreshMacePackageRemoval();
     }
 

@@ -24,9 +24,9 @@ public static class TcpDiagnostics
     public static void Validate(string host, int port)
     {
         ArgumentNullException.ThrowIfNull(host);
-        if (host != host.Trim() || host.Length is < 1 or > 253) throw new ArgumentException("Enter a hostname or IP address.", nameof(host));
+        if (host != host.Trim() || host.Length is < 1 or > 253) throw new ArgumentException((Phrase)$"Enter the name or the IP address of a computer.", nameof(host));
         if (!IPAddress.TryParse(host, out _)) DnsDiagnostics.ValidateHost(host);
-        if (port is < 1 or > 65535) throw new ArgumentOutOfRangeException(nameof(port), "TCP port must be 1 through 65535.");
+        if (port is < 1 or > 65535) throw new ArgumentOutOfRangeException(nameof(port), (Phrase)$"Enter a port from 1 to 65535.");
     }
 
     public static async Task<TcpCheckResult> CheckAsync(string host, int port, TimeSpan? timeout = null,

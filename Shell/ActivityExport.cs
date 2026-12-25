@@ -27,7 +27,7 @@ public partial class MainWindow
         {
             var format = picker.FilterIndex switch { 2 => SessionActivityFormat.Csv, 3 => SessionActivityFormat.Html, _ => SessionActivityFormat.Text };
             await export.WriteAsync(picker.FileName, SessionActivityExport.Format(snapshot, format), emitBom: true);
-            Report($"Exported {snapshot.Length} retained activity entries: {picker.FileName}");
+            Report(Controls.LocalizedText.Format("Str_Ui_Saved", Controls.LocalizedText.Get("Str_ExportActivityHint"), picker.FileName));
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
         { Report(Controls.LocalizedText.Format("Str_Ui_Error", Controls.LocalizedText.Get("Str_ExportActivityHint"), Services.DesktopReportExport.DescribeFailure(error))); }

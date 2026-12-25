@@ -20,10 +20,10 @@ public sealed record ServicingMonitorOptions(
 {
     public ServicingMonitorOptions Validate()
     {
-        if (RefreshSeconds is < 1 or > 60) throw new ArgumentOutOfRangeException(nameof(RefreshSeconds), "Refresh seconds must be from 1 through 60.");
-        if (Samples is < 1 or > 120) throw new ArgumentOutOfRangeException(nameof(Samples), "Samples must be from 1 through 120.");
+        if (RefreshSeconds is < 1 or > 60) throw new ArgumentOutOfRangeException(nameof(RefreshSeconds), (Phrase)$"Enter 1 to 60 seconds between two looks.");
+        if (Samples is < 1 or > 120) throw new ArgumentOutOfRangeException(nameof(Samples), (Phrase)$"Enter how often to look, from 1 to 120 times.");
         if (!IncludeEvents && !IncludeHistory && !IncludeServices && !IncludeRestart && !IncludeSetup && !IncludeCompatibility && !IncludeReadiness && !IncludeTransfers && !IncludeDeliveryOptimization && !IncludeInstallerActivity && !IncludeScheduledTask)
-            throw new ArgumentException("Select at least one servicing evidence group.", nameof(ServicingMonitorOptions));
+            throw new ArgumentException((Phrase)$"Choose at least one thing to watch.", nameof(ServicingMonitorOptions));
         return this;
     }
 }
@@ -393,7 +393,7 @@ public sealed class WindowsServicingActivityProvider : IServicingActivityProvide
     public async Task<WorkflowCheck> ReadReadinessAsync(CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
-        string volume = Path.GetPathRoot(Environment.SystemDirectory)!.TrimEnd('\\');
+        string volume = Storage.StorageDiagnostics.SystemVolume();
         WorkflowCheck capacity = VolumeCapacity.Check(volume);
         WorkflowCheck power = await ServicingPowerDiagnostics.CheckAsync(token).ConfigureAwait(false);
         var bitLockerChecks = await BitLockerDiagnostics.CheckVolumeAsync(volume, token).ConfigureAwait(false);

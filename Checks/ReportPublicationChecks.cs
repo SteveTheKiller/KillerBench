@@ -36,13 +36,13 @@ internal static class ReportPublicationChecks
         string text = WorkflowReportExport.BuildText(saved, WorkflowReportScope.Diagnostics, "<journal>.json");
         string html = WorkflowReportExport.BuildHtml(saved, WorkflowReportScope.Diagnostics, importedFrom: "<journal>.json");
         foreach (string report in new[] { text, html })
-            if (!report.Contains("RECORDED", StringComparison.OrdinalIgnoreCase) || !report.Contains("no current verification", StringComparison.OrdinalIgnoreCase))
+            if (!report.Contains("RECORDED", StringComparison.OrdinalIgnoreCase) || !report.Contains("nothing was checked again now", StringComparison.Ordinal))
                 throw new Exception("An imported journal export does not identify itself as recorded history.");
         if (html.Contains("<journal>", StringComparison.Ordinal) || !html.Contains("&lt;journal&gt;", StringComparison.Ordinal))
             throw new Exception("The imported source name was not escaped.");
         if (html.Contains("Verified repairs", StringComparison.Ordinal))
             throw new Exception("An imported report kept the live verified heading.");
-        if (WorkflowReportExport.BuildText(saved, WorkflowReportScope.Diagnostics).Contains("no current verification", StringComparison.OrdinalIgnoreCase))
+        if (WorkflowReportExport.BuildText(saved, WorkflowReportScope.Diagnostics).Contains("nothing was checked again now", StringComparison.Ordinal))
             throw new Exception("A live report carries the imported label.");
         Console.WriteLine("PASS: reports publish without replacement, keep recipe-only outcomes in both formats, and label imported journals as recorded history.");
     }

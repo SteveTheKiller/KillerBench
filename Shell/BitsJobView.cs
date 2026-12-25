@@ -1,10 +1,15 @@
 using System.Windows;
 using KillerBench.Engine;
+using KillerBench.Engine.Core.Texts;
 
 namespace KillerBench.Shell;
 
 public partial class MainWindow
 {
+    private static Phrase OneTransfer => $"Background transfer";
+    private static Phrase AnotherTry => $"Another try for a transfer";
+    private static Phrase LookAtTheTransfer => $"See how the transfer is doing, also in the app that it belongs to, before you ask for another try.";
+
     private BitsInventoryResult? bitsInventory;
     private void OnBitsSelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
     {
@@ -15,12 +20,13 @@ public partial class MainWindow
     {
         if (BitsRetryButton is null || BitsRetryConsent is null || BitsRetryAvailability is null) return;
         bool eligible = false;
-        string detail = "Collect and select a running-account job to review retry availability.";
+        string detail = Controls.LocalizedText.Get("Str_Bits_RetryAvailability");
         if (bitsInventory is { } inventory && BitsSelection.SelectedItem is Guid id)
         {
             eligible = BitsRetry.IsEligible(inventory, id, new WindowsBitsRetryHost().OwnerAccount);
-            detail = eligible ? "Snapshot permits a retry request. Live checks and prior-attempt records may still block it." :
-                "Retry unavailable: requires complete running-account evidence and an errored job owned by this account. Suspended jobs are preserved.";
+            Phrase why = eligible ? (Phrase)$"You can ask Windows to try this transfer again. KillerBench looks at it once more right before, and may still say no."
+                : (Phrase)$"Windows can't be asked to try this transfer again. That only works when everything about it could be read, when it belongs to your own account, and when it ended with an error. A paused transfer stays paused.";
+            detail = Controls.LocalizedText.Of(why);
         }
         BitsRetryConsent.IsEnabled = eligible;
         BitsRetryButton.IsEnabled = eligible;
@@ -58,10 +64,8 @@ public partial class MainWindow
             new WorkflowCheck("Change boundary", CheckState.Information,
                 "This is a retained snapshot review only. No transfer was resumed, completed, canceled, deleted, or reassigned.")
         };
-        const string status = "Transfer snapshot reviewed. No job changes performed.";
-        RegisterWorkflowResult(new WorkflowResult(WorkflowKind.BackgroundTransfers, Environment.MachineName, DateTimeOffset.UtcNow,
-            status, checks, [], "Read-only transfer snapshot review. No journal was written."), "Background transfer review");
-        Report(status);
+        RegisterLook(WorkflowKind.BackgroundTransfers, OneTransfer, Checked, checks, "Read-only transfer snapshot review. No journal was written.");
+        Report(Checked);
     }
 
     private async void OnObserveBitsJob(object sender, RoutedEventArgs e)
@@ -112,9 +116,8 @@ public partial class MainWindow
                 new WorkflowCheck("Change boundary", CheckState.Information,
                     "No transfer was changed. Retry remains a separate guarded action that requires fresh eligibility and explicit consent.")
             };
-            const string status = "Transfer observed twice. No job changed. Review the result and detailed evidence before considering a retry.";
-            RegisterWorkflowResult(new WorkflowResult(WorkflowKind.BackgroundTransfers, Environment.MachineName, DateTimeOffset.UtcNow,
-                status, checks, [], "Read-only two-snapshot transfer observation. No retry journal was written."), "Background transfer observation");
+            Phrase status = $"Looked at twice, nothing was changed. Read the result before you ask for another try";
+            RegisterLook(WorkflowKind.BackgroundTransfers, OneTransfer, status, checks, "Read-only two-snapshot transfer observation. No retry journal was written.");
             Report(status);
             SetScanLight("incomplete", Controls.LocalizedText.Get("Str_Ui_UnverifiedResult") + " " + Controls.LocalizedText.Get("Str_Tkp_ReferenceOnly"));
         }
@@ -122,13 +125,11 @@ public partial class MainWindow
         {
             string detail = error is OperationCanceledException ? "Transfer observation stopped or timed out." : "Transfer observation unavailable: " + error.Message;
             AppendWorkflowOutput(detail);
-            RegisterWorkflowResult(new WorkflowResult(WorkflowKind.BackgroundTransfers, Environment.MachineName, DateTimeOffset.UtcNow,
-                "Transfer observation not completed", [new WorkflowCheck("Transfer observation", CheckState.Unknown, detail),
+            RegisterLook(WorkflowKind.BackgroundTransfers, OneTransfer, CutShort, [new WorkflowCheck("Transfer observation", CheckState.Unknown, detail),
                 new WorkflowCheck("Change boundary", CheckState.Information,
-                    "No transfer was changed. Retry remains a separate guarded action that requires fresh eligibility and explicit consent.")], [],
-                "Review the retained console output before considering another transfer observation or retry."),
-                "Background transfer observation");
-            SetScanLight("incomplete", detail);
+                    "No transfer was changed. Retry remains a separate guarded action that requires fresh eligibility and explicit consent.")],
+                "Review the retained console output before considering another transfer observation or retry.");
+            SetScanLight("incomplete", Said(CutShort, detail));
         }
         finally
         {
@@ -166,35 +167,32 @@ public partial class MainWindow
                 ModeLabel.SetResourceReference(System.Windows.Controls.TextBlock.TextProperty, "Str_Mode_CheckingRecovery");
                 var recovery = await Task.Run(() => BitsRetryReconciliation.RunAsync(folder, id,
                     new WindowsBitsRetryHost(), progress: progress, token: stop.Token));
-                RegisterGuardedActionReport(WorkflowKind.BackgroundTransfers, "Background transfer retry",
-                    "Background transfer retry recovery / " + recovery.Outcome,
+                var ended = Came(recovery.Outcome);
+                RegisterGuardedActionReport(WorkflowKind.BackgroundTransfers, AnotherTry, ended,
                     string.Join("\n", new[] { "BITS RETRY RECOVERY / " + recovery.Outcome, id.ToString(), recovery.Detail,
                         "Record: " + (recovery.ArchivePath ?? recovery.PendingPath), "No retry was requested during recovery." }),
                     recovery.Detail, recovery.ArchivePath ?? recovery.PendingPath,
-                    recovery.Outcome == BitsRetryReconciliationOutcome.TransferReported,
-                    "Review the transfer's current state and owning application before another retry.");
+                    recovery.Outcome == BitsRetryReconciliationOutcome.TransferReported, LookAtTheTransfer);
                 SetBitsInventory(null);
-                SetScanLight(recovery.Outcome == BitsRetryReconciliationOutcome.TransferReported ? "ready" : "incomplete", recovery.Detail);
+                SetScanLight(recovery.Outcome == BitsRetryReconciliationOutcome.TransferReported ? "ready" : "incomplete", Said(ended, recovery.Detail));
                 return;
             }
             var result = await Task.Run(() => BitsRetry.RunAsync(inventory, id, new WindowsBitsRetryHost(), new BitsRetryJournal(folder), progress, token: stop.Token));
-            RegisterGuardedActionReport(WorkflowKind.BackgroundTransfers, "Background transfer retry",
-                "Background transfer retry / " + result.Outcome,
+            var came = Came(result.Outcome);
+            RegisterGuardedActionReport(WorkflowKind.BackgroundTransfers, AnotherTry, came,
                 string.Join("\n", new[] { "BITS RETRY / " + result.Outcome, id.ToString(), result.Detail,
                     "Journal: " + folder, "Application completion is unverified. Existing attempts remain guarded." }),
-                result.Detail, folder, result.Outcome == BitsRetryOutcome.TransferReported,
-                "Review the transfer's current state and owning application before another retry.");
+                result.Detail, folder, result.Outcome == BitsRetryOutcome.TransferReported, LookAtTheTransfer);
             SetBitsInventory(null);
-            SetScanLight(result.Outcome == BitsRetryOutcome.TransferReported ? "ready" : "incomplete", result.Detail);
+            SetScanLight(result.Outcome == BitsRetryOutcome.TransferReported ? "ready" : "incomplete", Said(came, result.Detail));
         }
         catch (Exception error) when (error is OperationCanceledException or System.IO.IOException or System.IO.InvalidDataException or UnauthorizedAccessException or InvalidOperationException or NotSupportedException or TimeoutException or System.ComponentModel.Win32Exception or System.Security.SecurityException)
         {
             string detail = "Retry outcome unavailable: " + error.Message;
-            RegisterGuardedActionReport(WorkflowKind.BackgroundTransfers, "Background transfer retry",
-                "Background transfer retry / outcome unverified",
+            RegisterGuardedActionReport(WorkflowKind.BackgroundTransfers, AnotherTry, Unsure,
                 string.Join("\n", new[] { "BITS RETRY / OUTCOME UNVERIFIED", "Selected transfer: " + id, detail,
                     "Journal: " + folder, "A request may still be active. Review the saved attempt and owning application before another retry. Application completion remains unverified." }),
-                detail, folder, false, "Review the saved attempt and owning application before another retry.");
+                detail, folder, false, LookAtTheTransfer);
             SetScanLight("incomplete", Controls.LocalizedText.Get("Str_Ui_UnverifiedResult"));
         }
         finally

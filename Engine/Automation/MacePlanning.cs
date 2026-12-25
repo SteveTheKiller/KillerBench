@@ -24,10 +24,10 @@ public sealed record MaceReviewOptions(MaceTargets Targets, MaceScope Scope = Ma
         const MaceTargets all = MaceTargets.OneDrive | MaceTargets.Outlook | MaceTargets.Office |
             MaceTargets.Project | MaceTargets.Teams;
         if (Targets == MaceTargets.None || (Targets & ~all) != 0)
-            throw new ArgumentException("Select at least one supported Microsoft application target.", nameof(Targets));
+            throw new ArgumentException((Phrase)$"Choose at least one Microsoft app.", nameof(Targets));
         if (!Enum.IsDefined(Scope)) throw new ArgumentOutOfRangeException(nameof(Scope));
         if (RestoreOneDriveFolderLocations && !Targets.HasFlag(MaceTargets.OneDrive))
-            throw new ArgumentException("OneDrive folder-location review requires selecting OneDrive.", nameof(RestoreOneDriveFolderLocations));
+            throw new ArgumentException((Phrase)$"To look at where OneDrive keeps your folders, choose OneDrive too.", nameof(RestoreOneDriveFolderLocations));
     }
 }
 

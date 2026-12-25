@@ -1,6 +1,9 @@
 using System.Globalization;
-using System.Net;
 using System.Text;
+using System.Text.Json;
+using KillerBench.Engine.Core.Checks;
+using KillerBench.Engine.Core.Texts;
+using static KillerBench.Engine.Core.Texts.Wording;
 
 namespace KillerBench.Engine.Workflows;
 
@@ -25,8 +28,12 @@ public static class WorkflowReportExport
         new("sepulchre", "Sepulchre", "linear-gradient(90deg,#25282b,#2c5458)", "#454039", "#3a352f", "#4faaa8", "#f4f4f0", "#d7d7cf", "#4d3d2b"),
         new("delirium", "Delirium", "linear-gradient(90deg,#641d25,#2f2853)", "#3e3c50", "#343344", "#dd8500", "#f4f4f0", "#d7d7cf", "#5c527d"),
         new("mourning", "Mourning", "#3b3642", "#34373e", "#554c5d", "#ff6f91", "#f4f4f0", "#d7d7cf", "#756b79"),
+        new("trashpolka", "Trash Polka", "#000000", "#333333", "#3a3a3a", "#FF5A63", "#f2f2f2", "#bdbdbd", "#555555"),
         new("se98", "98SE", "#c0c0c0", "#c0c0c0", "#ffffff", "#000080", "#000000", "#404040", "#808080")
     ];
+
+    private static readonly (string Name, string Color)[] Accents =
+        [("Red", "#DD504B"), ("Orange", "#E8962C"), ("Green", "#1EA54C"), ("Teal", "#1FB8A8"), ("Blue", "#50AEE8"), ("Purple", "#B982E3"), ("Yellow", "#EAD900"), ("Magenta", "#FF6CD1")];
 
     /// <summary>Publishes a finished report. Without <paramref name="overwrite"/> the final rename fails
     /// on anything that appeared since preflight, so a competing file is never truncated.</summary>
@@ -46,7 +53,27 @@ public static class WorkflowReportExport
         }
     }
 
-    private const string RecordedNotice = "This report was rebuilt from a saved journal. Every outcome below is a recorded claim, and no current verification occurred.";
+    // What a page and a text file both say.
+    private static Phrase RecordedNotice => $"This report comes from a saved record. Everything in it is what was written down at that time, and nothing was checked again now.";
+    private static Phrase Covers => $"This report covers only what was chosen for this check. When nothing was found here, that doesn't prove that the whole computer is healthy. Something from the past doesn't prove that it's still wrong now, and by itself it's no reason to repair anything.";
+    private static Phrase NoProblem => $"The finished checks found no problem. Look at what couldn't be checked before you call the computer healthy.";
+    private static Phrase NoRepair => $"No repair was run.";
+    private static Phrase RestartThenCheck => $"At least one thing that was done only takes full effect once Windows restarts. Check again after that, before you count on the repair.";
+    private static Phrase StartHere => $"Start here";
+    private static Phrase ScopeHeading => $"What this report covers";
+    private static Phrase RecordHeading => $"Recorded history";
+    private static Phrase AreaHeading => $"Results by area";
+    private static Phrase ProblemHeading => $"Problems and things to look at";
+    private static Phrase ActionHeading => $"Actions and results";
+    private static Phrase CheckHeading => $"Completed checks";
+    private static Phrase RestartHeading => $"Restart required";
+    private static Phrase Repaired(bool imported) => imported ? (Phrase)$"Recorded as repaired" : (Phrase)$"Repaired and verified";
+    private static Phrase RepairedBadge(bool imported) => imported ? (Phrase)$"Recorded repair" : (Phrase)$"Repair verified";
+    private static Phrase Computer(WorkflowResult result) => $"Computer: {Exact(result.Machine)}";
+    private static Phrase Checked(WorkflowResult result, WorkflowReportWords words) => $"Check: {Exact(words.Check(result.Kind))}";
+    private static Phrase Started(WorkflowResult result) => $"Started: {Exact(result.StartedUtc.ToString("yyyy-MM-dd HH:mm:ss zzz", CultureInfo.InvariantCulture))}";
+    private static Phrase From(string file) => $"Source: {Exact(file)}";
+    private static Phrase Footer => $"Made on this computer by {Exact("KillerBench")}. Nothing was sent.";
 
     private static IEnumerable<RecipeResult> RecipeOnly(WorkflowResult result) => result.Recipes
         .Where(r => r.Repair is null && r.EffectiveOutcome != RecipeOutcome.Clear &&
@@ -54,128 +81,192 @@ public static class WorkflowReportExport
         .OrderBy(recipe => ReviewPriority(recipe.EffectiveOutcome)).ThenBy(recipe => recipe.RecipeId, StringComparer.Ordinal);
 
     public static string BuildHtml(WorkflowResult result, WorkflowReportScope scope, string themeKey = "dark", string accentKey = "orange",
-        string? importedFrom = null)
+        string? importedFrom = null, WorkflowReportWords? words = null)
     {
         ArgumentNullException.ThrowIfNull(result);
         string theme = NormalizeTheme(themeKey);
         string accent = NormalizeAccent(accentKey);
-        var summary = result.Summary;
-        string nextAction = WorkflowReport.NextAction(result);
-        var verdicts = result.Checks.Where(IsReadinessVerdict).ToArray();
-        var fixedChecks = result.Checks.Where(check => VerifiedBeforeState(result, check)).ToArray();
-        var detailedChecks = result.Checks.Where(check => !IsReadinessVerdict(check)).Except(fixedChecks).ToArray();
-        var problemChecks = detailedChecks.Where(c => c.EffectiveState is CheckState.Repairable or CheckState.Attention or CheckState.Unknown)
-            .OrderBy(check => ReviewPriority(check.EffectiveState)).ThenBy(check => check.Name, StringComparer.Ordinal).ToArray();
-        var otherChecks = detailedChecks.Except(problemChecks).ToArray();
-        var sb = new StringBuilder();
-        sb.AppendLine("<!DOCTYPE html><html lang='en' class='theme-" + theme + "'><head><meta charset='utf-8'/><meta name='viewport' content='width=device-width,initial-scale=1'/>");
-        sb.AppendLine("<title>KillerBench " + (scope == WorkflowReportScope.Diagnostics ? "Diagnostic" : "Diagnostic and Repair") + " Report</title><style>");
-        foreach (var p in Palettes)
-            sb.Append("html.theme-").Append(p.Key).Append("{--bg:").Append(p.Background).Append(";--surface:").Append(p.Surface)
-                .Append(";--pane:").Append(p.Pane).Append(";--accent:").Append(p.Accent).Append(";--text:").Append(p.Text)
-                .Append(";--muted:").Append(p.Muted).Append(";--border:").Append(p.Border).AppendLine("}");
-        sb.AppendLine("*{box-sizing:border-box}body{margin:0;padding:24px;background:var(--bg);color:var(--text);font:14px/1.5 'Segoe UI',sans-serif}.wrap{max-width:1120px;margin:auto}.top{display:flex;justify-content:space-between;gap:24px;align-items:flex-start}.brand{font:700 30px Consolas,monospace}.brand b{color:var(--accent)}h1{font:600 23px Consolas,monospace;margin:20px 0 4px}.sub,.muted{color:var(--muted)}.switchers{display:grid;gap:8px}.switchrow{display:flex;align-items:center;justify-content:flex-end;gap:9px}.switchlabel{color:var(--muted);font:10px Consolas,monospace;text-transform:uppercase}.switch{display:flex;flex-wrap:wrap;gap:7px;justify-content:flex-end}.switch button{width:19px;height:19px;border-radius:50%;border:2px solid var(--border);padding:0;cursor:pointer}.switch button.active{outline:2px solid var(--text);outline-offset:2px}.panel{margin-top:16px;padding:17px;border:1px solid var(--border);border-radius:9px;background-color:var(--pane);background-image:radial-gradient(rgba(255,255,255,.035) .65px,transparent .75px);background-size:3px 3px;box-shadow:0 10px 28px rgba(0,0,0,.35)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px}.metric{padding:12px;background:var(--surface);border:1px solid var(--border);border-radius:7px}.metric strong{display:block;font:700 25px Consolas,monospace;color:var(--accent)}h2{font:600 18px Consolas,monospace;color:var(--accent);margin:0 0 12px}.item{background:var(--surface);border:1px solid var(--border);border-left:5px solid var(--accent);border-radius:7px;padding:14px;margin:10px 0}.item.verdict{border-left-width:9px;box-shadow:inset 0 0 24px color-mix(in srgb,var(--accent) 12%,transparent)}.item h3{margin:0 0 7px;font:600 16px Consolas,monospace}.label{font:700 10px Consolas,monospace;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin-top:9px}.text{white-space:pre-wrap;overflow-wrap:anywhere}.badge{display:inline-block;padding:3px 8px;border-radius:99px;background:var(--accent);color:#111;font:700 11px Consolas,monospace}details{margin:8px 0}summary{cursor:pointer;color:var(--accent)}code{font:12px Consolas,monospace}.notice{border-left:5px solid var(--accent)}.footer{margin:18px 0;color:var(--muted);font-size:11px}.footer a{color:var(--accent)}@media(max-width:650px){body{padding:12px}.top{display:block}.switchrow{justify-content:flex-start;margin-top:10px}}@media print{body{padding:0;background:#fff;color:#111}.switchers{display:none}.panel,.item,.metric{box-shadow:none;break-inside:avoid}.panel{background:#fff;border-color:#aaa}.muted,.sub,.label{color:#555}}</style></head><body><main class='wrap'>");
-        sb.AppendLine("<div class='top'><div><div class='brand'>Killer<b>Bench</b></div><h1>" + (scope == WorkflowReportScope.Diagnostics ? "Diagnostic report" : "Diagnostic and repair report") + "</h1><div class='sub'>Structured findings, actions, and verification</div></div><div class='switchers'><div class='switchrow'><span class='switchlabel'>Theme</span><div class='switch' id='themes' aria-label='Report theme'></div></div><div class='switchrow' id='accentrow'><span class='switchlabel'>Accent</span><div class='switch' id='accents' aria-label='Report accent'></div></div></div></div>");
-        sb.Append("<section class='panel'><div class='grid'>");
-        bool imported = importedFrom is not null;
-        Metric(sb, imported ? "Recorded status" : "Status", result.Status); Metric(sb, "Problems", problemChecks.Length.ToString()); Metric(sb, imported ? "Recorded repairs" : "Verified repairs", summary.VerifiedRepairs.ToString()); Metric(sb, "Incomplete", summary.Incomplete.ToString());
-        sb.Append("</div><p><b>Machine:</b> ").Append(E(result.Machine)).Append("<br/><b>Workflow:</b> ").Append(E(Humanize(result.Kind.ToString())))
-            .Append("<br/><b>Started:</b> ").Append(E(result.StartedUtc.ToString("yyyy-MM-dd HH:mm:ss zzz", CultureInfo.InvariantCulture))).AppendLine("</p></section>");
-        if (imported) sb.Append("<section class='panel notice'><h2>Recorded history</h2><p>").Append(E(RecordedNotice)).Append(" Source: ").Append(E(importedFrom)).AppendLine("</p></section>");
-        sb.Append("<section class='panel notice'><h2>Start here</h2><p>").Append(E(nextAction)).AppendLine("</p></section>");
-        sb.AppendLine("<section class='panel notice'><h2>Scope and limitations</h2><p>This report covers only the checks selected for this workflow. A clear result does not prove overall computer health. Historical evidence does not by itself prove a current fault or authorize a repair.</p></section>");
-        if (verdicts.Length > 0)
-        {
-            sb.AppendLine("<section class='panel'><h2>Area outcomes</h2>");
-            foreach (var verdict in verdicts) VerdictCard(sb, verdict);
-            sb.AppendLine("</section>");
-        }
-        sb.AppendLine("<section class='panel'><h2>Problems and review items</h2>");
-        if (problemChecks.Length == 0) sb.AppendLine("<p>No problem was established in the completed checks. Review incomplete coverage before treating the computer as healthy.</p>");
-        foreach (var check in problemChecks) CheckCard(sb, check);
-        sb.AppendLine("</section>");
-        if (fixedChecks.Length > 0)
-        {
-            sb.AppendLine(imported ? "<section class='panel'><h2>Recorded as repaired</h2>" : "<section class='panel'><h2>Repaired and verified</h2>");
-            foreach (var check in fixedChecks)
-                sb.Append("<article class='item'><h3>").Append(E(check.Name)).Append("</h3><span class='badge'>").Append(imported ? "Recorded repair" : "Repair verified").Append("</span><div class='label'>Found before repair</div><div class='text'>")
-                    .Append(E(check.Detail)).AppendLine("</div></article>");
-            sb.AppendLine("</section>");
-        }
-        if (scope == WorkflowReportScope.DiagnosticsAndRepairs)
-        {
-            sb.AppendLine("<section class='panel'><h2>Actions and results</h2>");
-            if (result.Actions.Count == 0 && result.Repairs.Count == 0) sb.AppendLine("<p>No repair was executed in this workflow.</p>");
-            foreach (var action in result.Actions) ActionCard(sb, action);
-            foreach (var repair in result.Repairs) RepairCard(sb, repair);
-            foreach (var recipe in RecipeOnly(result))
-                sb.Append("<article class='item'><h3>").Append(E(Humanize(recipe.RecipeId))).Append("</h3><span class='badge'>").Append(E(Humanize(recipe.EffectiveOutcome.ToString()))).Append("</span><div class='label'>Result</div><div class='text'>").Append(E(recipe.Detail)).AppendLine("</div></article>");
-            sb.AppendLine("</section>");
-        }
-        sb.AppendLine("<section class='panel'><h2>Completed checks</h2>");
-        if (otherChecks.Length == 0) sb.AppendLine("<p>No additional completed checks were recorded.</p>");
-        foreach (var check in otherChecks) CheckCard(sb, check);
-        sb.AppendLine("</section>");
-        if (result.RequiresRestart) sb.AppendLine("<section class='panel notice'><h2>Restart required</h2><p>One or more completed actions reported that Windows must restart. Recheck the affected workflow after restart before treating the repair as verified.</p></section>");
-        sb.AppendLine("<p class='footer'>Generated locally by <a href='https://killerbench.net/'>KillerBench</a>. No report data was uploaded.</p></main><script>");
-        sb.Append("var T=").Append('[').Append(string.Join(',', Palettes.Select(p => "['" + p.Key + "','" + p.Label + "','" + DotColor(p.Background) + "']"))).AppendLine("];var A=[['red','#DD504B'],['orange','#E8962C'],['green','#1EA54C'],['teal','#1FB8A8'],['blue','#50AEE8'],['purple','#B982E3'],['yellow','#EAD900'],['magenta','#FF6CD1']];var host=document.getElementById('themes'),ahost=document.getElementById('accents'),custom={dark:1,light:1,black:1,se98:1};function setAccent(k){var a=A.filter(function(x){return x[0]===k})[0]||A[1];document.documentElement.style.setProperty('--accent',a[1]);try{localStorage.setItem('kbReportAccent',a[0])}catch(e){}Array.prototype.forEach.call(ahost.children,function(b){b.className=b.dataset.key===a[0]?'active':''})}function setTheme(k){document.documentElement.className='theme-'+k;document.getElementById('accentrow').style.display=custom[k]?'flex':'none';if(custom[k]){var a=null;try{a=localStorage.getItem('kbReportAccent')}catch(e){}setAccent(a||'").Append(accent).Append("')}else document.documentElement.style.removeProperty('--accent');try{localStorage.setItem('kbReportTheme',k)}catch(e){}Array.prototype.forEach.call(host.children,function(b){b.className=b.dataset.key===k?'active':''})}T.forEach(function(t){var b=document.createElement('button');b.title=t[1];b.dataset.key=t[0];b.style.background=t[2];b.onclick=function(){setTheme(t[0])};host.appendChild(b)});A.forEach(function(a){var b=document.createElement('button');b.title=a[0].charAt(0).toUpperCase()+a[0].slice(1);b.dataset.key=a[0];b.style.background=a[1];b.onclick=function(){setAccent(a[0])};ahost.appendChild(b)});var saved=null;try{saved=localStorage.getItem('kbReportTheme')}catch(e){};setTheme(T.some(function(t){return t[0]===saved})?saved:'").Append(theme).AppendLine("');</script></body></html>");
-        return sb.ToString();
+        return new Page(words ?? WorkflowReportWords.English).Write(result, scope, theme, accent, importedFrom);
     }
 
-    public static string BuildText(WorkflowResult result, WorkflowReportScope scope, string? importedFrom = null)
+    private sealed class Page(WorkflowReportWords words)
     {
-        bool imported = importedFrom is not null;
+        private readonly StringBuilder sb = new();
+        // An answer that is there in English only keeps its own direction.
+        private readonly string text = "<div class='text'" + words.Language.Auto + ">";
+
+        private string Say(Phrase sentence) => words.Language.Html(sentence);
+        private static string E(string? said) => ReportLanguage.Encode(said);
+        private void Heading(Phrase heading, bool notice = false) => sb.Append("<section class='panel").Append(notice ? " notice" : "").Append("'><h2>").Append(Say(heading)).AppendLine("</h2>");
+        private void Section(Phrase heading, params string[] paragraphs)
+        {
+            Heading(heading, notice: true);
+            foreach (string paragraph in paragraphs) sb.Append("<p").Append(words.Language.Auto).Append('>').Append(paragraph).AppendLine("</p>");
+            End();
+        }
+        private void End() => sb.AppendLine("</section>");
+
+        public string Write(WorkflowResult result, WorkflowReportScope scope, string theme, string accent, string? importedFrom)
+        {
+            var summary = result.Summary;
+            var verdicts = result.Checks.Where(IsReadinessVerdict).ToArray();
+            var fixedChecks = result.Checks.Where(check => VerifiedBeforeState(result, check)).ToArray();
+            var detailedChecks = result.Checks.Where(check => !IsReadinessVerdict(check)).Except(fixedChecks).ToArray();
+            var problemChecks = detailedChecks.Where(c => c.EffectiveState is CheckState.Repairable or CheckState.Attention or CheckState.Unknown)
+                .OrderBy(check => ReviewPriority(check.EffectiveState)).ThenBy(check => check.Name, StringComparer.Ordinal).ToArray();
+            var otherChecks = detailedChecks.Except(problemChecks).ToArray();
+            string title = E(words.Title(scope));
+            sb.Append("<!DOCTYPE html><html ").Append(words.Language.Attributes).Append(" class='theme-").Append(theme).AppendLine("'><head><meta charset='utf-8'/><meta name='viewport' content='width=device-width,initial-scale=1'/>");
+            sb.Append("<title>KillerBench: ").Append(title).AppendLine("</title><style>");
+            foreach (var p in Palettes)
+                sb.Append("html.theme-").Append(p.Key).Append("{--bg:").Append(p.Background).Append(";--surface:").Append(p.Surface)
+                    .Append(";--pane:").Append(p.Pane).Append(";--accent:").Append(p.Accent).Append(";--text:").Append(p.Text)
+                    .Append(";--muted:").Append(p.Muted).Append(";--border:").Append(p.Border).AppendLine("}");
+            sb.AppendLine("*{box-sizing:border-box}body{margin:0;padding:24px;background:var(--bg);color:var(--text);font:14px/1.5 'Segoe UI',sans-serif}.wrap{max-width:1120px;margin:auto}.top{display:flex;justify-content:space-between;gap:24px;align-items:flex-start}.brand{font:700 30px Consolas,monospace}.brand b{color:var(--accent)}h1{font:600 23px Consolas,monospace;margin:20px 0 4px}.sub,.muted{color:var(--muted)}.switchers{display:grid;gap:8px}.switchrow{display:flex;align-items:center;justify-content:flex-end;gap:9px}.switchlabel{color:var(--muted);font:10px Consolas,monospace;text-transform:uppercase}.switch{display:flex;flex-wrap:wrap;gap:7px;justify-content:flex-end}.switch button{width:19px;height:19px;border-radius:50%;border:2px solid var(--border);padding:0;cursor:pointer}.switch button.active{outline:2px solid var(--text);outline-offset:2px}.panel{margin-top:16px;padding:17px;border:1px solid var(--border);border-radius:9px;background-color:var(--pane);background-image:radial-gradient(rgba(255,255,255,.035) .65px,transparent .75px);background-size:3px 3px;box-shadow:0 10px 28px rgba(0,0,0,.35)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px}.metric{padding:12px;background:var(--surface);border:1px solid var(--border);border-radius:7px}.metric strong{display:block;font:700 25px Consolas,monospace;color:var(--accent);overflow-wrap:anywhere}h2{font:600 18px Consolas,monospace;color:var(--accent);margin:0 0 12px}.item{background:var(--surface);border:1px solid var(--border);border-radius:7px;padding:14px;margin:10px 0}.item.verdict{border-color:var(--accent);box-shadow:inset 0 0 24px color-mix(in srgb,var(--accent) 12%,transparent)}.item h3{margin:0 0 7px;font:600 16px Consolas,monospace}.label{font:700 10px Consolas,monospace;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin-top:9px}.text{white-space:pre-wrap;overflow-wrap:anywhere}.badge{display:inline-block;padding:3px 8px;border-radius:99px;background:var(--accent);color:#111;font:700 11px Consolas,monospace}details{margin:8px 0}summary{cursor:pointer;color:var(--accent)}code{font:12px Consolas,monospace}.notice{border-color:var(--accent)}.footer{margin:18px 0;color:var(--muted);font-size:11px}.footer a{color:var(--accent)}@media(max-width:650px){body{padding:12px}.top{display:block}.switchrow{justify-content:flex-start;margin-top:10px}}@media print{body{padding:0;background:#fff;color:#111}.switchers{display:none}.panel,.item,.metric{box-shadow:none;break-inside:avoid}.panel{background:#fff;border-color:#aaa}.muted,.sub,.label{color:#555}}</style></head><body><main class='wrap'>");
+            string themeLabel = Say($"Theme"), accentLabel = Say($"Accent");
+            sb.Append("<div class='top'><div><div class='brand'>Killer<b>Bench</b></div><h1>").Append(title).Append("</h1><div class='sub'>").Append(Say($"What was found, what was done, and whether it worked"))
+                .Append("</div></div><div class='switchers'><div class='switchrow'><span class='switchlabel'>").Append(themeLabel).Append("</span><div class='switch' id='themes' aria-label='").Append(themeLabel)
+                .Append("'></div></div><div class='switchrow' id='accentrow'><span class='switchlabel'>").Append(accentLabel).Append("</span><div class='switch' id='accents' aria-label='").Append(accentLabel).AppendLine("'></div></div></div></div>");
+            sb.Append("<section class='panel'><div class='grid'>");
+            bool imported = importedFrom is not null;
+            Metric(imported ? (Phrase)$"Recorded status" : (Phrase)$"Status", words.Status(result.Status));
+            Metric($"Problems", problemChecks.Length.ToString(CultureInfo.InvariantCulture));
+            Metric(imported ? (Phrase)$"Recorded repairs" : (Phrase)$"Verified repairs", summary.VerifiedRepairs.ToString(CultureInfo.InvariantCulture));
+            Metric($"Incomplete", summary.Incomplete.ToString(CultureInfo.InvariantCulture));
+            sb.Append("</div><p>").AppendJoin("<br/>", Say(Computer(result)), Say(Checked(result, words)), Say(Started(result))).AppendLine("</p></section>");
+            if (importedFrom is not null) Section(RecordHeading, Say(RecordedNotice), Say(From(importedFrom)));
+            Section(StartHere, E(words.Next(WorkflowReport.NextAction(result))));
+            if (words.Language.Note is { } note) Section(ScopeHeading, Say(Covers), E(note));
+            else Section(ScopeHeading, Say(Covers));
+            if (verdicts.Length > 0)
+            {
+                Heading(AreaHeading);
+                foreach (var verdict in verdicts) Card(verdict.Name, words.State(verdict.EffectiveState), $"Result", verdict.Detail, verdict: true);
+                End();
+            }
+            Heading(ProblemHeading);
+            if (problemChecks.Length == 0) sb.Append("<p>").Append(Say(NoProblem)).AppendLine("</p>");
+            foreach (var check in problemChecks) CheckCard(check);
+            End();
+            if (fixedChecks.Length > 0)
+            {
+                Heading(Repaired(imported));
+                foreach (var check in fixedChecks) Card(check.Name, words.Language.Say(RepairedBadge(imported)), $"Found before the repair", check.Detail);
+                End();
+            }
+            if (scope == WorkflowReportScope.DiagnosticsAndRepairs)
+            {
+                Heading(ActionHeading);
+                if (result.Actions.Count == 0 && result.Repairs.Count == 0) sb.Append("<p>").Append(Say(NoRepair)).AppendLine("</p>");
+                foreach (var action in result.Actions) Card(action.Name, words.Status(action.Status), $"Result", action.Detail, $"Next", words.Next(action.NextAction));
+                foreach (var repair in result.Repairs) RepairCard(repair);
+                foreach (var recipe in RecipeOnly(result)) Card(words.Repair(recipe.RecipeId), words.Outcome(recipe), $"Result", recipe.Detail);
+                End();
+            }
+            Heading(CheckHeading);
+            if (otherChecks.Length == 0) sb.Append("<p>").Append(Say($"No other check was finished.")).AppendLine("</p>");
+            foreach (var check in otherChecks) CheckCard(check);
+            End();
+            if (result.RequiresRestart) Section(RestartHeading, Say(RestartThenCheck));
+            sb.Append("<p class='footer'>").Append(Say(Footer).Replace("KillerBench", "<a href='https://killerbench.net/'>KillerBench</a>", StringComparison.Ordinal)).AppendLine("</p></main><script>");
+            string themes = JsonSerializer.Serialize(Palettes.Select(p => new[] { p.Key, ReportLanguage.Plain(words.Theme(p.Label)), DotColor(p) }));
+            string accents = JsonSerializer.Serialize(Accents.Select(one => new[] { one.Name.ToLowerInvariant(), one.Color, ReportLanguage.Plain(words.Accent(one.Name)) }));
+            sb.Append("var T=").Append(themes).Append(";var A=").Append(accents).Append(";var host=document.getElementById('themes'),ahost=document.getElementById('accents'),custom={dark:1,light:1,black:1,se98:1,trashpolka:1};function setAccent(k){var a=A.filter(function(x){return x[0]===k})[0]||A[1],root=document.documentElement;if(root.className==='theme-trashpolka'&&a[0]==='red')root.style.removeProperty('--accent');else root.style.setProperty('--accent',a[1]);try{localStorage.setItem('kbReportAccent',a[0])}catch(e){}Array.prototype.forEach.call(ahost.children,function(b){b.className=b.dataset.key===a[0]?'active':''})}function setTheme(k){document.documentElement.className='theme-'+k;document.getElementById('accentrow').style.display=custom[k]?'flex':'none';if(custom[k]){var a=null;try{a=localStorage.getItem('kbReportAccent')}catch(e){}setAccent(a||'").Append(accent).Append("')}else document.documentElement.style.removeProperty('--accent');try{localStorage.setItem('kbReportTheme',k)}catch(e){}Array.prototype.forEach.call(host.children,function(b){b.className=b.dataset.key===k?'active':''})}T.forEach(function(t){var b=document.createElement('button');b.title=t[1];b.dataset.key=t[0];b.style.background=t[2];b.onclick=function(){setTheme(t[0])};host.appendChild(b)});A.forEach(function(a){var b=document.createElement('button');b.title=a[2];b.dataset.key=a[0];b.style.background=a[1];b.onclick=function(){setAccent(a[0])};ahost.appendChild(b)});var saved=null;try{saved=localStorage.getItem('kbReportTheme')}catch(e){};setTheme(T.some(function(t){return t[0]===saved})?saved:'").Append(theme).AppendLine("');</script></body></html>");
+            return sb.ToString();
+        }
+
+        private void Metric(Phrase label, string value) => sb.Append("<div class='metric'><strong>").Append(E(value)).Append("</strong>").Append(Say(label)).Append("</div>");
+
+        private void Open(string name, string state, bool verdict = false) => sb.Append("<article class='item").Append(verdict ? " verdict" : "").Append("'><h3").Append(words.Language.Auto).Append('>').Append(E(name)).Append("</h3><span class='badge'>").Append(E(state)).Append("</span>");
+        private void Part(Phrase label, string said) => sb.Append("<div class='label'>").Append(Say(label)).Append("</div>").Append(text).Append(E(said)).Append("</div>");
+
+        private void Card(string name, string state, Phrase label, string detail, Phrase? nextLabel = null, string? next = null, bool verdict = false)
+        {
+            Open(words.Row(name), state, verdict);
+            Part(label, words.Answer(detail));
+            if (nextLabel is not null && next is not null) Part(nextLabel, next);
+            sb.AppendLine("</article>");
+        }
+
+        private void CheckCard(WorkflowCheck check) =>
+            Card(check.Name, words.State(check.EffectiveState), $"What was found", check.Detail, $"What you can do", words.Language.Say(Advice(check)));
+
+        private void RepairCard(RepairResult repair)
+        {
+            Open(words.Language.Say(Repairs.Plan(repair.Kind).Title), words.Status(repair.Status));
+            Part($"Steps", words.Language.Say(StepsStarted(repair)));
+            foreach (var step in repair.Steps)
+                sb.Append("<details open><summary>").Append(Say(StepLabel(step))).Append("</summary><div class='text'><code dir='ltr'>")
+                    .Append(E(Command(step))).Append("</code><br/>").Append(Say(Describe(step))).Append("</div></details>");
+            Part($"Result", words.Language.Say(Repairs.IsVerified(repair) ? (Phrase)$"The check afterward confirmed that it worked."
+                : repair.RequiresRestart ? (Phrase)$"Windows has to restart. Check again after that."
+                : (Phrase)$"It isn't confirmed that it worked. Look at the result before you do anything else."));
+            sb.AppendLine("</article>");
+        }
+    }
+
+    public static string BuildText(WorkflowResult result, WorkflowReportScope scope, string? importedFrom = null, WorkflowReportWords? words = null)
+    {
         ArgumentNullException.ThrowIfNull(result);
+        var said = words ?? WorkflowReportWords.English;
+        var language = said.Language;
+        bool imported = importedFrom is not null;
         var sb = new StringBuilder();
-        string nextAction = WorkflowReport.NextAction(result);
-        sb.AppendLine("KILLERBENCH " + (scope == WorkflowReportScope.Diagnostics ? "DIAGNOSTIC REPORT" : "DIAGNOSTIC AND REPAIR REPORT"));
-        if (imported) sb.AppendLine("RECORDED HISTORY").AppendLine(RecordedNotice + " Source: " + importedFrom).AppendLine();
-        sb.AppendLine((imported ? "Recorded status: " : "Status: ") + result.Status).AppendLine("Machine: " + result.Machine).AppendLine("Workflow: " + Humanize(result.Kind.ToString()))
-            .AppendLine("Started: " + result.StartedUtc.ToString("yyyy-MM-dd HH:mm:ss zzz", CultureInfo.InvariantCulture));
-        sb.AppendLine().AppendLine("START HERE").AppendLine(nextAction);
-        sb.AppendLine().AppendLine("SCOPE AND LIMITATIONS").AppendLine("This report covers only the checks selected for this workflow. Historical evidence does not prove a current fault or authorize a repair.");
+        sb.AppendLine(language.Loud("KillerBench: " + said.Title(scope)));
+        if (importedFrom is not null) sb.AppendLine(Heading(RecordHeading)).AppendLine(language.Text(RecordedNotice)).AppendLine(language.Text(From(importedFrom))).AppendLine();
+        string status = said.Status(result.Status);
+        sb.AppendLine(language.Text(imported ? (Phrase)$"Recorded status: {Exact(status)}" : (Phrase)$"Status: {Exact(status)}")).AppendLine(language.Text(Computer(result)))
+            .AppendLine(language.Text(Checked(result, said))).AppendLine(language.Text(Started(result)));
+        sb.AppendLine().AppendLine(Heading(StartHere)).AppendLine(ReportLanguage.Plain(said.Next(WorkflowReport.NextAction(result))));
+        sb.AppendLine().AppendLine(Heading(ScopeHeading)).AppendLine(language.Text(Covers));
+        if (language.Note is { } note) sb.AppendLine(ReportLanguage.Plain(note));
         var verdicts = result.Checks.Where(IsReadinessVerdict).ToArray();
         if (verdicts.Length > 0)
         {
-            sb.AppendLine().AppendLine("AREA OUTCOMES");
-            foreach (var verdict in verdicts) TextVerdict(sb, verdict);
+            sb.AppendLine().AppendLine(Heading(AreaHeading));
+            foreach (var verdict in verdicts) Row(verdict.Name, said.State(verdict.EffectiveState)).AppendLine(ReportLanguage.Plain(said.Answer(verdict.Detail)));
         }
-        sb.AppendLine().AppendLine("PROBLEMS AND REVIEW ITEMS");
+        sb.AppendLine().AppendLine(Heading(ProblemHeading));
         var fixedChecks = result.Checks.Where(check => VerifiedBeforeState(result, check)).ToArray();
         var detailedChecks = result.Checks.Where(check => !IsReadinessVerdict(check)).Except(fixedChecks).ToArray();
         var problems = detailedChecks.Where(c => c.EffectiveState is CheckState.Repairable or CheckState.Attention or CheckState.Unknown)
             .OrderBy(check => ReviewPriority(check.EffectiveState)).ThenBy(check => check.Name, StringComparer.Ordinal).ToArray();
-        if (problems.Length == 0) sb.AppendLine("No problem was established in the completed checks.");
-        foreach (var check in problems) TextCheck(sb, check);
+        if (problems.Length == 0) sb.AppendLine(language.Text(NoProblem));
+        foreach (var check in problems) Check(check);
         if (fixedChecks.Length > 0)
         {
-            sb.AppendLine().AppendLine(imported ? "RECORDED AS REPAIRED" : "REPAIRED AND VERIFIED");
+            sb.AppendLine().AppendLine(Heading(Repaired(imported)));
             foreach (var check in fixedChecks)
-                sb.AppendLine().AppendLine(check.Name + (imported ? " [Recorded repair]" : " [Repair verified]")).AppendLine("Found before repair: " + check.Detail);
+                Row(check.Name, language.Say(RepairedBadge(imported))).AppendLine(language.Text($"Found before the repair: {Exact(said.Answer(check.Detail))}"));
         }
         if (scope == WorkflowReportScope.DiagnosticsAndRepairs)
         {
-            sb.AppendLine().AppendLine("ACTIONS AND RESULTS");
-            if (result.Actions.Count == 0 && result.Repairs.Count == 0) sb.AppendLine("No repair was executed in this workflow.");
+            sb.AppendLine().AppendLine(Heading(ActionHeading));
+            if (result.Actions.Count == 0 && result.Repairs.Count == 0) sb.AppendLine(language.Text(NoRepair));
             foreach (var action in result.Actions)
-                sb.AppendLine().AppendLine(action.Name).AppendLine("Result: " + action.Status)
-                    .AppendLine(action.Detail).AppendLine("Next: " + action.NextAction);
+                sb.AppendLine().AppendLine(ReportLanguage.Plain(said.Row(action.Name))).AppendLine(Result(said.Status(action.Status)))
+                    .AppendLine(ReportLanguage.Plain(said.Answer(action.Detail))).AppendLine(language.Text($"Next: {Exact(said.Next(action.NextAction))}"));
             foreach (var repair in result.Repairs)
             {
-                sb.AppendLine().AppendLine(Repairs.Plan(repair.Kind).Title).AppendLine("Result: " + repair.Status);
+                sb.AppendLine().AppendLine(ReportLanguage.Plain(language.Say(Repairs.Plan(repair.Kind).Title))).AppendLine(Result(said.Status(repair.Status)));
                 foreach (var step in repair.Steps)
-                    sb.AppendLine(StepLabel(step) + ": " + step.Step.Tool + " " + string.Join(' ', step.Step.Arguments))
-                        .AppendLine("Outcome: " + Describe(step));
+                    sb.AppendLine(language.Text($"{StepLabel(step)}: {Exact(Command(step))}")).AppendLine(Result(language.Say(Describe(step))));
             }
             foreach (var recipe in RecipeOnly(result))
-                sb.AppendLine().AppendLine(Humanize(recipe.RecipeId)).AppendLine("Result: " + Humanize(recipe.EffectiveOutcome.ToString()))
-                    .AppendLine(recipe.Detail);
+                sb.AppendLine().AppendLine(ReportLanguage.Plain(said.Repair(recipe.RecipeId))).AppendLine(Result(said.Outcome(recipe)))
+                    .AppendLine(ReportLanguage.Plain(said.Answer(recipe.Detail)));
         }
-        sb.AppendLine().AppendLine("COMPLETED CHECKS");
-        foreach (var check in detailedChecks.Except(problems)) TextCheck(sb, check);
-        if (result.RequiresRestart) sb.AppendLine().AppendLine("RESTART REQUIRED").AppendLine("Restart Windows, then recheck the affected workflow.");
-        sb.AppendLine().AppendLine("Generated locally by KillerBench. No report data was uploaded.");
+        sb.AppendLine().AppendLine(Heading(CheckHeading));
+        foreach (var check in detailedChecks.Except(problems)) Check(check);
+        if (result.RequiresRestart) sb.AppendLine().AppendLine(Heading(RestartHeading)).AppendLine(language.Text(RestartThenCheck));
+        sb.AppendLine().AppendLine(language.Text(Footer));
         return sb.ToString();
+
+        string Heading(Phrase heading) => language.Loud(language.Text(heading));
+        string Result(string how) => language.Text($"Result: {Exact(how)}");
+        StringBuilder Row(string name, string state) => sb.AppendLine().AppendLine(ReportLanguage.Plain(said.Row(name) + " [" + state + "]"));
+        void Check(WorkflowCheck check) => Row(check.Name, said.State(check.EffectiveState)).AppendLine(ReportLanguage.Plain(said.Answer(check.Detail)))
+            .AppendLine(language.Text($"What you can do: {Exact(language.Say(Advice(check)))}"));
     }
 
     public static string NormalizeTheme(string? value)
@@ -188,31 +279,12 @@ public static class WorkflowReportExport
     public static string NormalizeAccent(string? value)
     {
         string key = string.IsNullOrWhiteSpace(value) ? "orange" : value.Trim().ToLowerInvariant();
-        return key is "red" or "orange" or "green" or "teal" or "blue" or "purple" or "yellow" or "magenta"
-            ? key : throw new ArgumentException("Unknown report accent.", nameof(value));
+        return Accents.Any(accent => accent.Name.Equals(key, StringComparison.OrdinalIgnoreCase)) ? key : throw new ArgumentException("Unknown report accent.", nameof(value));
     }
 
-    private static void Metric(StringBuilder sb, string label, string value) => sb.Append("<div class='metric'><strong>").Append(E(value)).Append("</strong>").Append(E(label)).Append("</div>");
-    private static void VerdictCard(StringBuilder sb, WorkflowCheck check) => sb.Append("<article class='item verdict'><h3>").Append(E(check.Name)).Append("</h3><span class='badge'>").Append(E(Humanize(check.EffectiveState.ToString()))).Append("</span><div class='label'>Outcome</div><div class='text'>").Append(E(check.Detail)).AppendLine("</div></article>");
-    private static void CheckCard(StringBuilder sb, WorkflowCheck check) => sb.Append("<article class='item'><h3>").Append(E(check.Name)).Append("</h3><span class='badge'>").Append(E(Humanize(check.EffectiveState.ToString()))).Append("</span><div class='label'>Problem or observation</div><div class='text'>").Append(E(check.Detail)).Append("</div><div class='label'>Suggested action</div><div class='text'>").Append(E(check.Repair is null ? "Review the evidence and stated limits. No automatic repair was selected." : Repairs.Plan(check.Repair.Value).Effects)).AppendLine("</div></article>");
-    private static void RepairCard(StringBuilder sb, RepairResult repair)
-    {
-        int dispatched = repair.Steps.Count(step => step.CommandDispatched);
-        sb.Append("<article class='item'><h3>").Append(E(Repairs.Plan(repair.Kind).Title)).Append("</h3><span class='badge'>").Append(E(repair.Status))
-            .Append("</span><div class='label'>Steps and dispatch status</div><div class='text'>")
-            .Append(E($"{dispatched} of {repair.Steps.Count} command plans were dispatched.")).Append("</div>");
-        foreach (var step in repair.Steps)
-            sb.Append("<details open><summary>").Append(E(StepLabel(step))).Append("</summary><div class='text'><code>")
-                .Append(E(step.Step.Tool + " " + string.Join(' ', step.Step.Arguments))).Append("</code><br/>")
-                .Append(E(Describe(step))).Append("</div></details>");
-        sb.Append("<div class='label'>Result</div><div class='text'>").Append(E(Repairs.IsVerified(repair) ? "Verified by the recorded follow-up step." : repair.RequiresRestart ? "Restart required. Verification must be repeated after restart." : "Not verified. Review the recorded outcome before taking another action.")).AppendLine("</div></article>");
-    }
-    private static void ActionCard(StringBuilder sb, WorkflowAction action) => sb.Append("<article class='item'><h3>")
-        .Append(E(action.Name)).Append("</h3><span class='badge'>").Append(E(action.Status))
-        .Append("</span><div class='label'>Outcome</div><div class='text'>").Append(E(action.Detail))
-        .Append("</div><div class='label'>Next</div><div class='text'>").Append(E(action.NextAction)).AppendLine("</div></article>");
-    private static void TextCheck(StringBuilder sb, WorkflowCheck check) => sb.AppendLine().AppendLine(check.Name + " [" + Humanize(check.EffectiveState.ToString()) + "]").AppendLine(check.Detail).AppendLine("Suggested action: " + (check.Repair is null ? "Review the evidence and stated limits." : Repairs.Plan(check.Repair.Value).Effects));
-    private static void TextVerdict(StringBuilder sb, WorkflowCheck check) => sb.AppendLine().AppendLine(check.Name + " [" + Humanize(check.EffectiveState.ToString()) + "]").AppendLine(check.Detail);
+    private static Phrase Advice(WorkflowCheck check) => check.Repair is { } repair ? Phrase.From(Repairs.Plan(repair).Effects)
+        : (Phrase)$"Look at what was found, and at what the check couldn't see. No repair was chosen for it.";
+
     // Same rule WorkflowSummary uses to count a verified repair, so the report's problem count and its summary agree.
     private static bool VerifiedBeforeState(WorkflowResult result, WorkflowCheck check) => result.Recipes.Any(recipe =>
         !recipe.ExecutionUncertain && recipe.EffectiveOutcome == RecipeOutcome.Repaired && recipe.Repair is not null &&
@@ -235,12 +307,18 @@ public static class WorkflowReportExport
         RecipeOutcome.Canceled => 5,
         _ => 6
     };
-    private static string StepLabel(RepairStepResult step) => !step.CommandDispatched ? "Command plan (not dispatched)" : step.Step.Verification ? "Verification" : "Action";
-    private static string Describe(RepairStepResult step) => !step.CommandDispatched
-        ? "Not dispatched. Final eligibility changed or the operation was skipped before Windows received this command."
-        : Describe(step.Result);
-    private static string Describe(ToolResult result) => result.TimedOut ? "Timed out. The last captured output is historical and current state is unknown." : result.Truncated ? "Command finished with exit code " + result.ExitCode + ". Captured output is incomplete." : result.ExitCode == 0 && string.IsNullOrWhiteSpace(result.Error) ? "Completed with exit code 0." : "Exit code " + result.ExitCode + (string.IsNullOrWhiteSpace(result.Error) ? "." : ": " + result.Error.Trim());
-    private static string Humanize(string value) { var sb = new StringBuilder(); for (int i = 0; i < value.Length; i++) { if (i > 0 && char.IsUpper(value[i]) && !char.IsUpper(value[i - 1])) sb.Append(' '); sb.Append(value[i] is '.' or '-' ? ' ' : value[i]); } return sb.ToString(); }
-    private static string E(string? value) => WebUtility.HtmlEncode(value ?? string.Empty);
-    private static string DotColor(string background) => background.StartsWith("linear", StringComparison.Ordinal) ? background.Split('#')[1][..6].Insert(0, "#") : background;
+
+    private static Phrase StepsStarted(RepairResult repair) => $"Steps started: {repair.Steps.Count(step => step.CommandDispatched)} of {repair.Steps.Count}.";
+    private static Phrase StepLabel(RepairStepResult step) => !step.CommandDispatched ? (Phrase)$"Step that wasn't started" : step.Step.Verification ? (Phrase)$"Check afterward" : (Phrase)$"Step";
+    private static string Command(RepairStepResult step) => step.Step.Tool + " " + string.Join(' ', step.Step.Arguments);
+    private static Phrase Describe(RepairStepResult step) => step.CommandDispatched ? Describe(step.Result)
+        : (Phrase)$"Windows never got this command, because something had changed right before or the step was left out.";
+    private static Phrase Describe(ToolResult result) => result.TimedOut ? (Phrase)$"It took too long. What it said last is from before that, and how it is now isn't known."
+        : result.Truncated ? (Phrase)$"It finished with exit code {result.ExitCode}. Its answer isn't complete."
+        : !string.IsNullOrWhiteSpace(result.Error) ? (Phrase)$"Exit code {result.ExitCode}: {Exact(result.Error.Trim())}"
+        : (Phrase)$"It finished with exit code {result.ExitCode}.";
+
+    // Trash Polka is black as well, so its red tells it from Black.
+    private static string DotColor(Palette palette) => palette.Key == "trashpolka" ? palette.Accent
+        : palette.Background.StartsWith("linear", StringComparison.Ordinal) ? palette.Background.Split('#')[1][..6].Insert(0, "#") : palette.Background;
 }

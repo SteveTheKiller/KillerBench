@@ -5,7 +5,7 @@ using System.Text.RegularExpressions;
 
 /// <summary>
 /// The window's own texts in Strings, which have a name such as Str_Sys_Move and stand in one XAML file for each language. With KILLERBENCH_TAKE_TEXTS set to a folder,
-/// what the translators wrote for them goes into those files too. In the folder en-US stands the English that changes. Only the named lines change, and a new one goes
+/// what the translators wrote for them goes into those files too. In the folder en-US stands the English that changes, and an empty one there takes the text away. Only the named lines change, and a new one goes
 /// where the English file has it. How the file ends its lines and how it begins stays as it is.
 /// </summary>
 internal static partial class TextListChecks
@@ -41,7 +41,9 @@ internal static partial class TextListChecks
         bool marked = bytes.AsSpan().StartsWith(Encoding.UTF8.Preamble);
         string before = File.ReadAllText(file), end = before.Contains("\r\n", StringComparison.Ordinal) ? "\r\n" : "\n";
         var lines = Lines(file).ToList();
-        foreach (var (key, text) in said)
+        // A text that English doesn't have anymore goes from every language.
+        lines.RemoveAll(line => Key(line) is { } key && (order is null ? said.TryGetValue(key, out string? text) && text.Length == 0 : !order.Contains(key)));
+        foreach (var (key, text) in said.Where(entry => order is not null || entry.Value.Length > 0))
         {
             if (text.Length == 0 || text.Contains('\n', StringComparison.Ordinal)) throw new InvalidOperationException(file + ": " + key + " is empty or has a line break.");
             if (places is not null && (!places.TryGetValue(key, out string? wanted) || wanted != Places(text))) throw new InvalidOperationException(file + ": " + key + " isn't an English text, or has other places: " + text);

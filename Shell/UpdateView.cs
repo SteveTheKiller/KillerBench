@@ -1,4 +1,5 @@
 using KillerBench.Engine;
+using KillerBench.Engine.Core.Texts;
 using System.Windows;
 using System.IO;
 
@@ -6,6 +7,13 @@ namespace KillerBench.Shell;
 
 public partial class MainWindow
 {
+    // What the reports of this page are called, and what to do when nobody knows how an update ended.
+    private static Phrase WindowsUpdates => $"Windows updates";
+    private static Phrase UnfinishedUpdate => $"Unfinished update";
+    private static Phrase UpdateDatabase => $"Repair of the update database";
+    private static Phrase AppUpdate => $"App update";
+    private static Phrase LookAtTheUpdate => $"Check the interrupted update and the saved record before you try again.";
+
     private UpdateSearchResult? availableUpdateResult;
     private ThirdPartyUpdateResult? thirdPartyUpdateResult;
     private UpdateSearchResult? classificationSource;
@@ -69,9 +77,9 @@ public partial class MainWindow
             ThirdPartyUpdateInstall.IsEnabled = plan.Eligible && ThirdPartyUpdateAgreements.IsChecked == true;
             ThirdPartyUpdateStatus.Text = plan.Eligible
                 ? Controls.LocalizedText.Get("Str_Ui_RecheckBeforeAction") + " " + Controls.LocalizedText.Get("Str_Update_AcceptAgreements")
-                : string.Join(" ", plan.Blockers.Take(2));
+                : string.Join(" ", plan.Blockers.Take(2).Select(Controls.LocalizedText.Of));
         }
-        catch (ArgumentException error) { ThirdPartyUpdateStatus.Text = error.Message; }
+        catch (ArgumentException error) { ThirdPartyUpdateStatus.Text = Mistake(error); }
     }
 
     private void RefreshUpdateStoreRecovery()
@@ -88,7 +96,7 @@ public partial class MainWindow
         UpdateStoreRecoveryStatus.Text = pending
             ? Controls.LocalizedText.Get("Str_Ui_PendingRecovery")
             : eligible
-                ? Controls.LocalizedText.Format("Str_Ui_EvidenceFound", WindowsUpdateErrorCatalog.Find(availableUpdateResult!.FailureHResult!.Value)?.Symbol)
+                ? Controls.LocalizedText.Format("Str_Ui_EvidenceFound", availableUpdateResult?.FailureHResult is { } failure ? WindowsUpdateErrorCatalog.Find(failure)?.Symbol : null)
                 : Controls.LocalizedText.Format("Str_Ui_RunFirst", Controls.LocalizedText.Workflow(WorkflowKind.AvailableUpdates));
     }
 
@@ -104,21 +112,21 @@ public partial class MainWindow
         UpdatePreviewButton.IsEnabled = availableUpdateResult is not null && AvailableUpdateList.SelectedItems.Count > 0;
         UpdateInstallButton.IsEnabled = false;
         UpdateSelectionStatus.Text = Controls.LocalizedText.Get("Str_Update_SelectionStatus");
-        if (!UpdatePreviewButton.IsEnabled) return;
+        if (availableUpdateResult is not { } found || !UpdatePreviewButton.IsEnabled) return;
         try
         {
             var selections = AvailableUpdateList.SelectedItems.Cast<AvailableUpdate>().Select(update => new UpdateSelection(Guid.Parse(update.Id), update.Revision));
-            var plan = UpdatePlanning.Create(availableUpdateResult!, selections,
+            var plan = UpdatePlanning.Create(found, selections,
                 new(UpdateAllowRestart.IsChecked == true, UpdateAllowFeatureUpgrade.IsChecked == true));
             UpdateInstallButton.IsEnabled = plan.Eligible && UpdateInstallConsent.IsChecked == true;
             UpdateSelectionStatus.Text = plan.Eligible ? UpdateInstallConsent.IsChecked == true
                 ? Controls.LocalizedText.Format("Str_Ui_SelectedReady", plan.Updates.Count)
                 : Controls.LocalizedText.Format("Str_Ui_SelectedReady", plan.Updates.Count) + " " +
                     Controls.LocalizedText.Format("Str_Ui_ConfirmFirst", Controls.LocalizedText.Get("Str_Update_InstallConsent")) :
-                string.Join(" ", plan.Updates.SelectMany(update => update.Blockers).Distinct().Take(2));
+                string.Join(" ", plan.Updates.SelectMany(update => update.Blockers).Distinct().Take(2).Select(Controls.LocalizedText.Of));
         }
         catch (Exception error) when (error is ArgumentException or FormatException)
-        { UpdateSelectionStatus.Text = error.Message; }
+        { UpdateSelectionStatus.Text = Mistake(error); }
     }
 
     private void ApplyUpdateFilter()
@@ -155,7 +163,7 @@ public partial class MainWindow
         catch (ArgumentException error)
         {
             AvailableUpdateList.ItemsSource = null;
-            UpdateFilterCount.Text = error.Message;
+            UpdateFilterCount.Text = Mistake(error);
         }
         RefreshUpdateActions();
         RefreshUpdateStoreRecovery();
@@ -186,25 +194,25 @@ public partial class MainWindow
                 "\nRetained store: " + (result.RetainedStorePath ?? "No store retained in preview or blocked result.") +
                 "\nJournal: " + (result.JournalPath ?? "No execution journal created.") +
                 "\nNo update was installed and Windows was not restarted.";
+            var came = Came(result.Outcome);
             if (execute)
-                RegisterGuardedActionReport(WorkflowKind.AvailableUpdates, "Windows Update database recovery", "Windows Update database recovery",
+                RegisterGuardedActionReport(WorkflowKind.AvailableUpdates, UpdateDatabase, came,
                     output, result.Detail, result.JournalPath ?? "No execution journal created.", result.Outcome == UpdateDataStoreResetOutcome.Verified,
-                    "Review the completed recovery and run Available updates again before considering any installation.");
+                    $"Search for updates again before you install any.");
             else
             {
                 AppendWorkflowOutput(output);
                 CheckState state = result.Outcome == UpdateDataStoreResetOutcome.Preview ? CheckState.Information :
                     result.Outcome == UpdateDataStoreResetOutcome.Blocked ? CheckState.Attention : CheckState.Unknown;
-                RegisterWorkflowResult(new WorkflowResult(WorkflowKind.AvailableUpdates, Environment.MachineName, DateTimeOffset.UtcNow,
-                    result.Detail,
+                RegisterLook(WorkflowKind.AvailableUpdates, UpdateDatabase, came,
                     [new WorkflowCheck("Database recovery preview", state, result.Detail),
                      new WorkflowCheck("Change boundary", CheckState.Information,
-                        "Preview did not stop services, retain the update store, install updates or restart Windows.")], [],
-                    "Read-only Windows Update database recovery preview. No execution journal was written."), "Windows Update database recovery");
+                        "Preview did not stop services, retain the update store, install updates or restart Windows.")],
+                    "Read-only Windows Update database recovery preview. No execution journal was written.");
             }
-            Report(result.Detail);
+            Report(Said(came, result.Detail));
             SetScanLight(result.Outcome is UpdateDataStoreResetOutcome.Verified or UpdateDataStoreResetOutcome.Preview
-                ? "ready" : result.Outcome == UpdateDataStoreResetOutcome.Blocked ? "attention" : "incomplete", result.Detail);
+                ? "ready" : result.Outcome == UpdateDataStoreResetOutcome.Blocked ? "attention" : "incomplete", Said(came, result.Detail));
             if (execute) availableUpdateResult = result.After ?? result.Before;
         }
         catch (OperationCanceledException)
@@ -252,17 +260,16 @@ public partial class MainWindow
             CheckState state = result.Outcome is UpdateDataStoreReconciliationOutcome.Verified or
                 UpdateDataStoreReconciliationOutcome.NotChanged or UpdateDataStoreReconciliationOutcome.NoPendingRecord
                 ? CheckState.Clear : CheckState.Unknown;
-            RegisterWorkflowResult(new WorkflowResult(WorkflowKind.AvailableUpdates, Environment.MachineName, DateTimeOffset.UtcNow,
-                result.Detail,
+            var came = Came(result.Outcome);
+            RegisterLook(WorkflowKind.AvailableUpdates, $"Unfinished repair of the update database", came,
                 [new WorkflowCheck("Database recovery reconciliation", state, result.Detail),
                  new WorkflowCheck("Change boundary", CheckState.Information,
-                    "This reconciliation did not stop services, retain a directory, install updates or restart Windows.")], [],
-                "Read-only Windows Update database recovery reconciliation. No service or directory change was repeated."),
-                "Windows Update database reconciliation");
-            Report(result.Detail);
+                    "This reconciliation did not stop services, retain a directory, install updates or restart Windows.")],
+                "Read-only Windows Update database recovery reconciliation. No service or directory change was repeated.");
+            Report(Said(came, result.Detail));
             SetScanLight(result.Outcome is UpdateDataStoreReconciliationOutcome.Verified or
                 UpdateDataStoreReconciliationOutcome.NotChanged or UpdateDataStoreReconciliationOutcome.NoPendingRecord
-                ? "ready" : "incomplete", result.Detail);
+                ? "ready" : "incomplete", Said(came, result.Detail));
         }
         catch (Exception error) when (error is IOException or InvalidDataException or UnauthorizedAccessException or
             InvalidOperationException or NotSupportedException or OperationCanceledException or
@@ -302,15 +309,15 @@ public partial class MainWindow
             outcome = recovery.Detail;
             AppendWorkflowOutput(recovery.Detail);
             AppendWorkflowOutput("Recovery records: " + folder);
-            RegisterWorkflowResult(new WorkflowResult(WorkflowKind.AvailableUpdates, Environment.MachineName, DateTimeOffset.UtcNow,
-                recovery.Detail,
+            var came = recovery.Resolved ? Confirmed : Unsure;
+            RegisterLook(WorkflowKind.AvailableUpdates, UnfinishedUpdate, came,
                 [new WorkflowCheck("Interrupted update recovery", recovery.Resolved ? CheckState.Clear : CheckState.Unknown, recovery.Detail),
                  new WorkflowCheck("Change boundary", CheckState.Information,
-                    "This recovery check did not install, retry, remove, or change a Windows Update.")], [],
-                "Read-only Windows Update recovery check. No installation or retry was requested."), "Windows Update recovery");
+                    "This recovery check did not install, retry, remove, or change a Windows Update.")],
+                "Read-only Windows Update recovery check. No installation or retry was requested.");
             reported = true;
-            Report(recovery.Detail);
-            SetScanLight(recovery.Resolved ? "ready" : "incomplete", recovery.Detail);
+            Report(Said(came, recovery.Detail));
+            SetScanLight(recovery.Resolved ? "ready" : "incomplete", Said(came, recovery.Detail));
         }
         catch (OperationCanceledException)
         {
@@ -329,12 +336,11 @@ public partial class MainWindow
             readCancellation = null;
             workflowOutputActive = false;
             if (!reported)
-                RegisterWorkflowResult(new WorkflowResult(WorkflowKind.AvailableUpdates, Environment.MachineName, DateTimeOffset.UtcNow,
-                    "Windows Update recovery incomplete",
+                RegisterLook(WorkflowKind.AvailableUpdates, UnfinishedUpdate, CutShort,
                     [new WorkflowCheck("Interrupted update recovery", CheckState.Unknown, outcome),
                      new WorkflowCheck("Change boundary", CheckState.Information,
-                        "This recovery check did not install, retry, remove, or change a Windows Update.")], [],
-                    "Review retained update records in " + folder + " before another installation attempt."), "Windows Update recovery");
+                        "This recovery check did not install, retry, remove, or change a Windows Update.")],
+                    "Review retained update records in " + folder + " before another installation attempt.");
             SourcesList.IsEnabled = true;
             SearchBox.IsEnabled = true;
             SetCaptureBusy(false);
@@ -375,21 +381,21 @@ public partial class MainWindow
             AppendWorkflowOutput(summary);
             bool restartRequired = result.GetExitCode() == 4;
             bool verified = result.GetExitCode() == 0;
-            var action = new WorkflowAction("Windows Update installation", restartRequired ? "Restart required" : verified ? "Verified" : "Review required",
+            var came = CameOut(result.Status, verified, restartRequired);
+            Phrase next = restartRequired ? (Phrase)$"Restart Windows when it suits you. Then check the interrupted update here before you install anything else."
+                : verified ? (Phrase)$"See whether the computer works as it should with these updates before you install more."
+                : (Phrase)$"Look at Windows Update and at the saved record before you try to install again.";
+            var action = new WorkflowAction(WindowsUpdates, came,
                 result.Status + ". " + result.Outcomes.Count(outcome => outcome.Installed) + " of " + result.SelectedCount + " selected update(s) verified installed.",
-                restartRequired ? "Restart Windows when convenient, then check the interrupted update result before another installation." :
-                    verified ? "Review the installed updates and test the affected computer before considering another installation." :
-                    "Review Windows Update and the saved journal before another installation attempt.", verified, restartRequired);
+                next, verified, restartRequired);
             WorkflowCheck[] checks = [.. result.Outcomes.Select(outcome => new WorkflowCheck(
                 "Update " + outcome.Selection.Id + " revision " + outcome.Selection.Revision,
                 outcome.Installed ? CheckState.Information : CheckState.Unknown, outcome.Detail)),
                 new WorkflowCheck("Installation boundary", CheckState.Information,
                     "Only the explicitly selected updates were requested. No automatic restart was requested.")];
-            RegisterWorkflowResult(new WorkflowResult(WorkflowKind.AvailableUpdates, Environment.MachineName, DateTimeOffset.UtcNow,
-                restartRequired ? "Restart required" : result.Status, checks, [], result.JournalPath)
-            { Actions = [action] }, "Windows Update installation");
-            Report(result.Status + ". Journal: " + result.JournalPath);
-            SetScanLight(result.GetExitCode() == 0 ? "ready" : "incomplete", LocalizedStatus(result.Status) + ". " + Controls.LocalizedText.Get("Str_Report_ReviewOutcome"));
+            RegisterLook(WorkflowKind.AvailableUpdates, WindowsUpdates, came, checks, result.JournalPath, action);
+            Report(SaidWithRecord(() => Controls.LocalizedText.Of(came), result.JournalPath));
+            SetScanLight(result.GetExitCode() == 0 ? "ready" : "incomplete", came);
         }
         catch (Exception error) when (error is IOException or InvalidDataException or UnauthorizedAccessException or
             InvalidOperationException or NotSupportedException or OperationCanceledException or ArgumentException or
@@ -397,14 +403,11 @@ public partial class MainWindow
         {
             string detail = "Update operation not completed: " + error.Message;
             AppendWorkflowOutput(detail);
-            var action = new WorkflowAction("Windows Update installation", "Review required", detail,
-                "Check the interrupted update result and saved journal before another installation attempt.", false);
-            RegisterWorkflowResult(new WorkflowResult(WorkflowKind.AvailableUpdates, Environment.MachineName, DateTimeOffset.UtcNow,
-                "Windows Update outcome unverified",
+            RegisterLook(WorkflowKind.AvailableUpdates, WindowsUpdates, Unsure,
                 [new WorkflowCheck("Interrupted update installation", CheckState.Unknown, detail),
                  new WorkflowCheck("Change boundary", CheckState.Information,
-                    "The exact installation outcome could not be established. No automatic retry was requested.")], [], folder)
-            { Actions = [action] }, "Windows Update installation");
+                    "The exact installation outcome could not be established. No automatic retry was requested.")], folder,
+                new WorkflowAction(WindowsUpdates, Unsure, detail, LookAtTheUpdate, false));
             SetScanLight("incomplete", Controls.LocalizedText.Get("Str_Ui_UnverifiedResult"));
         }
         finally
@@ -441,9 +444,8 @@ public partial class MainWindow
                 .Append(new WorkflowCheck("Installation boundary", CheckState.Information,
                     "This is a preview only. No update was downloaded or installed, no license was accepted, and no restart was scheduled."))
                 .ToArray();
-            string status = plan.Eligible ? "Selected updates passed planning checks. No installation started." : "One or more selected updates need review before installation can be considered.";
-            RegisterWorkflowResult(new WorkflowResult(WorkflowKind.AvailableUpdates, Environment.MachineName, DateTimeOffset.UtcNow,
-                status, checks, [], "Read-only Windows Update plan. No execution journal was written."), "Windows Update plan");
+            Phrase status = plan.Eligible ? (Phrase)$"These updates can be installed. Nothing was installed yet" : (Phrase)$"At least one of these updates can't be installed like this";
+            RegisterLook(WorkflowKind.AvailableUpdates, WindowsUpdates, status, checks, "Read-only Windows Update plan. No execution journal was written.");
             Report(status);
         }
         catch (ArgumentException error) { Report(error.Message); }
@@ -468,9 +470,8 @@ public partial class MainWindow
                 new WorkflowCheck("Installation boundary", CheckState.Information,
                     "This is a preview only. No application update was downloaded or installed, and no restart was scheduled.")
             };
-            string status = plan.Eligible ? "The exact application update passed preview checks. No update started." : "The selected application update needs review before installation can be considered.";
-            RegisterWorkflowResult(new WorkflowResult(WorkflowKind.AvailableUpdates, Environment.MachineName, DateTimeOffset.UtcNow,
-                status, checks, [], "Read-only third-party application update plan. No execution journal was written."), "Application update plan");
+            Phrase status = plan.Eligible ? (Phrase)$"This app can be updated. Nothing was installed yet" : (Phrase)$"This app can't be updated like this";
+            RegisterLook(WorkflowKind.AvailableUpdates, AppUpdate, status, checks, "Read-only third-party application update plan. No execution journal was written.");
             Report(status);
         }
         catch (ArgumentException error) { Report(error.Message); }
@@ -504,19 +505,16 @@ public partial class MainWindow
             AppendWorkflowOutput(result.Format());
             bool verified = result.GetExitCode() == 0;
             string detail = result.Outcome?.Detail ?? result.Status;
-            var action = new WorkflowAction("Application update", verified ? "Verified" : "Review required", detail,
-                verified ? "Test the updated application and restart Windows only if the vendor requires it." :
-                    "Review the application state and saved journal before another update attempt.", verified);
-            RegisterWorkflowResult(new WorkflowResult(WorkflowKind.AvailableUpdates, Environment.MachineName, DateTimeOffset.UtcNow,
-                result.Status,
+            var came = CameOut(result.Status, verified);
+            Phrase next = verified ? (Phrase)$"Try the app. Restart Windows only if the maker of the app asks for it." : (Phrase)$"Look at the app and at the saved record before you try to update it again.";
+            RegisterLook(WorkflowKind.AvailableUpdates, AppUpdate, came,
                 [new WorkflowCheck("Selected application", verified ? CheckState.Information : CheckState.Unknown,
                     "Package: " + selection.Id + ". Source: " + selection.Source + ". Target version: " + selection.TargetVersion + "."),
                  new WorkflowCheck("Update result", verified ? CheckState.Information : CheckState.Unknown, detail),
                  new WorkflowCheck("Restart boundary", CheckState.Information,
-                    "KillerBench did not request an automatic reboot.")], [], result.JournalPath)
-            { Actions = [action] }, "Application update");
-            Report(result.Status + ". Journal: " + result.JournalPath);
-            SetScanLight(result.GetExitCode() == 0 ? "ready" : "incomplete", LocalizedStatus(result.Status) + ". " + Controls.LocalizedText.Get("Str_Report_ReviewOutcome"));
+                    "KillerBench did not request an automatic reboot.")], result.JournalPath, new WorkflowAction(AppUpdate, came, detail, next, verified));
+            Report(SaidWithRecord(() => Controls.LocalizedText.Of(came), result.JournalPath));
+            SetScanLight(result.GetExitCode() == 0 ? "ready" : "incomplete", came);
         }
         catch (Exception error) when (error is IOException or InvalidDataException or UnauthorizedAccessException or
             InvalidOperationException or NotSupportedException or OperationCanceledException or ArgumentException or
@@ -524,14 +522,11 @@ public partial class MainWindow
         {
             string detail = "Application update not completed: " + error.Message;
             AppendWorkflowOutput(detail);
-            var action = new WorkflowAction("Application update", "Review required", detail,
-                "Check the interrupted application update and saved journal before another update attempt.", false);
-            RegisterWorkflowResult(new WorkflowResult(WorkflowKind.AvailableUpdates, Environment.MachineName, DateTimeOffset.UtcNow,
-                "Application update outcome unverified",
+            RegisterLook(WorkflowKind.AvailableUpdates, AppUpdate, Unsure,
                 [new WorkflowCheck("Interrupted application update", CheckState.Unknown, detail),
                  new WorkflowCheck("Change boundary", CheckState.Information,
-                    "The exact update outcome could not be established. No automatic retry was requested.")], [], ThirdPartyUpdateFolder())
-            { Actions = [action] }, "Application update");
+                    "The exact update outcome could not be established. No automatic retry was requested.")], ThirdPartyUpdateFolder(),
+                new WorkflowAction(AppUpdate, Unsure, detail, LookAtTheUpdate, false));
             SetScanLight("incomplete", Controls.LocalizedText.Get("Str_Ui_UnverifiedResult") + " " + Controls.LocalizedText.Get("Str_Update_CheckInterruptedAppTip"));
         }
         finally
@@ -568,15 +563,15 @@ public partial class MainWindow
             AppendWorkflowOutput(output);
             var state = result.Outcome is ThirdPartyUpdateRecoveryOutcome.Verified or ThirdPartyUpdateRecoveryOutcome.NoPendingRecord
                 ? CheckState.Clear : CheckState.Unknown;
-            RegisterWorkflowResult(new WorkflowResult(WorkflowKind.AvailableUpdates, Environment.MachineName, DateTimeOffset.UtcNow,
-                result.Detail,
+            var came = Came(result.Outcome);
+            RegisterLook(WorkflowKind.AvailableUpdates, $"Unfinished app update", came,
                 [new WorkflowCheck("Recovery result", state, result.Detail),
                  new WorkflowCheck("Change boundary", CheckState.Information,
-                    "This recovery check did not install, retry, remove, or change an application update.")], [],
-                "Read-only third-party update recovery check. No retry journal was written."), "Application update recovery");
-            Report(result.Detail);
+                    "This recovery check did not install, retry, remove, or change an application update.")],
+                "Read-only third-party update recovery check. No retry journal was written.");
+            Report(Said(came, result.Detail));
             SetScanLight(result.Outcome is ThirdPartyUpdateRecoveryOutcome.Verified or ThirdPartyUpdateRecoveryOutcome.NoPendingRecord
-                ? "ready" : "incomplete", result.Detail);
+                ? "ready" : "incomplete", Said(came, result.Detail));
         }
         catch (Exception error) when (error is IOException or InvalidDataException or UnauthorizedAccessException or
             InvalidOperationException or NotSupportedException or OperationCanceledException or

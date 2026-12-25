@@ -15,12 +15,19 @@ internal static class RepairEffects
     {
         if (Service(kind) is { } service)
             return $"Starts the service {Phrase.From(service.Name)} and the services it needs. {Phrase.From(service.Then)} KillerBench changes no settings, and afterward it only checks that the service keeps running. {Phrase.From(service.Try)}";
+        return Sentences(Pieces(kind));
+    }
+
+    /// <summary>What a translation needs for <see cref="Of"/>: the texts that it is put together from.</summary>
+    public static IEnumerable<string> Pieces(RepairKind kind)
+    {
+        if (Service(kind) is { } service) return [service.Name, service.Then, service.Try];
         // The first sentence also stands alone, and the last one ends many of them. So each is translated once.
         string all = Other(kind);
         bool alone = all.EndsWith(NeverAlone, StringComparison.Ordinal);
         if (alone) all = all[..^NeverAlone.Length];
         string first = FirstSentence(all);
-        return Sentences(Phrase.From(first), first.Length < all.Length ? Phrase.From(all[(first.Length + 1)..]) : null, alone ? Phrase.From(NeverAlone[1..]) : null);
+        return [first, .. first.Length < all.Length ? [all[(first.Length + 1)..]] : Array.Empty<string>(), .. alone ? [NeverAlone[1..]] : Array.Empty<string>()];
     }
 
     /// <summary>A repair's name and what it is good for in a line or two, for a page that only lists it. Before anyone confirms it,
@@ -101,7 +108,7 @@ internal static class RepairEffects
         RepairKind.BluetoothSupport => ("Bluetooth Support Service", "Devices that are already paired may connect again. All pairings stay.", "Connect a device to see whether it works."),
         RepairKind.CameraFrameServer => ("Windows Camera Frame Server", "A program that is waiting for the camera, and is allowed to use it, can turn it on. Your privacy settings for the camera stay.", "Open the Camera app to see whether it works."),
         RepairKind.WindowsImageAcquisitionService => ("Windows Image Acquisition", "Programs can find scanners again, and a scan that was waiting can start.", "Scan a page to see whether it works."),
-        RepairKind.HumanInterfaceDeviceService => ("Human Interface Device Service", "Volume buttons and other special keys can work again.", "Press one of the keys to see whether it works."),
+        RepairKind.HumanInterfaceDeviceService => ("Human Interface Device Service", "Volume buttons and other special keys can work again.", "Press a volume key to see whether it works."),
         RepairKind.PortableDeviceEnumeratorService => ("Portable Device Enumerator Service", "Phones, cameras and players that are plugged in can be found again. No files are copied.", "Look in File Explorer to see whether the device is there."),
         RepairKind.DeviceAssociationService => ("Device Association Service", "Pairing that was waiting can go on. Devices that are already paired stay.", "Pair the device again to see whether it works."),
         RepairKind.DeviceInstallService => ("Device Install Service", "Windows can finish installing a device that was still waiting. KillerBench doesn't choose a driver.", "Plug in the device again to see whether it works."),

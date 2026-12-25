@@ -181,13 +181,7 @@ public partial class MainWindow
             else if (workflow is not null)
             {
                 bool includeRepairs = picker.FilterIndex is 2 or 4;
-                bool html = picker.FilterIndex is 1 or 2;
-                var scope = includeRepairs ? WorkflowReportScope.DiagnosticsAndRepairs : WorkflowReportScope.Diagnostics;
-                string contents = html
-                    ? WorkflowReportExport.BuildHtml(workflow, scope, Services.ThemeManager.Current.ToString(),
-                        Services.ThemeManager.AccentChoiceFor(Services.ThemeManager.Current).ToString(), importedFrom: historical?.Source)
-                    : WorkflowReportExport.BuildText(workflow, scope, importedFrom: historical?.Source);
-                await export.WriteAsync(picker.FileName, contents);
+                await export.WriteAsync(picker.FileName, WorkflowPage(workflow, html: picker.FilterIndex is 1 or 2, includeRepairs, historical?.Source));
                 Report(Controls.LocalizedText.Format("Str_Ui_Saved", Controls.LocalizedText.Get(includeRepairs ? "Str_Ui_DiagnosticRepairReport" : "Str_Ui_DiagnosticReport"), picker.FileName));
             }
             else

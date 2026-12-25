@@ -7,9 +7,9 @@ public sealed record CleanupOptions(CleanupTargets Targets, int MinimumAgeDays =
     public void Validate()
     {
         if (Targets == CleanupTargets.None || (Targets & ~(CleanupTargets.UserTemp | CleanupTargets.WindowsTemp | CleanupTargets.ShaderCaches | CleanupTargets.BrowserCaches | CleanupTargets.ErrorReports | CleanupTargets.CrashDumps | CleanupTargets.WindowsMinidumps | CleanupTargets.OfficeCaches | CleanupTargets.DeliveryOptimizationCache | CleanupTargets.RecycleBin | CleanupTargets.ThumbnailCache | CleanupTargets.IconCache | CleanupTargets.SystemTemp)) != 0)
-            throw new ArgumentException("Select at least one supported cleanup target.");
-        if (MinimumAgeDays is < 1 or > 365) throw new ArgumentException("Minimum age must be between 1 and 365 days.");
-        if (MaximumFilesPerTarget is < 1 or > 10_000) throw new ArgumentException("File limit must be between 1 and 10,000 per target.");
+            throw new ArgumentException((Phrase)$"Choose at least one thing to clean up.");
+        if (MinimumAgeDays is < 1 or > 365) throw new ArgumentException((Phrase)$"Enter how old files must be at least, from 1 to 365 days.");
+        if (MaximumFilesPerTarget is < 1 or > 10_000) throw new ArgumentException((Phrase)$"Enter how many files may be deleted in each place, from 1 to 10,000.");
     }
 }
 public sealed record CleanupCandidate(string Path, long Bytes, DateTime LastWriteUtc);
@@ -261,8 +261,8 @@ public static class CleanupPreview
                     targets.Add(new(label, "", 0, 0, 0, true, [], unavailable + " No file in this target was inspected."));
                     selected &= ~flag;
                 }
-        if (selected.HasFlag(CleanupTargets.UserTemp))
-            targets.Add(InspectDirectory("Current user temporary files", Path.Combine(local!, "Temp"), options.MinimumAgeDays, now, progress, maximumCandidates: options.MaximumFilesPerTarget, token: token));
+        if (local is not null && selected.HasFlag(CleanupTargets.UserTemp))
+            targets.Add(InspectDirectory("Current user temporary files", Path.Combine(local, "Temp"), options.MinimumAgeDays, now, progress, maximumCandidates: options.MaximumFilesPerTarget, token: token));
         if (selected.HasFlag(CleanupTargets.WindowsTemp))
             targets.Add(InspectDirectory("Windows temporary files", Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "Temp"), options.MinimumAgeDays, now, progress, maximumCandidates: options.MaximumFilesPerTarget, token: token));
         if (selected.HasFlag(CleanupTargets.SystemTemp))
@@ -270,9 +270,9 @@ public static class CleanupPreview
         if (selected.HasFlag(CleanupTargets.ShaderCaches))
             foreach (string root in ShaderRoots())
                 targets.Add(InspectDirectory("Current user shader cache: " + Path.GetFileName(root), root, options.MinimumAgeDays, now, progress, maximumCandidates: options.MaximumFilesPerTarget, token: token));
-        if (selected.HasFlag(CleanupTargets.BrowserCaches))
+        if (local is not null && selected.HasFlag(CleanupTargets.BrowserCaches))
         {
-            var discovery = BrowserCacheRoots.Discover(local!, token);
+            var discovery = BrowserCacheRoots.Discover(local, token);
             var timer = System.Diagnostics.Stopwatch.StartNew();
             bool partial = discovery.Partial;
             foreach (string root in discovery.Roots)
@@ -283,20 +283,20 @@ public static class CleanupPreview
             targets.Add(new("Browser profile discovery", "", 0, 0, 0, partial, [],
                 "Default Chrome, Edge, Brave, Firefox and Opera cache locations only; custom locations are not searched. Cookies, saved logins and profile settings are outside these targets."));
         }
-        if (selected.HasFlag(CleanupTargets.OfficeCaches))
-            targets.AddRange(InspectOfficeCaches(local!, options, now, progress, token));
-        if (selected.HasFlag(CleanupTargets.ErrorReports))
-            targets.AddRange(InspectErrorReports(local!, options, now, progress, token));
-        if (selected.HasFlag(CleanupTargets.CrashDumps))
-            targets.Add(InspectCrashDumps(local!, options, now, progress, token));
+        if (local is not null && selected.HasFlag(CleanupTargets.OfficeCaches))
+            targets.AddRange(InspectOfficeCaches(local, options, now, progress, token));
+        if (local is not null && selected.HasFlag(CleanupTargets.ErrorReports))
+            targets.AddRange(InspectErrorReports(local, options, now, progress, token));
+        if (local is not null && selected.HasFlag(CleanupTargets.CrashDumps))
+            targets.Add(InspectCrashDumps(local, options, now, progress, token));
         if (selected.HasFlag(CleanupTargets.WindowsMinidumps))
             targets.Add(InspectWindowsMinidumps(Environment.GetFolderPath(Environment.SpecialFolder.Windows), options, now, progress, token));
         if (selected.HasFlag(CleanupTargets.DeliveryOptimizationCache))
             targets.Add(InspectDeliveryOptimizationCache(Environment.GetFolderPath(Environment.SpecialFolder.Windows), options, now, progress, token));
-        if (selected.HasFlag(CleanupTargets.ThumbnailCache))
-            targets.Add(InspectThumbnailCache(local!, options, now, progress, token));
-        if (selected.HasFlag(CleanupTargets.IconCache))
-            targets.Add(InspectIconCache(local!, options, now, progress, token));
+        if (local is not null && selected.HasFlag(CleanupTargets.ThumbnailCache))
+            targets.Add(InspectThumbnailCache(local, options, now, progress, token));
+        if (local is not null && selected.HasFlag(CleanupTargets.IconCache))
+            targets.Add(InspectIconCache(local, options, now, progress, token));
         if (selected.HasFlag(CleanupTargets.RecycleBin))
         {
             progress?.Report("Inspecting the current shell Recycle Bin without opening item contents...");

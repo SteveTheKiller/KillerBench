@@ -2,6 +2,7 @@ using System.IO;
 using System.Text;
 using System.Windows;
 using KillerBench.Engine;
+using KillerBench.Engine.Core.Texts;
 
 namespace KillerBench.Shell;
 
@@ -46,7 +47,7 @@ public partial class MainWindow
                 foreach (DuplicateFileGroup group in result.Groups)
                     text.AppendLine(group.Files.Count + " files | " + group.Length + " bytes | " + group.Sha256).AppendJoin('\n', group.Files.Select(file => "  " + file.Path)).AppendLine();
                 summary = text.AppendLine().Append(result.Detail).ToString();
-                CompleteFileReview("Duplicate file review", complete, summary,
+                CompleteFileReview(DuplicateFiles, complete, summary,
                     result.FilesExamined, "Duplicate groups", result.Groups.Count);
             }
             else
@@ -57,14 +58,14 @@ public partial class MainWindow
                 var text = new StringBuilder("LARGE FILE REVIEW\nFolder: " + result.Root + "\nFiles examined: " + result.FilesExamined + "\nLarge files: " + result.Files.Count + "\n\n");
                 foreach (LargeFile file in result.Files) text.AppendLine(file.Length + " bytes | " + file.LastWriteTimeUtc.ToString("O") + " | " + file.Path);
                 summary = text.AppendLine().Append(result.Detail).ToString();
-                CompleteFileReview("Large file review", complete, summary,
+                CompleteFileReview(LargeFiles, complete, summary,
                     result.FilesExamined, "Large files", result.Files.Count);
             }
         }
         catch (OperationCanceledException)
-        { CompleteStoppedFileReview(duplicates, folder, "canceled", "Folder review stopped before a complete result was available."); }
+        { CompleteStoppedFileReview(duplicates, folder, $"It was stopped, so some files are missing. No file was changed", "Folder review stopped before a complete result was available."); }
         catch (Exception error) when (error is ArgumentException or DirectoryNotFoundException or IOException or UnauthorizedAccessException)
-        { CompleteStoppedFileReview(duplicates, folder, "unavailable", error.Message); }
+        { CompleteStoppedFileReview(duplicates, folder, $"The folder couldn't be read. No file was changed", error.Message); }
         finally
         {
             readCancellation = null;
@@ -76,22 +77,22 @@ public partial class MainWindow
         }
     }
 
-    private void CompleteStoppedFileReview(bool duplicates, string folder, string outcome, string detail)
+    private static Phrase DuplicateFiles => $"Duplicate files";
+    private static Phrase LargeFiles => $"Large files";
+
+    private void CompleteStoppedFileReview(bool duplicates, string folder, Phrase status, string detail)
     {
-        string title = duplicates ? "Duplicate file review" : "Large file review";
-        string status = title + " " + outcome + ". Coverage is incomplete. No files changed.";
-        AppendWorkflowOutput(status + "\nFolder: " + folder + "\n" + detail);
-        RegisterWorkflowResult(new WorkflowResult(WorkflowKind.Storage, Environment.MachineName, DateTimeOffset.UtcNow,
-            status,
+        AppendWorkflowOutput(string.Join('\n', status.English + ".", "Folder: " + folder, detail));
+        RegisterLook(WorkflowKind.Storage, duplicates ? DuplicateFiles : LargeFiles, status,
             [new WorkflowCheck("Selected folder", CheckState.Information, folder),
              new WorkflowCheck("Files examined", CheckState.Unknown, "No completed file count is available for this attempt."),
              new WorkflowCheck("Review coverage", CheckState.Unknown, detail + " This attempt does not establish that every file was examined.")],
-            [], "Read-only file review. No journal was written."), title);
+            "Read-only file review. No journal was written.");
         Report(status);
         SetScanLight("incomplete", status);
     }
 
-    private void CompleteFileReview(string title, bool complete, string rawOutput, int filesExamined,
+    private void CompleteFileReview(Phrase title, bool complete, string rawOutput, int filesExamined,
         string resultLabel, int resultCount)
     {
         AppendWorkflowOutput(rawOutput);
@@ -103,9 +104,8 @@ public partial class MainWindow
             new WorkflowCheck("Review coverage", complete ? CheckState.Clear : CheckState.Unknown,
                 complete ? "The selected folder review completed within its safety limits." : "The selected folder review was incomplete. Results do not establish that every file was examined.")
         };
-        string status = complete ? title + " complete. No files changed." : title + " is incomplete. No files changed.";
-        RegisterWorkflowResult(new WorkflowResult(WorkflowKind.Storage, Environment.MachineName, DateTimeOffset.UtcNow,
-            status, checks, [], "Read-only file review. No journal was written."), title);
+        Phrase status = complete ? (Phrase)$"Checked. No file was changed" : (Phrase)$"Not finished, so some files may be missing. No file was changed";
+        RegisterLook(WorkflowKind.Storage, title, status, checks, "Read-only file review. No journal was written.");
         Report(status);
         SetScanLight(complete ? "ready" : "incomplete", status);
     }

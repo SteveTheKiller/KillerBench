@@ -92,11 +92,11 @@ public partial class MainWindow : Window
         SearchBox.Clear();
         FindingCards.Children.Clear();
         ApplyWelcomeText();
-        Report(welcomeStatus);
+        Report(() => Controls.LocalizedText.Get("Str_Welcome_Status"));
     }
 
     // The start screen text, kept so a language change can replace it while it is still showing.
-    private string welcomeText = "", welcomeStatus = "";
+    private string welcomeText = "";
 
     private void ApplyWelcomeText()
     {
@@ -104,7 +104,6 @@ public partial class MainWindow : Window
         welcomeText = L("Str_Welcome_Heading") + "\n\n" +
             L("Str_Welcome_Step1") + "\n" + L("Str_Welcome_Step2") + "\n" +
             L("Str_Welcome_Step3") + "\n" + L("Str_Welcome_Step4") + "\n\n" + L("Str_Welcome_Footer");
-        welcomeStatus = L("Str_Welcome_Status");
         EvidenceTitle.Text = L("Str_Welcome_OutputTitle");
         EvidenceBox.Text = welcomeText;
         CoverageLabel.Text = L("Str_Welcome_Coverage");
@@ -121,12 +120,7 @@ public partial class MainWindow : Window
     private void RefreshLanguage()
     {
         bool areaDetailsShown = AreaEvidencePanel.IsVisible && TerminalPanel.IsVisible;
-        if (evidence is null && !workflowOutputActive && EvidenceBox.Text == welcomeText)
-        {
-            bool statusWasWelcome = StatusLabel.Text == welcomeStatus;
-            ApplyWelcomeText();
-            if (statusWasWelcome) StatusLabel.Text = welcomeStatus;
-        }
+        if (evidence is null && !workflowOutputActive && EvidenceBox.Text == welcomeText) ApplyWelcomeText();
         RefreshFooterLanguage();
         ReflowCaption();
         CategoryList.Items.Refresh();
@@ -272,11 +266,11 @@ public partial class MainWindow : Window
         {
             ModeLabel.Text = Controls.LocalizedText.Get("Str_Mode_Historical");
             EvidenceBox.Text = evidence.Excerpt(SearchBox.Text, out int historicalMatches);
-            CoverageLabel.Text = Controls.LocalizedText.Format("Str_Ui_HistoricalCoverage", LocalizedStatus(historical.RecordedStatus), historicalMatches);
+            CoverageLabel.Text = Controls.LocalizedText.Format("Str_Ui_HistoricalCoverage", InWords(historical.RecordedStatus), historicalMatches);
             SourceInfo.Text = historical.Source + "\n\n" + WorkflowJournalSnapshot.Scope;
             shownReport = null;
             FindingCards.Children.Clear();
-            FindingsSummary.Text = Controls.LocalizedText.Get("Str_Ui_SavedWorkflow") + "\n" + WorkflowJournalSnapshot.Scope;
+            FindingsSummary.Text = Controls.LocalizedText.Get("Str_Ui_SavedWorkflow") + "\n" + Controls.LocalizedText.Of(OnlyAFile);
             return;
         }
         SourceInfo.Text = evidence.Source + "\n\n" + Controls.LocalizedText.Format("Str_Ui_LoadedLines", evidence.Lines.Length) + "\n" +
@@ -294,7 +288,7 @@ public partial class MainWindow : Window
             (investigation.Partial ? " " + Controls.LocalizedText.Get("Str_Ui_PartialEvidence") : "");
         if (workflowSummaries.TryGetValue(evidence, out var workflow))
         {
-            CoverageLabel.Text = Controls.LocalizedText.Format("Str_Output_WorkflowCoverage", LocalizedStatus(workflow.Status), workflow.Checks.Count(check => check.Name != NativeCapabilityCheckName),workflow.Repairs.Count, matches.ToString("N0"));
+            CoverageLabel.Text = Controls.LocalizedText.Format("Str_Output_WorkflowCoverage", InWords(workflow.Status), workflow.Checks.Count(check => check.Name != NativeCapabilityCheckName),workflow.Repairs.Count, matches.ToString("N0"));
             SourceInfo.Text = $"{evidence.Source}\n\nWorkflow: {workflow.Kind}\nOutcome: {workflow.Status}\nJournal: {workflow.JournalPath}\n\n" +
                 Controls.LocalizedText.Get("Str_Ui_RecordedWorkflow");
         }

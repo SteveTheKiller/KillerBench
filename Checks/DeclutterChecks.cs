@@ -28,13 +28,13 @@ internal static class DeclutterChecks
         Pump(150);
         Click(Named<Button>(window, "MainGo"));
         Pump(150);
-        Same("what the footer says when nothing is chosen", "Select at least one declutter area.", Named<TextBlock>(window, "StatusLabel").Text);
+        Same("what the footer says when nothing is chosen", "Choose at least one area to look at.", Named<TextBlock>(window, "StatusLabel").Text);
         Expect(!Named<UIElement>(window, "TerminalPanel").IsVisible, "Nothing runs when nothing is chosen.");
     }
 
     private static void Starts(MainWindow window)
     {
-        var mode = typeof(KillerBench.App).GetProperty("DemoMode")!;
+        var mode = typeof(KillerBench.App).GetProperty("DemoMode") ?? throw new Exception("The app has no demo mode.");
         mode.SetValue(null, true);
         try
         {

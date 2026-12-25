@@ -36,8 +36,8 @@ public partial class MainWindow
             AppendWorkflowOutput(WorkflowReport.Format(result));
             RegisterWorkflowResult(result, demo: true);
             CaptureInfo.Text = result.Status + " | " + result.Checks.Count + " checks | " + result.Repairs.Count + " repairs";
-            Report(LocalizedStatus(result.Status));
-            SetScanLight(simulateRepair ? "ready" : "attention", NextAction(result));
+            Report(() => InWords(result.Status));
+            SetScanLight(simulateRepair ? "ready" : "attention", () => NextAction(result));
         }
         catch (OperationCanceledException)
         {

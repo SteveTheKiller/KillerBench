@@ -1,6 +1,7 @@
 using System.IO;
 using System.Windows;
 using KillerBench.Engine;
+using KillerBench.Engine.Core.Texts;
 
 namespace KillerBench.Shell;
 
@@ -104,7 +105,7 @@ public partial class MainWindow
                 BitLockerProtectorChoice.ItemsSource = null;
                 return new BitLockerOperationOutcome(recovery.Detail, recovery.Outcome == BitLockerBackupReconciliationOutcome.Verified,
                     ["Protector: " + protector, "Record: " + (recovery.ArchivePath ?? recovery.PendingPath), "No recovery file was written during this check."],
-                    "BitLocker recovery backup", "BitLocker recovery backup / " + recovery.Outcome,
+                    "BitLocker recovery backup", Came(recovery.Outcome),
                     recovery.ArchivePath ?? recovery.PendingPath,
                     "Store the verified recovery backup securely before making another BitLocker change.");
             }
@@ -113,7 +114,7 @@ public partial class MainWindow
             BitLockerProtectorChoice.ItemsSource = null;
             return new BitLockerOperationOutcome(result.Status, result.Receipt is { Verified: true },
                 ["Protector: " + protector, "Journal: " + result.JournalPath],
-                "BitLocker recovery backup", "BitLocker recovery backup", result.JournalPath,
+                "BitLocker recovery backup", CameOut(result.Status, result.Receipt is { Verified: true }), result.JournalPath,
                 "Store the verified recovery backup securely before making another BitLocker change.");
         });
     }
@@ -151,7 +152,7 @@ public partial class MainWindow
                 ["Volume: " + result.Volume, "Outcome: " + result.Outcome, before, after,
                     "Journal: " + (result.JournalPath ?? "none"),
                     "No encryption method, protector, recovery destination, policy or restart setting was changed."],
-                "BitLocker protection", "BitLocker protection / " + result.Outcome,
+                "BitLocker protection", Came(result.Outcome),
                 result.JournalPath ?? "No operation journal created.",
                 "Confirm BitLocker protection is active before making another BitLocker change.");
         });
@@ -193,14 +194,14 @@ public partial class MainWindow
                 ["Volume: " + result.Volume, "Outcome: " + result.Outcome, before, after,
                     "Recovery backup: " + (result.Backup?.Verified == true ? "verified" : "not verified"),
                     "Journal: " + (result.JournalPath ?? "none")],
-                "BitLocker encryption", "BitLocker encryption / " + result.Outcome,
+                "BitLocker encryption", Came(result.Outcome),
                 result.JournalPath ?? "No operation journal created.",
                 "Monitor encryption progress in Windows before making another BitLocker change.");
         });
     }
 
     private sealed record BitLockerOperationOutcome(string Detail, bool Verified, string[] Lines,
-        string? ReportTitle = null, string? ActionName = null, string? Journal = null, string? NextAction = null);
+        string? ReportTitle = null, Phrase? Came = null, string? Journal = null, string? NextAction = null);
 
     private async Task RunBitLockerOperationAsync(Func<CancellationToken, Task<BitLockerOperationOutcome>> operation)
     {
@@ -215,12 +216,12 @@ public partial class MainWindow
         {
             var result = await operation(stop.Token);
             // Registering the result appends the final lines and then closes the output session.
-            if (result.ReportTitle is not null && result.ActionName is not null && result.Journal is not null && result.NextAction is not null)
+            if (result.ReportTitle is not null && result.Came is not null && result.Journal is not null && result.NextAction is not null)
             {
-                RegisterGuardedActionReport(WorkflowKind.BitLocker, result.ReportTitle, result.ActionName,
+                RegisterGuardedActionReport(WorkflowKind.BitLocker, Phrase.From(result.ReportTitle), result.Came,
                     string.Join("\n", new[] { result.Detail }.Concat(result.Lines)), result.Detail, result.Journal,
-                    result.Verified, result.NextAction);
-                SetScanLight(result.Verified ? "ready" : "incomplete", LocalizeBitLockerResultText(result.Detail));
+                    result.Verified, Phrase.From(result.NextAction));
+                SetScanLight(result.Verified ? "ready" : "incomplete", Said(result.Came, result.Detail));
                 return;
             }
             AppendWorkflowOutput(string.Join("\n", new[] { result.Detail }.Concat(result.Lines)));

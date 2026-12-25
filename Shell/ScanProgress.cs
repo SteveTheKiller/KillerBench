@@ -93,8 +93,8 @@ public partial class MainWindow
         string color = state switch { "running" => "#E0A317", "attention" => "#D0453A", "incomplete" => "#E0A317", _ => "#3FA95F" };
         ScanLight.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString(color));
         ScanLight.Tag = state;
-        footerLight = null;
-        NameScanLight(detail);
+        footerLight = () => Controls.LocalizedText.Of(detail);
+        NameScanLight(footerLight());
         if (state == "running" && SystemParameters.ClientAreaAnimation)
             ScanLight.BeginAnimation(OpacityProperty, new DoubleAnimation(1, 0.35, TimeSpan.FromMilliseconds(650)) { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever });
     }

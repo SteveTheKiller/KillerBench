@@ -18,7 +18,7 @@ public partial class MainWindow
     /// <summary>What a page came to. Key is the tab it belongs to.</summary>
     private sealed record PageReport(string Key, string Title, ScanResult Scan)
     {
-        /// <summary>The title in the window's language. What is saved keeps the English one.</summary>
+        /// <summary>The title in the window's language.</summary>
         public string ShownTitle => LocalizedText.Of(Title);
         public Symptom? Problem { get; init; }
         public RepairLook? Repair { get; init; }
@@ -128,7 +128,7 @@ public partial class MainWindow
         if (actions.Children.Count > 0) host.Children.Add(actions);
         if (report.Scan.Checks.Count > 0)
         {
-            NoteEnglish(host, report.Table.Rows, detail => detail);
+            NoteEnglish(host, report.Table.Rows.Select(row => row.Detail), detail => detail);
             host.Children.Add(BuildResultsTable(report.Table.Rows, name => name, detail => detail));
         }
         if (string.IsNullOrWhiteSpace(report.Advice)) return;
@@ -164,6 +164,26 @@ public partial class MainWindow
         if (evidence is null || !pageReports.TryGetValue(evidence, out var report)) return null;
         var scan = report.Scan with { Checks = report.Table.Rows };
         var subject = new ScanSubject(report.Title, report.Advice, report.Repair?.Changed == true) { Stopped = report.Stopped };
-        return html ? ScanHtml.Write(scan, AppInfo.Version, subject) : ScanText.Write(scan, subject);
+        var language = LocalizedText.ForReport with { Note = EnglishNote(scan.Checks.Select(row => row.Detail), detail => detail) };
+        return html ? ScanHtml.Write(scan, AppInfo.Version, subject, language) : ScanText.Write(scan, subject, language);
+    }
+
+    /// <summary>A check's report as it is saved, with the names that the window has for everything in it.</summary>
+    /// <param name="source">The file of a saved report that is shown again.</param>
+    private static string WorkflowPage(WorkflowResult result, bool html, bool repairs, string? source)
+    {
+        var answers = result.Checks.Select(check => check.Detail).Concat(result.Actions.Select(action => action.Detail)).Concat(result.Recipes.Select(recipe => recipe.Detail));
+        var words = new WorkflowReportWords(LocalizedText.ForReport with { Note = EnglishNote(answers, Answer) })
+        {
+            Title = scope => LocalizedText.Get(scope == WorkflowReportScope.Diagnostics ? "Str_Ui_DiagnosticReport" : "Str_Ui_DiagnosticRepairReport"),
+            Check = LocalizedText.Workflow, Status = InWords, Row = DisplayReportCheckName, Answer = answer => LocalizedText.Of(Answer(answer)), Next = text => Known(LocalizeReportGuidance(text)),
+            State = state => LocalizedText.Choice(state), Outcome = DescribeRecipeOutcome, Repair = RecipeName,
+            Theme = name => LocalizedText.Get("Str_Theme_" + (name == "98SE" ? "SE98" : name.Replace(" ", "", StringComparison.Ordinal))), Accent = name => LocalizedText.Get("Str_Accent_" + name)
+        };
+        var scope = repairs ? WorkflowReportScope.DiagnosticsAndRepairs : WorkflowReportScope.Diagnostics;
+        return html ? WorkflowReportExport.BuildHtml(result, scope, ThemeManager.Current.ToString(), ThemeManager.AccentChoiceFor(ThemeManager.Current).ToString(), source, words)
+            : WorkflowReportExport.BuildText(result, scope, source, words);
+
+        string Answer(string detail) => ShownAnswer(result.Kind, detail);
     }
 }

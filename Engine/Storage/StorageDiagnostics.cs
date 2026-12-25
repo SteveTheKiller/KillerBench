@@ -12,7 +12,9 @@ public static class StorageDiagnostics
     public static string SystemVolume()
     {
         if (!OperatingSystem.IsWindows()) throw new PlatformNotSupportedException("Storage diagnostics require Windows.");
-        return Path.GetPathRoot(Environment.GetFolderPath(Environment.SpecialFolder.Windows))!.TrimEnd('\\');
+        string root = Path.GetPathRoot(Environment.GetFolderPath(Environment.SpecialFolder.Windows)) ??
+            throw new InvalidOperationException("Windows didn't say which drive it is on.");
+        return root.TrimEnd('\\');
     }
 
     public static WorkflowCheck Interpret(ToolResult result)
@@ -37,7 +39,7 @@ public static class StorageDiagnostics
     {
         if (volume is null || volume.Length is < 2 or > 3 || !char.IsAsciiLetter(volume[0]) || volume[1] != ':' ||
             (volume.Length == 3 && volume[2] != '\\'))
-            throw new ArgumentException("Choose a local drive letter such as C:. Paths, network shares and command switches are not accepted.", nameof(volume));
+            throw new ArgumentException((Phrase)$"Choose a drive of this computer by its letter, such as {Wording.Exact("C:")}. A folder or a network share doesn't work here.", nameof(volume));
         return char.ToUpperInvariant(volume[0]) + ":";
     }
 

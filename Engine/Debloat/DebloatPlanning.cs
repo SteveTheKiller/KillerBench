@@ -45,7 +45,7 @@ public sealed record DebloatOptions(DebloatAreas Areas, DebloatUserScope UserSco
             DebloatAreas.SleepAndDisplayTimers | DebloatAreas.Hibernation | DebloatAreas.OfficeLanguages |
             DebloatAreas.HpSoftware | DebloatAreas.DellSoftware | DebloatAreas.AsusAcerSoftware |
             DebloatAreas.LenovoSoftware | DebloatAreas.ThirdPartyApps | DebloatAreas.VendorData;
-        if (Areas == DebloatAreas.None) throw new ArgumentException("Select at least one declutter area.", nameof(Areas));
+        if (Areas == DebloatAreas.None) throw new ArgumentException((Phrase)$"Choose at least one area to look at.", nameof(Areas));
         if ((Areas & ~all) != 0) throw new ArgumentOutOfRangeException(nameof(Areas));
         if (!Enum.IsDefined(UserScope)) throw new ArgumentOutOfRangeException(nameof(UserScope));
         if (!PreserveManagedSettings)
@@ -55,13 +55,13 @@ public sealed record DebloatOptions(DebloatAreas Areas, DebloatUserScope UserSco
         if (RetainedOfficeCulture is not null)
         {
             if (!Areas.HasFlag(DebloatAreas.OfficeLanguages))
-                throw new ArgumentException("A retained Office culture requires the Office languages area.", nameof(RetainedOfficeCulture));
+                throw new ArgumentException((Phrase)$"To keep one language of Office, choose the area for Office languages too.", nameof(RetainedOfficeCulture));
             if (RetainedOfficeCulture.Length != 5 || RetainedOfficeCulture[2] != '-' ||
                 !RetainedOfficeCulture[..2].All(char.IsAsciiLetter) || !RetainedOfficeCulture[3..].All(char.IsAsciiLetter))
-                throw new ArgumentException("The retained Office culture must use a language-region value such as en-us.", nameof(RetainedOfficeCulture));
+                throw new ArgumentException((Phrase)$"Enter the language that you want to keep as a code, such as {Wording.Exact("en-us")}.", nameof(RetainedOfficeCulture));
         }
         if (Areas.HasFlag(DebloatAreas.SleepAndDisplayTimers) != (PowerRequest is not null))
-            throw new ArgumentException("Sleep and display timer review requires all four requested timeouts, and timeout values require that area.", nameof(PowerRequest));
+            throw new ArgumentException((Phrase)$"Enter all four times for sleep and screen, or leave that area out.", nameof(PowerRequest));
         PowerRequest?.Validate();
     }
 }

@@ -158,11 +158,10 @@ public partial class MainWindow
                 "\n\nCancellation was not repeated.";
             bool verified = result.Outcome is PrintJobCancellationOutcome.Verified or
                 PrintJobCancellationOutcome.NotApplied or PrintJobCancellationOutcome.NoPending;
-            RegisterGuardedActionReport(WorkflowKind.Printing, L.Get("Str_Print_CancelSelected"),
-                L.Format("Str_Ui_Error", L.Get("Str_Print_CheckInterrupted"), result.Outcome), output, result.Detail,
-                result.RecordPath ?? "No operation record created.", verified,
-                L.Get("Str_Tkp_PrintNext"));
-            SetScanLight(verified ? "ready" : "incomplete", L.Format("Str_Ui_Error", L.Get("Str_Print_CheckInterrupted"), result.Detail));
+            var came = Came(result.Outcome);
+            RegisterGuardedActionReport(WorkflowKind.Printing, $"Unfinished print job cancellation", came, output, result.Detail,
+                result.RecordPath ?? "No operation record created.", verified, PrintItAgain);
+            SetScanLight(verified ? "ready" : "incomplete", Said(came, result.Detail));
         }
         catch (OperationCanceledException) { Report(L.Format("Str_Ui_Error", L.Format("Str_Ui_Stopped", L.Get("Str_Print_CheckInterrupted")), L.Get("Str_Tkp_CancellationNotRepeated"))); }
         catch (Exception error) when (error is System.IO.IOException or UnauthorizedAccessException or

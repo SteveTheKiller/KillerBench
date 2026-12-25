@@ -74,7 +74,7 @@ public static class TimePlanning
         {
             if (peers.Length is < 1 or > 8 || peers.Any(p => !ValidPeer(p)) ||
                 peers.Distinct(StringComparer.OrdinalIgnoreCase).Count() != peers.Length)
-                throw new ArgumentException("Choose 1 to 8 unique NTP hostnames or IP addresses without flags or ports.", nameof(options));
+                throw new ArgumentException((Phrase)$"Enter 1 to 8 time servers by name or IP address, each one only once and without a port.", nameof(options));
         }
         else if (peers.Length != 0) throw new ArgumentException("Peer addresses apply only to a custom source.", nameof(options));
         var blockers = new List<string>();

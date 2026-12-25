@@ -31,11 +31,11 @@ public sealed record OrcaReviewOptions(OrcaOutlookMode Mode, OrcaScope Scope,
         if (!Enum.IsDefined(Mode)) throw new ArgumentOutOfRangeException(nameof(Mode));
         if (!Enum.IsDefined(Scope)) throw new ArgumentOutOfRangeException(nameof(Scope));
         if (Actions == OrcaActions.None || (Actions & ~all) != 0)
-            throw new ArgumentException("Select at least one supported Outlook review action.", nameof(Actions));
+            throw new ArgumentException((Phrase)$"Choose at least one thing to look at in Outlook.", nameof(Actions));
         if (Mode == OrcaOutlookMode.New && (Actions & (OrcaActions.DeleteOstFiles | OrcaActions.RemoveAddIns)) != 0)
-            throw new ArgumentException("OST and add-in actions require Classic Outlook.", nameof(Actions));
+            throw new ArgumentException((Phrase)$"Only classic Outlook has mail files (OST) and add-ins. Choose it or both.", nameof(Actions));
         if (Mode == OrcaOutlookMode.Classic && Actions.HasFlag(OrcaActions.ReinstallNewOutlook))
-            throw new ArgumentException("New Outlook reinstall requires New Outlook or Both.", nameof(Actions));
+            throw new ArgumentException((Phrase)$"Only new Outlook can be installed again. Choose it or both.", nameof(Actions));
     }
 }
 

@@ -17,8 +17,11 @@ public static partial class LocalizedText
         string.Format(CultureInfo.CurrentCulture, Get(key), args);
 
     /// <summary>What the engine said, in the selected language. The engine writes in English, and what has no translation stays that way.
-    /// A text that is in the selected language already comes back as it is. For showing only: what is saved or copied stays English.</summary>
+    /// A text that is in the selected language already comes back as it is. For showing only: records, the raw output and what is copied stay English.</summary>
     public static string Of(string english) => Services.EngineTexts.Of(english);
+
+    /// <summary>A report is saved in the language that the window shows it in.</summary>
+    public static Engine.Core.Checks.ReportLanguage ForReport => new(Services.LocaleManager.LanguageTag, Of);
 
     public static string Choice(Enum value) =>
         Application.Current?.TryFindResource("Str_Choice_" + value.GetType().Name + "_" + value) as string

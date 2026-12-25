@@ -18,7 +18,7 @@ public partial class MainWindow
 
     // What the report is about, in the current language: the check it ran, or the title a focused review gave it.
     private string ResultTitle(WorkflowResult result, string? title) =>
-        title is null ? LocalizedText.Workflow(result.Kind) : LocalizePackageReviewText(LocalizeBitLockerResultText(LocalizeProfileResultText(title)));
+        title is null ? LocalizedText.Workflow(result.Kind) : Known(title);
 
     private void BuildWorkflowReport(WorkflowResult result, string? title)
     {
@@ -51,7 +51,7 @@ public partial class MainWindow
     private void BuildTechnicalReport(StackPanel ReportContent, WorkflowResult result, string? title, string reportTitle, bool demo)
     {
         ReportContent.Children.Add(Heading(LocalizedText.Format("Str_Report_Title", reportTitle), 15));
-        ReportContent.Children.Add(Body(LocalizedStatus(result.Status) + " | " + result.StartedUtc.ToString("g"), 12, new Thickness(0, 0, 0, 14)));
+        ReportContent.Children.Add(Body(InWords(result.Status) + " | " + result.StartedUtc.ToString("g"), 12, new Thickness(0, 0, 0, 14)));
 
         // The same state bar and drive bars as the Overview, so a result reads the same everywhere.
         var charts = new StackPanel { Margin = new Thickness(0, 0, 0, 12) };
@@ -80,14 +80,13 @@ public partial class MainWindow
         if (problems.Length == 0 && reviewRecipes.Length == 0)
             ReportContent.Children.Add(Body(LocalizedText.Get("Str_Report_NoProblem"), 12, new Thickness(0, 0, 0, 12)));
         foreach (var check in problems.Take(visibleProblems))
-            ReportContent.Children.Add(Card(DisplayReportCheckName(check.Name), LocalizedText.Choice(check.EffectiveState), result.Kind is WorkflowKind.Profiles or WorkflowKind.BitLocker ? LocalizeBitLockerResultText(LocalizeProfileResultText(check.Detail)) : result.Kind == WorkflowKind.AppPackages ? LocalizePackageReviewText(check.Detail) : check.Detail,
+            ReportContent.Children.Add(Card(DisplayReportCheckName(check.Name), LocalizedText.Choice(check.EffectiveState), ShownAnswer(result.Kind, check.Detail),
                 check.Repair is { } fix ? LocalizedText.Of(Repairs.Plan(fix).Effects) : null, ToneBrush(check.EffectiveState)));
 
         int visibleRecipes = Math.Min(reviewRecipes.Length, maximumVisibleReviewItems - visibleProblems);
         foreach (var recipe in reviewRecipes.Take(visibleRecipes))
         {
-            string recipeTitle = RecipeCatalog.All.FirstOrDefault(item => item.Id == recipe.RecipeId)?.Title ?? recipe.RecipeId;
-            ReportContent.Children.Add(Card(LocalizedText.Of(recipeTitle), DescribeRecipeOutcome(recipe), recipe.Detail,
+            ReportContent.Children.Add(Card(RecipeName(recipe.RecipeId), DescribeRecipeOutcome(recipe), recipe.Detail,
                 recipe.Repair is { } done ? LocalizedText.Of(Repairs.Plan(done.Kind).Effects) : null,
                 recipe.EffectiveOutcome is RecipeOutcome.RepairAvailable ? "DangerRed" : recipe.EffectiveOutcome is RecipeOutcome.Unknown or RecipeOutcome.Blocked or RecipeOutcome.Canceled ? "MutedTextBrush" : "WarnBrush"));
         }
@@ -102,7 +101,7 @@ public partial class MainWindow
             ReportContent.Children.Add(Heading(LocalizedText.Get("Str_Report_CollectedInformation"), 13));
             const int maximumVisibleInformationItems = 12;
             foreach (var check in information.Take(maximumVisibleInformationItems))
-                ReportContent.Children.Add(Card(DisplayReportCheckName(check.Name), LocalizedText.Choice(CheckState.Information), result.Kind is WorkflowKind.Profiles or WorkflowKind.BitLocker ? LocalizeBitLockerResultText(LocalizeProfileResultText(check.Detail)) : result.Kind == WorkflowKind.AppPackages ? LocalizePackageReviewText(check.Detail) : check.Detail,
+                ReportContent.Children.Add(Card(DisplayReportCheckName(check.Name), LocalizedText.Choice(CheckState.Information), ShownAnswer(result.Kind, check.Detail),
                     null, "PaneBorderBrush"));
             if (information.Length > maximumVisibleInformationItems)
                 ReportContent.Children.Add(Body(LocalizedText.Format("Str_Report_MoreInformation", information.Length - maximumVisibleInformationItems), 12, new Thickness(0, 0, 0, 12), "MutedTextBrush"));
@@ -112,9 +111,9 @@ public partial class MainWindow
         if (result.Actions.Count == 0 && result.Repairs.Count == 0)
             ReportContent.Children.Add(Body(LocalizedText.Get("Str_Report_NoRepair"), 12, new Thickness(0, 0, 0, 12)));
         foreach (var action in result.Actions)
-            ReportContent.Children.Add(Card(LocalizeBitLockerResultText(action.Name), LocalizedStatus(action.Status), action.Detail, LocalizeBitLockerResultText(LocalizeProfileResultText(LocalizeReportGuidance(action.NextAction)))));
+            ReportContent.Children.Add(Card(Known(action.Name), InWords(action.Status), ShownAnswer(result.Kind, action.Detail), Known(LocalizeReportGuidance(action.NextAction))));
         foreach (var repair in result.Repairs)
-            ReportContent.Children.Add(Card(LocalizedText.Of(Repairs.Plan(repair.Kind).Title), LocalizedStatus(repair.Status),
+            ReportContent.Children.Add(Card(LocalizedText.Of(Repairs.Plan(repair.Kind).Title), InWords(repair.Status),
                 Repairs.IsVerified(repair) ? LocalizedText.Get("Str_Report_RepairVerified") : LocalizedText.Get("Str_Report_RepairNotVerified"),
                 repair.RequiresRestart ? LocalizedText.Get("Str_Report_RestartThenRerun") : LocalizedText.Get("Str_Report_TestFeature"),
                 Repairs.IsVerified(repair) ? "OkBrush" : "WarnBrush"));
@@ -131,7 +130,7 @@ public partial class MainWindow
         content.Children.Add(Heading(title, 13));
         if (!string.IsNullOrWhiteSpace(state))
             content.Children.Add(Body(state, 11, new Thickness(0, 0, 0, 7), tone == "PaneBorderBrush" ? "MutedTextBrush" : tone));
-        content.Children.Add(Body(detail, 12, new Thickness(0, 0, 0, string.IsNullOrWhiteSpace(action) ? 0 : 9)));
+        content.Children.Add(Body(LocalizedText.Of(detail), 12, new Thickness(0, 0, 0, string.IsNullOrWhiteSpace(action) ? 0 : 9)));
         if (!string.IsNullOrWhiteSpace(action))
             content.Children.Add(Body(LocalizedText.Format("Str_Report_NextPrefix", action), 12, new Thickness(0), "MutedTextBrush"));
         var entry = new Border { Child = content, Padding = new Thickness(0, 6, 0, 8), Margin = new Thickness(0, 0, 0, 6), BorderThickness = new Thickness(0, 0, 0, 1) };
@@ -289,18 +288,6 @@ public partial class MainWindow
         _ => "Str_Status_NeedsAttention"
     });
 
-    // Workflow outcomes that every workflow can report are shown in the selected language. A
-    // workflow-specific outcome stays in the Engine's English wording.
-    private static string LocalizedStatus(string status) => status switch
-    {
-        "Needs attention" => LocalizedText.Get("Str_Status_NeedsAttention"),
-        "Running" => LocalizedText.Get("Str_Status_Running"),
-        "No issues detected in checked scopes" => LocalizedText.Get("Str_Status_NoIssues"),
-        "Repairs verified in checked scopes" => LocalizedText.Get("Str_Status_RepairsVerified"),
-        "Restart required; run this workflow again after restarting to verify" => LocalizedText.Get("Str_Status_RestartRequired"),
-        _ => LocalizePackageReviewText(LocalizeBitLockerResultText(LocalizeProfileResultText(status)))
-    };
-
     private static int ReviewPriority(CheckState state) => state switch
     {
         CheckState.Repairable => 0,
@@ -371,7 +358,10 @@ public partial class MainWindow
     }
 
     private static string DisplayReportCheckName(string name) =>
-        name == NativeCapabilityCheckName ? LocalizedText.Get("Str_NativeLab_Name") : LocalizePackageReviewText(LocalizeBitLockerResultText(LocalizeProfileResultText(name)));
+        name == NativeCapabilityCheckName ? LocalizedText.Get("Str_NativeLab_Name") : Known(name);
 
-    private static string NextAction(WorkflowResult result) => LocalizeBitLockerResultText(LocalizeReportGuidance(WorkflowReport.NextAction(result)));
+    private static string NextAction(WorkflowResult result) => Known(LocalizeReportGuidance(WorkflowReport.NextAction(result)));
+
+    /// <summary>What a repair is called on the full scan's page.</summary>
+    private static string RecipeName(string id) => RecipeCatalog.All.FirstOrDefault(recipe => recipe.Id == id) is { } recipe ? AdvancedRecipeTitle(recipe) : id;
 }

@@ -2,7 +2,9 @@ using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using KillerBench.Engine;
+using KillerBench.Engine.Core.Texts;
 using KillerBench.Services;
+using static KillerBench.Engine.Core.Texts.Wording;
 
 namespace KillerBench.Shell;
 
@@ -33,17 +35,20 @@ public partial class MainWindow
     {
         var checks = new List<WorkflowCheck>
         {
-            new("Capture coverage", partial ? CheckState.Unknown : CheckState.Information,
-                partial ? "Some requested evidence could not be collected or analyzed completely. Current update health is unknown." :
-                    "The selected log snapshots were collected and analyzed. They do not establish current update health.")
+            new((Phrase)$"What the capture covers", partial ? CheckState.Unknown : CheckState.Information,
+                partial ? (Phrase)$"Some of the logs couldn't be read or searched completely. So it isn't known whether Windows Update works now."
+                    : (Phrase)$"The logs were read and searched. They tell what happened before, not whether Windows Update works now.")
         };
         checks.AddRange(findings.Select(finding => new WorkflowCheck(finding.Title,
             finding.Severity == "Information" ? CheckState.Information : CheckState.Attention,
             finding.Explanation + " Next: " + finding.NextStep)));
         return new WorkflowResult(WorkflowKind.WindowsUpdate, session.Machine, session.StartedUtc,
             findings.Length == 0 ? "Windows Update capture reviewed" : "Windows Update capture needs review", checks, [],
-            "Read-only Windows Update capture. No repair journal was written.");
+            (Phrase)$"This was only a look, so no record was saved.");
     }
+
+    // The name of the capture's own report. The English one also marks its source.
+    private static Phrase CaptureTitle => $"Windows Update capture";
 
     private void SetCaptureBusy(bool busy)
     {
@@ -91,7 +96,7 @@ public partial class MainWindow
             var progress = new Progress<string>(Report);
             var collected = await Task.Run(() => Capture.CollectAsync(WindowsUpdateCollectors.Create(), progress, stop.Token));
             // Keep completed collection even after Stop; analysis of bounded snapshots needs no live reads.
-            var analyzed = await Task.Run(() => collected.Sources.Where(s => s.Evidence is not null).ToDictionary(s => s.Evidence!, s => Capture.Analyze(s)));
+            var analyzed = await Task.Run(() => ThoseRead(collected).ToDictionary(read => read.Evidence, read => Capture.Analyze(read.Source)));
             ApplyCapture(collected, analyzed, null);
             SetScanLight(analyzed.Values.Any(r => r.Findings.Count > 0) ? "attention" : "incomplete", Controls.LocalizedText.Get("Str_RecordedEvidence"));
             Report(Controls.LocalizedText.Get(collected.Partial ? "Str_Ui_CapturePartial" : "Str_Ui_CaptureReady"));
@@ -120,7 +125,7 @@ public partial class MainWindow
             var loaded = await Task.Run(async () =>
             {
                 var session = await Capture.OpenAsync(path, stop.Token);
-                var analyzed = session.Sources.Where(s => s.Evidence is not null).ToDictionary(s => s.Evidence!, s => Capture.Analyze(s, stop.Token));
+                var analyzed = ThoseRead(session).ToDictionary(read => read.Evidence, read => Capture.Analyze(read.Source, stop.Token));
                 return (session, analyzed);
             });
             ApplyCapture(loaded.session, loaded.analyzed, Path.GetFullPath(path));
@@ -132,16 +137,22 @@ public partial class MainWindow
         finally { readCancellation = null; SetCaptureBusy(false); }
     }
 
+    private static IEnumerable<(TextEvidence Evidence, CaptureSource Source)> ThoseRead(CaptureSession session)
+    {
+        foreach (var source in session.Sources)
+            if (source.Evidence is { } evidence) yield return (evidence, source);
+    }
+
     private void ApplyCapture(CaptureSession session, Dictionary<TextEvidence, InvestigationReport> analyzed, string? path)
     {
         capture = session;
         capturePath = path;
         sources.Clear();
         SourcesList.Items.Clear();
-        foreach (var source in session.Sources.Where(s => s.Evidence is not null))
+        foreach (var (read, _) in ThoseRead(session))
         {
-            reports.Add(source.Evidence!, analyzed[source.Evidence!]);
-            RegisterSource(source.Evidence!);
+            reports.Add(read, analyzed[read]);
+            RegisterSource(read);
         }
         string[] lines = ["WINDOWS UPDATE CAPTURE / READ ONLY", $"Machine: {session.Machine}",
             $"OS: {session.OperatingSystem} ({session.Architecture}) | {session.Elevation}",
@@ -156,12 +167,13 @@ public partial class MainWindow
         var workflowReport = BuildCaptureWorkflowReport(session, findings,
             session.Partial || analyzed.Values.Any(report => report.Partial));
         workflowSummaries.Add(overview, workflowReport);
-        workflowReportTitles.Add(overview, "Windows Update capture");
+        workflowReportTitles.Add(overview, CaptureTitle);
         RegisterSource(overview);
-        RenderNamedWorkflowReport(workflowReport, "Windows Update capture");
+        RenderNamedWorkflowReport(workflowReport, CaptureTitle);
         SetOutputView();
         SaveCaptureEnabled = true;
-        CaptureInfo.Text = $"{session.Machine} | {session.Elevation} | {session.StartedUtc.ToLocalTime():g} | {session.Sources.Count(s => s.Evidence is not null)}/{session.Sources.Count} sources | {findings.Length} findings";
+        CaptureInfo.Text = $"{session.Machine} | {session.StartedUtc.ToLocalTime():g} | " + Controls.LocalizedText.Of(
+            (Phrase)$"Logs that were read: {session.Sources.Count(s => s.Evidence is not null)} of {session.Sources.Count}. Things that were found: {findings.Length}.");
         OnFindingsTab(this, new RoutedEventArgs());
     }
 

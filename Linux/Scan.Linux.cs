@@ -13,7 +13,7 @@ using KillerFamily.Compat;
 namespace KillerBench.Shell;
 
 /// <summary>What a run came to. Key is the tab or the area it belongs to.</summary>
-/// <param name="Name">Its title. That of a check, a problem or a repair is English, as the whole text that is saved.</param>
+/// <param name="Name">Its title. That of a check, a problem or a repair is English, as the raw output.</param>
 /// <param name="Plan">The checks it was to run. "Check again" runs them once more. Empty for a problem: its checks are judged for the
 /// problem and not for the computer, so no area is scored by them.</param>
 internal sealed record PageReport(string Key, Func<string> Name, ScanResult Scan, IReadOnlyList<LinuxCheck> Plan)
@@ -31,6 +31,9 @@ internal sealed record PageReport(string Key, Func<string> Name, ScanResult Scan
     /// <summary>Its title and what to try next, for the text and for the file that is saved.</summary>
     public ScanSubject Subject => new(Name(), Problem?.Guidance, Repair?.Changed == true) { Stopped = Stopped };
     public string Raw => ScanText.Write(Scan, Subject);
+    /// <summary>What is saved: a web page or plain text, in the language that the window shows it in.</summary>
+    public string Saved(bool html) => html ? ScanHtml.Write(Scan with { Checks = Table.Rows }, AppInfo.Version, Subject, LocalizedText.ForReport)
+        : ScanText.Write(Scan, Subject, LocalizedText.ForReport) + Environment.NewLine;
 }
 
 /// <summary>One line of a report in History: a check, how it stands, and the color that goes with it.</summary>
@@ -474,8 +477,7 @@ public partial class MainWindow
             Filter = kind + " (HTML)|*.html|" + kind + " (TXT)|*.txt", FileName = "KillerBench-report", AddExtension = true, Title = LocalizedText.Get("Str_ExportReport")
         };
         if (picker.ShowDialog(this) != true) return;
-        var scan = report.Scan with { Checks = report.Table.Rows };
-        await SaveAsync(picker.FileName, picker.FilterIndex == 1 ? ScanHtml.Write(scan, AppInfo.Version, report.Subject) : report.Raw + Environment.NewLine, kind);
+        await SaveAsync(picker.FileName, report.Saved(html: picker.FilterIndex == 1), kind);
     }
 
     private async void OnExportActivity(object? sender, RoutedEventArgs e)

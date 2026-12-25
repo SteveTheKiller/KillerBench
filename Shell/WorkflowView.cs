@@ -1,5 +1,6 @@
 using System.IO;
 using KillerBench.Engine;
+using KillerBench.Engine.Core.Texts;
 
 namespace KillerBench.Shell;
 
@@ -43,23 +44,6 @@ public partial class MainWindow
         SearchBox.IsEnabled = true;
     }
 
-    private void RegisterGuardedActionReport(WorkflowKind kind, string reportTitle, string actionName, string output,
-        string detail, string journal, bool verified, string verifiedNextAction, bool requiresRestart = false,
-        string? restartNextAction = null)
-    {
-        string nativeStatus = NativeCapabilityDetails(kind);
-        detail += "\n\n" + nativeStatus;
-        output += "\n\n" + nativeStatus;
-        AppendWorkflowOutput(output);
-        string status = requiresRestart ? "Restart required" : verified ? "Verified" : "Review required";
-        var action = new WorkflowAction(actionName, status, detail,
-            requiresRestart ? restartNextAction ?? "Restart Windows, then return to this report and reconcile the selected operation."
-                : verified ? verifiedNextAction : "Review the local change journal and current state before retrying.", verified, requiresRestart);
-        RegisterWorkflowResult(new WorkflowResult(kind, Environment.MachineName, DateTimeOffset.UtcNow,
-            requiresRestart ? "Restart required" : verified ? "Guarded action verified" : "Guarded action requires review",
-            [new WorkflowCheck("Guarded action outcome", verified ? CheckState.Information : CheckState.Unknown, detail)], [], journal)
-        { Actions = [action] }, reportTitle);
-    }
     private void OnTimePeersChanged(object sender, System.Windows.Controls.TextChangedEventArgs e)
     {
         TimeApply?.IsChecked = false;
@@ -593,7 +577,7 @@ public partial class MainWindow
             {
                 var reasonItem = SystemRestoreReasonChoice.SelectedItem as System.Windows.Controls.ComboBoxItem;
                 if (reasonItem?.Tag is not string reasonName || !Enum.TryParse<SystemRestorePointReason>(reasonName, out var reason))
-                    throw new ArgumentException("Choose a restore point reason.");
+                    throw new ArgumentException(ChooseFromTheList);
                 restorePointRequest = SystemRestoreCreation.CreateRequest(SystemRestoreDescription.Text, reason);
             }
             catch (ArgumentException error) { Report(error.Message); return; }
@@ -694,11 +678,11 @@ public partial class MainWindow
                 string journal = reconciliation.ArchivePath ?? reconciliation.PendingPath;
                 bool verified = reconciliation.Outcome is MacePackageRemovalReconciliationOutcome.Verified or
                     MacePackageRemovalReconciliationOutcome.NotApplied or MacePackageRemovalReconciliationOutcome.NoPendingRecord;
-                RegisterGuardedActionReport(WorkflowKind.Mace, "App removal package reconciliation",
-                    "App package removal reconciliation / " + reconciliation.Outcome, output, reconciliation.Detail, journal, verified,
-                    "Review the selected package and current installed state before requesting another removal.");
+                var came = Came(reconciliation.Outcome);
+                RegisterGuardedActionReport(WorkflowKind.Mace, $"Unfinished app removal", came, output, reconciliation.Detail, journal, verified,
+                    $"See whether the app is still installed before you remove another one.");
                 SetMaceReview(null);
-                SetScanLight(verified ? "ready" : "attention", reconciliation.Detail);
+                SetScanLight(verified ? "ready" : "attention", Said(came, reconciliation.Detail));
                 return;
             }
             if (macePackageRemovalRequested)
@@ -714,12 +698,12 @@ public partial class MainWindow
                     "\nNo other package, user data, credential, policy or folder action was requested.";
                 string journal = removal.JournalPath ?? removal.PendingPath ?? "No change record created.";
                 bool verified = removal.Outcome == MacePackageRemovalOutcome.Verified;
-                RegisterGuardedActionReport(WorkflowKind.Mace, "App package removal",
-                    "App package removal / " + removal.Outcome, output, removal.Detail, journal, verified,
-                    "Verify the selected application no longer appears, then test Windows before requesting another removal.");
+                var came = Came(removal.Outcome);
+                RegisterGuardedActionReport(WorkflowKind.Mace, $"App removal", came, output, removal.Detail, journal, verified,
+                    $"Make sure that the app is gone and that Windows still works as it should before you remove another one.");
                 MacePackageRemovalConsent.IsChecked = false;
                 SetMaceReview(null);
-                SetScanLight(verified ? "ready" : "attention", removal.Detail);
+                SetScanLight(verified ? "ready" : "attention", Said(came, removal.Detail));
                 return;
             }
             if (servicingMonitorOptions is not null)
@@ -732,11 +716,11 @@ public partial class MainWindow
                 string detail = $"Servicing monitor retained {snapshots.Count} read-only servicing snapshot{(snapshots.Count == 1 ? "" : "s")}.";
                 CheckState state = incomplete ? CheckState.Unknown : attention ? CheckState.Attention : CheckState.Information;
                 AppendWorkflowOutput(output);
-                RegisterWorkflowResult(new WorkflowResult(WorkflowKind.ServicingActivity, Environment.MachineName,
-                    DateTimeOffset.UtcNow, incomplete ? "Servicing monitoring incomplete" : attention ? "Servicing monitor needs attention" : "Servicing monitoring complete",
-                    [.. snapshots.SelectMany(snapshot => snapshot.Checks).DefaultIfEmpty(new WorkflowCheck("Servicing activity", state, detail))], [],
-                    "Read-only servicing activity monitor. No operation journal was created."), "Servicing activity");
-                SetScanLight(incomplete ? "incomplete" : attention ? "attention" : "ready", detail);
+                Phrase came = incomplete ? CutShort : attention ? NeedsALook : Checked;
+                RegisterLook(WorkflowKind.ServicingActivity, $"Servicing activity monitor", came,
+                    [.. snapshots.SelectMany(snapshot => snapshot.Checks).DefaultIfEmpty(new WorkflowCheck("Servicing activity", state, detail))],
+                    "Read-only servicing activity monitor. No operation journal was created.");
+                SetScanLight(incomplete ? "incomplete" : attention ? "attention" : "ready", Said(came, detail));
                 return;
             }
             if (enableEventChannel && selectedEventChannel is not null)
@@ -752,13 +736,13 @@ public partial class MainWindow
                     "\n" + eventResult.Detail + "\nRecord: " + (eventResult.RecordPath ?? "No change record created.") +
                     "\n\nExisting events, permissions, retention, automatic backup, maximum size and every other channel were preserved. Event delivery was not tested.";
                 bool verified = eventResult.Outcome == EventChannelEnableOutcome.Verified;
-                RegisterGuardedActionReport(WorkflowKind.EventLog, "Diagnostic event channel",
-                    "Diagnostic event channel / " + eventResult.Outcome,
+                var came = Came(eventResult.Outcome);
+                RegisterGuardedActionReport(WorkflowKind.EventLog, $"Event log", came,
                     output, eventResult.Detail, eventResult.RecordPath ?? "No change record created.", verified,
-                    "Review the channel's events and retention policy before changing another diagnostic setting.");
+                    $"See what this log records now, and how long it keeps that, before you change another one.");
                 EventChannelEnableConsent.IsChecked = false;
                 SetScanLight(eventResult.Outcome == EventChannelEnableOutcome.Verified ? "ready" :
-                    eventResult.Outcome == EventChannelEnableOutcome.Blocked ? "attention" : "incomplete", eventResult.Detail);
+                    eventResult.Outcome == EventChannelEnableOutcome.Blocked ? "attention" : "incomplete", Said(came, eventResult.Detail));
                 return;
             }
             if (rebuildSearchIndex)
@@ -771,9 +755,11 @@ public partial class MainWindow
                 string? journal;
                 string? retained = null;
                 bool verified;
+                Phrase came;
                 if (File.Exists(Path.Combine(searchFolder, "search-index-rebuild.pending.json")))
                 {
                     var recovery = await Task.Run(() => SearchIndexRebuildReconciliation.RunAsync(searchFolder, searchHost, stop.Token));
+                    came = Came(recovery.Outcome);
                     title = "WINDOWS SEARCH INDEX / RECONCILIATION " + recovery.Outcome;
                     detail = recovery.Detail;
                     journal = recovery.JournalPath;
@@ -782,6 +768,7 @@ public partial class MainWindow
                 else
                 {
                     var rebuild = await Task.Run(() => SearchIndexRebuild.RunAsync(true, searchFolder, searchHost, progress, stop.Token));
+                    came = Came(rebuild.Outcome);
                     title = "WINDOWS SEARCH INDEX / " + rebuild.Outcome;
                     detail = rebuild.Detail;
                     journal = rebuild.JournalPath;
@@ -792,11 +779,11 @@ public partial class MainWindow
                     "\nRetained index: " + (retained ?? "See the journal when an index was retained.") +
                     "\nJournal: " + (journal ?? "No change journal created.") +
                     "\n\nNo retained index was deleted and no Search policy, indexed location or startup mode was changed.";
-                RegisterGuardedActionReport(WorkflowKind.Search, "Windows Search index", title, output, detail,
+                RegisterGuardedActionReport(WorkflowKind.Search, $"Windows Search index", came, output, detail,
                     journal ?? "No change journal created.", verified,
-                    "Test Search after indexing settles before making another change.");
+                    $"Give Windows time to index everything again. Then try a search before you change anything else.");
                 SearchIndexRebuildConsent.IsChecked = false;
-                SetScanLight(verified ? "ready" : "attention", detail);
+                SetScanLight(verified ? "ready" : "attention", Said(came, detail));
                 return;
             }
             if (applyPrivacyClipboardHistory)
@@ -808,10 +795,12 @@ public partial class MainWindow
                 string detail;
                 string? journal;
                 bool verified;
+                Phrase came;
                 if (File.Exists(Path.Combine(privacyFolder, "privacy-clipboard-history.pending.json")))
                 {
                     var recovery = await Task.Run(() => PrivacyClipboardHistoryExecution.ReconcileAsync(
                         privacyFolder, privacyHost, progress, stop.Token));
+                    came = Came(recovery.Outcome);
                     title = "CLIPBOARD HISTORY / RECONCILIATION " + recovery.Outcome;
                     detail = recovery.Detail;
                     journal = recovery.ArchivePath ?? recovery.PendingPath;
@@ -821,6 +810,7 @@ public partial class MainWindow
                 {
                     var change = await Task.Run(() => PrivacyClipboardHistoryExecution.RunAsync(privacyAction == "On", true,
                         privacyFolder, privacyHost, progress, token: stop.Token));
+                    came = Came(change.Outcome);
                     title = "CLIPBOARD HISTORY / " + change.Outcome + "\nRequested: " + (change.RequestedEnabled ? "On" : "Off");
                     detail = change.Detail;
                     journal = change.JournalPath;
@@ -829,10 +819,10 @@ public partial class MainWindow
                 string output = title + "\n" + detail +
                     "\nJournal: " + (journal ?? "No change journal created.") +
                     "\n\nMachine policy, Clipboard sync and stored clipboard contents were preserved.";
-                RegisterGuardedActionReport(WorkflowKind.Privacy, "Clipboard history", title, output, detail,
+                RegisterGuardedActionReport(WorkflowKind.Privacy, $"Clipboard history", came, output, detail,
                     journal ?? "No change journal created.", verified,
-                    "Review Clipboard history behavior before changing another privacy setting.");
-                SetScanLight(verified ? "ready" : "attention", detail);
+                    $"Press Windows+V to see how the clipboard history behaves now, before you change another privacy setting.");
+                SetScanLight(verified ? "ready" : "attention", Said(came, detail));
                 return;
             }
             if (applyPrivacyBoolean && privacyBooleanDefinition is not null)
@@ -845,10 +835,12 @@ public partial class MainWindow
                 string detail;
                 string? journal;
                 bool verified;
+                Phrase came;
                 if (File.Exists(pendingPath))
                 {
                     var recovery = await Task.Run(() => PrivacyBooleanSettingExecution.ReconcileAsync(
                         privacyBooleanDefinition, privacyFolder, privacyHost, progress, stop.Token));
+                    came = Came(recovery.Outcome);
                     title = privacyBooleanDefinition.Title.ToUpperInvariant() + " / RECONCILIATION " + recovery.Outcome;
                     detail = recovery.Detail;
                     journal = recovery.ArchivePath ?? recovery.PendingPath;
@@ -858,6 +850,7 @@ public partial class MainWindow
                 {
                     var change = await Task.Run(() => PrivacyBooleanSettingExecution.RunAsync(privacyBooleanDefinition,
                         privacyBooleanAction == "On", true, privacyFolder, privacyHost, progress, token: stop.Token));
+                    came = Came(change.Outcome);
                     title = privacyBooleanDefinition.Title.ToUpperInvariant() + " / " + change.Outcome +
                         "\nRequested: " + (change.RequestedEnabled ? "On" : "Off");
                     detail = change.Detail;
@@ -867,10 +860,10 @@ public partial class MainWindow
                 string output = title + "\n" + detail +
                     "\nJournal: " + (journal ?? "No change journal created.") +
                     "\n\nMatching policy and unrelated privacy settings were preserved.";
-                RegisterGuardedActionReport(WorkflowKind.Privacy, privacyBooleanDefinition.Title, title, output, detail,
+                RegisterGuardedActionReport(WorkflowKind.Privacy, Phrase.From(privacyBooleanDefinition.Title), came, output, detail,
                     journal ?? "No change journal created.", verified,
-                    "Review the setting's behavior before changing another privacy setting.");
-                SetScanLight(verified ? "ready" : "attention", detail);
+                    $"See how your apps behave with it before you change another privacy setting.");
+                SetScanLight(verified ? "ready" : "attention", Said(came, detail));
                 return;
             }
             if (kind == WorkflowKind.Debloat && debloatAction > 0)
@@ -881,12 +874,16 @@ public partial class MainWindow
                 string detail;
                 string? journal;
                 bool verified;
+                Phrase name;
+                Phrase came;
                 if (debloatAction == 1)
                 {
+                    name = $"High performance power";
                     var planHost = new WindowsDebloatPowerPlanChangeHost();
                     if (File.Exists(Path.Combine(changeFolder, "debloat-power-plan.pending.json")))
                     {
                         var reconciliation = await Task.Run(() => DebloatPowerReconciliation.RunPlanAsync(changeFolder, planHost, progress, stop.Token));
+                        came = Came(reconciliation.Outcome);
                         title = "HIGH PERFORMANCE POWER / RECONCILIATION " + reconciliation.Outcome;
                         detail = reconciliation.Detail;
                         journal = reconciliation.ArchivePath ?? reconciliation.PendingPath;
@@ -896,6 +893,7 @@ public partial class MainWindow
                     {
                         var planResult = await Task.Run(() => DebloatPowerPlanExecution.RunAsync(
                             DebloatPowerPlanExecution.CreateHighPerformance(), powerConfirmed, changeFolder, planHost, progress, token: stop.Token));
+                        came = Came(planResult.Outcome);
                         title = "HIGH PERFORMANCE POWER / " + planResult.Outcome;
                         detail = planResult.Detail;
                         journal = planResult.JournalPath;
@@ -904,10 +902,12 @@ public partial class MainWindow
                 }
                 else if (debloatAction == 2)
                 {
+                    name = $"Sleep and display timers";
                     var timerHost = new WindowsDebloatPowerTimerHost();
                     if (File.Exists(Path.Combine(changeFolder, "debloat-power-timers.pending.json")))
                     {
                         var reconciliation = await Task.Run(() => DebloatPowerReconciliation.RunTimersAsync(changeFolder, timerHost, progress, stop.Token));
+                        came = Came(reconciliation.Outcome);
                         title = "POWER TIMERS / RECONCILIATION " + reconciliation.Outcome;
                         detail = reconciliation.Detail;
                         journal = reconciliation.ArchivePath ?? reconciliation.PendingPath;
@@ -918,6 +918,7 @@ public partial class MainWindow
                         var minutes = debloatOptions.PowerRequest ?? throw new InvalidOperationException("No power timers were chosen.");
                         var timerResult = await Task.Run(() => DebloatPowerTimerExecution.RunAsync(
                             minutes, powerConfirmed, changeFolder, timerHost, progress, token: stop.Token));
+                        came = Came(timerResult.Outcome);
                         title = "POWER TIMERS / " + timerResult.Outcome;
                         detail = timerResult.Detail;
                         journal = timerResult.JournalPath;
@@ -926,10 +927,12 @@ public partial class MainWindow
                 }
                 else
                 {
+                    name = $"Hibernation";
                     var hibernationHost = new WindowsDebloatHibernationHost();
                     if (File.Exists(Path.Combine(changeFolder, "debloat-hibernation.pending.json")))
                     {
                         var reconciliation = await Task.Run(() => DebloatPowerReconciliation.RunHibernationAsync(changeFolder, hibernationHost, progress, stop.Token));
+                        came = Came(reconciliation.Outcome);
                         title = "HIBERNATION / RECONCILIATION " + reconciliation.Outcome;
                         detail = reconciliation.Detail;
                         journal = reconciliation.ArchivePath ?? reconciliation.PendingPath;
@@ -939,6 +942,7 @@ public partial class MainWindow
                     {
                         var hibernationResult = await Task.Run(() => DebloatHibernationExecution.RunAsync(powerConfirmed, changeFolder,
                             hibernationHost, progress, token: stop.Token));
+                        came = Came(hibernationResult.Outcome);
                         title = "HIBERNATION / " + hibernationResult.Outcome;
                         detail = hibernationResult.Detail;
                         journal = hibernationResult.JournalPath;
@@ -947,15 +951,9 @@ public partial class MainWindow
                 }
                 string output = title + "\n" + detail + "\nJournal: " + (journal ?? "No change journal created.") +
                     "\n\nApplies only to the selected power action. No other declutter area was changed.";
-                AppendWorkflowOutput(output);
-                var action = new WorkflowAction(title, verified ? "Verified" : "Review required", detail,
-                    verified ? "Review the completed action and test the computer's power behavior before making another change."
-                        : "Review the local change journal and current power state before retrying.", verified);
-                RegisterWorkflowResult(new WorkflowResult(WorkflowKind.Debloat, Environment.MachineName, DateTimeOffset.UtcNow,
-                    verified ? "Power action verified" : "Power action requires review",
-                    [new WorkflowCheck("Guarded declutter power action", verified ? CheckState.Information : CheckState.Unknown,
-                        detail)], [], journal ?? "No change journal created.") { Actions = [action] }, "Declutter power action");
-                SetScanLight(verified ? "ready" : "attention", detail);
+                RegisterGuardedActionReport(WorkflowKind.Debloat, name, came, output, detail, journal ?? "No change journal created.", verified,
+                    $"See how the computer behaves with it before you change anything else.");
+                SetScanLight(verified ? "ready" : "attention", Said(came, detail));
                 return;
             }
             if (applyFirewallProfiles)
@@ -971,11 +969,12 @@ public partial class MainWindow
                     "\n" + firewall.Detail + "\nRecord: " + (firewall.RecordPath ?? "No change record created.") +
                     "\n\nRules, default actions, logging and managed policy were preserved.";
                 bool verified = firewall.Outcome == FirewallProfileEnableOutcome.Verified;
-                RegisterGuardedActionReport(WorkflowKind.FirewallServices, "Windows Firewall profiles", "Windows Firewall profiles / " + firewall.Outcome,
+                var came = Came(firewall.Outcome);
+                RegisterGuardedActionReport(WorkflowKind.FirewallServices, $"Windows Firewall", came,
                     output, firewall.Detail, firewall.RecordPath ?? "No change record created.", verified,
-                    "Test the affected network connection and review firewall policy before making another change.");
+                    $"Try your network connections before you change anything else in the firewall.");
                 SetScanLight(firewall.Outcome == FirewallProfileEnableOutcome.Verified ? "ready" :
-                    firewall.Outcome == FirewallProfileEnableOutcome.Blocked ? "attention" : "incomplete", firewall.Detail);
+                    firewall.Outcome == FirewallProfileEnableOutcome.Blocked ? "attention" : "incomplete", Said(came, firewall.Detail));
                 return;
             }
             if (renameComputer)
@@ -991,12 +990,12 @@ public partial class MainWindow
                     "\n\nKillerBench did not restart Windows or join a domain.";
                 bool verified = rename.Outcome == ComputerRenameOutcome.Verified;
                 bool requiresRestart = rename.Outcome == ComputerRenameOutcome.RestartRequired;
-                RegisterGuardedActionReport(WorkflowKind.ComputerName, "Computer name", "Computer name / " + rename.Outcome,
+                var came = Came(rename.Outcome);
+                RegisterGuardedActionReport(WorkflowKind.ComputerName, $"Computer name", came,
                     output, rename.Detail, rename.RecordPath ?? "No operation record created.", verified,
-                    "Confirm the computer name in Windows and test dependent services before making another change.", requiresRestart,
-                    "Restart Windows, then return to this report and reconcile the exact computer-name change.");
+                    $"Look at the name in Windows, and try what depends on it, such as shared folders, before you change anything else.", requiresRestart);
                 SetScanLight(rename.Outcome == ComputerRenameOutcome.Verified ? "ready" :
-                    rename.Outcome == ComputerRenameOutcome.RestartRequired ? "attention" : "incomplete", rename.Detail);
+                    rename.Outcome == ComputerRenameOutcome.RestartRequired ? "attention" : "incomplete", Said(came, rename.Detail));
                 return;
             }
             if (cancelPrintJob && selectedPrintJob is not null)
@@ -1016,14 +1015,14 @@ public partial class MainWindow
                     "\nRecord: " + (cancellation.RecordPath ?? "No operation record created.") +
                     "\n\nNo queue purge, spooler restart or printer setting change was requested.";
                 bool verified = cancellation.Outcome == PrintJobCancellationOutcome.Verified;
-                RegisterGuardedActionReport(WorkflowKind.Printing, "Print job cancellation",
-                    "Print job cancellation / " + cancellation.Outcome, cancellationOutput, cancellation.Detail,
+                var came = Came(cancellation.Outcome);
+                RegisterGuardedActionReport(WorkflowKind.Printing, $"Print job cancellation", came, cancellationOutput, cancellation.Detail,
                     cancellation.RecordPath ?? "No operation record created.", verified,
-                    "Confirm the document was resubmitted or the queue is clear before making another print change.");
+                    PrintItAgain);
                 PrintJobCancelConsent.IsChecked = false;
                 SetScanLight(cancellation.Outcome == PrintJobCancellationOutcome.Verified ? "ready" :
                     cancellation.Outcome == PrintJobCancellationOutcome.Blocked ? "attention" : "incomplete",
-                    cancellation.Detail);
+                    Said(came, cancellation.Detail));
                 return;
             }
             if (selectedQueue is not null)
@@ -1045,11 +1044,11 @@ public partial class MainWindow
                         "\nRecord: " + (selection.RecordPath ?? "No operation record created.") +
                         "\n\nNo queue, port, driver or job was changed. Printing was not tested.";
                     bool verified = selection.Outcome == DefaultPrinterSelectionOutcome.Verified;
-                    RegisterGuardedActionReport(WorkflowKind.Printing, "Default printer", "Default printer / " + selection.Outcome,
-                        selectionOutput, selection.Detail, selection.RecordPath ?? "No operation record created.", verified,
-                        "Test printing to the selected queue before making another printer change.");
+                    var chosen = Came(selection.Outcome);
+                    RegisterGuardedActionReport(WorkflowKind.Printing, $"Default printer", chosen,
+                        selectionOutput, selection.Detail, selection.RecordPath ?? "No operation record created.", verified, PrintSomething);
                     SetScanLight(selection.Outcome == DefaultPrinterSelectionOutcome.Verified ? "ready" :
-                        selection.Outcome == DefaultPrinterSelectionOutcome.Blocked ? "attention" : "incomplete", selection.Detail);
+                        selection.Outcome == DefaultPrinterSelectionOutcome.Blocked ? "attention" : "incomplete", Said(chosen, selection.Detail));
                     return;
                 }
                 var check = await Task.Run(() => PrinterDiagnostics.CheckOfflineAsync([selectedQueue], progress, token: stop.Token));
@@ -1062,17 +1061,16 @@ public partial class MainWindow
                     bool verified = Repairs.IsVerified(repair);
                     string output = string.Join("\n", new[] { "SELECTED PRINTER / REPAIR", selectedQueue, check.Detail, repair.Status,
                         "Journal: " + repair.JournalPath, "Physical printer health was not tested. Jobs were not deleted." });
-                    RegisterGuardedActionReport(WorkflowKind.Printing, "Selected printer", "Selected printer offline setting",
-                        output, repair.Status, repair.JournalPath, verified,
-                        "Test printing to the selected queue before making another printer change.");
-                    SetScanLight(verified ? "ready" : "incomplete", repair.Status);
+                    var came = Ending(repair.Status) ?? Unsure;
+                    RegisterGuardedActionReport(WorkflowKind.Printing, $"Selected printer", came,
+                        output, repair.Status, repair.JournalPath, verified, PrintSomething);
+                    SetScanLight(verified ? "ready" : "incomplete", () => Controls.LocalizedText.Of(came));
                     return;
                 }
                 string readOnlyOutput = string.Join("\n", new[] { "SELECTED PRINTER / READ ONLY", selectedQueue,
                     check.State.ToString(), check.Detail, "No printer settings changed. Physical printer health was not tested." });
                 AppendWorkflowOutput(readOnlyOutput);
-                RegisterWorkflowResult(new WorkflowResult(WorkflowKind.Printing, Environment.MachineName, DateTimeOffset.UtcNow,
-                    "Selected printer check completed", [check], [], "Read-only selected-printer check. No change journal was created."), "Selected printer");
+                RegisterLook(WorkflowKind.Printing, $"Selected printer", Checked, [check], "Read-only selected-printer check. No change journal was created.");
                 SetScanLight(check.State == CheckState.Clear ? "ready" : "incomplete", Controls.LocalizedText.Get("Str_Ui_ReadOnlyResult"));
                 return;
             }
@@ -1091,11 +1089,10 @@ public partial class MainWindow
                         string recoverySummary = "TIME SOURCE RECOVERY / " + recovery.Outcome.ToString().ToUpperInvariant() + "\n" + recovery.Detail +
                             "\nPending record: " + recovery.PendingPath + "\nArchived record: " + (recovery.ArchivedPath ?? "None") +
                             "\nNo clock or source settings changed.";
-                        RegisterGuardedActionReport(WorkflowKind.TimeService, "Windows Time source",
-                            "Windows Time source recovery / " + recovery.Outcome, recoverySummary, recovery.Detail,
-                            recovery.ArchivedPath ?? recovery.PendingPath, recovery.Resolved,
-                            "Confirm the selected time source and synchronization status before making another time change.");
-                        SetScanLight(recovery.Resolved ? "ready" : "incomplete", recovery.Detail);
+                        var ended = Came(recovery.Outcome);
+                        RegisterGuardedActionReport(WorkflowKind.TimeService, UnfinishedTimeChange, ended, recoverySummary, recovery.Detail,
+                            recovery.ArchivedPath ?? recovery.PendingPath, recovery.Resolved, LookAtTheClock);
+                        SetScanLight(recovery.Resolved ? "ready" : "incomplete", Said(ended, recovery.Detail));
                         return;
                     }
                     var configured = await Task.Run(() => NativeTimeConfiguration.RunAsync(timeOptions,
@@ -1106,20 +1103,18 @@ public partial class MainWindow
                         "\nAfter mode: " + (configured.After?.LocalMode ?? "Unavailable") +
                         "\nAfter peers: " + (configured.After?.LocalPeers ?? "Unavailable") +
                         "\nJournal: " + configured.Journal;
-                    RegisterGuardedActionReport(WorkflowKind.TimeService, "Windows Time source",
-                        "Windows Time source / " + configured.Status, timeSummary, configured.Detail, configured.Journal,
-                        configured.Status == "Verified",
-                        "Confirm the selected time source and synchronization status before making another time change.");
-                    SetScanLight(configured.Status == "Verified" ? "ready" : "incomplete", configured.Detail);
+                    var came = CameOut(configured.Status, configured.Status == "Verified");
+                    RegisterGuardedActionReport(WorkflowKind.TimeService, $"Time source", came, timeSummary, configured.Detail, configured.Journal,
+                        configured.Status == "Verified", LookAtTheClock);
+                    SetScanLight(configured.Status == "Verified" ? "ready" : "incomplete", Said(came, configured.Detail));
                     return;
                 }
                 string output = plan.Format() + "\n\nLocally stored mode: " + (preview.Environment.LocalMode ?? "Unavailable") +
                     "\nLocally stored peers: " + (preview.Environment.LocalPeers ?? "Unavailable") +
                     "\nPolicy or domain configuration may override these local values.";
                 AppendWorkflowOutput(output);
-                RegisterWorkflowResult(new WorkflowResult(WorkflowKind.TimeService, Environment.MachineName, DateTimeOffset.UtcNow,
-                    "Windows Time source preview", [TimeConfigurationDiagnostics.AssessSelection(timeOptions, preview.Environment, plan)], [],
-                    "Read-only time-source preview. No change journal was created."), "Windows Time source");
+                RegisterLook(WorkflowKind.TimeService, $"Time source", OnlyLooked, [TimeConfigurationDiagnostics.AssessSelection(timeOptions, preview.Environment, plan)],
+                    "Read-only time-source preview. No change journal was created.");
                 SetScanLight(plan.ReviewPassed ? "ready" : "incomplete", Controls.LocalizedText.Get("Str_Ui_ReadOnlyResult"));
                 return;
             }
@@ -1163,9 +1158,8 @@ public partial class MainWindow
                     checks.Add(new WorkflowCheck("Third-party application update discovery",
                         !thirdPartyDiscovery.ProviderAvailable || !thirdPartyDiscovery.Complete ? CheckState.Unknown : CheckState.Information,
                         thirdPartyDiscovery.Detail + " Returned " + thirdPartyDiscovery.Candidates.Count + " application update candidates."));
-                string status = incomplete ? "Update discovery incomplete" : "Update discovery completed";
-                RegisterWorkflowResult(new WorkflowResult(WorkflowKind.AvailableUpdates, Environment.MachineName, DateTimeOffset.UtcNow,
-                    status, checks, [], "Read-only update discovery. No update installation journal was created."), "Available updates");
+                RegisterLook(WorkflowKind.AvailableUpdates, $"Available updates", incomplete ? CutShort : (Phrase)$"Search finished, nothing was installed", checks,
+                    "Read-only update discovery. No update installation journal was created.");
                 SetScanLight(incomplete ? "incomplete" : "ready", Controls.LocalizedText.Get("Str_Ui_ReadOnlyResult"));
                 return;
             }
@@ -1186,20 +1180,20 @@ public partial class MainWindow
                     "\nExisting points observed: " + (restore.Before?.Points.Count.ToString() ?? "Not inspected in preview") +
                     "\n\n" + restore.Detail + "\n\nJournal: " + (restore.JournalPath ?? "No change journal created.") +
                     "\nKillerBench did not delete or apply a restore point and did not change System Protection settings.";
+                var came = Came(restore.Outcome);
                 if (autoRepair || hasPendingRestore)
                 {
-                    RegisterGuardedActionReport(WorkflowKind.SystemRestore, "System Restore point",
-                        "System Restore point / " + restore.Outcome, output, restore.Detail,
+                    RegisterGuardedActionReport(WorkflowKind.SystemRestore, $"Restore point", came, output, restore.Detail,
                         restore.JournalPath ?? "No change journal created.", restore.Outcome == SystemRestoreCreationOutcome.Verified,
-                        "Confirm the new restore point appears in System Protection before making another machine change.");
-                    SetScanLight(restore.Outcome == SystemRestoreCreationOutcome.Verified ? "ready" : "attention", restore.Detail);
+                        $"Look for the new restore point in System Protection before you change anything else on this computer.");
+                    SetScanLight(restore.Outcome == SystemRestoreCreationOutcome.Verified ? "ready" : "attention", Said(came, restore.Detail));
                     return;
                 }
                 AppendWorkflowOutput(output);
-                RegisterWorkflowResult(new WorkflowResult(WorkflowKind.SystemRestore, Environment.MachineName, DateTimeOffset.UtcNow,
-                    "System Restore point review", [new WorkflowCheck("System Restore point", restore.Outcome == SystemRestoreCreationOutcome.Preview ? CheckState.Information : CheckState.Attention, restore.Detail)], [],
-                    restore.JournalPath ?? "No change journal created."), "System Restore point");
-                SetScanLight(restore.Outcome is SystemRestoreCreationOutcome.Verified or SystemRestoreCreationOutcome.Preview ? "ready" : "attention", restore.Detail);
+                RegisterLook(WorkflowKind.SystemRestore, $"Restore point", came,
+                    [new WorkflowCheck("System Restore point", restore.Outcome == SystemRestoreCreationOutcome.Preview ? CheckState.Information : CheckState.Attention, restore.Detail)],
+                    restore.JournalPath ?? "No change journal created.");
+                SetScanLight(restore.Outcome is SystemRestoreCreationOutcome.Verified or SystemRestoreCreationOutcome.Preview ? "ready" : "attention", Said(came, restore.Detail));
                 return;
             }
             if (kind == WorkflowKind.Storage && StorageRepairReview.IsChecked == true)
@@ -1207,7 +1201,7 @@ public partial class MainWindow
                 string volume = storageVolume ?? StorageDiagnostics.SystemVolume();
                 var modeItem = StorageRepairModeChoice.SelectedItem as System.Windows.Controls.ComboBoxItem;
                 if (modeItem?.Tag is not string modeName || !Enum.TryParse<FileSystemRepairMode>(modeName, out var repairMode))
-                    throw new InvalidOperationException("Choose a filesystem repair mode.");
+                    throw new InvalidOperationException(ChooseFromTheList);
                 var drive = new DriveInfo(volume + "\\");
                 bool ready = drive.IsReady;
                 var draft = FileSystemRepairPlanning.Create(volume, repairMode,
@@ -1232,13 +1226,11 @@ public partial class MainWindow
                         string recoveryOutput = "FILESYSTEM REPAIR / INTERRUPTED OPERATION\nOutcome: " + recovery.Outcome +
                             "\n" + recovery.Detail + "\nRecord: " + (recovery.ArchivePath ?? recovery.PendingPath);
                         bool recoveryRequiresRestart = recovery.Outcome == FileSystemRepairReconciliationOutcome.AwaitingRestart;
-                        RegisterGuardedActionReport(WorkflowKind.Storage, "Filesystem repair",
-                            "Filesystem repair recovery / " + recovery.Outcome, recoveryOutput, recovery.Detail,
+                        var ended = Came(recovery.Outcome);
+                        RegisterGuardedActionReport(WorkflowKind.Storage, $"Unfinished file system repair", ended, recoveryOutput, recovery.Detail,
                             recovery.ArchivePath ?? recovery.PendingPath,
-                            recovery.Outcome == FileSystemRepairReconciliationOutcome.Verified,
-                            "Confirm the selected volume is healthy before selecting another storage maintenance action.", recoveryRequiresRestart,
-                            "Restart Windows, then return to this report to reconcile the scheduled filesystem repair.");
-                        SetScanLight(recovery.Outcome == FileSystemRepairReconciliationOutcome.Verified ? "ready" : "attention", recovery.Detail);
+                            recovery.Outcome == FileSystemRepairReconciliationOutcome.Verified, LookAtTheDrive, recoveryRequiresRestart);
+                        SetScanLight(recovery.Outcome == FileSystemRepairReconciliationOutcome.Verified ? "ready" : "attention", Said(ended, recovery.Detail));
                         return;
                     }
                     var repair = await Task.Run(() => FileSystemRepairExecution.RunAsync(draft, true, repairFolder,
@@ -1247,12 +1239,10 @@ public partial class MainWindow
                         "\nOutcome: " + repair.Outcome + "\n" + repair.Detail +
                         "\nJournal: " + (repair.JournalPath ?? "No repair journal created.");
                     bool repairRequiresRestart = repair.Outcome == FileSystemRepairOutcome.RestartRequired;
-                    RegisterGuardedActionReport(WorkflowKind.Storage, "Filesystem repair",
-                        "Filesystem repair / " + repair.Outcome, repairOutput, repair.Detail,
-                        repair.JournalPath ?? "No repair journal created.", repair.Outcome == FileSystemRepairOutcome.Verified,
-                        "Confirm the selected volume is healthy before selecting another storage maintenance action.", repairRequiresRestart,
-                        "Restart Windows, then return to this report to reconcile the scheduled filesystem repair.");
-                    SetScanLight(repair.Outcome == FileSystemRepairOutcome.Verified ? "ready" : "attention", repair.Detail);
+                    var came = Came(repair.Outcome);
+                    RegisterGuardedActionReport(WorkflowKind.Storage, $"File system repair", came, repairOutput, repair.Detail,
+                        repair.JournalPath ?? "No repair journal created.", repair.Outcome == FileSystemRepairOutcome.Verified, LookAtTheDrive, repairRequiresRestart);
+                    SetScanLight(repair.Outcome == FileSystemRepairOutcome.Verified ? "ready" : "attention", Said(came, repair.Detail));
                     return;
                 }
                 string output = "FILESYSTEM REPAIR / REVIEW ONLY\nVolume: " + draft.Volume + "\nMode: " + draft.Mode +
@@ -1263,10 +1253,8 @@ public partial class MainWindow
                     "\n\nDiagnosis: " + diagnosis.State + "\n" + diagnosis.Detail + "\n\nNext: " + review.NextAction +
                     "\nJournal: " + record.JournalPath + "\n\nNo repair, dismount or restart was scheduled.";
                 AppendWorkflowOutput(output);
-                RegisterWorkflowResult(new WorkflowResult(WorkflowKind.Storage, Environment.MachineName, DateTimeOffset.UtcNow,
-                    "Filesystem repair review", [diagnosis, new WorkflowCheck("Recommended next step", CheckState.Information, review.NextAction)], [],
-                    record.JournalPath), "Filesystem repair");
-                SetScanLight(review.EvidenceMatched ? "attention" : "incomplete", review.NextAction);
+                RegisterLook(WorkflowKind.Storage, $"File system repair", OnlyLooked, [diagnosis, new WorkflowCheck(ToDoNext, CheckState.Information, review.NextAction)], record.JournalPath);
+                SetScanLight(review.EvidenceMatched ? "attention" : "incomplete", Said(OnlyLooked, review.NextAction));
                 return;
             }
             if (kind == WorkflowKind.Storage && StorageOptimizationReview.IsChecked == true)
@@ -1274,7 +1262,7 @@ public partial class MainWindow
                 string volume = storageVolume ?? StorageDiagnostics.SystemVolume();
                 var modeItem = StorageOptimizationModeChoice.SelectedItem as System.Windows.Controls.ComboBoxItem;
                 if (modeItem?.Tag is not string modeName || !Enum.TryParse<VolumeOptimizationMode>(modeName, out var optimizationMode))
-                    throw new InvalidOperationException("Choose a drive optimization method.");
+                    throw new InvalidOperationException(ChooseFromTheList);
                 var request = VolumeOptimization.CreateRequest(volume, optimizationMode);
                 string optimizationFolder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
                     "KillerBench", "VolumeOptimization");
@@ -1295,21 +1283,21 @@ public partial class MainWindow
                     "\n\nJournal: " + (optimization.JournalPath ?? "No change journal created.") +
                     "\nKillerBench did not alter the Optimize Drives schedule or restart Windows.";
                 bool actionSelected = autoRepair || hasPendingOptimization;
+                var came = Came(optimization.Outcome);
                 if (actionSelected)
                 {
                     bool verified = optimization.Outcome == VolumeOptimizationOutcome.Verified;
-                    RegisterGuardedActionReport(WorkflowKind.Storage, "Drive optimization",
-                        "Drive optimization / " + optimization.Outcome, output, optimization.Detail,
+                    RegisterGuardedActionReport(WorkflowKind.Storage, $"Drive optimization", came, output, optimization.Detail,
                         optimization.JournalPath ?? "No change journal created.", verified,
-                        "Confirm normal disk performance before selecting another storage maintenance action.");
-                    SetScanLight(verified ? "ready" : "attention", optimization.Detail);
+                        $"See whether the drive works as usual before you optimize or repair it again.");
+                    SetScanLight(verified ? "ready" : "attention", Said(came, optimization.Detail));
                     return;
                 }
                 AppendWorkflowOutput(output);
-                RegisterWorkflowResult(new WorkflowResult(WorkflowKind.Storage, Environment.MachineName, DateTimeOffset.UtcNow,
-                    "Drive optimization review", [new WorkflowCheck("Selected-volume optimization", optimization.Outcome == VolumeOptimizationOutcome.Preview ? CheckState.Information : CheckState.Attention, optimization.Detail)], [],
-                    optimization.JournalPath ?? "No change journal created."), "Drive optimization");
-                SetScanLight(optimization.Outcome == VolumeOptimizationOutcome.Preview ? "ready" : "attention", optimization.Detail);
+                RegisterLook(WorkflowKind.Storage, $"Drive optimization", came,
+                    [new WorkflowCheck("Selected-volume optimization", optimization.Outcome == VolumeOptimizationOutcome.Preview ? CheckState.Information : CheckState.Attention, optimization.Detail)],
+                    optimization.JournalPath ?? "No change journal created.");
+                SetScanLight(optimization.Outcome == VolumeOptimizationOutcome.Preview ? "ready" : "attention", Said(came, optimization.Detail));
                 return;
             }
             if (previousWindowsRemoval)
@@ -1333,35 +1321,32 @@ public partial class MainWindow
                     "\n\nJournal: " + journal +
                     "\nKillerBench did not recursively delete Windows.old and did not restart Windows.";
                 bool actionSelected = recovery is not null || CleanupRemove.IsChecked == true;
+                Phrase came = recovery is not null ? Came(recovery.Outcome) : removal is not null ? Came(removal.Outcome) : Unsure;
                 if (actionSelected)
                 {
                     bool verified = outcome == "Verified";
-                    RegisterGuardedActionReport(WorkflowKind.Cleanup, "Previous Windows installation",
-                        "Previous Windows rollback removal / " + outcome, output, detail, journal, verified,
-                        "Confirm Windows no longer offers rollback before selecting another permanent cleanup action.");
-                    SetScanLight(verified ? "ready" : "attention", detail);
+                    RegisterGuardedActionReport(WorkflowKind.Cleanup, $"Previous Windows installation", came, output, detail, journal, verified,
+                        $"Make sure that Windows doesn't offer to go back to the earlier version anymore before you choose another permanent cleanup.");
+                    SetScanLight(verified ? "ready" : "attention", Said(came, detail));
                     return;
                 }
                 AppendWorkflowOutput(output);
-                RegisterWorkflowResult(new WorkflowResult(WorkflowKind.Cleanup, Environment.MachineName, DateTimeOffset.UtcNow,
-                    "Previous Windows installation preview", [new WorkflowCheck("Windows rollback capability", CheckState.Information, detail)], [], journal),
-                    "Previous Windows installation");
-                SetScanLight("ready", detail);
+                RegisterLook(WorkflowKind.Cleanup, $"Previous Windows installation", came, [new WorkflowCheck("Windows rollback capability", CheckState.Information, detail)], journal);
+                SetScanLight("ready", Said(came, detail));
                 return;
             }
             if (kind == WorkflowKind.Cleanup && CleanupRemove.IsChecked == true)
             {
                 var removal = await Task.Run(() => CleanupRemoval.RunAsync(cleanupOptions, folder, progress, token: stop.Token));
                 bool verified = removal.Status == "Finished";
-                string detail = verified
-                    ? "The selected cleanup candidates were removed and each removal was verified."
+                Phrase came = verified
+                    ? (Phrase)$"What you chose was deleted, and KillerBench checked that it's gone"
                     : removal.Status == "Needs review"
-                        ? "Some selected cleanup candidates were skipped or could not be verified."
-                        : "Cleanup did not complete. Review the recorded outcomes before another attempt.";
-                RegisterGuardedActionReport(WorkflowKind.Cleanup, "Permanent cleanup", "Permanent cleanup / " + removal.Status,
-                    removal.Format(), detail, removal.JournalPath, verified,
-                    "Review the completed cleanup and confirm available disk space before selecting another permanent cleanup action.");
-                SetScanLight(verified ? "ready" : "incomplete", detail);
+                        ? (Phrase)$"Some of what you chose was left out, or it isn't confirmed that it's gone"
+                        : (Phrase)$"The cleanup didn't get to its end. Look at the saved record before you try again";
+                RegisterGuardedActionReport(WorkflowKind.Cleanup, $"Cleanup", came, removal.Format(), came, removal.JournalPath, verified,
+                    $"See how much space is free now before you choose another permanent cleanup.");
+                SetScanLight(verified ? "ready" : "incomplete", () => Controls.LocalizedText.Of(came));
                 return;
             }
             if (kind == WorkflowKind.Orca && autoRepair)
@@ -1386,10 +1371,10 @@ public partial class MainWindow
                     "\n\nJournal: " + journal +
                     "\nRetained cache locations are recorded only in the local recovery journal.";
                 bool verified = outcome is "Verified" or "NotChanged" or "NoPendingRecord";
-                RegisterGuardedActionReport(WorkflowKind.Orca, "Outlook cache reset", "Outlook cache reset / " + outcome,
-                    output, detail, journal, verified,
-                    "Open Outlook and test the affected account before selecting another profile or cache action.");
-                SetScanLight(verified ? "ready" : "attention", detail);
+                Phrase came = reset is not null ? Came(reset.Outcome) : recovery is not null ? Came(recovery.Outcome) : Unsure;
+                RegisterGuardedActionReport(WorkflowKind.Orca, $"Outlook caches", came, output, detail, journal, verified,
+                    $"Open Outlook and try the account before you reset anything else.");
+                SetScanLight(verified ? "ready" : "attention", Said(came, detail));
                 return;
             }
             var host = new WindowsWorkflowHost { NetworkTimeout = networkTimeout, BitsAllUsers = bitsAllUsers, BitsSelectedJobId = BitsSelection.SelectedItem is Guid selectedBitsJob ? selectedBitsJob : null, TimeOptions = timeOptions, ApplicationScope = applicationScope, MaceOptions = maceOptions, OrcaOptions = orcaOptions, DepotOptions = depotOptions, DebloatOptions = debloatOptions, IncludeProvisionedPackages = includeProvisioned, PackageScope = packageScope, NetworkEndpoint = networkEndpoint, NetworkLookupHost = networkLookupHost, MsiProductCode = msiProductCode, ProposedComputerName = proposedName, StorageVolume = storageVolume, CheckProfileDependencies = profileDependencies, ProfileMinimumDays = profileDays, CleanupOptions = cleanupOptions, SecurityOptions = securityOptions, AudioEndpointSelection = audioSelection, UpdateOptions = updateOptions, IncludeThirdPartyUpdates = UpdateThirdParty.IsChecked == true, PrivacyOptions = privacyOptions, BitLockerOptions = bitlockerOptions, BitLockerRecoveryProtector = string.Equals(protectorVolume, bitlockerOptions.Volume, StringComparison.OrdinalIgnoreCase) && BitLockerProtectorChoice.SelectedItem is Guid selectedProtector ? selectedProtector : null, EventChannel = selectedEventChannel, KnowledgeCatalogs = sessionKnowledgeCatalogs, Progress = progress };
@@ -1432,11 +1417,13 @@ public partial class MainWindow
                     string detail;
                     string record;
                     bool verified;
+                    Phrase came;
                     if (registrationAction == InstallerRegistrationRepairAction.Reconcile)
                     {
                         var reconciliation = await Task.Run(() =>
                             InstallerRegistrationRepairReconciliation.RunAsync(registrationFolder,
                                 new WindowsInstallerRegistrationRepairHost(), progress, stop.Token));
+                        came = Came(reconciliation.Outcome);
                         title = "WINDOWS INSTALLER REGISTRATION / RECONCILIATION " + reconciliation.Outcome;
                         detail = reconciliation.Detail;
                         record = reconciliation.ArchivePath ?? reconciliation.PendingPath;
@@ -1446,6 +1433,7 @@ public partial class MainWindow
                     {
                         var registration = await Task.Run(() => InstallerRegistrationRepair.RunAsync(true,
                             registrationFolder, new WindowsInstallerRegistrationRepairHost(), progress, token: stop.Token));
+                        came = Came(registration.Outcome);
                         title = "WINDOWS INSTALLER REGISTRATION / " + registration.Outcome;
                         detail = registration.Detail;
                         record = registration.JournalPath ?? "No registration journal created.";
@@ -1453,10 +1441,10 @@ public partial class MainWindow
                     }
                     string registrationOutput = title + "\n" + detail + "\nRecord: " + record +
                         "\n\nThe Installer engine was never unregistered. Packages and user data were not selected.";
-                    RegisterGuardedActionReport(WorkflowKind.Installer, "Windows Installer registration", title,
+                    RegisterGuardedActionReport(WorkflowKind.Installer, $"Windows Installer service", came,
                         registrationOutput, detail, record, verified,
-                        "Test the affected installer before making another Windows Installer change.");
-                    SetScanLight(verified ? "ready" : "attention", detail);
+                        $"Try the installer that didn't work before you change anything else.");
+                    SetScanLight(verified ? "ready" : "attention", Said(came, detail));
                     return;
                 }
             }
@@ -1473,14 +1461,12 @@ public partial class MainWindow
                     string reviewOutput = "MSI PRODUCT REPAIR / INTERRUPTED OPERATION\nOutcome: " + reconciliation.Outcome +
                         "\n" + reconciliation.Detail + "\nRecord: " + (reconciliation.ArchivePath ?? reconciliation.PendingPath);
                     bool reconciliationRequiresRestart = reconciliation.Outcome == MsiRepairReconciliationOutcome.RestartRequired;
-                    RegisterGuardedActionReport(WorkflowKind.Installer, "Windows Installer product repair",
-                        "Windows Installer product repair recovery / " + reconciliation.Outcome, reviewOutput,
+                    var ended = Came(reconciliation.Outcome);
+                    RegisterGuardedActionReport(WorkflowKind.Installer, $"Unfinished app repair", ended, reviewOutput,
                         reconciliation.Detail, reconciliation.ArchivePath ?? reconciliation.PendingPath,
-                        reconciliation.Outcome == MsiRepairReconciliationOutcome.Verified,
-                        "Test the repaired application before making another Windows Installer change.", reconciliationRequiresRestart,
-                        "Restart Windows, then return to this report to reconcile the selected Installer repair.");
+                        reconciliation.Outcome == MsiRepairReconciliationOutcome.Verified, TryTheApp, reconciliationRequiresRestart);
                     SetScanLight(reconciliation.Outcome == MsiRepairReconciliationOutcome.Verified ? "ready" : "attention",
-                        reconciliation.Detail);
+                        Said(ended, reconciliation.Detail));
                     return;
                 }
                 var msiRepair = await Task.Run(() => MsiRepair.RunAsync(msiProductCode, true, msiFolder,
@@ -1489,17 +1475,15 @@ public partial class MainWindow
                     "\nOutcome: " + msiRepair.Outcome + "\n" + msiRepair.Detail +
                     "\nJournal: " + (msiRepair.JournalPath ?? "No repair journal created.");
                 bool repairRequiresRestart = msiRepair.Outcome == MsiRepairOutcome.RestartRequired;
-                RegisterGuardedActionReport(WorkflowKind.Installer, "Windows Installer product repair",
-                    "Windows Installer product repair / " + msiRepair.Outcome, msiOutput, msiRepair.Detail,
-                    msiRepair.JournalPath ?? "No repair journal created.", msiRepair.Outcome == MsiRepairOutcome.Verified,
-                    "Test the repaired application before making another Windows Installer change.", repairRequiresRestart,
-                    "Restart Windows, then return to this report to reconcile the selected Installer repair.");
-                SetScanLight(msiRepair.Outcome == MsiRepairOutcome.Verified ? "ready" : "attention", msiRepair.Detail);
+                var came = Came(msiRepair.Outcome);
+                RegisterGuardedActionReport(WorkflowKind.Installer, $"App repair", came, msiOutput, msiRepair.Detail,
+                    msiRepair.JournalPath ?? "No repair journal created.", msiRepair.Outcome == MsiRepairOutcome.Verified, TryTheApp, repairRequiresRestart);
+                SetScanLight(msiRepair.Outcome == MsiRepairOutcome.Verified ? "ready" : "attention", Said(came, msiRepair.Detail));
                 return;
             }
-            CaptureInfo.Text = Controls.LocalizedText.Format("Str_Ui_WorkflowCounts", LocalizedStatus(result.Status), result.Checks.Count, result.Repairs.Count);
-            Report(result.Status + ". Journal: " + result.JournalPath);
-            SetScanLight(result.GetExitCode() == 0 ? "ready" : result.Status == "Needs attention" ? "attention" : "incomplete", Controls.LocalizedText.Format("Str_Output_CheckedScopes", LocalizedStatus(result.Status)));
+            CaptureInfo.Text = Controls.LocalizedText.Format("Str_Ui_WorkflowCounts", InWords(result.Status), result.Checks.Count, result.Repairs.Count);
+            Report(SaidWithRecord(() => InWords(result.Status), result.JournalPath));
+            SetScanLight(result.GetExitCode() == 0 ? "ready" : result.Status == "Needs attention" ? "attention" : "incomplete", () => Controls.LocalizedText.Format("Str_Output_CheckedScopes", InWords(result.Status)));
         }
         catch (Exception error) when (error is IOException or InvalidDataException or UnauthorizedAccessException or InvalidOperationException or
             NotSupportedException or OperationCanceledException or TimeoutException or System.ComponentModel.Win32Exception or System.Security.SecurityException)
@@ -1507,15 +1491,12 @@ public partial class MainWindow
             string detail = "Workflow not completed: " + error.Message;
             AppendWorkflowOutput(detail);
             workflowOutputActive = false;
-            string guidance = autoRepair || applyTime || applyPrivacyClipboardHistory || applyPrivacyBoolean || CleanupRemove.IsChecked == true
-                ? "Repair completion is unverified. Review the retained output and operation journal before another attempt."
-                : "Diagnostic coverage is incomplete. This result does not establish current system health.";
-            RegisterWorkflowResult(new WorkflowResult(kind, Environment.MachineName, DateTimeOffset.UtcNow,
-                "Workflow not completed", [new WorkflowCheck("Workflow outcome", CheckState.Unknown, detail),
-                new WorkflowCheck("Recommended next step", CheckState.Information, guidance)], [],
-                "Workflow interruption. Review the retained console output and any operation journal before retrying."),
-                "Workflow interrupted");
-            SetScanLight("incomplete", detail);
+            Phrase guidance = autoRepair || applyTime || applyPrivacyClipboardHistory || applyPrivacyBoolean || CleanupRemove.IsChecked == true
+                ? (Phrase)$"It isn't confirmed whether the repair got to its end. Look at the raw output and at the saved record before you try again."
+                : (Phrase)$"Not everything was checked, so this doesn't say whether the computer is healthy.";
+            RegisterLook(kind, $"Unfinished check", CutShort, [new WorkflowCheck(HowItEnded, CheckState.Unknown, detail), new WorkflowCheck(ToDoNext, CheckState.Information, guidance)],
+                "Workflow interruption. Review the retained console output and any operation journal before retrying.");
+            SetScanLight("incomplete", Said(CutShort, detail));
         }
         finally
         {
@@ -1538,5 +1519,5 @@ public partial class MainWindow
     private static uint PowerMinutes(System.Windows.Controls.ComboBox box) =>
         box.SelectedItem is System.Windows.Controls.ComboBoxItem item && item.Tag is string value &&
         uint.TryParse(value, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out uint minutes)
-            ? minutes : throw new InvalidOperationException("Select a valid power timeout.");
+            ? minutes : throw new InvalidOperationException(ChooseFromTheList);
 }

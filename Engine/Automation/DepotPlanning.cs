@@ -30,7 +30,7 @@ public sealed record DepotOptions(DepotApplications Applications, DepotConfigura
         if ((Applications & ~allApps) != 0) throw new ArgumentOutOfRangeException(nameof(Applications));
         if ((Configuration & ~allConfig) != 0) throw new ArgumentOutOfRangeException(nameof(Configuration));
         if (Applications == DepotApplications.None && Configuration == DepotConfiguration.None)
-            throw new ArgumentException("Select at least one application or configuration group.");
+            throw new ArgumentException((Phrase)$"Choose at least one app or one group of settings.");
     }
 }
 

@@ -45,18 +45,18 @@ public static class ThirdPartyUpdatePlanning
         ArgumentNullException.ThrowIfNull(discovery);
         Validate(selection);
         var blockers = new List<string>();
-        if (!discovery.ProviderAvailable) blockers.Add("Microsoft.WinGet.Client is unavailable.");
-        if (!discovery.Complete) blockers.Add("Discovery is incomplete.");
+        if (!discovery.ProviderAvailable) blockers.Add((Phrase)$"The module {Wording.Exact("Microsoft.WinGet.Client")} is missing, and KillerBench needs it to update apps.");
+        if (!discovery.Complete) blockers.Add((Phrase)$"The search for app updates wasn't complete.");
         var matches = discovery.Candidates.Where(candidate =>
             string.Equals(candidate.Id, selection.Id, StringComparison.OrdinalIgnoreCase) &&
             string.Equals(candidate.Source, selection.Source, StringComparison.OrdinalIgnoreCase)).ToArray();
-        if (matches.Length != 1) blockers.Add(matches.Length == 0 ? "The exact package and source were not found as an update candidate." : "The exact package and source were ambiguous.");
+        if (matches.Length != 1) blockers.Add(matches.Length == 0 ? (Phrase)$"There is no update for this app in the list anymore." : (Phrase)$"This app is in the list more than once, so it isn't clear which one is meant.");
         else
         {
             if (string.Equals(matches[0].InstalledVersion, selection.TargetVersion, StringComparison.OrdinalIgnoreCase))
-                blockers.Add("The target version is already installed.");
+                blockers.Add((Phrase)$"This version is already installed.");
             if (!matches[0].AvailableVersions.Contains(selection.TargetVersion, StringComparer.OrdinalIgnoreCase))
-                blockers.Add("The exact target version was not offered by fresh discovery.");
+                blockers.Add((Phrase)$"This version isn't offered anymore.");
         }
         return new(selection, blockers.Count == 0, blockers.AsReadOnly());
     }

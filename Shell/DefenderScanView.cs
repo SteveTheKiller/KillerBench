@@ -1,5 +1,6 @@
 using System.IO;
 using KillerBench.Engine;
+using KillerBench.Engine.Core.Texts;
 
 namespace KillerBench.Shell;
 
@@ -23,10 +24,8 @@ public partial class MainWindow
             WorkflowCheck[] checks = [.. protection.Result, scanHistory.Result, threatHistory.Result];
             AppendWorkflowOutput(string.Join("\n\n", checks.Select(check => check.Name + " / " + check.State + "\n" + check.Detail)));
             bool needsAttention = checks.Any(check => check.State is CheckState.Attention or CheckState.Unknown);
-            string summary = needsAttention ? "Defender overview needs review" : "Defender overview collected";
-            RegisterWorkflowResult(new WorkflowResult(WorkflowKind.Defender, Environment.MachineName, DateTimeOffset.UtcNow,
-                summary, checks, [], "Read-only Defender overview. No scan, remediation, exclusion, policy or security setting was changed."),
-                "Microsoft Defender overview");
+            var summary = needsAttention ? NeedsALook : Checked;
+            RegisterLook(WorkflowKind.Defender, $"Microsoft Defender", summary, checks, "Read-only Defender overview. No scan, remediation, exclusion, policy or security setting was changed.");
             Report(summary);
             SetScanLight(needsAttention ? "attention" : "ready", summary);
         }
@@ -51,7 +50,7 @@ public partial class MainWindow
     {
         1 => DefenderScanType.Quick,
         2 => DefenderScanType.Full,
-        _ => throw new InvalidOperationException("Select Quick or Full scan.")
+        _ => throw new InvalidOperationException(ChooseFromTheList)
     };
 
     private Func<IDefenderScanHost> createDefenderScanHost = () => new WindowsDefenderScanHost();
@@ -84,15 +83,15 @@ public partial class MainWindow
             AppendWorkflowOutput(output);
             CheckState state = result.Outcome is DefenderScanOutcome.Preview or DefenderScanOutcome.Verified ? CheckState.Clear :
                 result.Outcome is DefenderScanOutcome.Blocked or DefenderScanOutcome.Inconclusive ? CheckState.Unknown : CheckState.Information;
-            RegisterWorkflowResult(new WorkflowResult(WorkflowKind.Defender, Environment.MachineName, DateTimeOffset.UtcNow,
-                result.Detail,
+            var came = Came(result.Outcome);
+            RegisterLook(WorkflowKind.Defender, $"Microsoft Defender scan", came,
                 [new WorkflowCheck(type + " scan outcome", state, result.Detail),
                  new WorkflowCheck("Remediation boundary", CheckState.Information,
-                    "KillerBench did not change Defender remediation settings, exclusions, policy, threats, or files.")], [],
-                "Defender scan result. Review the Defender console for threat details when applicable."), "Microsoft Defender scan");
-            Report(result.Detail);
+                    "KillerBench did not change Defender remediation settings, exclusions, policy, threats, or files.")],
+                "Defender scan result. Review the Defender console for threat details when applicable.");
+            Report(Said(came, result.Detail));
             SetScanLight(result.Outcome is DefenderScanOutcome.Preview or DefenderScanOutcome.Verified ? "ready" :
-                result.Outcome == DefenderScanOutcome.Started ? "running" : "attention", result.Detail);
+                result.Outcome == DefenderScanOutcome.Started ? "running" : "attention", Said(came, result.Detail));
         }
         catch (OperationCanceledException)
         {
@@ -135,15 +134,15 @@ public partial class MainWindow
             AppendWorkflowOutput(output);
             CheckState state = result.Outcome == DefenderScanOutcome.Verified ? CheckState.Clear :
                 result.Outcome == DefenderScanOutcome.Started ? CheckState.Information : CheckState.Unknown;
-            RegisterWorkflowResult(new WorkflowResult(WorkflowKind.Defender, Environment.MachineName, DateTimeOffset.UtcNow,
-                result.Detail,
+            var came = Came(result.Outcome);
+            RegisterLook(WorkflowKind.Defender, $"Unfinished Microsoft Defender scan", came,
                 [new WorkflowCheck("Recovery result", state, result.Detail),
                  new WorkflowCheck("Change boundary", CheckState.Information,
-                    "This recovery check did not start another scan or change Defender remediation settings, exclusions, policy, threats, or files.")], [],
-                "Read-only Defender scan recovery check. No additional scan was requested."), "Microsoft Defender scan recovery");
-            Report(result.Detail);
+                    "This recovery check did not start another scan or change Defender remediation settings, exclusions, policy, threats, or files.")],
+                "Read-only Defender scan recovery check. No additional scan was requested.");
+            Report(Said(came, result.Detail));
             SetScanLight(result.Outcome == DefenderScanOutcome.Verified ? "ready" :
-                result.Outcome == DefenderScanOutcome.Started ? "running" : "attention", result.Detail);
+                result.Outcome == DefenderScanOutcome.Started ? "running" : "attention", Said(came, result.Detail));
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidOperationException or OperationCanceledException or TimeoutException)
         {

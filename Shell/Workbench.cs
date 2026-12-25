@@ -55,15 +55,23 @@ public partial class MainWindow
 
     private void Report(string message)
     {
-        // .NET adds the name of a parameter to what an option that can't be used says about itself. Only a developer can read that.
-        if (message.EndsWith("')", StringComparison.Ordinal) && message.LastIndexOf(" (Parameter '", StringComparison.Ordinal) is > 0 and var end) message = message[..end];
-        footerLine = null;
-        StatusLabel.Text = message;
-        activity.Enqueue(new(ActivityTime, message));
+        message = WithoutParameter(message);
+        // The engine says it in English, and most of what it says about an option has a translation.
+        string said = Controls.LocalizedText.Of(message);
+        footerLine = () => Controls.LocalizedText.Of(message);
+        StatusLabel.Text = said;
+        activity.Enqueue(new(ActivityTime, said));
         while (activity.Count > 150) activity.Dequeue();
         ActivityLog.Text = string.Join("\n", activity.Select(entry => $"{entry.Time:HH:mm:ss}  {entry.Message}"));
         ActivityLog.ScrollToEnd();
     }
+
+    // .NET adds the name of a parameter to what an option that can't be used says about itself. Only a developer can read that.
+    private static string WithoutParameter(string message) =>
+        message.EndsWith("')", StringComparison.Ordinal) && message.LastIndexOf(" (Parameter '", StringComparison.Ordinal) is > 0 and var end ? message[..end] : message;
+
+    /// <summary>What is wrong with an option, in the window's language.</summary>
+    private static string Mistake(Exception error) => Controls.LocalizedText.Of(WithoutParameter(error.Message));
 
     // How the footer's line and its light are said, for those that can be said again. The activity keeps what was said at the time.
     private Func<string>? footerLine, footerLight;

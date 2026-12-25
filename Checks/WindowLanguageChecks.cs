@@ -20,15 +20,12 @@ using static BenchWindow;
 internal static partial class WindowLanguageChecks
 {
     // What stays as it is in every language: the names of programs and people.
-    private static readonly string[] Names = ["Steve the Killer", "KillerBench", "Killer", "Office / Microsoft 365", "Microsoft 365", "Microsoft Project", "Microsoft Teams", "Teams",
+    private static readonly string[] Names = ["Steve the Killer", "KillerBench", "killerbench.net", "Killer","Bench", "Windows", "Office / Microsoft 365", "Microsoft 365", "Microsoft Project", "Microsoft Teams", "Teams",
         "Acrobat Reader", "7-Zip", "Zoom", "Chrome", "Edge", "OneDrive", "Outlook", "exFAT", "Ctrl"];
 
     // What the pretend computer answers here is no sentence of the engine, and a repair's short name is the same everywhere.
     [GeneratedRegex(@"This test doesn't answer that\.|^\S.*(?:is stopped|is disabled by policy|starts when it is needed|Client runs)\.$|^[a-z]+\.[a-z-]+(?=: )", RegexOptions.Multiline)]
     private static partial Regex Exact();
-
-    // What an option of a check does is written for the command line, and the page of the check shows it as a hint.
-    private static readonly HashSet<string> Options = [.. WorkflowOptionCatalog.All.SelectMany(set => set.Options).Select(option => option.Description)];
 
     [GeneratedRegex(@"\{\d[^{}]*\}")]
     private static partial Regex Place();
@@ -53,6 +50,9 @@ internal static partial class WindowLanguageChecks
                 Pages(window, desk, found);
                 Searches(window, found);
                 Reports(window, desk, found);
+                Results(window, found);
+                Chooser(window, found);
+                Mistakes(window, found);
                 History(window, desk, found);
             }
             finally
@@ -171,9 +171,9 @@ internal static partial class WindowLanguageChecks
         foreach (var text in Find<TextBlock>(window).Where(text => text.IsVisible)) Ask(found, text.Text, where);
         foreach (var part in Find<FrameworkElement>(window).Where(part => part.IsVisible))
         {
-            if (part.ToolTip is string tip && !Options.Contains(tip)) Ask(found, tip, where + " (tooltip)");
+            Ask(found, part.ToolTip as string, where + " (tooltip)");
             Ask(found, AutomationProperties.GetName(part), where + " (screen reader, " + part.GetType().Name + " " + part.Name + ")");
-            if (!Options.Contains(AutomationProperties.GetHelpText(part))) Ask(found, AutomationProperties.GetHelpText(part), where + " (screen reader)");
+            Ask(found, AutomationProperties.GetHelpText(part), where + " (screen reader)");
         }
     }
 

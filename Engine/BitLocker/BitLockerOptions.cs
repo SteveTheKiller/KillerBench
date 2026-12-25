@@ -18,20 +18,20 @@ public sealed record BitLockerOptions(string Volume, BitLockerOperation Operatio
     public void Validate()
     {
         if (Volume is null || Volume.Length != 2 || !char.IsAsciiLetter(Volume[0]) || Volume[1] != ':')
-            throw new ArgumentException("Select a drive-letter volume such as C:.");
+            throw new ArgumentException((Phrase)$"Choose a drive by its letter, such as {Wording.Exact("C:")}.");
         if (!Enum.IsDefined(Operation) || !Enum.IsDefined(Encryption) || !Enum.IsDefined(Backup))
             throw new ArgumentException("Unrecognized BitLocker option.");
         if (Operation is BitLockerOperation.Encrypt or BitLockerOperation.BackupRecovery && Backup == RecoveryDestination.None)
-            throw new ArgumentException("Choose a recovery backup destination before this operation.");
+            throw new ArgumentException((Phrase)$"First choose where the recovery key is backed up.");
         if (Backup == RecoveryDestination.File)
         {
             if (string.IsNullOrWhiteSpace(BackupFile) || !Path.IsPathFullyQualified(BackupFile) || string.IsNullOrEmpty(Path.GetFileName(BackupFile)))
-                throw new ArgumentException("Choose an absolute recovery backup file path.");
+                throw new ArgumentException((Phrase)$"Choose a file for the recovery key, with its whole path.");
             string full = Path.GetFullPath(BackupFile);
             if (full.StartsWith(Volume, StringComparison.OrdinalIgnoreCase))
-                throw new ArgumentException("Save recovery information outside the volume being protected.");
+                throw new ArgumentException((Phrase)$"Save the recovery key on another drive than the one it opens.");
             if (full.StartsWith(@"\\?\", StringComparison.Ordinal) || full.StartsWith(@"\\.\", StringComparison.Ordinal) || full.AsSpan(2).Contains(':'))
-                throw new ArgumentException("Device paths and alternate streams are not recovery backup destinations.");
+                throw new ArgumentException((Phrase)$"The recovery key can't be saved there. Choose an ordinary folder.");
         }
         else if (!string.IsNullOrEmpty(BackupFile)) throw new ArgumentException("A backup file applies only to file backup.");
     }

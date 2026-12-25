@@ -25,7 +25,7 @@ public static class ProfilePlanning
         ArgumentNullException.ThrowIfNull(selectedSids);
         if (selectedSids.Count is < 1 or > 32 || selectedSids.Any(sid => !IsSid(sid)) ||
             selectedSids.Distinct(StringComparer.OrdinalIgnoreCase).Count() != selectedSids.Count)
-            throw new ArgumentException("Select 1 to 32 unique, valid profile SIDs.", nameof(selectedSids));
+            throw new ArgumentException((Phrase)$"Choose 1 to 32 profiles.", nameof(selectedSids));
     }
 
     public static bool IsSid(string? sid)

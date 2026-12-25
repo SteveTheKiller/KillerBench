@@ -19,13 +19,13 @@ using static KillerBench.Engine.Core.Texts.Wording;
 using static ScanChecks;
 
 /// <summary>The whole window in a language that nobody speaks: every text of the window and every sentence of the engine is there in capitals. Whatever
-/// still shows small letters would stay English in every language too. Then the languages that are there, and that a saved report stays English.</summary>
+/// still shows small letters would stay English in every language too. A saved report is in that language too. Then the languages that are there.</summary>
 internal static partial class LanguageChecks
 {
     // What stays as it is in every language: names, paths, commands, and what a tool said.
     private static readonly string[] Names =
     [
-        "Steve the Killer", "KillerBench", "Killer", "Bench", "Linux", "Ubuntu", "sudo apt update && sudo apt full-upgrade", "sudo apt update", "systemctl status cups.service", "systemctl restart cups.service", "cups.service", "ufw", "gimp", "enp3s0",
+        "Steve the Killer", "KillerBench", "Killer", "Bench", "Linux", "Ubuntu", "sudo apt update && sudo apt full-upgrade", "sudo apt update", "systemctl status cups.service", "systemctl restart cups.service", "cups.service", "CUPS Scheduler", "ufw", "gimp", "enp3s0",
         "Built-in Audio", "/boot/grub/grub.cfg", "/boot", "/home", "lock is held", "sudo apt install killerbench", "sda1"
     ];
 
@@ -167,7 +167,7 @@ internal static partial class LanguageChecks
             await RepairsAsync(real, found);
             await HistoryAsync(real, found);
             await SearchAsync(real, found);
-            SavedStaysEnglish(real);
+            SavedInTheLanguage(real, found);
         }
         finally
         {
@@ -373,13 +373,24 @@ internal static partial class LanguageChecks
         real.Settle();
     }
 
-    // What is saved can be sent to somebody else, and its commands are copied. So it is English, without a mark that can't be seen.
-    private static void SavedStaysEnglish(RealWindow real)
+    // The raw output is English everywhere. What is saved is in the window's language, and its commands are copied, so it has no mark that can't be seen.
+    private static void SavedInTheLanguage(RealWindow real, SortedDictionary<string, string> found)
     {
         var scan = Part<ListBox>(real, "SessionHistory").Items.OfType<SessionReport>().Select(row => row.Report).OfType<PageReport>().Last(report => report.Key.StartsWith("problem ", StringComparison.Ordinal));
-        Contains(scan.Raw, LinuxSymptoms.Catalog.FindSymptom("sound.none")?.Title ?? "", "the title in a saved report");
-        True(!scan.Raw.Contains('\u200E', StringComparison.Ordinal), "a saved report has no marks for the direction");
+        string title = LinuxSymptoms.Catalog.FindSymptom("sound.none")?.Title ?? "";
+        Contains(scan.Raw, title, "the title in the raw output");
+        string page = scan.Saved(html: true), text = scan.Saved(html: false);
+        Contains(text, title.ToUpperInvariant(), "the title in a saved text");
+        foreach (string saved in new[] { scan.Raw, page, text })
+            True(!saved.Contains('\u200E', StringComparison.Ordinal) && !saved.Contains('\u200F', StringComparison.Ordinal), "a saved report has no marks for the direction");
+        foreach (string line in text.Split('\n')) Ask(found, line, "A saved text");
+        foreach (string words in Tag().Split(Unseen().Replace(page, ""))) Ask(found, System.Net.WebUtility.HtmlDecode(words), "A saved page");
     }
+
+    [GeneratedRegex("<(style|script)>.*?</\\1>", RegexOptions.Singleline)]
+    private static partial Regex Unseen();
+    [GeneratedRegex("<[^>]*>|\\r?\\n")]
+    private static partial Regex Tag();
 
     // ---- Looking ----
 
@@ -400,12 +411,14 @@ internal static partial class LanguageChecks
             Ask(AutomationProperties.GetHelpText(control), " (screen reader)");
         }
 
-        void Ask(string? text, string what)
-        {
-            if (string.IsNullOrWhiteSpace(text)) return;
-            string rest = Names.Aggregate(text, (left, name) => left.Replace(name, "", StringComparison.Ordinal));
-            if (Small().IsMatch(rest)) found.TryAdd(text, where + what);
-        }
+        void Ask(string? text, string what) => LanguageChecks.Ask(found, text, where + what);
+    }
+
+    private static void Ask(SortedDictionary<string, string> found, string? text, string where)
+    {
+        if (string.IsNullOrWhiteSpace(text)) return;
+        string rest = Names.Aggregate(text, (left, name) => left.Replace(name, "", StringComparison.Ordinal));
+        if (Small().IsMatch(rest)) found.TryAdd(text, where);
     }
 
     private static Button? Find(RealWindow real, string name) => real.Named<StackPanel>("ReportContent").GetVisualDescendants().OfType<Button>()

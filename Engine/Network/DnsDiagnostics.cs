@@ -26,7 +26,7 @@ public static class DnsDiagnostics
         ArgumentNullException.ThrowIfNull(host);
         if (host.Length is < 1 or > 253 || host != host.Trim() || IPAddress.TryParse(host, out _) ||
             Uri.CheckHostName(host) != UriHostNameType.Dns)
-            throw new ArgumentException("Enter a hostname, without a URL, port or IP address.", nameof(host));
+            throw new ArgumentException((Phrase)$"Enter only the name of a website or a computer, such as {Wording.Exact("killerbench.net")}. An IP address, a port or a whole link doesn't work here.", nameof(host));
         return host;
     }
 

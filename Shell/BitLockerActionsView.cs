@@ -121,7 +121,8 @@ public partial class MainWindow
             "protector-tpm" => await AddProtectorAsync(volume, BitLockerNewProtector.Tpm, progress, token),
             "protector-recovery" => await AddProtectorAsync(volume, BitLockerNewProtector.RecoveryPassword, progress, token),
             "decrypt" => await DecryptAsync(volume, progress, token),
-            _ => await EscrowAsync(volume, EscrowTarget(), protector!.Value, progress, token)
+            _ when protector is { } chosen => await EscrowAsync(volume, EscrowTarget(), chosen, progress, token),
+            _ => throw new InvalidOperationException(Controls.LocalizedText.Get("Str_BitLocker_FindProtectors"))
         });
     }
 
@@ -140,7 +141,7 @@ public partial class MainWindow
             : await BitLockerAutoUnlock.RunAsync(volume, true, folder, host, progress, token);
         return new BitLockerOperationOutcome(result.Detail, result.Outcome == BitLockerAutoUnlockOutcome.Enabled,
             ["Volume: " + result.Volume, "Outcome: " + result.Outcome, "Journal: " + (result.JournalPath ?? "none")],
-            "BitLocker auto-unlock", "BitLocker auto-unlock / " + result.Outcome, result.JournalPath ?? "No operation journal created.",
+            "BitLocker auto-unlock", Came(result.Outcome),result.JournalPath ?? "No operation journal created.",
             "Keep the drive's recovery password backed up before relying on auto-unlock.");
     }
 
@@ -154,7 +155,7 @@ public partial class MainWindow
         return new BitLockerOperationOutcome(result.Detail, result.Outcome == BitLockerProtectorCreationOutcome.Verified,
             ["Volume: " + result.Volume, "Protector: " + result.Kind, "Outcome: " + result.Outcome,
                 "New protector: " + (result.Created?.ToString() ?? "none"), "Journal: " + (result.JournalPath ?? "none")],
-            "BitLocker protector", "BitLocker protector / " + result.Outcome, result.JournalPath ?? "No operation journal created.",
+            "BitLocker protector", Came(result.Outcome),result.JournalPath ?? "No operation journal created.",
             kind == BitLockerNewProtector.RecoveryPassword ? "Back up the new recovery password before making another BitLocker change."
                 : "Confirm the TPM protector before making another BitLocker change.");
     }
@@ -168,7 +169,7 @@ public partial class MainWindow
             : await BitLockerDecryption.RunAsync(volume, true, true, folder, host, progress, token: token);
         return new BitLockerOperationOutcome(result.Detail, result.Outcome == BitLockerDecryptionOutcome.Started,
             ["Volume: " + result.Volume, "Outcome: " + result.Outcome, "Journal: " + (result.JournalPath ?? "none")],
-            "BitLocker decryption", "BitLocker decryption / " + result.Outcome, result.JournalPath ?? "No operation journal created.",
+            "BitLocker decryption", Came(result.Outcome),result.JournalPath ?? "No operation journal created.",
             "Encrypt the drive again with the required method once decryption finishes.");
     }
 
@@ -180,7 +181,7 @@ public partial class MainWindow
         return new BitLockerOperationOutcome(result.Detail, result.Outcome == BitLockerEscrowOutcome.Accepted,
             ["Volume: " + result.Volume, "Destination: " + BitLockerEscrow.TargetName(target), "Protector: " + protector,
                 "Outcome: " + result.Outcome, "Journal: " + (result.JournalPath ?? "none")],
-            "BitLocker recovery backup", "BitLocker directory backup / " + result.Outcome, result.JournalPath ?? "No operation journal created.",
+            "BitLocker recovery backup", Came(result.Outcome),result.JournalPath ?? "No operation journal created.",
             "Confirm the recovery password appears in " + BitLockerEscrow.TargetName(target) + " before relying on it.");
     }
 }

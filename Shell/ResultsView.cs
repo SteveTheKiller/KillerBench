@@ -60,20 +60,26 @@ public partial class MainWindow
         host.Children.Add(confirm);
 
         if (table.Rows.Count == 0) return;
-        string Shown(string detail) =>
-            result.Kind is WorkflowKind.Profiles or WorkflowKind.BitLocker ? LocalizeBitLockerResultText(LocalizeProfileResultText(detail))
-            : result.Kind == WorkflowKind.AppPackages ? LocalizePackageReviewText(detail) : detail;
-        NoteEnglish(host, table.Rows, Shown);
+        NoteEnglish(host, table.Rows.Select(row => row.Detail), Shown);
         host.Children.Add(BuildResultsTable(table.Rows, DisplayReportCheckName, Shown,
             row => row.Repairs is [var repair] && Enum.TryParse<RepairKind>(repair, out var kind) ? LocalizedText.Of(Repairs.Plan(kind).Effects) : null));
+
+        string Shown(string detail) => ShownAnswer(result.Kind, detail);
     }
 
-    // Many answers are there in English only. The window says so above them, or it looks as if a translation was forgotten.
-    private static void NoteEnglish(StackPanel host, IReadOnlyList<CheckResult> rows, Func<string, string> shown)
+    /// <summary>What a check found. The answers about profiles, BitLocker and app packages are in the window's own texts.</summary>
+    private static string ShownAnswer(WorkflowKind kind, string detail) =>
+        kind is WorkflowKind.Profiles or WorkflowKind.BitLocker ? LocalizeBitLockerResultText(LocalizeProfileResultText(detail))
+        : kind == WorkflowKind.AppPackages ? LocalizePackageReviewText(detail) : detail;
+
+    private static void NoteEnglish(StackPanel host, IEnumerable<string> answers, Func<string, string> shown)
     {
-        if (LocaleManager.LanguageTag != "en-US" && rows.Any(row => row.Detail.Length > 0 && LocalizedText.Of(shown(row.Detail)) == row.Detail))
-            host.Children.Add(Body(LocalizedText.Get("Str_Results_InEnglish"), 12, new Thickness(0, 0, 0, 6), "MutedTextBrush"));
+        if (EnglishNote(answers, shown) is { } note) host.Children.Add(Body(note, 12, new Thickness(0, 0, 0, 6), "MutedTextBrush"));
     }
+
+    /// <summary>Many answers are there in English only. The window and a saved report say so, or it looks as if a translation was forgotten.</summary>
+    private static string? EnglishNote(IEnumerable<string> answers, Func<string, string> shown) =>
+        LocaleManager.LanguageTag != "en-US" && answers.Any(answer => answer.Length > 0 && LocalizedText.Of(shown(answer)) == answer) ? LocalizedText.Get("Str_Results_InEnglish") : null;
 
     // Fix asks once, in place: what will change, then Fix now or Cancel. Nothing runs until Fix now.
     private void BuildFixConfirm(StackPanel confirm, WrapPanel actions, WorkflowResult result, RepairKind[] fixes)

@@ -28,7 +28,7 @@ public static class MsiProductDiagnostics
     public static string NormalizeProductCode(string productCode)
     {
         if (!Guid.TryParseExact(productCode, "B", out var parsed))
-            throw new ArgumentException("MSI product code must be a GUID enclosed in braces.", nameof(productCode));
+            throw new ArgumentException((Phrase)$"Enter the whole product code of the program, with the braces around it.", nameof(productCode));
         return parsed.ToString("B").ToUpperInvariant();
     }
 

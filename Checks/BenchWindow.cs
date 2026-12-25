@@ -106,7 +106,7 @@ internal static class BenchWindow
         Pump(100);
     }
 
-    internal static object? Invoke(MainWindow window, string method, params object[] arguments) =>
+    internal static object? Invoke(MainWindow window, string method, params object?[] arguments) =>
         (typeof(MainWindow).GetMethod(method, Any) ?? throw new InvalidOperationException("FAILED: the window can't " + method + ".")).Invoke(window, arguments);
 
     internal static void Same(string what, string expected, string? actual) => Expect(expected == actual, what + Environment.NewLine + "  expected: " + expected + Environment.NewLine + "  shown:    " + actual);

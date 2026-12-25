@@ -6,7 +6,7 @@ public sealed record DebloatPowerRequest(uint SleepAcMinutes, uint SleepDcMinute
     public void Validate()
     {
         if (SleepAcMinutes > 1440 || SleepDcMinutes > 1440 || DisplayAcMinutes > 1440 || DisplayDcMinutes > 1440)
-            throw new ArgumentOutOfRangeException(nameof(DebloatPowerRequest), "Power timeouts must be between 0 and 1,440 minutes. Zero means Never.");
+            throw new ArgumentOutOfRangeException(nameof(DebloatPowerRequest), (Phrase)$"Enter times from 0 to 1,440 minutes. Zero means never.");
     }
 }
 

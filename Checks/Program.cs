@@ -944,10 +944,10 @@ internal static class Program
             ((ComboBox)window.FindName("MainWorkflow")).SelectedItem = WorkflowCatalog.All.Single(workflow => workflow.Kind == WorkflowKind.InstalledApps);
             ((TextBox)window.FindName("ApplicationFolderName")).Text = "KillerBenchUiSmokeFolder";
             ((Button)window.FindName("ReviewApplicationFoldersButton")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-            for (int attempt = 0; attempt < 12 && !FindTextBlocks(window).Any(block => block.Text == "Application folder review report"); attempt++) Pump();
+            for (int attempt = 0; attempt < 12 && !FindTextBlocks(window).Any(block => block.Text == "App folders report"); attempt++) Pump();
             Require(window.FindName("ReportPane") is Border { Visibility: Visibility.Visible } &&
-                FindTextBlocks(window).Any(block => block.Text == "Application folder review report") &&
-                FindTextBlocks(window).Any(block => block.Text.Contains("No folder contents were read or changed", StringComparison.Ordinal)),
+                FindTextBlocks(window).Any(block => block.Text == "App folders report") &&
+                FindTextBlocks(window).Any(block => block.Text.Contains("What is in the folders wasn't read or changed", StringComparison.Ordinal)),
                 "Application-folder review opens a formatted read-only report without exposing folder contents");
             string emptyFolder = Path.Combine(Path.GetTempPath(), "KillerBench-ui-smoke-" + Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(emptyFolder);
@@ -956,10 +956,10 @@ internal static class Program
                 ((ComboBox)window.FindName("MainWorkflow")).SelectedItem = WorkflowCatalog.All.Single(workflow => workflow.Kind == WorkflowKind.Storage);
                 ((TextBox)window.FindName("FileReviewFolder")).Text = emptyFolder;
                 ((Button)window.FindName("ReviewDuplicatesButton")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-                for (int attempt = 0; attempt < 12 && !FindTextBlocks(window).Any(block => block.Text == "Duplicate file review report"); attempt++) Pump();
+                for (int attempt = 0; attempt < 12 && !FindTextBlocks(window).Any(block => block.Text == "Duplicate files report"); attempt++) Pump();
                 Require(window.FindName("ReportPane") is Border { Visibility: Visibility.Visible } &&
-                    FindTextBlocks(window).Any(block => block.Text == "Duplicate file review report") &&
-                    FindTextBlocks(window).Any(block => block.Text.Contains("No files changed", StringComparison.Ordinal)),
+                    FindTextBlocks(window).Any(block => block.Text == "Duplicate files report") &&
+                    FindTextBlocks(window).Any(block => block.Text.Contains("No file was changed", StringComparison.Ordinal)),
                     "Duplicate-file review opens a formatted read-only report");
             }
             finally { Directory.Delete(emptyFolder); }
@@ -975,9 +975,9 @@ internal static class Program
                 "Package snapshot reviewed. No package removal is available or authorized.",
                 [new("Package review item 1", CheckState.Information, "Windows reports this package as non-removable."),
                  new("Dependent packages", CheckState.Information, "No dependent packages were reported in this retained snapshot.")], [], "read-only");
-            typeof(KillerBench.Shell.MainWindow).GetMethod("RenderNamedWorkflowReport", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.Invoke(window, [packageReport, "Package snapshot review"]);
+            typeof(KillerBench.Shell.MainWindow).GetMethod("RenderNamedWorkflowReport", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.Invoke(window, [packageReport, (string)window.FindResource("Str_PackageReview_Title")]);
             Require(FindTextBlocks(window).Any(block => block.Text == string.Format((string)window.FindResource("Str_Report_Title"), window.FindResource("Str_PackageReview_Title"))) &&
-                FindTextBlocks(window).Any(block => block.Text.Contains("No package removal is available or authorized", StringComparison.Ordinal)),
+                FindTextBlocks(window).Any(block => block.Text.Contains((string)window.FindResource("Str_PackageReview_Reviewed"), StringComparison.Ordinal)),
                 "Selected package reviews have a readable report without a removal action");
             var transferReport = new WorkflowResult(WorkflowKind.BackgroundTransfers, "smoke", DateTimeOffset.UtcNow,
                 "Transfer snapshot reviewed. No job changes performed.",

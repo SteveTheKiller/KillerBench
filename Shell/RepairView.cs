@@ -2,6 +2,7 @@ using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using KillerBench.Engine;
+using KillerBench.Engine.Core.Texts;
 
 namespace KillerBench.Shell;
 
@@ -73,6 +74,7 @@ public partial class MainWindow
         if (readCancellation is not null || RepairConsent.IsChecked != true || RefuseForUpdate()) return;
         var kind = RepairChoice.SelectedIndex == 1 ? RepairKind.SystemFiles : RepairKind.ComponentStore;
         var workflowKind = kind == RepairKind.SystemFiles ? WorkflowKind.SystemFiles : WorkflowKind.ComponentCleanup;
+        var name = Phrase.From(Repairs.Plan(kind).Title);
         if (App.DemoMode) { await RunDemoWorkflowAsync(workflowKind, simulateRepair: true, screenshotPreset: App.ScreenshotMode); return; }
         using var stop = new CancellationTokenSource();
         readCancellation = stop;
@@ -94,13 +96,12 @@ public partial class MainWindow
                 RepairPreview.Text = FocusedRepairPreview(kind) + "\n\nFRESH EVIDENCE: " + execution.Eligibility.Detail +
                     "\n\nRESULT: No repair was run.";
                 AppendWorkflowOutput(RepairPreview.Text);
-                RegisterWorkflowResult(new WorkflowResult(workflowKind, Environment.MachineName, DateTimeOffset.UtcNow,
-                    "Repair not authorized",
+                RegisterLook(workflowKind, name, NotStarted,
                     [new WorkflowCheck("Fresh servicing evidence", execution.Eligibility.State, execution.Eligibility.Detail),
                      new WorkflowCheck("Change boundary", CheckState.Information,
-                        "No servicing command was run because fresh evidence did not authorize this repair.")], [],
-                    "No Windows servicing repair was requested."), "Windows servicing repair");
-                SetScanLight("attention", execution.Eligibility.Detail);
+                        "No servicing command was run because fresh evidence did not authorize this repair.")],
+                    "No Windows servicing repair was requested.");
+                SetScanLight("attention", Said(NotStarted, execution.Eligibility.Detail));
                 return;
             }
             var result = execution.Repair;
@@ -108,28 +109,23 @@ public partial class MainWindow
                 "\n\nRESULT: " + result.Status + "\nJournal: " + result.JournalPath;
             string output = RepairPreview.Text + "\n\n" + string.Join("\n", result.Steps.Select(s => s.Step.Tool + "\n" + s.Result.Output + "\n" + s.Result.Error));
             bool verified = Repairs.IsVerified(result);
-            RegisterGuardedActionReport(workflowKind, "Windows servicing repair", Repairs.Plan(kind).Title,
-                output, result.Status, result.JournalPath, verified,
-                "Review Windows health again before selecting another servicing action.", result.RequiresRestart,
-                "Restart Windows, then rerun the selected servicing check.");
-            SetScanLight(verified ? "ready" : "attention", result.Status);
+            var came = Ending(result.Status) ?? Unsure;
+            RegisterGuardedActionReport(workflowKind, name, came, output, result.Status, result.JournalPath, verified,
+                $"Check Windows again before you choose another repair.", result.RequiresRestart);
+            SetScanLight(verified ? "ready" : "attention", came);
         }
         catch (OperationCanceledException)
         {
             const string detail = "Repair stopped before completion. No additional servicing command was requested.";
             AppendWorkflowOutput(detail);
-            RegisterWorkflowResult(new WorkflowResult(workflowKind, Environment.MachineName, DateTimeOffset.UtcNow,
-                "Repair requires review", [new WorkflowCheck("Windows servicing repair", CheckState.Unknown, detail)], [],
-                "Servicing repair did not reach a verified outcome."), "Windows servicing repair");
+            RegisterLook(workflowKind, name, Stopped, [new WorkflowCheck(HowItEnded, CheckState.Unknown, detail)], "Servicing repair did not reach a verified outcome.");
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidOperationException or NotSupportedException or System.Security.SecurityException)
         {
             string detail = "Repair not completed: " + error.Message;
             RepairPreview.Text += "\n\n" + detail;
             AppendWorkflowOutput(detail);
-            RegisterWorkflowResult(new WorkflowResult(workflowKind, Environment.MachineName, DateTimeOffset.UtcNow,
-                "Repair requires review", [new WorkflowCheck("Windows servicing repair", CheckState.Unknown, detail)], [],
-                "Servicing repair did not reach a verified outcome."), "Windows servicing repair");
+            RegisterLook(workflowKind, name, Unsure, [new WorkflowCheck(HowItEnded, CheckState.Unknown, detail)], "Servicing repair did not reach a verified outcome.");
         }
         finally
         {

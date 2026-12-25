@@ -24,9 +24,9 @@ public static class ComputerNameReview
         if (string.IsNullOrEmpty(proposedName) || proposedName.Length > 63 ||
             proposedName.Any(c => !char.IsAsciiLetterOrDigit(c) && c != '-') || proposedName.All(char.IsAsciiDigit) ||
             proposedName[0] == '-' || proposedName[^1] == '-')
-            throw new ArgumentException("Use 1 to 63 ASCII letters, digits or internal hyphens, including at least one letter or hyphen.", nameof(proposedName));
+            throw new ArgumentException((Phrase)$"A computer's name has 1 to 63 letters from A to Z, digits or hyphens. A hyphen can't be the first or the last one, and digits alone aren't enough.", nameof(proposedName));
         var items = new List<string>();
-        bool knownName = DriverReference.ValidText(context.CurrentName, 63) && context.CurrentName == context.CurrentName!.Trim();
+        bool knownName = context.CurrentName is { } current && DriverReference.ValidText(current, 63) && current == current.Trim();
         if (!knownName) items.Add("Current computer name is unavailable; recollect before planning a change.");
         bool? change = knownName ? !string.Equals(proposedName, context.CurrentName, StringComparison.OrdinalIgnoreCase) : null;
         if (change == false) items.Add("The proposed name matches the current name; no rename is needed.");
