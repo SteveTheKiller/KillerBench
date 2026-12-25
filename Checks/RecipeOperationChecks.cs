@@ -73,6 +73,23 @@ internal static class RecipeOperationChecks
         Console.WriteLine("PASS: declarative recipe timeout retains an unresolved operation barrier across runner instances; fixtures only.");
     }
 
+    // A record that couldn't be written stands for a repair that never started, so it must not block the next try.
+    private static async Task UnwrittenRecordAsync(string root, RecipeOperationIdentity identity)
+    {
+        using var stop = new CancellationTokenSource();
+        var full = new FileRecipeOperationStore(root) { WriteRecord = async (stream, bytes, _) => { await stream.WriteAsync(bytes.AsMemory(0, bytes.Length / 2)); throw new IOException("The disk is full."); } };
+        var stopped = new FileRecipeOperationStore(root) { WriteRecord = (_, _, token) => { stop.Cancel(); token.ThrowIfCancellationRequested(); return Task.CompletedTask; } };
+        foreach (var (store, token) in new[] { (full, CancellationToken.None), (stopped, stop.Token) })
+        {
+            try { await store.TryBeginAsync(identity, token); throw new Exception("A record that couldn't be written was reported as written."); }
+            catch (Exception error) when (error is IOException or OperationCanceledException) { }
+            if (await store.IsPendingAsync(identity) || store.ListOpen().Count != 0) throw new Exception("A record that couldn't be written blocks the next try.");
+        }
+        var works = new FileRecipeOperationStore(root);
+        using (var lease = await works.TryBeginAsync(identity) ?? throw new Exception("The next try after a full disk doesn't start.")) { }
+        if (await full.TryBeginAsync(identity) is not null || !await works.IsPendingAsync(identity)) throw new Exception("The record of an earlier repair was removed.");
+    }
+
     internal static async Task RunFileAsync(string scratchRoot)
     {
         string root = Path.Combine(scratchRoot, "recipe-operations-" + Guid.NewGuid().ToString("N"));
@@ -91,6 +108,8 @@ internal static class RecipeOperationChecks
         var inspection = new FileRecipeOperationStore(root);
         if (!await inspection.IsPendingAsync(identity) || !await inspection.IsPendingAsync(identity))
             throw new Exception("Read-only inspection cleared unresolved recovery state.");
+
+        await UnwrittenRecordAsync(Path.Combine(root, "unwritten"), identity);
 
         string processRoot = Path.Combine(root, "processes");
         Directory.CreateDirectory(processRoot);

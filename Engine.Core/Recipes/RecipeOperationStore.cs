@@ -139,6 +139,14 @@ public sealed class FileRecipeOperationStore(string directory) : IRecipeOperatio
     private const int MaximumRecordBytes = 16_384;
     private readonly string root = Path.GetFullPath(directory);
 
+    /// <summary>Puts a new record on the disk. The checks replace it to play a full disk.</summary>
+    internal Func<FileStream, byte[], CancellationToken, Task> WriteRecord { get; init; } = async (stream, bytes, token) =>
+    {
+        await stream.WriteAsync(bytes, token).ConfigureAwait(false);
+        await stream.FlushAsync(token).ConfigureAwait(false);
+        stream.Flush(true);
+    };
+
     public static FileRecipeOperationStore ForCurrentUser()
     {
         // Without DoNotVerify a missing folder comes back as an empty text, and the records would land wherever the program was started.
@@ -241,19 +249,25 @@ public sealed class FileRecipeOperationStore(string directory) : IRecipeOperatio
         FileStream gate;
         try { gate = new FileStream(Path.Combine(root, identity.Key + ".lock"), FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None); }
         catch (IOException) { return null; }
+        bool created = false;
         try
         {
             if (File.Exists(pending)) { gate.Dispose(); return null; }
             var prepared = DateTimeOffset.UtcNow;
             await using var stream = new FileStream(pending, FileMode.CreateNew, FileAccess.Write, FileShare.None,
                 4096, FileOptions.Asynchronous | FileOptions.WriteThrough);
+            created = true;
             byte[] bytes = JsonSerializer.SerializeToUtf8Bytes(new PreparedRecipeRecord(1, identity, prepared), RecipeRecordJson.Default.PreparedRecipeRecord);
-            await stream.WriteAsync(bytes, token).ConfigureAwait(false);
-            await stream.FlushAsync(token).ConfigureAwait(false);
-            stream.Flush(true);
+            await WriteRecord(stream, bytes, token).ConfigureAwait(false);
             return new Lease(gate, pending, identity, prepared);
         }
-        catch { gate.Dispose(); throw; }
+        catch
+        {
+            // Nothing has started, so what was written of the record must not block the next try. The first error is the one that counts.
+            if (created) try { File.Delete(pending); } catch (Exception error) when (error is IOException or UnauthorizedAccessException) { }
+            gate.Dispose();
+            throw;
+        }
     }
 
     public async Task<IRecipeRestartRecovery?> TryOpenRestartRecoveryAsync(RecipeOperationIdentity identity, CancellationToken token = default)
