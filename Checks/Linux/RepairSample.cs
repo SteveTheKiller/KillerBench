@@ -46,6 +46,19 @@ internal sealed class RepairSample(string scratch, string id, string? option = n
         LinuxSample.Require(Open.Count == 0, id + " can be closed after a look.");
     }
 
+    /// <summary>The tool did a part and ended with an error. The answer names the cause without claiming that nothing was changed, and the repair can run again.</summary>
+    public async Task PartlyAsync(RecordedLinux person, RecordedLinux root, string change, string says)
+    {
+        foreach (int run in new[] { 1, 2 })
+        {
+            var answer = await RepairAsync(person, root);
+            string detail = answer.Text + answer.Repair?.Detail;
+            LinuxSample.Require(answer.Repair is { Outcome: RecipeRunOutcome.NeedsAttention, Uncertain: false } && detail.Contains(says, StringComparison.Ordinal), id + " names what got in the way: " + answer.Repair?.Outcome + " " + detail);
+            LinuxSample.Require(!detail.Contains("didn't start", StringComparison.Ordinal) && !detail.Contains("No change was made", StringComparison.Ordinal), id + " doesn't claim that nothing was changed: " + detail);
+            LinuxSample.Require(Open.Count == 0 && root.Asked.Count(command => command == change) == run, id + " can run again.");
+        }
+    }
+
     /// <summary>The repair isn't offered here.</summary>
     public async Task NothingAsync(RecordedLinux person, RecipeRunOutcome outcome, string why)
     {

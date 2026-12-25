@@ -84,7 +84,7 @@ public sealed class RecipeRunner(PrimitiveLibrary library, IRecipeJournal journa
         ActionResult? dispatchedAction = null;
         bool dispatchAttempted = false;
         IRecipeOperationLease? operation = null;
-        bool verifiedOperation = false;
+        bool verifiedOperation = false, repeatable = false;
         RecipeRunResult? computed = null;
         try { computed = await RunCoreAsync().ConfigureAwait(false); }
         finally
@@ -93,7 +93,7 @@ public sealed class RecipeRunner(PrimitiveLibrary library, IRecipeJournal journa
             {
                 try
                 {
-                    if (!dispatchAttempted || dispatchedAction is { Dispatched: false } || verifiedOperation)
+                    if (!dispatchAttempted || dispatchedAction is { Dispatched: false } || verifiedOperation || repeatable)
                         await operation.CompleteAsync(CancellationToken.None).ConfigureAwait(false);
                 }
                 // The record staying pending is the safe direction; it must not replace the outcome already computed.
@@ -274,9 +274,11 @@ public sealed class RecipeRunner(PrimitiveLibrary library, IRecipeJournal journa
                     return Result(RecipeRunOutcome.Blocked, Sentences(actionResult.Error is { } reason ? (Phrase)$"The repair didn't start: {Phrase.From(reason)}" : (Phrase)$"The repair didn't start: nothing says why.", NoChange), actionResult);
                 if (actionResult.TimedOut)
                     return Result(RecipeRunOutcome.Unknown, $"The repair took too long and may still be changing something, so its result wasn't checked.", actionResult, uncertain: true);
+                // Doing it again does no harm, so its record doesn't have to wait for somebody to look at it.
+                repeatable = actionResult is { Succeeded: false, Repeatable: true };
                 if (!actionResult.Succeeded)
-                    return Result(RecipeRunOutcome.Unknown, Sentences($"The repair reported an error, so it isn't certain what it changed. Look at the current state before you try again.",
-                        actionResult.Error is { } wrong ? (Phrase)$"The error: {Phrase.From(wrong)}" : (Phrase)$"Nothing says what went wrong."), actionResult, uncertain: true);
+                    return Result(repeatable ? RecipeRunOutcome.NeedsAttention : RecipeRunOutcome.Unknown, Sentences($"The repair reported an error, so it isn't certain what it changed. Look at the current state before you try again.",
+                        actionResult.Error is { } wrong ? (Phrase)$"The error: {Phrase.From(wrong)}" : (Phrase)$"Nothing says what went wrong."), actionResult, uncertain: !repeatable);
                 if (actionResult.RestartRequired)
                 {
                     // The barrier stays; recording the boot is what lets a run after the restart verify instead of staying blocked.

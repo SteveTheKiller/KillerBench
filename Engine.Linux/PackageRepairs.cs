@@ -122,12 +122,13 @@ internal static class PackageRepairs
     }
 
     // Each of them ends with an error when one source doesn't answer. dnf would leave out those that may be missing, and Fedora's may.
+    // The other sources can have new lists by then, so the error doesn't mean that nothing was changed.
     private static ToolCall Refresh(ILinuxSystem system, string nothing) => PackageManager.Of(system) switch
     {
         PackageKind.Dnf => Rpm.Dnf("--refresh", "--setopt=*.skip_if_unavailable=0", "makecache"),
         PackageKind.Zypper => Rpm.Zypper("refresh"),
         _ => Apt.Change("apt-get", "update", "--error-on=any")
-    };
+    } with { Untouched = null, Repeatable = true };
 
     private static ToolCall Clean(ILinuxSystem system, string nothing) => PackageManager.Of(system) switch
     {

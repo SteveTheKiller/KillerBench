@@ -27,7 +27,7 @@ internal sealed record RepairRun(LinuxRepair Repair, IReadOnlyDictionary<string,
     public RepairEnd End => Fixing ? Answer switch
     {
         { Reply.Repair: { } done } => done.Outcome == RecipeRunOutcome.Repaired ? RepairEnd.Repaired : done.OpenBefore ? RepairEnd.OpenBefore : done.Outcome == RecipeRunOutcome.RestartRequired ? RepairEnd.Restart
-            : done.Uncertain ? RepairEnd.Unproven : done.Outcome == RecipeRunOutcome.Clear ? RepairEnd.Nothing : RepairEnd.NotDone,
+            : done.Uncertain ? RepairEnd.Unproven : done.Outcome == RecipeRunOutcome.Clear ? RepairEnd.Nothing : done.Outcome == RecipeRunOutcome.NeedsAttention ? RepairEnd.NotHere : RepairEnd.NotDone,
         { Kind: HelperEnd.GoesOn or HelperEnd.Lost } => RepairEnd.Unproven,
         _ => RepairEnd.NotDone
     } : Preview switch
@@ -40,7 +40,7 @@ internal sealed record RepairRun(LinuxRepair Repair, IReadOnlyDictionary<string,
     };
 
     /// <summary>True as soon as something may be different, also when nobody knows how it ended.</summary>
-    public bool Changed => End is RepairEnd.Repaired or RepairEnd.Restart or RepairEnd.Unproven;
+    public bool Changed => End is RepairEnd.Repaired or RepairEnd.Restart or RepairEnd.Unproven || Fixing && End == RepairEnd.NotHere;
 
     /// <summary>True while its record waits for somebody to look at it.</summary>
     public bool IsOpen => End is RepairEnd.Unproven or RepairEnd.OpenBefore or RepairEnd.Restart;

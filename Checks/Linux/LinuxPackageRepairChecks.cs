@@ -109,9 +109,8 @@ internal static class LinuxPackageRepairChecks
         await desk.RepairedAsync(Old(false), Old(true).Change(Refresh, computer => computer.Fact(Stamp, Days(0))), Refresh);
         await desk.UnprovenAsync(Old(false), Old(true).Change(Refresh, computer => computer.Fact(Stamp, Days(1))), "1 day");
         await desk.NothingAsync(Apt(false).Fact(Stamp, Days(2)), RecipeRunOutcome.Clear, "New lists are left alone.");
-        // One dead source is enough. It is named, and the repair can be tried again after the person has taken it out.
-        var dead = await desk.RepairAsync(Old(false), Old(true).Change(Refresh, _ => { }, 100, "E: Failed to fetch http://ppa.example/dists/trixie/InRelease  Could not resolve 'ppa.example'\nE: Some index files failed to download. They have been ignored, or old ones used instead.\n"));
-        LinuxSample.Require(dead.Repair is { Outcome: RecipeRunOutcome.Blocked } && dead.Repair.Detail.Contains("ppa.example", StringComparison.Ordinal) && desk.Open.Count == 0, "The source that doesn't answer is named: " + dead.Repair?.Detail);
+        // One dead source is enough, and the other sources have new lists then. It is named, and the repair can be tried again after the person has taken it out.
+        await desk.PartlyAsync(Old(false), Old(true).Change(Refresh, _ => { }, 100, "E: Failed to fetch http://ppa.example/dists/trixie/InRelease  Could not resolve 'ppa.example'\nE: Some index files failed to download. They have been ignored, or old ones used instead.\n"), Refresh, "ppa.example");
     }
 
     private static async Task DownloadsAsync(string scratch)

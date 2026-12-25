@@ -177,7 +177,7 @@ internal sealed class LinuxAction(LinuxRepair repair, IReadOnlyList<PrimitivePar
             var answer = await system.RunAsync(change, token).ConfigureAwait(false);
             bool worked = change.Works.Contains(answer.ExitCode);
             if (!worked && change.Untouched?.Invoke(answer) == true) throw new ToolNotStartedException(change.Failure(answer));
-            return new(true, worked, answer.Output, worked ? null : change.Failure(answer));
+            return new(true, worked, answer.Output, worked ? null : change.Failure(answer)) { Repeatable = change.Repeatable };
         }
         catch (IncompleteException error) when (!error.Started) { throw new ToolNotStartedException(error.Message, error); }
         catch (IncompleteException error) { return new(true, false, "", error.Message); }

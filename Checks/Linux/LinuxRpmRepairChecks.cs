@@ -222,8 +222,7 @@ internal static class LinuxRpmRepairChecks
             await desk.RepairedAsync(Old(false), Old(true).Change(refresh, system => system.Fact(lists, Days(0))), refresh);
             await desk.UnprovenAsync(Old(false), Old(true).Change(refresh, _ => { }), "40 days");
             await desk.NothingAsync(computer(false).Fact(lists, Days(2)), RecipeRunOutcome.Clear, "New lists are left alone.");
-            var answer = await desk.RepairAsync(Old(false), Old(true).Change(refresh, _ => { }, exit, dead));
-            LinuxSample.Require(answer.Repair is { Outcome: RecipeRunOutcome.Blocked } && answer.Repair.Detail.Contains("dead", StringComparison.Ordinal) && desk.Open.Count == 0, "The source that doesn't answer is named: " + answer.Repair?.Outcome + " " + answer.Repair?.Detail);
+            await desk.PartlyAsync(Old(false), Old(true).Change(refresh, _ => { }, exit, dead), refresh, "dead");
         }
 
         // dnf downloads for minutes before it takes the lock of rpm. Its own lock says so earlier.

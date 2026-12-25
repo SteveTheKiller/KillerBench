@@ -53,6 +53,8 @@ public sealed record ToolCall(string Tool, params string[] Arguments)
     public IReadOnlyList<int> Works { get; init; } = [0];
     /// <summary>True for an answer which says that a tool that changes something stopped before it did anything.</summary>
     public Func<ToolText, bool>? Untouched { get; init; }
+    /// <summary>True for a tool that changes something and can do a part of it before it fails, without any harm in doing it again.</summary>
+    public bool Repeatable { get; init; }
 
     /// <summary>Hands the answer on, or says why it can't be used.</summary>
     public ToolText Accept(ToolText answer)

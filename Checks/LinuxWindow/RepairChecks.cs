@@ -25,6 +25,8 @@ internal static class RepairChecks
             await OwnAsync(real, Path.Combine(folder, "own"));
             await SystemRecordsAsync(real, Path.Combine(folder, "records"));
             await OwnRecordsAsync(real, Path.Combine(folder, "own-records"));
+            // Leaves a problem in its area, so it comes last.
+            await PartlyAsync(real, Path.Combine(folder, "partly"));
         }
         finally
         {
@@ -270,6 +272,26 @@ internal static class RepairChecks
         Contains(real.Named<TextBlock>("CoverageLabel").Text ?? "", " Repairs run: 0 ", "the line at the bottom while the record is open");
         real.Click(In(real, Records));
         Same(2, real.Named<ListBox>("WorkspaceNavigation").SelectedIndex, "the page with the unfinished repairs");
+    }
+
+    // One source of packages doesn't answer. The others have new lists then, so nobody may read that nothing was changed.
+    private static async Task PartlyAsync(RealWindow real, string folder)
+    {
+        const string Title = "Refresh the package lists", Refresh = "apt-get update --error-on=any";
+        static RecordedLinux Old(bool root) => LinuxPackageRepairChecks.Apt(root).Fact("/var/lib/apt/lists/partial", new(0, 0, new DateTimeOffset(2026, 11, 13, 18, 0, 0, TimeSpan.Zero)));
+        Behind(Person(Old(false)), Old(true).Change(Refresh, _ => { }, 100, "E: Failed to fetch http://ppa.example/dists/trixie/InRelease  Could not resolve 'ppa.example'\n"), folder);
+        await CheckAsync(real, "Updates", "Package lists");
+        real.Click(In(real, Title));
+        await Shows(real, "Repair available");
+        real.Click(In(real, "Fix it"));
+        real.Click(In(real, "Fix now"));
+        await real.Until(() => Texts(real).Contains("ppa.example", StringComparison.Ordinal), "the source that doesn't answer");
+        string shown = Texts(real);
+        True(!shown.Contains("Nothing was changed", StringComparison.OrdinalIgnoreCase), "a repair that did a part doesn't claim that nothing was changed: " + shown);
+        Contains(shown, "1 problem found", "the headline of a repair that did a part");
+        Contains(real.Named<TextBlock>("CoverageLabel").Text ?? "", " Repairs run: 1 ", "the line at the bottom after a part");
+        True(!Shown(real, "Unfinished repairs"), "its record doesn't wait for anybody");
+        real.Shoot("r12-partly");
     }
 
     // Here even looking takes root. No click asks for the password without saying so first, and the check that reads every file doesn't run again by itself.

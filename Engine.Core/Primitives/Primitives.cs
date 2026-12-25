@@ -34,6 +34,8 @@ public sealed record ActionResult(bool Dispatched, bool Succeeded, string Raw, s
     public IReadOnlyDictionary<string, string> RecoveryParameters { get; init; } = new Dictionary<string, string>();
     public bool RestartRequired { get; init; }
     public bool TimedOut { get; init; }
+    /// <summary>True when a failed action may have done a part of its work and there is no harm in doing it again.</summary>
+    public bool Repeatable { get; init; }
 }
 
 /// <summary>Describes one parameter a primitive accepts, for validation before any execution.</summary>
