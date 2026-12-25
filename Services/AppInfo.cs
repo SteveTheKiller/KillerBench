@@ -25,7 +25,7 @@ internal static class AppInfo
     /// <summary>Certificate subject fragment that unlocks the alias line on the About card. The
     /// subject is a legal name, so the card ties it back to the publicly known alias. A build signed
     /// by anyone else must not claim that alias, and an unsigned build has no subject. The same
-    /// check decides whether a downloaded update is Steve's package.</summary>
+    /// check decides whether a downloaded update is signed by the same publisher.</summary>
     internal const string SignerName = "Stephen Riley";
 
     /// <summary>The alias shown when the signature verifies and the subject matches.</summary>
