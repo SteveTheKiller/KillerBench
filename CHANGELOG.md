@@ -27,6 +27,7 @@
 - On the Light theme, yellow and orange text gets its gray outline as soon as the theme is chosen, instead of staying pale, and the links in About have it too.
 - In the F1 shortcuts, a key such as Ctrl+Shift+Plus stays on one line, instead of breaking after a plus sign.
 - The violet shortcut group is lighter in most dark themes, where it was hard to read. The red of delete buttons, errors and a card's X is lighter there too, and darker in Light and 98SE.
+- The window has the raised frame of Windows 98 in the 98SE theme, as the dialogs have, instead of ending without an edge.
 - In Trash Polka, the footer and the buttons keep their part of the picture when the window is resized or a page scrolls.
 - The Trash Polka theme's name is translated in every language, and so are the other theme names in Hindi, Indonesian and Persian and the Home tab in Korean and Swedish.
 
