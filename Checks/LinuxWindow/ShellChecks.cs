@@ -116,6 +116,20 @@ internal static class ShellChecks
         var corner = grip.TranslatePoint(new Rect(grip.Bounds.Size).Center, window) ?? default;
         True(window.InputHitTest(corner) is Visual hit && (hit == grip || grip.IsVisualAncestorOf(hit)), "the dots in the corner can be grabbed");
         True(grip.Cursor is not null, "the pointer over the dots says that they size the window");
+        // Every edge sizes the window, as on Windows, also where the title bar is. A pointer that shows it is what the drag starts from.
+        double wide = window.Bounds.Width, high = window.Bounds.Height;
+        foreach (var (where, at, cursor) in new[]
+        {
+            ("right", new Point(wide - 3, high / 2), KillerFamily.Compat.Cursors.SizeWE), ("left", new Point(2, high / 2), KillerFamily.Compat.Cursors.SizeWE),
+            ("top", new Point(wide / 2, 2), KillerFamily.Compat.Cursors.SizeNS), ("bottom", new Point(wide / 2, high - 3), KillerFamily.Compat.Cursors.SizeNS),
+            ("top left", new Point(2, 2), KillerFamily.Compat.Cursors.SizeNWSE), ("bottom left", new Point(2, high - 3), KillerFamily.Compat.Cursors.SizeNESW)
+        })
+        {
+            Avalonia.Headless.HeadlessWindowExtensions.MouseMove(window, at);
+            True(window.Cursor == cursor, "the pointer shows that the " + where + " edge sizes the window");
+        }
+        Avalonia.Headless.HeadlessWindowExtensions.MouseMove(window, new Point(wide / 2, high / 2));
+        True(!window.IsSet(Avalonia.Input.InputElement.CursorProperty), "the pointer is an ordinary one again inside");
         window.WindowState = WindowState.Maximized; real.Settle();
         corner = grip.TranslatePoint(new Rect(grip.Bounds.Size).Center, window) ?? default;
         True(grip.IsEffectivelyVisible && window.InputHitTest(corner) is Visual behind && behind != grip && !grip.IsVisualAncestorOf(behind), "the corner of a window that fills the screen can't be pulled");

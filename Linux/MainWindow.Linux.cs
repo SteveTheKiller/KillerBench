@@ -55,6 +55,8 @@ public partial class MainWindow : Window
         using (var icon = Avalonia.Platform.AssetLoader.Open(new Uri("avares://KillerBench/Assets/AppIcon.ico"))) Icon = new WindowIcon(icon);
         CaptionBar.Background ??= Brushes.Transparent;   // so its empty parts take the pointer
         InitializeSystemMenu();
+        // The edges size the window, as wide as in MainWindow.xaml, whose own line for it isn't translated.
+        System.Windows.Shell.WindowChrome.SetWindowChrome(this, new System.Windows.Shell.WindowChrome { ResizeBorderThickness = new Thickness(6) });
         SourceInitialized += (_, _) => KillerFamily.Windowing.WorkAreaFit.Fit(this);
     }
 
