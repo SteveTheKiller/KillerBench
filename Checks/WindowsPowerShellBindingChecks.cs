@@ -1,12 +1,20 @@
+using System.Text.RegularExpressions;
 using KillerBench.Engine.Core.Primitives;
 using KillerBench.Engine.Windows.Primitives;
 
 internal static class WindowsPowerShellBindingChecks
 {
+    // What Windows calls an adapter in some of its languages.
+    private static readonly string[] AdapterNames = ["Ethernet", "Ethernet 2", "Ethernet (Lab)", "Ethernet #2", "Connexion au réseau local", "Беспроводная сеть", "以太网 2", "イーサネット", "이더넷", "إيثرنت", "वाई-फ़ाई", "اتصال شبکه‌ی محلی"];
+
     internal static async Task RunAsync()
     {
         await WindowsReviewRegressionChecks.AppxIdentityAsync();
-        string[] identities = ["Ethernet", "Ethernet 2", "Ethernet (Lab)", "Ethernet #2", @"PCI\VEN_1234&DEV_5678\1", "Adapter';throw 'CODE_EXECUTED", "Adapter$(throw 'CODE_EXECUTED')"];
+        foreach (string name in AdapterNames)
+            if (!Allowed(name)) throw new Exception("An adapter can't be named " + name);
+        foreach (string name in new[] { "", " Ethernet", "A|B", "A\nB", "A'B", "A\"B", "A$B", "A`B", "A;B", "A*", "A\u202EB", "A\u2019B" })
+            if (Allowed(name)) throw new Exception("An adapter can be named " + name);
+        string[] identities = [.. AdapterNames, @"PCI\VEN_1234&DEV_5678\1", "Adapter';throw 'CODE_EXECUTED", "Adapter$(throw 'CODE_EXECUTED')"];
         foreach (string identity in identities)
         {
             var result = await WindowsNetAdapterPrimitives.RunAsync(
@@ -20,7 +28,7 @@ internal static class WindowsPowerShellBindingChecks
         var noArguments = await WindowsNetAdapterPrimitives.RunAsync("'NoArguments'", CancellationToken.None);
         if (noArguments.ExitCode != 0 || noArguments.Output.Trim() != "NoArguments") throw new Exception("Argument-free PowerShell command changed.");
 
-        foreach (string name in identities.Take(4))
+        foreach (string name in new[] { "Ethernet", "Ethernet 2", "Ethernet (Lab)", "Ethernet #2", "Беспроводная сеть", "以太网 2" })
         {
             string prefix = "$selected='" + name + "';" +
                 "function Get-NetAdapter { param($Name,[switch]$Physical,$ErrorAction) [pscustomobject]@{Count=1;Name=$Name;InterfaceGuid='11111111-1111-1111-1111-111111111111';AdminStatus='Down'} };" +
@@ -50,4 +58,6 @@ internal static class WindowsPowerShellBindingChecks
         }
         Console.WriteLine("PASS: mismatched returned adapter identities refused before substituted mutation.");
     }
+
+    private static bool Allowed(string name) => Regex.IsMatch(name, "^(?:" + WindowsNetAdapterPrimitives.AdapterNamePattern + @")\z");
 }

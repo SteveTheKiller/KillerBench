@@ -11,6 +11,7 @@
 - A check that was stopped before its end no longer says that everything checked out, and its area on Home isn't shown as clear.
 - A repair that needs a restart, such as the memory test, is checked after Windows has started again, instead of asking for a restart forever. That includes repairs started with an older version.
 - Setting a network adapter's MTU works on an adapter whose settings were never changed before, instead of failing halfway.
+- Names with umlauts, accents or another alphabet, such as those of devices, printers and apps, are shown as Windows has them, instead of with wrong characters. A network adapter with such a name can be checked and repaired too.
 - The technical details of a report show the time on your clock, instead of UTC without saying so.
 - Pictures show their thumbnails in the file dialog's icon view again, instead of a plain icon. They are sharp on scaled displays, phone photos stand upright, and a picture that is only online isn't downloaded just to show it.
 - A long name in the file dialog ends in "..." beside the last letter shown, in every language and every list, and keeps its beginning. In icon view it gets two lines.

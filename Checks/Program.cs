@@ -358,6 +358,11 @@ internal static class Program
                 WindowsTruncatedEvidenceChecks.Run();
                 return 0;
             }
+            if (args is ["--only", "native-tool"])
+            {
+                NativeToolChecks.RunAsync().GetAwaiter().GetResult();
+                return 0;
+            }
             if (args is ["--only", "powershell-binding"])
             {
                 WindowsPowerShellBindingChecks.RunAsync().GetAwaiter().GetResult();

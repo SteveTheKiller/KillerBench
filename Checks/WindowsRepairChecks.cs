@@ -57,6 +57,8 @@ internal static class WindowsRepairChecks
     {
         await List("network.adapter-enable", [("netadapter.disabled-physical", "Ethernet|Up|Up\nWi-Fi|Disabled|Down")],
             "Healthy Ethernet: The adapter is on. | Problem Wi-Fi: The adapter is turned off.", "Wi-Fi {adapter=Wi-Fi}").ConfigureAwait(false);
+        await List("network.adapter-enable", [("netadapter.disabled-physical", "이더넷|Up|Up\nБеспроводная сеть|Disabled|Down")],
+            "Healthy 이더넷: The adapter is on. | Problem Беспроводная сеть: The adapter is turned off.", "Беспроводная сеть {adapter=Беспроводная сеть}").ConfigureAwait(false);
         await List("network.wifi-power-saving", [("list.wireless", "WLAN|Enabled|Intel Wi-Fi 6E\nWi-Fi 2|Unreadable|USB adapter")],
             "Problem WLAN: Windows may turn this adapter off to save power, and then the connection drops after a pause or after sleep. | Incomplete Wi-Fi 2: The power saving of this adapter couldn't be read.", "WLAN {adapter=WLAN}").ConfigureAwait(false);
         await List("network.wifi-power-saving", [("list.wireless", "")], "Information Stop Wi-Fi from saving power: This computer has no wireless adapter that is switched on.", "").ConfigureAwait(false);

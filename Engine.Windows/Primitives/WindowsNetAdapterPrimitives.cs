@@ -9,7 +9,8 @@ namespace KillerBench.Engine.Windows.Primitives;
 /// <summary>Shared helpers for network adapter primitives. Adapter names come from Get-NetAdapter and are validated before use.</summary>
 public static class WindowsNetAdapterPrimitives
 {
-    public const string AdapterNamePattern = @"[A-Za-z0-9][A-Za-z0-9 ()#._-]{0,127}";
+    // Windows names adapters in its own language, and Persian and Hindi words can hold the two invisible joiners.
+    public const string AdapterNamePattern = @"[\p{L}\p{N}][\p{L}\p{M}\p{N}\u200C\u200D ()#._-]{0,127}";
     public static readonly PrimitiveParameter NameParameter = new("name", true, "Exact adapter name as Get-NetAdapter reports it") { Pattern = AdapterNamePattern };
 
     /// <summary>Runs a trusted PowerShell script with positional arguments transported as encoded data.</summary>
