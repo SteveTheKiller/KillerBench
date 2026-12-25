@@ -2,7 +2,7 @@
 
 ## [2.0.0] - Unreleased
 
-2.0.0 turns the sidebar into tabs that join the page, fixes pictures and long names in the file dialog, and adds Undo and Redo to the text box menu.
+2.0.0 brings KillerBench to Linux, finds and repairs everyday problems from the search box, and explains its checks and repairs in plain words in every language.
 
 ### Fixed
 
@@ -13,30 +13,23 @@
 - Setting a network adapter's MTU works on an adapter whose settings were never changed before, instead of failing halfway.
 - Names with umlauts, accents or another alphabet, such as those of devices, printers and apps, are shown as Windows has them, instead of with wrong characters. A network adapter with such a name can be checked and repaired too.
 - The technical details of a report show the time on your clock, instead of UTC without saying so.
+- A screen reader says which page is open in the sidebar, instead of calling Diagnostics selected on Home and History.
+- A fast spin of the mouse wheel scrolls pages and dialogs the whole way, instead of losing turns while KillerBench is busy, and each turn moves them further.
+- Words typed in the title bar's search box stand beside its icon and are no longer cut off, and its hint can be read to the end in every language, also in a small window.
 - Pictures show their thumbnails in the file dialog's icon view again, instead of a plain icon. They are sharp on scaled displays, phone photos stand upright, and a picture that is only online isn't downloaded just to show it.
 - A long name in the file dialog ends in "..." beside the last letter shown, in every language and every list, and keeps its beginning. In icon view it gets two lines.
-- A fast spin of the mouse wheel scrolls pages and dialogs the whole way, instead of losing turns while KillerBench is busy, and each turn moves them further.
+- In right-to-left languages, the picture of the PC no longer has mirrored labels, a line too long for the top of a card starts at its beginning, and shortcuts, drive names and the author's name in About keep their brackets, colons and quotes in place.
 - The theme and language menus open in the page beside the sidebar, instead of on top of it.
-- The heading over the Windows Update database recovery options is in the accent color, instead of black that can't be read on a dark theme.
-- A screen reader says which page is open in the sidebar, instead of calling Diagnostics selected on Home and History.
-- A line too long for the top of a card starts at its beginning in right-to-left languages. Shortcuts on a card's tiles, drive names in the file dialog's folders and the author's name in About keep their brackets, colons and quotes in place.
-- Words typed in the title bar's search box stand beside its icon and are no longer cut off, and its hint can be read to the end in every language, also in a small window.
-- The pictures in the title bar's search results have the color of the row's text, so the selected one can be seen in every theme.
-- History has the clock from its tab beside its heading, instead of the picture for Diagnostics.
-- The labels and the shield's check mark on the picture of the PC are no longer mirrored in right-to-left languages, and in Hebrew the ring beside it has the percent sign on the right of the number.
-- Chinese, Japanese and Korean characters in titles and headings match the size of the Latin letters beside them.
-- On the Light theme, yellow and orange text gets its gray outline as soon as the theme is chosen, instead of staying pale, and the links in About have it too.
-- In the F1 shortcuts, a key such as Ctrl+Shift+Plus stays on one line, instead of breaking after a plus sign.
-- The violet shortcut group is lighter in most dark themes, where it was hard to read. The red of delete buttons, errors and a card's X is lighter there too, and darker in Light and 98SE.
-- The window has the raised frame of Windows 98 in the 98SE theme, as the dialogs have, instead of ending without an edge.
-- In Trash Polka, the footer and the buttons keep their part of the picture when the window is resized or a page scrolls.
+- Text and pictures that were hard to see are clear in every theme: the heading over the Windows Update database recovery options, the selected search result's picture, the violet shortcut group, and the red of delete buttons and errors. Yellow and orange text in Light has its gray outline from the start.
 - The Trash Polka theme's name is translated in every language, and so are the other theme names in Hindi, Indonesian and Persian and the Home tab in Korean and Swedish.
+- Chinese, Japanese and Korean characters in titles and headings match the size of the Latin letters beside them, and a key such as Ctrl+Shift+Plus stays on one line in the F1 shortcuts.
+- History has the clock from its tab beside its heading, instead of the picture for Diagnostics.
+- The window has the raised frame of Windows 98 in the 98SE theme, as the dialogs have, instead of ending without an edge. In Trash Polka, the footer and the buttons keep their part of the picture when the window is resized or a page scrolls.
 
 ### Changed
 
-- The names and descriptions of all checks, repairs and Windows services are in every language, and the search finds them by those words too. What a check finds is still written in English.
-- How a check or a repair ended, what to do next and the tip on each option are in everyday words and in every language. A saved report is in the language of the window too.
-- What a repair will do is said in everyday words before you confirm it, with what can go wrong, instead of in terms only a developer knows. The same goes for what a check says about a Windows service, and for many names: Clear the print spool is now Delete all waiting print jobs.
+- What a repair will do is said in everyday words before you confirm it, with what can go wrong, instead of in terms only a developer knows. The same goes for how it ended, what to do next, and many names: Clear the print spool is now Delete all waiting print jobs.
+- Checks, repairs, Windows services, option tips and saved reports are in the language of the window, and the search finds checks and repairs by those words too. What a check finds on Windows is still written in English.
 - Every page uses its whole pane, instead of leaving most of it empty. A check says what it looks at and what it can fix, an area says what each of its checks is for, and checks, problems, repairs, reports and History lead on to what fits.
 - A check's name is the heading of its page, with its area under it, instead of the area's name on every page.
 - Home, the areas and History are tabs down the left, and the open one runs into its page like the tabs along the top, instead of a filled button. The activity log opens beside the app buttons, under the tabs.
@@ -49,8 +42,11 @@
 
 ### Added
 
-- The search in the title bar finds 82 everyday problems, such as a printer that is offline or Wi-Fi that keeps dropping. Each one opens in its own tab, checks what can cause it, and offers a repair when one fits.
-- 17 repairs that only the command line had are in the window, each in its area: emptying the whole print queue, giving a drive its letter, enabling a network adapter, leaving a stuck Safe Mode and more. Each one looks first and changes only what you confirm.
+- KillerBench for Linux, with the same window and a command line. 46 checks look at packages, services, disks, startup, the network, devices and signing in, 24 everyday problems can be searched for, and 25 repairs show what they will change before you confirm them.
+- On Linux it comes as a .deb, an .rpm, an AppImage and a .tar.gz, for 64-bit PCs. Repairs that need an administrator ask for your password and come with the .deb and the .rpm. A repair is offered on the systems it was tested on, and everywhere else KillerBench shows the command.
+- On Linux, KillerBench checks for a new release as on Windows. The AppImage updates itself, taking only releases signed with the Killer Tools package key, a .deb or .rpm gives the command that updates it, and the .tar.gz opens the release page.
+- The search in the title bar finds 82 everyday problems on Windows, such as a printer that is offline or Wi-Fi that keeps dropping. Each one opens in its own tab, checks what can cause it, and offers a repair when one fits.
+- On Windows, 17 repairs that only the command line had are in the window, each in its area: emptying the whole print queue, giving a drive its letter, enabling a network adapter, leaving a stuck Safe Mode and more. Each one looks first and changes only what you confirm.
 - A repair that was cut off stands at the top of History, also when it was started on the command line. You can look at it again without repairing anything, and close its record so the same repair can run again.
 
 ## [1.2.1] - 2026-12-19
