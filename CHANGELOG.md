@@ -41,6 +41,7 @@
 - A check's name is the heading of its page, with its area under it, instead of the area's name on every page.
 - Home, the areas and History are tabs down the left, and the open one runs into its page like the tabs along the top, instead of a filled button. The activity log opens beside the app buttons, under the tabs.
 - The file dialog shows Killer icons for folders, drives and common file types, drawn in pixels in the 98SE theme. A switch in the theme menu brings back your system's own.
+- The Session sources card has four tiles in two rows. Workflows and Repairs are gone, because all they did was close the report, and so is the pencil that rearranged the tiles.
 - Right-clicking a text box opens the same kind of card as the other menus, with Undo and Redo on it.
 - The ring around the control the keyboard is on is a solid line with thin black and white edges, instead of a dotted one, and a mouse click hides it. The 98SE theme keeps the dots.
 - Film Grain works in the 98SE theme too. It's on the white areas, such as the pages and the search box, and the gray surfaces stay clean.

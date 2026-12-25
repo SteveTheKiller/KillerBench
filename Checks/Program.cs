@@ -303,6 +303,8 @@ internal static class Program
             if (args is ["--only", "page-colors"]) return IsolatedDesktop.Run("--isolated-page-colors");
             if (args is ["--isolated-classic-frame"]) return ClassicFrameChecks.Run();
             if (args is ["--only", "classic-frame"]) return IsolatedDesktop.Run("--isolated-classic-frame");
+            if (args is ["--isolated-session-card"]) return SessionSourcesCardChecks.Run();
+            if (args is ["--only", "session-card"]) return IsolatedDesktop.Run("--isolated-session-card");
             if (args is ["--isolated-repair-pages"]) return RepairPageChecks.Run();
             if (args is ["--only", "repair-pages"]) return IsolatedDesktop.Run("--isolated-repair-pages");
             if (args is ["--isolated-open-repairs"]) return OpenRepairChecks.Run();
@@ -921,7 +923,7 @@ internal static class Program
                 "Browser extension inventory appears in Apps without repair controls");
             ((Expander)window.FindName("AdvancedTools")).IsExpanded = true;
             window.UpdateLayout();
-            KillerBench.Shell.MainWindow.FindCardTile(window.BuildSessionSourcesCard(), "Str_Advanced_Workflows").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            window.OnWorkflows(window, new RoutedEventArgs(Button.ClickEvent));
             var workflowChoices = (ComboBox)window.FindName("RepairChoice");
             var workflowPreview = (TextBox)window.FindName("RepairPreview");
             var workflowConsent = (CheckBox)window.FindName("RepairConsent");
@@ -2414,7 +2416,7 @@ internal static class Program
             var panel = new Border { Style = (Style)window.FindResource("Panel") };
             window.UpdateLayout();
             Require(ReferenceEquals(panel.BorderBrush, window.FindResource("PaneBorderBrush")), "Pane uses family border resource");
-            KillerBench.Shell.MainWindow.FindCardTile(window.BuildSessionSourcesCard(), "Str_Advanced_Repairs").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            window.OnRepairs(window, new RoutedEventArgs(Button.ClickEvent));
             Pump();
             Require(!((Button)window.FindName("RepairRun")).IsEnabled, "Repair requires explicit consent");
             Require(((TextBox)window.FindName("RepairPreview")).Text.Contains("TARGET: THIS PC") && ((TextBox)window.FindName("RepairPreview")).Text.Contains("/RestoreHealth"), "Repair preview names target and action");
@@ -2422,7 +2424,7 @@ internal static class Program
             ((ComboBox)window.FindName("RepairChoice")).SelectedIndex = 1;
             Require(((CheckBox)window.FindName("RepairConsent")).IsChecked == false, "Changing action clears consent");
             Capture(window, Path.Combine(scratch, "repairs.png"));
-            KillerBench.Shell.MainWindow.FindCardTile(window.BuildSessionSourcesCard(), "Str_Advanced_Workflows").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            window.OnWorkflows(window, new RoutedEventArgs(Button.ClickEvent));
             Pump();
             Require(((Button)window.FindName("RepairRun")).IsEnabled && ((ComboBox)window.FindName("RepairChoice")).Items.Count == Enum.GetValues<WorkflowKind>().Length, "All workflows support diagnosis without repair consent");
             var mainChoices = (ComboBox)window.FindName("MainWorkflow");

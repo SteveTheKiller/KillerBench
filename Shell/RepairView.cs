@@ -10,7 +10,7 @@ public partial class MainWindow
 {
     private bool repairRunning;
     private bool workflowMode;
-    private void OnWorkflows(object sender, RoutedEventArgs e)
+    internal void OnWorkflows(object sender, RoutedEventArgs e)
     {
         if (repairRunning) return;
         OnRepairs(sender, e);
@@ -24,7 +24,7 @@ public partial class MainWindow
         RepairRun.IsEnabled = true;
         RepairRun.SetResourceReference(ToolTipProperty, "Str_Repair_WorkflowTip");
     }
-    private void OnRepairs(object sender, RoutedEventArgs e)
+    internal void OnRepairs(object sender, RoutedEventArgs e)
     {
         if (repairRunning) return;
         ShowToolsWorkspace();

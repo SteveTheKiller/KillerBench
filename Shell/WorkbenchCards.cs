@@ -8,10 +8,10 @@ using KillerBench.Controls;
 
 namespace KillerBench.Shell;
 
-// The Session sources and Knowledge pack buttons open KillerUI tile cards (CardBuilder), three tiles
-// across with related tiles on their own row, built each time they open so every tile shows its
-// current state and its shortcut. None of these tiles runs a diagnostic or a repair: Workflows and
-// Repairs only open the Tools view, where a run still needs its own selection and consent.
+// The Session sources and Knowledge pack buttons open KillerUI tile cards (CardBuilder) with related
+// tiles on their own row, built each time they open so every tile shows its current state and its
+// shortcut. None of these tiles runs a diagnostic or a repair. Both are small cards, so they stay as
+// they are and have no pencil.
 public partial class MainWindow
 {
     private bool openCaptureEnabled = true;
@@ -42,26 +42,8 @@ public partial class MainWindow
         { Hint = CardBuilder.Tip(label, keys), Id = labelKey };
     }
 
-    /// <summary>The pencil edit mode for a big workbench card, its layout saved under Card.{card}.Layout. Locked
-    /// tiles always show; the rest move between the card and its Hidden drawer.</summary>
-    private static CardEdit WorkbenchCardEdit(string card, string[] locked, string[] hiddenByDefault) =>
-        new(() => KillerBench.Services.ThemeManager.GetSetting($"Card.{card}.Layout") is { Length: > 0 } saved ? saved : null,
-            value => KillerBench.Services.ThemeManager.SetSetting($"Card.{card}.Layout", value ?? ""))
-        {
-            Locked = tile => tile.Id is { } id && locked.Contains(id),
-            DefaultHidden = tile => tile.Id is { } id && hiddenByDefault.Contains(id),
-            EditTip = LocalizedText.Get("Str_Card_Edit"),
-            DoneTip = LocalizedText.Get("Str_Card_EditDone"),
-            ResetTip = LocalizedText.Get("Str_Card_EditReset"),
-            ResetLabel = LocalizedText.Get("Str_Card_EditResetShort"),
-            HiddenLabel = LocalizedText.Get("Str_Card_Hidden"),
-            HiddenHint = LocalizedText.Get("Str_Card_HiddenHint"),
-            LockedTip = LocalizedText.Get("Str_Card_AlwaysShown"),
-            MovedText = LocalizedText.Get("Str_Card_Moved"),
-        };
-
-    /// <summary>The Session sources card: open and save a capture, then the workflow journal and the
-    /// sample, then the two Tools views.</summary>
+    /// <summary>The Session sources card, two rows of two: open and save a capture, then a saved workflow and
+    /// the sample.</summary>
     internal ContextMenu BuildSessionSourcesCard()
     {
         var card = CardBuilder.Menu(300);
@@ -70,23 +52,15 @@ public partial class MainWindow
         RoutedEventArgs Args() => new(Button.ClickEvent, this);
         var capture = new[]
         {
-            WorkbenchTile("", "Str_OpenCapture", () => OnOpenCapture(this, Args()), OpenCaptureEnabled),
-            WorkbenchTile("", "Str_SaveCapture", () => OnSaveCapture(this, Args()), SaveCaptureEnabled),
+            WorkbenchTile("\ue8e5", "Str_OpenCapture", () => OnOpenCapture(this, Args()), OpenCaptureEnabled),
+            WorkbenchTile("\ue74e", "Str_SaveCapture", () => OnSaveCapture(this, Args()), SaveCaptureEnabled),
         };
         var session = new[]
         {
-            WorkbenchTile("", "Str_Advanced_OpenWorkflow", () => OnOpenWorkflowJournal(this, Args()), readCancellation is null),
-            WorkbenchTile("", "Str_Session_LoadSample", () => OnSample(this, Args()), readCancellation is null),
+            WorkbenchTile("\ue81c", "Str_Advanced_OpenWorkflow", () => OnOpenWorkflowJournal(this, Args()), readCancellation is null),
+            WorkbenchTile("\ue8a5", "Str_Session_LoadSample", () => OnSample(this, Args()), readCancellation is null),
         };
-        var tools = new[]
-        {
-            WorkbenchTile("", "Str_Advanced_Workflows", () => OnWorkflows(this, Args()), !repairRunning),
-            WorkbenchTile("", "Str_Advanced_Repairs", () => OnRepairs(this, Args()), !repairRunning),
-        };
-        // Customizable: Open capture and Save capture are the card's anchor and always show. Nothing starts in the
-        // Hidden drawer: Load sample has no other button in the window, and the rest are the card's everyday actions.
-        var edit = WorkbenchCardEdit("SessionSources", ["Str_OpenCapture", "Str_SaveCapture"], []);
-        card.Items.Add(CardBuilder.Slot(CardBuilder.TileGroups(card, title, new[] { capture, session, tools }, edit), new Thickness(0)));
+        card.Items.Add(CardBuilder.Slot(CardBuilder.TileGroups(card, title, new[] { capture, session }), new Thickness(0)));
         return card;
     }
 
@@ -101,9 +75,9 @@ public partial class MainWindow
         bool idle = readCancellation is null;
         var pack = new[]
         {
-            WorkbenchTile("", "Str_Knowledge_Lookup", () => OnKnowledgeLookup(KnowledgeSearchMode.Code, Args()), idle, "Str_Knowledge_LookupTile"),
-            WorkbenchTile("", "Str_Knowledge_Search", () => OnKnowledgeLookup(KnowledgeSearchMode.Text, Args()), idle, "Str_Knowledge_SearchTile"),
-            WorkbenchTile("", "Str_Knowledge_Compare", () => OnKnowledgeCompare(this, Args()), idle, "Str_Knowledge_CompareTile"),
+            WorkbenchTile("\ue82d", "Str_Knowledge_Lookup", () => OnKnowledgeLookup(KnowledgeSearchMode.Code, Args()), idle, "Str_Knowledge_LookupTile"),
+            WorkbenchTile("\ue721", "Str_Knowledge_Search", () => OnKnowledgeLookup(KnowledgeSearchMode.Text, Args()), idle, "Str_Knowledge_SearchTile"),
+            WorkbenchTile("\ue8ab", "Str_Knowledge_Compare", () => OnKnowledgeCompare(this, Args()), idle, "Str_Knowledge_CompareTile"),
         };
         card.Items.Add(CardBuilder.Slot(CardBuilder.TileGroups(card, title, new[] { pack }), new Thickness(0)));
         return card;
