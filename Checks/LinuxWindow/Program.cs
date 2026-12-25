@@ -11,6 +11,7 @@ using System.Diagnostics;
     ("deeper", RepairChecks.RunDeeperAsync),
     ("language", LanguageChecks.RunAsync),
     ("shell", ShellChecks.RunAsync),
+    ("wheel", WheelChecks.RunAsync),
     ("update", UpdateChecks.RunAsync),
     ("menu-entry", MenuEntryChecks.RunAsync),
 ];

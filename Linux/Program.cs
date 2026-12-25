@@ -34,6 +34,7 @@ public partial class App : Application
         if (OnWayland) KillerFamily.Accessibility.ScreenReader.StartOnWayland();
         Controls.AltDrag.Register();         // Alt+drag moves and Alt+right-drag sizes any window, as on Windows
         Controls.TextInputMenu.Register();   // the right-click card of every text box
+        KillerFamily.Controls.WheelNotch.Register();   // a notch of the wheel goes as far as on Windows
         // An AppImage copy updates itself from this release asset. build/package-linux.ps1 gives it that name.
         LinuxUpdate.AppImageAsset = "KillerBench-x86_64.AppImage";
         // What the desktop says about motion, its pointer and its icons, as Windows' settings do there.
