@@ -82,6 +82,15 @@ public partial class MainWindow
         footerLine = line;
     }
 
+    /// <summary>What a check says while it works. That is for the raw output, which is English, so another language gets the name of the check instead.</summary>
+    private void ReportWhileRunning(string line)
+    {
+        if (Services.EngineTexts.CanSay(line)) { Report(line); return; }
+        string name = runningWorkflowName ?? "";
+        string Running() => name + ": " + Controls.LocalizedText.Get("Str_Status_Running");
+        if (StatusLabel.Text != Running()) Report(Running);
+    }
+
     private void RefreshFooterLanguage()
     {
         if (footerLine is { } line) StatusLabel.Text = line();

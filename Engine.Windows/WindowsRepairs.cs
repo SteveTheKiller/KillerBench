@@ -79,7 +79,7 @@ public static class WindowsRepairs
         var started = DateTimeOffset.UtcNow;
         var watch = Stopwatch.StartNew();
         var reader = new Reader(desk, recipe, progress, token);
-        progress?.Report(recipe.Title + ": checking current state...");
+        progress?.Report((Phrase)$"{Phrase.From(recipe.Title)}: checking current state...");
         (IReadOnlyList<RepairTarget> found, string nothing) = ([], "");
         try { (found, nothing) = await list(reader).ConfigureAwait(false); }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { return Result(RecipeRunOutcome.Canceled, [Line(CheckStatus.Incomplete, (Phrase)$"Stopped. Nothing was changed.")]); }

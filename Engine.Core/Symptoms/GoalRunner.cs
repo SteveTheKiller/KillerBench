@@ -159,7 +159,6 @@ public sealed class GoalRunner(SymptomCatalog catalog, IReadOnlyList<RecipePack>
                         if (!recipes.TryGetValue(node.RecipeId ?? "", out var recipe))
                             return Report(GoalOutcome.Unresolved, "Recipe '" + node.RecipeId + "' is not loaded. The catalog and packs disagree.");
                         bool authorize = options.AuthorizeRepair && repairs < options.MaximumRepairs;
-                        options.Progress?.Report("Triage step " + index + ": " + recipe.Title);
                         var declared = recipe.Options.Select(option => option.Name).ToHashSet(StringComparer.Ordinal);
                         var supplied = options.RecipeOptions?.Where(pair => declared.Contains(pair.Key)).ToDictionary(pair => pair.Key, pair => pair.Value, StringComparer.Ordinal);
                         var result = await recipeRunner.RunAsync(recipe, new RecipeRunOptions

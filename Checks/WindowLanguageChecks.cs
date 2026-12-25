@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.IO;
 using System.Text;
 using System.Text.Json;
@@ -6,6 +7,7 @@ using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Xml.Linq;
+using KillerBench.Controls;
 using KillerBench.Engine.Core.Texts;
 using KillerBench.Engine.Workflows;
 using KillerBench.Services;
@@ -23,8 +25,8 @@ internal static partial class WindowLanguageChecks
     private static readonly string[] Names = ["Steve the Killer", "KillerBench", "killerbench.net", "Killer","Bench", "Windows", "Office / Microsoft 365", "Microsoft 365", "Microsoft Project", "Microsoft Teams", "Teams",
         "Acrobat Reader", "7-Zip", "Zoom", "Chrome", "Edge", "OneDrive", "Outlook", "exFAT", "Ctrl"];
 
-    // What the pretend computer answers here is no sentence of the engine, and a repair's short name is the same everywhere.
-    [GeneratedRegex(@"This test doesn't answer that\.|^\S.*(?:is stopped|is disabled by policy|starts when it is needed|Client runs)\.$|^[a-z]+\.[a-z-]+(?=: )", RegexOptions.Multiline)]
+    // What the pretend computer answers here is no sentence of the engine, and a repair's short name is the same everywhere, also with its values.
+    [GeneratedRegex(@"This test doesn't answer that\.|^\S.*(?:is stopped|is disabled by policy|starts when it is needed|Client runs)\.$|^[a-z]+\.[a-z-]+(?=: )|(?<=: )[a-z]+\.[a-z-]+ \([a-z]+=.*\)$", RegexOptions.Multiline)]
     private static partial Regex Exact();
 
     [GeneratedRegex(@"\{\d[^{}]*\}")]
@@ -43,10 +45,16 @@ internal static partial class WindowLanguageChecks
             Application.Current.Resources.MergedDictionaries.Add(loud);
             EngineTexts.Instead = LoudBook();
             (window.Width, window.Height) = (1600, 1000);
+            // The line at the bottom changes while a check runs, so everything it ever says is asked.
+            var bottom = Named<TextBlock>(window, "StatusLabel");
+            var line = DependencyPropertyDescriptor.FromProperty(TextBlock.TextProperty, typeof(TextBlock));
+            void Said(object? sender, EventArgs e) => Ask(found, bottom.Text, "The line at the bottom");
             try
             {
                 Invoke(window, "RefreshLanguage");
                 Pump(200);
+                line.AddValueChanged(bottom, Said);
+                Working(window, bottom);
                 Pages(window, desk, found);
                 Searches(window, found);
                 Reports(window, desk, found);
@@ -57,6 +65,7 @@ internal static partial class WindowLanguageChecks
             }
             finally
             {
+                line.RemoveValueChanged(bottom, Said);
                 EngineTexts.Instead = null;
                 Application.Current.Resources.MergedDictionaries.Remove(loud);
             }
@@ -104,6 +113,18 @@ internal static partial class WindowLanguageChecks
         }
         Named<TextBox>(window, "TitleSearchBox").Text = "";
         Pump(50);
+    }
+
+    /// <summary>What the engine says while it works is for the raw output and stays English there. The line at the bottom names the check instead.</summary>
+    private static void Working(MainWindow window, TextBlock bottom)
+    {
+        Invoke(window, "BeginWorkflowOutput", WorkflowKind.SystemFiles, false);
+        Invoke(window, "AppendWorkflowOutput", "Reading bounded service history...");
+        Expect(Named<TextBox>(window, "EvidenceBox").Text.Contains("Reading bounded service history...", StringComparison.Ordinal), "The raw output keeps what the engine says.");
+        Same("The line at the bottom names the check that runs.", LocalizedText.Workflow(WorkflowKind.SystemFiles) + ": " + LocalizedText.Get("Str_Status_Running"), bottom.Text);
+        Invoke(window, "EndPageRun");
+        Invoke(window, "ShowHome");
+        Pump(60);
     }
 
     private static void Reports(MainWindow window, FakeDesk desk, SortedDictionary<string, string> found)

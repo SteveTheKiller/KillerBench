@@ -47,6 +47,9 @@ public sealed partial class PhraseBook
         static string Text(JsonElement value) => value.ValueKind == JsonValueKind.String && value.GetString() is { } text ? text : throw new JsonException("A sentence is a text, or one text for each plural form.");
     }
 
+    /// <summary>True when there is a translation for an English text of the engine, or when it needs none.</summary>
+    public bool Has(string english) => Phrase.From(english).Pattern is var pattern && (!Phrase.HasWords(pattern) || Find(pattern) is not null);
+
     /// <summary>What to show for an English text of the engine. Text without a translation comes back as it is.</summary>
     public string Say(string english)
     {

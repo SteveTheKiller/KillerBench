@@ -18,10 +18,15 @@ internal static class EngineTexts
     /// <summary>A language of their own for the checks.</summary>
     internal static PhraseBook? Instead { get; set; }
 
-    internal static string Of(string english)
+    internal static string Of(string english) => Book()?.Say(english) ?? english;
+
+    /// <summary>False when this text would stand in English in a window that isn't.</summary>
+    internal static bool CanSay(string english) => Book()?.Has(english) ?? true;
+
+    private static PhraseBook? Book()
     {
         if (read != LocaleManager.Current) (read, book) = (LocaleManager.Current, Read(LocaleManager.Current));
-        return (Instead ?? book)?.Say(english) ?? english;
+        return Instead ?? book;
     }
 
     /// <summary>True when the engine has sentences in this language.</summary>

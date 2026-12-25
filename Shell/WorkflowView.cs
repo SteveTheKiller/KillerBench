@@ -337,7 +337,7 @@ public partial class MainWindow
     private void AppendWorkflowOutput(string message)
     {
         if (!workflowOutputActive || string.IsNullOrWhiteSpace(message)) return;
-        Report(message);
+        ReportWhileRunning(message);
         string output = message.Replace("\r\n", "\n").Replace('\r', '\n').Trim('\0', '\uFEFF', '\n');
         if (EvidenceBox.Text.Length + output.Length > 100_000)
             EvidenceBox.Text = Controls.LocalizedText.Get("Str_Ui_LiveOutputTrimmed") + "\n" + EvidenceBox.Text[^Math.Min(50_000, EvidenceBox.Text.Length)..];
