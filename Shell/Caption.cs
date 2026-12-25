@@ -25,10 +25,11 @@ public partial class MainWindow
         if (!titleSearchReady || !double.IsFinite(ActualWidth) || ActualWidth < 1) return;
         // The box is as wide as its hint needs, which is different in every language, as long as the title bar has the room.
         TitleSearchHint.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
-        double hint = Math.Ceiling(TitleSearchHint.DesiredSize.Width) + 2, room = ActualWidth - LogoBar.ActualWidth - CaptionButtons.ActualWidth - 76;
+        double hint = Math.Ceiling(TitleSearchHint.DesiredSize.Width) + 2,
+            room = ActualWidth - RootGrid.Margin.Left - RootGrid.Margin.Right - LogoBar.ActualWidth - CaptionButtons.ActualWidth - 76;
         TitleSearchHint.InvalidateMeasure();
         TitleSearchHost.Width = Math.Max(Math.Clamp(ActualWidth * .21, 150, 240), Math.Min(hint, room));
-        double budget = Math.Max(184, ActualWidth - LogoBar.ActualWidth - CaptionButtons.ActualWidth - TitleSearchHost.Width - 76);
+        double budget = Math.Max(184, room - TitleSearchHost.Width);
         WorkspaceNavigation.MaxWidth = budget;
         RestoreToolbarCaptions();
         CompactWorkspaceToolbarButtons();

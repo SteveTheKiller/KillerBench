@@ -98,7 +98,16 @@
        own under the other themes, so the window's BackgroundBrush shows through as before. -->
   <Border x:Name="WindowEdgeBorder" BorderBrush="{DynamicResource AppBorderBrush}" BorderThickness="{DynamicResource WindowEdgeThickness}"
           icons:ThemeMotif.Part="Chrome" icons:ThemeMotif.BaseBrush="BackgroundBrush">
-  <Grid x:Name="RootGrid">
+  <Grid x:Name="FrameHost">
+  <!-- 98SE's sizing frame, as in the other apps: two lines of bevel, then plain gray, with the title bar and the page inside it.
+       The other themes give all of it no width. It comes before the page, so a card's dimmed backdrop, which reaches over it
+       (OverlayBleed), dims it too. -->
+  <Border IsHitTestVisible="False" BorderBrush="{DynamicResource FrameOuterLightBrush}" BorderThickness="{DynamicResource FrameOuterLightThickness}"/>
+  <Border IsHitTestVisible="False" BorderBrush="{DynamicResource FrameOuterDarkBrush}" BorderThickness="{DynamicResource FrameOuterDarkThickness}"/>
+  <Border IsHitTestVisible="False" Margin="{DynamicResource WindowFrameMargin}" BorderBrush="{DynamicResource WindowFrameBrush}" BorderThickness="{DynamicResource WindowFrameThickness}"/>
+  <Border IsHitTestVisible="False" Margin="{DynamicResource FrameInnerMargin}" BorderBrush="{DynamicResource FrameInnerLightBrush}" BorderThickness="{DynamicResource FrameInnerLightThickness}"/>
+  <Border IsHitTestVisible="False" Margin="{DynamicResource FrameInnerMargin}" BorderBrush="{DynamicResource FrameInnerDarkBrush}" BorderThickness="{DynamicResource FrameInnerDarkThickness}"/>
+  <Grid x:Name="RootGrid" Margin="{DynamicResource WindowFramePadding}">
     <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="24"/></Grid.RowDefinitions>
     <Border x:Name="WorkspaceGrain" Grid.Row="1" Background="{DynamicResource GrainTileBrush}" Opacity="{DynamicResource GrainOpacity}" IsHitTestVisible="False"/>
     <Grid x:Name="CaptionBar" Background="Transparent" Height="{DynamicResource TitleBarHeight}" MouseLeftButtonDown="OnCaptionDrag" Panel.ZIndex="1">
@@ -1494,7 +1503,7 @@
         <Rectangle Width="2" Height="2" Fill="{DynamicResource DimTextBrush}" Canvas.Left="10" Canvas.Top="2"/><Rectangle Width="2" Height="2" Fill="{DynamicResource DimTextBrush}" Canvas.Left="6" Canvas.Top="6"/><Rectangle Width="2" Height="2" Fill="{DynamicResource DimTextBrush}" Canvas.Left="10" Canvas.Top="6"/><Rectangle Width="2" Height="2" Fill="{DynamicResource DimTextBrush}" Canvas.Left="2" Canvas.Top="10"/><Rectangle Width="2" Height="2" Fill="{DynamicResource DimTextBrush}" Canvas.Left="6" Canvas.Top="10"/><Rectangle Width="2" Height="2" Fill="{DynamicResource DimTextBrush}" Canvas.Left="10" Canvas.Top="10"/>
       </Canvas>
     </Grid>
-    <Grid x:Name="AboutOverlay" Grid.RowSpan="3" Panel.ZIndex="9000" Background="#88000000" Visibility="Collapsed" MouseLeftButtonDown="AboutOverlay_Click">
+    <Grid x:Name="AboutOverlay" Grid.RowSpan="3" Margin="{DynamicResource OverlayBleed}" Panel.ZIndex="9000" Background="#88000000" Visibility="Collapsed" MouseLeftButtonDown="AboutOverlay_Click">
       <Grid HorizontalAlignment="Center" VerticalAlignment="Center" MouseLeftButtonDown="AboutCard_Click">
         <Border Background="{DynamicResource BackgroundBrush}" CornerRadius="{DynamicResource PanelCornerRadius}" IsHitTestVisible="False">
           <Border.Effect><DropShadowEffect Color="Black" BlurRadius="26" ShadowDepth="5" Direction="270" Opacity="{DynamicResource FlyoutShadowOpacity}"/></Border.Effect>
@@ -1548,7 +1557,7 @@
         </Border>
       </Grid>
     </Grid>
-    <Border x:Name="ShortcutsOverlay" Grid.RowSpan="3" Panel.ZIndex="9000" Background="#B0000000" Visibility="Collapsed" MouseLeftButtonDown="ShortcutsOverlay_Click">
+    <Border x:Name="ShortcutsOverlay" Grid.RowSpan="3" Margin="{DynamicResource OverlayBleed}" Panel.ZIndex="9000" Background="#B0000000" Visibility="Collapsed" MouseLeftButtonDown="ShortcutsOverlay_Click">
       <Grid x:Name="ShortcutCardGrid" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="24" MaxWidth="640" MouseLeftButtonDown="ShortcutsCard_Click">
         <Border Background="{DynamicResource OverlayWindowBrush}" CornerRadius="{DynamicResource PanelCornerRadius}" IsHitTestVisible="False">
           <Border.Effect><DropShadowEffect Color="Black" BlurRadius="26" ShadowDepth="5" Direction="270" Opacity="{DynamicResource FlyoutShadowOpacity}"/></Border.Effect>
@@ -1584,7 +1593,7 @@
     <!-- What's new overlay (Shell/WhatsNew.cs): once after an update, this version's changelog.
          It wears the About card's frame. The header row is the title bar's logo with the choice and
          Got it, and the notes pane below sits 4px in from the card, lifted like the About info panel. -->
-    <Grid x:Name="WhatsNewOverlay" Grid.RowSpan="3" Panel.ZIndex="9001" Background="#88000000" Visibility="Collapsed"
+    <Grid x:Name="WhatsNewOverlay" Grid.RowSpan="3" Margin="{DynamicResource OverlayBleed}" Panel.ZIndex="9001" Background="#88000000" Visibility="Collapsed"
           MouseLeftButtonDown="WhatsNewOverlay_Click" MouseRightButtonDown="WhatsNewOverlay_Click">
       <Grid HorizontalAlignment="Center" VerticalAlignment="Center" Width="560" Margin="40"
             MouseLeftButtonDown="WhatsNewCard_Click" MouseRightButtonDown="WhatsNewCard_Click">
@@ -1653,6 +1662,7 @@
         </Border>
       </Grid>
     </Grid>
+  </Grid>
   </Grid>
   </Border>
 </Window>

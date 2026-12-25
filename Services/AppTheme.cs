@@ -80,6 +80,9 @@ namespace KillerBench.Services
             ThemeManager.Mirror(d, "PageHeadingBrush", "PrimaryBrush");
             // The room for the search box's icon. A text box counts its padding twice, except on 98SE, which takes only what one side has over the other.
             d["TitleSearchPadding"] = theme == Theme.SE98 ? new Thickness(26, 5, 8, 5) : new Thickness(12, 0, 4, 0);
+            // A card's dimmed backdrop reaches back over 98SE's window frame, which the page stands inside of.
+            var frame = d["WindowFramePadding"] is Thickness inset ? inset : default;
+            d["OverlayBleed"] = new Thickness(-frame.Left, -frame.Top, -frame.Right, -frame.Bottom);
             ApplyConsoleTokens(d);
             // The state words in a report. A dot or a stripe can be fainter than a word, so these start from the same
             // colors and move only as far as 4.5:1 needs on both row faces of the results table.

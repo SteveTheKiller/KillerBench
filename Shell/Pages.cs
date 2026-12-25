@@ -95,7 +95,8 @@ public partial class MainWindow
     private void FitInitialOverviewHeight()
     {
         // The page shares the width with the sidebar, which runs 1px over the page's left line.
-        double width = Math.Max(220, (Width - 40) / appScale - LeftPanel.Width + 1 - OverviewScroll.Padding.Left - OverviewScroll.Padding.Right);
+        Thickness frame = RootGrid.Margin;   // 98SE's, nothing in the other themes
+        double width = Math.Max(220, (Width - frame.Left - frame.Right - 40) / appScale - LeftPanel.Width + 1 - OverviewScroll.Padding.Left - OverviewScroll.Padding.Right);
         // Measure the whole scroll content (hero, map hint and map) so nothing on the page is left out of the sum.
         if (OverviewScroll.Content is not FrameworkElement page) return;
         // A Height left over from a larger window would inflate the sum; FitSystemMap sets it again after layout.
@@ -106,7 +107,7 @@ public partial class MainWindow
         CaptionBar.Measure(new Size(Width, double.PositiveInfinity));
         double content = page.DesiredSize.Height + OverviewScroll.Padding.Top + OverviewScroll.Padding.Bottom + 12;
         // Fit the Overview content, so the map isn't followed by a band of empty pane.
-        Height = Math.Max(MinHeight, content * appScale + CaptionBar.DesiredSize.Height + 28);
+        Height = Math.Max(MinHeight, content * appScale + CaptionBar.DesiredSize.Height + 28 + frame.Top + frame.Bottom);
     }
 
     private void AddOverviewChip(string key, int count, string brush)

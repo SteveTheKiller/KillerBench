@@ -12,6 +12,7 @@ using System.Diagnostics;
     ("language", LanguageChecks.RunAsync),
     ("shell", ShellChecks.RunAsync),
     ("wheel", WheelChecks.RunAsync),
+    ("frame", FrameChecks.RunAsync),
     ("update", UpdateChecks.RunAsync),
     ("menu-entry", MenuEntryChecks.RunAsync),
 ];
