@@ -67,7 +67,7 @@ internal static class ScanChecks
         real.Shoot("8-check-report");
 
         // A run that is stopped halfway keeps what it read, and never says that all is well.
-        var held = new HeldDesk(after: 1);
+        var held = new HeldDesk(after: 5);
         var before = Desk.Current;
         Desk.Current = held;
         try
@@ -80,6 +80,9 @@ internal static class ScanChecks
             await Report(real);
             string stopped = Texts(real);
             True(!stopped.Contains("Nothing needs attention", StringComparison.OrdinalIgnoreCase) && !stopped.Contains("No problems", StringComparison.OrdinalIgnoreCase), "a stopped run doesn't call the computer clear: " + stopped);
+            // The package lists have a problem, and that count alone would read as if everything was looked at.
+            Contains(stopped, "1 problem found", "the headline of a stopped run");
+            Contains(stopped, "Stopped before the end. What isn't listed here was not checked.", "the page of a stopped run");
             real.Shoot("10-stopped");
             Same("Incomplete", Area(Row(map, "Storage")).Tone, "a part that the stopped run didn't get to");
         }

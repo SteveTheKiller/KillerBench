@@ -8,7 +8,7 @@ public static class ScanText
 {
     private const int MostItems = 20;
     /// <summary>What a report says when it was stopped. Its counts alone would read as if everything was looked at.</summary>
-    internal static Phrase CutOff => $"Stopped before the end. What isn't listed here was not checked.";
+    public static Phrase CutOff => $"Stopped before the end. What isn't listed here was not checked.";
     internal static Phrase Next(string advice) => $"Next: {Phrase.From(advice)}";
 
     /// <param name="language">The language of a report that a window saves. The raw output and the command line are English.</param>

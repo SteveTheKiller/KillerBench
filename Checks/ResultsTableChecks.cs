@@ -63,6 +63,9 @@ internal static class ResultsTableChecks
             Shows(window, "a run that was stopped", Result([new("Zeta service", CheckState.Clear, "It runs.")]) with { Status = "Stopped; checks or verification may be incomplete" },
                 "Nothing wrong found so far", "Printing: stopped or timed out. Review retained output before retrying.", "Check again", "Status | Check | Result", "Clear | Zeta service | It runs.");
 
+            Shows(window, "a run that was stopped after it had found something", Result([new("Alpha service", CheckState.Attention, "It is stopped.")]) with { Status = "Stopped; checks or verification may be incomplete" },
+                "1 problem found", KillerBench.Controls.LocalizedText.Get("Str_Results_CantFix") + " Stopped before the end. What isn't listed here was not checked.", "Check again", "Status | Check | Result", "Needs a look | Alpha service | It is stopped.");
+
             // Only a repair that ran and was proven makes it "Fixed".
             var plan = Repairs.Plan(RepairKind.PrintSpooler);
             var proven = new RepairResult("KB-PIN", RepairKind.PrintSpooler, When, "Completed", @"C:\repair.json",

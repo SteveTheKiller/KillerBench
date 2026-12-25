@@ -13,19 +13,20 @@ public partial class MainWindow
     private static (string Headline, string Explain, string Tone) VerdictWords(ResultsTable table, int fixable, string title)
     {
         int problems = table.Count(CheckStatus.Problem), unknown = table.Count(CheckStatus.Incomplete);
+        string cutOff = table.Stopped ? " " + LocalizedText.Of(ScanText.CutOff) : "";
         return table.Verdict switch
         {
             ResultsVerdict.Problems => (
                 problems == 1 ? LocalizedText.Get("Str_Results_OneProblem") : LocalizedText.Format("Str_Results_Problems", problems),
-                fixable == 0 ? LocalizedText.Get("Str_Results_CantFix")
+                (fixable == 0 ? LocalizedText.Get("Str_Results_CantFix")
                     : fixable < problems ? LocalizedText.Format("Str_Results_CanFixSome", fixable)
-                    : LocalizedText.Get(problems == 1 ? "Str_Results_CanFixAll" : "Str_Results_CanFixAllMany"),
+                    : LocalizedText.Get(problems == 1 ? "Str_Results_CanFixAll" : "Str_Results_CanFixAllMany")) + cutOff,
                 fixable > 0 ? "StatusFixTextBrush" : "StatusLookTextBrush"),
             ResultsVerdict.Fixed => (LocalizedText.Get("Str_Results_Fixed"), LocalizedText.Get("Str_Results_FixedDetail"), "StatusClearTextBrush"),
             ResultsVerdict.Incomplete => (
                 LocalizedText.Get("Str_Results_Incomplete"),
                 unknown == 0 ? LocalizedText.Format("Str_Ui_Stopped", title)
-                    : unknown == 1 ? LocalizedText.Get("Str_Results_IncompleteDetailOne") : LocalizedText.Format("Str_Results_IncompleteDetail", unknown),
+                    : (unknown == 1 ? LocalizedText.Get("Str_Results_IncompleteDetailOne") : LocalizedText.Format("Str_Results_IncompleteDetail", unknown)) + cutOff,
                 "TextBrush"),
             _ => (LocalizedText.Get("Str_Results_AllGood"), LocalizedText.Format("Str_Results_AllGoodDetail", table.Count(CheckStatus.Healthy)), "StatusClearTextBrush")
         };
