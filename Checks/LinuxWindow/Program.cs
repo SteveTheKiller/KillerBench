@@ -1,3 +1,5 @@
+using System.Diagnostics;
+
 // Checks of the Linux window. Without arguments all of them run, and --only NAME runs one.
 (string Name, Func<RealWindow, Task> Run)[] checks =
 [
@@ -12,11 +14,20 @@
     ("update", UpdateChecks.RunAsync),
     ("menu-entry", MenuEntryChecks.RunAsync),
 ];
-var chosen = args is ["--only", var only] ? checks.Where(check => check.Name == only).ToArray() : checks;
-if (chosen.Length == 0) { Console.Error.WriteLine("There is no check with that name. There are: " + string.Join(", ", checks.Select(check => check.Name))); return 2; }
-foreach (var (name, run) in chosen)
+if (args is ["--only", var only])
 {
-    try { await RealWindow.Run(run); Console.WriteLine("PASS: " + name); }
-    catch (Exception error) { Console.Error.WriteLine("FAIL: " + name + "\n" + error); return 1; }
+    if (checks.FirstOrDefault(check => check.Name == only) is not { Run: { } run }) { Console.Error.WriteLine("There is no check with that name. There are: " + string.Join(", ", checks.Select(check => check.Name))); return 2; }
+    try { await RealWindow.Run(run); Console.WriteLine("PASS: " + only); return 0; }
+    catch (Exception error) { Console.Error.WriteLine("FAIL: " + only + "\n" + error); return 1; }
 }
-return 0;
+// Each one gets a window of its own, so what one of them scans or repairs can't change what the next one sees.
+string program = Environment.ProcessPath ?? throw new InvalidOperationException("This program doesn't know its own path.");
+string[] start = Path.GetFileNameWithoutExtension(program) == "dotnet" ? [Environment.GetCommandLineArgs()[0]] : [];
+int failed = 0;
+foreach (var (name, _) in checks)
+{
+    using var one = Process.Start(new ProcessStartInfo(program, [.. start, "--only", name])) ?? throw new InvalidOperationException("The check " + name + " didn't start.");
+    await one.WaitForExitAsync();
+    if (one.ExitCode != 0) failed++;
+}
+return failed == 0 ? 0 : 1;
