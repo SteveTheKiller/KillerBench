@@ -73,6 +73,10 @@ internal static class LinuxPersonalRepairChecks
         var computer = Blocked().Change(Aside, computer => computer.Gone(File));
         var reply = await RepairAsync(computer, blocked);
         LinuxSample.Require(reply is { Kind: HelperReplyKind.Refused, Text: { } because } && because.Contains("record", StringComparison.Ordinal) && !computer.Asked.Contains(Aside), "Without a record nothing is done: " + reply.Text);
+        string full = Path.Combine(folder, "full");
+        Directory.CreateDirectory(Path.Combine(full, "journal.jsonl"));
+        reply = await RepairAsync(computer, full);
+        LinuxSample.Require(reply is { Kind: HelperReplyKind.Refused, Text: { } unwritten } && unwritten.Contains("record", StringComparison.Ordinal) && !computer.Asked.Contains(Aside), "Nor without a journal: " + reply.Text);
     }
 
     // The terminal's Ctrl+C comes in the middle. The change is made to its end, looked at and written down.

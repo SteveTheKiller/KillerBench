@@ -216,6 +216,14 @@ internal static class LinuxHelperChecks
         LinuxSample.Require(code == 1 && replies is [{ Kind: HelperReplyKind.Started }], "Neither is one that broke.");
         (code, replies) = await RunAsync(["repair"], Placed(Works()), repair, (_, _) => throw new IOException("There is no space left on the device."));
         LinuxSample.Require(code == 0 && replies is [{ Kind: HelperReplyKind.Refused, Text: "There is no space left on the device." }], "Before the start, it says why nothing happened.");
+        // The job starts and can't write its journal. Its last word still says that nothing was changed.
+        string journal = Path.Combine(folder, "journal.jsonl");
+        File.Delete(journal);
+        Directory.CreateDirectory(journal);
+        var unwritten = Placed(Works());
+        (code, replies) = await RunAsync(["job"], unwritten, repair, Never);
+        LinuxSample.Require(code == 0 && replies is [{ Kind: HelperReplyKind.Started }, .., { Kind: HelperReplyKind.Refused, Text: { } because }] && because.StartsWith("The record of the repair can't be written", StringComparison.Ordinal) && !unwritten.Asked.Contains(Switch), "A job without a journal ends with a reason.");
+        Directory.Delete(journal);
 
         byte[] records = new HelperRequest(HelperRequest.CurrentVersion, HelperTask.Records).Write(), close = new HelperRequest(HelperRequest.CurrentVersion, HelperTask.Close) { Record = Hash, Fingerprint = Hash }.Write();
         (code, replies) = await RunAsync(["look"], Placed(Off()), records, Never);
