@@ -91,8 +91,9 @@ internal static partial class ServiceChecks
             using var timers = JsonDocument.Parse(await AskAsync(system, own, token, "list-timers", "--all", "--output=json", "--no-pager").ConfigureAwait(false));
             var jobs = timers.RootElement.EnumerateArray().Select(timer => (Timer: Text(timer, "unit"), Job: Text(timer, "activates"))).ToArray();
             if (jobs.Length == 0) return;
-            var results = Blocks(await AskAsync(system, own, token, ["show", .. jobs.Select(job => job.Job), "--property=Id,Result", "--no-pager"]).ConfigureAwait(false))
-                .ToDictionary(block => block["Id"], block => block.GetValueOrDefault("Result", "success"), StringComparer.Ordinal);
+            // Several timers can start the same job.
+            var results = Blocks(await AskAsync(system, own, token, ["show", .. jobs.Select(job => job.Job).Distinct(StringComparer.Ordinal), "--property=Id,Result", "--no-pager"]).ConfigureAwait(false))
+                .GroupBy(block => block["Id"], StringComparer.Ordinal).ToDictionary(same => same.Key, same => same.First().GetValueOrDefault("Result", "success"), StringComparer.Ordinal);
             foreach (var (timer, job) in jobs)
             {
                 if (results.GetValueOrDefault(job, "success") is not "success" and var how)

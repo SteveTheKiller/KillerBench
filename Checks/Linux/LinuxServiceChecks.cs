@@ -75,6 +75,15 @@ internal static class LinuxServiceChecks
         LinuxSample.Require(failed.Items is [{ Detail: "motd-news.service ended with: exit-code" }], "The job behind the timer is named.");
         // The log of the job says why. The timer's own log only says when.
         LinuxSample.Says(failed, "journalctl -u motd-news.service -b");
+
+        // Two timers for one job, handwritten. systemctl shows a job again each time it is named.
+        const string Two = """[{"unit":"backup-daily.timer","activates":"backup.service"},{"unit":"backup-weekly.timer","activates":"backup.service"}]""";
+        RecordedLinux Shared(string how) => new RecordedLinux().Answer(Ask, Two).Answer(OwnAsk, "[]").Answer("systemctl show backup.service --property=Id,Result --no-pager", $"Id=backup.service\nResult={how}\n")
+            .Answer("systemctl show backup.service backup.service --property=Id,Result --no-pager", $"Id=backup.service\nResult={how}\n\nId=backup.service\nResult={how}\n");
+        LinuxSample.Is(await LinuxSample.CheckAsync(Shared("success"), Id), CheckStatus.Healthy);
+        var both = await LinuxSample.CheckAsync(Shared("exit-code"), Id);
+        LinuxSample.Is(both, CheckStatus.Problem, "backup-daily.timer");
+        LinuxSample.Require(both.Items is [{ Value: "backup-daily.timer" }, { Value: "backup-weekly.timer" }], "Both timers of the job are listed.");
     }
 
     private static async Task SlowStartupAsync()
