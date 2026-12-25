@@ -107,7 +107,23 @@ internal static class LinuxHelperChecks
             var second = Works();
             var heard = new Heard();
             answer = await new HelperTasks(second, folder).RunAsync(Request(confirmed), heard);
-            LinuxSample.Require(answer.Kind == HelperReplyKind.Refused && heard.Replies.Count == 0 && !second.Asked.Contains(Switch), "A second repair waits its turn.");
+            LinuxSample.Require(answer.Kind == HelperReplyKind.Refused && answer.Text?.StartsWith("Another repair", StringComparison.Ordinal) == true && heard.Replies.Count == 0 && !second.Asked.Contains(Switch), "A second repair waits its turn.");
+        }
+        // The journal can't be written, as on a full disk. Nothing has started then, and the answer says why.
+        string full = folder + "-full";
+        Directory.CreateDirectory(Path.Combine(full, "journal.jsonl"));
+        var unwritten = Works();
+        answer = await new HelperTasks(unwritten, full).RunAsync(Request(confirmed), new Heard());
+        LinuxSample.Require(answer.Kind == HelperReplyKind.Refused && answer.Text?.StartsWith("The record of the repair can't be written", StringComparison.Ordinal) == true && !unwritten.Asked.Contains(Switch) && Open(full).Count == 0, "Without a record nothing is changed: " + answer.Kind + " " + answer.Text);
+        // The lock can't be opened although nobody holds it, as on a disk that is read-only now.
+        if (OperatingSystem.IsLinux())
+        {
+            string closed = folder + "-closed";
+            Directory.CreateDirectory(closed);
+            File.CreateSymbolicLink(Path.Combine(closed, "busy.lock"), Path.Combine(closed, "missing", "busy.lock"));
+            var heard = new Heard();
+            answer = await new HelperTasks(unwritten, closed).RunAsync(Request(confirmed), heard);
+            LinuxSample.Require(answer.Kind == HelperReplyKind.Refused && answer.Text?.StartsWith("The record of the repair can't be written", StringComparison.Ordinal) == true && heard.Replies.Count == 0 && !unwritten.Asked.Contains(Switch), "Only a repair that is running is called one: " + answer.Text);
         }
         // The window is gone, and nobody reads what the helper says.
         var alone = Works();
@@ -310,6 +326,9 @@ internal static class LinuxHelperChecks
         File.Delete(done);
         (_, canceled) = await TalkAsync("sleep 1; exit 1", stopAfter: 200, passwordBox: false);
         LinuxSample.Require(canceled, "When it ends without a start, nothing happened.");
+        // Closing a record never says that it starts, so its answer is what tells that it was done.
+        (talk, canceled) = await TalkAsync("sleep 1; echo '{\"Kind\":\"Closed\",\"Closed\":\"Closed\"}'", stopAfter: 200, passwordBox: false);
+        LinuxSample.Require(!canceled && talk is { GoesOn: false, Last.Closed: CloseRepairOutcome.Closed }, "What was done before the stop is reported.");
 
         async Task<(HelperTalk?, bool)> TalkAsync(string script, int? stopAfter, bool passwordBox)
         {

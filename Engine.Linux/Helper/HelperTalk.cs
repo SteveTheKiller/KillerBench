@@ -39,8 +39,14 @@ public sealed record HelperTalk(IReadOnlyList<HelperReply> Replies, int ExitCode
             if (!started.Task.IsCompleted)
             {
                 // Once the password was right, the program belongs to root and can't be ended from here.
-                if (passwordBox && Ended(process)) throw;
-                if (await Task.WhenAny(started.Task, end, Task.Delay(Moment, CancellationToken.None)).ConfigureAwait(false) == end && !started.Task.IsCompleted) throw;
+                bool ended = passwordBox && Ended(process);
+                await Task.WhenAny(started.Task, end, Task.Delay(Moment, CancellationToken.None)).ConfigureAwait(false);
+                if (!started.Task.IsCompleted)
+                {
+                    // Closing a record is done without saying that it starts, and its answer can be here already.
+                    lock (replies) if (new HelperTalk(replies, 0, "").Last is not null) return new([.. replies], 0, "");
+                    if (ended || end.IsCompleted) throw;
+                }
             }
             lock (replies) return new([.. replies], 0, "") { GoesOn = true };
         }

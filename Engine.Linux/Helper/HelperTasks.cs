@@ -89,23 +89,41 @@ public sealed class HelperTasks(ILinuxSystem system, string folder)
             else Directory.CreateDirectory(folder, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException) { throw NoRecord(error); }
+        string gate = Path.Combine(folder, "busy.lock");
         FileStream busy;
-        try { busy = new FileStream(Path.Combine(folder, "busy.lock"), FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None); }
-        catch (IOException) { throw new HelperRefusedException(HelperJob.Busy); }
-        catch (UnauthorizedAccessException error) { throw NoRecord(error); }
+        try { busy = new FileStream(gate, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None); }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException) { throw IsHeld(gate) ? new HelperRefusedException(HelperJob.Busy) : NoRecord(error); }
         using (busy)
         {
             progress.Report(new(HelperReplyKind.Started));
-            var result = await new RecipeRunner(LinuxRepairs.Library(system), journal, store).RunAsync(recipe, new()
+            RecipeRunResult result;
+            try
             {
-                AuthorizeRepair = true,
-                Elevated = system.IsRoot,
-                Options = options,
-                ExplicitOptionsConfirmed = true,
-                StillConfirmed = found => RepairPreview.Fingerprint(recipe, options, found) == request.Confirmed,
-                Progress = new Said(progress)
-            }, token).ConfigureAwait(false);
+                result = await new RecipeRunner(LinuxRepairs.Library(system), journal, store).RunAsync(recipe, new()
+                {
+                    AuthorizeRepair = true,
+                    Elevated = system.IsRoot,
+                    Options = options,
+                    ExplicitOptionsConfirmed = true,
+                    StillConfirmed = found => RepairPreview.Fingerprint(recipe, options, found) == request.Confirmed,
+                    Progress = new Said(progress)
+                }, token).ConfigureAwait(false);
+            }
+            // Only what is written before the repair starts fails like this. Afterwards the runner answers with a result.
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException) { throw NoRecord(error); }
             return new(HelperReplyKind.Repair) { Repair = new(recipe.Id, result.Outcome, result.Detail, result.ExecutionUncertain) { OpenBefore = result is { ExecutionUncertain: true, Outcome: not RecipeRunOutcome.Canceled, Action: not { Dispatched: true } } } };
+        }
+
+        // Reading works on a disk that is read-only now, and fails only while somebody else has the lock.
+        static bool IsHeld(string gate)
+        {
+            try
+            {
+                using var read = new FileStream(gate, FileMode.Open, FileAccess.Read, FileShare.Read);
+                return false;
+            }
+            catch (Exception error) when (error is FileNotFoundException or DirectoryNotFoundException or UnauthorizedAccessException) { return false; }
+            catch (IOException) { return true; }
         }
 
         static HelperRefusedException NoRecord(Exception error) => new(Sentences($"The record of the repair can't be written, so nothing was changed.", Exact(error.Message)));
