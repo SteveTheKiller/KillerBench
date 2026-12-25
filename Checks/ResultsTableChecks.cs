@@ -76,10 +76,18 @@ internal static class ResultsTableChecks
             // With a large font in a small window there is no room for it. Then what was found counts more.
             Expect(Columns(window, 385) is [_, var name, var found, var next] && found > name && found > next, "What was found has the widest column, also in a narrow table.");
 
+            // The clock on the wall, not the one of Greenwich. The line at the top of the report says it the same way.
+            var technical = new StackPanel();
+            typeof(MainWindow).GetMethod("BuildTechnicalReport", Any)?.Invoke(window, [technical, Result([new("Zeta service", CheckState.Clear, "It runs.")]), null, "Printing", false]);
+            Same("when the check ran", "Needs attention | " + When.ToLocalTime().ToString("g"), technical.Children.OfType<TextBlock>().ElementAtOrDefault(1)?.Text);
+
             // What a check of Windows answers is only there in English. In a window that speaks another language, a line above the table says so.
             SaysEnglish(window, false);
-            LocaleManager.Apply(Locale.De);
-            SaysEnglish(window, true);
+            foreach (var other in new[] { Locale.De, Locale.Ar, Locale.HeIL, Locale.FaIR, Locale.UrPK, Locale.JaJP })
+            {
+                LocaleManager.Apply(other);
+                SaysEnglish(window, true);
+            }
         }
         finally { LocaleManager.Apply(Locale.EnUS); window.Close(); application.Shutdown(); }
         if (Failures.Count > 0) throw new InvalidOperationException("FAILED:" + Environment.NewLine + string.Join(Environment.NewLine, Failures));

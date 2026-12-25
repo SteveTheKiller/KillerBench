@@ -51,7 +51,7 @@ public partial class MainWindow
     private void BuildTechnicalReport(StackPanel ReportContent, WorkflowResult result, string? title, string reportTitle, bool demo)
     {
         ReportContent.Children.Add(Heading(LocalizedText.Format("Str_Report_Title", reportTitle), 15));
-        ReportContent.Children.Add(Body(InWords(result.Status) + " | " + result.StartedUtc.ToString("g"), 12, new Thickness(0, 0, 0, 14)));
+        ReportContent.Children.Add(Body(InWords(result.Status) + " | " + result.StartedUtc.ToLocalTime().ToString("g"), 12, new Thickness(0, 0, 0, 14)));
 
         // The same state bar and drive bars as the Overview, so a result reads the same everywhere.
         var charts = new StackPanel { Margin = new Thickness(0, 0, 0, 12) };

@@ -78,8 +78,13 @@ public partial class MainWindow
     }
 
     /// <summary>Many answers are there in English only. The window and a saved report say so, or it looks as if a translation was forgotten.</summary>
-    private static string? EnglishNote(IEnumerable<string> answers, Func<string, string> shown) =>
-        LocaleManager.LanguageTag != "en-US" && answers.Any(answer => answer.Length > 0 && LocalizedText.Of(shown(answer)) == answer) ? LocalizedText.Get("Str_Results_InEnglish") : null;
+    private static string? EnglishNote(IEnumerable<string> answers, Func<string, string> shown)
+    {
+        return LocaleManager.LanguageTag != "en-US" && answers.Any(StayedEnglish) ? LocalizedText.Get("Str_Results_InEnglish") : null;
+
+        // Where people read from right to left, an English answer gets marks around it that nobody sees.
+        bool StayedEnglish(string answer) => answer.Length > 0 && ReportLanguage.Plain(LocalizedText.Of(shown(answer))) == answer;
+    }
 
     // Fix asks once, in place: what will change, then Fix now or Cancel. Nothing runs until Fix now.
     private void BuildFixConfirm(StackPanel confirm, WrapPanel actions, WorkflowResult result, RepairKind[] fixes)
