@@ -886,7 +886,7 @@ Object.assign(I18N["id"] || (I18N["id"] = {}), {
   "t188": "Panel kanan terbuka saat keluaran diperlukan. Tekan F2 untuk menampilkan atau menyembunyikannya. Seret pembagi tengah untuk menyesuaikan pembagian; KillerBench mengingat posisinya. Keluaran memiliki dua tampilan.",
   "t189": "<strong>Keluaran mentah</strong> menampilkan bukti teknis saat dikumpulkan, dengan nomor baris asli. Tampilan ini terbuka sendiri saat alat berjalan.",
   "t190": "<strong>Laporan yang mudah dibaca</strong> menampilkan laporan jadi untuk proses terakhir. Tampilan ini menggantikan keluaran mentah saat proses selesai.",
-  "t191": "Gunakan filter Keluaran mentah untuk menampilkan baris yang cocok. Ikon ekspor di judul keluaran menyimpan laporan. Menu Sumber sesi membuka bukti, tangkapan, alur kerja, dan perbaikan manual.",
+  "t191": "Gunakan filter Keluaran mentah untuk menampilkan baris yang cocok. Ikon ekspor di judul keluaran menyimpan laporan. Menu Sumber sesi membuka bukti, tangkapan, dan alur kerja.",
   "t192": "Log aktivitas",
   "t193": "Log aktivitas di bawah opsi alat mencatat apa yang dilakukan KillerBench dalam sesi ini.",
   "t194": "Tema, bahasa, dan pintasan",
