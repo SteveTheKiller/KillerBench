@@ -110,7 +110,8 @@
 <p data-i18n="t1114">KillerBench is a native Windows app. The desktop app, the command line and the Engine underneath them share the same diagnostic evidence and repair workflows.</p>
 <table class="spec-table"><thead><tr><th data-i18n="t1115">Component</th><th data-i18n="t1116">Detail</th></tr></thead><tbody><tr><td data-i18n="t1117">UI</td><td data-i18n="t1118">WPF on .NET 10 (<code>net10.0-windows</code>), Windows x64, custom window chrome</td></tr><tr><td>Engine</td><td data-i18n="t1119"><code>Engine.Core</code>, <code>Engine</code> and <code>Engine.Windows</code>, with no reference to WPF or desktop controls</td></tr><tr><td data-i18n="t120">Command line</td><td data-i18n="t1120"><code>killerbench-cli</code>, a separate host on the same Engine</td></tr><tr><td data-i18n="t1121">Windows providers</td><td data-i18n="t1122">.NET, Windows APIs, PowerShell and Windows command-line tools, each run behind fixed time, record and size bounds</td></tr><tr><td data-i18n="t1102">Reports</td><td data-i18n="t1123">Raw output, Readable report, HTML, text and JSON</td></tr><tr><td data-i18n="t1124">Reference data</td><td data-i18n="t1125">Versioned knowledge packs for error codes, hardware identifiers, vendors and support references</td></tr><tr><td data-i18n="t1126">Packaging</td><td data-i18n="t1127">Installer: framework-dependent, needs .NET Desktop Runtime 10 for Windows x64. Portable: self-contained, no runtime install</td></tr><tr><td data-i18n="t1128">Appearance</td><td data-i18n="t1129">14 family themes and 28 languages</td></tr></tbody></table>
 <h3 id="localization" data-i18n="t1107">Localization</h3>
-<p data-i18n="t1154">The interface supports 28 languages. Language changes apply immediately to UI-owned headings, section and workflow names, and welcome text. Engine explanations and report prose can remain in English. Missing interface translations fall back to English.</p>
+<p data-i18n="win_languages">KillerBench has 28 languages, and a new choice applies at once.</p>
+<p data-i18n="win_english">The names, the explanations and a saved report follow the language you pick. What a check finds is written in English, and so are the raw output and the command line.</p>
 <p data-i18n="t1155">Interface text is translated. Engine explanations and report prose can remain in English. Raw evidence keeps its original text and language. Checks that cannot interpret localized Windows output report an unknown result.</p>
 <h3 id="development-status" data-i18n="t229">Development status</h3>
 <p data-i18n="t1172">Repair coverage continues to expand. A successful build or simulated check does not establish native repair behavior. Disposable Windows virtual machines are used to validate native changes. See <a href="help.html#safety">How changes stay safe</a> for the safety model.</p>
@@ -206,6 +207,7 @@
 <script src="kb-i18n-ur.js?v=3"></script>
 <script src="kb-i18n-hi.js?v=3"></script>
 <script src="kb-i18n-id.js?v=3"></script>
+<script src="kb-i18n-window.js?v=2"></script>
 <script src="trash-polka.js?v=2"></script>
 <script src="kb.js?v=9"></script>
 <script>

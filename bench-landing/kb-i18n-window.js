@@ -393,4 +393,34 @@
   "zh-cn": ["完成后，原处会显示 <strong>可读报告</strong>。", "<a href=\"#workspace\">工作区</a> 介绍分区、输出和快捷键。"],
   "zh": ["完成後，原處會顯示 <strong>可讀報告</strong>。", "<a href=\"#workspace\">工作區</a> 介紹區段、輸出和快速鍵。"]
   });
+
+  add(["win_languages", "win_english"], {
+  "ar": ["يأتي KillerBench بـ 28 لغة، ويُطبَّق اختيار لغة جديدة فورًا.", "تتبع الأسماء والشروح والتقرير المحفوظ اللغة التي تختارها. أما ما تجده الفحوصات فمكتوب بالإنجليزية، وكذلك المخرجات الخام وسطر الأوامر."],
+  "bn": ["KillerBench ২৮টি ভাষায় আছে, আর নতুন ভাষা বাছলে তা সঙ্গে সঙ্গে চালু হয়।", "নাম, ব্যাখ্যা ও সংরক্ষিত রিপোর্ট আপনার বেছে নেওয়া ভাষায় থাকে। পরীক্ষায় যা পাওয়া যায় তা ইংরেজিতে লেখা, কাঁচা আউটপুট ও কমান্ড লাইনও তাই।"],
+  "cs": ["KillerBench má 28 jazyků a nová volba platí okamžitě.", "Názvy, vysvětlení i uložený přehled jsou ve zvoleném jazyce. Co kontroly zjistí, je napsané anglicky, stejně jako surový výstup a příkazový řádek."],
+  "de": ["KillerBench hat 28 Sprachen, und ein Wechsel gilt sofort.", "Namen, Erklärungen und ein gespeicherter Bericht folgen der gewählten Sprache. Was eine Prüfung findet, ist auf Englisch, ebenso die Rohausgabe und die Befehlszeile."],
+  "es": ["KillerBench tiene 28 idiomas y el cambio se aplica al instante.", "Los nombres, las explicaciones y el informe guardado siguen el idioma que elijas. Lo que encuentra una comprobación está escrito en inglés, igual que la salida sin procesar y la línea de comandos."],
+  "fa": ["KillerBench به 28 زبان است و زبان تازه بلافاصله اعمال می‌شود.", "نام‌ها، توضیح‌ها و گزارش ذخیره‌شده به زبانی هستند که انتخاب می‌کنید. آنچه هر بررسی پیدا می‌کند به انگلیسی نوشته شده است، خروجی خام و خط فرمان هم همین‌طور."],
+  "fr": ["KillerBench est disponible en 28 langues, et un changement s’applique aussitôt.", "Les noms, les explications et un rapport enregistré suivent la langue choisie. Les résultats des vérifications sont rédigés en anglais, tout comme la sortie brute et la ligne de commande."],
+  "he": ["ל-KillerBench יש 28 שפות, ובחירה חדשה חלה מיד.", "השמות, ההסברים והדוח השמור הם בשפה שנבחרה. מה שבדיקה מוצאת כתוב באנגלית, וכך גם הפלט הגולמי ושורת הפקודה."],
+  "hi": ["KillerBench 28 भाषाओं में है, और नई भाषा चुनते ही लागू हो जाती है।", "नाम, व्याख्याएँ और सहेजी गई रिपोर्ट आपकी चुनी हुई भाषा में होती हैं। जाँच को जो मिलता है, वह अंग्रेज़ी में लिखा होता है, और कच्चा आउटपुट तथा कमांड लाइन भी अंग्रेज़ी में हैं।"],
+  "hu": ["A KillerBench 28 nyelven érhető el, és a váltás azonnal érvényes.", "A nevek, a magyarázatok és a mentett jelentés a választott nyelven jelennek meg. Az ellenőrzések eredménye angol, ahogy a nyers kimenet és a parancssor is."],
+  "id": ["KillerBench tersedia dalam 28 bahasa, dan pilihan baru langsung berlaku.", "Nama, penjelasan, dan laporan yang disimpan mengikuti bahasa yang Anda pilih. Temuan pemeriksaan ditulis dalam bahasa Inggris, begitu juga keluaran mentah dan baris perintah."],
+  "it": ["KillerBench è disponibile in 28 lingue e il cambio ha effetto subito.", "I nomi, le spiegazioni e un rapporto salvato seguono la lingua scelta. Ciò che un controllo trova è scritto in inglese, come pure l'output grezzo e la riga di comando."],
+  "ja": ["KillerBenchは28言語に対応していて、選んだ言語はすぐに反映されます。", "名前、説明、保存したレポートは、選んだ言語で表示されます。チェックで見つかった内容、生の出力、コマンドラインは英語です。"],
+  "kk": ["KillerBench 28 тілде жұмыс істейді, жаңа тіл бірден қолданылады.", "Атаулар, түсіндірмелер және сақталған есеп сіз таңдаған тілде болады. Тексеру тапқан нәрсе ағылшын тілінде жазылған, шикі шығыс пен пәрмен жолы да солай."],
+  "ko": ["KillerBench는 28개 언어를 지원하며, 새로 고른 언어는 바로 적용됩니다.", "이름, 설명, 저장한 보고서는 선택한 언어로 표시됩니다. 검사에서 발견한 내용은 영어로 되어 있고, 원시 출력과 명령줄도 영어입니다."],
+  "nb": ["KillerBench har 28 språk, og et nytt valg gjelder med en gang.", "Navn, forklaringer og en lagret rapport følger språket du velger. Det en kontroll finner, står på engelsk, og det gjør også rå utdata og kommandolinjen."],
+  "pl": ["KillerBench ma 28 języków, a nowy wybór działa od razu.", "Nazwy, wyjaśnienia i zapisany raport są w wybranym języku. To, co znajdzie kontrola, jest napisane po angielsku, podobnie jak surowe wyjście i wiersz polecenia."],
+  "pt": ["O KillerBench tem 28 idiomas, e a nova escolha vale na hora.", "Os nomes, as explicações e um relatório salvo seguem o idioma escolhido. O que uma verificação encontra está escrito em inglês, assim como a saída bruta e a linha de comando."],
+  "ru": ["В KillerBench 28 языков, и новый выбор действует сразу.", "Названия, пояснения и сохранённый отчёт выводятся на выбранном языке. То, что находит проверка, написано на английском, как и необработанный вывод и командная строка."],
+  "sl": ["KillerBench ima 28 jezikov, nova izbira pa velja takoj.", "Imena, razlage in shranjeno poročilo so v izbranem jeziku. Kar preverjanje ugotovi, je zapisano v angleščini, prav tako neobdelani izpis in ukazna vrstica."],
+  "sv": ["KillerBench finns på 28 språk, och ett nytt val gäller direkt.", "Namn, förklaringar och en sparad rapport följer det språk du väljer. Det en kontroll hittar är skrivet på engelska, och det är också rå utdata och kommandoraden."],
+  "tr": ["KillerBench 28 dilde kullanılabilir ve yeni seçim hemen geçerli olur.", "Adlar, açıklamalar ve kaydedilen rapor seçtiğiniz dilde olur. Bir denetimin bulduğu şeyler İngilizce yazılır; ham çıktı ve komut satırı da İngilizcedir."],
+  "uk": ["KillerBench має 28 мов, і новий вибір діє одразу.", "Назви, пояснення та збережений звіт подаються вибраною мовою. Те, що знаходить перевірка, написано англійською, як і вихідні дані та командний рядок."],
+  "ur": ["KillerBench میں 28 زبانیں ہیں، اور نئی زبان فوراً لاگو ہو جاتی ہے۔", "نام، وضاحتیں اور محفوظ کی گئی رپورٹ آپ کی منتخب کردہ زبان میں ہوتی ہیں۔ جانچ کو جو ملتا ہے وہ انگریزی میں لکھا ہوتا ہے، اور خام آؤٹ پٹ اور کمانڈ لائن بھی انگریزی میں ہیں۔"],
+  "vi": ["KillerBench có 28 ngôn ngữ, và ngôn ngữ mới được áp dụng ngay.", "Tên gọi, phần giải thích và báo cáo đã lưu theo ngôn ngữ bạn chọn. Những gì một mục kiểm tra tìm thấy được viết bằng tiếng Anh, đầu ra thô và dòng lệnh cũng vậy."],
+  "zh-cn": ["KillerBench 有 28 种语言，选择新语言后立即生效。", "名称、说明和保存的报告都使用您选择的语言。检查的发现以英文显示，原始输出和命令行也是英文。"],
+  "zh": ["KillerBench 有 28 種語言，選擇新語言後立即生效。", "名稱、說明和儲存的報告都使用您選擇的語言。檢查找到的內容是以英文寫成的，原始輸出和命令列也是英文。"]
+  });
 }());
