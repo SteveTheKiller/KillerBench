@@ -245,15 +245,13 @@ public partial class MainWindow
     private static WorkflowKind? RepairNavigationTarget(WorkflowResult result)
     {
         var targets = result.Checks
-            .Where(check => check.EffectiveState == CheckState.Repairable && check.Repair is not null)
-            .Select(check => check.Repair!.Value)
+            .Where(check => check.EffectiveState == CheckState.Repairable)
+            .Select(check => check.Repair)
             .Concat(result.Recipes.Where(recipe => recipe.EffectiveOutcome == RecipeOutcome.RepairAvailable)
-                .Select(recipe => recipe.Check?.Repair ?? RecipeCatalog.All.FirstOrDefault(item => item.Id == recipe.RecipeId)?.Action)
-                .Where(repair => repair is not null)
-                .Select(repair => repair!.Value))
+                .Select(recipe => recipe.Check?.Repair ?? RecipeCatalog.All.FirstOrDefault(item => item.Id == recipe.RecipeId)?.Action))
+            .OfType<RepairKind>()
             .Select(RepairWorkflow)
-            .Where(kind => kind is not null)
-            .Select(kind => kind!.Value)
+            .OfType<WorkflowKind>()
             .Distinct()
             .ToArray();
         return targets.Length == 1 ? targets[0] : null;

@@ -51,8 +51,8 @@ internal static class WindowsServicePackChecks
             foreach (string dependency in source.Dependencies)
                 if (!packIds.Contains(dependency)) throw new Exception("Service recipe " + source.Id + " depends on " + dependency + ", which is not a service recipe.");
             if (!converted.Dependencies.SequenceEqual(source.Dependencies)) throw new Exception("Pack recipe " + source.Id + " lost a dependency.");
-            string service = ServiceRecovery.ServiceName(source.Action)!;
-            if (converted.Detect.Parameters["name"] != service || converted.Action!.Parameters["name"] != service || converted.Verify!.Parameters["name"] != service)
+            string service = ServiceRecovery.ServiceName(source.Action) ?? throw new Exception("Service recipe " + source.Id + " has no service.");
+            if (converted is not { Action: { } action, Verify: { } verify } || converted.Detect.Parameters["name"] != service || action.Parameters["name"] != service || verify.Parameters["name"] != service)
                 throw new Exception("Pack recipe " + source.Id + " targets the wrong service.");
             if (WindowsServicePrimitives.ResolveKind(service) != source.Action) throw new Exception("Service name " + service + " does not resolve back to " + source.Action + ".");
         }

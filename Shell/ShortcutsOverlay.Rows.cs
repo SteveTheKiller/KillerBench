@@ -79,7 +79,8 @@ public partial class MainWindow
 
     private void BindShortcutCommand(RoutedUICommand command, string labelKey, Func<bool> canExecute, RoutedEventHandler execute)
     {
-        var gesture = (KeyGesture)new KeyGestureConverter().ConvertFromInvariantString(ShortcutKeys(labelKey))!;
+        if (new KeyGestureConverter().ConvertFromInvariantString(ShortcutKeys(labelKey)) is not KeyGesture gesture)
+            throw new InvalidOperationException("The shortcut list has no key for " + labelKey + ".");
         InputBindings.Add(new KeyBinding(command, gesture));
         bool Available() => !App.ScreenshotMode && canExecute() &&
             AboutOverlay.Visibility != Visibility.Visible && ShortcutsOverlay.Visibility != Visibility.Visible &&

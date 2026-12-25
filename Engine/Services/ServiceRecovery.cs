@@ -343,8 +343,8 @@ public static partial class ServiceRecovery
                     ?? throw new ArgumentException("Unsupported service start command.", nameof(step));
                 progress?.Report("Rechecking service state, dependencies and executable registration before start...");
                 var check = await CheckAsync(kind, DispatchAuthorizesDemandStart(kind, step), token: timeout.Token).ConfigureAwait(false);
-                if (check.State == CheckState.Clear)
-                    throw new RepairStepSkippedException("The selected service is already running. No start command was run.", check.Evidence!);
+                if (check is { State: CheckState.Clear, Evidence: { } seen })
+                    throw new RepairStepSkippedException("The selected service is already running. No start command was run.", seen);
                 if (!CanStart(kind, check))
                     throw new RepairDispatchDeferredException("Service start was deferred because fresh exact eligibility was not available. " + check.Detail);
                 if (!OperatingSystem.IsWindows()) throw new PlatformNotSupportedException();

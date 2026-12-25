@@ -53,7 +53,7 @@ public sealed class WindowsMemoryDiagnosticResultProbe : IProbePrimitive
         if (result.ExitCode != 0 || result.TimedOut || result.Truncated || string.IsNullOrWhiteSpace(result.Output)) return null;
         using var reader = XmlReader.Create(new StringReader("<Events>" + result.Output + "</Events>"), new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null, MaxCharactersInDocument = 1_048_576 });
         var document = XDocument.Load(reader);
-        var events = document.Root!.Elements().ToArray();
-        return events.Length == 1 && events[0].Name.LocalName == "Event" ? events[0].Element(events[0].Name.Namespace + "System") : null;
+        var events = document.Root?.Elements().ToArray();
+        return events is { Length: 1 } && events[0].Name.LocalName == "Event" ? events[0].Element(events[0].Name.Namespace + "System") : null;
     }
 }

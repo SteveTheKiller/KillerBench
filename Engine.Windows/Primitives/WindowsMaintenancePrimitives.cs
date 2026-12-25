@@ -21,6 +21,8 @@ public static class WindowsMaintenanceFolders
 
     internal static string Anchor(string? token) => Environment.GetFolderPath(token == "spool-printers"
         ? Environment.SpecialFolder.Windows : Environment.SpecialFolder.ApplicationData);
+
+    internal static string RootOf(string path) => Path.GetPathRoot(Path.GetFullPath(path)) ?? throw new IOException("The folder has no root: " + path);
 }
 
 /// <summary>Counts files in a known folder. Value is the count.</summary>
@@ -36,7 +38,7 @@ public sealed class WindowsFileCountProbe : IProbePrimitive
         this.resolveFolder = resolveFolder ?? WindowsMaintenanceFolders.Resolve;
         this.sourceAnchor = sourceAnchor is not null ? (token, _) => sourceAnchor(token)
             : resolveFolder is null ? (token, _) => WindowsMaintenanceFolders.Anchor(token)
-            : (_, path) => Path.GetPathRoot(Path.GetFullPath(path))!;
+            : (_, path) => WindowsMaintenanceFolders.RootOf(path);
     }
 
     public string Name => "file.count";
@@ -95,10 +97,10 @@ public sealed class WindowsRetainFolderFilesAction : IActionPrimitive
         this.createDirectory = createDirectory;
         this.sourceAnchor = sourceAnchor is not null ? (token, _) => sourceAnchor(token)
             : resolveFolder is null ? (token, _) => WindowsMaintenanceFolders.Anchor(token)
-            : (_, path) => Path.GetPathRoot(Path.GetFullPath(path))!;
+            : (_, path) => WindowsMaintenanceFolders.RootOf(path);
         this.destinationAnchor = destinationAnchor is not null ? _ => destinationAnchor()
             : retainRoot is null ? _ => Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData)
-            : path => Path.GetPathRoot(Path.GetFullPath(path))!;
+            : WindowsMaintenanceFolders.RootOf;
     }
 
     public string Name => "file.retain-folder";

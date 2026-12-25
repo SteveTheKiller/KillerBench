@@ -229,7 +229,7 @@ internal static class ProblemSearchChecks
 
     private static void Demo(MainWindow window, FakeDesk desk)
     {
-        var mode = typeof(KillerBench.App).GetProperty("DemoMode")!;
+        var mode = typeof(KillerBench.App).GetProperty("DemoMode") ?? throw new MissingMemberException(nameof(KillerBench.App), "DemoMode");
         mode.SetValue(null, true);
         try
         {
