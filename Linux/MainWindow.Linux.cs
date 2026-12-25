@@ -123,6 +123,6 @@ public partial class MainWindow : Window
         if (CheckTabs.SelectedItem is CheckTab open) BuildCheckPage(open);
         RefreshWorkflowReportLanguage();
         RefreshWorkspaceToolbarLanguage();
-        QueueTitleSearch();
+        CloseTitleSearch();   // the next search is in the new language
     }
 }

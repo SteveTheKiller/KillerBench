@@ -16,7 +16,7 @@
 - The technical details of a report show the time on your clock, instead of UTC without saying so.
 - A screen reader says which page is open in the sidebar, instead of calling Diagnostics selected on Home and History.
 - A fast spin of the mouse wheel scrolls pages and dialogs the whole way, instead of losing turns while KillerBench is busy, and each turn moves them further.
-- Words typed in the title bar's search box stand beside its icon and are no longer cut off, and its hint can be read to the end in every language, also in a small window.
+- Words typed in the title bar's search box stand beside its icon and are no longer cut off, and its hint can be read to the end in every language, also in a small window. The list of results no longer opens by itself when you change the language.
 - Pictures show their thumbnails in the file dialog's icon view again, instead of a plain icon. They are sharp on scaled displays, phone photos stand upright, and a picture that is only online isn't downloaded just to show it.
 - A long name in the file dialog ends in "..." beside the last letter shown, in every language and every list, and keeps its beginning. In icon view it gets two lines.
 - In right-to-left languages, the picture of the PC no longer has mirrored labels, a line too long for the top of a card starts at its beginning, and shortcuts, drive names and the author's name in About keep their brackets, colons and quotes in place.

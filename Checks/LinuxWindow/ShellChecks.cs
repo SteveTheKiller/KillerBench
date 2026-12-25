@@ -179,6 +179,11 @@ internal static class ShellChecks
         async Task Away() { Press(RealWindow.Shown<ContextMenu>().Select(menu => TopLevel.GetTopLevel(menu)).First() ?? real.Window, Key.Escape); await real.Until(() => !RealWindow.Shown<ContextMenu>().Any(), "a menu to go away"); }
 
         // A language shows at once, the menu stays open so that two can be compared, and the window turns for those that read from the right.
+        var results = Part<Avalonia.Controls.Primitives.Popup>(real, "TitleSearchPopup");
+        real.Named<TextBox>("TitleSearchBox").Text = "sound";
+        await real.Until(() => results.IsOpen, "the search");
+        real.Press(Key.Escape);
+        await real.Until(() => !results.IsOpen, "the search to go away");
         // The button's tooltip is open when it is pressed, as it is for somebody who rests on it first.
         await RestAsync(real, real.Named<Button>("LangButton"));
         real.Click(real.Named<Button>("LangButton"));
@@ -193,6 +198,12 @@ internal static class ShellChecks
         real.Click(Language(Locale.Ar));
         Same(Avalonia.Media.FlowDirection.RightToLeft, real.Named<Control>("ContentPane").FlowDirection, "the window's direction in Arabic");
         await real.Until(() => Items<RadioButton>().Length == 28, "the languages after the window turned");
+        // Words that still stand in the search box don't bring its list back.
+        await Task.Delay(500);
+        real.Settle();
+        True(!results.IsOpen, "the search stays closed when the language changes");
+        real.Named<TextBox>("TitleSearchBox").Text = "";
+        real.Settle();
         real.Shoot("s10-arabic");
         // The dots are at the bottom left now, and what is pulled is the corner under the pointer.
         var grip = Named(real, "ResizeGrip");

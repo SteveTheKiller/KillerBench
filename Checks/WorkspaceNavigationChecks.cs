@@ -463,6 +463,10 @@ internal static class WorkspaceNavigationChecks
         input.RaiseEvent(new KeyEventArgs(Keyboard.PrimaryDevice, PresentationSource.FromVisual(input), 0, Key.Escape)
             { RoutedEvent = Keyboard.PreviewKeyDownEvent });
         Require(!popup.IsOpen, "Escape dismisses search without changing the selected evidence.");
+        // The words still stand in the box. A new language, as from its menu, doesn't bring the list back over the page.
+        typeof(MainWindow).GetMethod("RefreshLanguage", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.Invoke(window, null);
+        for (DateTime end = DateTime.UtcNow.AddMilliseconds(600); DateTime.UtcNow < end;) window.Dispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
+        Require(!popup.IsOpen, "A search that was closed stays closed when the language changes.");
         window.Activate();
         WorkbenchCommands.SearchWorkspace.Execute(null, window);
         Require(input.IsKeyboardFocusWithin, "Ctrl+K focuses the global search field.");

@@ -164,7 +164,7 @@ public partial class MainWindow : Window
         if (CheckTabs.SelectedItem is CheckTab open) BuildPage(open);
         LabelMachineParts();
         RefreshWorkspaceToolbarLanguage();
-        QueueTitleSearch();
+        CloseTitleSearch();   // the next search is in the new language
         // One pane: the details cover the page, so rebuild them when they were showing, not when the page is.
         if (areaDetailsShown || OverviewPage.IsVisible) ShowAreaEvidence();
     }
