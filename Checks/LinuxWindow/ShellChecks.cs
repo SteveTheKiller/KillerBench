@@ -245,6 +245,20 @@ internal static class ShellChecks
         Same("folder_icon", Folder(), "a folder's icon after they were turned on again");
         await Away();
 
+        // A second click on a button closes its menu, and the next one opens it again.
+        foreach (string name in new[] { "ThemeButton", "LangButton" })
+        {
+            bool Shown() => RealWindow.Shown<ContextMenu>().Any();
+            foreach (bool open in new[] { true, false, true, false })
+            {
+                real.Click(real.Named<Button>(name));
+                await Task.Delay(300);
+                real.Settle();
+                True(Shown() == open, name + ": the menu is " + (open ? "open" : "closed") + " after this click");
+            }
+            if (Shown()) await Away();
+        }
+
         // A right click on an empty part of the sidebar has the look of its tabs.
         var side = Named(real, "LeftPanel");
         var at = side.TranslatePoint(new Point(side.Bounds.Width / 2, side.Bounds.Height * .7), real.Window) ?? default;

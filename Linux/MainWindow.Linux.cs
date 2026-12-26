@@ -16,6 +16,7 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         HookEvents();
+        InitializeRailMenus();   // Shell/FamilyMenus.cs
         InitializeCommands();
         FooterLink.AddClickHandler(ThemeStatus, VersionLabel_Click);
         // Raw output stays left to right in every language, as on Windows.

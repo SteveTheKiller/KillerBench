@@ -20,7 +20,7 @@
 - Pictures show their thumbnails in the file dialog's icon view again, instead of a plain icon. They are sharp on scaled displays, phone photos stand upright, and a picture that is only online isn't downloaded just to show it.
 - A long name in the file dialog ends in "..." beside the last letter shown, in every language and every list, and keeps its beginning. In icon view it gets two lines.
 - In right-to-left languages, the picture of the PC no longer has mirrored labels, a line too long for the top of a card starts at its beginning, and shortcuts, drive names and the author's name in About keep their brackets, colons and quotes in place.
-- The theme and language menus open in the page beside the sidebar, instead of on top of it.
+- The theme and language menus open in the page beside the sidebar, instead of on top of it, and a second click on the button closes them.
 - Text and pictures that were hard to see are clear in every theme: the heading over the Windows Update database recovery options, the selected search result's picture, the violet shortcut group, and the red of delete buttons and errors. Yellow and orange text in Light has its gray outline from the start.
 - The Trash Polka theme's name is translated in every language, and so are the other theme names in Hindi, Indonesian and Persian and the Home tab in Korean and Swedish.
 - Chinese, Japanese and Korean characters in titles and headings match the size of the Latin letters beside them, and a key such as Ctrl+Shift+Plus stays on one line in the F1 shortcuts.

@@ -315,7 +315,9 @@ internal static class Program
             if (args is ["--only", "spoken-status"]) return IsolatedDesktop.Run("--isolated-spoken-status");
             if (args is ["--isolated-rail-menu-geometry"]) return RailMenuGeometryChecks.Run();
             if (args is ["--only", "rail-menu-geometry"]) return IsolatedDesktop.Run("--isolated-rail-menu-geometry");
-            if (args is ["--isolated-machine-picture-direction"]) return MachinePictureDirectionChecks.Run();
+            if (args is ["--isolated-rail-menu-clicks"]) return RailMenuClickChecks.Run();
+            if (args is ["--only", "rail-menu-clicks"]) return IsolatedDesktop.Run("--isolated-rail-menu-clicks");
+            if (args is ["--isolated-machine-picture-direction"])return MachinePictureDirectionChecks.Run();
             if (args is ["--only", "machine-picture-direction"]) return IsolatedDesktop.Run("--isolated-machine-picture-direction");
             if (args is ["--isolated-wheel-scroll"]) return WheelScrollChecks.Run();
             if (args is ["--only", "wheel-scroll"]) { WheelScrollChecks.Startup(); return IsolatedDesktop.Run("--isolated-wheel-scroll"); }

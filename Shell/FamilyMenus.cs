@@ -10,6 +10,18 @@ namespace KillerBench.Shell;
 
 public partial class MainWindow
 {
+    // One menu for each button, for as long as the window lives, so that a second click closes it (FlyoutPlacement). The handler
+    // that opens it on a right click comes after that, so it can't stand in the XAML.
+    private void InitializeRailMenus()
+    {
+        languageMenu.Template = ThemeFlyout.Template;
+        languageMenu.ItemContainerStyle = (Style)FindResource("PanelMenuItem");
+        LangButton.ContextMenu = languageMenu;
+        Controls.FlyoutPlacement.CloseOnSecondClick(languageMenu, LangButton);
+        Controls.FlyoutPlacement.CloseOnSecondClick(ThemeFlyout, ThemeButton);
+        LangButton.ContextMenuOpening += RailMenu_Opening;
+        ThemeButton.ContextMenuOpening += RailMenu_Opening;
+    }
     private void RailMenu_Opening(object sender, ContextMenuEventArgs e)
     {
         e.Handled = true;
@@ -18,7 +30,7 @@ public partial class MainWindow
     }
 
     private bool syncingTheme;
-    private ContextMenu? languageMenu;
+    private readonly ContextMenu languageMenu = new();
     private static readonly (Locale Loc, string Name, string Code)[] Languages =
         [
             (Locale.EnUS, "English",     "en-US"),
@@ -166,8 +178,9 @@ public partial class MainWindow
     }
     private void OnLanguages(object sender, RoutedEventArgs e)
     {
-        if (languageMenu?.IsOpen == true) { languageMenu.IsOpen = false; return; }
-        languageMenu = new ContextMenu { Template = ThemeFlyout.Template, ItemContainerStyle = (Style)FindResource("PanelMenuItem") };
+        if (languageMenu.IsOpen) { languageMenu.IsOpen = false; return; }
+        languageMenu.Items.Clear();
+        languageMenu.FlowDirection = LayoutDirection.Current;
         // KillerUI's language menu: each hover row sits 8px from the card's outer edge, and the
         // divider sits 8px from the hover boxes on both sides.
         var panel = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(15, 7, 5, 7) };
@@ -230,16 +243,16 @@ public partial class MainWindow
                 // direction and corner, so a pick across reading directions turns it and places it again on the
                 // rail's new side, still open. It is never closed and reopened for this: reopened under the click
                 // that picked, it came back on screen with IsOpen already false, so nothing could close it.
-                if (LayoutDirection.Current != before && languageMenu?.IsOpen == true)
+                if (LayoutDirection.Current != before && languageMenu.IsOpen)
                     Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Loaded, () =>
                     {
-                        if (languageMenu is not { IsOpen: true } open) return;   // closed meanwhile (Esc, a click away): leave it closed
-                        open.FlowDirection = LayoutDirection.Current;
+                        if (!languageMenu.IsOpen) return;   // closed meanwhile (Esc, a click away): leave it closed
+                        languageMenu.FlowDirection = LayoutDirection.Current;
                         Controls.FlyoutPlacement.UsePane(FlyoutCorner);
-                        Controls.FlyoutPlacement.Attach(open, null);
+                        Controls.FlyoutPlacement.Attach(languageMenu, null);
                         // A popup works out its place again whenever an offset changes.
-                        open.HorizontalOffset = 1;
-                        open.HorizontalOffset = 0;
+                        languageMenu.HorizontalOffset = 1;
+                        languageMenu.HorizontalOffset = 0;
                     });
             };
             (index++ < split ? left : right).Children.Add(radio);
@@ -249,7 +262,6 @@ public partial class MainWindow
             if (column.Children.Count > 0 && column.Children[^1] is FrameworkElement last)
                 last.Margin = new Thickness(last.Margin.Left, last.Margin.Top, last.Margin.Right, 0);
         languageMenu.Items.Add(panel);
-        LangButton.ContextMenu = languageMenu;
         OpenFamilyMenu(languageMenu, LangButton);
     }
 }
