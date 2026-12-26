@@ -7,8 +7,7 @@
 #
 # The steps, their messages, the signing and the publishing come from build\kit\ReleaseSteps.ps1, which is the same in
 # every Killer app. This file holds what only KillerBench needs. Everything has to be committed and on origin first, and
-# nothing leaves this PC before step 10. KillerBench has no Linux packages, so step 12 is left out, and it has never
-# refreshed thekiller.net, so step 13 is too.
+# nothing leaves this PC before step 10. KillerBench has never refreshed thekiller.net, so step 13 is left out.
 #
 # No tests run here. test.ps1 does that, and step 2 reads the receipt it saved.
 #
@@ -93,6 +92,18 @@ foreach ($field in 'AssemblyVersion', 'FileVersion') {
 $cliVersion = [string]$cliProject.Project.PropertyGroup.Version
 if ($cliVersion -ne $Version) { Fail "Cli\KillerBench.Cli.csproj says $cliVersion, but KillerBench.csproj says $Version." }
 
+# The Linux command line and the helper read their version from their own projects. The window reads KillerBench.csproj.
+foreach ($project in 'Cli.Linux\KillerBench.Cli.Linux.csproj', 'Helper.Linux\KillerBench.Helper.Linux.csproj') {
+    if ((Get-Content -Path $project -Raw) -notmatch '<Version>([0-9]+\.[0-9]+\.[0-9]+)</Version>') { Fail "$project has no <Version>." }
+    if ($Matches[1] -ne $Version) { Fail "$project says $($Matches[1]), but KillerBench.csproj says $Version." }
+}
+if (-not (Get-Command wsl -ErrorAction SilentlyContinue)) { Fail 'WSL is needed to build the Linux packages.' }
+
+# The package repository publishes after the release is public, so its login and key are checked now.
+$packageRepo = Join-Path (Split-Path $PSScriptRoot -Parent) 'killertools-apt'
+try { & (Join-Path $packageRepo 'Test-PublishReady.ps1') }
+catch { Fail "packages.killertools.net could not be published: $($_.Exception.Message)" }
+
 $storeScript = Join-Path (Split-Path $PSScriptRoot -Parent) 'KillerHarness\scripts\StoreUpdate.ps1'
 $storeProductId = 'dd3621db-24f6-4891-884c-f32f3d9582e0'
 if (-not $SkipSign) {
@@ -118,6 +129,7 @@ $notesFile = Join-Path $env:TEMP "KillerBench-$Version-notes.md"
 Save-ReleaseNotes -Version $Version -Path $notesFile -Extra @('', (
     'KillerBench.exe installs the app and checks for the .NET 10 Desktop Runtime (x64). KillerBench-Portable.exe runs ' +
     'without installing and carries its own runtime. killerbench-cli.exe requires the .NET 10 Runtime (x64). The ' +
+    'Linux packages need no .NET, and only the .deb and the .rpm can make repairs that need an administrator. The ' +
     "complete GPLv3 source for this release is attached as KillerBench-$Version-src.zip."))
 
 # A page can say an old number of languages. That is worth a warning, not a stop.
@@ -197,17 +209,30 @@ if ($LASTEXITCODE -ne 0) { Fail "killerbench-cli --help failed with exit code $L
 Write-Host "    killerbench-cli --help returned $($help.Count) lines"
 
 # ---------------------------------------------------------------------------------------------------------------------
+Step 6    # Building the other packages
+# Their names carry no version, so the links on the site never go stale.
+Substep 'Linux'
+try { & (Join-Path $PSScriptRoot 'build\package-linux.ps1') -Version $Version -OutputDir $outDir }
+catch { Fail $_.Exception.Message }
+$deb = Join-Path $outDir 'KillerBench-linux-amd64.deb'
+$rpm = Join-Path $outDir 'KillerBench-linux-x86_64.rpm'
+$tgz = Join-Path $outDir 'KillerBench-linux-x86_64.tar.gz'
+$appImage = Join-Path $outDir 'KillerBench-x86_64.AppImage'
+$linux = @($deb, $rpm, $tgz, $appImage)
+foreach ($file in $linux) { if (-not (Test-Path $file)) { Fail "This package was not made: $file" } }
+
+# ---------------------------------------------------------------------------------------------------------------------
 Step 7    # Source zip and checksums
 # The landing site is left out: it isn't app source, and the exes' own hashes on it can't be right inside the source
 # they are built from.
 $srcZip = Join-Path $outDir "KillerBench-$Version-src.zip"
 Save-SourceZip -Name 'KillerBench' -Version $Version -Commit $repo.Commit -Path $srcZip -Exclude 'bench-landing'
 # The first line names the release, so an older signed list can't pass for a new one.
-$sumsLines = @("Version  $Version") + @(Get-ReleaseChecksumLines ($exes + $srcZip))
+$sumsLines = @("Version  $Version") + @(Get-ReleaseChecksumLines ($exes + $linux + $srcZip))
 $sumsFile = Join-Path $outDir 'SHA256SUMS.txt'
 Set-Content -Path $sumsFile -Encoding ascii -Value ($sumsLines -join "`r`n")
 Write-Host "    $($sumsLines -join "`n    ")"
-$assets = $exes + @($license, $srcZip) + @(Save-SumsSignature $sumsFile -SkipSign:$SkipSign)
+$assets = $exes + $linux + @($license, $srcZip) + @(Save-SumsSignature $sumsFile -SkipSign:$SkipSign)
 
 # ---------------------------------------------------------------------------------------------------------------------
 Step 8    # README and landing page facts
@@ -229,6 +254,10 @@ $sumRows = @(
     Get-SumRow $portable 'Windows 10/11 x64, portable'
     Get-SumRow $storeSetup 'Windows 10/11 x64, Store installer'
     Get-SumRow $cli 'Windows x64, command line'
+    Get-SumRow $deb 'Debian, Ubuntu x64'
+    Get-SumRow $rpm 'Fedora, openSUSE Leap 16 x64'
+    Get-SumRow $tgz 'Any Linux x64'
+    Get-SumRow $appImage 'Any Linux x64, no install'
     Get-SumRow $srcZip 'Source code'
 ) -join "`n"
 $pages[$index] = Edit-SiteFact $pages[$index] '(?s)(<!-- sums: release\.ps1 writes this list -->\r?\n).*?(\r?\n<!-- /sums -->)' ('${1}' + $sumRows.Replace('$', '$$') + '${2}') 'the checksums list in index.html'
@@ -247,6 +276,13 @@ Publish-Commits -Name 'KillerBench' -Version $Version -Branch $repo.Branch -Comm
 # ---------------------------------------------------------------------------------------------------------------------
 Step 11    # Creating the GitHub release
 New-GitHubRelease -Name 'KillerBench' -Version $Version -NotesFile $notesFile -Assets $assets
+
+# ---------------------------------------------------------------------------------------------------------------------
+Step 12    # Adding the Linux packages to packages.killertools.net
+$publishPackages = Join-Path $packageRepo 'Publish-Release.ps1'
+Invoke-AfterRelease -What 'packages.killertools.net' -Retry "& '$publishPackages' -Repo KillerBench -Tag $Tag -Deb '$deb' -Rpm '$rpm'" -Action {
+    & $publishPackages -Repo KillerBench -Tag $Tag -Deb $deb -Rpm $rpm
+}
 
 # ---------------------------------------------------------------------------------------------------------------------
 Step 14    # Submitting to the Microsoft Store
