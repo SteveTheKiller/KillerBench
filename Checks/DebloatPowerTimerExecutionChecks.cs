@@ -11,6 +11,10 @@ internal static class DebloatPowerTimerExecutionChecks
 
     internal static async Task RunAsync(string scratch)
     {
+        // Windows refuses "/change standby-timeout-ac" as one argument.
+        Require(ExpectedSettings.Select(setting => string.Join("|", WindowsDebloatPowerTimerHost.Step(setting, 60).Arguments)).SequenceEqual(
+            ["/change|standby-timeout-ac|60", "/change|standby-timeout-dc|60", "/change|monitor-timeout-ac|60", "/change|monitor-timeout-dc|60"]),
+            "Each timer goes to powercfg with every word as its own argument");
         var request = new DebloatPowerRequest(0, 60, 60, 15);
         string root = Path.Combine(scratch, "debloat-power-timers");
         var preview = await DebloatPowerTimerExecution.RunAsync(request, false, Path.Combine(root, "preview"), new Host([]));

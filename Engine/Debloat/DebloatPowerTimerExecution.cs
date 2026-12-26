@@ -229,17 +229,20 @@ public sealed class WindowsDebloatPowerTimerHost : IDebloatPowerTimerHost
         }
     }
 
-    public Task<ToolResult> ApplyAsync(DebloatPowerTimerSetting setting, uint minutes, CancellationToken token)
+    public Task<ToolResult> ApplyAsync(DebloatPowerTimerSetting setting, uint minutes, CancellationToken token) =>
+        BoundedTool.RunAsync(Step(setting, minutes), TimeSpan.FromSeconds(30), token: token);
+
+    /// <summary>The command that sets one timer, with each word as an argument of its own.</summary>
+    public static RepairStep Step(DebloatPowerTimerSetting setting, uint minutes)
     {
         string option = setting switch
         {
-            DebloatPowerTimerSetting.SleepAc => "/change standby-timeout-ac",
-            DebloatPowerTimerSetting.SleepDc => "/change standby-timeout-dc",
-            DebloatPowerTimerSetting.DisplayAc => "/change monitor-timeout-ac",
-            DebloatPowerTimerSetting.DisplayDc => "/change monitor-timeout-dc",
+            DebloatPowerTimerSetting.SleepAc => "standby-timeout-ac",
+            DebloatPowerTimerSetting.SleepDc => "standby-timeout-dc",
+            DebloatPowerTimerSetting.DisplayAc => "monitor-timeout-ac",
+            DebloatPowerTimerSetting.DisplayDc => "monitor-timeout-dc",
             _ => throw new ArgumentOutOfRangeException(nameof(setting))
         };
-        return BoundedTool.RunAsync(new("powercfg.exe", [option, minutes.ToString(System.Globalization.CultureInfo.InvariantCulture)], false),
-            TimeSpan.FromSeconds(30), token: token);
+        return new("powercfg.exe", ["/change", option,minutes.ToString(System.Globalization.CultureInfo.InvariantCulture)], false);
     }
 }

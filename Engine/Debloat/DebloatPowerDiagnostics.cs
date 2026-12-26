@@ -19,7 +19,7 @@ public interface IDebloatPowerReader
     Task<DebloatPowerEvidence> ReadAsync(CancellationToken token);
 }
 
-public sealed class WindowsDebloatPowerReader : IDebloatPowerReader
+public sealed partial class WindowsDebloatPowerReader : IDebloatPowerReader
 {
     public Task<DebloatPowerEvidence> ReadAsync(CancellationToken token)
     {
@@ -34,20 +34,25 @@ public sealed class WindowsDebloatPowerReader : IDebloatPowerReader
     private static DebloatPowerEvidence ReadWindows()
     {
         const string schemes = @"SYSTEM\CurrentControlSet\Control\Power\User\PowerSchemes";
-        const string sleep = "238c9fa8-0aad-41ed-83f4-97be242c8f20";
-        const string idle = "29f6c1db-86da-48c5-9fdb-f2b67b1f44da";
-        const string video = "7516b95f-f776-4464-8c53-06167f40cc99";
-        const string videoIdle = "3c0bc021-c8a8-4e07-a973-6b14bcb2b7e";
+        var sleep = new Guid("238c9fa8-0aad-41ed-83f4-97be242c8f20");
+        var idle = new Guid("29f6c1db-86da-48c5-9fdb-f2b67b1f44da");
+        var video = new Guid("7516b95f-f776-4464-8c53-06167f40cc99");
+        var videoIdle = new Guid("3c0bc021-c8a8-4e07-a973-6b14cbcb2b7e");
         try
         {
             using var root = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(schemes);
             string? active = root?.GetValue("ActivePowerScheme") as string;
             if (!Guid.TryParse(active, out Guid scheme)) active = null;
             else active = scheme.ToString("D");
-            uint? sleepAc = ReadIndex(root, active, sleep, idle, "ACSettingIndex");
-            uint? sleepDc = ReadIndex(root, active, sleep, idle, "DCSettingIndex");
-            uint? displayAc = ReadIndex(root, active, video, videoIdle, "ACSettingIndex");
-            uint? displayDc = ReadIndex(root, active, video, videoIdle, "DCSettingIndex");
+            // The registry holds only what somebody has changed, so Windows is asked for the value that counts.
+            uint? sleepAc = null, sleepDc = null, displayAc = null, displayDc = null;
+            if (active is not null)
+            {
+                sleepAc = PowerReadACValueIndex(0, scheme, sleep, idle, out uint value) == 0 ? value : null;
+                sleepDc = PowerReadDCValueIndex(0, scheme, sleep, idle, out value) == 0 ? value : null;
+                displayAc = PowerReadACValueIndex(0, scheme, video, videoIdle, out value) == 0 ? value : null;
+                displayDc = PowerReadDCValueIndex(0, scheme, video, videoIdle, out value) == 0 ? value : null;
+            }
             using var power = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(@"SYSTEM\CurrentControlSet\Control\Power");
             bool? enabled = power?.GetValue("HibernateEnabled") is int state ? state != 0 : null;
             string systemRoot = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
@@ -66,12 +71,8 @@ public sealed class WindowsDebloatPowerReader : IDebloatPowerReader
         }
     }
 
-    [System.Runtime.Versioning.SupportedOSPlatform("windows")]
-    private static uint? ReadIndex(Microsoft.Win32.RegistryKey? root, string? scheme,
-        string subgroup, string setting, string name)
-    {
-        if (root is null || scheme is null) return null;
-        using var key = root.OpenSubKey(scheme + "\\" + subgroup + "\\" + setting);
-        return key?.GetValue(name) switch { int value when value >= 0 => (uint)value, _ => null };
-    }
+    [System.Runtime.InteropServices.LibraryImport("powrprof.dll")]
+    private static partial uint PowerReadACValueIndex(nint rootPowerKey, in Guid scheme, in Guid subgroup, in Guid setting, out uint value);
+    [System.Runtime.InteropServices.LibraryImport("powrprof.dll")]
+    private static partial uint PowerReadDCValueIndex(nint rootPowerKey, in Guid scheme, in Guid subgroup, in Guid setting, out uint value);
 }
