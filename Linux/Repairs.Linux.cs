@@ -284,7 +284,11 @@ public partial class MainWindow
     protected override void OnClosing(System.ComponentModel.CancelEventArgs e)
     {
         base.OnClosing(e);
-        if (!repairRunning) return;
+        if (!repairRunning)
+        {
+            if (!e.Cancel) FinishKeeping();   // SavedReports.Linux.cs
+            return;
+        }
         e.Cancel = true;
         closeAfterOperation = true;
         OnCancel(this, new RoutedEventArgs());

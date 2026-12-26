@@ -11,7 +11,7 @@ public partial class MainWindow
     /// <summary>The button for a row that this account couldn't read. Null where root can't help either, or where nothing here asks for a password.</summary>
     private Button? DeeperOffer(PageReport report, CheckResult row)
     {
-        if (report.Deeper || !DeeperLook.IsClosed(row) || Desk.Current.NoHelper is not null) return null;
+        if (report.Deeper || report.FromBefore || !DeeperLook.IsClosed(row) || Desk.Current.NoHelper is not null) return null;
         var button = OfferButton(LocalizedText.Get("Str_Deeper_Look"));
         button.Click += async (_, _) => await LookDeeperAsync(report, row);
         return button;

@@ -38,11 +38,17 @@ internal abstract class Desk
 
     /// <summary>The person's own repairs that nothing has confirmed, which need no password, and whether there may be some of the system.</summary>
     internal abstract Task<(IReadOnlyList<RecordAnswer> Own, bool System)> OpenRepairsAsync();
+
+    /// <summary>Where finished runs stay after the window was closed. Null where nothing is kept.</summary>
+    internal abstract SavedReports? Kept { get; }
 }
 
 /// <summary>The computer that the window runs on. The checks give it a recorded one, with a helper whose password box is played.</summary>
-internal sealed class RealDesk(ILinuxSystem? computer = null, IHelper? helper = null, string? folder = null) : Desk
+internal sealed class RealDesk(ILinuxSystem? computer = null, IHelper? helper = null, string? folder = null, string? reports = null) : Desk
 {
+    // A recorded computer has a home that isn't there, so it only keeps reports where it is told to.
+    internal override SavedReports? Kept => field ??= reports is not null ? new(reports) : computer is null ? new(SavedReports.FolderOf(parts.Value.System)) : null;
+
     private readonly Lazy<Parts> parts = new(() =>
     {
         var system = computer ?? (OperatingSystem.IsLinux() ? new LinuxSystem() : throw new PlatformNotSupportedException());

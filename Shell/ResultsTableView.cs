@@ -33,7 +33,7 @@ public partial class MainWindow
     }
 
     // The verdict is a line of type on the pane, not a box. Its tone is in the words.
-    private static void AddVerdict(StackPanel host, (string Headline, string Explain, string Tone) words, string title, DateTimeOffset startedUtc)
+    private static void AddVerdict(StackPanel host, (string Headline, string Explain, string Tone) words, string title, DateTimeOffset startedUtc, bool dated = false)
     {
         var big = Body(words.Headline, 17, new Thickness(0, 0, 0, 2));
         big.FontWeight = FontWeights.SemiBold;
@@ -41,7 +41,7 @@ public partial class MainWindow
         host.Children.Add(big);
         host.Children.Add(Body(words.Explain, 13, new Thickness(0, 0, 0, 2)));
         host.Children.Add(Body(LocalizedText.Format("Str_Results_Checked", title,
-            startedUtc.ToLocalTime().ToString("t", CultureInfo.CurrentCulture)), 12, new Thickness(0, 0, 0, 6), "MutedTextBrush"));
+            startedUtc.ToLocalTime().ToString(dated ? "g" : "t", CultureInfo.CurrentCulture)), 12, new Thickness(0, 0, 0, 6), "MutedTextBrush"));
     }
 
     // Every check the run made, one row each, in the family table look: a header strip and striped rows.

@@ -28,6 +28,8 @@ internal sealed record PageReport(string Key, Func<string> Name, ScanResult Scan
     public RepairRun? Repair { get; init; }
     /// <summary>The answers of root are in it, so nobody is asked for the password again.</summary>
     public bool Deeper { get; init; }
+    /// <summary>It is from before this session, so it can only be read.</summary>
+    public bool FromBefore { get; init; }
     /// <summary>Its title and what to try next, for the text and for the file that is saved.</summary>
     public ScanSubject Subject => new(Name(), Problem?.Guidance, Repair?.Changed == true) { Stopped = Stopped };
     public string Raw => ScanText.Write(Scan, Subject);
@@ -231,6 +233,7 @@ public partial class MainWindow
         RefreshCheckResultsButton();
         Report(() => report.Title + ": " + Words(report).Headline);
         SetScanLight(report.Repair is { } run ? RepairLight(run) : report.Table.Verdict switch { ResultsVerdict.Problems => "attention", ResultsVerdict.Incomplete => "incomplete", _ => "ready" }, () => Words(report).Headline);
+        _ = KeepAsync(report);   // SavedReports.Linux.cs
     }
 
     // ---- The report ----
@@ -264,7 +267,10 @@ public partial class MainWindow
         ShowReportMore(report);
         var host = new StackPanel();
         ReportContent.Children.Add(host);
-        AddVerdict(host, Words(report), report.Title, report.Scan.StartedUtc);
+        var words = Words(report);
+        // What can be repaired now is for a new check to say.
+        if (report.FromBefore) words.Explain = LocalizedText.Get("Str_Ui_SavedWorkflow") + (report.Stopped ? " " + LocalizedText.Of(ScanText.CutOff) : "");
+        AddVerdict(host, words, report.Title, report.Scan.StartedUtc, dated: report.FromBefore);
         if (report.Repair is { } run)
         {
             AddRepairActions(host, report, run);
@@ -283,7 +289,8 @@ public partial class MainWindow
             OpenProblem(problem);
             await RunProblemAsync(problem);
         };
-        host.Children.Add(new WrapPanel { Margin = new Thickness(0, 4, 0, 12), Children = { again } });
+        // A later version may not have the checks of an old report anymore.
+        if (report.Problem is not null || report.Plan.Count > 0) host.Children.Add(new WrapPanel { Margin = new Thickness(0, 4, 0, 12), Children = { again } });
         if (report.Scan.Checks.Count > 0) host.Children.Add(BuildResultsTable(report.Table.Rows, name => name, detail => detail, offer: row => Offers(report, row)));
         if (report.Problem is not { Guidance.Length: > 0 } asked) return;
         host.Children.Add(Heading(LocalizedText.Get("Str_Report_NextStep"), 13));

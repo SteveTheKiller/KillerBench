@@ -178,6 +178,7 @@ public partial class MainWindow
 
     /// <summary>History leads to a first result while it is empty, and to the next one afterward.</summary>
     private void ShowHistoryMore() => ShowMore(HistoryMore, HistoryScroll,
+        SavedGroup(),
         ProblemGroup(LocalizedText.Get("Str_Guided_Title"), SomeProblems()),
         new(LocalizedText.Get("Str_Shell_Tools"), [.. InTurns(area => area.Tools).Select(CheckItem)]));
 }

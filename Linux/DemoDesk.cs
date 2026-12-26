@@ -14,6 +14,7 @@ internal class DemoDesk : Desk
     internal TimeSpan Pace { get; init; } = TimeSpan.FromMilliseconds(60);
 
     internal override string SystemName => "Ubuntu 26.04 LTS";
+    internal override SavedReports? Kept => null;
 
     internal override async Task<ScanResult> ScanAsync(IReadOnlyList<LinuxCheck> checks, IProgress<CheckResult> progress, CancellationToken token)
     {

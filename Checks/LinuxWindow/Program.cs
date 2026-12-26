@@ -4,6 +4,7 @@ using System.Diagnostics;
 (string Name, Func<RealWindow, Task> Run)[] checks =
 [
     ("scan", ScanChecks.RunAsync),
+    ("saved", SavedChecks.RunAsync),
     ("search", SearchChecks.RunAsync),
     ("fill", FillChecks.RunAsync),
     ("colors", ColorChecks.RunAsync),
