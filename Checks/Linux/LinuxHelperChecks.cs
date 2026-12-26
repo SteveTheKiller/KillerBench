@@ -157,6 +157,26 @@ internal static class LinuxHelperChecks
         LinuxSample.Require(review is { Status: CheckStatus.Healthy, Records: [{ }] } && silent.Asked.Count(command => command == Switch) == 1, "It worked after all, nothing was done again, and a person still closes the record: " + review.Status + " " + review.Text);
         var wrong = await tasks.RunAsync(new(HelperRequest.CurrentVersion, HelperTask.Close) { Record = record.Id, Fingerprint = Hash }, new Heard());
         LinuxSample.Require(wrong.Closed == CloseRepairOutcome.Changed && Open(folder).Count == 1, "Only the record that someone saw can be closed.");
+        // The journal can't be written, as on a full disk. The look says so instead of ending without an answer.
+        string journal = Path.Combine(folder, "journal.jsonl"), kept = journal + ".kept";
+        File.Move(journal, kept);
+        Directory.CreateDirectory(journal);
+        review = await tasks.RunAsync(new(HelperRequest.CurrentVersion, HelperTask.Review) { Record = record.Id }, new Heard());
+        LinuxSample.Require(review.Kind == HelperReplyKind.Refused && review.Text?.StartsWith("The record of the repair can't be written, so nothing was changed.", StringComparison.Ordinal) == true && Open(folder).Count == 1, "A look that can't be written down says why: " + review.Kind + " " + review.Text);
+        // Closing only gives the record another name, and that works without room. So it is closed, and the answer says so.
+        string records = Path.Combine(folder, "records"), open = Directory.GetFiles(records, "*.pending.json").Single(), saved = File.ReadAllText(open);
+        var tight = await tasks.RunAsync(new(HelperRequest.CurrentVersion, HelperTask.Close) { Record = record.Id, Fingerprint = record.Fingerprint }, new Heard());
+        LinuxSample.Require(tight.Closed == CloseRepairOutcome.Closed && Open(folder).Count == 0 && File.ReadAllText(Directory.GetFiles(records, "*.reviewed").Single()) == saved, "A record that was closed is called closed, and it is kept: " + tight.Kind + " " + tight.Text);
+        File.WriteAllText(open, saved);
+        // Not even the name can be changed, as on a disk that is read-only now. Here somebody who holds the file does that, which only works on Windows.
+        if (OperatingSystem.IsWindows())
+            using (new FileStream(open, FileMode.Open, FileAccess.Read, FileShare.Read))
+            {
+                var stuck = await tasks.RunAsync(new(HelperRequest.CurrentVersion, HelperTask.Close) { Record = record.Id, Fingerprint = record.Fingerprint }, new Heard());
+                LinuxSample.Require(stuck.Kind == HelperReplyKind.Refused && stuck.Text?.StartsWith("The record of the repair can't be written, so nothing was changed.", StringComparison.Ordinal) == true && Open(folder).Count == 1, "A record that can't be closed stays open, and the answer says why: " + stuck.Kind + " " + stuck.Text);
+            }
+        Directory.Delete(journal);
+        File.Move(kept, journal);
         var closed = await tasks.RunAsync(new(HelperRequest.CurrentVersion, HelperTask.Close) { Record = record.Id, Fingerprint = record.Fingerprint }, new Heard());
         LinuxSample.Require(closed.Closed == CloseRepairOutcome.Closed && Open(folder).Count == 0 && File.ReadAllText(Path.Combine(folder, "journal.jsonl")).Contains("Closed after a review", StringComparison.Ordinal), "A person closes it, and that is written down.");
         LinuxSample.Require((await tasks.RunAsync(new(HelperRequest.CurrentVersion, HelperTask.Review) { Record = Hash }, new Heard())).Kind == HelperReplyKind.Refused, "A record that isn't there is said.");

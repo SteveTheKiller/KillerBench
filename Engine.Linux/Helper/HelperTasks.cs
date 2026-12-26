@@ -20,7 +20,7 @@ public sealed class HelperTasks(ILinuxSystem system, string folder)
                 HelperTask.Deeper => new(HelperReplyKind.Scan) { Scan = await LinuxScan.RunAsync([.. (request.Checks ?? []).Select(name => LinuxChecks.Find(name) ?? throw new HelperRefusedException(Exact("There is no check with this name.")))], system, token: token).ConfigureAwait(false) },
                 HelperTask.Records => new(HelperReplyKind.Records) { Records = Open() },
                 HelperTask.Review => await ReviewAsync(request, token).ConfigureAwait(false),
-                HelperTask.Close => new(HelperReplyKind.Closed) { Closed = await Review().CloseAsync(Record(request) with { Fingerprint = request.Fingerprint ?? throw new HelperRefusedException(Exact("That isn't the name of a repair record.")) }, token).ConfigureAwait(false) },
+                HelperTask.Close => await CloseAsync(request, token).ConfigureAwait(false),
                 HelperTask.Preview => new(HelperReplyKind.Preview) { Preview = await PreviewAsync(request, token).ConfigureAwait(false) },
                 HelperTask.Repair => await RepairAsync(request, progress, token).ConfigureAwait(false),
                 _ => HelperReply.Refused(Exact("The helper doesn't know this task."))
@@ -39,7 +39,9 @@ public sealed class HelperTasks(ILinuxSystem system, string folder)
     private async Task<HelperReply> ReviewAsync(HelperRequest request, CancellationToken token)
     {
         var record = Record(request);
-        var seen = await Review().CheckAsync(record, token: token).ConfigureAwait(false);
+        RepairReviewResult seen;
+        try { seen = await Review().CheckAsync(record, token: token).ConfigureAwait(false); }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException) { throw NoRecord(error); }
         var (status, text) = (CheckStatus.Incomplete, seen.Detail);
         if (seen.Now is { Outcome: RecipeRunOutcome.Repaired }) status = CheckStatus.Healthy;
         // While it waits for a restart, what is seen now can still change.
@@ -53,6 +55,13 @@ public sealed class HelperTasks(ILinuxSystem system, string folder)
         }
         // A repair that waited for a restart and is proven now is closed by the look itself, so what is still open comes after it.
         return new(HelperReplyKind.Review) { Text = text, Status = status, Records = [.. Open().Where(open => open.Id == request.Record)] };
+    }
+
+    private async Task<HelperReply> CloseAsync(HelperRequest request, CancellationToken token)
+    {
+        var record = Record(request) with { Fingerprint = request.Fingerprint ?? throw new HelperRefusedException(Exact("That isn't the name of a repair record.")) };
+        try { return new(HelperReplyKind.Closed) { Closed = await Review().CloseAsync(record, token).ConfigureAwait(false) }; }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException) { throw NoRecord(error); }
     }
 
     // Without anything picked yet, it lists what can be.
@@ -125,9 +134,9 @@ public sealed class HelperTasks(ILinuxSystem system, string folder)
             catch (Exception error) when (error is FileNotFoundException or DirectoryNotFoundException or UnauthorizedAccessException) { return false; }
             catch (IOException) { return true; }
         }
-
-        static HelperRefusedException NoRecord(Exception error) => new(Sentences($"The record of the repair can't be written, so nothing was changed.", Exact(error.Message)));
     }
+
+    private static HelperRefusedException NoRecord(Exception error) => new(Sentences($"The record of the repair can't be written, so nothing was changed.", Exact(error.Message)));
 
     private sealed class Said(IProgress<HelperReply> progress) : IProgress<string>
     {

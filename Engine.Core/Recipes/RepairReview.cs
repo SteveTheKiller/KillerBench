@@ -59,9 +59,14 @@ public sealed class RepairReview(IReadOnlyList<RecipePack> packs, PrimitiveLibra
         ArgumentNullException.ThrowIfNull(repair);
         token.ThrowIfCancellationRequested();
         var outcome = store.CloseReviewed(repair);
-        if (outcome == CloseRepairOutcome.Closed)
+        if (outcome != CloseRepairOutcome.Closed) return outcome;
+        try
+        {
             await journal.RecordAsync(new(DateTimeOffset.UtcNow, repair.Identity?.RecipeId ?? "damaged-record", repair.Identity?.RecipeVersion ?? 0, RecipeJournalStage.Closed,
                 "Closed after a review without repairing anything. Record: " + repair.Id), CancellationToken.None).ConfigureAwait(false);
+        }
+        // Such as on a full disk. The record is closed already, and its file is kept with a name that says so.
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException) { }
         return outcome;
     }
 }
