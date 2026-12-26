@@ -1464,7 +1464,7 @@
   <sys:String x:Key="Str_Workspace_ReviewArea">Esamina quest’area</sys:String>
   <sys:String x:Key="Str_Workspace_GuidedHint">Scegli dove si manifesta il problema. Esamina i controlli diagnostici selezionati prima di eseguirli.</sys:String>
   <sys:String x:Key="Str_Workspace_HistoryHint">Esamina i risultati di questa sessione o apri un flusso salvato. I risultati mostrano la situazione al momento del controllo, non quella attuale.</sys:String>
-  <sys:String x:Key="Str_Workspace_SessionHint">Risultati di questa sessione. Mostrano come stavano le cose al momento del controllo.</sys:String>
+  <sys:String x:Key="Str_Workspace_SessionHint">Risultati e file aperti. Mostrano come stavano le cose allora, non come stanno adesso.</sys:String>
   <sys:String x:Key="Str_Workspace_SessionEmpty">Nessun risultato in questa sessione.</sys:String>
   <sys:String x:Key="Str_Workspace_ReadOnly">Diagnostica in sola lettura</sys:String>
   <sys:String x:Key="Str_Workspace_Evidence">Prove e prossimi passi</sys:String>

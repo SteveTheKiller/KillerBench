@@ -1463,7 +1463,7 @@
   <sys:String x:Key="Str_Workspace_ReviewArea">Granska det här området</sys:String>
   <sys:String x:Key="Str_Workspace_GuidedHint">Välj var problemet visar sig. Granska den valda diagnostiken innan du kör den.</sys:String>
   <sys:String x:Key="Str_Workspace_HistoryHint">Granska resultat från den här sessionen eller öppna ett sparat arbetsflöde. Resultaten visar hur det var vid kontrollen, inte hur det är nu.</sys:String>
-  <sys:String x:Key="Str_Workspace_SessionHint">Resultat från den här sessionen. De visar hur det stod till när kontrollerna gjordes.</sys:String>
+  <sys:String x:Key="Str_Workspace_SessionHint">Resultat och öppnade filer. De visar hur det stod till då, inte hur det är nu.</sys:String>
   <sys:String x:Key="Str_Workspace_SessionEmpty">Inga resultat i den här sessionen.</sys:String>
   <sys:String x:Key="Str_Workspace_ReadOnly">Skrivskyddad diagnostik</sys:String>
   <sys:String x:Key="Str_Workspace_Evidence">Bevis och nästa steg</sys:String>

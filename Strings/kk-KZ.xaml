@@ -1464,7 +1464,7 @@
   <sys:String x:Key="Str_Workspace_ReviewArea">Осы аймақты қарау</sys:String>
   <sys:String x:Key="Str_Workspace_GuidedHint">Мәселе байқалатын аймақты таңдаңыз. Таңдалған диагностикалық тексерулерді іске қоспас бұрын қарап шығыңыз.</sys:String>
   <sys:String x:Key="Str_Workspace_HistoryHint">Осы сеанстың нәтижелерін қарап шығыңыз немесе сақталған жұмыс процесін ашыңыз. Нәтижелер қазіргі күйді емес, тексеру кезіндегі күйді көрсетеді.</sys:String>
-  <sys:String x:Key="Str_Workspace_SessionHint">Осы сеанстың нәтижелері. Олар тексерілген кезде жағдай қандай болғанын көрсетеді.</sys:String>
+  <sys:String x:Key="Str_Workspace_SessionHint">Нәтижелер мен ашылған файлдар. Олар қазіргі емес, сол кездегі жағдайды көрсетеді.</sys:String>
   <sys:String x:Key="Str_Workspace_SessionEmpty">Бұл сеанста нәтиже жоқ.</sys:String>
   <sys:String x:Key="Str_Workspace_ReadOnly">Тек оқуға арналған диагностика</sys:String>
   <sys:String x:Key="Str_Workspace_Evidence">Дәлелдер және келесі қадамдар</sys:String>

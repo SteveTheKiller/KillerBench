@@ -1464,7 +1464,7 @@
   <sys:String x:Key="Str_Workspace_ReviewArea">Prověřit tuto oblast</sys:String>
   <sys:String x:Key="Str_Workspace_GuidedHint">Vyberte, kde se problém projevuje. Před spuštěním si projděte vybrané diagnostické kontroly.</sys:String>
   <sys:String x:Key="Str_Workspace_HistoryHint">Prohlédněte si výsledky této relace nebo otevřete uložený postup. Výsledky ukazují, jaký byl stav při kontrole, ne jaký je teď.</sys:String>
-  <sys:String x:Key="Str_Workspace_SessionHint">Výsledky z této relace. Ukazují, jak se věci měly v době kontroly.</sys:String>
+  <sys:String x:Key="Str_Workspace_SessionHint">Výsledky a otevřené soubory. Ukazují, jak se věci měly tehdy, ne jak je tomu teď.</sys:String>
   <sys:String x:Key="Str_Workspace_SessionEmpty">V této relaci nejsou žádné výsledky.</sys:String>
   <sys:String x:Key="Str_Workspace_ReadOnly">Diagnostika bez změn</sys:String>
   <sys:String x:Key="Str_Workspace_Evidence">Důkazy a další kroky</sys:String>

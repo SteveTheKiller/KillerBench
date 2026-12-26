@@ -1464,7 +1464,7 @@
   <sys:String x:Key="Str_Workspace_ReviewArea">Просмотреть эту область</sys:String>
   <sys:String x:Key="Str_Workspace_GuidedHint">Выберите область, в которой проявляется проблема. Просмотрите выбранные диагностические проверки перед запуском.</sys:String>
   <sys:String x:Key="Str_Workspace_HistoryHint">Просмотрите результаты этого сеанса или откройте сохранённый процесс. Результаты показывают, как всё было во время проверки, а не как обстоит дело сейчас.</sys:String>
-  <sys:String x:Key="Str_Workspace_SessionHint">Результаты этого сеанса. Они показывают, как всё обстояло в момент проверки.</sys:String>
+  <sys:String x:Key="Str_Workspace_SessionHint">Результаты и открытые файлы. Они показывают, как всё обстояло тогда, а не сейчас.</sys:String>
   <sys:String x:Key="Str_Workspace_SessionEmpty">В этом сеансе нет результатов.</sys:String>
   <sys:String x:Key="Str_Workspace_ReadOnly">Диагностика только для чтения</sys:String>
   <sys:String x:Key="Str_Workspace_Evidence">Диагностические данные и дальнейшие действия</sys:String>

@@ -25,7 +25,7 @@ internal static partial class LanguageChecks
     // What stays as it is in every language: names, paths, commands, and what a tool said.
     private static readonly string[] Names =
     [
-        "Steve the Killer", "KillerBench", "Killer", "Bench", "Linux", "Ubuntu", "sudo apt update && sudo apt full-upgrade", "sudo apt update", "systemctl status cups.service", "systemctl restart cups.service", "cups.service", "CUPS Scheduler", "ufw", "gimp", "enp3s0",
+        "Steve the Killer", "KillerBench", "Killer", "Bench", "Linux", "Ubuntu", "sudo apt update && sudo apt full-upgrade", "sudo apt update", "systemctl status cups.service", "systemctl restart cups.service", "cups.service", "CUPS Scheduler", "Firefox", "ufw", "gimp", "enp3s0",
         "Built-in Audio", "/boot/grub/grub.cfg", "/boot", "/home", "lock is held", "sudo apt install killerbench", "sda1"
     ];
 

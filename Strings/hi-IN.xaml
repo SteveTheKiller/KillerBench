@@ -1463,7 +1463,7 @@
   <sys:String x:Key="Str_Workspace_ReviewArea">इस क्षेत्र की समीक्षा करें</sys:String>
   <sys:String x:Key="Str_Workspace_GuidedHint">चुनें कि समस्या कहाँ दिखाई देती है। चलाने से पहले चयनित निदानों की समीक्षा करें।</sys:String>
   <sys:String x:Key="Str_Workspace_HistoryHint">इस सत्र के परिणामों की समीक्षा करें या कोई सहेजा गया वर्कफ़्लो खोलें। परिणाम दिखाते हैं कि जाँच के समय स्थिति कैसी थी, न कि अब कैसी है।</sys:String>
-  <sys:String x:Key="Str_Workspace_SessionHint">इस सत्र के परिणाम। ये दिखाते हैं कि जाँच के समय हाल क्या था।</sys:String>
+  <sys:String x:Key="Str_Workspace_SessionHint">परिणाम और खोली गई फ़ाइलें। ये उस समय का हाल दिखाते हैं, अभी का नहीं।</sys:String>
   <sys:String x:Key="Str_Workspace_SessionEmpty">इस सत्र में कोई परिणाम नहीं।</sys:String>
   <sys:String x:Key="Str_Workspace_ReadOnly">केवल-पठन निदान</sys:String>
   <sys:String x:Key="Str_Workspace_Evidence">साक्ष्य और अगले चरण</sys:String>

@@ -1463,7 +1463,7 @@
   <sys:String x:Key="Str_Workspace_ReviewArea">이 영역 검토</sys:String>
   <sys:String x:Key="Str_Workspace_GuidedHint">문제가 나타나는 위치를 선택하세요. 실행하기 전에 선택한 진단을 검토하세요.</sys:String>
   <sys:String x:Key="Str_Workspace_HistoryHint">이 세션의 결과를 검토하거나 저장된 워크플로를 여세요. 결과는 지금이 아니라 검사했을 때의 상태를 보여 줍니다.</sys:String>
-  <sys:String x:Key="Str_Workspace_SessionHint">이 세션의 결과입니다. 검사한 당시의 상태를 보여 줍니다.</sys:String>
+  <sys:String x:Key="Str_Workspace_SessionHint">결과와 연 파일입니다. 지금이 아니라 그 당시의 상태를 보여 줍니다.</sys:String>
   <sys:String x:Key="Str_Workspace_SessionEmpty">이 세션에 결과가 없습니다.</sys:String>
   <sys:String x:Key="Str_Workspace_ReadOnly">읽기 전용 진단</sys:String>
   <sys:String x:Key="Str_Workspace_Evidence">증거 및 다음 단계</sys:String>

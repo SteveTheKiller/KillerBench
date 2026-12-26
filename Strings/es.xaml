@@ -1464,7 +1464,7 @@
   <sys:String x:Key="Str_Workspace_ReviewArea">Revisar esta área</sys:String>
   <sys:String x:Key="Str_Workspace_GuidedHint">Elige dónde se manifiesta el problema. Revisa las comprobaciones seleccionadas antes de ejecutarlas.</sys:String>
   <sys:String x:Key="Str_Workspace_HistoryHint">Revisa los resultados de esta sesión o abre un flujo guardado. Los resultados muestran cómo estaba todo al comprobarlo, no cómo está ahora.</sys:String>
-  <sys:String x:Key="Str_Workspace_SessionHint">Resultados de esta sesión. Muestran cómo estaban las cosas cuando se comprobaron.</sys:String>
+  <sys:String x:Key="Str_Workspace_SessionHint">Resultados y archivos abiertos. Muestran cómo estaban las cosas entonces, no cómo están ahora.</sys:String>
   <sys:String x:Key="Str_Workspace_SessionEmpty">No hay resultados en esta sesión.</sys:String>
   <sys:String x:Key="Str_Workspace_ReadOnly">Diagnóstico de solo lectura</sys:String>
   <sys:String x:Key="Str_Workspace_Evidence">Evidencia y próximos pasos</sys:String>

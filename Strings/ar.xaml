@@ -1463,7 +1463,7 @@
   <sys:String x:Key="Str_Workspace_ReviewArea">مراجعة هذه المنطقة</sys:String>
   <sys:String x:Key="Str_Workspace_GuidedHint">اختر المكان الذي تظهر فيه المشكلة. راجع التشخيصات المحددة قبل تشغيلها.</sys:String>
   <sys:String x:Key="Str_Workspace_HistoryHint">راجع نتائج هذه الجلسة أو افتح سير عمل محفوظًا. تُظهر النتائج ما كان عليه الوضع وقت الفحص، وليس الوضع الآن.</sys:String>
-  <sys:String x:Key="Str_Workspace_SessionHint">نتائج من هذه الجلسة. توضح حالة الأشياء وقت فحصها.</sys:String>
+  <sys:String x:Key="Str_Workspace_SessionHint">نتائج وملفات مفتوحة. توضح كيف كانت الحال حينها، لا كما هي الآن.</sys:String>
   <sys:String x:Key="Str_Workspace_SessionEmpty">لا توجد نتائج في هذه الجلسة.</sys:String>
   <sys:String x:Key="Str_Workspace_ReadOnly">تشخيصات للقراءة فقط</sys:String>
   <sys:String x:Key="Str_Workspace_Evidence">الأدلة والخطوات التالية</sys:String>

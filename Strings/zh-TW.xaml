@@ -1464,7 +1464,7 @@
   <sys:String x:Key="Str_Workspace_ReviewArea">檢閱此區域</sys:String>
   <sys:String x:Key="Str_Workspace_GuidedHint">選擇問題出現的區域。執行診斷前，請先檢閱已選取的診斷項目。</sys:String>
   <sys:String x:Key="Str_Workspace_HistoryHint">檢閱此工作階段的結果，或開啟已儲存的工作流程。結果顯示的是檢查當時的情況，而不是現在的情況。</sys:String>
-  <sys:String x:Key="Str_Workspace_SessionHint">此工作階段的結果。它們顯示的是檢查當時的狀況。</sys:String>
+  <sys:String x:Key="Str_Workspace_SessionHint">結果和開啟的檔案。它們顯示的是當時的狀況，而不是現在的。</sys:String>
   <sys:String x:Key="Str_Workspace_SessionEmpty">此工作階段沒有結果。</sys:String>
   <sys:String x:Key="Str_Workspace_ReadOnly">唯讀診斷</sys:String>
   <sys:String x:Key="Str_Workspace_Evidence">證據與後續步驟</sys:String>

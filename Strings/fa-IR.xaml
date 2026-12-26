@@ -1463,7 +1463,7 @@
   <sys:String x:Key="Str_Workspace_ReviewArea">مرور این حوزه</sys:String>
   <sys:String x:Key="Str_Workspace_GuidedHint">انتخاب کنید مشکل کجا ظاهر می‌شود. تشخیص‌های انتخاب‌شده را پیش از اجرا مرور کنید.</sys:String>
   <sys:String x:Key="Str_Workspace_HistoryHint">نتایج این نشست را مرور کنید یا یک گردش کار ذخیره‌شده را باز کنید. نتایج وضعیت زمان بررسی را نشان می‌دهند، نه وضعیت کنونی را.</sys:String>
-  <sys:String x:Key="Str_Workspace_SessionHint">نتیجه‌های این نشست. وضعیت را در زمان بررسی نشان می‌دهند.</sys:String>
+  <sys:String x:Key="Str_Workspace_SessionHint">نتیجه‌ها و فایل‌های بازشده. وضعیت آن زمان را نشان می‌دهند، نه وضعیت کنونی را.</sys:String>
   <sys:String x:Key="Str_Workspace_SessionEmpty">هیچ نتیجه‌ای در این نشست نیست.</sys:String>
   <sys:String x:Key="Str_Workspace_ReadOnly">تشخیص‌های فقط‌خواندنی</sys:String>
   <sys:String x:Key="Str_Workspace_Evidence">شواهد و گام‌های بعدی</sys:String>

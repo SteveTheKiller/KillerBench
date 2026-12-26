@@ -1463,7 +1463,7 @@
   <sys:String x:Key="Str_Workspace_ReviewArea">סקירת התחום הזה</sys:String>
   <sys:String x:Key="Str_Workspace_GuidedHint">יש לבחור היכן הבעיה מופיעה. יש לסקור את האבחונים שנבחרו לפני הפעלתם.</sys:String>
   <sys:String x:Key="Str_Workspace_HistoryHint">יש לסקור תוצאות מההפעלה הזו או לפתוח תהליך עבודה שמור. התוצאות מראות מה היה המצב בזמן הבדיקה, לא מה המצב עכשיו.</sys:String>
-  <sys:String x:Key="Str_Workspace_SessionHint">תוצאות מההפעלה הזו. הן מראות מה היה המצב כשנבדק.</sys:String>
+  <sys:String x:Key="Str_Workspace_SessionHint">תוצאות וקבצים שנפתחו. הם מראים מה היה המצב אז, לא מה המצב עכשיו.</sys:String>
   <sys:String x:Key="Str_Workspace_SessionEmpty">אין תוצאות בהפעלה הזו.</sys:String>
   <sys:String x:Key="Str_Workspace_ReadOnly">אבחונים לקריאה בלבד</sys:String>
   <sys:String x:Key="Str_Workspace_Evidence">ראיות והצעדים הבאים</sys:String>

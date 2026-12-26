@@ -1464,7 +1464,7 @@
   <sys:String x:Key="Str_Workspace_ReviewArea">এই বিভাগটি পর্যালোচনা করুন</sys:String>
   <sys:String x:Key="Str_Workspace_GuidedHint">সমস্যাটি কোথায় দেখা যাচ্ছে তা বেছে নিন। নির্বাচিত ডায়াগনসিস পরীক্ষাগুলো চালানোর আগে পর্যালোচনা করুন।</sys:String>
   <sys:String x:Key="Str_Workspace_HistoryHint">এই সেশনের ফলাফল পর্যালোচনা করুন বা সংরক্ষিত কর্মপ্রবাহ খুলুন। ফলাফলে পরীক্ষার সময়কার অবস্থা দেখা যায়, এখনকার অবস্থা নয়।</sys:String>
-  <sys:String x:Key="Str_Workspace_SessionHint">এই সেশনের ফলাফল। পরীক্ষার সময় অবস্থা কেমন ছিল তা এগুলো দেখায়।</sys:String>
+  <sys:String x:Key="Str_Workspace_SessionHint">ফলাফল ও খোলা ফাইল। এগুলো তখনকার অবস্থা দেখায়, এখনকার নয়।</sys:String>
   <sys:String x:Key="Str_Workspace_SessionEmpty">এই সেশনে কোনো ফলাফল নেই।</sys:String>
   <sys:String x:Key="Str_Workspace_ReadOnly">শুধু পঠনযোগ্য ডায়াগনসিস</sys:String>
   <sys:String x:Key="Str_Workspace_Evidence">প্রমাণ এবং পরবর্তী পদক্ষেপ</sys:String>

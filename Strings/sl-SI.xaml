@@ -1463,7 +1463,7 @@
   <sys:String x:Key="Str_Workspace_ReviewArea">Preglejte to področje</sys:String>
   <sys:String x:Key="Str_Workspace_GuidedHint">Izberite, kje se pojavlja težava. Pred zagonom preglejte izbrana diagnostična preverjanja.</sys:String>
   <sys:String x:Key="Str_Workspace_HistoryHint">Preglejte rezultate te seje ali odprite shranjen potek. Rezultati kažejo, kako je bilo ob preverjanju, ne kako je zdaj.</sys:String>
-  <sys:String x:Key="Str_Workspace_SessionHint">Rezultati te seje. Kažejo stanje v času preverjanja.</sys:String>
+  <sys:String x:Key="Str_Workspace_SessionHint">Rezultati in odprte datoteke. Kažejo, kako je bilo takrat, ne kako je zdaj.</sys:String>
   <sys:String x:Key="Str_Workspace_SessionEmpty">V tej seji ni rezultatov.</sys:String>
   <sys:String x:Key="Str_Workspace_ReadOnly">Diagnostika samo za branje</sys:String>
   <sys:String x:Key="Str_Workspace_Evidence">Dokazi in naslednji koraki</sys:String>

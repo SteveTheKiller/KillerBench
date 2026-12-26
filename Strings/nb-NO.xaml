@@ -1463,7 +1463,7 @@
   <sys:String x:Key="Str_Workspace_ReviewArea">Se gjennom dette området</sys:String>
   <sys:String x:Key="Str_Workspace_GuidedHint">Velg hvor problemet viser seg. Gå gjennom de valgte diagnosekontrollene før du kjører dem.</sys:String>
   <sys:String x:Key="Str_Workspace_HistoryHint">Se gjennom resultatene fra denne økten, eller åpne en lagret arbeidsflyt. Resultatene viser hvordan det var da det ble kontrollert, ikke hvordan det er nå.</sys:String>
-  <sys:String x:Key="Str_Workspace_SessionHint">Resultater fra denne økten. De viser hvordan det sto til da det ble sjekket.</sys:String>
+  <sys:String x:Key="Str_Workspace_SessionHint">Resultater og åpnede filer. De viser hvordan det sto til da, ikke hvordan det er nå.</sys:String>
   <sys:String x:Key="Str_Workspace_SessionEmpty">Ingen resultater i denne økten.</sys:String>
   <sys:String x:Key="Str_Workspace_ReadOnly">Skrivebeskyttet diagnostikk</sys:String>
   <sys:String x:Key="Str_Workspace_Evidence">Bevis og neste steg</sys:String>

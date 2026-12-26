@@ -1464,7 +1464,7 @@
   <sys:String x:Key="Str_Workspace_ReviewArea">Diesen Bereich prüfen</sys:String>
   <sys:String x:Key="Str_Workspace_GuidedHint">Wählen Sie aus, wo das Problem auftritt. Prüfen Sie die ausgewählten Diagnoseschritte vor dem Start.</sys:String>
   <sys:String x:Key="Str_Workspace_HistoryHint">Sehen Sie sich die Ergebnisse dieser Sitzung an oder öffnen Sie einen gespeicherten Ablauf. Die Ergebnisse zeigen, wie es bei der Prüfung war, nicht wie es jetzt ist.</sys:String>
-  <sys:String x:Key="Str_Workspace_SessionHint">Ergebnisse aus dieser Sitzung. Sie zeigen, wie es zum Zeitpunkt der Prüfung stand.</sys:String>
+  <sys:String x:Key="Str_Workspace_SessionHint">Ergebnisse und geöffnete Dateien. Sie zeigen, wie es damals stand, nicht wie es jetzt ist.</sys:String>
   <sys:String x:Key="Str_Workspace_SessionEmpty">Für diese Sitzung liegen keine Ergebnisse vor.</sys:String>
   <sys:String x:Key="Str_Workspace_ReadOnly">Schreibgeschützte Diagnose</sys:String>
   <sys:String x:Key="Str_Workspace_Evidence">Nachweise und nächste Schritte</sys:String>

@@ -1464,7 +1464,7 @@
   <sys:String x:Key="Str_Workspace_ReviewArea">この領域を確認</sys:String>
   <sys:String x:Key="Str_Workspace_GuidedHint">問題が発生している領域を選択します。実行する前に、選択された診断項目を確認してください。</sys:String>
   <sys:String x:Key="Str_Workspace_HistoryHint">このセッションの結果を確認するか、保存済みのワークフローを開きます。結果はチェックした時点の状態を示すもので、現在の状態ではありません。</sys:String>
-  <sys:String x:Key="Str_Workspace_SessionHint">このセッションの結果です。チェックした時点の状態を示しています。</sys:String>
+  <sys:String x:Key="Str_Workspace_SessionHint">結果と、開いたファイルです。現在ではなく、その時点の状態を示しています。</sys:String>
   <sys:String x:Key="Str_Workspace_SessionEmpty">このセッションには結果がありません。</sys:String>
   <sys:String x:Key="Str_Workspace_ReadOnly">読み取り専用診断</sys:String>
   <sys:String x:Key="Str_Workspace_Evidence">証拠と次の手順</sys:String>

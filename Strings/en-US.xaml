@@ -1465,7 +1465,7 @@
   <sys:String x:Key="Str_Workspace_ReviewArea">Review this area</sys:String>
   <sys:String x:Key="Str_Workspace_GuidedHint">Choose where the problem appears. Review the selected diagnostics before running them.</sys:String>
   <sys:String x:Key="Str_Workspace_HistoryHint">Review results from this session or open a saved workflow. Results show how things were when they were checked, not how they are now.</sys:String>
-  <sys:String x:Key="Str_Workspace_SessionHint">Results from this session. They show how things were when they were checked.</sys:String>
+  <sys:String x:Key="Str_Workspace_SessionHint">Results and opened files. They show how things were then, not how they are now.</sys:String>
   <sys:String x:Key="Str_Workspace_SessionEmpty">No results in this session.</sys:String>
   <sys:String x:Key="Str_Workspace_ReadOnly">Read-only diagnostics</sys:String>
   <sys:String x:Key="Str_Workspace_Evidence">Evidence and next steps</sys:String>

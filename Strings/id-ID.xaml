@@ -1463,7 +1463,7 @@
   <sys:String x:Key="Str_Workspace_ReviewArea">Tinjau area ini</sys:String>
   <sys:String x:Key="Str_Workspace_GuidedHint">Pilih di mana masalah muncul. Tinjau diagnostik yang dipilih sebelum menjalankannya.</sys:String>
   <sys:String x:Key="Str_Workspace_HistoryHint">Tinjau hasil dari sesi ini atau buka alur kerja tersimpan. Hasil menunjukkan keadaan saat diperiksa, bukan keadaan sekarang.</sys:String>
-  <sys:String x:Key="Str_Workspace_SessionHint">Hasil dari sesi ini. Hasil ini menunjukkan keadaan saat diperiksa.</sys:String>
+  <sys:String x:Key="Str_Workspace_SessionHint">Hasil dan berkas yang dibuka. Isinya menunjukkan keadaan saat itu, bukan keadaan sekarang.</sys:String>
   <sys:String x:Key="Str_Workspace_SessionEmpty">Tidak ada hasil di sesi ini.</sys:String>
   <sys:String x:Key="Str_Workspace_ReadOnly">Diagnostik baca-saja</sys:String>
   <sys:String x:Key="Str_Workspace_Evidence">Bukti dan langkah berikutnya</sys:String>

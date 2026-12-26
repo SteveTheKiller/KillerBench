@@ -1464,7 +1464,7 @@
   <sys:String x:Key="Str_Workspace_ReviewArea">Bu alanı incele</sys:String>
   <sys:String x:Key="Str_Workspace_GuidedHint">Sorunun görüldüğü alanı seçin. Seçili tanılama denetimlerini çalıştırmadan önce gözden geçirin.</sys:String>
   <sys:String x:Key="Str_Workspace_HistoryHint">Bu oturumun sonuçlarını inceleyin veya kayıtlı bir iş akışını açın. Sonuçlar şu anki durumu değil, denetim sırasındaki durumu gösterir.</sys:String>
-  <sys:String x:Key="Str_Workspace_SessionHint">Bu oturumun sonuçları. Kontrol edildikleri andaki durumu gösterir.</sys:String>
+  <sys:String x:Key="Str_Workspace_SessionHint">Sonuçlar ve açılan dosyalar. Şimdiki durumu değil, o zamanki durumu gösterir.</sys:String>
   <sys:String x:Key="Str_Workspace_SessionEmpty">Bu oturumda sonuç yok.</sys:String>
   <sys:String x:Key="Str_Workspace_ReadOnly">Salt okunur tanılama</sys:String>
   <sys:String x:Key="Str_Workspace_Evidence">Kanıtlar ve sonraki adımlar</sys:String>

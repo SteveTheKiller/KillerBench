@@ -1464,7 +1464,7 @@
   <sys:String x:Key="Str_Workspace_ReviewArea">Terület áttekintése</sys:String>
   <sys:String x:Key="Str_Workspace_GuidedHint">Válassza ki, hol jelentkezik a probléma. Futtatás előtt tekintse át a kiválasztott diagnosztikai ellenőrzéseket.</sys:String>
   <sys:String x:Key="Str_Workspace_HistoryHint">Tekintse át a munkamenet eredményeit, vagy nyisson meg egy mentett munkafolyamatot. Az eredmények az ellenőrzéskori állapotot mutatják, nem a mostanit.</sys:String>
-  <sys:String x:Key="Str_Workspace_SessionHint">Ennek a munkamenetnek az eredményei. Azt mutatják, milyen volt a helyzet az ellenőrzéskor.</sys:String>
+  <sys:String x:Key="Str_Workspace_SessionHint">Eredmények és megnyitott fájlok. Az akkori helyzetet mutatják, nem a mostanit.</sys:String>
   <sys:String x:Key="Str_Workspace_SessionEmpty">Ebben a munkamenetben nincsenek eredmények.</sys:String>
   <sys:String x:Key="Str_Workspace_ReadOnly">Csak olvasási diagnosztika</sys:String>
   <sys:String x:Key="Str_Workspace_Evidence">Bizonyítékok és következő lépések</sys:String>

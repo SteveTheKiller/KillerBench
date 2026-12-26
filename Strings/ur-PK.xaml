@@ -1463,7 +1463,7 @@
   <sys:String x:Key="Str_Workspace_ReviewArea">اس حصے کا جائزہ لیں</sys:String>
   <sys:String x:Key="Str_Workspace_GuidedHint">منتخب کریں کہ مسئلہ کہاں ظاہر ہوتا ہے۔ منتخب تشخیصات چلانے سے پہلے ان کا جائزہ لیں۔</sys:String>
   <sys:String x:Key="Str_Workspace_HistoryHint">اس سیشن کے نتائج کا جائزہ لیں یا محفوظ شدہ ورک فلو کھولیں۔ نتائج جانچ کے وقت کی حالت دکھاتے ہیں، موجودہ حالت نہیں۔</sys:String>
-  <sys:String x:Key="Str_Workspace_SessionHint">اس سیشن کے نتائج۔ یہ بتاتے ہیں کہ جانچ کے وقت حالت کیا تھی۔</sys:String>
+  <sys:String x:Key="Str_Workspace_SessionHint">نتائج اور کھولی گئی فائلیں۔ یہ اس وقت کی حالت دکھاتے ہیں، ابھی کی نہیں۔</sys:String>
   <sys:String x:Key="Str_Workspace_SessionEmpty">اس سیشن میں کوئی نتیجہ نہیں۔</sys:String>
   <sys:String x:Key="Str_Workspace_ReadOnly">صرف پڑھنے والی تشخیص</sys:String>
   <sys:String x:Key="Str_Workspace_Evidence">شواہد اور اگلے اقدامات</sys:String>

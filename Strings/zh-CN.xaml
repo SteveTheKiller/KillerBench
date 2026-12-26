@@ -1464,7 +1464,7 @@
   <sys:String x:Key="Str_Workspace_ReviewArea">查看此区域</sys:String>
   <sys:String x:Key="Str_Workspace_GuidedHint">选择问题出现的区域。运行诊断前，请查看已选的诊断项目。</sys:String>
   <sys:String x:Key="Str_Workspace_HistoryHint">查看本次会话的结果，或打开已保存的工作流。结果显示的是检查时的情况，而不是现在的情况。</sys:String>
-  <sys:String x:Key="Str_Workspace_SessionHint">本次会话的结果。它们显示的是检查时的状况。</sys:String>
+  <sys:String x:Key="Str_Workspace_SessionHint">结果和打开的文件。它们显示的是当时的状况，而不是现在的。</sys:String>
   <sys:String x:Key="Str_Workspace_SessionEmpty">本次会话没有结果。</sys:String>
   <sys:String x:Key="Str_Workspace_ReadOnly">只读诊断</sys:String>
   <sys:String x:Key="Str_Workspace_Evidence">证据和后续步骤</sys:String>
