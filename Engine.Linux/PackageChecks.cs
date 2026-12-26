@@ -26,7 +26,8 @@ internal static partial class PackageChecks
         new("packages.restart", Area, "Restart needed", RestartAsync),
         new("packages.release", Area, "Release support", ReleaseAsync),
         new("packages.flatpak", Area, "Flatpak", FlatpakAsync) { Access = CheckAccess.Password },
-        new("packages.snap", Area, "Snap", SnapAsync)
+        new("packages.snap", Area, "Snap", SnapAsync),
+        new("packages.browser-extensions", Area, "Browser extensions", BrowserExtensions.LookAsync)
     ];
 
     private static async Task<PrimitiveResult> UnfinishedAsync(ILinuxSystem system, CancellationToken token)

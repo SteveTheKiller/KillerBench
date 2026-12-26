@@ -80,7 +80,7 @@ public static class LinuxSymptoms
             ["packages.restart", "packages.unfinished", "packages.dependencies", "devices.graphics", "devices.drivers", "services.failed", "boot.startup-files", "boot.menu", "boot.secure", Notes("storage.snapshots")],
             "Choose the older kernel in the boot menu once. If that helps, stay on it until the next update."),
         new("storage.full", "Disks", "The disk is full", "Saving fails, or a warning about space appears.", ["disk full", "no space left", "out of space", "storage full", "low disk space"],
-            ["storage.space", "storage.boot", "system.log-size", Notes("packages.snap")],
+            ["storage.space", "storage.boot", "system.log-size", Notes("packages.snap"), Notes("system.old-homes")],
             "Empty the trash first. Then see what takes the room with the program Disk Usage."),
         new("storage.cant-save", "Disks", "Files can't be saved or opened", "Programs report a read-only disk, an input/output error or missing rights.", ["read-only", "can't save", "input/output error", "permission denied", "corrupt files"],
             ["storage.errors", "storage.space", "storage.health", "system.hardware-errors", "system.sign-in-files", "storage.raid"],
@@ -95,7 +95,7 @@ public static class LinuxSymptoms
             [Notes("network.host-name"), "network.names"],
             "The computer's own name belongs in /etc/hosts."),
         new("security.check", "Security", "Is this computer up to date and protected?", "A look at updates, support, firewall and encryption.", ["security", "safe", "protected", "virus", "firewall", "encryption", "up to date"],
-            ["packages.updates", "packages.release", "packages.lists", "packages.restart", "network.firewall", "system.encryption", "boot.secure", "system.blocked", "devices.firmware-updates"],
+            ["packages.updates", "packages.release", "packages.lists", "packages.restart", "network.firewall", "system.encryption", "boot.secure", "system.blocked", "devices.firmware-updates", "packages.browser-extensions"],
             "Keep a copy of what matters on a disk that isn't connected all the time.")
     ];
 

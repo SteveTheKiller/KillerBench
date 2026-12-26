@@ -27,7 +27,8 @@ Full how-tos live in the [Help guide](https://killerbench.net/help.html), and th
 
 ### On Linux
 
-- 46 checks in seven areas: packages and updates, services and startup, storage, starting up, network and clock, devices, and system health and signing in
+- 48 checks in seven areas: packages and updates, services and startup, storage, starting up, network and clock, devices, and system health and signing in
+- History keeps finished checks after you close the window, and log files can be opened there or dropped on the window: text, `.gz` and saved system logs
 - 25 repairs, such as finishing half-installed packages, writing a missing startup file again, removing an old kernel or restarting sound. Each one lists what it will change and checks afterward that it worked
 - A repair is offered only on a system it was tested on: all 25 on Debian 13 and Ubuntu 26.04, and those that fit on Ubuntu 24.04, Linux Mint 22, Fedora 44 and openSUSE Leap 16. Everywhere else KillerBench shows the problem and the command
 - `killerbench-cli` does the same in a terminal, and changes nothing without `--execute`

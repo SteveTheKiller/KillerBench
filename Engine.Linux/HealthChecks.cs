@@ -22,7 +22,8 @@ internal static partial class HealthChecks
         new("system.log-size", Area, "Size of the logs", LogSizeAsync),
         new("system.sign-in-files", Area, "Sign-in files", SignInFilesAsync),
         new("system.blocked", Area, "Security rules", BlockedAsync) { Access = CheckAccess.LogGroup },
-        new("system.encryption", Area, "Disk encryption", EncryptionAsync)
+        new("system.encryption", Area, "Disk encryption", EncryptionAsync),
+        new("system.old-homes", Area, "Old home folders", OldHomesAsync)
     ];
 
     private static async Task<PrimitiveResult> MemoryAsync(ILinuxSystem system, CancellationToken token)
@@ -146,6 +147,33 @@ internal static partial class HealthChecks
                 if (system.Facts(system.Home + "/" + name) is { } file && file.Owner != system.UserId) found.Found("~/" + name);
             });
         return Task.FromResult(found.Result($"The files that the desktop needs to start belong to this account.", names => $"These belong to someone else, so the desktop may not start: {names}.", _ => $"Make them yours again with: {Exact(GiveBack([.. found.Values]))}"));
+    }
+
+    // Deleting an account leaves its folder in /home unless somebody asks for more.
+    private static async Task<PrimitiveResult> OldHomesAsync(ILinuxSystem system, CancellationToken token)
+    {
+        const uint Kind = 0xF000, Folder = 0x4000;
+        var homes = system.List("/home").Select(name => (Path: "/home/" + name, About: system.Facts("/home/" + name))).Where(home => home.About is { Owner: > 0 } about && (about.Mode == 0 || (about.Mode & Kind) == Folder)).ToArray();
+        if (homes.Length == 0) return Evidence.Absent($"There are no home folders in {Exact("/home")}.");
+        var found = new Evidence();
+        foreach (var account in homes.GroupBy(home => home.About?.Owner))
+            await found.ReadAsync(async () =>
+            {
+                var answer = await system.RunAsync(new("getent", "passwd", account.Key?.ToString(CultureInfo.InvariantCulture) ?? "") { Expected = [0, 2] }, token).ConfigureAwait(false);
+                if (answer.ExitCode == 2) foreach (var (path, _) in account) found.Found(path);
+            }).ConfigureAwait(false);
+        var names = Evidence.Some(List(found.Values));
+        // An account that comes from a server is missing here whenever that server doesn't answer.
+        if (found.Count > 0 && !OwnAccountsOnly(system)) throw new IncompleteException($"No account that answers right now owns these home folders: {names}. This computer can also get accounts over the network, so they may belong to one of those.");
+        return found.Listing($"Every home folder belongs to an account.", () => $"These home folders belong to no account of this computer: {names}. They can be left from an account that was deleted.",
+            found.Count == 0 ? null : (Phrase)$"Look at what is in them before you delete anything, with: {Exact("sudo ls -la " + string.Join(' ', found.Values.Select(ShellText.Quote)))}");
+    }
+
+    private static bool OwnAccountsOnly(ILinuxSystem system)
+    {
+        string? list = new[] { "/etc/nsswitch.conf", "/usr/etc/nsswitch.conf" }.FirstOrDefault(system.Exists);
+        string[]? sources = list is null ? null : system.ReadText(list).Split('\n').Select(line => line.Split('#')[0].Trim()).FirstOrDefault(line => line.StartsWith("passwd:", StringComparison.Ordinal))?["passwd:".Length..].Split([' ', '\t'], StringSplitOptions.RemoveEmptyEntries);
+        return sources is { Length: > 0 } && sources.All(source => source.StartsWith('[') || source.EndsWith(']') || source is "files" or "compat" or "systemd" or "altfiles" or "db" or "mymachines");
     }
 
     // Of the home folder only the folder itself, because things in it can belong to someone else on purpose. What lies in another folder of the list goes along with it.

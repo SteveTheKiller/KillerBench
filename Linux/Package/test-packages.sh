@@ -52,7 +52,7 @@ app=$root/opt/KillerBench
 [ "$(readlink "$root/usr/bin/killerbench")" = /opt/KillerBench/KillerBench ] || fail "killerbench is not on the PATH"
 [ "$(readlink "$root/usr/bin/killerbench-cli")" = /opt/KillerBench/killerbench-cli ] || fail "killerbench-cli is not on the PATH"
 runs "$app" "the .deb"
-[ "$(alone "$app/killerbench-cli" checks | grep -c '\.')" -ge 46 ] || fail "the command line does not list its checks"
+[ "$(alone "$app/killerbench-cli" checks | grep -c '\.')" -ge 48 ] || fail "the command line does not list its checks"
 for library in libSkiaSharp.so libHarfBuzzSharp.so; do [ -s "$app/$library" ] || fail "$library is missing"; done
 
 entry=$root/usr/share/applications/KillerBench.desktop

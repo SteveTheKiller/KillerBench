@@ -52,6 +52,16 @@ internal sealed class Evidence
     public PrimitiveResult Result(Phrase healthy, Func<Phrase, Phrase> problem, Func<ProbeChoice, Phrase> next) =>
         Result(healthy, problem, items.Count > 0 ? next(items[0]) : null);
 
+    /// <summary>True when a part couldn't be read.</summary>
+    public bool Lacks => unread.Count > 0;
+
+    /// <summary>The result of a check that lists something which is no problem by itself.</summary>
+    public PrimitiveResult Listing(Phrase none, Func<Phrase> some, Phrase? next = null)
+    {
+        if (items.Count > 0) return Say(Information, Lacks ? NotAll(some(), Unread()) : some(), next) with { Choices = items };
+        return Lacks ? PrimitiveResult.Unavailable(Unread()) : Say(Healthy, none);
+    }
+
     public static PrimitiveResult Good(Phrase text) => Say(Healthy, text);
     public static PrimitiveResult Bad(Phrase text, Phrase? next = null) => Say(Problem, text, next);
     /// <summary>A problem that one of the repairs is made for.</summary>

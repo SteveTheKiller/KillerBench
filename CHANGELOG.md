@@ -43,7 +43,7 @@
 
 ### Added
 
-- KillerBench for Linux, with the same window and a command line. 46 checks look at packages, services, disks, startup, the network, devices and signing in, 24 everyday problems can be searched for, and 25 repairs show what they will change before you confirm them.
+- KillerBench for Linux, with the same window and a command line. 48 checks look at packages, services, disks, startup, the network, devices, browser extensions and signing in, 24 everyday problems can be searched for, and 25 repairs show what they will change before you confirm them.
 - On Linux it comes as a .deb, an .rpm, an AppImage and a .tar.gz, for 64-bit PCs. Repairs that need an administrator ask for your password and come with the .deb and the .rpm. A repair is offered on the systems it was tested on, and everywhere else KillerBench shows the command.
 - On Linux, KillerBench checks for a new release as on Windows. The AppImage updates itself, taking only releases signed with the Killer Tools package key, a .deb or .rpm gives the command that updates it, and the .tar.gz opens the release page.
 - On Linux, finished checks stay in History after you close KillerBench. It keeps the newest 50 on your computer, and an old one shows the day it ran and says that nothing was checked again.

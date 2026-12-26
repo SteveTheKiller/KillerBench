@@ -118,6 +118,7 @@ internal class DemoDesk : Desk
         "packages.restart" => $"No update waits for a restart.",
         "packages.release" => $"{Exact("Ubuntu 26.04 LTS")} gets updates until {Exact("2031-04-30")}.",
         "packages.snap" => $"No snap is left over, and no change failed.",
+        "packages.browser-extensions" => $"No extension is installed in {Exact("Firefox")}.",
         "services.failed" => $"No service has failed.",
         "services.restarting" => $"No service is caught in restarts.",
         "services.timers" => $"Every job that runs on a timer ended well the last time.",
@@ -148,6 +149,7 @@ internal class DemoDesk : Desk
         "system.sign-in-files" => $"The files that the desktop needs to start belong to this account.",
         "system.blocked" => $"The security rules have blocked nothing since the start.",
         "system.encryption" => $"The system disk isn't encrypted.",
+        "system.old-homes" => $"Every home folder belongs to an account.",
         _ => throw new ArgumentException("The demo doesn't know the check " + check + ".", nameof(check))
     };
 }

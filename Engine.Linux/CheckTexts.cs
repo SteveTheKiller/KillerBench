@@ -27,6 +27,7 @@ internal static class CheckTexts
         ["packages.release"] = "Checks how long this version of the system still gets updates.",
         ["packages.flatpak"] = "Looks for damaged Flatpak apps.",
         ["packages.snap"] = "Looks for changes to snaps that failed, and for old versions that take up room.",
+        ["packages.browser-extensions"] = "Lists the extensions in the browsers of this account.",
         ["services.failed"] = "Looks for services that didn't start or ended with an error, and for disks and network shares that didn't mount.",
         ["services.restarting"] = "Looks for services that stop and start again and again.",
         ["services.timers"] = "Checks whether the jobs that run on a timer ended well the last time.",
@@ -63,6 +64,7 @@ internal static class CheckTexts
         ["system.sign-in-files"] = "Checks whether the files that the desktop needs to start belong to this account.",
         ["system.blocked"] = "Checks what AppArmor or SELinux has blocked since the start.",
         ["system.encryption"] = "Checks whether the system disk is encrypted.",
+        ["system.old-homes"] = "Looks for home folders whose account was deleted.",
     };
 
     /// <summary>What a check looks at, one by one, for those that look at more than one thing. Each line says what the check really reads, with the
@@ -121,6 +123,11 @@ internal static class CheckTexts
         [
             new("Failed changes", "Which installs and updates of snaps ended with an error."),
             new("Old versions", "How many are kept to go back to, and how much room they take.")
+        ],
+        ["packages.browser-extensions"] =
+        [
+            new("Your browsers", "Firefox, Chrome, Chromium, Edge, Brave and Vivaldi, also from Flatpak and Snap."),
+            new("Each extension", "Only its name, also when it is switched off. Your history and passwords aren't read.")
         ],
         ["services.failed"] =
         [
@@ -310,6 +317,10 @@ internal static class CheckTexts
         ["system.encryption"] =
         [
             new("The system disk", "Whether it is encrypted, also when LVM or RAID lies in between. On ZFS the check can't tell.")
+        ],
+        ["system.old-homes"] =
+        [
+            new("Each folder in /home", "Whether an account still owns it. What is in it isn't read.")
         ]
     };
 }
