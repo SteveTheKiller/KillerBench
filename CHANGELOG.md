@@ -18,6 +18,8 @@
 - A fast spin of the mouse wheel scrolls pages and dialogs the whole way, instead of losing turns while KillerBench is busy, and each turn moves them further.
 - Words typed in the title bar's search box stand beside its icon and are no longer cut off, and its hint can be read to the end in every language, also in a small window. The list of results no longer opens by itself when you change the language.
 - Pictures show their thumbnails in the file dialog's icon view again, instead of a plain icon. They are sharp on scaled displays, phone photos stand upright, and a picture that is only online isn't downloaded just to show it.
+- On Windows, the file dialog lists your pinned folders and drives as soon as it opens. One slow network drive kept the list empty for 8 seconds and then left most of it out.
+- Closing KillerBench in the Trash Polka theme also ends the copy of it that draws the theme's pictures, instead of leaving it running without a window until it's done.
 - A long name in the file dialog ends in "..." beside the last letter shown, in every language and every list, and keeps its beginning. In icon view it gets two lines.
 - In right-to-left languages, the picture of the PC no longer has mirrored labels, a line too long for the top of a card starts at its beginning, and shortcuts, drive names and the author's name in About keep their brackets, colons and quotes in place.
 - The theme and language menus open in the page beside the sidebar, instead of on top of it, and a second click on the button closes them, as on the file picker's sort button.
