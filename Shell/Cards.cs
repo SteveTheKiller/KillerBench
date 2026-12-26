@@ -12,6 +12,7 @@ public partial class MainWindow
     {
         var block = new TextBlock { Text = text, FontSize = size, FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 5) };
         block.SetResourceReference(StyleProperty, "PageHeading");
+        KillerFamily.Theming.Marker.SetEnabled(block, true);
         return block;
     }
 

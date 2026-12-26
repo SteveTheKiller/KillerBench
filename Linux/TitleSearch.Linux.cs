@@ -56,7 +56,8 @@ public partial class MainWindow
     {
         var heading = Heading(group, 12);
         heading.Margin = new Thickness(6, 10, 6, 4);
-        // The list is no page: its groups have the accent's own color, as on Windows.
+        // The list is no page: its groups have the accent's own color and no marker stroke, as on Windows.
+        KillerFamily.Theming.Marker.SetEnabled(heading, false);
         heading.SetResourceReference(TextBlock.ForegroundProperty, "PrimaryBrush");
         return heading;
     }

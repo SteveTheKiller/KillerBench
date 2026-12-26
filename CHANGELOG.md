@@ -23,7 +23,7 @@
 - A long name in the file dialog ends in "..." beside the last letter shown, in every language and every list, and keeps its beginning. In icon view it gets two lines.
 - In right-to-left languages, the picture of the PC no longer has mirrored labels, a line too long for the top of a card starts at its beginning, and shortcuts, drive names and the author's name in About keep their brackets, colons and quotes in place.
 - The theme and language menus open in the page beside the sidebar, instead of on top of it, and a second click on the button closes them, as on the file picker's sort button. A second right-click on the sidebar closes its menu too.
-- Text and pictures that were hard to see are clear in every theme: the heading over the Windows Update database recovery options, the selected search result's picture, the violet shortcut group, and the red of delete buttons and errors. Yellow and orange text in Light has its gray outline from the start.
+- Text and pictures that were hard to see are clear in every theme: the heading over the Windows Update database recovery options, the selected search result's picture, the violet shortcut group, and the red of delete buttons and errors.
 - The Trash Polka theme's name is translated in every language, and so are the other theme names in Hindi, Indonesian and Persian and the Home tab in Korean and Swedish.
 - Chinese, Japanese and Korean characters in titles and headings match the size of the Latin letters beside them, and a key such as Ctrl+Shift+Plus stays on one line in the F1 shortcuts.
 - Gray buttons such as Cancel stand out from the pane, card or window behind them, and every button changes under the mouse, in every theme. In most themes, gray buttons had the same color as the pane they were on, and some buttons hardly changed.
@@ -42,6 +42,7 @@
 - Right-clicking a text box opens the same kind of card as the other menus, with Undo and Redo on it.
 - The ring around the control the keyboard is on is a solid line with thin black and white edges, instead of a dotted one, and a mouse click hides it. The 98SE theme keeps the dots.
 - Film Grain works in the 98SE theme too. It's on the white areas, such as the pages and the search box, and the gray surfaces stay clean.
+- The Light theme's accent colors are highlighter inks. Buttons, switches and selected rows are filled with the ink, headings, the open tab's name and the app's name stand on a marker stroke, and links, icons and small text are dark, so every accent is easy to read.
 - The app icon has the same outline, blood lines and shadow as the other Killer apps' new icons. It is sharp on scaled displays, and it stands in front of the name in dialogs too.
 
 ### Added

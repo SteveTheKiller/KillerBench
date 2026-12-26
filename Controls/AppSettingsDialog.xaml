@@ -123,7 +123,7 @@
                                 <TextBlock Text="{DynamicResource Str_About_KillerMcpDisruptive}" TextWrapping="Wrap"/>
                             </CheckBox>
                             <TextBlock x:Name="AgentRepairLockLine" Visibility="Collapsed" FontSize="11" TextWrapping="Wrap" Margin="0,6,0,0"
-                                       Foreground="{DynamicResource MutedTextBrush}"><Run x:Name="AgentRepairLockText"/><Run Text=" "/><Hyperlink x:Name="AgentRepairClearLockLink" Foreground="{DynamicResource PrimaryBrush}" TextDecorations="None"><Run Text="{DynamicResource Str_About_KillerMcpClearLock}"/></Hyperlink></TextBlock>
+                                       Foreground="{DynamicResource MutedTextBrush}"><Run x:Name="AgentRepairLockText"/><Run Text=" "/><Hyperlink x:Name="AgentRepairClearLockLink" Foreground="{DynamicResource PrimaryBrush}" TextDecorations="{DynamicResource LinkLine}"><Run Text="{DynamicResource Str_About_KillerMcpClearLock}"/></Hyperlink></TextBlock>
                         </StackPanel>
 
                     <!-- KillerBench has no Clear all Data, so the footer is the one Close button on the right. -->

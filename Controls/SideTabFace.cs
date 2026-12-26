@@ -147,7 +147,7 @@ namespace KillerBench.Controls
             Show(_topEar, open && !retro && !atTop);
             Show(_bottomEar, open && !retro);
             Show(_line, !retro && (open || IsHot || IsKeyed));
-            _line.SetResourceReference(Border.BackgroundProperty, IsKeyed ? "PrimaryBrush" : open ? "TabActiveRingBrush" : "TabHoverLineBrush");
+            _line.SetResourceReference(Border.BackgroundProperty, IsKeyed ? "PrimaryBrush" : open ? "TabFootLineBrush" :"TabHoverLineBrush");
 
             Show(_retroTab, retro);
             Show(_retroFoot, open);

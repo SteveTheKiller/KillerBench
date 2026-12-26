@@ -61,7 +61,7 @@ public partial class MainWindow
         Grid.SetColumnSpan(track, 2);
         bar.Children.Add(track);
         var fill = new Border { CornerRadius = new CornerRadius(2) };
-        fill.SetResourceReference(Border.BackgroundProperty, column == 1 ? "PrimaryBrush" : "MutedTextBrush");
+        fill.SetResourceReference(Border.BackgroundProperty, column == 1 ? "AccentFillBrush" : "MutedTextBrush");
         bar.Children.Add(fill);
         stack.Children.Add(bar);
         Grid.SetColumn(stack, column);

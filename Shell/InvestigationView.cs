@@ -49,6 +49,7 @@ public partial class MainWindow
             var title = new TextBlock { Text = finding.Title, TextWrapping = TextWrapping.Wrap, FontSize = 16 };
             title.SetResourceReference(TextBlock.FontFamilyProperty, "BrandSansFont");
             title.SetResourceReference(FrameworkElement.StyleProperty, "PageHeading");
+            KillerFamily.Theming.Marker.SetEnabled(title, true);
             card.Children.Add(title);
             AddText($"{finding.RuleId} v{finding.RuleVersion} | {finding.Severity}\n{finding.Certainty} | {finding.Occurrences} occurrences");
             AddText(finding.Explanation);
