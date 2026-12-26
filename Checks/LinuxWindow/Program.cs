@@ -5,6 +5,7 @@ using System.Diagnostics;
 [
     ("scan", ScanChecks.RunAsync),
     ("saved", SavedChecks.RunAsync),
+    ("log", LogChecks.RunAsync),
     ("search", SearchChecks.RunAsync),
     ("fill", FillChecks.RunAsync),
     ("colors", ColorChecks.RunAsync),

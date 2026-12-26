@@ -84,10 +84,6 @@ public partial class MainWindow : Window
 
     // ---- What the Windows window has and this one doesn't. ----
 
-    /// <summary>Captures and Windows logs are read by the Windows app only.</summary>
-    private static KsBinding[] KsCaptureRows => [];
-    private void BindCaptureShortcuts() { }
-    private void InitializeSources() { }
     private static double ConsoleSize => 14;
     private static DateTimeOffset ActivityTime => DateTimeOffset.Now;
 

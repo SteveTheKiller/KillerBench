@@ -30,6 +30,8 @@ internal sealed record PageReport(string Key, Func<string> Name, ScanResult Scan
     public bool Deeper { get; init; }
     /// <summary>It is from before this session, so it can only be read.</summary>
     public bool FromBefore { get; init; }
+    /// <summary>The log file that it is about, when somebody opened one. It says nothing about this computer.</summary>
+    public SavedLog? Log { get; init; }
     /// <summary>Its title and what to try next, for the text and for the file that is saved.</summary>
     public ScanSubject Subject => new(Name(), Problem?.Guidance, Repair?.Changed == true) { Stopped = Stopped };
     public string Raw => ScanText.Write(Scan, Subject);
@@ -232,7 +234,7 @@ public partial class MainWindow
         }
         RefreshCheckResultsButton();
         Report(() => report.Title + ": " + Words(report).Headline);
-        SetScanLight(report.Repair is { } run ? RepairLight(run) : report.Table.Verdict switch { ResultsVerdict.Problems => "attention", ResultsVerdict.Incomplete => "incomplete", _ => "ready" }, () => Words(report).Headline);
+        SetScanLight(report.Log is not null ? "incomplete" : report.Repair is { } run ?RepairLight(run) : report.Table.Verdict switch { ResultsVerdict.Problems => "attention", ResultsVerdict.Incomplete => "incomplete", _ => "ready" }, () => Words(report).Headline);
         _ = KeepAsync(report);   // SavedReports.Linux.cs
     }
 
@@ -242,6 +244,8 @@ public partial class MainWindow
     {
         if (report.Repair is { } run) return RepairWords(report, run);
         var table = report.Table;
+        if (report.Log is not null)
+            return (table.Verdict == ResultsVerdict.Problems ? VerdictWords(table, 0, report.Title).Headline : LocalizedText.Get("Str_Results_Incomplete"), LocalizedText.Get("Str_Tkp_ReferenceOnly"), table.Verdict == ResultsVerdict.Problems ? "StatusLookTextBrush" : "TextBrush");
         // Somebody has this problem, so "everything checked out" would be the wrong thing to say to them.
         if (report.Problem is not null && table.Verdict == ResultsVerdict.AllGood)
             return (LocalizedText.Get("Str_Problem_NoCause"), LocalizedText.Get("Str_Problem_NoCauseDetail"), "StatusClearTextBrush");
@@ -302,7 +306,7 @@ public partial class MainWindow
     {
         if (shown is not { } report || workflowOutputActive) return;
         EvidenceTitle.Text = report.Title;
-        EvidenceBox.Text = NumberedLines.Of(report.Raw.ReplaceLineEndings("\n").Split('\n'), SearchBox.Text ?? "", out int matches);
+        EvidenceBox.Text = NumberedLines.Of(report.Log?.Lines ?? report.Raw.ReplaceLineEndings("\n").Split('\n'),SearchBox.Text ?? "", out int matches);
         CoverageLabel.Text = LocalizedText.Format("Str_Output_WorkflowCoverage", Words(report).Headline, report.Scan.Checks.Count, report.Repair?.Changed == true ? 1 : 0, matches.ToString("N0", CultureInfo.CurrentCulture));
     }
 
@@ -344,7 +348,7 @@ public partial class MainWindow
 
     /// <summary>All that is known about one area, put together from the last answer of each of its checks.</summary>
     private PageReport AreaReport(ToolCategory area) =>
-        new("area " + area.Id, () => area.Title, new(session[^1].Scan.System, looked[area], TimeSpan.Zero, AnswersOf(area)), area.Scan) { Stopped = WasCutOff(area) };
+        new("area " + area.Id, () => area.Title, new(session.FindLast(report => report.Log is null)?.Scan.System ?? "", looked[area], TimeSpan.Zero, AnswersOf(area)), area.Scan) { Stopped = WasCutOff(area) };
 
     private void ShowAreaEvidence()
     {

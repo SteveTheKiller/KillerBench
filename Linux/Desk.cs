@@ -41,6 +41,15 @@ internal abstract class Desk
 
     /// <summary>Where finished runs stay after the window was closed. Null where nothing is kept.</summary>
     internal abstract SavedReports? Kept { get; }
+
+    /// <summary>Reads a log file that somebody picked, and says what KillerBench knows as trouble in it. An IncompleteException says why it can't.</summary>
+    internal abstract Task<(SavedLog Log, ScanResult Found)> OpenLogAsync(string path, CancellationToken token);
+
+    protected static Task<(SavedLog Log, ScanResult Found)> OpenLogAsync(string path, ILinuxSystem? system, CancellationToken token) => Task.Run(async () =>
+    {
+        var log = await SavedLog.ReadAsync(path, system, token).ConfigureAwait(false);
+        return (log, log.Look(DateTimeOffset.UtcNow));
+    }, token);
 }
 
 /// <summary>The computer that the window runs on. The checks give it a recorded one, with a helper whose password box is played.</summary>
@@ -58,6 +67,7 @@ internal sealed class RealDesk(ILinuxSystem? computer = null, IHelper? helper = 
     private sealed record Parts(ILinuxSystem System, RepairHands Hands, IReadOnlyList<LinuxRepair> Repairs);
 
     internal override string SystemName => LinuxScan.SystemName(parts.Value.System);
+    internal override Task<(SavedLog Log, ScanResult Found)> OpenLogAsync(string path, CancellationToken token) => OpenLogAsync(path, parts.Value.System, token);
 
     internal override Task<ScanResult> ScanAsync(IReadOnlyList<LinuxCheck> checks, IProgress<CheckResult> progress, CancellationToken token) =>
         Task.Run(() => LinuxScan.RunAsync(checks, parts.Value.System, progress, token), token);

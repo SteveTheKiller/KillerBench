@@ -15,7 +15,7 @@ CONTROLS={'WordmarkFont','WordmarkAccentFont','BrandSansFont','PrimaryButton','O
 # The page shows its text, its area's checks and its report. Every option below belongs to a Windows tool, and so do the old findings list,
 # the repair list beside it, and the captures and saved workflows. They aren't on Linux at all, instead of being there and hidden.
 WINDOWS_ONLY=('DetailsPanel','MainAutoRepair','NativeCapabilityStatus','RecipeSelectionPanel','AdvancedTools','KnowledgeTools','ComponentCleanupSettings','CheckAbout','CheckFixes','ToolMore',
- 'MainWorkflow','CategoryWorkflow','SymptomChips','OverviewOpenCaptureButton','HistoryOpenCaptureButton','OpenSavedWorkflowButton','SessionSourcesExpander')
+ 'MainWorkflow','CategoryWorkflow','SymptomChips','OverviewOpenCaptureButton','OpenSavedWorkflowButton','SessionSourcesExpander')
 def named(e,name):
     return next((x for x in e.getElementsByTagName('*') if x.getAttribute('x:Name')==name),None)
 def drop(e):
@@ -42,7 +42,9 @@ def page(e):
     # Windows locks the tabs with its workflow box. Here the window locks them itself.
     for a in('ItemsSource','IsEnabled'):
         if named(e,'CheckTabs').hasAttribute(a): named(e,'CheckTabs').removeAttribute(a)
-    # Nothing can be dropped on this window: captures belong to Windows.
+    # Captures belong to Windows. Here the same button in History opens log files, and Logs.Linux.cs takes what is dropped.
+    logs=named(e,'HistoryOpenCaptureButton'); text='{DynamicResource Str_Shortcuts_OpenEvidence}'
+    for a,v in(('x:Name','OpenLogButton'),('Content',text),('AutomationProperties.Name',text),('Click','OnOpenLog')): logs.setAttribute(a,v)
     for a in('AllowDrop','Drop','PreviewDragOver'): e.removeAttribute(a)
     # Avalonia's lists have no groups, so the search puts its headings between the rows itself.
     drop(w.kids(named(e,'TitleSearchResults'))[0])

@@ -7,7 +7,7 @@ using static KillerBench.Engine.Core.Texts.Wording;
 
 namespace KillerBench;
 
-/// <summary>A made-up computer for --demo and for the checks of the window. It reads nothing and changes nothing.</summary>
+/// <summary>A made-up computer for --demo and for the checks of the window. It reads nothing but a log file that somebody opens, and changes nothing.</summary>
 internal class DemoDesk : Desk
 {
     /// <summary>How long one check pretends to take.</summary>
@@ -15,6 +15,7 @@ internal class DemoDesk : Desk
 
     internal override string SystemName => "Ubuntu 26.04 LTS";
     internal override SavedReports? Kept => null;
+    internal override Task<(SavedLog Log, ScanResult Found)> OpenLogAsync(string path, CancellationToken token) => OpenLogAsync(path, null, token);
 
     internal override async Task<ScanResult> ScanAsync(IReadOnlyList<LinuxCheck> checks, IProgress<CheckResult> progress, CancellationToken token)
     {

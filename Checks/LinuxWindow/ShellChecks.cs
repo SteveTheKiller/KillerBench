@@ -309,6 +309,7 @@ internal static class ShellChecks
             ["Alt+right-drag"] = () => { Drag(real, MouseButton.Right, out _, out bool sized); True(sized, "Alt and the right button size the window"); return Task.CompletedTask; },
             ["F2"] = () => { var output = Named(real, "TerminalPanel"); bool open = output.IsVisible; real.Press(Key.F2); Same(!open, output.IsVisible, "the results after F2"); real.Press(Key.F2); Same(open, output.IsVisible, "the results after F2 again"); return Task.CompletedTask; },
             ["F3"] = () => { real.Press(Key.F3); True(Named(real, "ActivityPanel").IsVisible, "F3 shows the activity"); real.Shoot("s2-activity"); real.Press(Key.F3); True(!Named(real, "ActivityPanel").IsVisible, "F3 puts the activity away"); return Task.CompletedTask; },
+            ["Ctrl+O"] = () => InDialog(real, () => real.Press(Key.O, Ctrl), dialog => { True(dialog is Pick { Title: "Open log files" }, "Ctrl+O asks which logs to open: " + dialog.Title); Press(dialog, Key.Escape); return Task.CompletedTask; }),
             ["Ctrl+E"] = () => InDialog(real, () => real.Press(Key.E, Ctrl), dialog => { True(dialog is Pick { Title: "Export report" }, "Ctrl+E asks where to save the report: " + dialog.Title); Press(dialog, Key.Escape); return Task.CompletedTask; }),
             ["Ctrl+Shift+E"] = () => InDialog(real, () => real.Press(Key.E, Ctrl | Shift), dialog => { True(dialog is Pick, "Ctrl+Shift+E asks where to save the activity: " + dialog.Title); Press(dialog, Key.Escape); return Task.CompletedTask; }),
             ["Ctrl+F"] = () => { real.Press(Key.F, Ctrl); True(Focused(real) is TextBox { Name: "SearchBox" }, "Ctrl+F goes to the box that filters the output, not to " + Focused(real)); return Task.CompletedTask; },
@@ -495,6 +496,17 @@ internal static class ShellChecks
     private static object? Focused(RealWindow real) => real.Window.FocusManager?.GetFocusedElement();
     private static T In<T>(Window dialog, string name) where T : Control => dialog.GetVisualDescendants().OfType<T>().FirstOrDefault(control => control.Name == name) ?? throw new Exception("The dialog has no " + name + ".");
     private static Task Ready(RealWindow real, Window dialog) => real.Until(() => In<Button>(dialog, "AcceptButton").IsEffectivelyVisible, "the picker");
+
+    /// <summary>Types a file's path into the picker and takes it.</summary>
+    internal static async Task PickAsync(RealWindow real, Window dialog, string path)
+    {
+        await Ready(real, dialog);
+        var box = In<TextBox>(dialog, "FileNameBox");
+        box.Focus(); box.SelectAll();
+        dialog.KeyTextInput(path);
+        await real.Until(() => In<Button>(dialog, "AcceptButton").IsEffectivelyEnabled, "the picker's button to be on");
+        real.Click(In<Button>(dialog, "AcceptButton"));
+    }
 
     private static void Press(TopLevel on, Key key, RawInputModifiers with = RawInputModifiers.None)
     {

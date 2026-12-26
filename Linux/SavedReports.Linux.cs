@@ -15,8 +15,8 @@ public partial class MainWindow
 
     private async Task KeepAsync(PageReport report)
     {
-        // How a repair ended has a record of its own.
-        if (report.Repair is not null || Desk.Current.Kept is not { } kept) return;
+        // How a repair ended has a record of its own, and a log file is still where it was.
+        if (report.Repair is not null || report.Log is not null ||Desk.Current.Kept is not { } kept) return;
         var saved = new SavedReport(report.Key, report.Name(), report.Scan) { Problem = report.Problem?.Id, Plan = [.. report.Plan.Select(check => check.Id)], Stopped = report.Stopped };
         var writing = keeping = Task.Run(() => kept.Save(saved));
         try { await writing; }
