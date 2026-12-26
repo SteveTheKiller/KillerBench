@@ -35,7 +35,7 @@
     </ControlTemplate></Setter.Value></Setter>
   </Style>
   <!-- The session view switch (KillerScan ViewToolbarButton, KillerPDF ToolbarButton): transparent at rest,
-       RowHoverBrush on hover. KillerBench alone uses it, so it lives here rather than in the family styles. -->
+       ToolHoverFaceBrush on hover, and 98SE's raised edge. KillerBench alone uses it, so it lives here rather than in the family styles. -->
   <Style x:Key="ViewToolbarButton" TargetType="Button">
       <Setter Property="Background" Value="Transparent"/>
       <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
@@ -50,10 +50,14 @@
                       <!-- Grain over the hover fill, under the label, as on menu rows and card tiles. -->
                       <Border x:Name="ViewToolbarGrain" IsHitTestVisible="False" Visibility="Collapsed" CornerRadius="{DynamicResource ControlCornerRadius}" Background="{DynamicResource GrainTileBrush}" Opacity="{DynamicResource GrainOpacity}"/>
                       <ContentPresenter x:Name="content" Margin="{TemplateBinding Padding}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                      <Border x:Name="tbLight" IsHitTestVisible="False" BorderBrush="{DynamicResource BevelLightBrush}" BorderThickness="{DynamicResource ToolBevelLightThickness}"/>
+                      <Border x:Name="tbDark" IsHitTestVisible="False" BorderBrush="{DynamicResource BevelDarkBrush}" BorderThickness="{DynamicResource ToolBevelDarkThickness}"/>
                   </Grid>
                   <ControlTemplate.Triggers>
                       <Trigger Property="IsMouseOver" Value="True">
-                          <Setter Property="Background" Value="{DynamicResource RowHoverBrush}"/>
+                          <Setter TargetName="tbLight" Property="BorderThickness" Value="{DynamicResource ToolHoverBevelLightThickness}"/>
+                          <Setter TargetName="tbDark" Property="BorderThickness" Value="{DynamicResource ToolHoverBevelDarkThickness}"/>
+                          <Setter Property="Background" Value="{DynamicResource ToolHoverFaceBrush}"/>
                           <Setter TargetName="ViewToolbarGrain" Property="Visibility" Value="Visible"/>
                       </Trigger>
                       <Trigger Property="IsEnabled" Value="False">
