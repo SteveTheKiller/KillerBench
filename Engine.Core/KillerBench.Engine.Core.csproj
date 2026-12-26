@@ -14,4 +14,9 @@
     <!-- The Linux programs are native builds. This makes anything they can't run a build error here. -->
     <IsAotCompatible>true</IsAotCompatible>
   </PropertyGroup>
+  <ItemGroup>
+    <!-- Who made a device, by its number. Both command lines have it, so it is built here and left out of the Windows engine beside it. -->
+    <Compile Include="../Engine/Knowledge/KnowledgeCatalog.cs;../Engine/Knowledge/MacVendorLookup.cs;../Engine/Knowledge/BluetoothCompanyLookup.cs" Link="Knowledge/%(Filename)%(Extension)" />
+    <Compile Include="../Engine/Devices/DriverReference.cs;../Engine/Devices/PciHardwareLookup.cs;../Engine/Devices/UsbHardwareLookup.cs;../Engine/Devices/UefiVendorLookup.cs" Link="Devices/%(Filename)%(Extension)" />
+  </ItemGroup>
 </Project>

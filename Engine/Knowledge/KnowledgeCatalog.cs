@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace KillerBench.Engine.Knowledge;
 
@@ -96,7 +97,7 @@ public sealed class KnowledgeCatalog
             string kind;
             if (before is null) { added++; kind = "Added"; }
             else if (after is null) { removed++; kind = "Removed"; }
-            else if (before != after && JsonSerializer.Serialize(before) != JsonSerializer.Serialize(after)) { changed++; kind = "Changed"; }
+            else if (before != after && JsonSerializer.Serialize(before, KnowledgeJson.Default.KnowledgeEntry) != JsonSerializer.Serialize(after, KnowledgeJson.Default.KnowledgeEntry)) { changed++; kind = "Changed"; }
             else continue;
             if (changes.Count < maximumResults) changes.Add(new(kind, before, after));
         }
@@ -150,7 +151,7 @@ public sealed class KnowledgeCatalog
         if (utf8.Length is 0 or > 32_000_000) throw new InvalidDataException("Knowledge pack size is unsupported.");
         using var document = JsonDocument.Parse(utf8, new JsonDocumentOptions { MaxDepth = 16 });
         RejectDuplicateFields(document.RootElement, token);
-        var pack = document.RootElement.Deserialize<KnowledgePack>() ?? throw new InvalidDataException("Missing knowledge pack.");
+        var pack = document.RootElement.Deserialize(KnowledgeJson.Default.KnowledgePack) ?? throw new InvalidDataException("Missing knowledge pack.");
         token.ThrowIfCancellationRequested();
         if (pack.SchemaVersion is not (1 or 2) || pack.Revision < 1 || !Text(pack.Id, 128) || !Text(pack.License, 2000) ||
             pack.PublishedOn == default || pack.Entries is null || pack.Entries.Count is 0 or > 100_000)
@@ -191,3 +192,7 @@ public sealed class KnowledgeCatalog
             foreach (var item in value.EnumerateArray()) RejectDuplicateFields(item, token);
     }
 }
+
+/// <summary>The native builds for Linux have no reflection, so the types of a pack are declared.</summary>
+[JsonSerializable(typeof(KnowledgePack))]
+internal sealed partial class KnowledgeJson : JsonSerializerContext;

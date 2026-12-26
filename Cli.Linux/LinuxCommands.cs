@@ -23,6 +23,17 @@ internal static class LinuxCommands
           killerbench-cli review [RECORD]                  repairs that nothing has confirmed
 
         With --deeper, scan, check and report also ask for your password and look as root.
+        To see who made a device by its number, with a data file that you bring: killerbench-cli mac-vendor
+        """;
+
+    private const string MakerUsage = """
+        These look up who made a device, in a data file on this computer. They ask nothing over the network. Add --json for a program.
+
+          killerbench-cli mac-vendor FILE 00:11:22:33:44:55     a network adapter
+          killerbench-cli pci-vendor FILE 8086:1533             a card, as lspci -nn shows it
+          killerbench-cli usb-vendor FILE 046d:c52b             a USB device, as lsusb shows it
+          killerbench-cli uefi-vendor FILE PNP|ACPI ID          a screen or a board
+          killerbench-cli bluetooth-company FILE NUMBER         a Bluetooth device
         """;
 
     private static string Version => typeof(LinuxCommands).Assembly.GetName().Version?.ToString(3) ?? "unknown";
@@ -47,11 +58,23 @@ internal static class LinuxCommands
                 ["repair", "list"] => repairs.List(),
                 ["repair", var id, .. var rest] => await repairs.RepairAsync(id, rest).ConfigureAwait(false),
                 ["review", .. var rest] => await repairs.ReviewAsync(rest).ConfigureAwait(false),
-                _ => throw new UsageException(Usage)
+                ["mac-vendor" or "pci-vendor" or "usb-vendor" or "uefi-vendor" or "bluetooth-company", ..] => await MakerAsync().ConfigureAwait(false),
+                _ =>throw new UsageException(Usage)
             };
         }
         catch (UsageException wrong) { error.WriteLine(wrong.Message); return 2; }
         catch (OperationCanceledException) { error.WriteLine("Canceled. Nothing was changed."); return 130; }
+
+        async Task<int> MakerAsync()
+        {
+            try
+            {
+                var (code, text) = await MakerCommands.RunAsync(arguments, token).ConfigureAwait(false) ?? throw new UsageException(MakerUsage);
+                if (arguments[^1] == "--json") Json(text); else output.WriteLine(text);
+                return code;
+            }
+            catch (Exception failed) when (MakerCommands.Explain(failed) is { } why) { error.WriteLine("This couldn't be looked up: " + why); return 1; }
+        }
 
         Task<int> ScanAsync(string[] rest)
         {

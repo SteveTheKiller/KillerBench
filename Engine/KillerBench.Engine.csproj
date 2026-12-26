@@ -18,5 +18,8 @@
     <!-- The KillerUI kit's elevated PowerShell environment, shared with the app's own copy. -->
     <Compile Include="../Services/ElevatedStart.cs" Link="Kit/ElevatedStart.cs" />
     <Compile Include="../Services/ImmutablePowerShell.cs" Link="Kit/ImmutablePowerShell.cs" />
+    <!-- Built into Engine.Core, because the Linux command line has them too. -->
+    <Compile Remove="Knowledge/KnowledgeCatalog.cs;Knowledge/MacVendorLookup.cs;Knowledge/BluetoothCompanyLookup.cs" />
+    <Compile Remove="Devices/DriverReference.cs;Devices/PciHardwareLookup.cs;Devices/UsbHardwareLookup.cs;Devices/UefiVendorLookup.cs" />
   </ItemGroup>
 </Project>
