@@ -14,7 +14,7 @@
 - Setting a network adapter's MTU works on an adapter whose settings were never changed before, instead of failing halfway.
 - Names with umlauts, accents or another alphabet, such as those of devices, printers and apps, are shown as Windows has them, instead of with wrong characters. A network adapter with such a name can be checked and repaired too.
 - The technical details of a report show the time on your clock, instead of UTC without saying so.
-- A screen reader speaks the messages at the bottom of the window, such as how a check ended. It also says which page is open in the sidebar, instead of calling Diagnostics selected on Home and History. On Linux, it names each control as you move to it with the keyboard.
+- A screen reader speaks the messages at the bottom of the window, such as how a check ended. It also says which page is open in the sidebar, instead of calling Diagnostics selected on Home and History. On Linux, it names each control as you move to it with the keyboard, and the arrow keys walk the language and theme menus from the first press.
 - A fast spin of the mouse wheel scrolls pages and dialogs the whole way, instead of losing turns while KillerBench is busy, and each turn moves them further.
 - Words typed in the title bar's search box stand beside its icon and are no longer cut off, and its hint can be read to the end in every language, also in a small window. The list of results no longer opens by itself when you change the language.
 - Pictures show their thumbnails in the file dialog's icon view again, instead of a plain icon. They are sharp on scaled displays, phone photos stand upright, and a picture that is only online isn't downloaded just to show it.
@@ -24,6 +24,7 @@
 - Text and pictures that were hard to see are clear in every theme: the heading over the Windows Update database recovery options, the selected search result's picture, the violet shortcut group, and the red of delete buttons and errors. Yellow and orange text in Light has its gray outline from the start.
 - The Trash Polka theme's name is translated in every language, and so are the other theme names in Hindi, Indonesian and Persian and the Home tab in Korean and Swedish.
 - Chinese, Japanese and Korean characters in titles and headings match the size of the Latin letters beside them, and a key such as Ctrl+Shift+Plus stays on one line in the F1 shortcuts.
+- Gray buttons such as Cancel stand out from the pane, card or window behind them in every theme. In most themes, they had the same color as the pane they were on.
 - History has the clock from its tab beside its heading, instead of the picture for Diagnostics.
 - The window has the raised frame of Windows 98 in the 98SE theme, as the dialogs have, instead of ending without an edge. In Trash Polka, the footer and the buttons keep their part of the picture when the window is resized or a page scrolls.
 
