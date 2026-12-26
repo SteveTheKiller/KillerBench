@@ -58,8 +58,21 @@ public partial class MainWindow : Window
         InitializeSystemMenu();
         // The edges size the window, as wide as in MainWindow.xaml, whose own line for it isn't translated.
         System.Windows.Shell.WindowChrome.SetWindowChrome(this, new System.Windows.Shell.WindowChrome { ResizeBorderThickness = new Thickness(6) });
-        SourceInitialized += (_, _) => KillerFamily.Windowing.WorkAreaFit.Fit(this);
+        SourceInitialized += (_, _) =>
+        {
+            if (WindowState == WindowState.Normal && (Screens.ScreenFromWindow(this) ?? Screens.Primary) is { } screen)
+            {
+                var room = screen.WorkingArea.ToRect(screen.Scaling);
+                Width = OpeningLength(Width, MinWidth, room.Width);
+                Height = OpeningLength(Height, MinHeight, room.Height);
+            }
+            KillerFamily.Windowing.WorkAreaFit.Fit(this);
+        };
     }
+
+    /// <summary>A side of the window as it opens keeps a tenth of the screen free, as WorkAreaFit does it on Windows. A Wayland desktop doesn't say
+    /// how much of the screen its own bar takes, so without that room the window's foot could be below the screen.</summary>
+    internal static double OpeningLength(double wanted, double least, double screen) => Math.Min(wanted, Math.Max(least, screen * 0.9));
 
     /// <summary>What moves the footer's bar. XAML can't name a transform here.</summary>
     private TranslateTransform ScanProgressSlide
