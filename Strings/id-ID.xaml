@@ -909,6 +909,7 @@
   <sys:String x:Key="Str_Results_IncompleteDetailOne">1 pemeriksaan tidak dapat selesai, sehingga ini belum dapat dianggap sehat sepenuhnya.</sys:String>
   <sys:String x:Key="Str_Results_AllGood">Semuanya baik-baik saja</sys:String>
   <sys:String x:Key="Str_Results_AllGoodDetail">Pemeriksaan yang lolos: {0}. Tidak ada yang perlu diperbaiki.</sys:String>
+  <sys:String x:Key="Str_Results_AllGoodNoCount">Tidak ada yang perlu diperbaiki.</sys:String>
   <sys:String x:Key="Str_Results_InEnglish">Temuan pemeriksaan ini ditulis dalam bahasa Inggris.</sys:String>
   <sys:String x:Key="Str_Results_Checked">{0}, diperiksa pukul {1}</sys:String>
   <sys:String x:Key="Str_Results_Fix">Perbaiki</sys:String>

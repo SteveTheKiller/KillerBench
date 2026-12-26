@@ -902,6 +902,7 @@
   <sys:String x:Key="Str_Results_IncompleteDetailOne">Jednu kontrolu se nepodařilo dokončit, takže zatím nejde o úplné potvrzení.</sys:String>
   <sys:String x:Key="Str_Results_AllGood">Vše je v pořádku</sys:String>
   <sys:String x:Key="Str_Results_AllGoodDetail">Úspěšné kontroly: {0}. Nic není potřeba opravovat.</sys:String>
+  <sys:String x:Key="Str_Results_AllGoodNoCount">Nic není potřeba opravovat.</sys:String>
   <sys:String x:Key="Str_Results_InEnglish">Co tyto kontroly zjistily, je napsané anglicky.</sys:String>
   <sys:String x:Key="Str_Results_Checked">{0}, zkontrolováno v {1}</sys:String>
   <sys:String x:Key="Str_Results_Fix">Opravit</sys:String>

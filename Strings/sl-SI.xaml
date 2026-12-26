@@ -901,6 +901,7 @@
   <sys:String x:Key="Str_Results_IncompleteDetailOne">Enega preverjanja ni bilo mogoče dokončati, zato še ni vse potrjeno.</sys:String>
   <sys:String x:Key="Str_Results_AllGood">Vse je v redu</sys:String>
   <sys:String x:Key="Str_Results_AllGoodDetail">Uspešna preverjanja: {0}. Nič ni treba popraviti.</sys:String>
+  <sys:String x:Key="Str_Results_AllGoodNoCount">Nič ni treba popraviti.</sys:String>
   <sys:String x:Key="Str_Results_InEnglish">Kar so ta preverjanja ugotovila, je zapisano v angleščini.</sys:String>
   <sys:String x:Key="Str_Results_Checked">{0}, preverjeno ob {1}</sys:String>
   <sys:String x:Key="Str_Results_Fix">Popravi</sys:String>

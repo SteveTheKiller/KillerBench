@@ -59,6 +59,17 @@ internal static class ResultsTableChecks
                 "Everything checked out", "Checks that passed: 1. Nothing needs fixing.", "Check again",
                 "Status | Check | Result", "Clear | Zeta service | It runs.", "Information | Epsilon note | Only a note.");
 
+            // A check that only tells something hasn't passed anything, so there is nothing to count.
+            Shows(window, "only information", Result([new("Epsilon note", CheckState.Information, "Only a note.")]),
+                "Everything checked out", "Nothing needs fixing.", "Check again", "Status | Check | Result", "Information | Epsilon note | Only a note.");
+            foreach (var language in Enum.GetValues<Locale>())
+            {
+                LocaleManager.Apply(language);
+                string counted = KillerBench.Controls.LocalizedText.Get("Str_Results_AllGoodDetail"), plain = KillerBench.Controls.LocalizedText.Get("Str_Results_AllGoodNoCount");
+                Expect(plain.Length > 5 && !plain.Contains('{') && counted.EndsWith(plain, StringComparison.Ordinal), "Without a count it is the same sentence, in " + LocaleManager.LanguageTag + ": " + plain);
+            }
+            LocaleManager.Apply(Locale.EnUS);
+
             // What was read before Stop says nothing about the rest.
             Shows(window, "a run that was stopped", Result([new("Zeta service", CheckState.Clear, "It runs.")]) with { Status = "Stopped; checks or verification may be incomplete" },
                 "Nothing wrong found so far", "Printing: stopped or timed out. Review retained output before retrying.", "Check again", "Status | Check | Result", "Clear | Zeta service | It runs.");

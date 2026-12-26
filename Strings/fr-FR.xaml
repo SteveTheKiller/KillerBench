@@ -902,6 +902,7 @@
   <sys:String x:Key="Str_Results_IncompleteDetailOne">1 vérification n'a pas pu se terminer, ce n'est donc pas encore un bilan complet.</sys:String>
   <sys:String x:Key="Str_Results_AllGood">Tout est en ordre</sys:String>
   <sys:String x:Key="Str_Results_AllGoodDetail">Vérifications réussies : {0}. Rien à corriger.</sys:String>
+  <sys:String x:Key="Str_Results_AllGoodNoCount">Rien à corriger.</sys:String>
   <sys:String x:Key="Str_Results_InEnglish">Les résultats de ces vérifications sont rédigés en anglais.</sys:String>
   <sys:String x:Key="Str_Results_Checked">{0}, vérifié à {1}</sys:String>
   <sys:String x:Key="Str_Results_Fix">Corriger</sys:String>

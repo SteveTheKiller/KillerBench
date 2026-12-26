@@ -902,6 +902,7 @@
   <sys:String x:Key="Str_Results_IncompleteDetailOne">1 тексеру аяқталмады, сондықтан бәрі дұрыс деп әлі айту ерте.</sys:String>
   <sys:String x:Key="Str_Results_AllGood">Бәрі дұрыс</sys:String>
   <sys:String x:Key="Str_Results_AllGoodDetail">Сәтті өткен тексерулер: {0}. Түзететін ештеңе жоқ.</sys:String>
+  <sys:String x:Key="Str_Results_AllGoodNoCount">Түзететін ештеңе жоқ.</sys:String>
   <sys:String x:Key="Str_Results_InEnglish">Бұл тексерулер тапқан нәрсе ағылшын тілінде жазылған.</sys:String>
   <sys:String x:Key="Str_Results_Checked">{0}, {1} кезінде тексерілді</sys:String>
   <sys:String x:Key="Str_Results_Fix">Түзету</sys:String>

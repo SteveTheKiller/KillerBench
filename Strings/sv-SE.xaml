@@ -909,6 +909,7 @@
   <sys:String x:Key="Str_Results_IncompleteDetailOne">1 kontroll kunde inte slutföras, så datorn kan inte friskförklaras ännu.</sys:String>
   <sys:String x:Key="Str_Results_AllGood">Allt såg bra ut</sys:String>
   <sys:String x:Key="Str_Results_AllGoodDetail">Godkända kontroller: {0}. Inget behöver åtgärdas.</sys:String>
+  <sys:String x:Key="Str_Results_AllGoodNoCount">Inget behöver åtgärdas.</sys:String>
   <sys:String x:Key="Str_Results_InEnglish">Det de här kontrollerna hittade är skrivet på engelska.</sys:String>
   <sys:String x:Key="Str_Results_Checked">{0}, kontrollerat {1}</sys:String>
   <sys:String x:Key="Str_Results_Fix">Åtgärda</sys:String>

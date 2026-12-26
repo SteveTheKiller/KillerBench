@@ -909,6 +909,7 @@
   <sys:String x:Key="Str_Results_IncompleteDetailOne">1 जाँच पूरी नहीं हो सकी, इसलिए अभी यह पूरी तरह स्वस्थ होने का प्रमाण नहीं है।</sys:String>
   <sys:String x:Key="Str_Results_AllGood">सब कुछ ठीक निकला</sys:String>
   <sys:String x:Key="Str_Results_AllGoodDetail">सफल रहीं जाँचें: {0}। कुछ भी ठीक करने की आवश्यकता नहीं है।</sys:String>
+  <sys:String x:Key="Str_Results_AllGoodNoCount">कुछ भी ठीक करने की आवश्यकता नहीं है।</sys:String>
   <sys:String x:Key="Str_Results_InEnglish">इन जाँचों को जो मिला, वह अंग्रेज़ी में लिखा है।</sys:String>
   <sys:String x:Key="Str_Results_Checked">{0}, {1} बजे जाँचा गया</sys:String>
   <sys:String x:Key="Str_Results_Fix">ठीक करें</sys:String>

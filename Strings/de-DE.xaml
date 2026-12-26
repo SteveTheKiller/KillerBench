@@ -902,6 +902,7 @@
   <sys:String x:Key="Str_Results_IncompleteDetailOne">1 Prüfung konnte nicht abgeschlossen werden, daher ist noch nicht alles bestätigt.</sys:String>
   <sys:String x:Key="Str_Results_AllGood">Alles in Ordnung</sys:String>
   <sys:String x:Key="Str_Results_AllGoodDetail">Bestandene Prüfungen: {0}. Nichts muss behoben werden.</sys:String>
+  <sys:String x:Key="Str_Results_AllGoodNoCount">Nichts muss behoben werden.</sys:String>
   <sys:String x:Key="Str_Results_InEnglish">Was diese Prüfungen gefunden haben, ist auf Englisch.</sys:String>
   <sys:String x:Key="Str_Results_Checked">{0}, geprüft um {1}</sys:String>
   <sys:String x:Key="Str_Results_Fix">Beheben</sys:String>

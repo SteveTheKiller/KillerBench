@@ -909,6 +909,7 @@
   <sys:String x:Key="Str_Results_IncompleteDetailOne">تعذّر إكمال فحص واحد، لذا لا يمكن بعد اعتبار الحالة سليمة تمامًا.</sys:String>
   <sys:String x:Key="Str_Results_AllGood">اجتاز كل شيء الفحص</sys:String>
   <sys:String x:Key="Str_Results_AllGoodDetail">الفحوصات الناجحة: {0}. لا شيء يحتاج إلى إصلاح.</sys:String>
+  <sys:String x:Key="Str_Results_AllGoodNoCount">لا شيء يحتاج إلى إصلاح.</sys:String>
   <sys:String x:Key="Str_Results_InEnglish">ما وجدته هذه الفحوصات مكتوب بالإنجليزية.</sys:String>
   <sys:String x:Key="Str_Results_Checked">{0}، تم الفحص في {1}</sys:String>
   <sys:String x:Key="Str_Results_Fix">إصلاحها</sys:String>

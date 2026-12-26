@@ -902,6 +902,7 @@
   <sys:String x:Key="Str_Results_IncompleteDetailOne">1 kontrol tamamlanamadı, bu yüzden henüz her şeyin yolunda olduğu kesin değil.</sys:String>
   <sys:String x:Key="Str_Results_AllGood">Her şey yolunda</sys:String>
   <sys:String x:Key="Str_Results_AllGoodDetail">Başarılı denetim sayısı: {0}. Düzeltilecek bir şey yok.</sys:String>
+  <sys:String x:Key="Str_Results_AllGoodNoCount">Düzeltilecek bir şey yok.</sys:String>
   <sys:String x:Key="Str_Results_InEnglish">Bu denetimlerin bulduğu şeyler İngilizce yazılır.</sys:String>
   <sys:String x:Key="Str_Results_Checked">{0}, {1} saatinde kontrol edildi</sys:String>
   <sys:String x:Key="Str_Results_Fix">Düzelt</sys:String>

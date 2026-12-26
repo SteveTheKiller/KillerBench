@@ -902,6 +902,7 @@
   <sys:String x:Key="Str_Results_IncompleteDetailOne">有 1 项检查未能完成，所以还不能确定一切正常。</sys:String>
   <sys:String x:Key="Str_Results_AllGood">一切正常</sys:String>
   <sys:String x:Key="Str_Results_AllGoodDetail">通过的检查数：{0}。没有需要修复的问题。</sys:String>
+  <sys:String x:Key="Str_Results_AllGoodNoCount">没有需要修复的问题。</sys:String>
   <sys:String x:Key="Str_Results_InEnglish">这些检查的发现以英文显示。</sys:String>
   <sys:String x:Key="Str_Results_Checked">{0}，检查于 {1}</sys:String>
   <sys:String x:Key="Str_Results_Fix">修复</sys:String>

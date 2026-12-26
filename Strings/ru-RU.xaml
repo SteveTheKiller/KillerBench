@@ -902,6 +902,7 @@
   <sys:String x:Key="Str_Results_IncompleteDetailOne">Одну проверку не удалось завершить, поэтому полной уверенности пока нет.</sys:String>
   <sys:String x:Key="Str_Results_AllGood">Всё в порядке</sys:String>
   <sys:String x:Key="Str_Results_AllGoodDetail">Пройдено проверок: {0}. Ничего исправлять не нужно.</sys:String>
+  <sys:String x:Key="Str_Results_AllGoodNoCount">Ничего исправлять не нужно.</sys:String>
   <sys:String x:Key="Str_Results_InEnglish">Результаты этих проверок написаны на английском языке.</sys:String>
   <sys:String x:Key="Str_Results_Checked">{0}, проверено в {1}</sys:String>
   <sys:String x:Key="Str_Results_Fix">Исправить</sys:String>

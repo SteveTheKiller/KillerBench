@@ -902,6 +902,7 @@
   <sys:String x:Key="Str_Results_IncompleteDetailOne">1 comprobación no pudo terminar, así que todavía no se puede dar todo por bueno.</sys:String>
   <sys:String x:Key="Str_Results_AllGood">Todo está bien</sys:String>
   <sys:String x:Key="Str_Results_AllGoodDetail">Comprobaciones superadas: {0}. No hay nada que arreglar.</sys:String>
+  <sys:String x:Key="Str_Results_AllGoodNoCount">No hay nada que arreglar.</sys:String>
   <sys:String x:Key="Str_Results_InEnglish">Lo que encontraron estas comprobaciones está escrito en inglés.</sys:String>
   <sys:String x:Key="Str_Results_Checked">{0}, comprobado a las {1}</sys:String>
   <sys:String x:Key="Str_Results_Fix">Arreglar</sys:String>

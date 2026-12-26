@@ -901,6 +901,7 @@
   <sys:String x:Key="Str_Results_IncompleteDetailOne">1 verificação não terminou, então ainda não dá para dizer que está tudo bem.</sys:String>
   <sys:String x:Key="Str_Results_AllGood">Tudo certo</sys:String>
   <sys:String x:Key="Str_Results_AllGoodDetail">Verificações aprovadas: {0}. Nada precisa de correção.</sys:String>
+  <sys:String x:Key="Str_Results_AllGoodNoCount">Nada precisa de correção.</sys:String>
   <sys:String x:Key="Str_Results_InEnglish">O que essas verificações encontraram está escrito em inglês.</sys:String>
   <sys:String x:Key="Str_Results_Checked">{0}, verificado às {1}</sys:String>
   <sys:String x:Key="Str_Results_Fix">Corrigir</sys:String>

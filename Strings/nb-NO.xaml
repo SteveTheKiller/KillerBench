@@ -901,6 +901,7 @@
   <sys:String x:Key="Str_Results_IncompleteDetailOne">1 sjekk kunne ikke fullføres, så alt er ikke bekreftet ennå.</sys:String>
   <sys:String x:Key="Str_Results_AllGood">Alt er i orden</sys:String>
   <sys:String x:Key="Str_Results_AllGoodDetail">Kontroller bestått: {0}. Ingenting trenger å fikses.</sys:String>
+  <sys:String x:Key="Str_Results_AllGoodNoCount">Ingenting trenger å fikses.</sys:String>
   <sys:String x:Key="Str_Results_InEnglish">Det disse kontrollene fant, står på engelsk.</sys:String>
   <sys:String x:Key="Str_Results_Checked">{0}, sjekket kl. {1}</sys:String>
   <sys:String x:Key="Str_Results_Fix">Fiks det</sys:String>

@@ -902,6 +902,7 @@
   <sys:String x:Key="Str_Results_IncompleteDetailOne">1 件のチェックが完了しなかったため、まだすべて問題ないとは言えません。</sys:String>
   <sys:String x:Key="Str_Results_AllGood">すべて問題ありません</sys:String>
   <sys:String x:Key="Str_Results_AllGoodDetail">合格したチェック: {0} 件。修正が必要なものはありません。</sys:String>
+  <sys:String x:Key="Str_Results_AllGoodNoCount">修正が必要なものはありません。</sys:String>
   <sys:String x:Key="Str_Results_InEnglish">これらのチェックで見つかった内容は、英語で表示されます。</sys:String>
   <sys:String x:Key="Str_Results_Checked">{0}、{1} にチェック</sys:String>
   <sys:String x:Key="Str_Results_Fix">修正する</sys:String>

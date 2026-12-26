@@ -909,6 +909,7 @@
   <sys:String x:Key="Str_Results_IncompleteDetailOne">לא ניתן היה להשלים בדיקה אחת, ולכן עדיין אין אישור שהכול תקין.</sys:String>
   <sys:String x:Key="Str_Results_AllGood">הכול נבדק ותקין</sys:String>
   <sys:String x:Key="Str_Results_AllGoodDetail">בדיקות שעברו בהצלחה: {0}. אין מה לתקן.</sys:String>
+  <sys:String x:Key="Str_Results_AllGoodNoCount">אין מה לתקן.</sys:String>
   <sys:String x:Key="Str_Results_InEnglish">מה שהבדיקות האלה מצאו כתוב באנגלית.</sys:String>
   <sys:String x:Key="Str_Results_Checked">{0}, נבדק ב-{1}</sys:String>
   <sys:String x:Key="Str_Results_Fix">תיקון</sys:String>

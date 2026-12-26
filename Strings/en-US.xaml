@@ -911,6 +911,7 @@
   <sys:String x:Key="Str_Results_IncompleteDetailOne">1 check couldn't finish, so this isn't a clean bill of health yet.</sys:String>
   <sys:String x:Key="Str_Results_AllGood">Everything checked out</sys:String>
   <sys:String x:Key="Str_Results_AllGoodDetail">Checks that passed: {0}. Nothing needs fixing.</sys:String>
+  <sys:String x:Key="Str_Results_AllGoodNoCount">Nothing needs fixing.</sys:String>
   <sys:String x:Key="Str_Results_InEnglish">What these checks found is written in English.</sys:String>
   <sys:String x:Key="Str_Results_Checked">{0}, checked at {1}</sys:String>
   <sys:String x:Key="Str_Results_Fix">Fix it</sys:String>

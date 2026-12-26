@@ -902,6 +902,7 @@
   <sys:String x:Key="Str_Results_IncompleteDetailOne">1 ellenőrzés nem tudott befejeződni, így még nem biztos, hogy minden rendben van.</sys:String>
   <sys:String x:Key="Str_Results_AllGood">Minden rendben</sys:String>
   <sys:String x:Key="Str_Results_AllGoodDetail">Sikeres ellenőrzések: {0}. Semmit nem kell javítani.</sys:String>
+  <sys:String x:Key="Str_Results_AllGoodNoCount">Semmit nem kell javítani.</sys:String>
   <sys:String x:Key="Str_Results_InEnglish">Az ellenőrzések eredménye angol nyelven jelenik meg.</sys:String>
   <sys:String x:Key="Str_Results_Checked">{0}, ellenőrizve: {1}</sys:String>
   <sys:String x:Key="Str_Results_Fix">Javítás</sys:String>

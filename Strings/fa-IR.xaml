@@ -909,6 +909,7 @@
   <sys:String x:Key="Str_Results_IncompleteDetailOne">1 بررسی نتوانست تمام شود، پس این هنوز گواه سلامت کامل نیست.</sys:String>
   <sys:String x:Key="Str_Results_AllGood">همه‌چیز بررسی و تأیید شد</sys:String>
   <sys:String x:Key="Str_Results_AllGoodDetail">بررسی‌های موفق: {0}. چیزی برای رفع نیست.</sys:String>
+  <sys:String x:Key="Str_Results_AllGoodNoCount">چیزی برای رفع نیست.</sys:String>
   <sys:String x:Key="Str_Results_InEnglish">آنچه این بررسی‌ها پیدا کرده‌اند به انگلیسی نوشته شده است.</sys:String>
   <sys:String x:Key="Str_Results_Checked">{0}، بررسی‌شده در {1}</sys:String>
   <sys:String x:Key="Str_Results_Fix">رفع مشکل</sys:String>

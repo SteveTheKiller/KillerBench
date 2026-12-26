@@ -28,7 +28,10 @@ public partial class MainWindow
                 unknown == 0 ? LocalizedText.Format("Str_Ui_Stopped", title)
                     : (unknown == 1 ? LocalizedText.Get("Str_Results_IncompleteDetailOne") : LocalizedText.Format("Str_Results_IncompleteDetail", unknown)) + cutOff,
                 "TextBrush"),
-            _ => (LocalizedText.Get("Str_Results_AllGood"), LocalizedText.Format("Str_Results_AllGoodDetail", table.Count(CheckStatus.Healthy)), "StatusClearTextBrush")
+            // What only tells something hasn't passed anything, and "0 passed" would read like a failure.
+            _ => (LocalizedText.Get("Str_Results_AllGood"),
+                table.Count(CheckStatus.Healthy) is > 0 and var passed ? LocalizedText.Format("Str_Results_AllGoodDetail", passed) : LocalizedText.Get("Str_Results_AllGoodNoCount"),
+                "StatusClearTextBrush")
         };
     }
 

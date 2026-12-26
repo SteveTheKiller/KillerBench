@@ -95,6 +95,16 @@ internal static class ScanChecks
         real.Click(RowAt(history, 1));
         real.Shoot("11-history");
 
+        // A check that only tells something hasn't passed anything, so there is nothing to count.
+        real.Click(Row(real.Named<ListBox>("CategoryList"), "Diagnostics"));
+        real.Click(Button(real, "Program crashes"));
+        real.Click(real.Named<Button>("MainGo"));
+        await Report(real);
+        string told = Texts(real);
+        Contains(told, "Crashed in the last 7 days: gimp.", "what the check tells");
+        True(told.Contains("Everything checked out\nNothing needs fixing.\n", StringComparison.Ordinal), "nothing is counted: " + told);
+        real.Shoot("12-information");
+
         // What a person saves is the whole file or none of it.
         string folder = Directory.CreateTempSubdirectory("kb-save-").FullName;
         try

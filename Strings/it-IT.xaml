@@ -902,6 +902,7 @@
   <sys:String x:Key="Str_Results_IncompleteDetailOne">1 controllo non è stato completato, quindi non è ancora tutto confermato.</sys:String>
   <sys:String x:Key="Str_Results_AllGood">Tutto a posto</sys:String>
   <sys:String x:Key="Str_Results_AllGoodDetail">Controlli superati: {0}. Niente da risolvere.</sys:String>
+  <sys:String x:Key="Str_Results_AllGoodNoCount">Niente da risolvere.</sys:String>
   <sys:String x:Key="Str_Results_InEnglish">Ciò che questi controlli hanno trovato è scritto in inglese.</sys:String>
   <sys:String x:Key="Str_Results_Checked">{0}, controllato alle {1}</sys:String>
   <sys:String x:Key="Str_Results_Fix">Risolvi</sys:String>

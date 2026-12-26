@@ -909,6 +909,7 @@
   <sys:String x:Key="Str_Results_IncompleteDetailOne">검사 1개를 완료하지 못했으므로 아직 정상이라고 단정할 수 없습니다.</sys:String>
   <sys:String x:Key="Str_Results_AllGood">모든 검사 통과</sys:String>
   <sys:String x:Key="Str_Results_AllGoodDetail">통과한 검사: {0}. 해결할 것이 없습니다.</sys:String>
+  <sys:String x:Key="Str_Results_AllGoodNoCount">해결할 것이 없습니다.</sys:String>
   <sys:String x:Key="Str_Results_InEnglish">이 검사에서 발견한 내용은 영어로 되어 있습니다.</sys:String>
   <sys:String x:Key="Str_Results_Checked">{0}, {1}에 검사함</sys:String>
   <sys:String x:Key="Str_Results_Fix">해결</sys:String>

@@ -902,6 +902,7 @@
   <sys:String x:Key="Str_Results_IncompleteDetailOne">১টি পরীক্ষা শেষ হতে পারেনি, তাই এখনই সব ঠিক আছে বলা যাচ্ছে না।</sys:String>
   <sys:String x:Key="Str_Results_AllGood">সব ঠিক আছে</sys:String>
   <sys:String x:Key="Str_Results_AllGoodDetail">পাস করা পরীক্ষা: {0}। কিছুই ঠিক করার দরকার নেই।</sys:String>
+  <sys:String x:Key="Str_Results_AllGoodNoCount">কিছুই ঠিক করার দরকার নেই।</sys:String>
   <sys:String x:Key="Str_Results_InEnglish">এই পরীক্ষাগুলো যা পেয়েছে তা ইংরেজিতে লেখা।</sys:String>
   <sys:String x:Key="Str_Results_Checked">{0}, {1}-এ পরীক্ষা করা হয়েছে</sys:String>
   <sys:String x:Key="Str_Results_Fix">ঠিক করুন</sys:String>

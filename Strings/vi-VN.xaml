@@ -901,6 +901,7 @@
   <sys:String x:Key="Str_Results_IncompleteDetailOne">1 mục kiểm tra chưa chạy xong, nên chưa thể khẳng định mọi thứ đều ổn.</sys:String>
   <sys:String x:Key="Str_Results_AllGood">Mọi thứ đều ổn</sys:String>
   <sys:String x:Key="Str_Results_AllGoodDetail">Số mục kiểm tra đạt: {0}. Không có gì cần sửa.</sys:String>
+  <sys:String x:Key="Str_Results_AllGoodNoCount">Không có gì cần sửa.</sys:String>
   <sys:String x:Key="Str_Results_InEnglish">Những gì các mục kiểm tra này tìm thấy được viết bằng tiếng Anh.</sys:String>
   <sys:String x:Key="Str_Results_Checked">{0}, kiểm tra lúc {1}</sys:String>
   <sys:String x:Key="Str_Results_Fix">Sửa ngay</sys:String>

@@ -902,6 +902,7 @@
   <sys:String x:Key="Str_Results_IncompleteDetailOne">Nie udało się dokończyć jednego sprawdzenia, więc to jeszcze nie jest pełne potwierdzenie.</sys:String>
   <sys:String x:Key="Str_Results_AllGood">Wszystko w porządku</sys:String>
   <sys:String x:Key="Str_Results_AllGoodDetail">Udane kontrole: {0}. Nic nie wymaga naprawy.</sys:String>
+  <sys:String x:Key="Str_Results_AllGoodNoCount">Nic nie wymaga naprawy.</sys:String>
   <sys:String x:Key="Str_Results_InEnglish">To, co znalazły te kontrole, jest napisane po angielsku.</sys:String>
   <sys:String x:Key="Str_Results_Checked">{0}, sprawdzono o {1}</sys:String>
   <sys:String x:Key="Str_Results_Fix">Napraw</sys:String>

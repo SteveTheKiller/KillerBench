@@ -901,6 +901,7 @@
   <sys:String x:Key="Str_Results_IncompleteDetailOne">Одну перевірку не вдалося завершити, тож повної впевненості поки немає.</sys:String>
   <sys:String x:Key="Str_Results_AllGood">Усе гаразд</sys:String>
   <sys:String x:Key="Str_Results_AllGoodDetail">Пройдено перевірок: {0}. Нічого виправляти не потрібно.</sys:String>
+  <sys:String x:Key="Str_Results_AllGoodNoCount">Нічого виправляти не потрібно.</sys:String>
   <sys:String x:Key="Str_Results_InEnglish">Те, що знайшли ці перевірки, написано англійською.</sys:String>
   <sys:String x:Key="Str_Results_Checked">{0}, перевірено о {1}</sys:String>
   <sys:String x:Key="Str_Results_Fix">Виправити</sys:String>

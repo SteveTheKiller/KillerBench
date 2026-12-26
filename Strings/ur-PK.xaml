@@ -909,6 +909,7 @@
   <sys:String x:Key="Str_Results_IncompleteDetailOne">1 جانچ مکمل نہ ہو سکی، اس لیے ابھی اسے مکمل صحت کی سند نہیں کہا جا سکتا۔</sys:String>
   <sys:String x:Key="Str_Results_AllGood">سب کچھ ٹھیک نکلا</sys:String>
   <sys:String x:Key="Str_Results_AllGoodDetail">کامیاب جانچیں: {0}۔ کچھ درست کرنے کی ضرورت نہیں۔</sys:String>
+  <sys:String x:Key="Str_Results_AllGoodNoCount">کچھ درست کرنے کی ضرورت نہیں۔</sys:String>
   <sys:String x:Key="Str_Results_InEnglish">ان جانچوں کو جو ملا وہ انگریزی میں لکھا ہے۔</sys:String>
   <sys:String x:Key="Str_Results_Checked">{0}، {1} پر جانچا گیا</sys:String>
   <sys:String x:Key="Str_Results_Fix">درست کریں</sys:String>
