@@ -616,7 +616,7 @@ internal static class RepairChecks
         await Report(real);
         real.Click(In(real, Look));
         await real.Until(() => !Shown(real, Look) && Texts(real).Contains("Package lists", StringComparison.Ordinal), "the scan with the boot menu in it");
-        Same(45, Newest(real).Scan.Checks.Count, "checks in the scan");
+        Same(47, Newest(real).Scan.Checks.Count, "checks in the scan");
         Same("Clear", Tone(real, "Startup"), "the color of starting up");
         // The same button in an older report brings news about the boot menu. What was put right since then stays right on Home, also where root is asked again.
         var flatpak = new BrokenFlatpak { Pace = TimeSpan.Zero };
