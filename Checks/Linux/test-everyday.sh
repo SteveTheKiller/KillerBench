@@ -8,7 +8,7 @@ service() {
     echo "== A failed service"
     printf '[Service]\nExecStart=/bin/sh -c "test -e /run/kb-ready && exec sleep 3600; exit 7"\n' | sudo tee /etc/systemd/system/kb-test.service > /dev/null
     printf '[Service]\nType=oneshot\nExecStart=/usr/bin/test -e /run/kb-ready\n' | sudo tee /etc/systemd/system/kb-once.service > /dev/null
-    sudo systemctl daemon-reload; sudo systemctl start kb-test.service; sudo systemctl start kb-once.service 2> /dev/null; sleep 1
+    sudo rm -f /run/kb-ready; sudo systemctl daemon-reload; sudo systemctl start kb-test.service; sudo systemctl start kb-once.service 2> /dev/null; sleep 1
     finds services.failed services.restart
     stays "a service whose cause is still there" "failed again" services.restart --option service=kb-test.service
     # While a service has failed there is a list, and the message bus isn't on it.
@@ -103,6 +103,16 @@ names() {
         local known; known=$(awk '/^nameserver/ { print $2; exit }' /etc/resolv.conf)
         install systemd-resolved || { skip "systemd-resolved can't be installed"; return; }
         sudo mkdir -p /etc/systemd/resolved.conf.d; printf '[Resolve]\nDNS=%s\n' "$known" | sudo tee /etc/systemd/resolved.conf.d/kb-test.conf > /dev/null
+    fi
+    if [ "$place" = container ]; then
+        # Its service file has systemd change to its user, and that takes a right no container has. Started as root it changes by itself.
+        sudo mkdir -p /etc/systemd/system/systemd-resolved.service.d
+        printf '[Service]\nUser=\nRuntimeDirectory=\nCapabilityBoundingSet=CAP_SETUID CAP_SETGID CAP_CHOWN CAP_FOWNER\nExecStartPre=+/usr/bin/install -d -o systemd-resolve -g systemd-resolve /run/systemd/resolve\n' | sudo tee /etc/systemd/system/systemd-resolved.service.d/kb-test.conf > /dev/null
+        sudo systemctl daemon-reload; sudo systemctl reset-failed systemd-resolved.service 2> /dev/null
+        # Programs ask it only when the link is there, as on a real system. The link hides the DNS server, so that goes into its settings.
+        local server; server=$(awk '/^nameserver/ { print $2; exit }' /etc/resolv.conf)
+        sudo mkdir -p /etc/systemd/resolved.conf.d; printf '[Resolve]\nDNS=%s\n' "$server" | sudo tee /etc/systemd/resolved.conf.d/kb-test.conf > /dev/null
+        sudo ln -sfn ../run/systemd/resolve/stub-resolv.conf /etc/resolv.conf
     fi
     # Ubuntu doesn't let it remember that a name wasn't found.
     sudo mkdir -p /etc/systemd/resolved.conf.d; printf '[Resolve]\nCache=yes\n' | sudo tee /etc/systemd/resolved.conf.d/zz-kb-test.conf > /dev/null
@@ -263,7 +273,7 @@ echo "== $name, $(. /etc/os-release; echo "$PRETTY_NAME"), $place"
 allow YES YES
 parts="service printing signin log leftovers"
 # Installing systemd-resolved can leave a computer without a name server, so whatever needs the internet comes before it.
-[ "$place" = machine ] && parts="$parts radio sound snaps flatpaks trim names reconnect"
+if [ "$place" = machine ]; then parts="$parts radio sound snaps flatpaks trim names reconnect"; else parts="$parts flatpaks names"; fi
 # KILLERBENCH_PARTS="names" repeats that part alone.
 for part in ${KILLERBENCH_PARTS:-$parts}; do $part; done
 finish

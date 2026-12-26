@@ -11,15 +11,16 @@ internal static class NetworkRepairs
     internal static IReadOnlyList<LinuxRepair> All { get; } =
     [
         new("network.dns-link", "network.names", "Put the DNS settings link back", "Links " + Settings + " to the DNS service that is running. A VPN program may have changed it on purpose.",
-            "a name on the internet is found", Machines,
+            "a name on the internet is found", PackageRepairs.Everywhere,
             new(LinkAsync, (_, _) => new("ln", "--symbolic", "--no-target-directory", "--backup=simple", "--suffix=.killerbench-old", "--", "../" + Stub, Settings), NamesAsync))
         {
+            InContainers = true,
             Undo = (system, _) => system.LinkTarget(Settings) is null ? null : "sudo mv --no-target-directory " + OldSettings + " " + Settings,
             // The b keeps what was there before, with a ~ behind its name.
             ByHand = (_, _) => "sudo ln -sTb ../" + Stub + " " + Settings
         },
         new("network.dns-cache", "network.names", "Clear the DNS cache", "Forgets all looked-up names. Each one is asked for again when it is needed.",
-            "a name on the internet is found", Machines, new(CacheAsync, (_, _) => new("resolvectl", "flush-caches"), NamesAsync)) { ByHand = (_, _) => "sudo resolvectl flush-caches" },
+            "a name on the internet is found", PackageRepairs.Everywhere, new(CacheAsync, (_, _) => new("resolvectl", "flush-caches"), NamesAsync)) { InContainers = true, ByHand = (_, _) => "sudo resolvectl flush-caches" },
         new("network.reconnect", "network.connection", "Reconnect the network", "Connects the adapter that you pick again, or all of them. The connection is gone for a few seconds. No settings change.",
             "the router answers and a name on the internet is found", Machines,
             // nmcli doesn't know "--". No name on the list can be taken for an option, because none may start with a dash.

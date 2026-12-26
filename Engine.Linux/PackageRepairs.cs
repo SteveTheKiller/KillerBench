@@ -173,9 +173,10 @@ internal static class PackageRepairs
 
     private static LinuxRepair Flatpaks(string id, string title, bool own) => new(id, "packages.flatpak", title,
         "Removes the damaged parts and downloads them again, which can take a long time. Your data in the apps isn't touched. If the internet goes away meanwhile, an app can stay incomplete until the next repair.",
-        "every app is complete again", Machines, new((system, token) => DamagedAsync(system, own, token), (_, _) => new("flatpak", "repair", own ? "--user" : "--system"), async (system, _, token) => Judge(await PackageChecks.DamagedFlatpaksAsync(system, own, token).ConfigureAwait(false))))
+        "every app is complete again", Everywhere, new((system, token) => DamagedAsync(system, own, token), (_, _) => new("flatpak", "repair", own ? "--user" : "--system"), async (system, _, token) => Judge(await PackageChecks.DamagedFlatpaksAsync(system, own, token).ConfigureAwait(false))))
     {
         Personal = own,
+        InContainers = true,
         ByHand = own ? null : (_, _) => "sudo flatpak repair",
         Risk = RecipeRisk.Persistent,
         // Looking alone reads every file of every app.

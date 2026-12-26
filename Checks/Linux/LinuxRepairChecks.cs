@@ -81,6 +81,21 @@ internal static class LinuxRepairChecks
         LinuxSample.Require(LinuxHost.Tested(new RecordedLinux().File("/etc/os-release", Trixie).File("/proc/sys/kernel/osrelease", "6.18.4.1-microsoft-standard-WSL2\n")) == TestedSystems.None, "Nothing is ever repaired in WSL.");
         // Silverblue and its relatives call themselves Fedora 44 too. Their system comes as one image, and packages can't be changed in it.
         LinuxSample.Require(LinuxHost.Tested(new RecordedLinux().File("/etc/os-release", LinuxRpmRepairChecks.Fedora + "VARIANT_ID=silverblue\n").File("/run/ostree-booted", "")) == TestedSystems.None, "A Fedora that comes as an image is another system.");
+
+        // The guide on the site names these numbers. The systems without a machine of their own get what test-containers.sh proved there.
+        foreach (var (about, count) in new[]
+        {
+            (Trixie, 25), ("ID=ubuntu\nVERSION_ID=\"26.04\"\n", 25), ("ID=ubuntu\nVERSION_ID=\"24.04\"\n", 16), ("ID=linuxmint\nVERSION_ID=\"22.2\"\n", 16),
+            ("ID=\"opensuse-leap\"\nVERSION_ID=\"16.1\"\n", 15), ("ID=fedora\nVERSION_ID=44\n", 14), ("ID=arch\n", 0)
+        })
+        {
+            var system = new RecordedLinux().File("/etc/os-release", about);
+            string[] offered = [.. LinuxRepairs.All.Where(repair => LinuxRepairs.IsOffered(repair, system)).Select(repair => repair.Id)];
+            LinuxSample.Require(offered.Length == count, "'" + about.Replace('\n', ' ') + "' should get " + count + " repairs and gets " + offered.Length + ": " + string.Join(", ", offered));
+            if (count == 0) continue;
+            foreach (string id in new[] { "network.dns-link", "network.dns-cache", "packages.flatpak-repair-own", "packages.flatpak-repair" })
+                LinuxSample.Require(offered.Contains(id), "'" + about.Replace('\n', ' ') + "' should get " + id + ".");
+        }
     }
 
     private static async Task ClockAsync()

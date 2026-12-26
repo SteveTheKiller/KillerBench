@@ -18,7 +18,10 @@ container() {
         tail -5 "$work/build.log"; fail "$host can't be made"; rm -r "$work"; return
     fi
     rm -r "$work"
-    sudo podman run --detach --systemd=always --name "$host" --hostname "$host" "$host" > /dev/null
+    # Podman would mount its own /etc/resolv.conf, and nothing could replace that. systemd-resolved doesn't start without NET_RAW.
+    sudo podman run --detach --systemd=always --dns=none --cap-add=NET_RAW --name "$host" --hostname "$host" "$host" > /dev/null
+    grep '^nameserver' /etc/resolv.conf | sudo podman exec --interactive "$host" sh -c 'rm -f /etc/resolv.conf && cat > /etc/resolv.conf'
+    is "$host: its DNS settings are a file of its own" 0 $?
     sudo podman exec "$host" timeout 60 systemctl is-system-running --wait
     sudo podman exec "$host" mkdir -p "$(dirname $helper)" /home/kb/checks
     sudo podman cp /opt/KillerBench/killerbench-cli "$host:/usr/bin/killerbench-cli"
@@ -32,7 +35,7 @@ container() {
     sudo podman rm --force "$host" > /dev/null; sudo podman rmi --force "$host" > /dev/null
 }
 
-container kb-ubuntu2404 docker.io/library/ubuntu:24.04 "apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y systemd systemd-sysv dbus sudo python3 cups cups-client procps" test-everyday.sh test-package-repairs.sh
-container kb-fedora44 registry.fedoraproject.org/fedora:44 "dnf install -y systemd dbus sudo python3 cups util-linux procps-ng findutils hostname gawk" test-everyday.sh test-rpm-repairs.sh
-container kb-leap16 registry.opensuse.org/opensuse/leap:16.1 "zypper --non-interactive install systemd dbus-1 sudo python3 cups cups-client util-linux procps findutils hostname gawk" test-everyday.sh test-rpm-repairs.sh
+container kb-ubuntu2404 docker.io/library/ubuntu:24.04 "apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y systemd systemd-sysv dbus sudo python3 cups cups-client procps iproute2" test-package-repairs.sh test-everyday.sh
+container kb-fedora44 registry.fedoraproject.org/fedora:44 "dnf install -y systemd dbus sudo python3 cups util-linux procps-ng findutils hostname gawk iproute" test-rpm-repairs.sh test-everyday.sh
+container kb-leap16 registry.opensuse.org/opensuse/leap:16.1 "zypper --non-interactive install systemd dbus-1 sudo python3 cups cups-client util-linux procps findutils hostname gawk iproute2" test-rpm-repairs.sh test-everyday.sh
 finish
