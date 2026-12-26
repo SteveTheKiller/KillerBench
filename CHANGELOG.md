@@ -22,7 +22,7 @@
 - Closing KillerBench in the Trash Polka theme also ends the copy of it that draws the theme's pictures, instead of leaving it running without a window until it's done.
 - A long name in the file dialog ends in "..." beside the last letter shown, in every language and every list, and keeps its beginning. In icon view it gets two lines.
 - In right-to-left languages, the picture of the PC no longer has mirrored labels, a line too long for the top of a card starts at its beginning, and shortcuts, drive names and the author's name in About keep their brackets, colons and quotes in place.
-- The theme and language menus open in the page beside the sidebar, instead of on top of it, and a second click on the button closes them, as on the file picker's sort button.
+- The theme and language menus open in the page beside the sidebar, instead of on top of it, and a second click on the button closes them, as on the file picker's sort button. A second right-click on the sidebar closes its menu too.
 - Text and pictures that were hard to see are clear in every theme: the heading over the Windows Update database recovery options, the selected search result's picture, the violet shortcut group, and the red of delete buttons and errors. Yellow and orange text in Light has its gray outline from the start.
 - The Trash Polka theme's name is translated in every language, and so are the other theme names in Hindi, Indonesian and Persian and the Home tab in Korean and Swedish.
 - Chinese, Japanese and Korean characters in titles and headings match the size of the Latin letters beside them, and a key such as Ctrl+Shift+Plus stays on one line in the F1 shortcuts.

@@ -19,6 +19,7 @@ public partial class MainWindow
         // The label-mode menu that used to sit on the tab bar now belongs to the sidebar it styles.
         WorkspaceNavigation.ContextMenu = null;
         LeftPanel.ContextMenu = ToolbarMenu;
+        Controls.FlyoutPlacement.CloseOnSecondRightClick(LeftPanel);
         SizeChanged += (_, _) => RefreshSidebarWidth();
         CategoryList.SelectionChanged += (_, _) => RefreshSidebarSelection();
         // A language change rebuilds the area tabs, and the new ones have to be told which is open.
