@@ -21,11 +21,11 @@ public sealed record OverviewScore(int Total, int Unknown, int NeedsAttention, i
         : Unknown > 0 ? OverviewTone.Incomplete
         : OverviewTone.Clear;
 
-    /// <param name="stopped">True when the run was cut off. What it didn't get to counts as one more thing that nobody read.</param>
-    public static OverviewScore From(IEnumerable<CheckResult> results, bool stopped = false)
+    /// <param name="notReached">How many checks a run that was cut off didn't get to. Nobody read them, so each one counts as unknown.</param>
+    public static OverviewScore From(IEnumerable<CheckResult> results, int notReached = 0)
     {
         ArgumentNullException.ThrowIfNull(results);
-        int total = 0, unknown = 0, attention = 0, fixable = 0;
+        int total = notReached, unknown = notReached, attention = 0, fixable = 0;
         foreach (var result in results)
         {
             total++;
@@ -34,6 +34,6 @@ public sealed record OverviewScore(int Total, int Unknown, int NeedsAttention, i
             attention++;
             if (result.CanFix) fixable++;
         }
-        return stopped ? new(total + 1, unknown + 1, attention, fixable) : new(total, unknown, attention, fixable);
+        return new(total, unknown, attention, fixable);
     }
 }

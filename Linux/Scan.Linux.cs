@@ -332,23 +332,24 @@ public partial class MainWindow
     // ---- Home: the machine, and one area's summary ----
 
     private CheckResult[] AnswersOf(ToolCategory area) => [.. LinuxChecks.All.Where(area.Has).Select(check => latest.GetValueOrDefault(check.Id)).OfType<CheckResult>()];
-    private bool WasCutOff(ToolCategory area) => LinuxChecks.All.Any(check => area.Has(check) && cutOff.Contains(check.Id));
+    private int NotReached(ToolCategory area) => LinuxChecks.All.Count(check => area.Has(check) && cutOff.Contains(check.Id));
 
     private void RefreshMap()
     {
         foreach (var area in ToolCategories)
         {
             var answers = AnswersOf(area);
-            area.Score = answers.Length == 0 && !WasCutOff(area) ? null : OverviewScore.From(answers, WasCutOff(area));
+            int notReached = NotReached(area);
+            area.Score = answers.Length + notReached == 0 ? null : OverviewScore.From(answers, notReached);
             area.StateKey = area.Score is null ? "Str_Workspace_NotChecked" : App.DemoMode ? "Str_Mode_DemoDiagnosis" : "Str_Session_ReadableReport";
             area.Refresh();
         }
-        RefreshOverviewHero(OverviewScore.From(latest.Values, cutOff.Count > 0));
+        RefreshOverviewHero(OverviewScore.From(latest.Values, cutOff.Count));
     }
 
     /// <summary>All that is known about one area, put together from the last answer of each of its checks.</summary>
     private PageReport AreaReport(ToolCategory area) =>
-        new("area " + area.Id, () => area.Title, new(session.FindLast(report => report.Log is null)?.Scan.System ?? "", looked[area], TimeSpan.Zero, AnswersOf(area)), area.Scan) { Stopped = WasCutOff(area) };
+        new("area " + area.Id, () => area.Title, new(session.FindLast(report => report.Log is null)?.Scan.System ?? "", looked[area], TimeSpan.Zero, AnswersOf(area)), area.Scan) { Stopped = NotReached(area) > 0 };
 
     private void ShowAreaEvidence()
     {

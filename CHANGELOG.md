@@ -8,7 +8,7 @@
 
 - Start check on Declutter Windows runs its review, instead of closing KillerBench with an error. Its three power changes say what will be different and wait for your yes, and those for the timers and hibernation no longer stop with an error, here and on the command line.
 - A report can be saved as a web page in the Trash Polka theme, instead of closing KillerBench.
-- A check that was stopped before its end no longer says that everything checked out, and its area on Home isn't shown as clear. When it had already found something, the report says that the rest wasn't checked. A check that only gives information says that nothing needs fixing, without counting 0 passed checks.
+- A check that was stopped before its end no longer says that everything checked out, and its area on Home isn't shown as clear. The percentage on Home counts everything it didn't get to, instead of one check for all of it. When it had already found something, the report says that the rest wasn't checked. A check that only gives information says that nothing needs fixing, without counting 0 passed checks.
 - A repair that needs a restart, such as the memory test, is checked after Windows has started again, instead of asking for a restart forever. That includes repairs started with an older version.
 - A repair that couldn't start because the disk was full can be started again once there is room, instead of being held back as unfinished.
 - Setting a network adapter's MTU works on an adapter whose settings were never changed before, instead of failing halfway.

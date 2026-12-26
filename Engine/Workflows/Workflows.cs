@@ -32,6 +32,10 @@ public sealed record WorkflowResult(WorkflowKind Kind, string Machine, DateTimeO
     public IReadOnlyList<string>? RequestedRecipeIds { get; init; }
     public IReadOnlyList<string> PlannedRecipeIds { get; init; } = [];
     public IReadOnlyList<CommonDiagnosticScope>? SelectedDiagnosticScopes { get; init; }
+    /// <summary>How much of the look a stopped run didn't get to: the areas of a full scan, or 1 for a look that has no parts.
+    /// Null when the run wasn't stopped, and in a report of 1.2.1 or older. The repairs it didn't get to are in PlannedRecipeIds and not in Recipes.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public int? AreasNotReached { get; init; }
     /// <summary>True when the run was cut off, so nobody knows what the rest would have found. It isn't saved.</summary>
     internal bool WasStopped => Status.StartsWith("Stopped", StringComparison.Ordinal);
     public int GetExitCode()
@@ -302,12 +306,13 @@ public static class Workflows
         IReadOnlyList<WorkflowCheck> partialInspection = [];
         var started = DateTimeOffset.UtcNow;
         string status = WorkflowStatus.Running;
+        int areas = kind == WorkflowKind.CommonProblems ? diagnosticScopes?.Count ?? FullSystemScan.DiagnosticAreas.Count : 1, areasLeft = areas;
         await Save();
         try
         {
             // A full scan walks its diagnostic areas, then its repair checks: one bar covers both.
             if (kind == WorkflowKind.CommonProblems)
-                StepProgress.Plan(progress, diagnosticScopes?.Count ?? FullSystemScan.DiagnosticAreas.Count, plannedRecipes.Count);
+                StepProgress.Plan(progress, areas, plannedRecipes.Count);
             progress?.Report("Checking this PC's current state...");
             checks.AddRange(await Inspect().ConfigureAwait(false));
             bool missingInspection = checks.Count == 0;
@@ -495,6 +500,7 @@ public static class Workflows
             bool accepting = true;
             bool completed = false;
             partialInspection = [];
+            areasLeft = areas;
             try
             {
                 var pending = host.InspectAsync(kind, async snapshot =>
@@ -506,6 +512,8 @@ public static class Workflows
                         if (snapshot is null || snapshot.Any(check => check is null))
                             throw new InvalidOperationException("Inspection checkpoint was invalid.");
                         partialInspection = Array.AsReadOnly(snapshot.ToArray());
+                        // A full scan saves after each of its areas.
+                        if (kind == WorkflowKind.CommonProblems && areasLeft > 0) areasLeft--;
                         await Write(Current() with { Checks = partialInspection }).ConfigureAwait(false);
                     }
                     finally { checkpointGate.Release(); }
@@ -513,6 +521,7 @@ public static class Workflows
                 var result = await pending.WaitAsync(inspectionToken).ConfigureAwait(false)
                     ?? throw new InvalidOperationException("Inspection returned no results.");
                 completed = true;
+                areasLeft = 0;
                 return result;
             }
             catch (OperationCanceledException) when (!token.IsCancellationRequested && deadline.IsCancellationRequested)
@@ -526,7 +535,8 @@ public static class Workflows
         }
 
         WorkflowResult Current() => new(kind, Environment.MachineName, started, status, [.. checks], [.. recipeResults.Select(r => r.Repair).OfType<RepairResult>()], path)
-        { Recipes = recipeResults, RequestedRecipeIds = requestedRecipes, PlannedRecipeIds = Array.AsReadOnly(plannedRecipes.Select(recipe => recipe.Id).ToArray()), SelectedDiagnosticScopes = diagnosticScopes };
+        { Recipes = recipeResults, RequestedRecipeIds = requestedRecipes, PlannedRecipeIds = Array.AsReadOnly(plannedRecipes.Select(recipe => recipe.Id).ToArray()), SelectedDiagnosticScopes = diagnosticScopes,
+            AreasNotReached = status == WorkflowStatus.Stopped ? areasLeft : null };
         Task Save() => Write(Current());
         Task Write(WorkflowResult snapshot) => JournalPersistence.WriteAsync(path,
             JsonSerializer.Serialize(snapshot, Capture.JsonOptions), token: CancellationToken.None);

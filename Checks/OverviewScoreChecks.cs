@@ -41,13 +41,21 @@ internal static class OverviewScoreChecks
         Require(OverviewScore.From([Result() with { Status = "Stopped; checks or verification may be incomplete" }]).Tone == OverviewTone.Incomplete,
             "A run that was stopped before its first check is incomplete.");
 
+        // Stopped among its repair checks: the areas are done, and the engine lists each repair it didn't get to.
+        var late = OverviewScore.From([Result(Check(CheckState.Clear)) with
+        {
+            Status = "Stopped; checks or verification may be incomplete", AreasNotReached = 0, PlannedRecipeIds = ["fixture-Clear", "fixture-Canceled"],
+            Recipes = [Recipe(RecipeOutcome.Clear) with { Check = Check(CheckState.Clear) with { Name = "Fixture repair check" } }, Recipe(RecipeOutcome.Canceled)]
+        }]);
+        Require(late == new OverviewScore(3, 1, 0, 0), "A repair check that a stopped run lists is counted once: " + late);
+
         // The checks of the neutral list, as the Linux window scores them.
         static CheckResult Row(CheckStatus status) => new("fixture", "Fixture area", "Fixture check", status, "Fixture detail");
         var plain = OverviewScore.From([Row(CheckStatus.Healthy), Row(CheckStatus.Information), Row(CheckStatus.NotPresent), Row(CheckStatus.Problem),
             Row(CheckStatus.Problem) with { Repairs = ["fixture-repair"] }, Row(CheckStatus.Incomplete)]);
         Require(plain == new OverviewScore(6, 1, 2, 1) && plain.Tone == OverviewTone.Fixable, "A neutral result must count the same way as a Windows check.");
-        Require(OverviewScore.From([Row(CheckStatus.Healthy)], stopped: true) == new OverviewScore(2, 1, 0, 0) &&
-            OverviewScore.From(new List<CheckResult>(), stopped: true).Tone == OverviewTone.Incomplete, "A neutral run that was stopped is never clear.");
+        Require(OverviewScore.From([Row(CheckStatus.Healthy)], notReached: 3) == new OverviewScore(4, 3, 0, 0) &&
+            OverviewScore.From(new List<CheckResult>(), notReached: 1).Tone == OverviewTone.Incomplete, "A neutral run that was stopped is never clear, and each check it didn't get to counts.");
 
         Console.WriteLine("PASS: overview score keeps coverage and findings separate.");
     }

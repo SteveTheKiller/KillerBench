@@ -1,4 +1,5 @@
 using KillerBench.Engine;
+using KillerBench.Engine.Core.Checks;
 using System.IO;
 using System.Text.Json;
 
@@ -255,6 +256,12 @@ internal static class CommonDiagnosticChecks
         var stopped = await Workflows.RunAsync(WorkflowKind.CommonProblems, false, journalFolder, token: journalStop.Token, host: host);
         Require(stopped.Status.StartsWith("Stopped") && stopped.Checks.Count == 1 && stopped.Checks[0].Name == "Retained fixture" && stopped.Repairs.Count == 0,
             "Stopped inspection retains completed evidence without running recipes");
+        // One area was read. The other 48 and every repair check weren't, and Home counts each of them.
+        int everything = FullSystemScan.DiagnosticAreas.Count + recipeCount;
+        var score = OverviewScore.From([stopped]);
+        Require(score.Ran == 1 && score.Total == everything, "Home counts all that a stopped scan didn't get to: " + score);
+        var reopened = (await WorkflowJournalReview.ReadAsync(stopped.JournalPath)).ReadWorkflow();
+        Require(OverviewScore.From([reopened]) == score, "A saved report of a stopped scan counts the same: " + OverviewScore.From([reopened]));
         string finalJournal = await File.ReadAllTextAsync(stopped.JournalPath);
         await host.LateCheckpoint!([new("Late fixture", CheckState.Clear, "Must be ignored")]);
         Require(await File.ReadAllTextAsync(stopped.JournalPath) == finalJournal, "Late checkpoints cannot overwrite final stopped journal");

@@ -85,6 +85,10 @@ internal static class ScanChecks
             Contains(stopped, "Stopped before the end. What isn't listed here was not checked.", "the page of a stopped run");
             real.Shoot("10-stopped");
             Same("Incomplete", Area(Row(map, "Storage")).Tone, "a part that the stopped run didn't get to");
+            // The full scan leaves out the one slow check of the 48.
+            Contains(real.Named<TextBlock>("OverviewDetail").Text ?? "", "5 of 47 checks ran", "what Home counts after a stopped run");
+            real.Click(real.Named<Button>("SidebarHome"));
+            real.Shoot("10b-home-stopped");
         }
         finally { Desk.Current = before; }
 
