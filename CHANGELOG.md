@@ -26,7 +26,7 @@
 - Text and pictures that were hard to see are clear in every theme: the heading over the Windows Update database recovery options, the selected search result's picture, the violet shortcut group, and the red of delete buttons and errors. Yellow and orange text in Light has its gray outline from the start.
 - The Trash Polka theme's name is translated in every language, and so are the other theme names in Hindi, Indonesian and Persian and the Home tab in Korean and Swedish.
 - Chinese, Japanese and Korean characters in titles and headings match the size of the Latin letters beside them, and a key such as Ctrl+Shift+Plus stays on one line in the F1 shortcuts.
-- Gray buttons such as Cancel stand out from the pane, card or window behind them in every theme. In most themes, they had the same color as the pane they were on.
+- Gray buttons such as Cancel stand out from the pane, card or window behind them, and every button changes under the mouse, in every theme. In most themes, gray buttons had the same color as the pane they were on, and some buttons hardly changed.
 - History has the clock from its tab beside its heading, instead of the picture for Diagnostics.
 - The window has the raised frame of Windows 98 in the 98SE theme, as the dialogs have, instead of ending without an edge. In Trash Polka, the footer and the buttons keep their part of the picture when the window is resized or a page scrolls.
 
