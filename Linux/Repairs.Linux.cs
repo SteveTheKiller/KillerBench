@@ -291,6 +291,7 @@ public partial class MainWindow
         if (!repairRunning)
         {
             if (e.Cancel) return;
+            SavePlace();   // MainWindow.Linux.cs
             // The fade cancels this close for its own later one, and a session takes a canceled close as a refusal to sign out.
             bool ending = e is Avalonia.Controls.WindowClosingEventArgs { CloseReason: Avalonia.Controls.WindowCloseReason.ApplicationShutdown or Avalonia.Controls.WindowCloseReason.OSShutdown };
             if (!ending && Anim.FadeOutAndClose(this, ref closeFaded)) e.Cancel = true;

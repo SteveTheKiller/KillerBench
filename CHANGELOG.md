@@ -66,6 +66,7 @@
 - On Windows, 17 repairs that only the command line had are in the window, each in its area: emptying the whole print queue, giving a drive its letter, enabling a network adapter, leaving a stuck Safe Mode and more. Each one looks first and changes only what you confirm.
 - A repair that was cut off stands at the top of History, also when it was started on the command line. You can look at it again without repairing anything, and close its record so the same repair can run again.
 - About says when it couldn't check for updates, such as without internet, so that it never looks up to date by mistake. When GitHub limits a busy network, KillerBench finds the newest release another way.
+- KillerBench opens at the size and place it was closed at, and maximized if it was. On a Wayland desktop only the size comes back, because the desktop picks the place.
 - App Settings has an Animations switch, on by default. Dialogs, tabs, the activity log, the window and a change of theme now fade or slide smoothly, whatever your system's own animation setting is.
 
 ## [1.2.1] - 2026-12-19

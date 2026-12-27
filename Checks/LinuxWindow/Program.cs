@@ -15,6 +15,7 @@ using System.Diagnostics;
     ("shell", ShellChecks.RunAsync),
     ("wheel", WheelChecks.RunAsync),
     ("frame", FrameChecks.RunAsync),
+    ("place", PlaceChecks.RunAsync),
     ("update", UpdateChecks.RunAsync),
     ("menu-entry", MenuEntryChecks.RunAsync),
 ];

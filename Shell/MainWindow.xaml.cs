@@ -58,11 +58,14 @@ public partial class MainWindow : Window
         ActivityPanel.Visibility = Visibility.Collapsed;
         SetOutputOpen(false);
         FitInitialOverviewHeight();
+        // As it was closed. WorkAreaFit (Shell\WindowFrame.cs) then pulls it into its screen.
+        if (!App.ScreenshotMode) Controls.WindowPlacement.Restore(this, Services.ThemeManager.GetSetting);
         Closed += (_, _) => readCancellation?.Cancel();
         Closing += (_, e) =>
         {
             if (!repairRunning)
             {
+                if (!e.Cancel && !App.ScreenshotMode) Controls.WindowPlacement.Save(this, Services.ThemeManager.SetSetting);
                 // Windows doesn't wait for the fade when it signs out or the app shuts down.
                 if (!e.Cancel && Controls.Anim.FadeOutAndClose(this, ref closeFaded)) e.Cancel = true;
                 return;

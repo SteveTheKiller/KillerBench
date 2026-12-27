@@ -309,6 +309,8 @@ internal static class Program
             if (args is ["--only", "page-colors"]) return IsolatedDesktop.Run("--isolated-page-colors");
             if (args is ["--isolated-title-tabs"]) return TitleTabsChecks.Run();
             if (args is ["--only", "title-tabs"]) return IsolatedDesktop.Run("--isolated-title-tabs");
+            if (args is ["--isolated-window-place"]) return WindowPlaceChecks.Run();
+            if (args is ["--only", "window-place"]) return IsolatedDesktop.Run("--isolated-window-place");
             if (args is ["--isolated-classic-frame"]) return ClassicFrameChecks.Run();
             if (args is ["--only", "classic-frame"]) return IsolatedDesktop.Run("--isolated-classic-frame");
             if (args is ["--isolated-session-card"]) return SessionSourcesCardChecks.Run();

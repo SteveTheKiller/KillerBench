@@ -36,6 +36,7 @@ public partial class MainWindow : Window
         SetOutputOpen(false);
         // As high as the Windows window opens. That one measures Home first, and here Home has no machine to measure before it is shown.
         Height = 793;
+        RestorePlace();
         Report(() => LocalizedText.Get("Str_Welcome_Status"));
         LocaleManager.LocaleChanged += RefreshLanguage;
         Closed += (_, _) => { LocaleManager.LocaleChanged -= RefreshLanguage; readCancellation?.Cancel(); };
@@ -47,6 +48,25 @@ public partial class MainWindow : Window
             Dispatcher.BeginInvoke(new Action(CheckForUpdatesOnStartup), System.Windows.Threading.DispatcherPriority.Background);
         };
     }
+
+    // ---- The size and place it was closed at ----
+
+    private bool placed;
+
+    /// <summary>Opens the window as it was closed. Under Wayland only the size and whether it was maximized come back, because a program can't
+    /// say there where its window stands: the desktop puts it where it likes.</summary>
+    private void RestorePlace()
+    {
+        placed = ThemeManager.GetSetting("WindowPlacement") is { Length: > 0 };
+        WindowPlacement.Restore(this, ThemeManager.GetSetting);
+        if (!App.OnWayland || WindowState != WindowState.Maximized) return;
+        // A Wayland window can only ask to be maximized once it is there.
+        WindowState = WindowState.Normal;
+        Opened += Maximize;
+        void Maximize(object? sender, EventArgs e) { Opened -= Maximize; WindowState = WindowState.Maximized; }
+    }
+
+    private void SavePlace() => WindowPlacement.Save(this, ThemeManager.SetSetting);
 
     // ---- The frame. The window manager draws none, so the window does. ----
 
@@ -62,7 +82,8 @@ public partial class MainWindow : Window
         System.Windows.Shell.WindowChrome.SetWindowChrome(this, new System.Windows.Shell.WindowChrome { ResizeBorderThickness = new Thickness(6) });
         SourceInitialized += (_, _) =>
         {
-            var letGo = HoldOpeningSize(() => (Screens.ScreenFromWindow(this) ?? Screens.Primary) is { } screen ? screen.WorkingArea.ToRect(screen.Scaling).Size : null);
+            var letGo = HoldOpeningSize(() => (Screens.ScreenFromWindow(this) ?? Screens.Primary) is { } screen ? screen.WorkingArea.ToRect(screen.Scaling).Size : null,
+                keepRoom: !placed || App.OnWayland);
             Avalonia.Threading.DispatcherTimer.RunOnce(letGo, TimeSpan.FromSeconds(2));
             KillerFamily.Windowing.WorkAreaFit.Fit(this);
         };
@@ -70,8 +91,10 @@ public partial class MainWindow : Window
 
     /// <summary>Keeps the window that just opened inside its screen until the returned action lets go. Once isn't enough on Wayland: the screen is
     /// known only a moment after the window, and GNOME may answer the first size after that, which brings it back.</summary>
-    internal Action HoldOpeningSize(Func<Size?> room)
+    /// <param name="keepRoom">Leaves a tenth of the screen free. A size that a person gave the window may take all of it.</param>
+    internal Action HoldOpeningSize(Func<Size?> room, bool keepRoom = true)
     {
+        double share = keepRoom ? 0.9 : 1;
         Fit();
         Screens.Changed += OnScreens;
         PropertyChanged += OnSize;
@@ -83,14 +106,14 @@ public partial class MainWindow : Window
         void Fit()
         {
             if (WindowState != WindowState.Normal || room() is not { } screen) return;
-            Width = OpeningLength(Width, MinWidth, screen.Width);
-            Height = OpeningLength(Height, MinHeight, screen.Height);
+            Width = OpeningLength(Width, MinWidth, screen.Width, share);
+            Height = OpeningLength(Height, MinHeight, screen.Height, share);
         }
     }
 
     /// <summary>A side of the window as it opens keeps a tenth of the screen free, as WorkAreaFit does it on Windows. A Wayland desktop doesn't say
     /// how much of the screen its own bar takes, so without that room the window's foot could be below the screen.</summary>
-    internal static double OpeningLength(double wanted, double least, double screen) => Math.Min(wanted, Math.Max(least, screen * 0.9));
+    internal static double OpeningLength(double wanted, double least, double screen, double share = 0.9) => Math.Min(wanted, Math.Max(least, screen * share));
 
     /// <summary>What moves the footer's bar. XAML can't name a transform here.</summary>
     private TranslateTransform ScanProgressSlide
