@@ -184,7 +184,8 @@
                 <DockPanel Margin="10,0,6,1" VerticalAlignment="Center">
                   <Button x:Name="CheckTabClose" DockPanel.Dock="Right" Style="{StaticResource CheckTabCloseButton}" Click="OnCheckTabClose"
                           ToolTip="{DynamicResource Str_Content_Close}" AutomationProperties.Name="{Binding CloseName}"/>
-                  <a11y:Glyph x:Name="TabIcon" DockPanel.Dock="Left" Text="{Binding Icon}" FontFamily="Segoe MDL2 Assets" FontSize="14" Foreground="{Binding Foreground, ElementName=TabTitle}" Margin="{DynamicResource TabIconMargin}" VerticalAlignment="Center" IsHitTestVisible="False"/>
+                  <!-- Over the open tab's marker stroke, which begins a little before the name. -->
+                  <a11y:Glyph x:Name="TabIcon" Panel.ZIndex="1" DockPanel.Dock="Left" Text="{Binding Icon}" FontFamily="Segoe MDL2 Assets" FontSize="14" Foreground="{Binding Foreground, ElementName=TabTitle}" Margin="{DynamicResource TabIconMargin}" VerticalAlignment="Center" IsHitTestVisible="False"/>
                   <Grid>
                     <theme:MarkerBack x:Name="TabMark" Words="{Binding Title}" Margin="-7,-3,-2,-3" Visibility="Collapsed"/>
                     <!-- A title too long for its tab fades out, and scrolls to its end under the pointer. -->

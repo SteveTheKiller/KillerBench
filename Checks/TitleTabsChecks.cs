@@ -161,6 +161,7 @@ internal static class TitleTabsChecks
         Expect(icon.IsVisible && icon.Text.Length == 1 && icon.ActualWidth > 8, $"{which}{name.Text} has a glyph.");
         if (Glyphs.TryGetValue(name.Text, out var glyph)) Same(which + name.Text + "'s glyph", ((int)glyph[0]).ToString("X4"), ((int)icon.Text[0]).ToString("X4"));
         Same(which + "the glyph's color", ((SolidColorBrush)name.Foreground).Color.ToString(), ((SolidColorBrush)icon.Foreground).Color.ToString());
+        Expect(Panel.GetZIndex(icon) > 0, which + "the glyph stands over Light's marker stroke, which reaches out before the name.");
         double end = icon.TranslatePoint(new Point(icon.ActualWidth, 0), tab).X, start = name.TranslatePoint(new Point(0, 0), tab).X;
         Expect(end <= start + 0.5, $"{which}the glyph stands before the name. It ends at {end:0.#}, the name starts at {start:0.#}.");
     }
