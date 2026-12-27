@@ -112,7 +112,7 @@ public partial class MainWindow
         LeftPanel.Resources["SidebarDotAlignment"] = compact ? VerticalAlignment.Top : VerticalAlignment.Center;
         // A 16px scrollbar would eat the narrow column, so it hides there; the wheel and arrow keys still scroll.
         ScrollViewer.SetVerticalScrollBarVisibility(CategoryList, compact ? ScrollBarVisibility.Hidden : ScrollBarVisibility.Auto);
-        SidebarHome.Padding = SidebarHistory.Padding = compact ? new Thickness(17, 0, 16, 0) : new Thickness(11, 0, 16, 0);
+        SidebarHome.Padding = SidebarHistory.Padding = compact ? new Thickness(17, 0, 16, 0) : new Thickness(10, 0, 16, 0);
         SidebarRail.Visibility = Visibility.Visible;
         // Icons only: the five app buttons stack in one column so they fit the narrow column. Full
         // width: five 20px buttons with 14px between them fill 10 + 100 + 56 = 166, the column up to

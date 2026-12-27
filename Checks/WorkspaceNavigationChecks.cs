@@ -353,6 +353,11 @@ internal static class WorkspaceNavigationChecks
         Require(sidebar.ActualWidth >= 140 && homeText.IsVisible &&
                 Find<FrameworkElement>(window, "CaptionBar").ActualHeight == (double)window.FindResource("TitleBarHeight"),
             $"The sidebar defaults to icons beside names, under a single caption row. Sidebar {sidebar.ActualWidth}, name shown {homeText.IsVisible}, caption {Find<FrameworkElement>(window, "CaptionBar").ActualHeight} of {window.FindResource("TitleBarHeight")}");
+        // Home, the areas and History stand one under the other, so their names begin on one line.
+        double Left(FrameworkElement name) => name.TranslatePoint(new Point(), sidebar).X;
+        var area = BenchWindow.Find<TextBlock>(sidebar).First(text => text.Name == "CategoryText");
+        Require(Left(homeText) == Left(area) && Left(Find<FrameworkElement>(window, "SidebarHistoryText")) == Left(area),
+            $"The names in the sidebar begin on one line. Home {Left(homeText)}, the areas {Left(area)}, History {Left(Find<FrameworkElement>(window, "SidebarHistoryText"))}");
         var menu = (ContextMenu)window.FindName("ToolbarMenu");
         Require(ReferenceEquals(sidebar.ContextMenu, menu), "Right-clicking the sidebar opens its appearance menu.");
         // The appearance menu is a KillerUI tile card; each tile is found by its label resource.
