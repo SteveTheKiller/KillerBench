@@ -180,7 +180,7 @@ namespace KillerBench.Controls
 
             Show(_retroTab, retro);
             Show(_retroFoot, open);
-            _retroFace.SetResourceReference(Border.BackgroundProperty, open ? "ContentPaneBrush" : "TabInactiveBrush");
+            _retroFace.SetResourceReference(Border.BackgroundProperty, open ? "ContentPaneBrush" : "BackgroundBrush");
             // Open, it stands 2px wider and spreads over its neighbors; the first tab stays level with the page's top.
             _retroTab.Margin = !open ? new Thickness(3, 0, 2, 0) : new Thickness(1, atTop ? 0 : -2, 0, -1);
             _retroInner.Margin = new Thickness(2, 0, open ? 1 : 0, 1);

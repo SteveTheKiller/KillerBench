@@ -60,7 +60,7 @@
     <AvaloniaXaml Include="App.axaml" />
     <AvaloniaXaml Include="gen\**\*.axaml" Link="%(RecursiveDir)%(Filename).xaml" />
     <AvaloniaResource Include="..\Fonts\*.ttf" Link="Fonts\%(Filename)%(Extension)" />
-    <AvaloniaResource Include="Kit\KillerIcons.ttf" Link="Fonts\KillerIcons.ttf" />
+    <AvaloniaResource Include="Kit\KillerIcons.ttf;Kit\KillerIconsBold.ttf" Link="Fonts\%(Filename)%(Extension)" />
     <AvaloniaResource Include="..\Assets\AppIcon.ico;..\Assets\AppIcon.png" Link="Assets\%(Filename)%(Extension)" />
     <AvaloniaResource Include="..\Assets\AppIcon.png" Link="Resources\app-icon-master.png" />
     <AvaloniaResource Include="..\Resources\*.cur" Link="Resources\%(Filename)%(Extension)" />
