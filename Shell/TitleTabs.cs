@@ -36,6 +36,8 @@ public partial class MainWindow
         CheckTabs.Tag = PageEdge;
         // 98SE's text boxes are at least 22 high, more than its title bar's buttons.
         TitleSearchHost.Resources["CompactInputMinHeight"] = 0.0;
+        // So its text takes the whole height, one higher to keep a g's tail off the edge, and starts where the hint does.
+        TitleSearchHost.Resources["CompactInputPadding"] = new Thickness(7, -1, 2, 1);
     }
 
     private void SetTabsInTitleBar(bool on)
