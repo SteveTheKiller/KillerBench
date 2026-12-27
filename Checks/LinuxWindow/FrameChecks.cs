@@ -163,6 +163,10 @@ internal static class FrameChecks
     /// makes room for many. Checks/TitleTabsChecks.cs asks the same of the Windows window.</summary>
     private static void TitleTabs(RealWindow real)
     {
+        // An area that both systems have has the same picture on both. These are the Windows window's (Shell/CategoryNavigation.cs).
+        var pictures = real.Named<ListBox>("CategoryList").Items.OfType<KillerBench.Shell.ToolCategory>().ToDictionary(area => area.Id, area => ((int)area.Icon[0]).ToString("X4"));
+        foreach (var (area, glyph) in new[] { ("Updates", "E895"), ("Repair", "E90F"), ("Storage", "EDA2"), ("Network", "E968"), ("Devices", "E772"), ("Diagnostics", "E9D9") })
+            Same(glyph, pictures[area], $"the picture of the area {area}");
         var tabs = real.Named<ListBox>("CheckTabs");
         var open = typeof(KillerBench.Shell.MainWindow).GetMethod("OpenCheck", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic) ?? throw new Exception("The window opens no checks.");
         var tools = real.Named<ListBox>("CategoryList").Items.OfType<KillerBench.Shell.ToolCategory>().SelectMany(area => area.Tools).Take(8).ToArray();

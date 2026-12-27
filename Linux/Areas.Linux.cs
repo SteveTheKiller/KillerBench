@@ -107,7 +107,7 @@ public partial class MainWindow
     private static readonly ToolCategory[] ToolCategories =
     [
         new("Updates", "Packages and updates", "Str_Category_Updates", '\uE895'),
-        new("Repair", "Services and startup", "Services", '\uEC87'),
+        new("Repair", "Services and startup", "Services", '\uE90F'),
         new("Storage", "Storage", "Str_Category_Storage", '\uEDA2'),
         new("Startup", "Starting up", "Str_Category_Startup", '\uE7E8'),
         new("Network", "Network and clock", "Str_Category_Network", '\uE968'),
