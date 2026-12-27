@@ -66,8 +66,20 @@ internal static class PortablePayloadHoldProbe
         }
         finally
         {
-            try { Directory.Delete(root, true); } catch (Exception) { }
+            // The protected folder has no rights for the person who runs this without elevation. They own it, so they can give themselves some.
+            try
+            {
+                using (var me = WindowsIdentity.GetCurrent())
+                {
+                    var open = new DirectoryInfo(protectedLeaf).GetAccessControl(AccessControlSections.Access);
+                    open.AddAccessRule(new FileSystemAccessRule(me.User!, FileSystemRights.FullControl, AccessControlType.Allow));
+                    new DirectoryInfo(protectedLeaf).SetAccessControl(open);
+                }
+                Directory.Delete(root, true);
+            }
+            catch (Exception) { }
         }
+        if (Directory.Exists(root)) throw new Exception("This check left its folder behind: " + root);
         Console.WriteLine("PASS elevated portable runs extract to an admin-only folder and hold their payload while it runs.");
         return 0;
     }
