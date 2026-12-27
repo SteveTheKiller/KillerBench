@@ -93,6 +93,7 @@ internal static class InstallationOwnershipChecks
         metadataRemoved = false;
         if (InstallationOwnership.UnregisterPreservingFiles(directory, exe, () => metadataRemoved = true) || metadataRemoved)
             throw new Exception("Unregistering one folder changed another installation's metadata.");
+        StartupEntryCases();
 
         string link = Path.Combine(scratch, "redirected-" + Guid.NewGuid().ToString("N"));
         var start = new ProcessStartInfo("cmd.exe") { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true };
@@ -113,6 +114,26 @@ internal static class InstallationOwnershipChecks
         }
         finally { Directory.Delete(link); }
         PublicationCases(scratch);
+    }
+
+    /// <summary>Two copies can be installed at once, for everyone and for one account, and "Start with Windows" is one entry for
+    /// both. An uninstall takes it only when it starts the copy that goes.</summary>
+    private static void StartupEntryCases()
+    {
+        const string mine = @"C:\Users\one\AppData\Local\Programs\KillerBench", other = @"C:\Program Files\KillerBench";
+        foreach (var (command, goes) in new (string?, bool)[]
+        {
+            ("\"" + mine + "\\KillerBench.exe\" --minimized", true), (mine.ToUpperInvariant() + @"\killerbench.exe --minimized", true),
+            ("\"" + mine + "\\KillerBench.exe\"", true), ("\"" + other + "\\KillerBench.exe\" --minimized", false),
+            (other + @"\KillerBench.exe --minimized", false), ("\"" + mine + " 2\\KillerBench.exe\" --minimized", false),
+            (@"D:\Portable\KillerBench.exe", false), ("\"", false), ("", false), (null, false),
+        })
+        {
+            bool removed = false;
+            InstallationOwnership.RemoveStartup(mine + @"\", command, () => removed = true);
+            if (removed != goes) throw new Exception((goes ? "The startup entry of the removed copy stayed: " : "The startup entry of another copy was removed: ") + command);
+        }
+        Console.WriteLine("PASS: an uninstall removes Start with Windows only when it starts the removed copy.");
     }
 
     private static void PublicationCases(string scratch)

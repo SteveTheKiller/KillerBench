@@ -156,8 +156,15 @@ public partial class App
         bool removed = Services.InstallationOwnership.UnregisterPreservingFiles(installDirectory, registered, () =>
         {
             try { Services.CommandLinePath.UnregisterRequired(installDirectory, machine); } catch { complete = false; }
-            // The retained exe would otherwise keep starting at sign-in after uninstall.
-            try { KillerFamily.Deployment.StartupRegistration.Remove(Services.AppInfo.DisplayName); } catch { complete = false; }
+            // The retained exe would otherwise keep starting at sign-in after uninstall. The entry of a copy that stays is left alone.
+            try
+            {
+                string? startup;
+                using (var key = Registry.CurrentUser.OpenSubKey(KillerFamily.Deployment.StartupRegistration.RunKeyPath)) startup = key?.GetValue(Services.AppInfo.DisplayName) as string;
+                Services.InstallationOwnership.RemoveStartup(installDirectory, startup, () =>
+                { if (!KillerFamily.Deployment.StartupRegistration.Set(Services.AppInfo.DisplayName, false)) complete = false; });
+            }
+            catch { complete = false; }
             try { File.Delete(Path.Combine(StartMenuDir(machine), AppName + ".lnk")); } catch { complete = false; }
             try { Directory.Delete(StartMenuDir(machine), recursive: false); } catch { }
             try { File.Delete(DesktopShortcut(machine)); } catch { complete = false; }

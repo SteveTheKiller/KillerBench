@@ -244,6 +244,20 @@ public static class InstallationOwnership
         return true;
     }
 
+    /// <summary>Removes "Start with Windows" when its command starts the copy in this folder. The entry has one name for every
+    /// copy, so it can belong to one that stays.</summary>
+    public static void RemoveStartup(string directory, string? command, Action remove)
+    {
+        if (remove == null) throw new ArgumentNullException(nameof(remove));
+        string text = (command ?? "").Trim();
+        int end = text.StartsWith("\"", StringComparison.Ordinal) ? text.IndexOf('"', 1) : text.IndexOf(".exe", StringComparison.OrdinalIgnoreCase) + 4;
+        if (end <= 3) return;   // no program in it
+        bool ours;
+        try { ours = RegistrationMatches(directory, text.Substring(0, end).Trim('"')); }
+        catch (Exception error) when (error is ArgumentException || error is NotSupportedException || error is IOException) { ours = false; }
+        if (ours) remove();
+    }
+
     private static string Normalize(string path)
     {
         string name = path.Replace('\\', '/');
