@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
+using Avalonia.Headless;
 using Avalonia.Input;
 using Avalonia.VisualTree;
 using KillerBench;
@@ -40,6 +41,19 @@ internal static class SearchChecks
             typed = At(box.GetVisualDescendants().OfType<TextPresenter>().First(), real).X;
             hint = At(real.Named<TextBlock>("TitleSearchHint"), real).X;
             True(Math.Abs(typed - hint) <= 2, $"typed words start where the hint does in {other}: {typed}, {hint}");
+            // A y hangs a fifth of the font's size below its line, and it ends above the box's own edge.
+            foreach (double scaling in new[] { 1.5, 1.25, 1.0 })
+            {
+                real.Window.SetRenderScaling(scaling);
+                real.Settle();
+                var words = box.GetVisualDescendants().OfType<TextPresenter>().First();
+                var room = box.GetVisualDescendants().OfType<ScrollViewer>().First();
+                double line = Math.Round(scaling, MidpointRounding.AwayFromZero) / scaling, edge = other == KillerBench.Services.Theme.SE98 ? 2 * line : line;
+                double end = At(words, real).Y + words.TextLayout.Baseline + 0.21 * box.FontSize, top = At(words, real).Y + words.TextLayout.Baseline - 0.74 * box.FontSize;
+                double low = Math.Min(At(room, real).Y + room.Bounds.Height, At(box, real).Y + box.Bounds.Height - edge), high = Math.Max(At(room, real).Y, At(box, real).Y + edge);
+                real.Shoot($"20-search-{other}-{scaling * 100:0}");
+                True(end <= low + 0.34 && top >= high - 0.34, $"typed words are whole in {other} at {scaling:P0}. They go from {top:0.##} to {end:0.##}, and the room from {high:0.##} to {low:0.##}");
+            }
         }
         real.Press(Key.Down);
         Same("Devices", Chosen(list), "the first row");
