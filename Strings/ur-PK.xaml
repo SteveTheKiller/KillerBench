@@ -638,6 +638,7 @@
   <sys:String x:Key="Str_Settings_Title">ایپ کی ترتیبات</sys:String>
   <sys:String x:Key="Str_Settings_Startup">آغاز</sys:String>
   <sys:String x:Key="Str_Settings_Behavior">برتاؤ</sys:String>
+  <sys:String x:Key="Str_Settings_Animations">اینیمیشنز</sys:String>
   <sys:String x:Key="Str_About_StartupUpdateHeading">{0} {1} دستیاب ہے</sys:String>
   <sys:String x:Key="Str_About_StartupUpdateDetail">کیا آپ اسے ابھی ڈاؤن لوڈ اور انسٹال کرنا چاہتے ہیں؟ ایپ بند ہو کر خود بخود دوبارہ کھل جائے گی۔</sys:String>
   <sys:String x:Key="Str_About_UpdateNow">اپ ڈیٹ</sys:String>

@@ -113,8 +113,8 @@ public partial class MainWindow
         double start = panel.ActualWidth;
         panel.BeginAnimation(WidthProperty, null);
         panel.Width = target;
-        if (!SystemParameters.ClientAreaAnimation) return;
-        panel.BeginAnimation(WidthProperty, new DoubleAnimation(start, target, TimeSpan.FromMilliseconds(150))
+        if (!Anim.Enabled) return;
+        panel.BeginAnimation(WidthProperty, new DoubleAnimation(start, target, Anim.Length(Anim.TileMs))
         { EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut }, FillBehavior = FillBehavior.Stop });
     }
     private void OnToggleSources(object sender, RoutedEventArgs e)
@@ -123,10 +123,32 @@ public partial class MainWindow
     }
     private void OnToggleActivity(object sender, RoutedEventArgs e)
     {
-        ActivityPanel.Visibility = ActivityPanel.Visibility == Visibility.Visible ? Visibility.Collapsed : Visibility.Visible;
-        ActivityButton.Tag = ActivityPanel.Visibility == Visibility.Visible ? "on" : null;
+        bool open = !ActivityOpen;
+        double from = ActivityPanel.Visibility == Visibility.Visible ? ActivityPanel.ActualHeight : 0;
+        ActivityPanel.BeginAnimation(HeightProperty, null);
+        ActivityPanel.Height = ActivityHeight;
+        ActivityPanel.Visibility = open || Anim.Enabled ? Visibility.Visible : Visibility.Collapsed;
+        activityLeaving = !open && Anim.Enabled;
+        ActivityButton.Tag = open ? "on" : null;
         RefreshSidebarWidth();
+        ActivityPanel.ClipToBounds = Anim.Enabled;   // what doesn't fit yet stays inside while it moves
+        if (!Anim.Enabled) return;
+        var fold = new DoubleAnimation(from, open ? ActivityHeight : 0, Anim.Length(Anim.FoldMs)) { EasingFunction = Anim.FoldEase, FillBehavior = FillBehavior.Stop };
+        fold.Completed += (_, _) =>
+        {
+            if (ActivityOpen != open) return;   // clicked again on the way
+            ActivityPanel.ClipToBounds = false;
+            if (!open) ActivityPanel.Visibility = Visibility.Collapsed;
+            activityLeaving = false;
+        };
+        ActivityPanel.BeginAnimation(HeightProperty, fold);
     }
+
+    private const double ActivityHeight = 124;
+    private bool activityLeaving;
+    /// <summary>Whether the activity log is open, or on its way there. It can still be seen while it goes.</summary>
+    private bool ActivityOpen => ActivityPanel.Visibility == Visibility.Visible && !activityLeaving;
+
     private void OnSearchKey(object sender, KeyEventArgs e)
     { if (e.Key == Key.Enter) { ShowEvidence(); e.Handled = true; } }
     private void OnCaptionDrag(object sender, MouseButtonEventArgs e)

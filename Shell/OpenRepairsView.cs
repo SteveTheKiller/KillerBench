@@ -24,6 +24,7 @@ public partial class MainWindow
 
     private void BuildOpenRepairs()
     {
+        bool shownBefore = OpenRepairs.Visibility == Visibility.Visible;
         OpenRepairs.Children.Clear();
         OpenRepairs.Visibility = Visibility.Collapsed;
         if (App.DemoMode) return;
@@ -35,6 +36,7 @@ public partial class MainWindow
         if (shown.Length == 0 && unreadable is null) return;
 
         OpenRepairs.Visibility = Visibility.Visible;
+        if (!shownBefore) Controls.Anim.FadeIn(OpenRepairs);
         OpenRepairs.Children.Add(Heading(LocalizedText.Get("Str_Review_Title"), 13));
         OpenRepairs.Children.Add(Body(unreadable ?? LocalizedText.Get("Str_Review_Hint"), 12, new Thickness(0, 0, 0, 8), "MutedTextBrush"));
         foreach (var repair in shown) OpenRepairs.Children.Add(OpenRepairCard(repair));

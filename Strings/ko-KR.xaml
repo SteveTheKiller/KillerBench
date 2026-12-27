@@ -638,6 +638,7 @@
   <sys:String x:Key="Str_Settings_Title">앱 설정</sys:String>
   <sys:String x:Key="Str_Settings_Startup">시작</sys:String>
   <sys:String x:Key="Str_Settings_Behavior">동작</sys:String>
+  <sys:String x:Key="Str_Settings_Animations">애니메이션</sys:String>
   <sys:String x:Key="Str_About_StartupUpdateHeading">{0} {1}을(를) 사용할 수 있습니다</sys:String>
   <sys:String x:Key="Str_About_StartupUpdateDetail">지금 다운로드하여 설치하시겠습니까? 앱이 자동으로 닫혔다가 다시 열립니다.</sys:String>
   <sys:String x:Key="Str_About_UpdateNow">업데이트</sys:String>

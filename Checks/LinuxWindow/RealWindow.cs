@@ -56,6 +56,7 @@ internal sealed class RealWindow
         if (shared is not { } real)
         {
             Control.LoadedEvent.AddClassHandler<TopLevel>((top, _) => { if (!Tops.Contains(top)) Tops.Add(top); });
+            KillerBench.Controls.AnimationSwitch.On = false;   // what is looked at is at its end at once
             real = new RealWindow();
             real.Window.Show();
             real.Settle();

@@ -3,6 +3,7 @@ using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Input;
+using Avalonia.Layout;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using KillerBench;
@@ -401,6 +402,51 @@ internal static class ShellChecks
             Press(dialog, Key.Escape);
             await Task.CompletedTask;
         });
+        await AnimationsAsync(real);
+    }
+
+    // The Animations box decides alone whether anything moves, and it is kept. The other checks run with it off, so what they look at is at its end at once.
+    private static async Task AnimationsAsync(RealWindow real)
+    {
+        var log = Named(real, "ActivityPanel");
+        Task Turn(bool on) => InDialog(real, () => real.Click(real.Named<Button>("SettingsButton")), dialog =>
+        {
+            var box = In<CheckBox>(dialog, "AnimationsBox");
+            if (box.IsChecked != on) real.Click(box);
+            Same(on ? "1" : "0", Preferences.Get("Animations"), "the kept choice");
+            Same(on, Anim.Enabled, "whether anything moves");
+            Press(dialog, Key.Escape);
+            return Task.CompletedTask;
+        });
+        // Both ways, so the box really is clicked, whatever the choice was.
+        await Turn(true);
+        await Turn(false);
+        real.Press(Key.F3);
+        Same(124.0, log.Bounds.Height, "the activity's height at once");
+        real.Press(Key.F3);
+        True(!log.IsVisible, "the activity is away at once");
+
+        await Turn(true);
+        // Every height on the way, because how far it is at one moment depends on how fast this computer is.
+        var steps = new List<double>();
+        log.PropertyChanged += Note;
+        try
+        {
+            // The third press comes while it is still on its way out, and brings it back.
+            foreach (var (presses, open) in new[] { (1, true), (2, true), (1, false) })
+            {
+                steps.Clear();
+                for (int i = 0; i < presses; i++) real.Window.KeyPress(Key.F3, RawInputModifiers.None, PhysicalKey.None, null);
+                await Task.Delay(600);
+                real.Settle();
+                True(steps.Any(height => height is > 0 and < 124), (open ? "the activity comes in" : "the activity goes") + " step by step: " + string.Join(", ", steps));
+                Same(open, log.IsVisible, "whether the activity can be seen after " + presses + " presses");
+                if (open) Same(124.0, log.Bounds.Height, "its height in the end");
+            }
+        }
+        finally { log.PropertyChanged -= Note; AnimationSwitch.On = false; }
+
+        void Note(object? sender, AvaloniaPropertyChangedEventArgs e) { if (e.Property == Layoutable.HeightProperty && e.NewValue is double height) steps.Add(height); }
     }
 
     // ---- Saving ----

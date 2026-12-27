@@ -638,6 +638,7 @@
   <sys:String x:Key="Str_Settings_Title">ऐप सेटिंग</sys:String>
   <sys:String x:Key="Str_Settings_Startup">स्टार्टअप</sys:String>
   <sys:String x:Key="Str_Settings_Behavior">व्यवहार</sys:String>
+  <sys:String x:Key="Str_Settings_Animations">एनिमेशन</sys:String>
   <sys:String x:Key="Str_About_StartupUpdateHeading">{0} {1} उपलब्ध है</sys:String>
   <sys:String x:Key="Str_About_StartupUpdateDetail">क्या आप इसे अभी डाउनलोड और इंस्टॉल करना चाहेंगे? ऐप बंद होकर अपने आप फिर से खुल जाएगा।</sys:String>
   <sys:String x:Key="Str_About_UpdateNow">अपडेट करें</sys:String>

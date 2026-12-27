@@ -638,6 +638,7 @@
   <sys:String x:Key="Str_Settings_Title">تنظیمات برنامه</sys:String>
   <sys:String x:Key="Str_Settings_Startup">شروع</sys:String>
   <sys:String x:Key="Str_Settings_Behavior">رفتار</sys:String>
+  <sys:String x:Key="Str_Settings_Animations">پویانمایی‌ها</sys:String>
   <sys:String x:Key="Str_About_StartupUpdateHeading">{0} {1} در دسترس است</sys:String>
   <sys:String x:Key="Str_About_StartupUpdateDetail">می‌خواهید اکنون آن را دانلود و نصب کنید؟ برنامه بسته می‌شود و به‌طور خودکار دوباره باز می‌شود.</sys:String>
   <sys:String x:Key="Str_About_UpdateNow">به‌روزرسانی</sys:String>

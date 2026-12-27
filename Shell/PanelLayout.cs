@@ -102,14 +102,14 @@ public partial class MainWindow
         ContentPane.ColumnDefinitions[4].MinWidth = 0;
         ContentPane.ColumnDefinitions[4].Width = open ? new GridLength(1, GridUnitType.Star) : new GridLength(0);
         RefreshPageVisibility();
-        if (open != wasOpen && IsVisible && System.Windows.SystemParameters.ClientAreaAnimation)
+        if (open != wasOpen && IsVisible && Controls.Anim.Enabled)
         {
             // Opening slides what is on the page and not the page, which is joined to its sidebar tab.
             var slide = new TranslateTransform();
             if (open) OutputContent.RenderTransform = slide;
             else ContentPane.RenderTransform = slide;
             slide.BeginAnimation(TranslateTransform.XProperty,
-                new System.Windows.Media.Animation.DoubleAnimation(open ? 28 : -28, 0, TimeSpan.FromMilliseconds(150)));
+                new System.Windows.Media.Animation.DoubleAnimation(open ? 28 : -28, 0, Controls.Anim.Length(Controls.Anim.SlideMs)) { EasingFunction = Controls.Anim.SlideEase });
         }
     }
 

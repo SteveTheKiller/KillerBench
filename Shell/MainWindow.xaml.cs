@@ -11,7 +11,7 @@ public partial class MainWindow : Window
     private TextEvidence? evidence;
     private CancellationTokenSource? readCancellation;
     private readonly KnowledgeCatalogCollection sessionKnowledgeCatalogs = new();
-    private bool closeAfterOperation;
+    private bool closeAfterOperation, closeFaded;
 
     public MainWindow()
     {
@@ -61,7 +61,12 @@ public partial class MainWindow : Window
         Closed += (_, _) => readCancellation?.Cancel();
         Closing += (_, e) =>
         {
-            if (!repairRunning) return;
+            if (!repairRunning)
+            {
+                // Windows doesn't wait for the fade when it signs out or the app shuts down.
+                if (!e.Cancel && Controls.Anim.FadeOutAndClose(this, ref closeFaded)) e.Cancel = true;
+                return;
+            }
             e.Cancel = true;
             closeAfterOperation = true;
             OnCancel(this, new RoutedEventArgs());
@@ -71,6 +76,7 @@ public partial class MainWindow : Window
         // Once after an update, the new version's changelog comes first (Shell\WhatsNew.cs).
         Loaded += (_, _) =>
         {
+            Controls.Anim.FadeIn(RootGrid);
             ShowPortableLink();
             Dispatcher.BeginInvoke(new Action(ShowWhatsNewAfterUpdate),
                 System.Windows.Threading.DispatcherPriority.Background);

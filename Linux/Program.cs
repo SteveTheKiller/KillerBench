@@ -29,6 +29,7 @@ public partial class App : Application
         Preferences.Load();
         AppTheme.Configure();
         ThemeManager.Initialize();
+        Controls.AnimationSwitch.Start();
         KillerFamily.Layout.ShortcutHints.Initialize(Preferences.Get, Preferences.Set);
         KillerFamily.Compat.TreeExtensions.TrackInput();
         if (OnWayland) KillerFamily.Accessibility.ScreenReader.StartOnWayland();

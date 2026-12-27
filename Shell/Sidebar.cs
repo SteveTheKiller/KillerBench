@@ -129,7 +129,7 @@ public partial class MainWindow
         // The spacer keeps the tabs clear of the rail: one 32px step per stacked button. The sidebar ends where the
         // activity log starts, so an open log leaves the rail that much room already. Never under 16px: History's
         // curve has to end before the page's rounded bottom corner starts.
-        double log = ActivityPanel.Visibility == Visibility.Visible ? ActivityPanel.Height + ActivityPanel.Margin.Top : 0;
+        double log = ActivityOpen ? ActivityHeight + ActivityPanel.Margin.Top : 0;
         if (LeftPanel.Child is DockPanel dock && dock.Children[0] is Border spacer)
             spacer.Height = Math.Max(16, (compact ? railButtons.Count * 32 : 34) - log);
     }

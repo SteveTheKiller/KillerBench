@@ -43,12 +43,14 @@ public partial class MainWindow
     private void BuildOpenRepairs()
     {
         static string L(string key) => LocalizedText.Get(key);
+        bool shownBefore = OpenRepairs.Visibility == Visibility.Visible;
         OpenRepairs.Children.Clear();
         OpenRepairs.Visibility = Visibility.Collapsed;
         RecordAnswer[] shown = [.. ownRecords, .. systemRecords ?? [], .. recordLooks.Values.Where(look => look.Confirmed).Select(look => look.Record)];
         if (shown.Length == 0 && !systemMayHaveRecords && recordsNote is null) return;
 
         OpenRepairs.Visibility = Visibility.Visible;
+        if (!shownBefore) Anim.FadeIn(OpenRepairs);
         OpenRepairs.Children.Add(Heading(L("Str_Review_Title"), 13));
         if (recordsNote is not null) OpenRepairs.Children.Add(Body(LocalizedText.Of(recordsNote), 13, new Thickness(0, 0, 0, 6)));
         if (shown.Length > 0) OpenRepairs.Children.Add(Body(L("Str_Review_Hint") + (systemRecords is { Count: > 0 } ? " " + L("Str_Review_Asks") : ""), 12, new Thickness(0, 0, 0, 8), "MutedTextBrush"));

@@ -638,6 +638,7 @@
   <sys:String x:Key="Str_Settings_Title">Pengaturan Aplikasi</sys:String>
   <sys:String x:Key="Str_Settings_Startup">Startup</sys:String>
   <sys:String x:Key="Str_Settings_Behavior">Perilaku</sys:String>
+  <sys:String x:Key="Str_Settings_Animations">Animasi</sys:String>
   <sys:String x:Key="Str_About_StartupUpdateHeading">{0} {1} tersedia</sys:String>
   <sys:String x:Key="Str_About_StartupUpdateDetail">Apakah Anda ingin mengunduh dan memasangnya sekarang? Aplikasi akan menutup dan terbuka kembali secara otomatis.</sys:String>
   <sys:String x:Key="Str_About_UpdateNow">Perbarui</sys:String>

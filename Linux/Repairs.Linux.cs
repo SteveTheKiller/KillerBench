@@ -215,6 +215,7 @@ public partial class MainWindow
             fix.Click += (_, _) =>
             {
                 confirm.Visibility = Visibility.Visible;
+                Anim.FadeIn(confirm);
                 actions.Visibility = Visibility.Collapsed;
             };
             actions.Children.Add(fix);
@@ -281,13 +282,19 @@ public partial class MainWindow
 
     // ---- Closing ----
 
+    private bool closeFaded;
+
     /// <summary>What belongs to the person is repaired in this program, so closing it would cut the repair off halfway. One that runs as root goes on by itself.</summary>
     protected override void OnClosing(System.ComponentModel.CancelEventArgs e)
     {
         base.OnClosing(e);
         if (!repairRunning)
         {
-            if (!e.Cancel) FinishKeeping();   // SavedReports.Linux.cs
+            if (e.Cancel) return;
+            // The fade cancels this close for its own later one, and a session takes a canceled close as a refusal to sign out.
+            bool ending = e is Avalonia.Controls.WindowClosingEventArgs { CloseReason: Avalonia.Controls.WindowCloseReason.ApplicationShutdown or Avalonia.Controls.WindowCloseReason.OSShutdown };
+            if (!ending && Anim.FadeOutAndClose(this, ref closeFaded)) e.Cancel = true;
+            else FinishKeeping();   // SavedReports.Linux.cs
             return;
         }
         e.Cancel = true;

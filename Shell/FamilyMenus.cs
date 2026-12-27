@@ -90,8 +90,20 @@ public partial class MainWindow
     private void OnThemeSelected(object sender, RoutedEventArgs e)
     {
         if (syncingTheme || sender is not RadioButton { Tag: string name } || !Enum.TryParse<Theme>(name, out var theme)) return;
-        ThemeManager.Apply(theme);
+        CrossFade(() => ThemeManager.Apply(theme));
         UpdateAccentStrip(true);
+    }
+    /// <summary>Changes the window's look and fades the old one into the new one.</summary>
+    private void CrossFade(Action change)
+    {
+        void Change()
+        {
+            change();
+            // Trash Polka draws a new accent's ink on worker threads. The picture of the new look waits for it.
+            Controls.ThemeMotif.FinishComposes();
+        }
+        if (Content is FrameworkElement page) Controls.ThemeTransition.CrossFade(page, Change);
+        else Change();
     }
     private void UpdateAccentStrip(bool animate)
     {
@@ -149,21 +161,21 @@ public partial class MainWindow
             if (dot.RenderTransform is ScaleTransform scale)
             {
                 scale.BeginAnimation(ScaleTransform.ScaleXProperty,
-                    new DoubleAnimation(pop ? 1.06 : 1, TimeSpan.FromMilliseconds(100)));
+                    new DoubleAnimation(pop ? 1.06 : 1, Controls.Anim.Length(Controls.Anim.HoverMs)));
                 scale.BeginAnimation(ScaleTransform.ScaleYProperty,
-                    new DoubleAnimation(pop ? 1.03 : 1, TimeSpan.FromMilliseconds(100)));
+                    new DoubleAnimation(pop ? 1.03 : 1, Controls.Anim.Length(Controls.Anim.HoverMs)));
             }
         }
     }
     private void OnAccentKey(object? sender, KeyEventArgs e)
     {
         if ((e.Key is Key.Enter or Key.Space) && sender is Border { Tag: Accent accent })
-        { ThemeManager.ApplyAccent(ThemeManager.Current, accent); UpdateAccentStrip(false); e.Handled = true; }
+        { CrossFade(() => ThemeManager.ApplyAccent(ThemeManager.Current, accent)); UpdateAccentStrip(false); e.Handled = true; }
     }
     private void OnAccentSelected(object sender, MouseButtonEventArgs e)
     {
         if (sender is Border { Tag: Accent accent })
-        { ThemeManager.ApplyAccent(ThemeManager.Current, accent); UpdateAccentStrip(false); e.Handled = true; }
+        { CrossFade(() => ThemeManager.ApplyAccent(ThemeManager.Current, accent)); UpdateAccentStrip(false); e.Handled = true; }
     }
     // Theme and language are the big rail menus, so they open in the page's corner beside the
     // sidebar whatever button opens them (FlyoutPlacement). ContentPane holds the sidebar too,
@@ -173,8 +185,6 @@ public partial class MainWindow
         Controls.FlyoutPlacement.UsePane(FlyoutCorner);
         Controls.FlyoutPlacement.Attach(menu, null);
         menu.IsOpen = true;
-        if (SystemParameters.ClientAreaAnimation)
-            menu.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(150)));
     }
     private void OnLanguages(object sender, RoutedEventArgs e)
     {

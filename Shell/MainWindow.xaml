@@ -406,15 +406,11 @@
                     <DataTrigger Binding="{Binding IsRunning}" Value="True">
                       <Setter TargetName="PartGlow" Property="Background" Value="{DynamicResource AccentFillBrush}"/><Setter TargetName="NodeFace" Property="BorderBrush" Value="{DynamicResource PrimaryBrush}"/><Setter TargetName="PartBadge" Property="Visibility" Value="Collapsed"/>
                     </DataTrigger>
-                    <!-- The pulse honors Windows' animation setting; with it off the part just holds the accent color. -->
-                    <MultiDataTrigger>
-                      <MultiDataTrigger.Conditions>
-                        <Condition Binding="{Binding IsRunning}" Value="True"/>
-                        <Condition Binding="{Binding Source={x:Static SystemParameters.ClientAreaAnimation}}" Value="True"/>
-                      </MultiDataTrigger.Conditions>
-                      <MultiDataTrigger.EnterActions><BeginStoryboard x:Name="PartPulse"><Storyboard><DoubleAnimation Storyboard.TargetName="PartGlow" Storyboard.TargetProperty="Opacity" From="0.25" To="0.9" Duration="0:0:0.7" AutoReverse="True" RepeatBehavior="Forever"/></Storyboard></BeginStoryboard></MultiDataTrigger.EnterActions>
-                      <MultiDataTrigger.ExitActions><RemoveStoryboard BeginStoryboardName="PartPulse"/></MultiDataTrigger.ExitActions>
-                    </MultiDataTrigger>
+                    <!-- With animations off in Settings the part just holds the accent color. -->
+                    <DataTrigger Binding="{Binding Pulses}" Value="True">
+                      <DataTrigger.EnterActions><BeginStoryboard x:Name="PartPulse"><Storyboard><DoubleAnimation Storyboard.TargetName="PartGlow" Storyboard.TargetProperty="Opacity" From="0.25" To="0.9" Duration="0:0:0.7" AutoReverse="True" RepeatBehavior="Forever"/></Storyboard></BeginStoryboard></DataTrigger.EnterActions>
+                      <DataTrigger.ExitActions><RemoveStoryboard BeginStoryboardName="PartPulse"/></DataTrigger.ExitActions>
+                    </DataTrigger>
                     <Trigger Property="icons:MachineMapPanel.IsDrawn" Value="True"><Setter TargetName="ListContent" Property="Visibility" Value="Collapsed"/></Trigger>
                     <Trigger Property="icons:MachineMapPanel.IsDrawn" Value="False"><Setter TargetName="PartBadge" Property="Visibility" Value="Collapsed"/></Trigger>
                     <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="PartGlow" Property="Opacity" Value="0.65"/><Setter TargetName="NodeFace" Property="Background" Value="#22FFFFFF"/></Trigger>

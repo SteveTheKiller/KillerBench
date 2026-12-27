@@ -638,6 +638,7 @@
   <sys:String x:Key="Str_Settings_Title">إعدادات التطبيق</sys:String>
   <sys:String x:Key="Str_Settings_Startup">بدء التشغيل</sys:String>
   <sys:String x:Key="Str_Settings_Behavior">السلوك</sys:String>
+  <sys:String x:Key="Str_Settings_Animations">الحركات</sys:String>
   <sys:String x:Key="Str_About_StartupUpdateHeading">{0} {1} متاح</sys:String>
   <sys:String x:Key="Str_About_StartupUpdateDetail">هل تريد تنزيله وتثبيته الآن؟ سيُغلق التطبيق ثم يُعاد فتحه تلقائيًا.</sys:String>
   <sys:String x:Key="Str_About_UpdateNow">تحديث</sys:String>

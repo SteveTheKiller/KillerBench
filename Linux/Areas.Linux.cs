@@ -171,7 +171,7 @@ public partial class MainWindow
         part.Classes.Set("demo", area.IsDemo);
         part.ApplyTemplate();
         if (part.GetVisualDescendants().OfType<Avalonia.Controls.Border>().FirstOrDefault(border => border.Name == "PartGlow") is not { } glow) return;
-        if (area.IsRunning && SystemParameters.ClientAreaAnimation)
+        if (area.IsRunning && Anim.Enabled)
             glow.BeginAnimation(OpacityProperty, new DoubleAnimation(.25, .9, TimeSpan.FromSeconds(.7)) { AutoReverse = true, RepeatBehavior = System.Windows.Media.Animation.RepeatBehavior.Forever });
         else
         {

@@ -42,6 +42,7 @@ public partial class MainWindow : Window
         // After the first paint, as on Windows: what is new in this version, and then whether there is a newer one.
         Loaded += (_, _) =>
         {
+            Anim.FadeIn(RootGrid);
             Dispatcher.BeginInvoke(new Action(ShowWhatsNewAfterUpdate), System.Windows.Threading.DispatcherPriority.Background);
             Dispatcher.BeginInvoke(new Action(CheckForUpdatesOnStartup), System.Windows.Threading.DispatcherPriority.Background);
         };

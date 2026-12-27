@@ -24,6 +24,7 @@ public partial class MainWindow
         public OverviewScore? Score { get; set; }
         // True while a Home part's own check runs; the map pulses the part until the result colors it.
         public bool IsRunning { get; set; }
+        public bool Pulses => IsRunning && Anim.Enabled;
         public OverviewTone Tone => Score?.Tone ?? OverviewTone.NotChecked;
         public string Badge => Score is null ? string.Empty
             : Score.NeedsAttention > 0 ? Score.NeedsAttention.ToString(System.Globalization.CultureInfo.CurrentCulture)

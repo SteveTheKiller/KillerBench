@@ -45,8 +45,8 @@ public partial class MainWindow
     {
         scanFractionShown = false;
         ScanProgressFill.Width = ScanSweepWidth;
-        // With the system's animations off the bar holds still in the middle instead of sweeping.
-        if (!SystemParameters.ClientAreaAnimation) { ScanProgressSlide.X = 56; return; }
+        // With animations off the bar holds still in the middle instead of sweeping.
+        if (!Controls.Anim.Enabled) { ScanProgressSlide.X = 56; return; }
         scanProgressSweep ??= new(-48, 160, TimeSpan.FromSeconds(1.4)) { RepeatBehavior = RepeatBehavior.Forever };
         ScanProgressSlide.BeginAnimation(TranslateTransform.XProperty, scanProgressSweep);
     }
@@ -95,7 +95,7 @@ public partial class MainWindow
         ScanLight.Tag = state;
         footerLight = () => Controls.LocalizedText.Of(detail);
         NameScanLight(footerLight());
-        if (state == "running" && SystemParameters.ClientAreaAnimation)
+        if (state == "running" && Controls.Anim.Enabled)
             ScanLight.BeginAnimation(OpacityProperty, new DoubleAnimation(1, 0.35, TimeSpan.FromMilliseconds(650)) { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever });
     }
 

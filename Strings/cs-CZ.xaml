@@ -633,6 +633,7 @@
     <sys:String x:Key="Str_Settings_Title">Nastavení aplikace</sys:String>
     <sys:String x:Key="Str_Settings_Startup">Spuštění</sys:String>
     <sys:String x:Key="Str_Settings_Behavior">Chování</sys:String>
+    <sys:String x:Key="Str_Settings_Animations">Animace</sys:String>
   <sys:String x:Key="Str_About_StartupUpdateHeading">Je k dispozici {0} {1}</sys:String>
   <sys:String x:Key="Str_About_StartupUpdateDetail">Chcete jej nyní stáhnout a nainstalovat? Aplikace se zavře a automaticky znovu otevře.</sys:String>
   <sys:String x:Key="Str_About_UpdateNow">Aktualizovat</sys:String>

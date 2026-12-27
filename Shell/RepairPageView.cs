@@ -107,6 +107,7 @@ public partial class MainWindow
             fix.Click += (_, _) =>
             {
                 confirm.Visibility = Visibility.Visible;
+                Anim.FadeIn(confirm);
                 actions.Visibility = Visibility.Collapsed;
             };
             actions.Children.Add(fix);

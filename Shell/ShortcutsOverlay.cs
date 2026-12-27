@@ -323,13 +323,13 @@ namespace KillerBench.Shell
                 {
                     if (detail != null) detail.Text = (gesture ?? "") + "   " + (label ?? "");
                     lift.BeginAnimation(TranslateTransform.YProperty,
-                        new DoubleAnimation(-3, TimeSpan.FromMilliseconds(90)));
+                        new DoubleAnimation(-3, Controls.Anim.Length(Controls.Anim.LiftMs)));
                 };
                 key.MouseLeave += (_, _2) =>
                 {
                     if (detail != null) detail.Text = " ";
                     lift.BeginAnimation(TranslateTransform.YProperty,
-                        new DoubleAnimation(0, TimeSpan.FromMilliseconds(130)));
+                        new DoubleAnimation(0, Controls.Anim.Length(Controls.Anim.LowerMs)));
                 };
             }
             else

@@ -13,6 +13,7 @@ internal static class Program
     private static int Main(string[] args)
     {
         if (ProfileBoundaryProcess.TryRun(args)) return 0;
+        KillerBench.Controls.Anim.Enabled = false;   // what a check looks at is at its end at once
         if (args is ["--only", "restore-point-cli-parsing"])
         {
             SystemRestoreCommandParsingChecks.RunAsync().GetAwaiter().GetResult();

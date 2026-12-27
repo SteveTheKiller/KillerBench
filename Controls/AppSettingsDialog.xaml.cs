@@ -16,9 +16,14 @@ namespace KillerBench.Controls
                 TitleIcon.Visibility = Visibility.Collapsed;
             // "KillerBench - App Settings", a hyphen as in every family window title.
             Title = Services.AppInfo.DisplayName + " - " + (TryFindResource("Str_Settings_Title") as string ?? "App Settings");
+            AnimationsBox.IsChecked = AnimationSwitch.On;
+            AnimationsBox.Click += (_, _) => AnimationSwitch.On = AnimationsBox.IsChecked == true;
             Loaded += (_, _) => Anim.FadeIn(RootBorder);
+            Closing += (_, e) => { if (!e.Cancel && Anim.FadeOutAndClose(this, ref _leaving)) e.Cancel = true; };
             PreviewKeyDown += OnPreviewKeyDown;
         }
+
+        private bool _leaving;
 
         // Esc closes through the Close button's IsCancel. Ctrl+, closes it as well, so the
         // shortcut that opened the dialog also puts it away.

@@ -633,6 +633,7 @@
     <sys:String x:Key="Str_Settings_Title">Configuración de la aplicación</sys:String>
     <sys:String x:Key="Str_Settings_Startup">Inicio</sys:String>
     <sys:String x:Key="Str_Settings_Behavior">Comportamiento</sys:String>
+    <sys:String x:Key="Str_Settings_Animations">Animaciones</sys:String>
   <sys:String x:Key="Str_About_StartupUpdateHeading">{0} {1} está disponible</sys:String>
   <sys:String x:Key="Str_About_StartupUpdateDetail">¿Quieres descargarlo e instalarlo ahora? La aplicación se cerrará y volverá a abrirse automáticamente.</sys:String>
   <sys:String x:Key="Str_About_UpdateNow">Actualizar</sys:String>
