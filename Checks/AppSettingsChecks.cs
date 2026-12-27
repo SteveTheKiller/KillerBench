@@ -25,6 +25,16 @@ internal static class AppSettingsChecks
         if (about.Descendants().Any(e => e.Name.LocalName == "CheckBox"))
             throw new InvalidDataException("The About card still holds a checkbox; settings belong in App Settings.");
 
+        // The button that ends a dialog is filled with the accent, and one that removes something is red.
+        string? Style(XElement e) => (string?)e.Attribute("Style");
+        if (Style(window.Descendants().Single(e => Name(e) == "WhatsNewGotIt")) != "{StaticResource PrimaryButton}")
+            throw new InvalidDataException("Got it on the What's New card isn't filled with the accent.");
+        if (Style(XDocument.Load(CheckSource.Find("Controls/AppSettingsDialog.xaml")).Descendants().Single(e => Name(e) == "SettingsFooter").Elements().Single()) != "{StaticResource PrimaryButton}")
+            throw new InvalidDataException("Close in App Settings isn't filled with the accent.");
+        foreach (var (file, red) in new[] { ("App.Installation.cs", "confirm.Destructive();"), ("Shell/MaceView.cs", "confirmation.Destructive();") })
+            if (!File.ReadAllText(CheckSource.Find(file)).Contains(red))
+                throw new InvalidDataException(file + " asks before it removes something, and its button isn't red.");
+
         var theme = window.Descendants().Single(e => Name(e) == "ThemeButton");
         var gear = theme.ElementsAfterSelf().FirstOrDefault();
         if (gear is null || Name(gear) != "SettingsButton" || gear.Parent != theme.Parent

@@ -128,7 +128,7 @@
 
                     <!-- KillerBench has no Clear all Data, so the footer is the one Close button on the right. -->
                     <Grid x:Name="SettingsFooter" Margin="0,8,0,0">
-                        <Button Content="{DynamicResource Str_Sys_Close}" Click="Close_Click" Style="{StaticResource OutlineButton}"
+                        <Button Content="{DynamicResource Str_Sys_Close}" Click="Close_Click" Style="{StaticResource PrimaryButton}"
                                 Height="{DynamicResource DialogButtonHeight}" MinWidth="80" Padding="12,2"
                                 HorizontalAlignment="Right" IsCancel="True"/>
                     </Grid>
