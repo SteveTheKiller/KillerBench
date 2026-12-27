@@ -710,8 +710,8 @@ internal static class Program
                 window.Height >= window.MinHeight && window.Height < 700 && window.MinWidth == 800 && window.MinHeight == 500 &&
                 window.SizeToContent == SizeToContent.Manual,
                 $"Workbench window keeps its family window geometry within native pixel rounding: {window.Width:R} x {window.Height:R}, minimum {window.MinWidth:R} x {window.MinHeight:R}, {window.SizeToContent}, DPI {windowDpi.DpiScaleX:R}.");
-            Require(window.FindName("ZoomViewport") is FrameworkElement { ClipToBounds: true },
-                "Zoom content remains clipped to the workbench window");
+            Require(window.FindName("ZoomViewport") is FrameworkElement { ClipToBounds: false },
+                "Nothing cuts the page's shadow off above the footer");
             Require(window.FindName("ServicingMonitorSamples") is Slider { Minimum: 1, Maximum: 120, Value: 3 },
                 "Servicing monitor desktop controls expose the shared one through 120 snapshot range");
             Require(window.FindName("ServicingMonitorEvents") is CheckBox { Content: "Recent Windows Update events" } &&

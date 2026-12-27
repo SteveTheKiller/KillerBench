@@ -29,6 +29,14 @@ internal static class ClassicFrameChecks
                 Same(theme + ": what Windows takes the first line under the title bar for", Client.ToString(), Hit(window, new Point(window.ActualWidth / 2, bar.Bottom + 1)).ToString());
             }
 
+            foreach (var theme in new[] { Theme.Dark, Theme.Light })
+            {
+                ThemeManager.Apply(theme);
+                Pump(200);
+                var (under, foot) = (Light(window, 22), Light(window, 4));
+                Same($"{theme}: the page's shadow falls on the footer. It is {under:0.#} right under the page and {foot:0.#} at the window's foot", "True", (under < foot * 0.92).ToString());
+            }
+
             ThemeManager.Apply(Theme.SE98);
             Pump(200);
             Frame(window, "", 1);
@@ -59,6 +67,16 @@ internal static class ClassicFrameChecks
             ("left", lit, i => (i, y)), ("top", lit, i => (x, i)), ("right", dark, i => (right - i, y)), ("bottom", dark, i => (x, bottom - i))
         })
             Same($"The frame on the {side}{where}", string.Join(" ", colors.Select(color => Gray(color * light))), string.Join(" ", Enumerable.Range(0, 4).Select(i => Color(picture, at(i)))));
+    }
+
+    /// <summary>How light the footer is on average, over the grain, in three lines that end this far above the window's foot.</summary>
+    private static double Light(MainWindow window, int above)
+    {
+        var picture = new RenderTargetBitmap((int)window.ActualWidth, (int)window.ActualHeight, 96, 96, PixelFormats.Pbgra32);
+        picture.Render((Visual)window.Content);
+        var pixels = new byte[400 * 3 * 4];
+        picture.CopyPixels(new Int32Rect(350, picture.PixelHeight - above - 1, 400, 3), pixels, 400 * 4, 0);
+        return Enumerable.Range(0, 400 * 3).Average(i => pixels[i * 4 + 1]);
     }
 
     private static string Gray(double level) => string.Concat(Enumerable.Repeat(((int)Math.Round(level)).ToString("X2"), 3));

@@ -170,7 +170,8 @@
         <Button Style="{StaticResource ChromeCloseButton}" Content="&#xE8BB;" Click="OnClose" ToolTip="{DynamicResource Str_ToolTip_Close}"/>
       </StackPanel>
     </Grid>
-    <Grid x:Name="ZoomViewport" Grid.Row="1" ClipToBounds="True">
+    <!-- It doesn't clip: the page's shadow falls over its edge onto the footer, as in the other apps. -->
+    <Grid x:Name="ZoomViewport" Grid.Row="1">
     <kl:UnclippedGrid x:Name="ScaleHost" Margin="4,4,8,0">
       <Grid.ColumnDefinitions><ColumnDefinition Width="0"/><ColumnDefinition Width="0"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
       <Grid.RowDefinitions><RowDefinition Height="0"/><RowDefinition Height="*"/></Grid.RowDefinitions>
