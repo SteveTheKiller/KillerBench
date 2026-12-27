@@ -1402,10 +1402,11 @@
         </StackPanel>
       </Grid>
       <Thumb x:Name="SidebarGrip" Grid.Column="3" Grid.Row="1" Visibility="Collapsed" IsHitTestVisible="False"/>
-        <Border x:Name="TerminalPanel" Grid.Column="4" Grid.Row="1" Style="{StaticResource Panel}" Background="{DynamicResource ContentPaneBrush}" Margin="0" ClipToBounds="True"
+        <!-- What is on the pane clips, not the pane: Avalonia cuts the shadow of anything that clips. -->
+        <Border x:Name="TerminalPanel" Grid.Column="4" Grid.Row="1" Style="{StaticResource Panel}" Background="{DynamicResource ContentPaneBrush}" Margin="0"
                 icons:ThemeMotif.Part="Window" icons:ThemeMotif.BaseBrush="ContentPaneBrush">
-<Grid><Border IsHitTestVisible="False" CornerRadius="{DynamicResource PanelCornerRadius}" Background="{DynamicResource GrainTileBrush}" Opacity="{DynamicResource GrainOpacity}"/>
-<Border Padding="14">
+<Grid ClipToBounds="True"><Border IsHitTestVisible="False" CornerRadius="{DynamicResource PanelCornerRadius}" Background="{DynamicResource GrainTileBrush}" Opacity="{DynamicResource GrainOpacity}"/>
+<Border x:Name="OutputContent" Padding="14">
           <ScrollViewer x:Name="OutputScroll" Style="{StaticResource OverlayScrollViewer}" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Disabled">
           <Grid x:Name="OutputWorkspace">
             <Grid.Resources><DataTemplate x:Key="OutputViewLabel"><TextBlock Text="{Binding}" TextWrapping="Wrap"/></DataTemplate></Grid.Resources>
@@ -1432,7 +1433,7 @@
               <Button DockPanel.Dock="Right" Content="{DynamicResource Str_Content_FIND}" Click="OnFind" ToolTip="{DynamicResource Str_ToolTip_Filter_evidence_lines_Enter_in_search}" Margin="4,0,0,0"/>
               <TextBox x:Name="SearchBox" AutomationProperties.Name="{DynamicResource Str_AutomationProperties_Name_Filter_evidence}" ToolTip="{DynamicResource Str_ToolTip_Filter_loaded_lines_Clear_to_show_all_lines}" VerticalContentAlignment="Center" KeyDown="OnSearchKey"/>
             </DockPanel>
-            <Border x:Name="ConsolePane" Grid.Row="3" Visibility="Collapsed" Background="{DynamicResource ConsoleSurfaceBrush}" BorderBrush="{DynamicResource ConsoleBorderBrush}" BorderThickness="1" CornerRadius="{DynamicResource ControlCornerRadius}" Padding="5" ClipToBounds="True" Effect="{DynamicResource ConsoleShadowEffect}">
+            <Border x:Name="ConsolePane" Grid.Row="3" Visibility="Collapsed" Background="{DynamicResource ConsoleSurfaceBrush}" BorderBrush="{DynamicResource ConsoleBorderBrush}" BorderThickness="1" CornerRadius="{DynamicResource ControlCornerRadius}" Padding="5" Effect="{DynamicResource ConsoleShadowEffect}">
               <TextBox x:Name="EvidenceBox" IsReadOnly="True" AcceptsReturn="True" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource ConsoleTextBrush}" FontFamily="Consolas" FontSize="14" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" AutomationProperties.Name="{DynamicResource Str_AutomationProperties_Name_Evidence_with_original_line_numbers}"/>
             </Border>
             <TextBlock x:Name="StartGuide" Grid.Row="3" Visibility="Collapsed" TextWrapping="Wrap" Foreground="{DynamicResource TextBrush}" LineHeight="18" Margin="0,4,0,0"/>

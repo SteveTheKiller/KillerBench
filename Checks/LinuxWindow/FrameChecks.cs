@@ -47,16 +47,20 @@ internal static class FrameChecks
                 Same((inside, inside, inside), (bar.Left, bar.Top, real.Window.Bounds.Width - bar.Right), theme + ": how far the title bar stands from the window's edges");
             }
 
-            foreach (var theme in new[] { Theme.Dark, Theme.Light })
+            // Avalonia cuts a shadow off at the edge of anything that clips, so the page with the results is looked at too. F2 opens and closes it.
+            foreach (var (theme, results) in new[] { (Theme.Dark, false), (Theme.Light, false), (Theme.Light, true), (Theme.Dark, true) })
             {
                 ThemeManager.Apply(theme);
+                if (real.Named<Control>("TerminalPanel").IsVisible != results) real.Press(Avalonia.Input.Key.F2);
                 real.Settle();
+                Same(results, real.Named<Control>("TerminalPanel").IsVisible, "the page with the results is open");
                 using var picture = Picture(real);
                 // How light the footer is on average, over the grain, in three lines that end this far above the window's foot.
                 double Light(int above) => Enumerable.Range(0, 400 * 3).Average(i => picture.GetPixel(350 + i % 400, picture.Height - above - 1 + i / 400).Green);
-                True(Light(22) < Light(4) * 0.92, $"{theme}: the page's shadow falls on the footer. It is {Light(22):0.#} right under the page and {Light(4):0.#} at the window's foot");
-                real.Shoot("footer-" + theme);
+                True(Light(22) < Light(4) * 0.92, $"{theme}: the page's shadow falls on the footer{(results ? ", under the results" : "")}. It is {Light(22):0.#} right under the page and {Light(4):0.#} at the window's foot");
+                real.Shoot((results ? "results-" : "footer-") + theme);
             }
+            real.Press(Avalonia.Input.Key.F2);
 
             ThemeManager.Apply(Theme.SE98);
             real.Settle();

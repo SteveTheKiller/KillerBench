@@ -106,7 +106,7 @@ public partial class MainWindow
         {
             // Opening slides what is on the page and not the page, which is joined to its sidebar tab.
             var slide = new TranslateTransform();
-            if (open && TerminalPanel.Child is { } details) details.RenderTransform = slide;
+            if (open) OutputContent.RenderTransform = slide;
             else ContentPane.RenderTransform = slide;
             slide.BeginAnimation(TranslateTransform.XProperty,
                 new System.Windows.Media.Animation.DoubleAnimation(open ? 28 : -28, 0, TimeSpan.FromMilliseconds(150)));
