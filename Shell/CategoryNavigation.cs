@@ -38,11 +38,11 @@ public partial class MainWindow
             "Devices" => 0xE772, // Devices
             "Network" => 0xE968, // Network
             "Apps" => 0xE71D, // AllApps
-            "Maintenance" => 0xE74D, // Clear
+            "Maintenance" => 0xEA99, // Broom
             "Onboarding" => 0xE8FA, // AddFriend
             "Security" => 0xEA18, // Shield
             "BitLocker" => 0xE72E, // Lock
-            "Privacy" => 0xE890, // Hide
+            "Privacy" => 0xED1A, // An eye with a line through it
             "Storage" => 0xEDA2, // HardDrive
             _ => 0xE90F
         })).ToString();

@@ -296,7 +296,7 @@ internal static class TitleTabsChecks
     // The sidebar's glyphs. A tool has the one of the area that it stands in.
     private static readonly Dictionary<string, string> Glyphs = new()
     {
-        ["Diagnostics"] = "\uE9D9", ["Windows Update"] = "\uE895", ["Network"] = "\uE968", ["Printing"] = "\uE772", ["BitLocker"] = "\uE72E", ["Privacy"] = "\uE890",
+        ["Diagnostics"] = "\uE9D9", ["Windows Update"] = "\uE895", ["Network"] = "\uE968", ["Printing"] = "\uE772", ["BitLocker"] = "\uE72E", ["Privacy"] = "\uED1A",
     };
 
     /// <summary>A glyph stands before the tab's name, in the name's color.</summary>
