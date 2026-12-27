@@ -40,7 +40,7 @@
 - Every page uses its whole pane, instead of leaving most of it empty. A check says what it looks at and what it can fix, an area says what each of its checks is for, and checks, problems, repairs, reports and History lead on to what fits.
 - A check's name is the heading of its page, with its area under it, instead of the area's name on every page.
 - Home, the areas and History are tabs down the left, and the open one runs into its page, instead of a filled button. The activity log opens beside the app buttons, under the tabs.
-- The tabs of open checks moved into the title bar, which leaves more room for the page. Each has the icon of its area and grows for a long name, and the ones that don't fit are in a menu.
+- The tabs of open checks moved into the title bar, which leaves more room for the page. Each has the icon of its area. A long name gets a wider tab while the title bar has room, and tabs that don't fit are in a menu.
 - When many tabs need the room, the search box folds to its icon until you click it. On Linux, a right-click on the title bar can put the tabs back into a row of their own.
 - In the 98SE theme, tabs are raised and gray like Windows 98's.
 - The file dialog shows Killer icons for folders, drives and common file types, drawn in pixels in the 98SE theme. A switch in the theme menu brings back your system's own.

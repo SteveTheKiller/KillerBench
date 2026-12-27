@@ -6,9 +6,9 @@ using Fit = KillerFamily.Windowing.TitleTabs;
 
 namespace KillerBench.Shell;
 
-// The page's tabs in the title bar, in every theme, by the family's rules and sizes (Shell or Controls TitleTabs.cs, KillerUI): all one width, beside
-// the search box, with their feet on the page. The box shows its whole hint, or folds to its icon until somebody uses it when the tabs need that room for
-// their names, and tabs that still don't fit are in the menu at the end of the row. The tabs scale with the page, so above 100% the title bar grows for them as far as the window
+// The page's tabs in the title bar, in every theme, by the family's rules and sizes (Shell or Controls TitleTabs.cs, KillerUI): beside the search box,
+// with their feet on the page. They are one width, and room that is left goes to the long names. The box shows its whole hint, or folds to its icon until
+// somebody uses it when the names need that room, and tabs that still don't fit are in the menu at the end of the row. The tabs scale with the page, so above 100% the title bar grows for them as far as the window
 // has the height, on every page, so that nothing jumps between Home and an area. The window card's "Tabs in title bar" puts them into a row of their own.
 public partial class MainWindow
 {
@@ -92,20 +92,22 @@ public partial class MainWindow
         double from = LogoBar.DesiredSize.Width + Fit.Grab;
         double to = CaptionBar.ActualWidth - CaptionButtons.DesiredSize.Width - TitleSearchHost.Margin.Left - TitleSearchHost.Margin.Right;
         double more = CheckTabMore.Width;
-        int count = CheckTabs.Visibility == Visibility.Visible ? checkTabs.Count : 1;
+        bool several = CheckTabs.Visibility == Visibility.Visible;
+        double[] names = several ? NameWidths() : [Fit.Narrowest];
+        int count = names.Length;
 
         bool used = TitleSearchBox.IsKeyboardFocusWithin || !string.IsNullOrEmpty(TitleSearchBox.Text);
-        double name = NameWidth();
-        double spare = to - from - (count * name + TabEnds) * scale;
-        double search = used || spare >= searchWidth ? searchWidth : SearchIconWidth;
-        bool fits = Fits(search, out var strip);
-        bool Fits(double box, out KillerFamily.Windowing.TitleTabStrip found) => Fit.Fit(from / scale, (to - box) / scale, count, TabEnds, 0, more, out found, name);
+        // A click on a tab takes the focus from the box. It changes once the pointer has left the tabs, or a tab would move away under the click.
+        bool held = several && tabsInTitle && CheckTabs.IsMouseOver && tabsShown.Count == count;
+        double search = held ? TitleSearchHost.Width : searchWidth;
+        bool fits = Fits(search, out var strip, out double[] widths);
+        if (!held && !used &&!(fits && strip.Shown == count && names.Zip(widths, (needs, has) => has >= needs - 0.5).All(whole => whole)))
+            fits = Fits(search = SearchIconWidth, out strip, out widths);
+        bool Fits(double box, out KillerFamily.Windowing.TitleTabStrip found, out double[] each) => Fit.Fit(from / scale, (to - box) / scale, names, TabEnds, 0, more, out found, out each);
 
         bool title = fits && TabsInTitleWanted;
         if (title != tabsInTitle) { tabsInTitle = title; PlaceTabs(); }
-        if (!title || CheckTabs.Visibility != Visibility.Visible) search = searchWidth;
-        // A click on a tab takes the focus from the box. It changes once the pointer has left the tabs, or a tab would move away under the click.
-        else if (CheckTabs.IsMouseOver && tabsShown.Count == count) search = TitleSearchHost.Width;
+        if (!title || !several) search = searchWidth;
         if (Math.Abs(TitleSearchHost.Width - search) > 0.5) TitleSearchHost.Width = search;
         TitleSearchHint.Opacity = search <= SearchIconWidth ? 0 : 1;
 
@@ -120,6 +122,14 @@ public partial class MainWindow
         double width = title ? strip.TabWidth : double.NaN, whole = title ? strip.Width : double.NaN;
         if (!Near(CheckTabHost.Width, whole)) CheckTabHost.Width = whole;
         if (Resources["CheckTabWidth"] is not double was || !Near(was, width)) Resources["CheckTabWidth"] = width;
+        // A tab with a long name has a width of its own.
+        for (int index = 0; several && index < count; index++)
+        {
+            if (CheckTabs.ItemContainerGenerator.ContainerFromIndex(index) is not ListBoxItem named) continue;
+            bool wider = title && widths[index] > width + 0.01;
+            if (!wider) { if (named.ReadLocalValue(WidthProperty) != DependencyProperty.UnsetValue) named.ClearValue(WidthProperty); }
+            else if (!Near(named.Width, widths[index])) named.Width = widths[index];
+        }
         var menu = title && strip.Shown < count ? Visibility.Visible : Visibility.Collapsed;
         if (CheckTabMore.Visibility != menu) CheckTabMore.Visibility = menu;
 
@@ -132,17 +142,16 @@ public partial class MainWindow
         static bool Near(double a, double b) => double.IsNaN(a) ? double.IsNaN(b) : Math.Abs(a - b) < 0.01;
     }
 
-    // What a tab needs so that every open one shows its whole name, up to the widest a tab gets for its name.
-    private double NameWidth()
+    // What each tab needs to show its whole name, up to the widest a tab gets for its name.
+    private double[] NameWidths()
     {
-        double widest = Fit.Narrowest;
-        for (int index = 0; index < checkTabs.Count; index++)
-        {
-            if (CheckTabs.ItemContainerGenerator.ContainerFromIndex(index) is not ListBoxItem tab || tab.Template?.FindName("TabTitleClip", tab) is not Border clip
-                || tab.Template.FindName("TabTitle", tab) is not TextBlock name || clip.ActualWidth <= 0) return Fit.Widest;   // not laid out yet
-            widest = Math.Max(widest, tab.ActualWidth - clip.ActualWidth + name.ActualWidth);
-        }
-        return Math.Min(Fit.Named, widest);
+        var needs = new double[checkTabs.Count];
+        for (int index = 0; index < needs.Length; index++)
+            needs[index] = CheckTabs.ItemContainerGenerator.ContainerFromIndex(index) is ListBoxItem tab && tab.Template?.FindName("TabTitleClip", tab) is Border clip
+                && tab.Template.FindName("TabTitle", tab) is TextBlock name && clip.ActualWidth > 0
+                ? Math.Clamp(tab.ActualWidth - clip.ActualWidth + name.ActualWidth, Fit.Narrowest, Fit.Named)
+                : Fit.Widest;   // not laid out yet
+        return needs;
     }
 
     /// <summary>Scrolls the row to the open tab and as far beyond it as its shadow or its edges reach, and sets what depends on a tab's neighbors.</summary>

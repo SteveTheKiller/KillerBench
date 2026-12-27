@@ -120,35 +120,53 @@ internal static class TitleTabsChecks
         Pump(400);
     }
 
-    // A tab is as wide as the longest open name needs, up to 240. The tabs that then don't fit are in the menu. A longer name fades and scrolls.
+    // Room that is left in the title bar goes to the names that need it, up to 240 a tab and most to the longest. No tab goes into the menu for that.
+    // A name that is still too long fades and scrolls.
     private static void WholeNames(MainWindow window, ListBox tabs)
     {
         var workflows = WorkflowCatalog.All.Select(item => item.Kind).Distinct().ToArray();
+        double usual = window.Width;
+        window.Width = 1300;
         foreach (var locale in Enum.GetValues<Locale>())
         {
             LocaleManager.Apply(locale);
             foreach (var kind in workflows.OrderByDescending(kind => Width(KillerBench.Controls.LocalizedText.Workflow(kind))).Take(3).Reverse()) Invoke(window, "OpenCheck", kind);
             while (tabs.Items.Count > 4) Invoke(window, "OnCheckTabClose", new Border { DataContext = tabs.Items[1] }, new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
             Pump(200);
-            double widest = 0;
-            bool two = tabs.ActualWidth < 3 * 165;   // of which two show, rather than one that is wide enough
+            double free = Place(window, Tab(tabs, 0)).Left - Place(window, Named<FrameworkElement>(window, "LogoBar")).Right - 120;   // beyond what stays empty to move the window by
+            var sizes = new List<(double Need, double Has)>();
             for (int index = 0; index < tabs.Items.Count; index++)
             {
                 var tab = Tab(tabs, index);
                 var name = Descendants(tab).OfType<TextBlock>().Single(part => part.Name == "TabTitle");
                 var clip = Descendants(tab).OfType<Border>().Single(part => part.Name == "TabTitleClip");
                 double need = tab.ActualWidth - clip.ActualWidth + name.ActualWidth;
-                widest = Math.Max(widest, need);
-                Expect(name.ActualWidth <= clip.ActualWidth + 0.5 || Math.Abs(tab.ActualWidth - 240) < 0.5 || two && tab.ActualWidth >= 165, $"{locale}: {name.Text} needs a tab of {need:0} and has {tab.ActualWidth:0}.");
+                sizes.Add((need, tab.ActualWidth));
+                Expect(name.ActualWidth <= clip.ActualWidth + 0.5 || Math.Abs(tab.ActualWidth - 240) < 0.5 || free < 14, $"{locale}: {name.Text} needs a tab of {need:0} and has {tab.ActualWidth:0}, with {free:0} free.");
+                Expect(tab.ActualWidth <= Math.Max(165, Math.Min(240, need)) + 0.5, $"{locale}: no tab is wider than its name needs. {name.Text} needs {need:0} and has {tab.ActualWidth:0}.");
                 Expect(name.ActualWidth <= clip.ActualWidth + 0.5 == (clip.OpacityMask is null), $"{locale}: only a name that is cut off fades. {name.Text} {(clip.OpacityMask is null ? "doesn't" : "does")}.");
             }
-            Expect(Tab(tabs, 0).ActualWidth <= Math.Max(165, Math.Min(240, widest)) + 0.5, $"{locale}: no tab is wider than the names need. They need {widest:0}, a tab has {Tab(tabs, 0).ActualWidth:0}.");
-            bool hidden = tabs.Template.FindName("CheckTabScroll", tabs) is ScrollViewer { ScrollableWidth: > 0.5 };
-            Same(locale + ": the menu with every tab shows when the row can't hold them", hidden.ToString(), Named<FrameworkElement>(window, "CheckTabMore").IsVisible.ToString());
+            var ranked = sizes.OrderBy(size => size.Need).ToList();
+            Expect(ranked.Zip(ranked.Skip(1), (shorter, longer) => longer.Has >= shorter.Has - 0.5).All(right => right), $"{locale}: a longer name has the wider tab. {string.Join(", ", ranked.Select(size => $"{size.Need:0} has {size.Has:0}"))}.");
+            Expect(sizes.Max(size => size.Has) > 165.5, $"{locale}: a long name gets more than the family's 165. The widest tab has {sizes.Max(size => size.Has):0}.");
+            // Four tabs need 400 at the least, and the title bar has more.
+            Expect(tabs.Template.FindName("CheckTabScroll", tabs) is ScrollViewer { ScrollableWidth: < 0.5 } && !Named<FrameworkElement>(window, "CheckTabMore").IsVisible, $"{locale}: all four tabs show.");
             Rect last = Place(window, Tab(tabs, tabs.SelectedIndex)), row = Place(window, tabs);
             Expect(last.Left >= row.Left - 0.5 && last.Right <= row.Right + 0.5, $"{locale}: the open tab shows whole. It goes from {last.Left:0} to {last.Right:0}, the row from {row.Left:0} to {row.Right:0}.");
         }
         LocaleManager.Apply(Locale.EnUS);
+        // Narrower and narrower, all four stay until each has 100, and only then does one go into the menu.
+        foreach (double width in new[] { 1100, 940, 880 })
+        {
+            window.Width = width;
+            Pump(300);
+            // Whole pixels can make the four one or two wider than the row.
+            Expect(tabs.Template.FindName("CheckTabScroll", tabs) is ScrollViewer { ScrollableWidth: < 2.5 } && !Named<FrameworkElement>(window, "CheckTabMore").IsVisible,
+                $"{width} wide: all four tabs show. They have {string.Join(", ", Enumerable.Range(0, tabs.Items.Count).Select(index => $"{Tab(tabs, index).ActualWidth:0}"))}.");
+            Expect(Place(window, Tab(tabs, 0)).Left - Place(window, Named<FrameworkElement>(window, "LogoBar")).Right >= 119, $"{width} wide: 120 of the title bar stay empty to move the window by.");
+        }
+        window.Width = usual;
+        Pump(300);
 
         double Width(string text) { var block = new TextBlock { Text = text, FontSize = 12.5 }; block.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity)); return block.DesiredSize.Width; }
     }
