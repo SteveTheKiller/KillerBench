@@ -171,6 +171,11 @@ internal static class Program
                 UpdateTrustRegressionChecks.Run();
                 return 0;
             }
+            if (args is ["--only", "update-variables"])
+            {
+                UpdateVariableChecks.Run(Path.GetTempPath());
+                return 0;
+            }
             if (args is ["--only", "updater-merge-boundaries"])
             {
                 UpdaterMergeBoundaryChecks.Run(CreateScratchDirectory());
@@ -1137,6 +1142,7 @@ internal static class Program
             GoalOptionValidationChecks.RunAsync().GetAwaiter().GetResult();
             InstallerRuntimeChecks.Run();
             UpdateHelperChecks.Run(scratch);
+            UpdateVariableChecks.Run(scratch);
             ExecutableDeploymentChecks.Run(scratch);
             PortablePublicationChecks.Run(scratch);
             InstallationOwnershipChecks.Run(scratch);

@@ -13,6 +13,7 @@
 - A repair that needs a restart, such as the memory test, is checked after Windows has started again, instead of asking for a restart forever. That includes repairs started with an older version.
 - A repair that couldn't start because the disk was full can be started again once there is room, instead of being held back as unfinished.
 - Setting a network adapter's MTU works on an adapter whose settings were never changed before, instead of failing halfway.
+- KillerBench reopens after an update on a computer that has both `HTTP_PROXY` and `http_proxy` set, instead of staying closed.
 - Names with umlauts, accents or another alphabet, such as those of devices, printers and apps, are shown as Windows has them, instead of with wrong characters. A network adapter with such a name can be checked and repaired too.
 - A check's tab still has its report after you click the area it belongs to, instead of going back to its start page.
 - The technical details of a report show the time on your clock, instead of UTC without saying so.
