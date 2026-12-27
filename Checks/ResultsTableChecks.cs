@@ -1,6 +1,7 @@
 using System.Reflection;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media;
 using System.Windows.Threading;
 using KillerBench.Engine.Workflows;
 using KillerBench.Services;
@@ -12,6 +13,36 @@ internal static class ResultsTableChecks
     private const BindingFlags Any = BindingFlags.Instance | BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public;
     private static readonly DateTimeOffset When = new(2026, 12, 23, 9, 30, 0, TimeSpan.Zero);
     private static readonly List<string> Failures = [];
+
+    /// <summary>Every word of a report that is open while Windows' high contrast comes on can be read, in a light and in a dark contrast theme.</summary>
+    private static void Contrast(MainWindow window)
+    {
+        var report = new StackPanel();
+        typeof(MainWindow).GetMethod("BuildResultsVerdict", Any)?.Invoke(window, [report, Result(
+        [
+            new("Alpha service", CheckState.Repairable, "It is stopped.", RepairKind.PrintSpooler), new("Gamma service", CheckState.Attention, "Look at it."), new("Delta service", CheckState.Unknown, "It didn't answer."),
+            new("Zeta service", CheckState.Clear, "It runs."), new("Epsilon note", CheckState.Information, "Only a note.")
+        ]), "Printing", false]);
+        // Only what is in the window follows its colors.
+        var page = (Panel)window.FindName("ReportContent");
+        page.Children.Add(report);
+        foreach (var theme in Enum.GetValues<Theme>())
+            foreach (var (name, behind, text) in new[] { ("light", Brushes.White, Brushes.Black), ("dark", Brushes.Black, Brushes.White) })
+            {
+                ThemeManager.Apply(theme);
+                KillerFamily.Accessibility.HighContrastResources.Refresh(true, behind, text, Brushes.Navy, Brushes.White);
+                try
+                {
+                    var words = report.Children.OfType<TextBlock>().Concat(report.Children.OfType<Grid>().Single(grid => grid.Tag is "ResultsTable").Children.OfType<TextBlock>()).ToArray();
+                    Expect(words.Length > 15, "The report has its words.");
+                    var lost = words.Where(word => word.Foreground is not SolidColorBrush ink || ColorContrast.Contrast(ink.Color, behind.Color) < 4.5).Select(word => word.Text + " in " + word.Foreground).ToArray();
+                    Expect(lost.Length == 0, $"{theme} under a {name} contrast theme: " + string.Join(", ", lost));
+                }
+                finally { KillerFamily.Accessibility.HighContrastResources.Refresh(false, behind, text, Brushes.Navy, Brushes.White); }
+            }
+        page.Children.Remove(report);
+        ThemeManager.Apply(Theme.Dark);
+    }
 
     internal static int Run()
     {
@@ -42,6 +73,7 @@ internal static class ResultsTableChecks
                 "Couldn't check | Eta service | Says that it is fine.",
                 "Clear | Zeta service | It runs.",
                 "Information | Epsilon note | Only a note.");
+            Contrast(window);
 
             Shows(window, "one problem that nothing here can fix", Result([new("Gamma service", CheckState.Attention, "Look at it."), new("Zeta service", CheckState.Clear, "It runs.")]),
                 "1 problem found", "KillerBench can't fix this on its own.", "Check again",

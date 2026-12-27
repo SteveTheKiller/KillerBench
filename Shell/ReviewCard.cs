@@ -46,7 +46,7 @@ public partial class MainWindow
         body.Children.Add(name);
         body.Children.Add(Body(card.About, 12, new Thickness(0), "MutedTextBrush"));
         if (card.Answer is { } answer) body.Children.Add(answer);
-        if (card.Confirmed) body.Children.Add(Body(LocalizedText.Get("Str_Review_Confirmed"), 13, new Thickness(0, 8, 0, 0), StatusBrush("StatusClearTextBrush")));
+        if (card.Confirmed) body.Children.Add(Body(LocalizedText.Get("Str_Review_Confirmed"), 13, new Thickness(0, 8, 0, 0), "StatusClearTextBrush"));
         if (card.Confirmed || card.InUse) return AreaCard(body);
 
         var actions = new WrapPanel { Margin = new Thickness(0, 10, 0, 0) };

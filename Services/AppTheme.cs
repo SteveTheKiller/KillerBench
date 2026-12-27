@@ -24,6 +24,11 @@ namespace KillerBench.Services
             ThemeManager.SetDefaults(Theme.Dark, dark: Accent.Yellow, light: Accent.Green, black: Accent.Green, se98: Accent.Green);
             ThemeManager.AppTokens = AppTokens;
             ThemeManager.AppDerivedTokens = AppDerivedTokens;
+#if WINDOWS
+            // Worked out below against the theme's pane, which Windows' high contrast replaces.
+            KillerFamily.Accessibility.HighContrastResources.Add(KillerFamily.Accessibility.ContrastColor.WindowText,
+                "StatusFixTextBrush", "StatusLookTextBrush", "StatusClearTextBrush", "StatusQuietTextBrush");
+#endif
         }
 
         // KillerBench saved 98SE as "Retro98" and its accent as "RetroAccent" before it took the

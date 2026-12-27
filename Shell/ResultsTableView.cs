@@ -40,7 +40,7 @@ public partial class MainWindow
     {
         var big = Body(words.Headline, 17, new Thickness(0, 0, 0, 2));
         big.FontWeight = FontWeights.SemiBold;
-        big.SetResourceReference(TextBlock.ForegroundProperty, StatusBrush(words.Tone));
+        big.SetResourceReference(TextBlock.ForegroundProperty, words.Tone);
         host.Children.Add(big);
         host.Children.Add(Body(words.Explain, 13, new Thickness(0, 0, 0, 2)));
         host.Children.Add(Body(LocalizedText.Format("Str_Results_Checked", title,
@@ -82,7 +82,7 @@ public partial class MainWindow
                 CheckStatus.Healthy => ("Str_Choice_CheckState_Clear", "StatusClearTextBrush"),
                 _ => ("Str_Choice_CheckState_Information", "StatusQuietTextBrush")
             };
-            var status = Cell(table, row, 0, LocalizedText.Get(state), 12, StatusBrush(brush));
+            var status = Cell(table, row, 0, LocalizedText.Get(state), 12, brush);
             status.TextWrapping = TextWrapping.NoWrap;
             status.FontWeight = FontWeights.SemiBold;
             Cell(table, row, 1, LocalizedText.Of(name(result.Title)), 12.5, "TextBrush").FontWeight = FontWeights.SemiBold;
@@ -139,10 +139,6 @@ public partial class MainWindow
     // A line may end after a hyphen, and between any two Chinese or Japanese characters.
     [System.Text.RegularExpressions.GeneratedRegex(@"[^\s\-\p{IsCJKUnifiedIdeographs}\p{IsHiragana}\p{IsKatakana}]+-?")]
     private static partial System.Text.RegularExpressions.Regex Unbroken();
-
-    // The status colors are worked out against the theme's pane. The system's high contrast replaces that pane, so there
-    // the words take its text color.
-    private static string StatusBrush(string brush) => SystemParameters.HighContrast ? "TextBrush" : brush;
 
     private static Border RowFace(Grid table, int row, string brush)
     {
