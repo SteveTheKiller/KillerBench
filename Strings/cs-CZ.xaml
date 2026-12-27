@@ -639,6 +639,7 @@
   <sys:String x:Key="Str_About_UpdateNow">Aktualizovat</sys:String>
   <sys:String x:Key="Str_About_NotNow">Teď ne</sys:String>
   <sys:String x:Key="Str_About_AlwaysCheckOnStartup">Vždy kontrolovat aktualizace při spuštění</sys:String>
+  <sys:String x:Key="Str_About_CheckFailed">Aktualizace se nepodařilo zkontrolovat</sys:String>
   <sys:String x:Key="Str_About_UpdateAvailable">K dispozici je aktualizace: {0}</sys:String>
   <sys:String x:Key="Str_About_Downloading">Stahuje se...</sys:String>
   <sys:String x:Key="Str_About_Computing">počítá se...</sys:String>

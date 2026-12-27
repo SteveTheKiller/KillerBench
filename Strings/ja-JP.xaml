@@ -639,6 +639,7 @@
   <sys:String x:Key="Str_About_UpdateNow">更新</sys:String>
   <sys:String x:Key="Str_About_NotNow">後で</sys:String>
   <sys:String x:Key="Str_About_AlwaysCheckOnStartup">起動時に常に更新を確認する</sys:String>
+  <sys:String x:Key="Str_About_CheckFailed">更新を確認できませんでした</sys:String>
   <sys:String x:Key="Str_About_UpdateAvailable">更新があります: {0}</sys:String>
   <sys:String x:Key="Str_About_Downloading">ダウンロード中...</sys:String>
   <sys:String x:Key="Str_About_Computing">計算中...</sys:String>

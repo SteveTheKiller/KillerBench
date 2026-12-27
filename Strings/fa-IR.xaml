@@ -644,6 +644,7 @@
   <sys:String x:Key="Str_About_UpdateNow">به‌روزرسانی</sys:String>
   <sys:String x:Key="Str_About_NotNow">فعلاً نه</sys:String>
   <sys:String x:Key="Str_About_AlwaysCheckOnStartup">همیشه هنگام شروع بررسی شود</sys:String>
+  <sys:String x:Key="Str_About_CheckFailed">بررسی به‌روزرسانی‌ها انجام نشد</sys:String>
   <sys:String x:Key="Str_About_UpdateAvailable">به‌روزرسانی در دسترس است: {0}</sys:String>
   <sys:String x:Key="Str_About_Downloading">در حال دانلود...</sys:String>
   <sys:String x:Key="Str_About_Computing">در حال محاسبه...</sys:String>

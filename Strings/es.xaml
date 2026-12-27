@@ -639,6 +639,7 @@
   <sys:String x:Key="Str_About_UpdateNow">Actualizar</sys:String>
   <sys:String x:Key="Str_About_NotNow">Ahora no</sys:String>
   <sys:String x:Key="Str_About_AlwaysCheckOnStartup">Buscar siempre actualizaciones al iniciar</sys:String>
+  <sys:String x:Key="Str_About_CheckFailed">No se pudieron buscar actualizaciones</sys:String>
   <sys:String x:Key="Str_About_UpdateAvailable">Actualización disponible: {0}</sys:String>
   <sys:String x:Key="Str_About_Downloading">Descargando...</sys:String>
   <sys:String x:Key="Str_About_Computing">calculando...</sys:String>

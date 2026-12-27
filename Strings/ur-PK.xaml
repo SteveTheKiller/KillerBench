@@ -644,6 +644,7 @@
   <sys:String x:Key="Str_About_UpdateNow">اپ ڈیٹ</sys:String>
   <sys:String x:Key="Str_About_NotNow">ابھی نہیں</sys:String>
   <sys:String x:Key="Str_About_AlwaysCheckOnStartup">شروع ہونے پر ہمیشہ جانچیں</sys:String>
+  <sys:String x:Key="Str_About_CheckFailed">اپ ڈیٹس چیک نہیں ہو سکیں</sys:String>
   <sys:String x:Key="Str_About_UpdateAvailable">اپ ڈیٹ دستیاب ہے: {0}</sys:String>
   <sys:String x:Key="Str_About_Downloading">ڈاؤن لوڈ ہو رہا ہے...</sys:String>
   <sys:String x:Key="Str_About_Computing">حساب ہو رہا ہے...</sys:String>

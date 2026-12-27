@@ -644,6 +644,7 @@
   <sys:String x:Key="Str_About_UpdateNow">تحديث</sys:String>
   <sys:String x:Key="Str_About_NotNow">ليس الآن</sys:String>
   <sys:String x:Key="Str_About_AlwaysCheckOnStartup">التحقق دائمًا عند بدء التشغيل</sys:String>
+  <sys:String x:Key="Str_About_CheckFailed">تعذر البحث عن تحديثات</sys:String>
   <sys:String x:Key="Str_About_UpdateAvailable">يتوفر تحديث: {0}</sys:String>
   <sys:String x:Key="Str_About_Downloading">جارٍ التنزيل...</sys:String>
   <sys:String x:Key="Str_About_Computing">جارٍ الحساب...</sys:String>

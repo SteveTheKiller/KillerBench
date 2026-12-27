@@ -644,6 +644,7 @@
   <sys:String x:Key="Str_About_UpdateNow">업데이트</sys:String>
   <sys:String x:Key="Str_About_NotNow">나중에</sys:String>
   <sys:String x:Key="Str_About_AlwaysCheckOnStartup">시작할 때 항상 확인</sys:String>
+  <sys:String x:Key="Str_About_CheckFailed">업데이트를 확인할 수 없습니다</sys:String>
   <sys:String x:Key="Str_About_UpdateAvailable">업데이트 사용 가능: {0}</sys:String>
   <sys:String x:Key="Str_About_Downloading">다운로드 중...</sys:String>
   <sys:String x:Key="Str_About_Computing">계산 중...</sys:String>

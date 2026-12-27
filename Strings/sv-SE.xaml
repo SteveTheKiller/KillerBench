@@ -644,6 +644,7 @@
   <sys:String x:Key="Str_About_UpdateNow">Uppdatera</sys:String>
   <sys:String x:Key="Str_About_NotNow">Inte nu</sys:String>
   <sys:String x:Key="Str_About_AlwaysCheckOnStartup">Sök alltid vid start</sys:String>
+  <sys:String x:Key="Str_About_CheckFailed">Det gick inte att söka efter uppdateringar</sys:String>
   <sys:String x:Key="Str_About_UpdateAvailable">Uppdatering tillgänglig: {0}</sys:String>
   <sys:String x:Key="Str_About_Downloading">Laddar ned...</sys:String>
   <sys:String x:Key="Str_About_Computing">beräknar...</sys:String>

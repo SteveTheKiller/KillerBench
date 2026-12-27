@@ -636,6 +636,7 @@
   <sys:String x:Key="Str_About_UpdateNow">Posodobi</sys:String>
   <sys:String x:Key="Str_About_NotNow">Ne zdaj</sys:String>
   <sys:String x:Key="Str_About_AlwaysCheckOnStartup">Vedno preveri ob zagonu</sys:String>
+  <sys:String x:Key="Str_About_CheckFailed">Posodobitev ni bilo mogoče preveriti</sys:String>
   <sys:String x:Key="Str_About_UpdateAvailable">Na voljo je posodobitev: {0}</sys:String>
   <sys:String x:Key="Str_About_Downloading">Prenašanje...</sys:String>
   <sys:String x:Key="Str_About_Computing">računanje...</sys:String>

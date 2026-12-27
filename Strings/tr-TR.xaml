@@ -639,6 +639,7 @@
   <sys:String x:Key="Str_About_UpdateNow">Güncelle</sys:String>
   <sys:String x:Key="Str_About_NotNow">Şimdi değil</sys:String>
   <sys:String x:Key="Str_About_AlwaysCheckOnStartup">Başlangıçta her zaman güncellemeleri denetle</sys:String>
+  <sys:String x:Key="Str_About_CheckFailed">Güncellemeler denetlenemedi</sys:String>
   <sys:String x:Key="Str_About_UpdateAvailable">Güncelleme mevcut: {0}</sys:String>
   <sys:String x:Key="Str_About_Downloading">İndiriliyor...</sys:String>
   <sys:String x:Key="Str_About_Computing">hesaplanıyor...</sys:String>

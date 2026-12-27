@@ -23,6 +23,7 @@ internal static class AboutUpdateIntegrationChecks
         try
         {
             owner.Show();
+            CheckAnswers(owner);
             var host = new Host(owner);
             var operations = new Operations { DownloadFailure = new UpdateVerificationException("missing checksum") };
             var controller = new AboutController(host, operations);
@@ -74,7 +75,7 @@ internal static class AboutUpdateIntegrationChecks
             controller.Update();
             Require(operations.Handoffs == 3 && !host.UpdateEnabled,
                 "A successful verified handoff must close the app once and keep repeated update actions disabled.");
-            Console.WriteLine("PASS: 9 real About update cases (4 verification refusals, denied launch, canceled elevation, 2 translated notices and one successful handoff).");
+            Console.WriteLine("PASS: 16 real About update cases (7 answers to the check, 4 verification refusals, denied launch, canceled elevation, 2 translated notices and one successful handoff).");
             return 0;
         }
         finally
@@ -83,6 +84,57 @@ internal static class AboutUpdateIntegrationChecks
             SynchronizationContext.SetSynchronizationContext(context);
             owner.Close();
             app.Shutdown();
+        }
+    }
+
+    // What the About card shows for each answer that GitHub can give. A check without an answer must never look like one that found nothing newer.
+    private static void CheckAnswers(Window owner)
+    {
+        const string api = "api.github.com", page = "https://github.com/SteveTheKiller/KillerBench/releases/tag/";
+        string failed = LocaleManager.Loc("Str_About_CheckFailed"), offered = string.Format(LocaleManager.Loc("Str_About_UpdateAvailable"), "v9.9.9");
+        System.Net.Http.HttpResponseMessage Refused() => new(System.Net.HttpStatusCode.Forbidden);
+        System.Net.Http.HttpResponseMessage Leads(string to) => new(System.Net.HttpStatusCode.Found) { Headers = { Location = new Uri(to) } };
+        System.Net.Http.HttpResponseMessage Release(string tag) => new(System.Net.HttpStatusCode.OK) { Content = new System.Net.Http.StringContent($$"""{"tag_name":"{{tag}}","draft":false,"prerelease":false}""") };
+        foreach (var (what, answer, shows) in new (string, Func<Uri, System.Net.Http.HttpResponseMessage>, string?)[]
+        {
+            ("no internet", _ => throw new System.Net.Http.HttpRequestException("offline"), failed),
+            ("GitHub refusing both ways", _ => Refused(), failed),
+            ("GitHub refusing, and its release page leading elsewhere", at => at.Host == api ? Refused() : Leads("https://github.com/login"), failed),
+            ("GitHub refusing, and its release page leading to a newer release", at => at.Host == api ? Refused() : Leads(page + "v9.9.9"), offered),
+            ("GitHub refusing, and its release page leading to this release", at => at.Host == api ? Refused() : Leads(page + "v" + AppInfo.Version), null),
+            ("a newer release", _ => Release("v9.9.9"), offered),
+            ("nothing newer", _ => Release("v0.0.1"), null),
+        })
+        {
+            var github = new PlayedGitHub(answer);
+            var before = UpdateService.Handler;
+            UpdateService.Handler = github;
+            try
+            {
+                var host = new Host(owner);
+                var controller = new AboutController(host);
+                controller.Show();
+                if (shows is not null) PumpUntil(() => host.UpdateVisible, what);
+                else
+                {
+                    PumpUntil(() => github.Asked > 0, what);
+                    var still = Stopwatch.StartNew();
+                    PumpUntil(() => still.ElapsedMilliseconds > 300, what);
+                }
+                Require(host.UpdateVisible == (shows is not null) && (shows is null || host.Caption.Text == shows), $"With {what}, About shows \"{(host.UpdateVisible ? host.Caption.Text : "")}\" and not \"{shows}\".");
+                Require(shows is null || host.UpdateEnabled == (shows == offered), $"With {what}, there is an update to press only when one is offered.");
+            }
+            finally { UpdateService.Handler = before; }
+        }
+    }
+
+    private sealed class PlayedGitHub(Func<Uri, System.Net.Http.HttpResponseMessage> answer) : System.Net.Http.HttpMessageHandler
+    {
+        internal volatile int Asked;
+        protected override Task<System.Net.Http.HttpResponseMessage> SendAsync(System.Net.Http.HttpRequestMessage request, CancellationToken cancel)
+        {
+            Interlocked.Increment(ref Asked);
+            return Task.FromResult(answer(request.RequestUri!));
         }
     }
 

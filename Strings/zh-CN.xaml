@@ -639,6 +639,7 @@
   <sys:String x:Key="Str_About_UpdateNow">更新</sys:String>
   <sys:String x:Key="Str_About_NotNow">以后再说</sys:String>
   <sys:String x:Key="Str_About_AlwaysCheckOnStartup">启动时始终检查更新</sys:String>
+  <sys:String x:Key="Str_About_CheckFailed">无法检查更新</sys:String>
   <sys:String x:Key="Str_About_UpdateAvailable">有可用更新：{0}</sys:String>
   <sys:String x:Key="Str_About_Downloading">正在下载...</sys:String>
   <sys:String x:Key="Str_About_Computing">正在计算...</sys:String>

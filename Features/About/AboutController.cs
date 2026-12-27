@@ -129,12 +129,11 @@ namespace KillerBench.Features.About
             SkipStartupCheck(ref skip);
             if (_startupCheckStarted || skip || !StartupCheckEnabled) return;
             _startupCheckStarted = true;
-            var tag = await _updates.CheckAsync(AppInfo.AssemblyVersion);
+            string? tag;
+            try { tag = await _updates.CheckAsync(AppInfo.AssemblyVersion); }
+            catch { return; }   // Nobody asked, so a failed check says nothing here. The About card does.
             if (tag is null || _updating) return;
-
-            _updateTag          = tag;
-            _host.UpdateText    = string.Format(_host.Loc("Str_About_UpdateAvailable"), tag);
-            _host.UpdateVisible = true;
+            Offer(tag);
 
             // Never stack the prompt on a dialog the user already has open.
             if (!_host.Window.IsVisible || _host.Window.OwnedWindows.Count > 0) return;
@@ -167,7 +166,8 @@ namespace KillerBench.Features.About
             _host.Publisher    = _host.Loc("Str_About_Computing");
             _host.Thumbprint   = _host.Loc("Str_About_Computing");
             _host.Sha256       = _host.Loc("Str_About_Computing");
-            _host.UpdateVisible = false;
+            // An update that is on offer, or on its way, stays on the card while it is checked again.
+            _host.UpdateVisible = _updating || _updateTag is not null;
             _host.StartupUpdateCheck = StartupCheckEnabled;
             if (_host is IAboutStartup startup)
                 startup.StartWithWindows = KillerFamily.Deployment.StartupRegistration.IsEnabled(AppInfo.DisplayName);
@@ -226,14 +226,32 @@ namespace KillerBench.Features.About
         /// <summary>Opens the release page for the running version.</summary>
         internal void OpenReleaseNotes() => WebLink.Open(UpdateService.ReleaseUrl(AppInfo.Version));
 
-        /// <summary>Shows the update button if a newer release exists. Silent when offline.</summary>
+        /// <summary>Shows the update button if a newer release exists, or says that the check failed: an empty card
+        /// would read as up to date.</summary>
         private async void CheckForUpdate()
         {
-            var tag = await _updates.CheckAsync(AppInfo.AssemblyVersion);
+            string? tag;
+            try { tag = await _updates.CheckAsync(AppInfo.AssemblyVersion); }
+            catch
+            {
+                // An update that an earlier check found can still be installed.
+                if (_updating || _updateTag is not null) return;
+                _host.UpdateText    = _host.Loc("Str_About_CheckFailed");
+                _host.UpdateEnabled = false;
+                _host.UpdateVisible = true;
+                return;
+            }
             if (tag is null || _updating) return;
+            Offer(tag);
+        }
 
+        /// <summary>The update button, ready to be pressed for <paramref name="tag"/>.</summary>
+        private void Offer(string tag)
+        {
             _updateTag          = tag;
-            _host.UpdateText    = string.Format(_host.Loc("Str_About_UpdateAvailable"), tag);
+            _updating           = false;
+            _host.UpdateEnabled = true;
+            _host.UpdateText   = string.Format(_host.Loc("Str_About_UpdateAvailable"), tag);
             _host.UpdateVisible = true;
         }
 
