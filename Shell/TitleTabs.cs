@@ -82,7 +82,7 @@ public partial class MainWindow
 
     private double TabEnds => 2 * (Classic ? classicEnd : Controls.TabShade.Reach);
 
-    // 98SE's tabs are drawn in whole pixels (RetroTabFace), so at 150% a line is two of them and at 70% still one. This is how many units that is, and
+    // 98SE's tabs are drawn in whole pixels (TabSurfaceBorder), so at 150% a line is two of them and at 70% still one. This is how many units that is, and
     // never less than one. The open tab is two of them wider than its place on each side, and at an uneven size it starts between two pixels, which takes
     // one more. With less room than that the row cuts off the tab's right edge, and its corner looks square.
     private double classicLine = 1, classicEnd = Fit.ClassicOverhang;

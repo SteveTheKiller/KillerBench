@@ -78,6 +78,8 @@ namespace KillerBench.Services
             d["CheckTabFaceVisibility"] = theme == Theme.SE98 ? Visibility.Collapsed : Visibility.Visible;
             // Windows 98's closed tabs are the window's plain gray, never a darker one.
             if (theme == Theme.SE98) d["TabInactiveBrush"] = Frozen(Color.FromRgb(0xC0, 0xC0, 0xC0));
+            // Every other theme shows the title bar behind a closed tab.
+            d["CheckTabClosedBrush"] = theme == Theme.SE98 ? d["TabInactiveBrush"] : Brushes.Transparent;
             // A page's title, the glyph beside it, its headings, and words on the pane that mark something. Trash Polka's own red is hard to read
             // on its ink, so they are lighter there.
             if (theme == Theme.TrashPolka && accent == Accent.Red) d["PageHeadingBrush"] = Frozen(Color.FromRgb(0xFF, 0x5A, 0x63));

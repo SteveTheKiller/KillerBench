@@ -166,10 +166,10 @@
               <Grid x:Name="TabSpot" Background="Transparent" MinHeight="{DynamicResource CheckTabHeight}">
                 <!-- The family's tab (KillerUI). The open one wears the page's face, ink and grain, casts the page's shadow, and its foot curves out
                      onto the page's top line. A closed one shows only its divider. -->
-                <icons:TabSurfaceBorder x:Name="TabFace" Visibility="{DynamicResource CheckTabFaceVisibility}" CornerRadius="0" BorderThickness="0,0,1,0" SnapsToDevicePixels="True" UseLayoutRounding="True"
-                        MenuBackground="Transparent" ContentBackground="{DynamicResource ContentPaneBrush}" InkBrushKey="ContentPaneBrush"
+                <icons:TabSurfaceBorder x:Name="TabFace" RetroTopEdges="{DynamicResource TabRetroTopEdges}" CornerRadius="0" BorderThickness="0,0,1,0" SnapsToDevicePixels="True" UseLayoutRounding="True"
+                        MenuBackground="{DynamicResource CheckTabClosedBrush}" ContentBackground="{DynamicResource ContentPaneBrush}" InkBrushKey="ContentPaneBrush"
                         FootEdge="{Binding Tag, RelativeSource={RelativeSource AncestorType=ListBox}}" DividerBrush="{DynamicResource PaneBorderBrush}" BorderBrush="{DynamicResource TabDividerFadeBrush}">
-                  <Grid IsHitTestVisible="False">
+                  <Grid IsHitTestVisible="False" Visibility="{DynamicResource CheckTabFaceVisibility}">
                     <Grid Margin="{Binding FaceBleed, ElementName=TabFace}">
                       <Border x:Name="TabInk" Visibility="Collapsed" icons:ThemeMotif.Part="Window" icons:ThemeMotif.BaseBrush="ContentPaneBrush"/>
                       <Border x:Name="TabGrain" Visibility="Collapsed" CornerRadius="{Binding CornerRadius, ElementName=TabFace}" Background="{DynamicResource GrainTileBrush}" Opacity="{DynamicResource GrainOpacity}"/>
@@ -179,8 +179,6 @@
                     </Border>
                   </Grid>
                 </icons:TabSurfaceBorder>
-                <!-- 98SE's. -->
-                <icons:RetroTabFace x:Name="TabClassic" Visibility="{DynamicResource RetroTabJoinVisibility}" Page="{Binding Tag, RelativeSource={RelativeSource AncestorType=ListBox}}"/>
                 <DockPanel Margin="10,0,6,1" VerticalAlignment="Center">
                   <Button x:Name="CheckTabClose" DockPanel.Dock="Right" Style="{StaticResource CheckTabCloseButton}" Click="OnCheckTabClose"
                           ToolTip="{DynamicResource Str_Content_Close}" AutomationProperties.Name="{Binding CloseName}"/>
@@ -211,7 +209,6 @@
                 <Trigger Property="IsSelected" Value="True">
                   <!-- Over both its neighbors, so its shadow and its 98SE edges are whole on both sides. -->
                   <Setter Property="Panel.ZIndex" Value="1"/>
-                  <Setter TargetName="TabClassic" Property="IsOpen" Value="True"/>
                   <Setter TargetName="TabMark" Property="Visibility" Value="Visible"/>
                   <Setter TargetName="TabInk" Property="Visibility" Value="Visible"/>
                   <Setter TargetName="TabLine" Property="Visibility" Value="Visible"/>
