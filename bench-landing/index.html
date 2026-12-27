@@ -144,6 +144,7 @@ html[data-theme="light"] .blurb h3, html[data-theme="light"] .feature-card h3 { 
 </style>
 <link rel="stylesheet" href="landing-tabs.css?v=11">
 <link rel="stylesheet" href="sums.css?v=7">
+<link rel="stylesheet" href="killersetup.css?v=1">
 </head>
 <body class="kp-tabbed" data-tabs="home">
 
@@ -225,11 +226,12 @@ html[data-theme="light"] .blurb h3, html[data-theme="light"] .feature-card h3 { 
 <div class="hero2-copy">
 <p class="tagline" data-i18n="tagline">A free workbench that finds out what is wrong with a Windows or Linux computer and repairs it. KillerBench checks first, shows what it found, and changes only what you confirm.</p>
 <div class="cta-row">
-<a href="https://killerbench.net/download" class="download-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 3h2v10l3-3 1.4 1.4L12 16.8l-5.4-5.4L8 10l3 3V3zM4 17h2v3h12v-3h2v5H4z"/></svg><span data-i18n="cta_install">Download installer</span></a>
+<a href="https://github.com/SteveTheKiller/KillerSetup/releases/latest/download/KillerSetup-KillerBench.exe" class="download-btn kset-get"><img src="brand/killersetup.png" alt="" width="40" height="40"><span><b data-i18n="kset_get">Download KillerSetup</b><small data-i18n="kset_for">For Windows, with KillerBench selected</small></span></a>
 <a href="https://github.com/SteveTheKiller/KillerBench/releases/latest/download/KillerBench-Portable.exe" class="download-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 3h2v10l3-3 1.4 1.4L12 16.8l-5.4-5.4L8 10l3 3V3zM4 17h2v3h12v-3h2v5H4z"/></svg><span data-i18n="cta_portable">Download portable</span></a>
 <a href="https://github.com/SteveTheKiller/KillerBench/releases/latest/download/killerbench-cli.exe" class="download-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 3h2v10l3-3 1.4 1.4L12 16.8l-5.4-5.4L8 10l3 3V3zM4 17h2v3h12v-3h2v5H4z"/></svg><span data-i18n="cta_cli">Download CLI</span></a>
-<a href="#grp-3" class="gh-btn" id="linuxGet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4h2v7h3l-4 5-4-5h3V4zM5 18h14v2H5z"/></svg><span data-i18n="lin_get">Get it for Linux</span></a>
+<a href="#grp-3" class="gh-btn kset-linux"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4h2v7h3l-4 5-4-5h3V4zM5 18h14v2H5z"/></svg><span data-i18n="kset_linux">KillerSetup for Linux</span></a>
 </div>
+<p class="kset-only"><span data-i18n="kset_only">Only KillerBench, without KillerSetup</span><a href="https://github.com/SteveTheKiller/KillerBench/releases/latest/download/KillerBench.exe"><bdi dir="ltr">KillerBench.exe</bdi></a><a href="https://github.com/SteveTheKiller/KillerBench/releases/latest/download/KillerBench-x86_64.AppImage"><bdi dir="ltr">AppImage</bdi></a><a href="https://github.com/SteveTheKiller/KillerBench/releases/latest/download/KillerBench-linux-amd64.deb"><bdi dir="ltr">.deb</bdi></a><a href="https://github.com/SteveTheKiller/KillerBench/releases/latest/download/KillerBench-linux-x86_64.rpm"><bdi dir="ltr">.rpm</bdi></a><a href="https://github.com/SteveTheKiller/KillerBench/releases/latest/download/KillerBench-linux-x86_64.tar.gz"><bdi dir="ltr">.tar.gz</bdi></a></p>
 <div class="package-commands">
 <img class="terminal-icon" src="brand/killerterminal.png" alt="KillerTerminal" width="56" height="56">
 <pre><code><span class="manager">choco</span> <span class="verb">install</span> killerbench</code></pre>
@@ -282,10 +284,17 @@ html[data-theme="light"] .blurb h3, html[data-theme="light"] .feature-card h3 { 
 <div class="tabpanel" data-panel="3" id="grp-3" role="tabpanel" aria-labelledby="grp-tab-3">
 <div class="lin">
 <div>
-<h3 data-i18n="lin_dl_t">Download</h3>
+<h3>KillerSetup</h3>
+<p class="lin-lead kset-lead" data-i18n="kset_lead">KillerSetup adds the Killer Tools repository, installs the apps you pick, and your system keeps them up to date.</p>
 <div class="lin-dl">
-<a class="lin-pkg main" href="https://github.com/SteveTheKiller/KillerBench/releases/latest/download/KillerBench-linux-amd64.deb"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4h2v7h3l-4 5-4-5h3V4zM5 18h14v2H5z"/></svg><b><bdi dir="ltr">.deb</bdi></b><span>Ubuntu, Debian</span></a>
-<a class="lin-pkg main" href="https://github.com/SteveTheKiller/KillerBench/releases/latest/download/KillerBench-linux-x86_64.rpm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4h2v7h3l-4 5-4-5h3V4zM5 18h14v2H5z"/></svg><b><bdi dir="ltr">.rpm</bdi></b><span>Fedora, openSUSE Leap 16</span></a>
+<a class="lin-pkg main" href="https://github.com/SteveTheKiller/KillerSetup/releases/latest/download/KillerSetup-linux-amd64.deb"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4h2v7h3l-4 5-4-5h3V4zM5 18h14v2H5z"/></svg><b><bdi dir="ltr">.deb</bdi></b><span>Ubuntu, Debian</span></a>
+<a class="lin-pkg main" href="https://github.com/SteveTheKiller/KillerSetup/releases/latest/download/KillerSetup-linux-x86_64.rpm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4h2v7h3l-4 5-4-5h3V4zM5 18h14v2H5z"/></svg><b><bdi dir="ltr">.rpm</bdi></b><span>Fedora, openSUSE Leap 16</span></a>
+<a class="lin-pkg main" href="https://github.com/SteveTheKiller/KillerSetup/releases/latest/download/KillerSetup-x86_64.AppImage"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4h2v7h3l-4 5-4-5h3V4zM5 18h14v2H5z"/></svg><b><bdi dir="ltr">AppImage</bdi></b><span data-i18n="lin_any">Any distribution</span></a>
+</div>
+<h4 class="kset-sub" data-i18n="kset_sub">Only KillerBench</h4>
+<div class="lin-dl">
+<a class="lin-pkg" href="https://github.com/SteveTheKiller/KillerBench/releases/latest/download/KillerBench-linux-amd64.deb"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4h2v7h3l-4 5-4-5h3V4zM5 18h14v2H5z"/></svg><b><bdi dir="ltr">.deb</bdi></b><span>Ubuntu, Debian</span></a>
+<a class="lin-pkg" href="https://github.com/SteveTheKiller/KillerBench/releases/latest/download/KillerBench-linux-x86_64.rpm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4h2v7h3l-4 5-4-5h3V4zM5 18h14v2H5z"/></svg><b><bdi dir="ltr">.rpm</bdi></b><span>Fedora, openSUSE Leap 16</span></a>
 <a class="lin-pkg" href="https://github.com/SteveTheKiller/KillerBench/releases/latest/download/KillerBench-x86_64.AppImage"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4h2v7h3l-4 5-4-5h3V4zM5 18h14v2H5z"/></svg><b><bdi dir="ltr">AppImage</bdi></b><span data-i18n="lin_any">Any distribution</span></a>
 <a class="lin-pkg" href="https://github.com/SteveTheKiller/KillerBench/releases/latest/download/KillerBench-linux-x86_64.tar.gz"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4h2v7h3l-4 5-4-5h3V4zM5 18h14v2H5z"/></svg><b><bdi dir="ltr">.tar.gz</bdi></b><span data-i18n="lin_any">Any distribution</span></a>
 </div>
@@ -417,6 +426,7 @@ html[data-theme="light"] .blurb h3, html[data-theme="light"] .feature-card h3 { 
 <script src="kb-i18n-shots.js?v=2"></script>
 <script src="kb-i18n-window.js?v=2"></script>
 <script src="kb-i18n-linux.js?v=1"></script>
+<script src="killersetup.js?v=1" data-app="KillerBench"></script>
 <script src="trash-polka.js?v=2"></script>
 <script src="kb.js?v=9"></script>
 <script src="sums.js?v=1"></script>
@@ -526,11 +536,6 @@ html[data-theme="light"] .blurb h3, html[data-theme="light"] .feature-card h3 { 
       copyBtn.textContent = '✓';
       setTimeout(function () { copyBtn.textContent = label; }, 1200);
     });
-  });
-  document.getElementById('linuxGet').addEventListener('click', function (e) {
-    e.preventDefault();
-    document.getElementById('grp-tab-3').click();
-    document.getElementById('features-title').scrollIntoView({ behavior: 'smooth' });
   });
 })();
 </script>
