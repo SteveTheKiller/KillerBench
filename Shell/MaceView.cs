@@ -99,7 +99,8 @@ public partial class MainWindow
             Controls.LocalizedText.Get("Str_Ui_RemovePackageConfirm"),
             selected.Identity + "\n\n" + Controls.LocalizedText.Get("Str_Ui_RemovePackageDetail"),
             Controls.LocalizedText.Get("Str_Mace_RemovePackage")) { Owner = this };
-        confirmation.Destructive();
+        // KillerBench can't bring a removed package back.
+        confirmation.DefaultToCancel();
         confirmation.ShowDialog();
         if (!confirmation.Confirmed) return;
         macePackageRemovalRequested = true;
