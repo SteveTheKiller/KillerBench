@@ -102,10 +102,12 @@ public partial class MainWindow
             button.Click += (_, _) => OnReviewRepairOptions(home.Kind);
             yield return button;
         }
-        Button[] pages = [.. RepairButtons(report.Scan.Checks.SelectMany(row => row.Repairs), "PrimaryButton"), .. RepairButtons(report.Offers, "OutlineButton")];
+        Button[] fixes = [.. RepairButtons(report.Scan.Checks.SelectMany(row => row.Repairs), "PrimaryButton")];
+        bool filled = homes.Length + fixes.Length > 0;
+        Button[] pages = [.. fixes, .. RepairButtons(report.Offers, filled ? "SurfaceButton" : "OutlineButton")];
         foreach (var page in pages) yield return page;
         if (homes.Length + pages.Length == 0 && !report.Stopped && ProblemToolButton(problem) is { } open) yield return open;
-        var again = ResultsButton(LocalizedText.Get("Str_Results_CheckAgain"), "OutlineButton");
+        var again = CheckAgainButton(filled);
         again.Click += async (_, _) =>
         {
             if (readCancellation is not null || workflowOutputActive) return;

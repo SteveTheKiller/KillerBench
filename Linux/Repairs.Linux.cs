@@ -220,6 +220,7 @@ public partial class MainWindow
             actions.Children.Add(fix);
             BuildRepairConfirm(confirm, actions, run);
         }
+        bool filled = actions.Children.Count > 0 || run.IsOpen;
         // Also where already the look needs the part that isn't installed.
         if (newest && run.End is RepairEnd.Ready or RepairEnd.Unknown && NoWay(run.Repair)?.Install is { } command) actions.Children.Add(CopyButton(command));
         // Nobody knows how it ended, so it doesn't run again before a person has looked at its record.
@@ -229,7 +230,7 @@ public partial class MainWindow
             records.Click += (_, _) => { if (Idle) WorkspaceNavigation.SelectedIndex = 2; };
             actions.Children.Add(records);
         }
-        var again = ResultsButton(LocalizedText.Get("Str_Results_CheckAgain"), "OutlineButton");
+        var again = CheckAgainButton(filled);
         again.Click += async (_, _) =>
         {
             if (!MayRun()) return;

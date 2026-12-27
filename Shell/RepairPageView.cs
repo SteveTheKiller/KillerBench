@@ -120,7 +120,7 @@ public partial class MainWindow
             records.Click += (_, _) => SelectPage("History");
             actions.Children.Add(records);
         }
-        var again = ResultsButton(LocalizedText.Get("Str_Results_CheckAgain"), "OutlineButton");
+        var again = CheckAgainButton(besideFilled: actions.Children.Count > 0);
         again.Click += async (_, _) => await RunRepairFromReportAsync(look);
         actions.Children.Add(again);
     }

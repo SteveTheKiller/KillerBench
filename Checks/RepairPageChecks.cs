@@ -84,6 +84,7 @@ internal static class RepairPageChecks
     {
         ClickReport(window, "Fix it");
         Same("buttons", "Fix now, Cancel", Buttons(window));
+        Same("Cancel beside a filled button", "SurfaceButton", StyleOf(window, "Cancel"));
         var choices = Choices(window);
         Same("which one", "Disk 2, partition 1; Disk 3, partition 2", string.Join("; ", choices[0].Items.Cast<object>().Select(item => item.ToString())));
         Expect(Find<TextBlock>(choices[0]).Any(text => text.IsVisible && text.Text == "Disk 2, partition 1"), "The closed list shows the name: " + string.Join("|", Find<TextBlock>(choices[0]).Select(text => text.Text)));
@@ -95,7 +96,14 @@ internal static class RepairPageChecks
         Expect(card.Contains("14.9 GB, exFAT, no drive letter.", StringComparison.Ordinal) && card.Contains("it never takes a letter that is in use.",StringComparison.Ordinal), "It says what was picked and what will change.");
         ClickReport(window, "Cancel");
         Same("Cancel goes back", "Fix it, Check again", Buttons(window));
+        Same("Check again beside a filled button", "SurfaceButton", StyleOf(window, "Check again"));
         Expect(desk.Changed.Count == 0, "And changes nothing.");
+    }
+
+    private static string StyleOf(MainWindow window, string text)
+    {
+        var button = Find<Button>(Named<FrameworkElement>(window, "ReportContent")).Single(button => button.IsVisible && button.Content as string == text);
+        return new[] { "PrimaryButton", "SurfaceButton", "OutlineButton" }.FirstOrDefault(name => ReferenceEquals(button.Style, window.FindResource(name))) ?? "none";
     }
 
     private static void FixesThatOne(MainWindow window, FakeDesk desk)

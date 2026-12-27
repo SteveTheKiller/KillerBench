@@ -32,11 +32,15 @@ public partial class MainWindow
         return button;
     }
 
+    /// <summary>Check again is gray beside a filled button, like every second choice. Where none stands, it is the main one and keeps its outline.</summary>
+    private static Button CheckAgainButton(bool besideFilled) =>
+        ResultsButton(LocalizedText.Get("Str_Results_CheckAgain"), besideFilled ? "SurfaceButton" : "OutlineButton");
+
     /// <summary>The end of a question that is asked in place: the button that does it, and Cancel, which brings back the actions.</summary>
     private static void AddConfirmButtons(StackPanel confirm, WrapPanel actions, StackPanel body, Button now)
     {
         now.Margin = new Thickness(0, 0, 8, 0);
-        var cancel = ResultsButton(LocalizedText.Get("Str_Results_Cancel"), "OutlineButton");
+        var cancel = ResultsButton(LocalizedText.Get("Str_Results_Cancel"), "SurfaceButton");
         cancel.Click += (_, _) =>
         {
             confirm.Visibility = Visibility.Collapsed;

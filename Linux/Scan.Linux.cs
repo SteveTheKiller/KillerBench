@@ -282,7 +282,7 @@ public partial class MainWindow
             host.Children.Add(BuildResultsTable(report.Table.Rows, name => name, detail => detail, offer: row => Offers(report, row, run.IsOpen ? run.Repair : null)));
             return;
         }
-        var again = ResultsButton(LocalizedText.Get("Str_Results_CheckAgain"), "OutlineButton");
+        var again = CheckAgainButton(besideFilled: false);
         again.Margin = new Thickness(0, 0, 8, 6);
         again.Click += async (_, _) =>
         {

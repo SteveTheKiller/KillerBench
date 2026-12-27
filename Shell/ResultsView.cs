@@ -51,7 +51,7 @@ public partial class MainWindow
         }
         if (live)
         {
-            var again = ResultsButton(LocalizedText.Get("Str_Results_CheckAgain"), "OutlineButton");
+            var again = CheckAgainButton(besideFilled: canFix);
             again.Click += async (_, _) => await RunFromReportAsync(result, autoRepair: false);
             actions.Children.Add(again);
         }
