@@ -112,7 +112,7 @@
   <Border IsHitTestVisible="False" Margin="{DynamicResource WindowFrameMargin}" BorderBrush="{DynamicResource WindowFrameBrush}" BorderThickness="{DynamicResource WindowFrameThickness}"/>
   <Border IsHitTestVisible="False" Margin="{DynamicResource FrameInnerMargin}" BorderBrush="{DynamicResource FrameInnerLightBrush}" BorderThickness="{DynamicResource FrameInnerLightThickness}"/>
   <Border IsHitTestVisible="False" Margin="{DynamicResource FrameInnerMargin}" BorderBrush="{DynamicResource FrameInnerDarkBrush}" BorderThickness="{DynamicResource FrameInnerDarkThickness}"/>
-  <Grid x:Name="RootGrid" Margin="{DynamicResource WindowFramePadding}">
+  <Grid x:Name="RootGrid" Opacity="0" Margin="{DynamicResource WindowFramePadding}">
     <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="24"/></Grid.RowDefinitions>
     <Border x:Name="WorkspaceGrain" Grid.Row="1" Background="{DynamicResource GrainTileBrush}" Opacity="{DynamicResource GrainOpacity}" IsHitTestVisible="False"/>
     <!-- The title bar's fill lies under the page and its content over it, so the shadow of the page and its tabs falls onto the bar. -->

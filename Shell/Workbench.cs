@@ -130,7 +130,7 @@ public partial class MainWindow
         ActivityPanel.Visibility = open || Anim.Enabled ? Visibility.Visible : Visibility.Collapsed;
         activityLeaving = !open && Anim.Enabled;
         ActivityButton.Tag = open ? "on" : null;
-        RefreshSidebarWidth();
+        FitRailSpacer();
         ActivityPanel.ClipToBounds = Anim.Enabled;   // what doesn't fit yet stays inside while it moves
         if (!Anim.Enabled) return;
         var fold = new DoubleAnimation(from, open ? ActivityHeight : 0, Anim.Length(Anim.FoldMs)) { EasingFunction = Anim.FoldEase, FillBehavior = FillBehavior.Stop };
@@ -140,6 +140,7 @@ public partial class MainWindow
             ActivityPanel.ClipToBounds = false;
             if (!open) ActivityPanel.Visibility = Visibility.Collapsed;
             activityLeaving = false;
+            FitRailSpacer();
         };
         ActivityPanel.BeginAnimation(HeightProperty, fold);
     }

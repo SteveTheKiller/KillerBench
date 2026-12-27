@@ -321,6 +321,8 @@ internal static class Program
             if (args is ["--only", "power-reader"]) { PowerReaderChecks.RunAsync().GetAwaiter().GetResult(); return 0; }
             if (args is ["--isolated-rail-menu-clicks"])return RailMenuClickChecks.Run();
             if (args is ["--only", "rail-menu-clicks"]) return IsolatedDesktop.Run("--isolated-rail-menu-clicks");
+            if (args is ["--isolated-animations"]) return AnimationChecks.Run();
+            if (args is ["--only", "animations"]) return IsolatedDesktop.Run("--isolated-animations");
             if (args is ["--isolated-machine-picture-direction"])return MachinePictureDirectionChecks.Run();
             if (args is ["--only", "machine-picture-direction"]) return IsolatedDesktop.Run("--isolated-machine-picture-direction");
             if (args is ["--isolated-wheel-scroll"]) return WheelScrollChecks.Run();

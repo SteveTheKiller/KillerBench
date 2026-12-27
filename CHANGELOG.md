@@ -8,16 +8,17 @@
 
 - Start check on Declutter Windows runs its review, instead of closing KillerBench with an error. Its three power changes say what will be different and wait for your yes, and those for the timers and hibernation no longer stop with an error, here and on the command line.
 - A report can be saved as a web page in the Trash Polka theme, instead of closing KillerBench.
-- A check that was stopped before its end no longer says that everything checked out, and its area on Home isn't shown as clear. The percentage on Home counts everything it didn't get to, instead of one check for all of it. When it had already found something, the report says that the rest wasn't checked. A check that only gives information says that nothing needs fixing, without counting 0 passed checks.
+- A check that was stopped before its end says that the rest wasn't checked, instead of that everything checked out. Home doesn't show its area as clear, and counts everything it didn't get to.
+- A check that only gives information says that nothing needs fixing, without counting 0 passed checks.
 - A repair that needs a restart, such as the memory test, is checked after Windows has started again, instead of asking for a restart forever. That includes repairs started with an older version.
 - A repair that couldn't start because the disk was full can be started again once there is room, instead of being held back as unfinished.
 - Setting a network adapter's MTU works on an adapter whose settings were never changed before, instead of failing halfway.
 - Names with umlauts, accents or another alphabet, such as those of devices, printers and apps, are shown as Windows has them, instead of with wrong characters. A network adapter with such a name can be checked and repaired too.
 - A check's tab still has its report after you click the area it belongs to, instead of going back to its start page.
 - The technical details of a report show the time on your clock, instead of UTC without saying so.
-- A screen reader speaks the messages at the bottom of the window, such as how a check ended. It also says which page is open in the sidebar, instead of calling Diagnostics selected on Home and History. On Linux, it names each control as you move to it with the keyboard, and the arrow keys walk the language and theme menus from the first press.
+- A screen reader speaks the messages at the bottom of the window, such as how a check ended. It also says which page is open in the sidebar, instead of calling Diagnostics selected on Home and History.
 - A fast spin of the mouse wheel scrolls pages and dialogs the whole way, instead of losing turns while KillerBench is busy, and each turn moves them further.
-- Words typed in the title bar's search box stand beside its icon and are no longer cut off, and its hint can be read to the end in every language. When many tabs need the room, the box folds to its icon until you click it. The list of results no longer opens by itself when you change the language.
+- Words typed in the title bar's search box stand beside its icon and are no longer cut off, and its hint can be read to the end in every language. The list of results no longer opens by itself when you change the language.
 - Pictures show their thumbnails in the file dialog's icon view again, instead of a plain icon. They are sharp on scaled displays, phone photos stand upright, and a picture that is only online isn't downloaded just to show it.
 - On Windows, the file dialog lists your pinned folders and drives as soon as it opens. One slow network drive kept the list empty for 8 seconds and then left most of it out.
 - Closing KillerBench in the Trash Polka theme also ends the copy of it that draws the theme's pictures, instead of leaving it running without a window until it's done.
@@ -29,7 +30,8 @@
 - Chinese, Japanese and Korean characters in titles and headings match the size of the Latin letters beside them, and a key such as Ctrl+Shift+Plus stays on one line in the F1 shortcuts.
 - Gray buttons such as Cancel stand out from the pane, card or window behind them, and every button changes under the mouse, in every theme. In most themes, gray buttons had the same color as the pane they were on, and some buttons hardly changed.
 - History has the clock from its tab beside its heading, instead of the picture for Diagnostics.
-- The window has the raised frame of Windows 98 in the 98SE theme, as the dialogs have, instead of ending without an edge. The page's shadow falls on the footer, instead of stopping at its edge. In Trash Polka, the footer and the buttons keep their part of the picture when the window is resized or a page scrolls.
+- The window has the raised frame of Windows 98 in the 98SE theme, as the dialogs have, instead of ending without an edge.
+- The page's shadow falls on the footer, instead of stopping at its edge. In Trash Polka, the footer and the buttons keep their part of the picture when the window is resized or a page scrolls.
 
 ### Changed
 
@@ -37,7 +39,10 @@
 - Checks, repairs, Windows services, option tips and saved reports are in the language of the window, and the search finds checks and repairs by those words too. What a check finds on Windows is still written in English.
 - Every page uses its whole pane, instead of leaving most of it empty. A check says what it looks at and what it can fix, an area says what each of its checks is for, and checks, problems, repairs, reports and History lead on to what fits.
 - A check's name is the heading of its page, with its area under it, instead of the area's name on every page.
-- Home, the areas and History are tabs down the left, and the open one runs into its page, instead of a filled button. The tabs of open checks moved into the title bar, which leaves more room for the page. Each has the icon of its area and grows for a long name, and the ones that don't fit are in a menu. In 98SE they are raised gray tabs like Windows 98's. On Linux, a right-click on the title bar can put them back into a row of their own. The activity log opens beside the app buttons, under the tabs.
+- Home, the areas and History are tabs down the left, and the open one runs into its page, instead of a filled button. The activity log opens beside the app buttons, under the tabs.
+- The tabs of open checks moved into the title bar, which leaves more room for the page. Each has the icon of its area and grows for a long name, and the ones that don't fit are in a menu.
+- When many tabs need the room, the search box folds to its icon until you click it. On Linux, a right-click on the title bar can put the tabs back into a row of their own.
+- In the 98SE theme, tabs are raised and gray like Windows 98's.
 - The file dialog shows Killer icons for folders, drives and common file types, drawn in pixels in the 98SE theme. A switch in the theme menu brings back your system's own.
 - The Session sources card has four tiles in two rows. Workflows and Repairs are gone, because all they did was close the report, and so is the pencil that rearranged the tiles.
 - Right-clicking a text box opens the same kind of card as the other menus, with Undo and Redo on it.
@@ -49,7 +54,8 @@
 ### Added
 
 - KillerBench for Linux, with the same window and a command line. 48 checks look at packages, services, disks, startup, the network, devices, browser extensions and signing in, 24 everyday problems can be searched for, and 25 repairs show what they will change before you confirm them.
-- On Linux it comes as a .deb, an .rpm, an AppImage and a .tar.gz, for 64-bit PCs. Repairs that need an administrator ask for your password and come with the .deb and the .rpm. A repair is offered on the systems it was tested on, and everywhere else KillerBench shows the command.
+- On Linux it comes as a .deb, an .rpm, an AppImage and a .tar.gz, for 64-bit PCs. Repairs that need an administrator ask for your password and come with the .deb and the .rpm.
+- On Linux, a repair is offered on the systems it was tested on, and everywhere else KillerBench shows the command.
 - On Linux, KillerBench checks for a new release as on Windows. The AppImage updates itself, taking only releases signed with the Killer Tools package key, a .deb or .rpm gives the command that updates it, and the .tar.gz opens the release page.
 - On Linux, finished checks stay in History after you close KillerBench. It keeps the newest 50 on your computer, and an old one shows the day it ran and says that nothing was checked again.
 - On Linux, log files can be opened from History, with Ctrl+O or by dropping them on the window: text logs, packed .gz logs and saved system logs. KillerBench points out the trouble it knows, with the line where it stands, and shows the log's own lines beside it.

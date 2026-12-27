@@ -28,6 +28,7 @@ public partial class MainWindow
         // A theme's picture runs from the page into its open tab, and is repainted for a new size but not for a new
         // place. The tabs move without changing size when the sidebar's height changes or the areas scroll.
         LeftPanel.SizeChanged += (_, _) => RepaintMovedTabs();
+        ActivityPanel.SizeChanged += (_, _) => FitRailSpacer();
         CategoryList.AddHandler(ScrollViewer.ScrollChangedEvent, new ScrollChangedEventHandler((_, e) => { if (e.VerticalChange != 0) RepaintMovedTabs(); }));
         RefreshSidebarWidth();
         RefreshSidebarSelection();
@@ -126,11 +127,19 @@ public partial class MainWindow
                 : compact ? new Thickness(0, 0, 0, 12) : new Thickness(0, 0, 14, 0);
         // One less on the right, or the buttons hold the column wider than 98SE's side tabs, which reach two lines into the page.
         SidebarRail.Margin = compact ? new Thickness(17, 0, -1, 4) : new Thickness(10, 0, -1, 10);
-        // The spacer keeps the tabs clear of the rail: one 32px step per stacked button. The sidebar ends where the
-        // activity log starts, so an open log leaves the rail that much room already. Never under 16px: History's
-        // curve has to end before the page's rounded bottom corner starts.
-        double log = ActivityOpen ? ActivityHeight + ActivityPanel.Margin.Top : 0;
+        railRoom = compact ? railButtons.Count * 32 : 34;
+        FitRailSpacer();
+    }
+
+    private double railRoom;
+
+    // The spacer keeps the tabs clear of the rail: one 32px step per stacked button. The sidebar ends where the
+    // activity log starts, so the log leaves the rail as much room as it is high right now, also while it moves. Never
+    // under 16px: History's curve has to end before the page's rounded bottom corner starts.
+    private void FitRailSpacer()
+    {
+        double log = ActivityPanel.Visibility == Visibility.Visible ? ActivityPanel.ActualHeight + ActivityPanel.Margin.Top : 0;
         if (LeftPanel.Child is DockPanel dock && dock.Children[0] is Border spacer)
-            spacer.Height = Math.Max(16, (compact ? railButtons.Count * 32 : 34) - log);
+            spacer.Height = Math.Max(16, railRoom - log);
     }
 }
