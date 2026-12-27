@@ -246,6 +246,27 @@ internal static class FrameChecks
         Rect left = Place(real, "CheckTabs");
         var hit = real.Window.InputHitTest(new Point((Place(real, "LogoBar").Right + left.Left) / 2, 14)) as Visual;
         True(hit is not null && hit != tabs && !tabs.IsVisualAncestorOf(hit), "the empty part of the title bar isn't the tabs'");
+
+        // The tab in the title bar and the page are scaled apart from each other, and the page's shadow still runs around the tab.
+        var size = typeof(KillerBench.Shell.MainWindow).GetMethod("SetAppScale", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic) ?? throw new Exception("The window has no app size.");
+        foreach (double app in new[] { 1.25, 1.0 })
+        {
+            size.Invoke(real.Window, [app]);
+            real.Settle();
+            using var with = Picture(real);
+            real.Window.Resources["PaneShadowOpacity"] = 0.0;
+            real.Settle();
+            using var without = Picture(real);
+            real.Window.Resources.Remove("PaneShadowOpacity");
+            real.Settle();
+            var tab = tabs.ContainerFromIndex(0) ?? throw new Exception("The open tab isn't there.");
+            real.Shoot($"app-{app * 100:0}");
+            Point from = tab.TranslatePoint(default, real.Window)!.Value, to = tab.TranslatePoint(new Point(tab.Bounds.Width, tab.Bounds.Height), real.Window)!.Value;
+            double Dark(double x) => Enumerable.Range(0, 5).Average(down => without.GetPixel((int)Math.Floor(x), (int)((from.Y + to.Y) / 2) + down).Green - with.GetPixel((int)Math.Floor(x), (int)((from.Y + to.Y) / 2) + down).Green);
+            double before = Dark(from.X - 3), after = Dark(to.X + 2), on = Math.Max(Dark(from.X + 3), Dark(to.X - 4));
+            True(Math.Abs(to.X - from.X - tab.Bounds.Width * app) < 1, $"at an app size of {app:P0} the tab is that much larger. It is {to.X - from.X:0.#} wide for {tab.Bounds.Width:0.#}");
+            True(before >= 15 && Math.Abs(before - after) <= 5 && on < 1, $"at an app size of {app:P0} the shadow is right beside the tab and not on it. It is {before:0.#} on the left, {after:0.#} on the right and {on:0.#} on the tab");
+        }
     }
 
     // Windows 98's numbers, the same as in Checks/TitleTabsChecks.cs. The open tab wears the page's grain, so only its edges are compared.

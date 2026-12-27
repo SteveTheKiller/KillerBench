@@ -120,7 +120,9 @@ public partial class MainWindow
         var margin = new Thickness(0, 0, 0, title ? -reach : 0);
         if (Math.Abs(CheckTabHost.Margin.Bottom - margin.Bottom) > 0.1) CheckTabHost.Margin = margin;
         double width = title ? strip.TabWidth : double.NaN, whole = title ? strip.Width : double.NaN;
-        if (!Near(CheckTabHost.Width, whole)) CheckTabHost.Width = whole;
+        // The row's width and not the host's: Windows scales an element's own size with its LayoutTransform, and Linux only what is inside.
+        double row = strip.Shown < count ? whole - more : whole;
+        if (!Near(CheckTabs.Width, row)) CheckTabs.Width = row;
         if (Resources["CheckTabWidth"] is not double was || !Near(was, width)) Resources["CheckTabWidth"] = width;
         // A tab with a long name has a width of its own.
         for (int index = 0; several && index < count; index++)
