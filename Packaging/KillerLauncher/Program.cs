@@ -276,6 +276,18 @@ namespace KillerLauncher
                         throw new System.ComponentModel.Win32Exception(cleanupExit,
                             LauncherStrings.Format("UserCleanupFailed", cleanupExit));
                 }
+                // What earlier versions of setup left beside the program. The lease above keeps another setup of this folder
+                // from having one of them in use. A folder that can't be cleared is no reason to call the install failed.
+                foreach (var leftover in KillerBench.Services.InstallPayloadOwnership.ReadLeftovers(destination, PayloadNames()))
+                {
+                    try
+                    {
+                        if (KillerFamily.Deployment.InstallerExitCodes.IsElevated())
+                            KillerBench.Services.InstallationOwnership.ValidateElevatedPath(leftover.Root, true);
+                        KillerBench.Services.InstallPayloadOwnership.Remove(leftover);
+                    }
+                    catch (Exception error) when (error is IOException || error is UnauthorizedAccessException || error is InvalidOperationException) { }
+                }
                 return 0;
             }
             catch (Exception error)
@@ -442,16 +454,22 @@ namespace KillerLauncher
         {
             if (KillerFamily.Deployment.InstallerExitCodes.IsElevated())
                 KillerBench.Services.InstallationOwnership.ValidateElevatedPath(directory, true);
+            string[] trusted = PayloadNames();
+            using var registration = (machine ? Microsoft.Win32.Registry.LocalMachine : Microsoft.Win32.Registry.CurrentUser)
+                .OpenSubKey(@"Software\KillerBench");
+            string? registered = registration?.GetValue("InstallPath") as string;
+            KillerBench.Services.InstallationOwnership.ValidateDestination(directory, trusted, registered, IsTrustedInstalledProduct, TrustedPriorManifestHashes());
+        }
+
+        /// <summary>The files this setup installs, by their names in the program folder.</summary>
+        private static string[] PayloadNames()
+        {
             using var payload = Assembly.GetExecutingAssembly().GetManifestResourceStream(PayloadResourceName)
                 ?? throw new InvalidDataException(LauncherStrings.Get("PayloadMissing"));
             using var archive = new ZipArchive(payload, ZipArchiveMode.Read);
             var entry = archive.GetEntry(ManifestName) ?? throw new InvalidDataException(LauncherStrings.Get("ManifestMissing"));
             using var reader = new StreamReader(entry.Open(), Encoding.UTF8, true);
-            var trusted = ReadManifest(reader);
-            using var registration = (machine ? Microsoft.Win32.Registry.LocalMachine : Microsoft.Win32.Registry.CurrentUser)
-                .OpenSubKey(@"Software\KillerBench");
-            string? registered = registration?.GetValue("InstallPath") as string;
-            KillerBench.Services.InstallationOwnership.ValidateDestination(directory, trusted.Keys.ToArray(), registered, IsTrustedInstalledProduct, TrustedPriorManifestHashes());
+            return ReadManifest(reader).Keys.ToArray();
         }
 
         private static IReadOnlyCollection<string> TrustedPriorManifestHashes()

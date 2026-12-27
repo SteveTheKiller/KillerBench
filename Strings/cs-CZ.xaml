@@ -1489,6 +1489,13 @@
     <sys:String x:Key="Str_Install_Waits">Instalace počká, až skončí probíhající oprava.</sys:String>
     <sys:String x:Key="Str_Install_Rejected">Stažený instalátor nešlo ověřit, a proto byl zahozen. Nic nebylo nainstalováno. Můžete to zkusit znovu.</sys:String>
     <sys:String x:Key="Str_Install_Failed">Instalátor se nepodařilo stáhnout ani spustit, proto se otevřela stránka vydání. KillerBench zůstává otevřený.</sys:String>
+    <sys:String x:Key="Str_Btn_Uninstall">Odinstalovat</sys:String>
+    <sys:String x:Key="Str_Uninstall_Confirm">Odinstalovat KillerBench z tohoto počítače?</sys:String>
+    <sys:String x:Key="Str_Uninstall_Detail">Soubory programu a jeho zástupci budou smazány. Vaše zprávy, nastavení a vše ostatní, co máte v jeho složce, zůstane.</sys:String>
+    <sys:String x:Key="Str_Uninstall_StillRunning" xml:space="preserve">KillerBench stále běží.&#10;Zavřete ho a zkuste odinstalaci znovu.</sys:String>
+    <sys:String x:Key="Str_Uninstall_Done" xml:space="preserve">KillerBench byl odinstalován.&#10;Vaše zprávy a nastavení zůstaly zachovány.</sys:String>
+    <sys:String x:Key="Str_Uninstall_Partly" xml:space="preserve">KillerBench nebyl odebrán úplně.&#10;Co zbylo, je v této složce: {0}</sys:String>
+    <sys:String x:Key="Str_Uninstall_ElevationFailed" xml:space="preserve">Odinstalace nemohla požádat o oprávnění správce:&#10;{0}</sys:String>
     <sys:String x:Key="Str_Install_ElevationCanceled">Instalace byla zrušena ve výzvě k oprávnění systému Windows. Nic nebylo nainstalováno. Můžete to zkusit znovu.</sys:String>
   <sys:String x:Key="Str_Hint_LookupHost">KillerBench se na tento název zeptá jmenného serveru (DNS), který tento počítač používá. Chcete-li to přeskočit, nechte pole prázdné.</sys:String>
   <sys:String x:Key="Str_Hint_TcpHost">KillerBench se jednou připojí k počítači, který sem zadáte, a nic neposílá. Chcete-li to přeskočit, nechte pole prázdné.</sys:String>

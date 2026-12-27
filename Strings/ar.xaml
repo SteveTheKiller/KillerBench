@@ -1488,7 +1488,14 @@
   <sys:String x:Key="Str_Install_Waits">ينتظر التثبيت حتى ينتهي الإصلاح الجاري.</sys:String>
   <sys:String x:Key="Str_Install_Rejected">تعذّر التحقق من تنزيل الإعداد فتم تجاهله. لم يتم تثبيت أي شيء. يمكنك المحاولة مرة أخرى.</sys:String>
   <sys:String x:Key="Str_Install_Failed">تعذّر تنزيل الإعداد أو بدؤه، لذا فُتحت صفحة الإصدار بدلًا من ذلك. لا يزال KillerBench مفتوحًا.</sys:String>
-  <sys:String x:Key="Str_Install_ElevationCanceled">تم إلغاء الإعداد عند مطالبة أذونات Windows. لم يتم تثبيت أي شيء. يمكنك المحاولة مرة أخرى.</sys:String>
+  <sys:String x:Key="Str_Btn_Uninstall">إلغاء التثبيت</sys:String>
+    <sys:String x:Key="Str_Uninstall_Confirm">هل تريد إلغاء تثبيت KillerBench من هذا الكمبيوتر؟</sys:String>
+    <sys:String x:Key="Str_Uninstall_Detail">ستُحذف ملفات البرنامج واختصاراته. وستبقى تقاريرك وإعداداتك وأي شيء آخر تحتفظ به في مجلده.</sys:String>
+    <sys:String x:Key="Str_Uninstall_StillRunning" xml:space="preserve">KillerBench لا يزال قيد التشغيل.&#10;أغلقه، ثم حاول إلغاء التثبيت مرة أخرى.</sys:String>
+    <sys:String x:Key="Str_Uninstall_Done" xml:space="preserve">تم إلغاء تثبيت KillerBench.&#10;تم الاحتفاظ بتقاريرك وإعداداتك.</sys:String>
+    <sys:String x:Key="Str_Uninstall_Partly" xml:space="preserve">لم تتم إزالة KillerBench بالكامل.&#10;ما تبقى موجود في هذا المجلد: {0}</sys:String>
+    <sys:String x:Key="Str_Uninstall_ElevationFailed" xml:space="preserve">تعذر طلب وصول المسؤول لإلغاء التثبيت:&#10;{0}</sys:String>
+    <sys:String x:Key="Str_Install_ElevationCanceled">تم إلغاء الإعداد عند مطالبة أذونات Windows. لم يتم تثبيت أي شيء. يمكنك المحاولة مرة أخرى.</sys:String>
   <sys:String x:Key="Str_Hint_LookupHost">يسأل KillerBench خادم الأسماء (DNS) الذي يستخدمه هذا الكمبيوتر عن هذا الاسم. اتركه فارغًا لتخطي ذلك.</sys:String>
   <sys:String x:Key="Str_Hint_TcpHost">يتصل KillerBench بالكمبيوتر الذي تُدخله هنا مرة واحدة، دون إرسال أي شيء. اترك الحقل فارغًا لتخطي ذلك.</sys:String>
   <sys:String x:Key="Str_Hint_TcpPort">رقم من 1 إلى 65535. وهو يخص الكمبيوتر الذي يتصل به KillerBench.</sys:String>

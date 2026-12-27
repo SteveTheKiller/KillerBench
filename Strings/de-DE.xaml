@@ -1489,6 +1489,13 @@
     <sys:String x:Key="Str_Install_Waits">Die Installation wartet, bis die laufende Reparatur fertig ist.</sys:String>
     <sys:String x:Key="Str_Install_Rejected">Der Setup-Download konnte nicht verifiziert werden und wurde verworfen. Es wurde nichts installiert. Sie können es erneut versuchen.</sys:String>
     <sys:String x:Key="Str_Install_Failed">Das Setup konnte nicht heruntergeladen oder gestartet werden, deshalb wurde die Release-Seite geöffnet. KillerBench bleibt geöffnet.</sys:String>
+    <sys:String x:Key="Str_Btn_Uninstall">Deinstallieren</sys:String>
+    <sys:String x:Key="Str_Uninstall_Confirm">KillerBench von diesem Computer deinstallieren?</sys:String>
+    <sys:String x:Key="Str_Uninstall_Detail">Die Programmdateien und Verknüpfungen werden gelöscht. Ihre Berichte, Ihre Einstellungen und alles andere, was Sie in seinem Ordner aufbewahren, bleiben erhalten.</sys:String>
+    <sys:String x:Key="Str_Uninstall_StillRunning" xml:space="preserve">KillerBench läuft noch.&#10;Schließen Sie es und versuchen Sie die Deinstallation erneut.</sys:String>
+    <sys:String x:Key="Str_Uninstall_Done" xml:space="preserve">KillerBench wurde deinstalliert.&#10;Ihre Berichte und Einstellungen wurden behalten.</sys:String>
+    <sys:String x:Key="Str_Uninstall_Partly" xml:space="preserve">KillerBench wurde nicht vollständig entfernt.&#10;Was übrig ist, liegt in diesem Ordner: {0}</sys:String>
+    <sys:String x:Key="Str_Uninstall_ElevationFailed" xml:space="preserve">Für die Deinstallation konnten keine Administratorrechte angefordert werden:&#10;{0}</sys:String>
     <sys:String x:Key="Str_Install_ElevationCanceled">Das Setup wurde an der Windows-Berechtigungsabfrage abgebrochen. Es wurde nichts installiert. Sie können es erneut versuchen.</sys:String>
   <sys:String x:Key="Str_Hint_LookupHost">KillerBench fragt den Namensserver (DNS), den dieser Computer verwendet, nach diesem Namen. Lassen Sie das Feld leer, um das zu überspringen.</sys:String>
   <sys:String x:Key="Str_Hint_TcpHost">KillerBench verbindet sich einmal mit dem Computer, den Sie hier eingeben, ohne etwas zu senden. Lassen Sie das Feld leer, um das zu überspringen.</sys:String>

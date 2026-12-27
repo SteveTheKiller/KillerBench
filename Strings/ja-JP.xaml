@@ -1489,6 +1489,13 @@
     <sys:String x:Key="Str_Install_Waits">実行中の修復が終わるまでインストールは待機します。</sys:String>
     <sys:String x:Key="Str_Install_Rejected">ダウンロードしたセットアップを検証できなかったため、破棄しました。何もインストールされていません。もう一度お試しください。</sys:String>
     <sys:String x:Key="Str_Install_Failed">セットアップをダウンロードまたは起動できなかったため、リリースページを開きました。KillerBench は開いたままです。</sys:String>
+    <sys:String x:Key="Str_Btn_Uninstall">アンインストール</sys:String>
+    <sys:String x:Key="Str_Uninstall_Confirm">このコンピューターから KillerBench をアンインストールしますか？</sys:String>
+    <sys:String x:Key="Str_Uninstall_Detail">プログラムのファイルとショートカットは削除されます。レポート、設定、およびフォルダーに保存したその他のものは残ります。</sys:String>
+    <sys:String x:Key="Str_Uninstall_StillRunning" xml:space="preserve">KillerBench はまだ実行中です。&#10;終了してから、もう一度アンインストールしてください。</sys:String>
+    <sys:String x:Key="Str_Uninstall_Done" xml:space="preserve">KillerBench をアンインストールしました。&#10;レポートと設定は残してあります。</sys:String>
+    <sys:String x:Key="Str_Uninstall_Partly" xml:space="preserve">KillerBench を完全には削除できませんでした。&#10;残っているものはこのフォルダーにあります: {0}</sys:String>
+    <sys:String x:Key="Str_Uninstall_ElevationFailed" xml:space="preserve">アンインストールに必要な管理者アクセスを要求できませんでした:&#10;{0}</sys:String>
     <sys:String x:Key="Str_Install_ElevationCanceled">Windows の許可の確認でセットアップがキャンセルされました。何もインストールされていません。もう一度お試しください。</sys:String>
   <sys:String x:Key="Str_Hint_LookupHost">KillerBench は、このコンピューターが使っているネーム サーバー (DNS) にこの名前を問い合わせます。問い合わせない場合は空のままにしてください。</sys:String>
   <sys:String x:Key="Str_Hint_TcpHost">KillerBench はここに入力したコンピューターに一度接続します。何も送信しません。接続しない場合は空のままにしてください。</sys:String>

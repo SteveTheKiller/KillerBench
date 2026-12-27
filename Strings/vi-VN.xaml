@@ -1488,6 +1488,13 @@
     <sys:String x:Key="Str_Install_Waits">Việc cài đặt sẽ chờ đến khi quá trình sửa chữa đang chạy hoàn tất.</sys:String>
     <sys:String x:Key="Str_Install_Rejected">Không thể xác minh trình cài đặt đã tải xuống nên nó đã bị loại bỏ. Chưa có gì được cài đặt. Bạn có thể thử lại.</sys:String>
     <sys:String x:Key="Str_Install_Failed">Không thể tải xuống hoặc khởi động trình cài đặt, vì vậy trang phát hành đã được mở. KillerBench vẫn đang mở.</sys:String>
+    <sys:String x:Key="Str_Btn_Uninstall">Gỡ cài đặt</sys:String>
+    <sys:String x:Key="Str_Uninstall_Confirm">Gỡ cài đặt KillerBench khỏi máy tính này?</sys:String>
+    <sys:String x:Key="Str_Uninstall_Detail">Các tệp chương trình và lối tắt sẽ bị xóa. Báo cáo, cài đặt và mọi thứ khác bạn giữ trong thư mục của ứng dụng vẫn còn.</sys:String>
+    <sys:String x:Key="Str_Uninstall_StillRunning" xml:space="preserve">KillerBench vẫn đang chạy.&#10;Hãy đóng ứng dụng, rồi thử gỡ cài đặt lại.</sys:String>
+    <sys:String x:Key="Str_Uninstall_Done" xml:space="preserve">KillerBench đã được gỡ cài đặt.&#10;Báo cáo và cài đặt của bạn được giữ lại.</sys:String>
+    <sys:String x:Key="Str_Uninstall_Partly" xml:space="preserve">KillerBench chưa được gỡ hoàn toàn.&#10;Phần còn lại nằm trong thư mục này: {0}</sys:String>
+    <sys:String x:Key="Str_Uninstall_ElevationFailed" xml:space="preserve">Không thể yêu cầu quyền quản trị viên để gỡ cài đặt:&#10;{0}</sys:String>
     <sys:String x:Key="Str_Install_ElevationCanceled">Việc cài đặt đã bị hủy tại lời nhắc cấp quyền của Windows. Chưa có gì được cài đặt. Bạn có thể thử lại.</sys:String>
   <sys:String x:Key="Str_Hint_LookupHost">KillerBench hỏi máy chủ tên (DNS) mà máy tính này dùng về tên này. Để trống để bỏ qua bước đó.</sys:String>
   <sys:String x:Key="Str_Hint_TcpHost">KillerBench kết nối một lần đến máy tính mà bạn nhập ở đây, không gửi gì cả. Để trống để bỏ qua bước đó.</sys:String>

@@ -1488,6 +1488,13 @@
     <sys:String x:Key="Str_Install_Waits">진행 중인 복구가 끝날 때까지 설치가 기다립니다.</sys:String>
     <sys:String x:Key="Str_Install_Rejected">내려받은 설치 프로그램을 확인할 수 없어 삭제했습니다. 아무것도 설치되지 않았습니다. 다시 시도할 수 있습니다.</sys:String>
     <sys:String x:Key="Str_Install_Failed">설치 프로그램을 내려받거나 시작할 수 없어 릴리스 페이지를 열었습니다. KillerBench는 계속 열려 있습니다.</sys:String>
+    <sys:String x:Key="Str_Btn_Uninstall">제거</sys:String>
+    <sys:String x:Key="Str_Uninstall_Confirm">이 컴퓨터에서 KillerBench를 제거하시겠습니까?</sys:String>
+    <sys:String x:Key="Str_Uninstall_Detail">프로그램 파일과 바로 가기가 삭제됩니다. 보고서와 설정, 그리고 프로그램 폴더에 보관한 다른 항목은 그대로 남습니다.</sys:String>
+    <sys:String x:Key="Str_Uninstall_StillRunning" xml:space="preserve">KillerBench가 아직 실행 중입니다.&#10;닫은 후 다시 제거하세요.</sys:String>
+    <sys:String x:Key="Str_Uninstall_Done" xml:space="preserve">KillerBench가 제거되었습니다.&#10;보고서와 설정은 그대로 남아 있습니다.</sys:String>
+    <sys:String x:Key="Str_Uninstall_Partly" xml:space="preserve">KillerBench가 완전히 제거되지 않았습니다.&#10;남은 항목은 이 폴더에 있습니다: {0}</sys:String>
+    <sys:String x:Key="Str_Uninstall_ElevationFailed" xml:space="preserve">제거 프로그램에서 관리자 권한을 요청할 수 없습니다.&#10;{0}</sys:String>
     <sys:String x:Key="Str_Install_ElevationCanceled">Windows 권한 확인 창에서 설치가 취소되었습니다. 아무것도 설치되지 않았습니다. 다시 시도할 수 있습니다.</sys:String>
   <sys:String x:Key="Str_Hint_LookupHost">KillerBench가 이 컴퓨터가 사용하는 이름 서버(DNS)에 이 이름을 물어봅니다. 건너뛰려면 비워 두세요.</sys:String>
   <sys:String x:Key="Str_Hint_TcpHost">KillerBench가 여기에 입력한 컴퓨터에 아무것도 보내지 않고 한 번 연결합니다. 건너뛰려면 비워 두세요.</sys:String>

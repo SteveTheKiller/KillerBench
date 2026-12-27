@@ -87,11 +87,11 @@ internal static class InstallationOwnershipChecks
         }
 
         bool metadataRemoved = false;
-        if (!InstallationOwnership.UnregisterPreservingFiles(directory, Path.Combine(directory, "KillerBench.exe"), () => metadataRemoved = true) ||
+        if (!InstallationOwnership.Unregister(directory, Path.Combine(directory, "KillerBench.exe"), () => metadataRemoved = true) ||
             !metadataRemoved || File.ReadAllText(sentinel) != "Unrelated sentinel must remain intact.")
             throw new Exception("Unregistering a matching copy removed its application folder or unrelated files.");
         metadataRemoved = false;
-        if (InstallationOwnership.UnregisterPreservingFiles(directory, exe, () => metadataRemoved = true) || metadataRemoved)
+        if (InstallationOwnership.Unregister(directory, exe, () => metadataRemoved = true) || metadataRemoved)
             throw new Exception("Unregistering one folder changed another installation's metadata.");
         StartupEntryCases();
 
@@ -114,6 +114,7 @@ internal static class InstallationOwnershipChecks
         }
         finally { Directory.Delete(link); }
         PublicationCases(scratch);
+        InstallPayloadOwnershipChecks.Run(scratch);
     }
 
     /// <summary>Two copies can be installed at once, for everyone and for one account, and "Start with Windows" is one entry for
@@ -138,7 +139,7 @@ internal static class InstallationOwnershipChecks
 
     private static void PublicationCases(string scratch)
     {
-        foreach (string mode in new[] { "success", "registration-failed", "rename-failed" })
+        foreach (string mode in new[] { "clean", "success", "registration-failed", "rename-failed" })
         {
             string folder = Path.Combine(scratch, "publication-" + Guid.NewGuid().ToString("N"));
             string destination = Path.Combine(folder, "app"), staging = Path.Combine(folder, "app.staging-fixture");
@@ -156,7 +157,9 @@ internal static class InstallationOwnershipChecks
                     path => InstallationOwnership.ValidateDestination(path, ["KillerBench.exe"], oldExe, _ => true), () =>
                     {
                         string backup = Directory.GetDirectories(folder, "app.previous-*").Single();
-                        File.WriteAllText(Path.Combine(backup, "inserted-after-validation.txt"), "Unowned sentinel inserted after final validation");
+                        if (File.ReadAllText(Path.Combine(backup, "KillerBench.exe")) != "Old payload must be preserved")
+                            throw new Exception("The old copy was gone before the new one was registered.");
+                        if (mode != "clean") File.WriteAllText(Path.Combine(backup, "inserted-after-validation.txt"), "Unowned sentinel inserted after final validation");
                         if (mode == "registration-failed") throw new IOException("Substituted registration failure.");
                     }, retained.Add,
                     (source, target) =>
@@ -171,9 +174,19 @@ internal static class InstallationOwnershipChecks
                     });
             }
             catch (IOException) { failed = true; }
+            if (failed != mode.EndsWith("-failed", StringComparison.Ordinal)) throw new Exception("Setup reported the wrong result for publication case " + mode + ".");
+            if (mode == "clean")
+            {
+                if (Directory.GetDirectories(folder, "app.previous-*").Length != 0 || retained.Count != 0 ||
+                    File.ReadAllText(Path.Combine(destination, "KillerBench.exe")) != "New prepared payload")
+                    throw new Exception("An update left the old copy of the program behind.");
+                continue;
+            }
+            // A file nobody can account for keeps the old folder, but not the program in it. After a failure everything is kept.
             string previous = Directory.GetDirectories(folder, "app.previous-*").Single();
-            if (failed != (mode != "success") || File.ReadAllText(Path.Combine(previous, "KillerBench.exe")) != "Old payload must be preserved" || !retained.Contains(previous))
-                throw new Exception("Setup did not preserve/report the previous root for publication case " + mode + ".");
+            string oldCopy = Path.Combine(previous, "KillerBench.exe");
+            if (!retained.Contains(previous) || (mode == "success" ? File.Exists(oldCopy) : File.ReadAllText(oldCopy) != "Old payload must be preserved"))
+                throw new Exception("Setup did not clear/preserve or report the previous root for publication case " + mode + ".");
             if (mode == "rename-failed")
             {
                 if (File.ReadAllText(Path.Combine(destination, "foreign.txt")) != "Concurrent foreign destination" ||

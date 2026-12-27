@@ -1489,6 +1489,13 @@
     <sys:String x:Key="Str_Install_Waits">চলমান মেরামত শেষ না হওয়া পর্যন্ত ইনস্টল অপেক্ষা করবে।</sys:String>
     <sys:String x:Key="Str_Install_Rejected">ডাউনলোড করা সেটআপ যাচাই করা যায়নি, তাই সেটি বাতিল করা হয়েছে। কিছুই ইনস্টল হয়নি। আপনি আবার চেষ্টা করতে পারেন।</sys:String>
     <sys:String x:Key="Str_Install_Failed">সেটআপ ডাউনলোড বা চালু করা যায়নি, তাই রিলিজ পেজ খোলা হয়েছে। KillerBench খোলা আছে।</sys:String>
+    <sys:String x:Key="Str_Btn_Uninstall">আনইনস্টল করুন</sys:String>
+    <sys:String x:Key="Str_Uninstall_Confirm">এই কম্পিউটার থেকে KillerBench আনইনস্টল করবেন?</sys:String>
+    <sys:String x:Key="Str_Uninstall_Detail">এর প্রোগ্রাম ফাইল ও শর্টকাট মুছে ফেলা হবে। আপনার রিপোর্ট, সেটিংস এবং এর ফোল্ডারে আপনার রাখা অন্য সবকিছু থেকে যাবে।</sys:String>
+    <sys:String x:Key="Str_Uninstall_StillRunning" xml:space="preserve">KillerBench এখনও চলছে।&#10;এটি বন্ধ করে আবার আনইনস্টল করার চেষ্টা করুন।</sys:String>
+    <sys:String x:Key="Str_Uninstall_Done" xml:space="preserve">KillerBench আনইনস্টল করা হয়েছে।&#10;আপনার রিপোর্ট ও সেটিংস রেখে দেওয়া হয়েছে।</sys:String>
+    <sys:String x:Key="Str_Uninstall_Partly" xml:space="preserve">KillerBench পুরোপুরি সরানো যায়নি।&#10;যা বাকি আছে তা এই ফোল্ডারে: {0}</sys:String>
+    <sys:String x:Key="Str_Uninstall_ElevationFailed" xml:space="preserve">আনইনস্টলের জন্য প্রশাসকের অনুমতি চাওয়া যায়নি:&#10;{0}</sys:String>
     <sys:String x:Key="Str_Install_ElevationCanceled">Windows অনুমতি প্রম্পটে সেটআপ বাতিল করা হয়েছে। কিছুই ইনস্টল হয়নি। আপনি আবার চেষ্টা করতে পারেন।</sys:String>
   <sys:String x:Key="Str_Hint_LookupHost">এই কম্পিউটার যে নেম সার্ভার (DNS) ব্যবহার করে, KillerBench তার কাছে এই নামটি জিজ্ঞাসা করে। এটি বাদ দিতে ঘরটি খালি রাখুন।</sys:String>
   <sys:String x:Key="Str_Hint_TcpHost">আপনি এখানে যে কম্পিউটার লিখবেন, KillerBench কিছু না পাঠিয়ে সেটির সঙ্গে একবার সংযোগ করে। এটি বাদ দিতে ঘরটি খালি রাখুন।</sys:String>

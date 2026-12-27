@@ -1489,6 +1489,13 @@
     <sys:String x:Key="Str_Install_Waits">L'installazione attende la fine della riparazione in corso.</sys:String>
     <sys:String x:Key="Str_Install_Rejected">Non è stato possibile verificare il download dell'installazione, che è stato eliminato. Non è stato installato nulla. Puoi riprovare.</sys:String>
     <sys:String x:Key="Str_Install_Failed">Non è stato possibile scaricare o avviare l'installazione, quindi si è aperta la pagina della versione. KillerBench resta aperto.</sys:String>
+    <sys:String x:Key="Str_Btn_Uninstall">Disinstalla</sys:String>
+    <sys:String x:Key="Str_Uninstall_Confirm">Disinstallare KillerBench da questo computer?</sys:String>
+    <sys:String x:Key="Str_Uninstall_Detail">I file del programma e i suoi collegamenti vengono eliminati. I tuoi rapporti, le tue impostazioni e tutto ciò che conservi nella sua cartella restano.</sys:String>
+    <sys:String x:Key="Str_Uninstall_StillRunning" xml:space="preserve">KillerBench è ancora in esecuzione.&#10;Chiudilo, poi riprova la disinstallazione.</sys:String>
+    <sys:String x:Key="Str_Uninstall_Done" xml:space="preserve">KillerBench è stato disinstallato.&#10;I tuoi rapporti e le tue impostazioni sono stati conservati.</sys:String>
+    <sys:String x:Key="Str_Uninstall_Partly" xml:space="preserve">KillerBench non è stato rimosso del tutto.&#10;Ciò che resta è in questa cartella: {0}</sys:String>
+    <sys:String x:Key="Str_Uninstall_ElevationFailed" xml:space="preserve">La disinstallazione non ha potuto richiedere l'accesso di amministratore:&#10;{0}</sys:String>
     <sys:String x:Key="Str_Install_ElevationCanceled">L'installazione è stata annullata alla richiesta di autorizzazione di Windows. Non è stato installato nulla. Puoi riprovare.</sys:String>
   <sys:String x:Key="Str_Hint_LookupHost">KillerBench chiede di questo nome al server dei nomi (DNS) usato da questo computer. Lascia vuoto per saltare.</sys:String>
   <sys:String x:Key="Str_Hint_TcpHost">KillerBench si connette una volta al computer che inserisci qui, senza inviare nulla. Lascia vuoto per saltare.</sys:String>

@@ -1489,6 +1489,13 @@
     <sys:String x:Key="Str_Install_Waits">Instalacja poczeka, aż trwająca naprawa się zakończy.</sys:String>
     <sys:String x:Key="Str_Install_Rejected">Nie udało się zweryfikować pobranego instalatora, więc został odrzucony. Nic nie zainstalowano. Możesz spróbować ponownie.</sys:String>
     <sys:String x:Key="Str_Install_Failed">Nie udało się pobrać ani uruchomić instalatora, więc otwarto stronę wydania. KillerBench pozostaje otwarty.</sys:String>
+    <sys:String x:Key="Str_Btn_Uninstall">Odinstaluj</sys:String>
+    <sys:String x:Key="Str_Uninstall_Confirm">Odinstalować KillerBench z tego komputera?</sys:String>
+    <sys:String x:Key="Str_Uninstall_Detail">Pliki programu i jego skróty zostaną usunięte. Twoje raporty, ustawienia i wszystko inne, co trzymasz w jego folderze, pozostanie.</sys:String>
+    <sys:String x:Key="Str_Uninstall_StillRunning" xml:space="preserve">KillerBench nadal działa.&#10;Zamknij go i spróbuj odinstalować ponownie.</sys:String>
+    <sys:String x:Key="Str_Uninstall_Done" xml:space="preserve">KillerBench został odinstalowany.&#10;Twoje raporty i ustawienia zostały zachowane.</sys:String>
+    <sys:String x:Key="Str_Uninstall_Partly" xml:space="preserve">KillerBench nie został całkowicie usunięty.&#10;To, co pozostało, jest w tym folderze: {0}</sys:String>
+    <sys:String x:Key="Str_Uninstall_ElevationFailed" xml:space="preserve">Dezinstalacja nie mogła poprosić o uprawnienia administratora:&#10;{0}</sys:String>
     <sys:String x:Key="Str_Install_ElevationCanceled">Instalację anulowano w monicie o uprawnienia systemu Windows. Nic nie zainstalowano. Możesz spróbować ponownie.</sys:String>
   <sys:String x:Key="Str_Hint_LookupHost">KillerBench pyta o tę nazwę serwer nazw (DNS), z którego korzysta ten komputer. Zostaw puste, aby to pominąć.</sys:String>
   <sys:String x:Key="Str_Hint_TcpHost">KillerBench łączy się jeden raz z komputerem, który tu wpiszesz, niczego nie wysyłając. Zostaw puste, aby to pominąć.</sys:String>

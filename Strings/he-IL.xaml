@@ -1488,7 +1488,14 @@
   <sys:String x:Key="Str_Install_Waits">ההתקנה ממתינה עד לסיום התיקון הפועל.</sys:String>
   <sys:String x:Key="Str_Install_Rejected">לא ניתן היה לאמת את הורדת ההתקנה והיא נמחקה. לא הותקן דבר. אפשר לנסות שוב.</sys:String>
   <sys:String x:Key="Str_Install_Failed">לא ניתן היה להוריד או להפעיל את ההתקנה, ולכן נפתח במקומה דף הגרסה. KillerBench עדיין פתוח.</sys:String>
-  <sys:String x:Key="Str_Install_ElevationCanceled">ההתקנה בוטלה בבקשת ההרשאה של Windows. לא הותקן דבר. אפשר לנסות שוב.</sys:String>
+  <sys:String x:Key="Str_Btn_Uninstall">הסרת התקנה</sys:String>
+    <sys:String x:Key="Str_Uninstall_Confirm">להסיר את KillerBench מהמחשב הזה?</sys:String>
+    <sys:String x:Key="Str_Uninstall_Detail">קובצי התוכנה וקיצורי הדרך שלה יימחקו. הדוחות, ההגדרות וכל דבר אחר ששמרתם בתיקייה שלה יישארו.</sys:String>
+    <sys:String x:Key="Str_Uninstall_StillRunning" xml:space="preserve">KillerBench עדיין פועל.&#10;סגרו אותו ונסו להסיר שוב.</sys:String>
+    <sys:String x:Key="Str_Uninstall_Done" xml:space="preserve">KillerBench הוסר.&#10;הדוחות וההגדרות שלכם נשמרו.</sys:String>
+    <sys:String x:Key="Str_Uninstall_Partly" xml:space="preserve">KillerBench לא הוסר במלואו.&#10;מה שנשאר נמצא בתיקייה הזאת: {0}</sys:String>
+    <sys:String x:Key="Str_Uninstall_ElevationFailed" xml:space="preserve">הסרת ההתקנה לא הצליחה לבקש הרשאת מנהל:&#10;{0}</sys:String>
+    <sys:String x:Key="Str_Install_ElevationCanceled">ההתקנה בוטלה בבקשת ההרשאה של Windows. לא הותקן דבר. אפשר לנסות שוב.</sys:String>
   <sys:String x:Key="Str_Hint_LookupHost">KillerBench שואל לגבי השם הזה את שרת השמות (DNS) שהמחשב הזה משתמש בו. אפשר להשאיר ריק כדי לדלג על זה.</sys:String>
   <sys:String x:Key="Str_Hint_TcpHost">KillerBench מתחבר פעם אחת למחשב שמקלידים כאן, בלי לשלוח דבר. אפשר להשאיר ריק כדי לדלג על זה.</sys:String>
   <sys:String x:Key="Str_Hint_TcpPort">מספר מ-1 עד 65535. הוא שייך למחשב ש-KillerBench מתחבר אליו.</sys:String>

@@ -1489,6 +1489,13 @@
     <sys:String x:Key="Str_Install_Waits">L'installation attend la fin de la réparation en cours.</sys:String>
     <sys:String x:Key="Str_Install_Rejected">Le téléchargement de l'installation n'a pas pu être vérifié et a été supprimé. Rien n'a été installé. Vous pouvez réessayer.</sys:String>
     <sys:String x:Key="Str_Install_Failed">L'installation n'a pas pu être téléchargée ou lancée, la page de la version s'est donc ouverte. KillerBench reste ouvert.</sys:String>
+    <sys:String x:Key="Str_Btn_Uninstall">Désinstaller</sys:String>
+    <sys:String x:Key="Str_Uninstall_Confirm">Désinstaller KillerBench de cet ordinateur ?</sys:String>
+    <sys:String x:Key="Str_Uninstall_Detail">Les fichiers du programme et ses raccourcis sont supprimés. Vos rapports, vos paramètres et tout ce que vous gardez d'autre dans son dossier restent en place.</sys:String>
+    <sys:String x:Key="Str_Uninstall_StillRunning" xml:space="preserve">KillerBench est toujours en cours d'exécution.&#10;Fermez-le, puis réessayez la désinstallation.</sys:String>
+    <sys:String x:Key="Str_Uninstall_Done" xml:space="preserve">KillerBench a été désinstallé.&#10;Vos rapports et vos paramètres ont été conservés.</sys:String>
+    <sys:String x:Key="Str_Uninstall_Partly" xml:space="preserve">KillerBench n'a pas été entièrement supprimé.&#10;Ce qui reste se trouve dans ce dossier : {0}</sys:String>
+    <sys:String x:Key="Str_Uninstall_ElevationFailed" xml:space="preserve">La désinstallation n'a pas pu demander l'accès administrateur :&#10;{0}</sys:String>
     <sys:String x:Key="Str_Install_ElevationCanceled">L'installation a été annulée à l'invite d'autorisation de Windows. Rien n'a été installé. Vous pouvez réessayer.</sys:String>
   <sys:String x:Key="Str_Hint_LookupHost">KillerBench interroge au sujet de ce nom le serveur de noms (DNS) que cet ordinateur utilise. Laissez vide pour ignorer cette étape.</sys:String>
   <sys:String x:Key="Str_Hint_TcpHost">KillerBench se connecte une fois à l'ordinateur que vous indiquez ici, sans rien envoyer. Laissez vide pour ignorer cette étape.</sys:String>

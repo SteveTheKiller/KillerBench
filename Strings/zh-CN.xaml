@@ -1489,6 +1489,13 @@
     <sys:String x:Key="Str_Install_Waits">安装会等待正在进行的修复完成。</sys:String>
     <sys:String x:Key="Str_Install_Rejected">下载的安装程序未通过验证，已被丢弃。没有安装任何内容。你可以重试。</sys:String>
     <sys:String x:Key="Str_Install_Failed">无法下载或启动安装程序，因此已打开发布页面。KillerBench 仍保持打开。</sys:String>
+    <sys:String x:Key="Str_Btn_Uninstall">卸载</sys:String>
+    <sys:String x:Key="Str_Uninstall_Confirm">从此计算机卸载 KillerBench 吗？</sys:String>
+    <sys:String x:Key="Str_Uninstall_Detail">程序文件和快捷方式将被删除。你的报告、设置以及你放在其文件夹中的其他内容都会保留。</sys:String>
+    <sys:String x:Key="Str_Uninstall_StillRunning" xml:space="preserve">KillerBench 仍在运行。&#10;请关闭它，然后重试卸载。</sys:String>
+    <sys:String x:Key="Str_Uninstall_Done" xml:space="preserve">KillerBench 已卸载。&#10;你的报告和设置已保留。</sys:String>
+    <sys:String x:Key="Str_Uninstall_Partly" xml:space="preserve">KillerBench 未完全删除。&#10;剩余内容在此文件夹中：{0}</sys:String>
+    <sys:String x:Key="Str_Uninstall_ElevationFailed" xml:space="preserve">卸载无法请求管理员权限：&#10;{0}</sys:String>
     <sys:String x:Key="Str_Install_ElevationCanceled">安装已在 Windows 权限提示处取消。没有安装任何内容。你可以重试。</sys:String>
   <sys:String x:Key="Str_Hint_LookupHost">KillerBench 向这台电脑使用的名称服务器 (DNS) 查询此名称。留空则跳过此项。</sys:String>
   <sys:String x:Key="Str_Hint_TcpHost">KillerBench 会与你在这里填写的电脑连接一次，不发送任何内容。留空则跳过此项。</sys:String>

@@ -13,4 +13,4 @@ $remaining = @(Get-UninstallRegistryKey -SoftwareName 'KillerBench' | Where-Obje
     $_.DisplayName -eq 'KillerBench' -and $_.Publisher -eq 'Steve the Killer' -and $_.InstallLocation -eq $directory
 })
 if ($remaining.Count -gt 0) { throw 'KillerBench uninstall returned without removing its registration.' }
-Write-Host 'KillerBench registration and shortcuts removed. Application files, reports, and settings are preserved.'
+Write-Host 'KillerBench was uninstalled. Reports and settings were kept.'

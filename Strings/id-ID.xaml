@@ -1488,7 +1488,14 @@
   <sys:String x:Key="Str_Install_Waits">Pemasangan menunggu sampai perbaikan yang berjalan selesai.</sys:String>
   <sys:String x:Key="Str_Install_Rejected">Unduhan penyiapan tidak dapat diverifikasi dan dibuang. Tidak ada yang dipasang. Anda dapat mencoba lagi.</sys:String>
   <sys:String x:Key="Str_Install_Failed">Penyiapan tidak dapat diunduh atau dimulai, sehingga halaman rilis dibuka sebagai gantinya. KillerBench masih terbuka.</sys:String>
-  <sys:String x:Key="Str_Install_ElevationCanceled">Penyiapan dibatalkan pada permintaan izin Windows. Tidak ada yang dipasang. Anda dapat mencoba lagi.</sys:String>
+  <sys:String x:Key="Str_Btn_Uninstall">Copot</sys:String>
+    <sys:String x:Key="Str_Uninstall_Confirm">Copot KillerBench dari komputer ini?</sys:String>
+    <sys:String x:Key="Str_Uninstall_Detail">File program dan pintasannya dihapus. Laporan, pengaturan, dan apa pun yang Anda simpan di foldernya tetap ada.</sys:String>
+    <sys:String x:Key="Str_Uninstall_StillRunning" xml:space="preserve">KillerBench masih berjalan.&#10;Tutup, lalu coba copot lagi.</sys:String>
+    <sys:String x:Key="Str_Uninstall_Done" xml:space="preserve">KillerBench telah dicopot.&#10;Laporan dan pengaturan Anda tetap disimpan.</sys:String>
+    <sys:String x:Key="Str_Uninstall_Partly" xml:space="preserve">KillerBench tidak terhapus sepenuhnya.&#10;Sisanya ada di folder ini: {0}</sys:String>
+    <sys:String x:Key="Str_Uninstall_ElevationFailed" xml:space="preserve">Pencopotan tidak dapat meminta akses administrator:&#10;{0}</sys:String>
+    <sys:String x:Key="Str_Install_ElevationCanceled">Penyiapan dibatalkan pada permintaan izin Windows. Tidak ada yang dipasang. Anda dapat mencoba lagi.</sys:String>
   <sys:String x:Key="Str_Hint_LookupHost">KillerBench menanyakan nama ini kepada server nama (DNS) yang dipakai komputer ini. Kosongkan untuk melewatinya.</sys:String>
   <sys:String x:Key="Str_Hint_TcpHost">KillerBench menghubungi komputer yang Anda masukkan di sini satu kali, tanpa mengirim apa pun. Kosongkan untuk melewatinya.</sys:String>
   <sys:String x:Key="Str_Hint_TcpPort">Angka dari 1 sampai 65535. Port ini milik komputer yang dihubungi KillerBench.</sys:String>

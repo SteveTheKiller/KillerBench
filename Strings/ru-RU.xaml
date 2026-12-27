@@ -1489,6 +1489,13 @@
     <sys:String x:Key="Str_Install_Waits">Установка подождёт, пока не закончится текущее восстановление.</sys:String>
     <sys:String x:Key="Str_Install_Rejected">Скачанный установщик не прошёл проверку и был удалён. Ничего не установлено. Можно попробовать ещё раз.</sys:String>
     <sys:String x:Key="Str_Install_Failed">Установщик не удалось скачать или запустить, поэтому открылась страница выпуска. KillerBench остаётся открытым.</sys:String>
+    <sys:String x:Key="Str_Btn_Uninstall">Удалить</sys:String>
+    <sys:String x:Key="Str_Uninstall_Confirm">Удалить KillerBench с этого компьютера?</sys:String>
+    <sys:String x:Key="Str_Uninstall_Detail">Файлы программы и её ярлыки будут удалены. Ваши отчёты, параметры и всё остальное, что вы храните в её папке, останется.</sys:String>
+    <sys:String x:Key="Str_Uninstall_StillRunning" xml:space="preserve">KillerBench всё ещё работает.&#10;Закройте его и повторите удаление.</sys:String>
+    <sys:String x:Key="Str_Uninstall_Done" xml:space="preserve">KillerBench удалён.&#10;Ваши отчёты и параметры сохранены.</sys:String>
+    <sys:String x:Key="Str_Uninstall_Partly" xml:space="preserve">KillerBench удалён не полностью.&#10;То, что осталось, находится в этой папке: {0}</sys:String>
+    <sys:String x:Key="Str_Uninstall_ElevationFailed" xml:space="preserve">Не удалось запросить права администратора для удаления:&#10;{0}</sys:String>
     <sys:String x:Key="Str_Install_ElevationCanceled">Установка отменена в запросе разрешения Windows. Ничего не установлено. Можно попробовать ещё раз.</sys:String>
   <sys:String x:Key="Str_Hint_LookupHost">KillerBench спрашивает это имя у сервера имён (DNS), которым пользуется этот компьютер. Оставьте поле пустым, чтобы пропустить это.</sys:String>
   <sys:String x:Key="Str_Hint_TcpHost">KillerBench один раз подключается к компьютеру, который вы здесь укажете, ничего не отправляя. Оставьте поле пустым, чтобы пропустить это.</sys:String>

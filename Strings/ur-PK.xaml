@@ -1488,7 +1488,14 @@
   <sys:String x:Key="Str_Install_Waits">انسٹال چلنے والی مرمت کے ختم ہونے تک انتظار کرتا ہے۔</sys:String>
   <sys:String x:Key="Str_Install_Rejected">سیٹ اپ ڈاؤن لوڈ کی تصدیق نہیں ہو سکی اور اسے مسترد کر دیا گیا۔ کچھ انسٹال نہیں ہوا۔ آپ دوبارہ کوشش کر سکتے ہیں۔</sys:String>
   <sys:String x:Key="Str_Install_Failed">سیٹ اپ ڈاؤن لوڈ یا شروع نہیں ہو سکا، اس لیے اس کی جگہ ریلیز کا صفحہ کھول دیا گیا۔ KillerBench اب بھی کھلا ہے۔</sys:String>
-  <sys:String x:Key="Str_Install_ElevationCanceled">سیٹ اپ Windows کے اجازت کے پرامپٹ پر منسوخ کر دیا گیا۔ کچھ انسٹال نہیں ہوا۔ آپ دوبارہ کوشش کر سکتے ہیں۔</sys:String>
+  <sys:String x:Key="Str_Btn_Uninstall">ان انسٹال کریں</sys:String>
+    <sys:String x:Key="Str_Uninstall_Confirm">کیا KillerBench کو اس کمپیوٹر سے ان انسٹال کریں؟</sys:String>
+    <sys:String x:Key="Str_Uninstall_Detail">اس کی پروگرام فائلیں اور شارٹ کٹس حذف ہو جائیں گے۔ آپ کی رپورٹیں، ترتیبات اور اس کے فولڈر میں رکھی آپ کی باقی ہر چیز موجود رہے گی۔</sys:String>
+    <sys:String x:Key="Str_Uninstall_StillRunning" xml:space="preserve">KillerBench ابھی چل رہا ہے۔&#10;اسے بند کریں، پھر دوبارہ ان انسٹال کرنے کی کوشش کریں۔</sys:String>
+    <sys:String x:Key="Str_Uninstall_Done" xml:space="preserve">KillerBench ان انسٹال ہو گیا ہے۔&#10;آپ کی رپورٹیں اور ترتیبات محفوظ ہیں۔</sys:String>
+    <sys:String x:Key="Str_Uninstall_Partly" xml:space="preserve">KillerBench پوری طرح نہیں ہٹایا گیا۔&#10;جو باقی ہے وہ اس فولڈر میں ہے: {0}</sys:String>
+    <sys:String x:Key="Str_Uninstall_ElevationFailed" xml:space="preserve">ان انسٹال منتظم کی رسائی طلب نہیں کر سکا:&#10;{0}</sys:String>
+    <sys:String x:Key="Str_Install_ElevationCanceled">سیٹ اپ Windows کے اجازت کے پرامپٹ پر منسوخ کر دیا گیا۔ کچھ انسٹال نہیں ہوا۔ آپ دوبارہ کوشش کر سکتے ہیں۔</sys:String>
   <sys:String x:Key="Str_Hint_LookupHost">KillerBench اس نام کے بارے میں اس نیم سرور (DNS) سے پوچھتا ہے جو یہ کمپیوٹر استعمال کرتا ہے۔ اسے چھوڑنے کے لیے خالی رہنے دیں۔</sys:String>
   <sys:String x:Key="Str_Hint_TcpHost">KillerBench اس کمپیوٹر سے ایک بار کنیکٹ کرتا ہے جسے آپ یہاں درج کرتے ہیں، کچھ بھیجے بغیر۔ اسے چھوڑنے کے لیے خالی رہنے دیں۔</sys:String>
   <sys:String x:Key="Str_Hint_TcpPort">1 سے 65535 تک کا ایک نمبر۔ یہ اس کمپیوٹر کا ہے جس سے KillerBench کنیکٹ کرتا ہے۔</sys:String>

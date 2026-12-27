@@ -1490,6 +1490,13 @@
     <sys:String x:Key="Str_Install_Waits">Install waits until the running repair finishes.</sys:String>
     <sys:String x:Key="Str_Install_Rejected">The setup download could not be verified and was discarded. Nothing was installed. You can try again.</sys:String>
     <sys:String x:Key="Str_Install_Failed">Setup could not be downloaded or started, so the release page opened instead. KillerBench is still open.</sys:String>
+    <sys:String x:Key="Str_Btn_Uninstall">Uninstall</sys:String>
+    <sys:String x:Key="Str_Uninstall_Confirm">Uninstall KillerBench from this computer?</sys:String>
+    <sys:String x:Key="Str_Uninstall_Detail">Its program files and shortcuts are deleted. Your reports, your settings, and anything else you keep in its folder stay.</sys:String>
+    <sys:String x:Key="Str_Uninstall_StillRunning" xml:space="preserve">KillerBench is still running.&#10;Close it, then try uninstalling again.</sys:String>
+    <sys:String x:Key="Str_Uninstall_Done" xml:space="preserve">KillerBench has been uninstalled.&#10;Your reports and settings were kept.</sys:String>
+    <sys:String x:Key="Str_Uninstall_Partly" xml:space="preserve">KillerBench was not removed completely.&#10;What is left is in this folder: {0}</sys:String>
+    <sys:String x:Key="Str_Uninstall_ElevationFailed" xml:space="preserve">Uninstall could not request administrator access:&#10;{0}</sys:String>
     <sys:String x:Key="Str_Install_ElevationCanceled">Setup was canceled at the Windows permission prompt. Nothing was installed. You can try again.</sys:String>
     <!-- Hints on options, only where they say more than the label -->
     <sys:String x:Key="Str_Hint_LookupHost">KillerBench asks the name server (DNS) that this computer uses for this name. Leave it empty to skip that.</sys:String>

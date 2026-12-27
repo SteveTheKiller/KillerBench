@@ -1489,6 +1489,13 @@
     <sys:String x:Key="Str_Install_Waits">A telepítés megvárja a folyamatban lévő javítás végét.</sys:String>
     <sys:String x:Key="Str_Install_Rejected">A letöltött telepítőt nem sikerült ellenőrizni, ezért el lett vetve. Semmi sem lett telepítve. Megpróbálhatja újra.</sys:String>
     <sys:String x:Key="Str_Install_Failed">A telepítőt nem sikerült letölteni vagy elindítani, ezért a kiadás oldala nyílt meg. A KillerBench nyitva marad.</sys:String>
+    <sys:String x:Key="Str_Btn_Uninstall">Eltávolítás</sys:String>
+    <sys:String x:Key="Str_Uninstall_Confirm">Eltávolítja a KillerBench-et erről a számítógépről?</sys:String>
+    <sys:String x:Key="Str_Uninstall_Detail">A program fájljai és parancsikonjai törlődnek. A jelentései, a beállításai és minden más, amit a mappájában tart, megmarad.</sys:String>
+    <sys:String x:Key="Str_Uninstall_StillRunning" xml:space="preserve">A KillerBench még fut.&#10;Zárja be, majd próbálja újra az eltávolítást.</sys:String>
+    <sys:String x:Key="Str_Uninstall_Done" xml:space="preserve">A KillerBench eltávolítva.&#10;A jelentései és a beállításai megmaradtak.</sys:String>
+    <sys:String x:Key="Str_Uninstall_Partly" xml:space="preserve">A KillerBench eltávolítása nem volt teljes.&#10;Ami megmaradt, ebben a mappában van: {0}</sys:String>
+    <sys:String x:Key="Str_Uninstall_ElevationFailed" xml:space="preserve">Az eltávolítás nem tudott rendszergazdai hozzáférést kérni:&#10;{0}</sys:String>
     <sys:String x:Key="Str_Install_ElevationCanceled">A telepítés a Windows engedélykérésénél megszakadt. Semmi sem lett telepítve. Megpróbálhatja újra.</sys:String>
   <sys:String x:Key="Str_Hint_LookupHost">A KillerBench megkérdezi erről a névről a számítógép által használt névkiszolgálót (DNS). Hagyja üresen, ha ezt ki szeretné hagyni.</sys:String>
   <sys:String x:Key="Str_Hint_TcpHost">A KillerBench egyszer csatlakozik az itt megadott számítógéphez, és nem küld semmit. Hagyja üresen, ha ezt ki szeretné hagyni.</sys:String>

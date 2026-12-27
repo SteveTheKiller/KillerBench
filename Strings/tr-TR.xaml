@@ -1489,6 +1489,13 @@
     <sys:String x:Key="Str_Install_Waits">Kurulum, devam eden onarım bitene kadar bekler.</sys:String>
     <sys:String x:Key="Str_Install_Rejected">İndirilen kurulum doğrulanamadı ve silindi. Hiçbir şey kurulmadı. Yeniden deneyebilirsiniz.</sys:String>
     <sys:String x:Key="Str_Install_Failed">Kurulum indirilemedi veya başlatılamadı, bu yüzden sürüm sayfası açıldı. KillerBench açık kalır.</sys:String>
+    <sys:String x:Key="Str_Btn_Uninstall">Kaldır</sys:String>
+    <sys:String x:Key="Str_Uninstall_Confirm">KillerBench bu bilgisayardan kaldırılsın mı?</sys:String>
+    <sys:String x:Key="Str_Uninstall_Detail">Program dosyaları ve kısayolları silinir. Raporlarınız, ayarlarınız ve klasöründe tuttuğunuz diğer her şey kalır.</sys:String>
+    <sys:String x:Key="Str_Uninstall_StillRunning" xml:space="preserve">KillerBench hâlâ çalışıyor.&#10;Kapatın, ardından kaldırmayı yeniden deneyin.</sys:String>
+    <sys:String x:Key="Str_Uninstall_Done" xml:space="preserve">KillerBench kaldırıldı.&#10;Raporlarınız ve ayarlarınız korundu.</sys:String>
+    <sys:String x:Key="Str_Uninstall_Partly" xml:space="preserve">KillerBench tamamen kaldırılamadı.&#10;Kalanlar bu klasörde: {0}</sys:String>
+    <sys:String x:Key="Str_Uninstall_ElevationFailed" xml:space="preserve">Kaldırma işlemi yönetici erişimi isteyemedi:&#10;{0}</sys:String>
     <sys:String x:Key="Str_Install_ElevationCanceled">Kurulum, Windows izin isteminde iptal edildi. Hiçbir şey kurulmadı. Yeniden deneyebilirsiniz.</sys:String>
   <sys:String x:Key="Str_Hint_LookupHost">KillerBench bu bilgisayarın kullandığı ad sunucusuna (DNS) bu adı sorar. Atlamak için boş bırakın.</sys:String>
   <sys:String x:Key="Str_Hint_TcpHost">KillerBench, buraya girdiğiniz bilgisayara hiçbir şey göndermeden bir kez bağlanır. Atlamak için boş bırakın.</sys:String>

@@ -1488,6 +1488,13 @@
     <sys:String x:Key="Str_Install_Waits">Namestitev počaka, da se tekoče popravilo konča.</sys:String>
     <sys:String x:Key="Str_Install_Rejected">Prenesenega namestitvenega programa ni bilo mogoče preveriti, zato je bil zavržen. Nič ni bilo nameščeno. Lahko poskusite znova.</sys:String>
     <sys:String x:Key="Str_Install_Failed">Namestitvenega programa ni bilo mogoče prenesti ali zagnati, zato se je odprla stran izdaje. KillerBench ostane odprt.</sys:String>
+    <sys:String x:Key="Str_Btn_Uninstall">Odstrani</sys:String>
+    <sys:String x:Key="Str_Uninstall_Confirm">Želite odstraniti KillerBench iz tega računalnika?</sys:String>
+    <sys:String x:Key="Str_Uninstall_Detail">Datoteke programa in njegove bližnjice bodo izbrisane. Vaša poročila, nastavitve in vse drugo, kar hranite v njegovi mapi, ostane.</sys:String>
+    <sys:String x:Key="Str_Uninstall_StillRunning" xml:space="preserve">KillerBench še vedno deluje.&#10;Zaprite ga in znova poskusite odstranitev.</sys:String>
+    <sys:String x:Key="Str_Uninstall_Done" xml:space="preserve">KillerBench je odstranjen.&#10;Vaša poročila in nastavitve so ohranjena.</sys:String>
+    <sys:String x:Key="Str_Uninstall_Partly" xml:space="preserve">KillerBench ni bil v celoti odstranjen.&#10;Kar je ostalo, je v tej mapi: {0}</sys:String>
+    <sys:String x:Key="Str_Uninstall_ElevationFailed" xml:space="preserve">Odstranitev ni mogla zahtevati skrbniškega dostopa:&#10;{0}</sys:String>
     <sys:String x:Key="Str_Install_ElevationCanceled">Namestitev je bila preklicana pri pozivu za dovoljenje sistema Windows. Nič ni bilo nameščeno. Lahko poskusite znova.</sys:String>
   <sys:String x:Key="Str_Hint_LookupHost">KillerBench po tem imenu vpraša imenski strežnik (DNS), ki ga uporablja ta računalnik. Pustite prazno, če želite to preskočiti.</sys:String>
   <sys:String x:Key="Str_Hint_TcpHost">KillerBench se enkrat poveže z računalnikom, ki ga vnesete tukaj, ne da bi kaj poslal. Pustite prazno, če želite to preskočiti.</sys:String>

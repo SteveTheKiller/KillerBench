@@ -1489,6 +1489,13 @@
     <sys:String x:Key="Str_Install_Waits">Орнату жүріп жатқан жөндеу аяқталғанша күтеді.</sys:String>
     <sys:String x:Key="Str_Install_Rejected">Жүктелген орнатқыш тексеруден өтпеді, сондықтан жойылды. Ештеңе орнатылмады. Қайталап көруге болады.</sys:String>
     <sys:String x:Key="Str_Install_Failed">Орнатқышты жүктеу немесе іске қосу мүмкін болмады, сондықтан шығарылым беті ашылды. KillerBench ашық күйінде қалады.</sys:String>
+    <sys:String x:Key="Str_Btn_Uninstall">Жою</sys:String>
+    <sys:String x:Key="Str_Uninstall_Confirm">KillerBench бағдарламасын осы компьютерден жою керек пе?</sys:String>
+    <sys:String x:Key="Str_Uninstall_Detail">Бағдарлама файлдары мен таңбашалары жойылады. Есептеріңіз, параметрлеріңіз және оның қалтасында сақтаған басқа нәрселеріңіз қалады.</sys:String>
+    <sys:String x:Key="Str_Uninstall_StillRunning" xml:space="preserve">KillerBench әлі жұмыс істеп тұр.&#10;Оны жауып, жоюды қайталап көріңіз.</sys:String>
+    <sys:String x:Key="Str_Uninstall_Done" xml:space="preserve">KillerBench жойылды.&#10;Есептеріңіз бен параметрлеріңіз сақталды.</sys:String>
+    <sys:String x:Key="Str_Uninstall_Partly" xml:space="preserve">KillerBench толық жойылмады.&#10;Қалғаны мына қалтада: {0}</sys:String>
+    <sys:String x:Key="Str_Uninstall_ElevationFailed" xml:space="preserve">Жою үшін әкімші рұқсатын сұрау мүмкін болмады:&#10;{0}</sys:String>
     <sys:String x:Key="Str_Install_ElevationCanceled">Орнату Windows рұқсат сұрауында тоқтатылды. Ештеңе орнатылмады. Қайталап көруге болады.</sys:String>
   <sys:String x:Key="Str_Hint_LookupHost">KillerBench осы компьютер пайдаланатын атау серверінен (DNS) мұнда енгізілген атауды сұрайды. Оны өткізіп жіберу үшін бос қалдырыңыз.</sys:String>
   <sys:String x:Key="Str_Hint_TcpHost">KillerBench мұнда енгізілген компьютерге ештеңе жібермей бір рет қосылады. Оны өткізіп жіберу үшін бос қалдырыңыз.</sys:String>

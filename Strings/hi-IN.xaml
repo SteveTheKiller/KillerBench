@@ -1488,7 +1488,14 @@
   <sys:String x:Key="Str_Install_Waits">इंस्टॉल चालू मरम्मत पूरी होने तक प्रतीक्षा करता है।</sys:String>
   <sys:String x:Key="Str_Install_Rejected">सेटअप डाउनलोड सत्यापित नहीं हो सका और छोड़ दिया गया। कुछ भी इंस्टॉल नहीं हुआ। आप फिर प्रयास कर सकते हैं।</sys:String>
   <sys:String x:Key="Str_Install_Failed">सेटअप डाउनलोड या शुरू नहीं हो सका, इसलिए इसके बजाय रिलीज़ पृष्ठ खुला। KillerBench अब भी खुला है।</sys:String>
-  <sys:String x:Key="Str_Install_ElevationCanceled">सेटअप Windows अनुमति संकेत पर रद्द कर दिया गया। कुछ भी इंस्टॉल नहीं हुआ। आप फिर प्रयास कर सकते हैं।</sys:String>
+  <sys:String x:Key="Str_Btn_Uninstall">अनइंस्टॉल करें</sys:String>
+    <sys:String x:Key="Str_Uninstall_Confirm">KillerBench को इस कंप्यूटर से अनइंस्टॉल करें?</sys:String>
+    <sys:String x:Key="Str_Uninstall_Detail">इसकी प्रोग्राम फ़ाइलें और शॉर्टकट हटा दिए जाएँगे। आपकी रिपोर्ट, सेटिंग और इसके फ़ोल्डर में रखी आपकी बाकी सभी चीज़ें बनी रहेंगी।</sys:String>
+    <sys:String x:Key="Str_Uninstall_StillRunning" xml:space="preserve">KillerBench अब भी चल रहा है।&#10;उसे बंद करें, फिर दोबारा अनइंस्टॉल करने की कोशिश करें।</sys:String>
+    <sys:String x:Key="Str_Uninstall_Done" xml:space="preserve">KillerBench अनइंस्टॉल कर दिया गया है।&#10;आपकी रिपोर्ट और सेटिंग रखी गई हैं।</sys:String>
+    <sys:String x:Key="Str_Uninstall_Partly" xml:space="preserve">KillerBench पूरी तरह नहीं हटाया गया।&#10;जो बचा है वह इस फ़ोल्डर में है: {0}</sys:String>
+    <sys:String x:Key="Str_Uninstall_ElevationFailed" xml:space="preserve">अनइंस्टॉल व्यवस्थापक पहुँच का अनुरोध नहीं कर सका:&#10;{0}</sys:String>
+    <sys:String x:Key="Str_Install_ElevationCanceled">सेटअप Windows अनुमति संकेत पर रद्द कर दिया गया। कुछ भी इंस्टॉल नहीं हुआ। आप फिर प्रयास कर सकते हैं।</sys:String>
   <sys:String x:Key="Str_Hint_LookupHost">KillerBench इस कंप्यूटर के उपयोग वाले नाम सर्वर (DNS) से यह नाम पूछता है। इसे छोड़ने के लिए खाली रहने दें।</sys:String>
   <sys:String x:Key="Str_Hint_TcpHost">KillerBench यहाँ लिखे गए कंप्यूटर से एक बार कनेक्ट करता है, बिना कुछ भेजे। इसे छोड़ने के लिए खाली रहने दें।</sys:String>
   <sys:String x:Key="Str_Hint_TcpPort">1 से 65535 तक की कोई संख्या। यह उस कंप्यूटर की होती है जिससे KillerBench कनेक्ट करता है।</sys:String>

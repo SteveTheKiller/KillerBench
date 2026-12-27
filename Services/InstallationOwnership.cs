@@ -66,7 +66,9 @@ public static class InstallationOwnership
 
     private static bool TrustedIdentity(string sid) => sid == "S-1-5-18" || sid == "S-1-5-32-544" ||
         sid == "S-1-5-80-956008885-3418522649-1831038044-1853292631-2271478464";
-    /// <summary>Publishes a prepared payload while retaining every previous or interrupted directory for recovery.</summary>
+
+    /// <summary>Publishes a prepared payload and then deletes the copy it replaces. After a failure, every previous or
+    /// interrupted directory is kept for recovery.</summary>
     public static void PublishPreparedDirectory(string destination, string staging, Action<string> validateDestination,
         Action register, Action<string> retained, Action<string, string>? moveDirectory = null)
     {
@@ -86,7 +88,8 @@ public static class InstallationOwnership
             }
             move(staging, destination);
             register();
-            if (movedExisting) retained(backup);
+            // The new copy is in place and registered, so the old one goes. What the installer didn't put there stays.
+            if (movedExisting && !(InstallPayloadOwnership.Read(backup) is { } old && InstallPayloadOwnership.Remove(old))) retained(backup);
         }
         catch
         {
@@ -152,7 +155,7 @@ public static class InstallationOwnership
         if (File.Exists(root)) Refuse("The selected destination is a file.");
         if (!Directory.Exists(root) || Directory.GetFileSystemEntries(root).Length == 0) return;
         string executable = Path.Combine(root, "KillerBench.exe");
-        // Uninstall keeps the application files, so an unregistered copy is judged by its signature and inventory.
+        // Uninstall kept the application files up to 1.2.1, so an unregistered copy is judged by its signature and inventory.
         bool registeredElsewhere = !string.IsNullOrWhiteSpace(registeredExecutable) && !RegistrationMatches(root, registeredExecutable);
         if (registeredElsewhere || !isTrustedProduct(executable))
             Refuse("The nonempty destination is not a registered, trusted KillerBench installation.");
@@ -235,8 +238,8 @@ public static class InstallationOwnership
     public static bool UserCopyCleared(string? registeredExecutable, Func<bool> remove)
         => string.IsNullOrWhiteSpace(registeredExecutable) || remove();
 
-    /// <summary>Removes matching installation metadata only. The installation directory is retained.</summary>
-    public static bool UnregisterPreservingFiles(string directory, string? registeredExecutable, Action removeMetadata)
+    /// <summary>Removes the installation metadata when it belongs to this folder. The files are InstallPayloadOwnership's.</summary>
+    public static bool Unregister(string directory, string? registeredExecutable, Action removeMetadata)
     {
         if (removeMetadata == null) throw new ArgumentNullException(nameof(removeMetadata));
         if (!RegistrationMatches(directory, registeredExecutable)) return false;

@@ -1488,6 +1488,13 @@
     <sys:String x:Key="Str_Install_Waits">Installasjonen venter til reparasjonen som kjører, er ferdig.</sys:String>
     <sys:String x:Key="Str_Install_Rejected">Nedlastingen av installasjonsprogrammet kunne ikke bekreftes og ble forkastet. Ingenting ble installert. Du kan prøve igjen.</sys:String>
     <sys:String x:Key="Str_Install_Failed">Installasjonsprogrammet kunne ikke lastes ned eller startes, så utgivelsessiden ble åpnet i stedet. KillerBench er fortsatt åpent.</sys:String>
+    <sys:String x:Key="Str_Btn_Uninstall">Avinstaller</sys:String>
+    <sys:String x:Key="Str_Uninstall_Confirm">Vil du avinstallere KillerBench fra denne datamaskinen?</sys:String>
+    <sys:String x:Key="Str_Uninstall_Detail">Programfilene og snarveiene slettes. Rapportene dine, innstillingene dine og alt annet du har i mappen, blir værende.</sys:String>
+    <sys:String x:Key="Str_Uninstall_StillRunning" xml:space="preserve">KillerBench kjører fortsatt.&#10;Lukk programmet, og prøv å avinstallere på nytt.</sys:String>
+    <sys:String x:Key="Str_Uninstall_Done" xml:space="preserve">KillerBench er avinstallert.&#10;Rapportene og innstillingene dine er beholdt.</sys:String>
+    <sys:String x:Key="Str_Uninstall_Partly" xml:space="preserve">KillerBench ble ikke helt fjernet.&#10;Det som er igjen, ligger i denne mappen: {0}</sys:String>
+    <sys:String x:Key="Str_Uninstall_ElevationFailed" xml:space="preserve">Avinstalleringen kunne ikke be om administratortilgang:&#10;{0}</sys:String>
     <sys:String x:Key="Str_Install_ElevationCanceled">Installasjonen ble avbrutt ved Windows-tillatelsesspørsmålet. Ingenting ble installert. Du kan prøve igjen.</sys:String>
   <sys:String x:Key="Str_Hint_LookupHost">KillerBench spør navneserveren (DNS) som denne datamaskinen bruker, om dette navnet. La feltet stå tomt for å hoppe over det.</sys:String>
   <sys:String x:Key="Str_Hint_TcpHost">KillerBench kobler seg én gang til datamaskinen du skriver inn her, uten å sende noe. La feltet stå tomt for å hoppe over det.</sys:String>

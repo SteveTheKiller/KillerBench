@@ -1488,6 +1488,13 @@
     <sys:String x:Key="Str_Install_Waits">A instalação aguarda o fim do reparo em andamento.</sys:String>
     <sys:String x:Key="Str_Install_Rejected">Não foi possível verificar o download do instalador, e ele foi descartado. Nada foi instalado. Você pode tentar de novo.</sys:String>
     <sys:String x:Key="Str_Install_Failed">Não foi possível baixar ou iniciar o instalador, então a página da versão foi aberta. O KillerBench continua aberto.</sys:String>
+    <sys:String x:Key="Str_Btn_Uninstall">Desinstalar</sys:String>
+    <sys:String x:Key="Str_Uninstall_Confirm">Desinstalar o KillerBench deste computador?</sys:String>
+    <sys:String x:Key="Str_Uninstall_Detail">Os arquivos do programa e seus atalhos são excluídos. Seus relatórios, suas configurações e tudo o mais que você guarda na pasta dele permanecem.</sys:String>
+    <sys:String x:Key="Str_Uninstall_StillRunning" xml:space="preserve">O KillerBench ainda está em execução.&#10;Feche-o e tente desinstalar novamente.</sys:String>
+    <sys:String x:Key="Str_Uninstall_Done" xml:space="preserve">O KillerBench foi desinstalado.&#10;Seus relatórios e configurações foram mantidos.</sys:String>
+    <sys:String x:Key="Str_Uninstall_Partly" xml:space="preserve">O KillerBench não foi removido por completo.&#10;O que restou está nesta pasta: {0}</sys:String>
+    <sys:String x:Key="Str_Uninstall_ElevationFailed" xml:space="preserve">A desinstalação não conseguiu solicitar acesso de administrador:&#10;{0}</sys:String>
     <sys:String x:Key="Str_Install_ElevationCanceled">O instalador foi cancelado no aviso de permissão do Windows. Nada foi instalado. Você pode tentar de novo.</sys:String>
   <sys:String x:Key="Str_Hint_LookupHost">O KillerBench pergunta por este nome ao servidor de nomes (DNS) que este computador usa. Deixe em branco para pular isso.</sys:String>
   <sys:String x:Key="Str_Hint_TcpHost">O KillerBench se conecta uma vez ao computador que você digitar aqui, sem enviar nada. Deixe em branco para pular isso.</sys:String>

@@ -8,7 +8,7 @@ namespace KillerBench;
 
 // The installed half of the family setup. The verified launcher (Packaging\KillerLauncher) stages
 // the payload and then hands off here: /register-user and /register-machine write shortcuts and the
-// Installed Apps entry from the final installed path, /remove-user-install clears a per-user registration
+// Installed Apps entry from the final installed path, /remove-user-install removes a per-user copy
 // that a machine-wide install supersedes, and /uninstall and /uninstall-silent are what Installed
 // Apps and package managers call.
 public partial class App
@@ -54,7 +54,7 @@ public partial class App
             string? registered = null;
             try { using var key = Registry.CurrentUser.OpenSubKey(RegistryKeyPath); registered = key?.GetValue("InstallPath") as string; }
             catch (Exception error) when (error is IOException or UnauthorizedAccessException or System.Security.SecurityException) { registered = UserInstallDir; }
-            Shutdown(Services.InstallationOwnership.UserCopyCleared(registered, () => RemoveInstalledCopy(machine: false, UserInstallDir))
+            Shutdown(Services.InstallationOwnership.UserCopyCleared(registered, RemoveUserCopy)
                 ? KillerFamily.Deployment.InstallerExitCodes.Success : KillerFamily.Deployment.InstallerExitCodes.Failure);
             return true;
         }
@@ -113,7 +113,6 @@ public partial class App
     {
         string exePath = Path.GetFullPath(Environment.ProcessPath ?? string.Empty);
         string installDirectory = Path.GetDirectoryName(exePath) ?? string.Empty;
-        Console.WriteLine("KillerBench application files will be kept. Location: " + installDirectory);
         bool machine = InstalledCopy()?.Machine ?? false;
         int? elevationResult = machine ? RelaunchElevated(exePath, silent) : null;
         if (elevationResult.HasValue) return elevationResult.Value;
@@ -121,10 +120,8 @@ public partial class App
         if (!silent)
         {
             var confirm = new Controls.ConfirmDialog(
-                "Uninstall KillerBench?",
-                "Registration and shortcuts will be removed. Application files, reports, and settings will be kept.",
-                "Uninstall",
-                "Cancel")
+                Services.LocaleManager.Loc("Str_Uninstall_Confirm"), Services.LocaleManager.Loc("Str_Uninstall_Detail"),
+                Services.LocaleManager.Loc("Str_Btn_Uninstall"), Services.LocaleManager.Loc("Str_Btn_Cancel"))
             { WindowStartupLocation = WindowStartupLocation.CenterScreen, ShowInTaskbar = true };
             confirm.Destructive();
             confirm.ShowDialog();
@@ -133,18 +130,89 @@ public partial class App
 
         if (!CloseOtherCopies(installDirectory))
         {
-            Console.Error.WriteLine("KillerBench is still running. Registration and shortcut removal did not proceed.");
-            if (!silent) ShowNotice("KillerBench is still running.\nClose it, then try uninstalling again.");
+            Console.Error.WriteLine("KillerBench is still running. Nothing was uninstalled.");
+            if (!silent) ShowNotice(Services.LocaleManager.Loc("Str_Uninstall_StillRunning"));
             return KillerFamily.Deployment.InstallerExitCodes.Busy;
         }
 
-        bool removed = RemoveInstalledCopy(machine, installDirectory);
-        if (!silent) ShowNotice((removed ? "KillerBench registration and shortcuts were removed." : "KillerBench registration and shortcuts were not fully removed.") +
-            "\nApplication files were not removed. Location: " + installDirectory);
-        return removed ? KillerFamily.Deployment.InstallerExitCodes.Success : KillerFamily.Deployment.InstallerExitCodes.Failure;
+        var files = InstalledFiles(machine, installDirectory);
+        // Files go only with a registration that is gone. A copy Windows still lists has to be able to start its uninstall.
+        string? script = RemoveInstalledCopy(machine, installDirectory) && files.Count > 0 ? WriteRemovalScript(files) : null;
+        if (!silent) ShowNotice(script is null ? string.Format(Services.LocaleManager.Loc("Str_Uninstall_Partly"), installDirectory)
+            : Services.LocaleManager.Loc("Str_Uninstall_Done"));
+        // The script starts after the last dialog, because it only waits half a minute for this program to close.
+        bool complete = script is not null && StartRemovalScript(script);
+        Console.WriteLine(complete ? "KillerBench was uninstalled. Reports and settings were kept." : "KillerBench was not removed completely. Location: " + installDirectory);
+        return complete ? KillerFamily.Deployment.InstallerExitCodes.Success : KillerFamily.Deployment.InstallerExitCodes.Failure;
     }
 
-    // Only the matching copy's registration and shortcuts are removed. Application files are retained.
+    // What the installer put on this computer: the program folder first, then old copies that setup left beside it. Empty
+    // when the program folder can't be accounted for, and then nothing is deleted.
+    private static IReadOnlyList<Services.InstallPayloadOwnership.OwnedPayload> InstalledFiles(bool machine, string installDirectory)
+    {
+        var found = new List<Services.InstallPayloadOwnership.OwnedPayload>();
+        try
+        {
+            if (Services.InstallPayloadOwnership.Read(installDirectory) is not { } program) return found;
+            // Administrator rights only delete where nobody without them could have put a link meanwhile.
+            if (machine) Services.InstallationOwnership.ValidateElevatedPath(program.Root, true);
+            found.Add(program);
+            foreach (var leftover in Services.InstallPayloadOwnership.ReadLeftovers(program.Root, [.. program.Files.Select(file => Path.GetRelativePath(program.Root, file))]))
+            {
+                if (machine) Services.InstallationOwnership.ValidateElevatedPath(leftover.Root, true);
+                found.Add(leftover);
+            }
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidOperationException or System.Security.SecurityException)
+        { Console.Error.WriteLine("KillerBench files could not be checked: " + error.Message); }
+        return found;
+    }
+
+    private static string? WriteRemovalScript(IReadOnlyList<Services.InstallPayloadOwnership.OwnedPayload> files)
+    {
+        try
+        {
+            bool elevated = KillerFamily.Deployment.InstallerExitCodes.IsElevated();
+            string script = Path.Combine(elevated ? Services.ProtectedScriptFolder.Create() : Path.GetTempPath(), "killerbench-uninstall-" + Guid.NewGuid().ToString("N") + ".bat");
+            Services.InstallPayloadOwnership.WriteRemovalScript(script, files, removeFolder: elevated);
+            return script;
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or System.Security.SecurityException)
+        {
+            Console.Error.WriteLine("The uninstall script could not be written: " + error.Message);
+            return null;
+        }
+    }
+
+    private static bool StartRemovalScript(string script)
+    {
+        try
+        {
+            var start = new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "cmd.exe"))
+            { UseShellExecute = false, CreateNoWindow = true, WorkingDirectory = Environment.SystemDirectory };
+            foreach (string argument in new[] { "/d", "/c", script }) start.ArgumentList.Add(argument);
+            using var process = Process.Start(start);
+            return process is not null;
+        }
+        catch (Exception error) when (error is IOException or System.ComponentModel.Win32Exception)
+        {
+            Console.Error.WriteLine("The uninstall script could not be started: " + error.Message);
+            return false;
+        }
+    }
+
+    // The copy for one account goes when one for everyone takes its place. It isn't the running one, so its files go at once.
+    // Files that can't be deleted don't fail the setup: nothing starts or lists them anymore.
+    private static bool RemoveUserCopy()
+    {
+        var files = InstalledFiles(machine: false, UserInstallDir);
+        if (!RemoveInstalledCopy(machine: false, UserInstallDir)) return false;
+        foreach (var owned in files)
+            if (!Services.InstallPayloadOwnership.Remove(owned)) Console.Error.WriteLine("Some files were kept: " + owned.Root);
+        return true;
+    }
+
+    // Removes the registration and shortcuts of the copy in this folder, and of no other.
     private static bool RemoveInstalledCopy(bool machine, string installDirectory)
     {
         RegistryKey root = machine ? Registry.LocalMachine : Registry.CurrentUser;
@@ -153,10 +221,10 @@ public partial class App
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or System.Security.SecurityException)
         { Console.Error.WriteLine("KillerBench registration could not be read: " + error.Message); }
         bool complete = true;
-        bool removed = Services.InstallationOwnership.UnregisterPreservingFiles(installDirectory, registered, () =>
+        bool removed = Services.InstallationOwnership.Unregister(installDirectory, registered, () =>
         {
             try { Services.CommandLinePath.UnregisterRequired(installDirectory, machine); } catch { complete = false; }
-            // The retained exe would otherwise keep starting at sign-in after uninstall. The entry of a copy that stays is left alone.
+            // The entry of a copy that stays is left alone.
             try
             {
                 string? startup;
@@ -179,7 +247,6 @@ public partial class App
             catch { complete = false; }
         });
         Console.WriteLine(removed && complete ? "KillerBench registration and shortcuts were removed." : "KillerBench registration and shortcuts were not fully removed.");
-        Console.WriteLine("KillerBench application files were not removed. Location: " + installDirectory);
         return removed && complete;
     }
 
@@ -255,7 +322,7 @@ public partial class App
         }
         catch (Exception ex)
         {
-            if (!silent) ShowNotice("Uninstall could not request administrator access.\n" + ex.Message);
+            if (!silent) ShowNotice(string.Format(Services.LocaleManager.Loc("Str_Uninstall_ElevationFailed"), ex.Message));
             Console.Error.WriteLine("Uninstall could not request administrator access: " + ex.Message);
             return KillerFamily.Deployment.InstallerExitCodes.FromException(ex);
         }

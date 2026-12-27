@@ -1488,6 +1488,13 @@
     <sys:String x:Key="Str_Install_Waits">Installationen väntar tills den pågående reparationen är klar.</sys:String>
     <sys:String x:Key="Str_Install_Rejected">Det nedladdade installationsprogrammet kunde inte verifieras och kastades. Ingenting installerades. Du kan försöka igen.</sys:String>
     <sys:String x:Key="Str_Install_Failed">Installationsprogrammet kunde inte laddas ned eller startas, så versionssidan öppnades i stället. KillerBench är fortfarande öppet.</sys:String>
+    <sys:String x:Key="Str_Btn_Uninstall">Avinstallera</sys:String>
+    <sys:String x:Key="Str_Uninstall_Confirm">Vill du avinstallera KillerBench från den här datorn?</sys:String>
+    <sys:String x:Key="Str_Uninstall_Detail">Programfilerna och genvägarna tas bort. Dina rapporter, dina inställningar och allt annat du har i mappen blir kvar.</sys:String>
+    <sys:String x:Key="Str_Uninstall_StillRunning" xml:space="preserve">KillerBench körs fortfarande.&#10;Stäng programmet och försök sedan avinstallera igen.</sys:String>
+    <sys:String x:Key="Str_Uninstall_Done" xml:space="preserve">KillerBench har avinstallerats.&#10;Dina rapporter och inställningar finns kvar.</sys:String>
+    <sys:String x:Key="Str_Uninstall_Partly" xml:space="preserve">KillerBench togs inte bort helt.&#10;Det som är kvar finns i den här mappen: {0}</sys:String>
+    <sys:String x:Key="Str_Uninstall_ElevationFailed" xml:space="preserve">Avinstallationen kunde inte begära administratörsåtkomst:&#10;{0}</sys:String>
     <sys:String x:Key="Str_Install_ElevationCanceled">Installationen avbröts vid Windows behörighetsfråga. Ingenting installerades. Du kan försöka igen.</sys:String>
   <sys:String x:Key="Str_Hint_LookupHost">KillerBench frågar den namnserver (DNS) som den här datorn använder efter det här namnet. Lämna tomt för att hoppa över det.</sys:String>
   <sys:String x:Key="Str_Hint_TcpHost">KillerBench ansluter en gång till datorn som du anger här, utan att skicka något. Lämna tomt för att hoppa över det.</sys:String>

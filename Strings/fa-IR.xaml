@@ -1488,7 +1488,14 @@
   <sys:String x:Key="Str_Install_Waits">نصب تا پایان تعمیر در حال اجرا منتظر می‌ماند.</sys:String>
   <sys:String x:Key="Str_Install_Rejected">دانلود برنامه نصب تأیید نشد و کنار گذاشته شد. هیچ چیز نصب نشد. می‌توانید دوباره امتحان کنید.</sys:String>
   <sys:String x:Key="Str_Install_Failed">دانلود یا شروع برنامه نصب ممکن نبود، بنابراین به‌جای آن صفحه انتشار باز شد. KillerBench همچنان باز است.</sys:String>
-  <sys:String x:Key="Str_Install_ElevationCanceled">برنامه نصب در درخواست مجوز Windows لغو شد. هیچ چیز نصب نشد. می‌توانید دوباره امتحان کنید.</sys:String>
+  <sys:String x:Key="Str_Btn_Uninstall">حذف نصب</sys:String>
+    <sys:String x:Key="Str_Uninstall_Confirm">KillerBench از این رایانه حذف شود؟</sys:String>
+    <sys:String x:Key="Str_Uninstall_Detail">فایل‌های برنامه و میان‌برهای آن حذف می‌شوند. گزارش‌ها، تنظیمات و هر چیز دیگری که در پوشه آن نگه می‌دارید باقی می‌ماند.</sys:String>
+    <sys:String x:Key="Str_Uninstall_StillRunning" xml:space="preserve">KillerBench هنوز در حال اجراست.&#10;آن را ببندید، سپس دوباره حذف نصب را امتحان کنید.</sys:String>
+    <sys:String x:Key="Str_Uninstall_Done" xml:space="preserve">KillerBench حذف نصب شد.&#10;گزارش‌ها و تنظیمات شما نگه داشته شدند.</sys:String>
+    <sys:String x:Key="Str_Uninstall_Partly" xml:space="preserve">KillerBench به‌طور کامل حذف نشد.&#10;آنچه باقی مانده در این پوشه است: {0}</sys:String>
+    <sys:String x:Key="Str_Uninstall_ElevationFailed" xml:space="preserve">حذف نصب نتوانست دسترسی مدیر را درخواست کند:&#10;{0}</sys:String>
+    <sys:String x:Key="Str_Install_ElevationCanceled">برنامه نصب در درخواست مجوز Windows لغو شد. هیچ چیز نصب نشد. می‌توانید دوباره امتحان کنید.</sys:String>
   <sys:String x:Key="Str_Hint_LookupHost">KillerBench این نام را از سرور نام (DNS) مورد استفاده این رایانه می‌پرسد. برای رد کردن آن، خالی بگذارید.</sys:String>
   <sys:String x:Key="Str_Hint_TcpHost">KillerBench یک بار به رایانه‌ای که اینجا وارد می‌کنید وصل می‌شود، بدون اینکه چیزی ارسال کند. برای رد کردن آن، خالی بگذارید.</sys:String>
   <sys:String x:Key="Str_Hint_TcpPort">عددی از ۱ تا ۶۵۵۳۵. به رایانه‌ای تعلق دارد که KillerBench به آن وصل می‌شود.</sys:String>

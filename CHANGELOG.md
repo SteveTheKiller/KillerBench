@@ -49,6 +49,7 @@
 - The ring around the control the keyboard is on is a solid line with thin black and white edges, instead of a dotted one, and a mouse click hides it. The 98SE theme keeps the dots.
 - Film Grain works in the 98SE theme too. It's on the white areas, such as the pages and the search box, and the gray surfaces stay clean.
 - The Light theme's accent colors are highlighter inks. Buttons, switches and selected rows are filled with the ink, headings, the open tab's name and the app's name stand on a marker stroke, and links, icons and small text are dark, so every accent is easy to read.
+- Uninstalling deletes KillerBench's program files, and an update deletes the copy it replaces and those that earlier updates left behind. Your reports, your settings and any files of your own in its folder stay.
 - The app icon has the same outline, blood lines and shadow as the other Killer apps' new icons. It is sharp on scaled displays, and it stands in front of the name in dialogs too.
 
 ### Added
