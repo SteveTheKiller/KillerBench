@@ -22,7 +22,7 @@ public partial class MainWindow
     private double searchWidth = 210;   // what the box's hint needs, from ReflowCaption
     private bool tabsInTitle = true;
     private bool tabsOverPageCorner;
-    private (int First, int Count, double Width) tabsShown;
+    private (object? Open, int At, int Count, double Row, double Tab) tabsShown;
 
     private static bool Classic => ThemeManager.Current == Services.Theme.SE98;
 
@@ -95,10 +95,11 @@ public partial class MainWindow
         int count = CheckTabs.Visibility == Visibility.Visible ? checkTabs.Count : 1;
 
         bool used = TitleSearchBox.IsKeyboardFocusWithin || !string.IsNullOrEmpty(TitleSearchBox.Text);
-        double spare = to - from - (count * NameWidth() + TabEnds) * scale;
+        double name = NameWidth();
+        double spare = to - from - (count * name + TabEnds) * scale;
         double search = used || spare >= searchWidth ? searchWidth : SearchIconWidth;
         bool fits = Fits(search, out var strip);
-        bool Fits(double box, out KillerFamily.Windowing.TitleTabStrip found) => Fit.Fit(from / scale, (to - box) / scale, count, TabEnds, 0, more, out found);
+        bool Fits(double box, out KillerFamily.Windowing.TitleTabStrip found) => Fit.Fit(from / scale, (to - box) / scale, count, TabEnds, 0, more, out found, name);
 
         bool title = fits && TabsInTitleWanted;
         if (title != tabsInTitle) { tabsInTitle = title; PlaceTabs(); }
@@ -123,7 +124,7 @@ public partial class MainWindow
         if (CheckTabMore.Visibility != menu) CheckTabMore.Visibility = menu;
 
         // Whoever scrolls the row leaves it there. When the row, its tabs or the open one change, the open one comes back whole.
-        var shown = (CheckTabs.SelectedIndex, count, Math.Round(CheckTabs.ActualWidth));
+        (object? Open, int At, int Count, double Row, double Tab) shown = (CheckTabs.SelectedItem, CheckTabs.SelectedIndex, count, Math.Round(CheckTabs.ActualWidth), title ? Math.Round(width) : 0);
         if (shown == tabsShown || CheckTabs.ActualWidth <= 0) return;
         tabsShown = shown;
         Dispatcher.BeginInvoke(new Action(ShowOpenTab), System.Windows.Threading.DispatcherPriority.Loaded);
@@ -131,7 +132,7 @@ public partial class MainWindow
         static bool Near(double a, double b) => double.IsNaN(a) ? double.IsNaN(b) : Math.Abs(a - b) < 0.01;
     }
 
-    // What a tab needs so that every open one shows its whole name, as far as the family's widest tab allows.
+    // What a tab needs so that every open one shows its whole name, up to the widest a tab gets for its name.
     private double NameWidth()
     {
         double widest = Fit.Narrowest;
@@ -141,7 +142,7 @@ public partial class MainWindow
                 || tab.Template.FindName("TabTitle", tab) is not TextBlock name || clip.ActualWidth <= 0) return Fit.Widest;   // not laid out yet
             widest = Math.Max(widest, tab.ActualWidth - clip.ActualWidth + name.ActualWidth);
         }
-        return Math.Min(Fit.Widest, widest);
+        return Math.Min(Fit.Named, widest);
     }
 
     /// <summary>Scrolls the row to the open tab and as far beyond it as its shadow or its edges reach, and sets what depends on a tab's neighbors.</summary>
