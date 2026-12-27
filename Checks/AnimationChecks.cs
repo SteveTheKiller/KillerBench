@@ -151,10 +151,16 @@ internal static class AnimationChecks
         Invoke(window, "OpenCheck", WorkflowKind.BitLocker);
         Drawn();
         FromWhereTheyStood("opens");
-        Forward(asked, Anim.FadeMs, 0.5);
+        // The new tab waits unseen until its page is laid out, so its fade begins after the others began to slide.
+        Until(() => Tab(tabs, 4).HasAnimatedProperties);
+        var began = Now();
+        Forward(began, Anim.FadeMs, 0.5);
         Until(() => Tab(tabs, 4).Opacity > 0.3);
         Expect(Tab(tabs, 4).Opacity < 1, "A new tab fades in.");
-        Forward(asked, Math.Max(Anim.FadeMs, Anim.RoomMs), 1);
+        // One after the other, because each motion has to run across its own end by itself.
+        Forward(asked, Anim.RoomMs, 1);
+        Until(() => Enumerable.Range(0, 4).All(index => Rests(Tab(tabs, index))));
+        Forward(began, Anim.FadeMs, 1);
         Until(Still);
         Expect(Still(), "A new tab is there in full after it faded in.");
         double width = Tab(tabs, 1).ActualWidth;
@@ -201,7 +207,8 @@ internal static class AnimationChecks
             Expect(places.Zip(places.Skip(1), (left, right) => right.Left - left.Right).All(gap => Math.Abs(gap) < 1.5), $"The tabs stand side by side once one has {when}: " + string.Join(", ", places.Select(place => $"{place.Left:0} to {place.Right:0}")));
         }
 
-        bool Still() => Enumerable.Range(0, tabs.Items.Count).All(index => tabs.ItemContainerGenerator.ContainerFromIndex(index) is ListBoxItem tab && tab.Opacity == 1 && (tab.RenderTransform?.Value ?? Matrix.Identity).IsIdentity);
+        bool Still() => Enumerable.Range(0, tabs.Items.Count).All(index => tabs.ItemContainerGenerator.ContainerFromIndex(index) is ListBoxItem tab && Rests(tab));
+        static bool Rests(ListBoxItem tab) => tab.Opacity == 1 && (tab.RenderTransform?.Value ?? Matrix.Identity).IsIdentity;
     }
 
     private static Rect Place(MainWindow window, FrameworkElement part) => part.TransformToAncestor(window).TransformBounds(new Rect(0, 0, part.ActualWidth, part.ActualHeight));
