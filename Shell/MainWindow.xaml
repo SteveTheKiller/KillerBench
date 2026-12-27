@@ -62,7 +62,7 @@
         <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
         <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
           <Grid Background="Transparent">
-            <icons:SideTabFace IsHot="{TemplateBinding IsMouseOver}" IsKeyed="{TemplateBinding IsKeyboardFocused}"/>
+            <icons:SideTabFace IsHot="{TemplateBinding IsMouseOver}"/>
             <Border BorderThickness="1" Padding="{TemplateBinding Padding}">
               <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center"/>
             </Border>
@@ -226,7 +226,7 @@
                 <Setter Property="Foreground" Value="{DynamicResource SideTabTextBrush}"/>
                 <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBoxItem">
                   <Grid Background="Transparent">
-                    <icons:SideTabFace IsHot="{TemplateBinding IsMouseOver}" IsKeyed="{TemplateBinding IsKeyboardFocusWithin}"/>
+                    <icons:SideTabFace IsHot="{TemplateBinding IsMouseOver}"/>
                     <Border BorderThickness="1" Padding="{TemplateBinding Padding}">
                       <ContentPresenter VerticalAlignment="Center"/>
                     </Border>
@@ -296,7 +296,6 @@
                   <Setter TargetName="TabGrain" Property="Visibility" Value="Visible"/>
                   <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
                 </Trigger>
-                <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="TabFace" Property="BorderBrush" Value="{DynamicResource PrimaryBrush}"/></Trigger>
               </ControlTemplate.Triggers>
             </ControlTemplate></Setter.Value></Setter>
           </Style></ListBox.ItemContainerStyle>

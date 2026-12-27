@@ -77,7 +77,30 @@ internal static class FrameChecks
                     double Strip(int down) => Enumerable.Range(0, 35 * 3).Average(i => picture.GetPixel((int)foot.X + 115 + i % 35, (int)foot.Y + down + i / 35).Green);
                     True(Strip(1) < Strip(33) * 0.92, $"{theme}: the open tab {name} casts a shadow under it. It is {Strip(1):0.#} there and {Strip(33):0.#} further down");
                     real.Shoot($"tab-{name}-{theme}");
+                    if (theme != Theme.Light) continue;
+                    // Light's thin accents are nearly black. A tab that was clicked has the focus, and it keeps its quiet outline all the same.
+                    int darkest = Enumerable.Range(0, 100 * 3).Min(i => picture.GetPixel((int)foot.X + 15 + i % 100, (int)foot.Y - 4 + i / 100).Green);
+                    True(darkest > 120, $"the side tab {name} has no dark line along its foot after a click. The darkest there is {darkest}");
                 }
+            }
+            var top = real.Named<ListBox>("CheckTabs").ContainerFromIndex(0) ?? throw new Exception("The area has no tab above its page.");
+            real.Click(top);
+            real.Settle();
+            using (var picture = Picture(real))
+            {
+                var at = top.TranslatePoint(default, real.Window) ?? throw new Exception("The tab has no place in its window.");
+                int edge = Enumerable.Range(10, 16).Min(y => picture.GetPixel((int)at.X, (int)at.Y + y).Green);
+                True(top.IsFocused && edge > 120, $"the tab above the page keeps its outline after a click. The darkest there is {edge}");
+                real.Shoot("tab-clicked");
+            }
+            // Somebody who comes with the keyboard sees where they are by the family's focus ring.
+            foreach (Control tab in new[] { real.Named<Button>("SidebarHome"), top })
+            {
+                tab.Focus(Avalonia.Input.NavigationMethod.Tab);
+                real.Settle();
+                var layer = Avalonia.Controls.Primitives.AdornerLayer.GetAdornerLayer(tab);
+                True(layer?.Children.Any(ring => ring.IsVisible && Avalonia.Controls.Primitives.AdornerLayer.GetAdornedElement(ring) == tab) == true, "the keyboard's ring is around " + (tab == top ? "the tab above the page" : "the side tab"));
+                real.Shoot(tab == top ? "tab-keyboard" : "side-keyboard");
             }
             real.Click(real.Named<Button>("SidebarHome"));
 

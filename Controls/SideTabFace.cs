@@ -44,11 +44,6 @@ namespace KillerBench.Controls
             nameof(IsHot), typeof(bool), typeof(SideTabFace), new PropertyMetadata(false, OnChanged));
         public bool IsHot { get => GetValue(IsHotProperty) is true; set => SetValue(IsHotProperty, value); }
 
-        /// <summary>The host has the keyboard.</summary>
-        public static readonly DependencyProperty IsKeyedProperty = DependencyProperty.Register(
-            nameof(IsKeyed), typeof(bool), typeof(SideTabFace), new PropertyMetadata(false, OnChanged));
-        public bool IsKeyed { get => GetValue(IsKeyedProperty) is true; set => SetValue(IsKeyedProperty, value); }
-
         // 98SE alone shows its Windows 98 edges, through the same theme value the top tabs read.
         private static readonly DependencyProperty RetroProperty = DependencyProperty.Register(
             "Retro", typeof(Visibility), typeof(SideTabFace), new PropertyMetadata(Visibility.Collapsed, OnChanged));
@@ -166,8 +161,9 @@ namespace KillerBench.Controls
             if (TemplatedParent is UIElement host) Panel.SetZIndex(host, open && retro ? 1 : 0);
             Show(_topEar, open && !retro && !atTop);
             Show(_bottomEar, open && !retro);
-            Show(_line, !retro && (open || IsHot || IsKeyed));
-            _line.SetResourceReference(Border.BackgroundProperty, IsKeyed ? "PrimaryBrush" : open ? "TabFootLineBrush" :"TabHoverLineBrush");
+            // No line for the focus: a click gives the tab the focus too, and the keyboard has the focus ring.
+            Show(_line, !retro && (open || IsHot));
+            _line.SetResourceReference(Border.BackgroundProperty, open ? "TabFootLineBrush" : "TabHoverLineBrush");
 
             Show(_retroTab, retro);
             Show(_retroFoot, open);

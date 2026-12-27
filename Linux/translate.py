@@ -74,9 +74,7 @@ def page(e):
     # The translator gives Consolas the interface's font. Raw output has columns, so MainWindow.Linux.cs gives these two a fixed width.
     for name in('EvidenceBox','ActivityLog'): named(e,name).removeAttribute('FontFamily')
     box=named(e,'EvidenceBox');box.setAttribute('ScrollViewer.HorizontalScrollBarVisibility',box.getAttribute('HorizontalScrollBarVisibility')); box.removeAttribute('HorizontalScrollBarVisibility')
-FACE={'{TemplateBinding IsMouseOver}':'{Binding IsPointerOver, RelativeSource={RelativeSource TemplatedParent}}',
- '{TemplateBinding IsKeyboardFocused}':'{Binding IsFocused, RelativeSource={RelativeSource TemplatedParent}}',
- '{TemplateBinding IsKeyboardFocusWithin}':'{Binding IsKeyboardFocusWithin, RelativeSource={RelativeSource TemplatedParent}}'}
+FACE={'{TemplateBinding IsMouseOver}':'{Binding IsPointerOver, RelativeSource={RelativeSource TemplatedParent}}'}
 # A style can only ask for a property whose type it knows. StateClasses.cs turns these two into classes.
 CLASSES={'[icons:SideTabFace.IsOpen=True]':'.tab-open','[icons:MachineMapPanel.IsDrawn=True]':'.drawn','[icons:MachineMapPanel.IsDrawn=False]':':not(.drawn)'}
 WRITE=w.write

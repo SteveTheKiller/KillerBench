@@ -84,7 +84,7 @@ internal static class CategoryNavigationChecks
             VerifyKeyboard(window, list, scroll, viewport, expectOverflow: false);
 
             var first = Item(list, 0);
-            Require(first.IsKeyboardFocusWithin && Face(first).IsKeyed && first.Foreground == window.FindResource("PrimaryBrush"),
+            Require(first.IsKeyboardFocusWithin && first.Foreground == window.FindResource("PrimaryBrush"),
                 "Keyboard focus gives the tab the family accent");
             Require(Enumerable.Range(0, list.Items.Count).Count(index => SideTabFace.GetIsOpen(Item(list, index))) == 1 && SideTabFace.GetIsOpen(first),
                 "The current area's tab is the only open one");

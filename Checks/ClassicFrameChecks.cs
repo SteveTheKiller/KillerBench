@@ -1,5 +1,6 @@
 using System.Runtime.InteropServices;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
@@ -16,6 +17,7 @@ internal static class ClassicFrameChecks
     internal static int Run()
     {
         using var desk = new FakeDesk { Elevated = true };
+        KillerFamily.Accessibility.AccessibleControls.Initialize();   // as App.xaml.cs does, for the focus ring
         return BenchWindow.Run(desk, window =>
         {
             foreach (var theme in Enum.GetValues<Theme>())
@@ -40,6 +42,36 @@ internal static class ClassicFrameChecks
                 int below = (int)(window.ActualHeight - tab.Bottom);
                 double near = Light(window, below - 2, 20, 120), far = Light(window, below - 42, 20, 120);
                 Same($"{theme}: the open sidebar tab casts a shadow under it. It is {near:0.#} there and {far:0.#} further down", "True", (near < far * 0.92).ToString());
+            }
+
+            // Light's thin accents are nearly black. A tab that has the focus keeps its quiet outline, and Windows draws the
+            // focus ring around it for somebody who comes with the keyboard.
+            var home = Named<Button>(window, "SidebarHome");
+            System.Windows.Input.Keyboard.Focus(home);
+            Pump(200);
+            var side = Place(window, "SidebarHome");
+            Quiet("the side tab", home, new Int32Rect((int)side.Left + 15, (int)side.Bottom - 4, 100, 3));
+            var areas = Named<ListBox>(window, "CategoryList");
+            areas.SelectedIndex = 0;
+            Pump(100);
+            System.Windows.Input.Keyboard.Focus(areas.ItemContainerGenerator.ContainerFromIndex(0) as ListBoxItem);
+            areas.SelectedIndex = 1;   // an area opens when somebody picks it with the keyboard
+            Pump(300);
+            var first = Named<ListBox>(window, "CheckTabs").ItemContainerGenerator.ContainerFromIndex(0) as ListBoxItem ?? throw new InvalidOperationException("The area has no tab above its page.");
+            System.Windows.Input.Keyboard.Focus(first);
+            Pump(200);
+            var at = first.TransformToAncestor((Visual)window.Content).Transform(new Point());
+            Quiet("the tab above the page", first, new Int32Rect((int)at.X, (int)at.Y + 10, 1, 16));
+
+            void Quiet(string name, Control tab, Int32Rect place)
+            {
+                var picture = new RenderTargetBitmap((int)window.ActualWidth, (int)window.ActualHeight, 96, 96, PixelFormats.Pbgra32);
+                picture.Render(window);
+                var pixels = new byte[place.Width * place.Height * 4];
+                picture.CopyPixels(place, pixels, place.Width * 4, 0);
+                int darkest = Enumerable.Range(0, place.Width * place.Height).Min(i => pixels[i * 4 + 1]);
+                Same($"{name} keeps its outline when it has the focus. The darkest there is {darkest}", "True True", $"{tab.IsKeyboardFocused} {darkest > 120}");
+                Same(name + " has a focus ring for the keyboard", "True", (tab.FocusVisualStyle is not null).ToString());
             }
 
             ThemeManager.Apply(Theme.SE98);
