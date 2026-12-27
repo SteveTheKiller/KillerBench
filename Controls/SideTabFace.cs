@@ -58,7 +58,7 @@ namespace KillerBench.Controls
             "TopTabCorner", typeof(CornerRadius), typeof(SideTabFace), new PropertyMetadata(new CornerRadius(8, 8, 0, 0), OnChanged));
 
         private readonly Border _divider, _line;
-        private readonly Grid _face = new(), _topEar, _bottomEar, _retroTab, _retroFoot;
+        private readonly Grid _shade = new(), _face = new(), _topEar, _bottomEar, _retroTab, _retroFoot;
         private readonly List<Border> _rounded = [];
         private readonly Border _retroFace;
         private readonly Rectangle _retroInner, _retroOuter;
@@ -71,6 +71,15 @@ namespace KillerBench.Controls
             _divider.SetResourceReference(Border.BackgroundProperty, "PaneBorderBrush");
             Children.Add(_divider);
 
+            // The open tab's shadow, the one its page casts. It falls below the tab and to its left. The clip keeps it
+            // off the tab above and off the page, which the tab is one sheet with, so its right end lies beyond that.
+            var caster = new Border { Margin = new Thickness(0, 0, -24, 0) };
+            caster.SetResourceReference(Border.BackgroundProperty, "ContentPaneBrush");
+            caster.SetResourceReference(EffectProperty, "PaneShadowEffect");
+            _shade.Children.Add(caster);
+            _shade.SizeChanged += (_, e) => _shade.Clip = new RectangleGeometry(new Rect(-24, 0, System.Math.Max(0, e.NewSize.Width + 23), e.NewSize.Height + 24));
+            Children.Add(_shade);
+
             // The open tab's face: the page's ink and grain, then its outline over them.
             _rounded.Add(PageInk());
             _rounded.Add(Grain());
@@ -79,6 +88,7 @@ namespace KillerBench.Controls
             _rounded.Add(outline);
             foreach (var layer in _rounded) _face.Children.Add(layer);
             Children.Add(_face);
+            _rounded.Add(caster);
 
             // The curves above and below, from the tab's outline into the page's left line. Each box is the corner
             // beside the tab, with the page's face inside the curve.
@@ -117,8 +127,8 @@ namespace KillerBench.Controls
         }
 
         /// <summary>
-        /// Marks a column of tabs, top to bottom. The open one is drawn over its neighbors, and the tab under it drops
-        /// its divider, which the open tab's outline replaces. <paramref name="atTop"/> is true when the first tab is
+        /// Marks a column of tabs, top to bottom. The tab under the open one drops its divider, which the open tab's
+        /// outline replaces. <paramref name="atTop"/> is true when the first tab is
         /// level with the page's top.
         /// </summary>
         public static void Mark(IReadOnlyList<UIElement> tabs, UIElement? open, bool atTop)
@@ -129,7 +139,6 @@ namespace KillerBench.Controls
                 SetIsOpen(tabs[i], isOpen);
                 SetAtTop(tabs[i], atTop && i == 0);
                 SetHasDivider(tabs[i], i > 0 && !ReferenceEquals(tabs[i - 1], open));
-                Panel.SetZIndex(tabs[i], isOpen ? 1 : 0);
             }
         }
 
@@ -143,7 +152,11 @@ namespace KillerBench.Controls
             foreach (var layer in _rounded) layer.CornerRadius = new CornerRadius(corner, 0, 0, corner);
 
             Show(_divider, !open && !retro && GetHasDivider(this));
+            Show(_shade, open && !retro);
             Show(_face, open && !retro);
+            // The Windows 98 tab spreads over its neighbors. The others stay in order, so the shadow of the open one
+            // lies under the icon and title of the tab below it.
+            if (TemplatedParent is UIElement host) Panel.SetZIndex(host, open && retro ? 1 : 0);
             Show(_topEar, open && !retro && !atTop);
             Show(_bottomEar, open && !retro);
             Show(_line, !retro && (open || IsHot || IsKeyed));

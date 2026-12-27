@@ -196,8 +196,9 @@
             </bench:SidebarTabButton>
             <!-- Room for the first area's upper curve, clear of the page's rounded corner. -->
             <Border DockPanel.Dock="Top" Height="9"/>
-            <bench:SidebarAreaList x:Name="CategoryList" Margin="0" Background="Transparent" BorderThickness="0" SelectionChanged="OnCategorySelected" PreviewMouseLeftButtonUp="OnSidebarAreaClick" AutomationProperties.Name="{DynamicResource Str_Shell_Tools}" ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Auto" ScrollViewer.CanContentScroll="False">
-              <ListBox.Template><ControlTemplate TargetType="ListBox"><ScrollViewer Style="{StaticResource OverlayScrollViewer}" Focusable="False" CanContentScroll="False" VerticalScrollBarVisibility="{TemplateBinding ScrollViewer.VerticalScrollBarVisibility}" HorizontalScrollBarVisibility="Disabled"><ItemsPresenter Margin="0,8"/></ScrollViewer></ControlTemplate></ListBox.Template>
+            <!-- The list reaches 5px further left than its tabs, or its scroll area cuts the open tab's shadow off there. -->
+            <bench:SidebarAreaList x:Name="CategoryList" Margin="-5,0,0,0" Background="Transparent" BorderThickness="0" SelectionChanged="OnCategorySelected" PreviewMouseLeftButtonUp="OnSidebarAreaClick" AutomationProperties.Name="{DynamicResource Str_Shell_Tools}" ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Auto" ScrollViewer.CanContentScroll="False">
+              <ListBox.Template><ControlTemplate TargetType="ListBox"><ScrollViewer Style="{StaticResource OverlayScrollViewer}" Focusable="False" CanContentScroll="False" VerticalScrollBarVisibility="{TemplateBinding ScrollViewer.VerticalScrollBarVisibility}" HorizontalScrollBarVisibility="Disabled"><ItemsPresenter Margin="5,8,0,8"/></ScrollViewer></ControlTemplate></ListBox.Template>
               <ListBox.ItemTemplate><DataTemplate>
                 <!-- The status dot sits at the row's right edge; in the icon-only sidebar that edge is the icon's corner, so it reads as a badge. -->
                 <Grid>

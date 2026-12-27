@@ -35,6 +35,11 @@ internal static class ClassicFrameChecks
                 Pump(200);
                 var (under, foot) = (Light(window, 22), Light(window, 4));
                 Same($"{theme}: the page's shadow falls on the footer. It is {under:0.#} right under the page and {foot:0.#} at the window's foot", "True", (under < foot * 0.92).ToString());
+                // The open tab in the sidebar and its page are one sheet, so the tab casts the page's shadow too. Home is open.
+                var tab = Place(window, "SidebarHome");
+                int below = (int)(window.ActualHeight - tab.Bottom);
+                double near = Light(window, below - 2, 20, 120), far = Light(window, below - 42, 20, 120);
+                Same($"{theme}: the open sidebar tab casts a shadow under it. It is {near:0.#} there and {far:0.#} further down", "True", (near < far * 0.92).ToString());
             }
 
             ThemeManager.Apply(Theme.SE98);
@@ -69,14 +74,14 @@ internal static class ClassicFrameChecks
             Same($"The frame on the {side}{where}", string.Join(" ", colors.Select(color => Gray(color * light))), string.Join(" ", Enumerable.Range(0, 4).Select(i => Color(picture, at(i)))));
     }
 
-    /// <summary>How light the footer is on average, over the grain, in three lines that end this far above the window's foot.</summary>
-    private static double Light(MainWindow window, int above)
+    /// <summary>How light a strip is on average, over the grain: three lines, the first of them this far above the window's foot.</summary>
+    private static double Light(MainWindow window, int above, int left = 350, int width = 400)
     {
         var picture = new RenderTargetBitmap((int)window.ActualWidth, (int)window.ActualHeight, 96, 96, PixelFormats.Pbgra32);
-        picture.Render((Visual)window.Content);
-        var pixels = new byte[400 * 3 * 4];
-        picture.CopyPixels(new Int32Rect(350, picture.PixelHeight - above - 1, 400, 3), pixels, 400 * 4, 0);
-        return Enumerable.Range(0, 400 * 3).Average(i => pixels[i * 4 + 1]);
+        picture.Render(window);   // the sidebar's background is the window's own
+        var pixels = new byte[width * 3 * 4];
+        picture.CopyPixels(new Int32Rect(left, picture.PixelHeight - above - 1, width, 3), pixels, width * 4, 0);
+        return Enumerable.Range(0, width * 3).Average(i => pixels[i * 4 + 1]);
     }
 
     private static string Gray(double level) => string.Concat(Enumerable.Repeat(((int)Math.Round(level)).ToString("X2"), 3));

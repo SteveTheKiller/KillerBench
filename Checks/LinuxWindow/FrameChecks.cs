@@ -62,6 +62,25 @@ internal static class FrameChecks
             }
             real.Press(Avalonia.Input.Key.F2);
 
+            // The open tab in the sidebar and its page are one sheet, so the tab casts the page's shadow too: Home, and an area in the list.
+            foreach (var theme in new[] { Theme.Dark, Theme.Light })
+            {
+                ThemeManager.Apply(theme);
+                foreach (string name in new[] { "Home", "Storage" })
+                {
+                    Control tab = name == "Home" ? real.Named<Button>("SidebarHome") : Row(real.Named<ListBox>("CategoryList"), name);
+                    real.Click(tab);
+                    real.Settle();
+                    using var picture = Picture(real);
+                    var foot = tab.TranslatePoint(new Point(0, tab.Bounds.Height), real.Window) ?? throw new Exception(name + " has no place in its window.");
+                    // Between the titles and the page, and once more a whole tab further down.
+                    double Strip(int down) => Enumerable.Range(0, 35 * 3).Average(i => picture.GetPixel((int)foot.X + 115 + i % 35, (int)foot.Y + down + i / 35).Green);
+                    True(Strip(1) < Strip(33) * 0.92, $"{theme}: the open tab {name} casts a shadow under it. It is {Strip(1):0.#} there and {Strip(33):0.#} further down");
+                    real.Shoot($"tab-{name}-{theme}");
+                }
+            }
+            real.Click(real.Named<Button>("SidebarHome"));
+
             ThemeManager.Apply(Theme.SE98);
             real.Settle();
             Frame(real, "", 1);

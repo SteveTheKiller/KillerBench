@@ -124,6 +124,7 @@ public partial class MainWindow
 
     private void InitializeNavigation()
     {
+        CategoryList.ContainerPrepared += (_, e) => e.Container.ClipToBounds = false;  // the open tab's shadow and curves reach over its edge, as in WPF
         CategoryList.ItemsSource = ToolCategories;
         CategoryList.SelectedIndex = 0;
         ShowCurrentArea();
