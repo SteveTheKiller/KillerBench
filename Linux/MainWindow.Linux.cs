@@ -60,14 +60,23 @@ public partial class MainWindow : Window
         System.Windows.Shell.WindowChrome.SetWindowChrome(this, new System.Windows.Shell.WindowChrome { ResizeBorderThickness = new Thickness(6) });
         SourceInitialized += (_, _) =>
         {
-            if (WindowState == WindowState.Normal && (Screens.ScreenFromWindow(this) ?? Screens.Primary) is { } screen)
-            {
-                var room = screen.WorkingArea.ToRect(screen.Scaling);
-                Width = OpeningLength(Width, MinWidth, room.Width);
-                Height = OpeningLength(Height, MinHeight, room.Height);
-            }
+            if (!FitOpening(Room())) Screens.Changed += OnceKnown;
             KillerFamily.Windowing.WorkAreaFit.Fit(this);
         };
+        Size? Room() => (Screens.ScreenFromWindow(this) ?? Screens.Primary) is { } screen ? screen.WorkingArea.ToRect(screen.Scaling).Size : null;
+        void OnceKnown(object? sender, EventArgs e) { if (FitOpening(Room())) Screens.Changed -= OnceKnown; }
+    }
+
+    /// <summary>Fits the window that just opened to its screen. False while no screen is known: on Wayland it comes a moment after the window.</summary>
+    internal bool FitOpening(Size? room)
+    {
+        if (room is not { } screen) return false;
+        if (WindowState == WindowState.Normal)
+        {
+            Width = OpeningLength(Width, MinWidth, screen.Width);
+            Height = OpeningLength(Height, MinHeight, screen.Height);
+        }
+        return true;
     }
 
     /// <summary>A side of the window as it opens keeps a tenth of the screen free, as WorkAreaFit does it on Windows. A Wayland desktop doesn't say
