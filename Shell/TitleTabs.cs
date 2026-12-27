@@ -71,8 +71,7 @@ public partial class MainWindow
         CaptionButtons.VerticalAlignment = Classic ? VerticalAlignment.Center : VerticalAlignment.Top;
         // Room at both ends of the row: for the open tab's shadow, or in 98SE for what it is wider than its place. In a row of its own the first tab
         // stands on the page's left side.
-        double ends = TabEnds / 2;
-        Resources["CheckTabRowEnds"] = new Thickness(tabsInTitle || Classic ? ends : 0, 0, ends, 0);
+        SetRowEnds();
         double bar = TryFindResource("TitleBarHeight") is double height ? height : 29;
         Resources["CheckTabHeight"] = Classic ? ClassicTabHeight : tabsInTitle ? Fit.Height(bar) + ScaleHost.Margin.Top + 1 : 32.0;
         // The page starts one line above the row's foot, and in 98SE two.
@@ -81,14 +80,36 @@ public partial class MainWindow
         tabsShown = default;
     }
 
-    private static double TabEnds => 2 * (Classic ? Fit.ClassicOverhang : Controls.TabShade.Reach);
+    private double TabEnds => 2 * (Classic ? classicEnd : Controls.TabShade.Reach);
+
+    // 98SE's tabs are drawn in whole pixels (RetroTabFace), so at 150% a line is two of them and at 70% still one. This is how many units that is, and
+    // never less than one. The open tab is two of them wider than its place on each side, and at an uneven size it starts between two pixels, which takes
+    // one more. With less room than that the row cuts off the tab's right edge, and its corner looks square.
+    private double classicLine = 1, classicEnd = Fit.ClassicOverhang;
+
+    private void MeasureClassicLine(double unit)
+    {
+        double drawn = Math.Max(1, Math.Round(unit)), spare = Math.Abs(unit - Math.Round(unit)) < 0.001 ? 0 : 1;
+        double end = Math.Max(Fit.ClassicOverhang, (Fit.ClassicOverhang * drawn + spare) / unit);
+        classicLine = Math.Max(1, drawn / unit);
+        if (Math.Abs(end - classicEnd) < 0.001) return;
+        classicEnd = end;
+        if (Classic) SetRowEnds();
+    }
+
+    private void SetRowEnds()
+    {
+        double ends = TabEnds / 2;
+        Resources["CheckTabRowEnds"] = new Thickness(tabsInTitle || Classic ? ends : 0, 0, ends, 0);
+    }
 
     private void FitTitleTabs()
     {
         if (CheckTabHost is null || !titleSearchReady || CaptionBar.ActualWidth <= 0) return;
         double tab = TryFindResource("CheckTabHeight") is double height ? height : 32;
         // In a low window the page and the sidebar need the height more than the tabs do.
-        double scale = Math.Min(appScale, Math.Max(1, ActualHeight / appScale / TitleTabsRoom));
+        double scale = Math.Min(appScale, Math.Max(1, ActualHeight / appScale / TitleTabsRoom)), pixels = VisualTreeHelper.GetDpi(this).DpiScaleX;
+        MeasureClassicLine((tabsInTitle ? scale : appScale) * pixels);
         double from = LogoBar.DesiredSize.Width + Fit.Grab;
         double to = CaptionBar.ActualWidth - CaptionButtons.DesiredSize.Width - TitleSearchHost.Margin.Left - TitleSearchHost.Margin.Right;
         double more = CheckTabMore.Width;
@@ -113,8 +134,8 @@ public partial class MainWindow
 
         // The bar is as tall as the tabs and what is over them, less what of them stands on the page. In 98SE that is more than its title takes.
         // The page's edge is drawn in whole pixels, so at 150% each of its lines is two of them and not one and a half.
-        double pixels = VisualTreeHelper.GetDpi(this).DpiScaleX, line = Math.Max(1, Math.Round(pixels, MidpointRounding.AwayFromZero) / pixels);
-        double reach = ScaleHost.Margin.Top + (Classic ? Fit.ClassicFoot : 1) * line * appScale;
+        double line = Math.Max(1, Math.Round(pixels, MidpointRounding.AwayFromZero) / pixels);
+        double reach = ScaleHost.Margin.Top + (Classic ? Fit.ClassicFoot * Math.Max(line * appScale, classicLine * scale) : line * appScale);
         double grown = title && (Classic || scale > 1) ? Math.Ceiling(tab * scale + Fit.Clear - reach - 0.01) : 0;
         if (Math.Abs(CaptionBar.MinHeight - grown) > 0.5) CaptionBar.MinHeight = grown;
         if (!title) scale = 1;

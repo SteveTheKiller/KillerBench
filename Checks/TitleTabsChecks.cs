@@ -18,6 +18,7 @@ internal static class TitleTabsChecks
             double home = Place(window, Named<FrameworkElement>(window, "OverviewPage")).Top;
             Named<ListBox>(window, "WorkspaceNavigation").SelectedIndex = 1;
             Pump(200);
+            Corners(window);
             foreach (var theme in new[] { Theme.Dark, Theme.Light })
             {
                 ThemeManager.Apply(theme);
@@ -195,6 +196,49 @@ internal static class TitleTabsChecks
             if (index != open - 1) Same(which + "its right edge", $"{face} 808080 000000", Across(right - 3, middle));
             Same(which + "its foot", isOpen ? "ffffff ffffff ffffff ffffff" : "c0c0c0 ffffff dfdfdf ffffff", Down(left + 20, page - 1, 4));
         }
+    }
+
+    // Both of 98SE's top corners are cut at every app size, on whole pixels. Half a pixel off, the right one's black line fills its cut, and it looks square.
+    private static void Corners(MainWindow window)
+    {
+        ThemeManager.Apply(Theme.SE98);
+        Invoke(window, "OpenCheck", WorkflowKind.WindowsUpdate);
+        var tabs = Named<ListBox>(window, "CheckTabs");
+        double usual = window.Width;
+        foreach (double size in new[] { 0.7, 0.71, 0.72, 0.73, 0.75, 0.77, 0.8, 0.83, 0.85, 0.9, 0.95, 1.05, 1.1, 1.25, 1.4, 1.5, 1.0 })
+        {
+            Invoke(window, "SetAppScale", size);
+            window.Width = usual + size * 100 % 7;
+            Pump(300);
+            var at = Pixels(window);
+            var place = Place(window, Tab(tabs, 1));
+            int line = (int)Math.Max(1, Math.Round(size)), left = (int)Math.Round(place.Left) - 2 * line, right = (int)Math.Round(place.Right) + 2 * line, top = (int)Math.Round(place.Top);
+            string bar = at(right + 3, top + 1), when = $"98SE at {size:P0}, the open tab at {place.Top:0.##}: ";
+            string Row(int from, int count, int y) => string.Join(" ", Enumerable.Range(0, count).Select(i => at(from + i, y)).Select(color => Near(color, bar) ? "bar" : color));
+            if (Environment.GetEnvironmentVariable("TITLE_TABS_OUT") is { Length: > 0 } folder) Save(window, System.IO.Path.Combine(folder, $"corners-{size * 100:0}.png"));
+            Same(when + "over it", "bar bar bar", Row(right - 3 * line, 3, top - 1));
+            Same(when + "the right corner's first row", "ffffff bar bar", Row(right - 3 * line, 3 * line, top).Replace("bar bar bar bar", "bar bar").Replace("ffffff ffffff", "ffffff"));
+            Same(when + "the right corner's second row", "000000 bar", string.Join(" ", new[] { right - 2 * line, right - line }.Select(x => Row(x, 1, top + line))));
+            Same(when + "its right edge", "808080 000000 bar", string.Join(" ", new[] { right - 2 * line, right - line, right }.Select(x => Row(x, 1, top + 5 * line))));
+            // The film grain alone makes a difference of 18 shades here, so 15 can't be seen.
+            string[] down = [.. Enumerable.Range(-2, 6).Select(y => at(left + 8 * line, Math.Round(Page(window).Top) + y))];
+            Expect(down.All(color => Convert.ToInt32(color[..2], 16) >= 240), $"{when}nothing crosses between it and its page. The rows there: {string.Join(" ", down)}");
+            Same(when + "its left edge", "ffffff dfdfdf", string.Join(" ", new[] { left, left + line }.Select(x => Row(x, 1, top + 5 * line))));
+        }
+        Invoke(window, "OnCheckTabClose", Find<Button>(Tab(tabs, 1)).Single(button => button.Name == "CheckTabClose"), new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+        Pump(200);
+
+        // The title bar's color runs from dark to light, a shade or two over these few pixels.
+        static bool Near(string a, string b) => Enumerable.Range(0, 3).All(i => Math.Abs(Convert.ToInt32(a.Substring(i * 2, 2), 16) - Convert.ToInt32(b.Substring(i * 2, 2), 16)) <= 3);
+    }
+
+    private static void Save(MainWindow window, string file)
+    {
+        var picture = new System.Windows.Media.Imaging.RenderTargetBitmap((int)window.ActualWidth, (int)window.ActualHeight, 96, 96, PixelFormats.Pbgra32);
+        picture.Render(window);
+        var png = new System.Windows.Media.Imaging.PngBitmapEncoder { Frames = { System.Windows.Media.Imaging.BitmapFrame.Create(picture) } };
+        using var stream = System.IO.File.Create(file);
+        png.Save(stream);
     }
 
     /// <summary>The window as it is drawn, one color for each place.</summary>

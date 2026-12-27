@@ -204,6 +204,15 @@ internal static class FrameChecks
                 double[] rows = [.. Enumerable.Range(-5, 11).Select(down => Enumerable.Range(0, 5).Average(x => picture.GetPixel((int)(foot.X * scaling) + x, (int)(page.Top * scaling) + down).Green))];
                 // The grain alone makes a difference of up to 18, a line one of 40 or more.
                 True(rows.Max() - rows.Min() < 22,$"{when}: the open tab and its page are one sheet. The rows there: {string.Join(" ", rows.Select(row => row.ToString("0")))}");
+                if (theme == Theme.SE98)
+                {
+                    // The right top corner is cut like the left one, and its black line is as wide as the gray one beside it, both in whole pixels.
+                    int line = (int)Math.Max(1, Math.Round(scaling)), right = (int)Math.Round((foot.X - 6 + tab.Bounds.Width) * scaling) + 2 * line, top = (int)Math.Round((foot.Y - tab.Bounds.Height) * scaling);
+                    string At(int x, int y) { var color = picture.GetPixel(x, y); return $"{color.Red:x2}{color.Green:x2}{color.Blue:x2}"; }
+                    Same(string.Join(" ", Enumerable.Repeat("808080", line).Concat(Enumerable.Repeat("000000", line))), string.Join(" ", Enumerable.Range(right - 2 * line, 2 * line).Select(x => At(x, top + 6 * line))), $"{when}: the open tab's right edge");
+                    Same("000000", At(right - 2 * line, top + line), $"{when}: the corner's black step");
+                    True(new[] { At(right - 2 * line, top), At(right - line, top), At(right - line, top + line) }.All(cut => cut is not ("000000" or "808080" or "ffffff" or "dfdfdf")), $"{when}: the title bar shows in the corner's cut");
+                }
                 if (scaling == 1 && theme == Theme.SE98)
                 {
                     Classic(real, tabs, picture, when);
