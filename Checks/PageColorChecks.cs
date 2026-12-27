@@ -137,9 +137,46 @@ internal static class PageColorChecks
             HighContrastResources.Refresh(true, Brushes.White, Brushes.Black, Brushes.Navy, Brushes.White);
             try { All("a contrast theme", Brushes.Navy.Color.ToString()); }
             finally { HighContrastResources.Refresh(false, Brushes.White, Brushes.Black, Brushes.Navy, Brushes.White); }
-            foreach (var other in Enum.GetValues<Theme>().Where(one => one != Theme.TrashPolka)) { ThemeManager.Apply(other); All(other.ToString(), Own()); }
+            foreach (var other in Enum.GetValues<Theme>().Where(one => one != Theme.TrashPolka)) { ThemeManager.Apply(other); All(other.ToString(), Own()); if (other == Theme.SE98) Readable(window, page); }
         }
         finally { ThemeManager.ApplyAccent(Theme.TrashPolka, accent); ThemeManager.Apply(theme); Pump(50); }
+    }
+
+    /// <summary>98SE's pages are gray with white lists, tables and cards on them, and every text can be read on what it stands on.</summary>
+    private static void Readable(MainWindow window, string page)
+    {
+        var lost = Find<TextBlock>(Named<Grid>(window, "RootGrid")).Where(text => text.IsVisible && text.IsEnabled && text.Text.Any(char.IsLetterOrDigit) && text.Foreground is SolidColorBrush)
+            .Select(text => (text.Text, Ink: ((SolidColorBrush)text.Foreground).Color, On: Behind(text)))
+            // A count on a badge is a mark, which needs less than words do.
+            .Where(text => text.On is { } on && KillerBench.Services.ColorContrast.Contrast(text.Ink, on) < (text.Text.All(char.IsDigit) ? 3 : 4.5))
+            .Select(text => $"{text.Text} {text.Ink} on {text.On}").Distinct();
+        Same(page + ", what can't be read in 98SE", "", string.Join(" | ", lost));
+        // A scroll area inside another one is cut at the outer one's edge, and its scrollbar with it.
+        var cut = Find<System.Windows.Controls.Primitives.ScrollBar>(window).Where(bar => bar.IsVisible && bar.Orientation == Orientation.Vertical).SelectMany(bar =>
+            Above(bar).OfType<ScrollContentPresenter>().Where(area => bar.TranslatePoint(new Point(bar.ActualWidth, 0), area).X > area.ActualWidth + 0.5).Select(_ => (bar.TemplatedParent as FrameworkElement)?.Name));
+        Same(page + ", scrollbars that are cut off", "", string.Join(" ", cut));
+        foreach (var table in Find<Grid>(window).Where(grid => grid.IsVisible && grid.Tag is "ResultsTable"))
+            Same(page + ", the first row of a table in 98SE", "#FFFFFFFF", (table.Children.OfType<Border>().First(face => Grid.GetRow(face) == 1).Background as SolidColorBrush)?.Color.ToString() ?? "no plain color");
+    }
+
+    private static IEnumerable<DependencyObject> Above(DependencyObject one)
+    {
+        for (var up = VisualTreeHelper.GetParent(one); up is not null; up = VisualTreeHelper.GetParent(up)) yield return up;
+    }
+
+    // Null where a picture or a gradient is behind it.
+    private static Color? Behind(DependencyObject text)
+    {
+        foreach (var up in Above(text))
+        {
+            // The title bar is a gradient, and a button's face is the kit's own and has its own checks.
+            if (up is System.Windows.Controls.Primitives.ButtonBase or FrameworkElement { Name: "CaptionBar" }) return null;
+            var row = up is Grid { Tag: "ResultsTable" } table && text is TextBlock cell ? table.Children.OfType<Border>().FirstOrDefault(face => Grid.GetRow(face) == Grid.GetRow(cell))?.Background : null;
+            var brush = row ?? (up as Border)?.Background ?? (up as Panel)?.Background;
+            if (brush is SolidColorBrush { Color.A: 255 } solid) return solid.Color;
+            if (brush is not (null or SolidColorBrush)) return null;
+        }
+        return null;
     }
 
     // The app's name in the title bar is a run of its own inside a text, so it isn't in here.

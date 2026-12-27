@@ -216,7 +216,7 @@ internal static class FrameChecks
                 if (scaling == 1 && theme == Theme.SE98)
                 {
                     Classic(real, tabs, picture, when);
-                    // With film grain on, the white open tab has it like its white page. With it off, neither has.
+                    // The film grain is on white only, so the gray open tab and its gray page stay clean.
                     bool before = FilmGrain.Enabled;
                     foreach (bool grain in new[] { false, true })
                     {
@@ -225,7 +225,7 @@ internal static class FrameChecks
                         using var shown = Picture(real);
                         int Colors(double left, double top) => Enumerable.Range(0, 6 * 14).Select(i => shown.GetPixel((int)left + i % 6, (int)top + i / 6)).Distinct().Count();
                         int onTab = Colors(foot.X - 3, foot.Y - tab.Bounds.Height + 6), onPage = Colors(page.Left + 4, page.Top + 6);
-                        True(grain ? onTab > 5 && onPage > 5 : onTab == 1 && onPage == 1, $"{when} and film grain {(grain ? "on" : "off")}: the open tab has {onTab} shades and its page {onPage}");
+                        True(onTab == 1 && onPage == 1,$"{when} and film grain {(grain ? "on" : "off")}: the open tab has {onTab} shades and its page {onPage}");
                     }
                     FilmGrain.Set(before);
                     real.Settle();
@@ -298,7 +298,7 @@ internal static class FrameChecks
             Same("ffffff dfdfdf", $"{At(left + 6, top)} {At(left + 6, top + 1)}", which + "its top");
             if (index != tabs.SelectedIndex + 1) Same("ffffff dfdfdf", $"{At(left, middle)} {At(left + 1, middle)}", which + "its left edge");
             if (index != tabs.SelectedIndex - 1) Same("808080 000000", $"{At(right - 2, middle)} {At(right - 1, middle)}", which + "its right edge");
-            if (!isOpen) Same("c0c0c0", At(left + 6, top + 2), which + "its face");
+            Same("c0c0c0", At(left + 6, top + 2), which + "its face");
         }
     }
 

@@ -28,6 +28,7 @@ namespace KillerBench.Services
             // Worked out below against the theme's pane, which Windows' high contrast replaces.
             KillerFamily.Accessibility.HighContrastResources.Add(KillerFamily.Accessibility.ContrastColor.WindowText,
                 "StatusFixTextBrush", "StatusLookTextBrush", "StatusClearTextBrush", "StatusQuietTextBrush");
+            KillerFamily.Accessibility.HighContrastResources.Add(KillerFamily.Accessibility.ContrastColor.Window, "MapBadgeTextBrush");
 #endif
         }
 
@@ -77,6 +78,8 @@ namespace KillerBench.Services
             // Report cards and metric tiles. 98SE draws them as white client areas inside its gray pane.
             ThemeManager.Mirror(d, "ReportCardBrush", "SurfaceBrush");
             ThemeManager.Mirror(d, "ReportMetricBrush", "PaneBrush");
+            // The count on a badge of Home's picture. 98SE's gray is too close to its amber, so it has white there.
+            ThemeManager.Mirror(d, "MapBadgeTextBrush", "BackgroundBrush");
             // A closed tab's title. Windows 98 wrote every tab's title in black, and in Light gray is hard to read on the sidebar's gray.
             ThemeManager.Mirror(d, "SideTabTextBrush", theme is Theme.SE98 or Theme.Light ? "TextBrush" : "MutedTextBrush");
             ThemeManager.Mirror(d, "CheckTabTextBrush", theme == Theme.SE98 ? "TextBrush" : "MutedTextBrush");
@@ -100,7 +103,7 @@ namespace KillerBench.Services
             d["OverlayBleed"] = new Thickness(-frame.Left, -frame.Top, -frame.Right, -frame.Bottom);
             ApplyConsoleTokens(d);
             // The state words in a report. A dot or a stripe can be fainter than a word, so these start from the same
-            // colors and move only as far as 4.5:1 needs on both row faces of the results table.
+            // colors and move only as far as 4.5:1 needs on the page and on both row faces of the results table.
             d["StatusFixTextBrush"] = StatusText(d, BrushColor(d, "DangerRed", Colors.Red));
             d["StatusLookTextBrush"] = StatusText(d, BrushColor(d, "WarnBrush", Colors.Goldenrod));
             d["StatusClearTextBrush"] = StatusText(d, BrushColor(d, "OkBrush", Colors.Green));
@@ -109,7 +112,9 @@ namespace KillerBench.Services
 
         private static SolidColorBrush StatusText(ResourceDictionary d, Color color)
         {
+            // The page itself too: the verdict and the entries under the table stand right on it.
             var pane = BrushColor(d, "ContentPaneBrush", Colors.Black);
+            color = ColorContrast.ReadableOn(color, pane, 4.5);
             foreach (string row in new[] { "TableRowBrush", "GridRowAltBrush" })
             {
                 var face = BrushColor(d, row, Colors.Transparent);

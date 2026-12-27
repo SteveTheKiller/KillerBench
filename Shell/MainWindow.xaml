@@ -395,7 +395,7 @@
                     <Border x:Name="PartGlow" Margin="-6" CornerRadius="8" Background="Transparent" Opacity="0.35" IsHitTestVisible="False"><Border.Effect><BlurEffect Radius="10"/></Border.Effect></Border>
                     <Border x:Name="NodeFace" Background="Transparent" BorderBrush="Transparent" BorderThickness="2" CornerRadius="{DynamicResource ControlCornerRadius}"><ContentPresenter x:Name="ListContent" Margin="{TemplateBinding Padding}" VerticalAlignment="Center"/></Border>
                     <Border x:Name="PartBadge" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-9,-9,0" MinWidth="18" Padding="5,0" CornerRadius="9" Background="{DynamicResource MutedTextBrush}" Visibility="Collapsed" IsHitTestVisible="False">
-                      <TextBlock Text="{Binding Badge}" FontSize="11" FontWeight="SemiBold" HorizontalAlignment="Center" Foreground="{DynamicResource BackgroundBrush}"/>
+                      <TextBlock Text="{Binding Badge}" FontSize="11" FontWeight="SemiBold" HorizontalAlignment="Center" Foreground="{DynamicResource MapBadgeTextBrush}"/>
                     </Border>
                     <Border x:Name="PartDemo" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="0,0,0,-8" Padding="4,0" CornerRadius="3" Background="{DynamicResource BackgroundBrush}" BorderBrush="{DynamicResource PrimaryBrush}" BorderThickness="1" Visibility="Collapsed" IsHitTestVisible="False">
                       <TextBlock Text="{Binding EvidenceState}" FontSize="9" Foreground="{DynamicResource PrimaryBrush}" TextTrimming="CharacterEllipsis" MaxWidth="140"/>
@@ -1451,9 +1451,10 @@
         <Border x:Name="TerminalPanel" Grid.Column="4" Grid.Row="1" Style="{StaticResource Panel}" Effect="{x:Null}" Background="{DynamicResource ContentPaneBrush}" Margin="0"
                 icons:ThemeMotif.Part="Window" icons:ThemeMotif.BaseBrush="ContentPaneBrush">
 <Grid ClipToBounds="True"><Border IsHitTestVisible="False" CornerRadius="{DynamicResource PanelCornerRadius}" Background="{DynamicResource GrainTileBrush}" Opacity="{DynamicResource GrainOpacity}"/>
-<Border x:Name="OutputContent" Padding="14">
+<!-- The room on the right and at the foot is the workspace's own, because this scroll area cuts off what leaves it, and the report's scrollbar runs through that room to the edge. -->
+<Border x:Name="OutputContent" Padding="14,14,0,0">
           <ScrollViewer x:Name="OutputScroll" Style="{StaticResource OverlayScrollViewer}" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Disabled">
-          <Grid x:Name="OutputWorkspace">
+          <Grid x:Name="OutputWorkspace" Margin="0,0,14,14">
             <Grid.Resources><DataTemplate x:Key="OutputViewLabel"><TextBlock Text="{Binding}" TextWrapping="Wrap"/></DataTemplate></Grid.Resources>
             <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
             <!-- Page header, the same height as every other page: back, title, then the view toggle and export on the right. -->

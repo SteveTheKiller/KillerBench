@@ -40,7 +40,7 @@ internal static class TitleTabsChecks
             Expect(Place(window, Tab(tabs, 3)).Right <= Place(window, search).Left, "Four tabs fit beside the search box.");
             ThemeManager.Apply(Theme.SE98);
             foreach (int open in new[] { 0, 1, 3 }) { tabs.SelectedIndex = open; Pump(300); Stands(window, $"98SE with tab {open + 1} open"); Classic(window, tabs, open); }
-            // With film grain on, 98SE's white open tab has it like its white page. With it off, neither has.
+            // 98SE has its film grain on white only, so the gray open tab and its gray page stay clean.
             bool before = FilmGrain.Enabled;
             FilmGrain.Initialize();   // as App.OnStartup does
             foreach (bool grain in new[] { true, false, true })
@@ -51,7 +51,7 @@ internal static class TitleTabsChecks
                 Rect tab = Place(window, Tab(tabs, 3)), page = Page(window);
                 int Colors(double left, double top) => Enumerable.Range(0, 6 * 14).Select(i => at(left + i % 6, top + i / 6)).Distinct().Count();
                 int onTab = Colors(tab.Left + 3, tab.Top + 6), onPage = Colors(page.Left + 4, page.Top + 6);
-                Expect(grain ? onTab > 5 && onPage > 5 : onTab == 1 && onPage == 1, $"98SE with film grain {(grain ? "on" : "off")}: the open tab has {onTab} shades and its page {onPage}.");
+                Expect(onTab == 1 && onPage == 1,$"98SE with film grain {(grain ? "on" : "off")}: the open tab has {onTab} shades and its page {onPage}.");
             }
             FilmGrain.Set(before);
             ThemeManager.Apply(Theme.Dark);
@@ -188,13 +188,13 @@ internal static class TitleTabsChecks
             var place = Place(window, Tab(tabs, index));
             bool isOpen = index == open;
             double left = Math.Round(place.Left) - (isOpen ? 2 : 0), right = Math.Round(place.Right) + (isOpen ? 2 : 0), top = Math.Round(place.Top) + (isOpen ? 0 : 2), middle = Math.Round(place.Top) + 12;
-            string face = isOpen ? "ffffff" : "c0c0c0", which = $"{when}, tab {index + 1}: ";
+            string face = "c0c0c0", which = $"{when}, tab {index + 1}: ";
             Same(which + "its top", $"ffffff dfdfdf {face}", Down(left + 6, top, 3));
             Expect(at(left + 6, top - 1) is not ("ffffff" or "dfdfdf" or "c0c0c0"), which + "the title bar shows over it.");
             // The open tab lies over the edges of both its neighbors.
             if (index != open + 1) Same(which + "its left edge", $"ffffff dfdfdf {face}", Across(left, middle));
             if (index != open - 1) Same(which + "its right edge", $"{face} 808080 000000", Across(right - 3, middle));
-            Same(which + "its foot", isOpen ? "ffffff ffffff ffffff ffffff" : "c0c0c0 ffffff dfdfdf ffffff", Down(left + 20, page - 1, 4));
+            Same(which + "its foot", isOpen ? "c0c0c0 c0c0c0 c0c0c0 c0c0c0" : "c0c0c0 ffffff dfdfdf c0c0c0", Down(left + 20, page - 1, 4));
         }
     }
 
@@ -220,9 +220,9 @@ internal static class TitleTabsChecks
             Same(when + "the right corner's first row", "ffffff bar bar", Row(right - 3 * line, 3 * line, top).Replace("bar bar bar bar", "bar bar").Replace("ffffff ffffff", "ffffff"));
             Same(when + "the right corner's second row", "000000 bar", string.Join(" ", new[] { right - 2 * line, right - line }.Select(x => Row(x, 1, top + line))));
             Same(when + "its right edge", "808080 000000 bar", string.Join(" ", new[] { right - 2 * line, right - line, right }.Select(x => Row(x, 1, top + 5 * line))));
-            // The film grain alone makes a difference of 18 shades here, so 15 can't be seen.
+            // The gray is 192. Between app sizes the rows can come out up to 15 shades off it, which can't be seen.
             string[] down = [.. Enumerable.Range(-2, 6).Select(y => at(left + 8 * line, Math.Round(Page(window).Top) + y))];
-            Expect(down.All(color => Convert.ToInt32(color[..2], 16) >= 240), $"{when}nothing crosses between it and its page. The rows there: {string.Join(" ", down)}");
+            Expect(down.All(color => Math.Abs(Convert.ToInt32(color[..2], 16) - 192) <= 15),$"{when}nothing crosses between it and its page. The rows there: {string.Join(" ", down)}");
             Same(when + "its left edge", "ffffff dfdfdf", string.Join(" ", new[] { left, left + line }.Select(x => Row(x, 1, top + 5 * line))));
         }
         // How many pixels below the top of the title bar KillerScan's open tab starts at each display scaling. It starts there in KillerBench too.

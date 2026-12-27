@@ -88,7 +88,7 @@ public partial class MainWindow
         {
             ReportContent.Children.Add(Card(RecipeName(recipe.RecipeId), DescribeRecipeOutcome(recipe), recipe.Detail,
                 recipe.Repair is { } done ? LocalizedText.Of(Repairs.Plan(done.Kind).Effects) : null,
-                recipe.EffectiveOutcome is RecipeOutcome.RepairAvailable ? "DangerRed" : recipe.EffectiveOutcome is RecipeOutcome.Unknown or RecipeOutcome.Blocked or RecipeOutcome.Canceled ? "MutedTextBrush" : "WarnBrush"));
+                recipe.EffectiveOutcome is RecipeOutcome.RepairAvailable ? "StatusFixTextBrush" : recipe.EffectiveOutcome is RecipeOutcome.Unknown or RecipeOutcome.Blocked or RecipeOutcome.Canceled ? "StatusQuietTextBrush" : "StatusLookTextBrush"));
         }
         int additionalReviewItems = problems.Length + reviewRecipes.Length - visibleProblems - visibleRecipes;
         if (additionalReviewItems > 0)
@@ -116,7 +116,7 @@ public partial class MainWindow
             ReportContent.Children.Add(Card(LocalizedText.Of(Repairs.Plan(repair.Kind).Title), InWords(repair.Status),
                 Repairs.IsVerified(repair) ? LocalizedText.Get("Str_Report_RepairVerified") : LocalizedText.Get("Str_Report_RepairNotVerified"),
                 repair.RequiresRestart ? LocalizedText.Get("Str_Report_RestartThenRerun") : LocalizedText.Get("Str_Report_TestFeature"),
-                Repairs.IsVerified(repair) ? "OkBrush" : "WarnBrush"));
+                Repairs.IsVerified(repair) ? "StatusClearTextBrush" : "StatusLookTextBrush"));
 
         ReportContent.Children.Add(Heading(LocalizedText.Get("Str_Report_ScopeAndLimits"), 13));
         ReportContent.Children.Add(Body(LocalizedText.Get(title is null ? "Str_Report_ScopeWorkflow" : "Str_Report_ScopeFocused"), 12, new Thickness(0, 0, 0, 4)));
@@ -140,10 +140,10 @@ public partial class MainWindow
 
     private static string ToneBrush(CheckState state) => state switch
     {
-        CheckState.Repairable => "DangerRed",
-        CheckState.Attention => "WarnBrush",
-        CheckState.Unknown => "MutedTextBrush",
-        CheckState.Clear => "OkBrush",
+        CheckState.Repairable => "StatusFixTextBrush",
+        CheckState.Attention => "StatusLookTextBrush",
+        CheckState.Unknown => "StatusQuietTextBrush",
+        CheckState.Clear => "StatusClearTextBrush",
         _ => "PaneBorderBrush"
     };
 

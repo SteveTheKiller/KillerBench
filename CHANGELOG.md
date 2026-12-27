@@ -19,6 +19,7 @@
 - The technical details of a report show the time on your clock, instead of UTC without saying so.
 - A screen reader speaks the messages at the bottom of the window, such as how a check ended. It also says which page is open in the sidebar, instead of calling Diagnostics selected on Home and History.
 - A fast spin of the mouse wheel scrolls pages and dialogs the whole way, instead of losing turns while KillerBench is busy, and each turn moves them further.
+- An area's overview has its scrollbar again at the page's edge, where it was cut off.
 - Words typed in the title bar's search box stand beside its icon and are no longer cut off, and its hint can be read to the end in every language. The list of results no longer opens by itself when you change the language.
 - Pictures show their thumbnails in the file dialog's icon view again, instead of a plain icon. They are sharp on scaled displays, phone photos stand upright, and a picture that is only online isn't downloaded just to show it.
 - On Windows, the file dialog lists your pinned folders and drives as soon as it opens. One slow network drive kept the list empty for 8 seconds and then left most of it out.
@@ -43,12 +44,12 @@
 - Home, the areas and History are tabs down the left, and the open one runs into its page, instead of a filled button. The activity log opens beside the app buttons, under the tabs.
 - The tabs of open checks moved into the title bar, which leaves more room for the page. Each has the icon of its area. A long name gets a wider tab while the title bar has room, and tabs that don't fit are in a menu.
 - When many tabs need the room, the search box folds to its icon until you click it. On Linux, a right-click on the title bar can put the tabs back into a row of their own.
-- In the 98SE theme, tabs are raised and gray like Windows 98's.
+- In the 98SE theme, tabs are raised and pages are gray like Windows 98's, with white cards and tables on them.
 - The file dialog shows Killer icons for folders, drives and common file types, drawn in pixels in the 98SE theme. A switch in the theme menu brings back your system's own.
 - The Session sources card has four tiles in two rows. Workflows and Repairs are gone, because all they did was close the report, and so is the pencil that rearranged the tiles.
 - Right-clicking a text box opens the same kind of card as the other menus, with Undo and Redo on it.
 - The ring around the control the keyboard is on is a solid line with thin black and white edges, instead of a dotted one, and a mouse click hides it. The 98SE theme keeps the dots.
-- Film Grain works in the 98SE theme too. It's on the white areas, such as the pages and the search box, and the gray surfaces stay clean.
+- Film Grain works in the 98SE theme too. It's on the white areas, such as cards, tables and the search box, and the gray surfaces stay clean.
 - The Light theme's accent colors are highlighter inks. Buttons, switches and selected rows are filled with the ink, headings, the open tab's name and the app's name stand on a marker stroke, and links, icons and small text are dark, so every accent is easy to read. Text boxes and drop-downs are paler than the window around them.
 - Uninstalling deletes KillerBench's program files, and an update deletes the copy it replaces and those that earlier updates left behind. Your reports, your settings and any files of your own in its folder stay.
 - The app icon has the same outline, blood lines and shadow as the other Killer apps' new icons. It is sharp on scaled displays, and it stands in front of the name in dialogs too.
