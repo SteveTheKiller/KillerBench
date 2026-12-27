@@ -226,6 +226,7 @@ internal static class TitleTabsChecks
             Same(when + "its left edge", "ffffff dfdfdf", string.Join(" ", new[] { left, left + line }.Select(x => Row(x, 1, top + 5 * line))));
         }
         Invoke(window, "OnCheckTabClose", Find<Button>(Tab(tabs, 1)).Single(button => button.Name == "CheckTabClose"), new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+        window.Width = usual;
         Pump(200);
 
         // The title bar's color runs from dark to light, a shade or two over these few pixels.
