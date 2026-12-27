@@ -225,9 +225,24 @@ internal static class TitleTabsChecks
             Expect(down.All(color => Convert.ToInt32(color[..2], 16) >= 240), $"{when}nothing crosses between it and its page. The rows there: {string.Join(" ", down)}");
             Same(when + "its left edge", "ffffff dfdfdf", string.Join(" ", new[] { left, left + line }.Select(x => Row(x, 1, top + 5 * line))));
         }
+        // At every display scaling the open tab starts 2 below the top of the title bar, to the nearest pixel, as in the other apps.
+        foreach (double display in new[] { 1.25, 1.5, 1.75, 2, 1 })
+        {
+            VisualTreeHelper.SetRootDpi(window, new DpiScale(display, display));
+            Again(window);
+            Pump(300);
+            double under = (Place(window, Tab(tabs, 1)).Top - Place(window, Named<FrameworkElement>(window, "CaptionBar")).Top) * display;
+            Expect(Math.Abs(under - 2 * display) <= 0.51, $"98SE at {display:P0} display scaling: the open tab starts {under:0.##} pixels below the top of the title bar, and {2 * display:0.##} is right.");
+        }
         Invoke(window, "OnCheckTabClose", Find<Button>(Tab(tabs, 1)).Single(button => button.Name == "CheckTabClose"), new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
         window.Width = usual;
         Pump(200);
+
+        static void Again(DependencyObject at)
+        {
+            if (at is UIElement element) { element.InvalidateMeasure(); element.InvalidateArrange(); }
+            for (int index = 0; index < VisualTreeHelper.GetChildrenCount(at); index++) Again(VisualTreeHelper.GetChild(at, index));
+        }
 
         // The title bar's color runs from dark to light, a shade or two over these few pixels.
         static bool Near(string a, string b) => Enumerable.Range(0, 3).All(i => Math.Abs(Convert.ToInt32(a.Substring(i * 2, 2), 16) - Convert.ToInt32(b.Substring(i * 2, 2), 16)) <= 3);
