@@ -146,19 +146,33 @@ internal static class AnimationChecks
         Until(Still);
 
         Anim.Speed = slow;
+        var stood = Lefts();
         var asked = Now();
         Invoke(window, "OpenCheck", WorkflowKind.BitLocker);
         Drawn();
+        FromWhereTheyStood("opens");
         Forward(asked, Anim.FadeMs, 0.5);
         Until(() => Tab(tabs, 4).Opacity > 0.3);
         Expect(Tab(tabs, 4).Opacity < 1, "A new tab fades in.");
-        Forward(asked, Anim.FadeMs, 1);
+        Forward(asked, Math.Max(Anim.FadeMs, Anim.RoomMs), 1);
         Until(Still);
         Expect(Still(), "A new tab is there in full after it faded in.");
-
-        var closing = tabs.Items[1];
         double width = Tab(tabs, 1).ActualWidth;
-        var stood = Enumerable.Range(0, tabs.Items.Count).ToDictionary(index => tabs.Items[index], index => Place(window, Tab(tabs, index)).Left);
+        SideBySide("opened");
+
+        // A check that starts while its tab fades out keeps the tab, as its tab can't be closed while it runs.
+        var closing = tabs.Items[1];
+        Anim.Speed = 1;
+        Invoke(window, "OnCheckTabClose", new Border { DataContext = closing }, new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+        var lockedBy = Named<ComboBox>(window, "MainWorkflow");
+        lockedBy.IsEnabled = false;
+        Pump(400);
+        Until(Still);
+        Expect(tabs.Items.Contains(closing) && Still(), "A tab comes back in full when a check starts while it fades out.");
+        lockedBy.IsEnabled = true;
+        if (!tabs.Items.Contains(closing)) closing = tabs.Items[1];
+
+        stood = Lefts();
         Anim.Speed = 1;
         Invoke(window, "OnCheckTabClose", new Border { DataContext = closing }, new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
         Expect(tabs.Items.Contains(closing), "A closed tab is still there while it fades out.");
@@ -168,14 +182,24 @@ internal static class AnimationChecks
         Until(() => !tabs.Items.Contains(closing));
         Expect(!tabs.Items.Contains(closing), "A closed tab is gone after it faded out.");
         Drawn();
-        var now = Enumerable.Range(0, tabs.Items.Count).Select(index => (Was: stood[tabs.Items[index]], Is: Place(window, Tab(tabs, index)).Left)).ToArray();
-        Expect(now.All(tab => Math.Abs(tab.Is - tab.Was) < width / 10), "The other tabs slide from where they were. They stood at " + string.Join(", ", now.Select(tab => tab.Was.ToString("0"))) + " and start at " + string.Join(", ", now.Select(tab => tab.Is.ToString("0"))));
+        FromWhereTheyStood("closes");
         Expect(!Still(), "The other tabs slide over.");
         Forward(asked, Anim.RoomMs, 1);
         Until(Still);
         Expect(Still(), "The other tabs come to rest.");
-        double[] lefts = [.. Enumerable.Range(0, tabs.Items.Count).Select(index => Place(window, Tab(tabs, index)).Left)];
-        Expect(lefts.Zip(lefts.Skip(1), (left, right) => right - left).All(step => Math.Abs(step - width) < width / 2), "The tabs stand side by side again: " + string.Join(", ", lefts.Select(left => left.ToString("0"))));
+        SideBySide("closed");
+
+        Dictionary<object, double> Lefts() => Enumerable.Range(0, tabs.Items.Count).ToDictionary(index => tabs.Items[index], index => Place(window, Tab(tabs, index)).Left);
+        void FromWhereTheyStood(string when)
+        {
+            var now = Lefts().Where(tab => stood.ContainsKey(tab.Key)).Select(tab => (Was: stood[tab.Key], Is: tab.Value)).ToArray();
+            Expect(now.All(tab => Math.Abs(tab.Is - tab.Was) < 12), $"When a tab {when}, the others slide from where they were. They stood at " + string.Join(", ", now.Select(tab => tab.Was.ToString("0"))) + " and start at " + string.Join(", ", now.Select(tab => tab.Is.ToString("0"))));
+        }
+        void SideBySide(string when)
+        {
+            var places = Enumerable.Range(0, tabs.Items.Count).Select(index => Place(window, Tab(tabs, index))).ToArray();
+            Expect(places.Zip(places.Skip(1), (left, right) => right.Left - left.Right).All(gap => Math.Abs(gap) < 1.5), $"The tabs stand side by side once one has {when}: " + string.Join(", ", places.Select(place => $"{place.Left:0} to {place.Right:0}")));
+        }
 
         bool Still() => Enumerable.Range(0, tabs.Items.Count).All(index => tabs.ItemContainerGenerator.ContainerFromIndex(index) is ListBoxItem tab && tab.Opacity == 1 && (tab.RenderTransform?.Value ?? Matrix.Identity).IsIdentity);
     }

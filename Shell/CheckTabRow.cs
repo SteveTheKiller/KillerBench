@@ -58,9 +58,10 @@ public partial class MainWindow
         Controls.TabGlide.Close(CheckTabs, tab, () => RemoveCheckTab(tab));
     }
 
-    // The tab has faded out by now, and meanwhile others may have opened or closed.
+    // The tab has faded out by now, and meanwhile others may have opened or closed. A check that started meanwhile locks the tabs, so this one stays and comes back.
     private void RemoveCheckTab(CheckTab tab)
     {
+        if (!CheckTabs.IsEnabled) return;
         int index = checkTabs.IndexOf(tab);
         if (index < 0) return;
         // Closing the active tab opens the one after it, or the one before it at the end of the row.
