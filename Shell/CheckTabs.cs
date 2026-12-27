@@ -17,7 +17,9 @@ internal sealed class CheckTab : INotifyPropertyChanged
 {
     private readonly Func<string> title, icon;
 
-    private CheckTab(string key, Func<string> title, Func<string>? icon = null) => (Key, this.title, this.icon) = (key, title, icon ?? (() => string.Empty));
+    // A page has the glyph of the area that it stands in, the one in the sidebar.
+    private CheckTab(string key, Func<string> title, Func<string>? icon = null) => (Key, this.title, this.icon) =
+        (key, title, icon ?? (() => Workflow is { } check ? MainWindow.AreaIcon(check.Kind) : PageArea is { } area ? MainWindow.AreaIcon(area) : string.Empty));
 
     public static CheckTab ForArea(Func<string> title, Func<string> icon) => new("area", title, icon) { IsArea = true };
     public static CheckTab ForCheck(WorkflowDefinition workflow) => new("check " + workflow.Key, () => LocalizedText.Workflow(workflow.Kind)) { Workflow = workflow };

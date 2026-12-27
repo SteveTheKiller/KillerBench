@@ -184,7 +184,7 @@
                 <DockPanel Margin="10,0,6,1" VerticalAlignment="Center">
                   <Button x:Name="CheckTabClose" DockPanel.Dock="Right" Style="{StaticResource CheckTabCloseButton}" Click="OnCheckTabClose"
                           ToolTip="{DynamicResource Str_Content_Close}" AutomationProperties.Name="{Binding CloseName}"/>
-                  <a11y:Glyph x:Name="TabIcon" DockPanel.Dock="Left" Text="{Binding Icon}" FontFamily="Segoe MDL2 Assets" FontSize="13" Foreground="{TemplateBinding Foreground}" Margin="0,0,7,0" VerticalAlignment="Center" Visibility="Collapsed" IsHitTestVisible="False"/>
+                  <a11y:Glyph x:Name="TabIcon" DockPanel.Dock="Left" Text="{Binding Icon}" FontFamily="Segoe MDL2 Assets" FontSize="14" Foreground="{Binding Foreground, ElementName=TabTitle}" Margin="{DynamicResource TabIconMargin}" VerticalAlignment="Center" IsHitTestVisible="False"/>
                   <Grid>
                     <theme:MarkerBack x:Name="TabMark" Words="{Binding Title}" Margin="-7,-3,-2,-3" Visibility="Collapsed"/>
                     <!-- A title too long for its tab fades out, and scrolls to its end under the pointer. -->
@@ -199,7 +199,6 @@
               <ControlTemplate.Triggers>
                 <DataTrigger Binding="{Binding IsArea}" Value="True">
                   <Setter TargetName="CheckTabClose" Property="Visibility" Value="Collapsed"/>
-                  <Setter TargetName="TabIcon" Property="Visibility" Value="Visible"/>
                 </DataTrigger>
                 <DataTrigger Binding="{Binding IsRunning}" Value="True"><Setter TargetName="TabTitle" Property="Foreground" Value="{DynamicResource PageHeadingBrush}"/></DataTrigger>
                 <MultiDataTrigger><MultiDataTrigger.Conditions><Condition Binding="{Binding IsRunning}" Value="True"/><Condition Binding="{Binding Path=(a11y:HighContrastResources.IsActive), RelativeSource={RelativeSource Self}}" Value="True"/></MultiDataTrigger.Conditions><Setter TargetName="TabTitle" Property="Foreground" Value="{DynamicResource PrimaryBrush}"/></MultiDataTrigger>

@@ -7,14 +7,14 @@ using Fit = KillerFamily.Windowing.TitleTabs;
 namespace KillerBench.Shell;
 
 // The page's tabs in the title bar, in every theme, by the family's rules and sizes (Shell or Controls TitleTabs.cs, KillerUI): all one width, beside
-// the search box, with their feet on the page. The box gets narrower before the tabs do, then folds to its icon until somebody uses it, and tabs that
-// still don't fit are in the menu at the end of the row. The tabs scale with the page, so above 100% the title bar grows for them as far as the window
+// the search box, with their feet on the page. The box shows its whole hint, or folds to its icon until somebody uses it when the tabs need that room for
+// their names, and tabs that still don't fit are in the menu at the end of the row. The tabs scale with the page, so above 100% the title bar grows for them as far as the window
 // has the height, on every page, so that nothing jumps between Home and an area. The window card's "Tabs in title bar" puts them into a row of their own.
 public partial class MainWindow
 {
     // How high the scaled window has to be, in its own units, before a tab grows past 100%.
     private const double TitleTabsRoom = 320;
-    private const double SearchNarrow = 120, SearchIconWidth = 30;
+    private const double SearchIconWidth = 30;
     // 98SE's tab from the open one's top to its foot on the page, as tall as in KillerScan and Killendar.
     private const double ClassicTabHeight = 27;
     private const string TabsInTitleSetting = "TabsInTitleBar";
@@ -95,10 +95,9 @@ public partial class MainWindow
         int count = CheckTabs.Visibility == Visibility.Visible ? checkTabs.Count : 1;
 
         bool used = TitleSearchBox.IsKeyboardFocusWithin || !string.IsNullOrEmpty(TitleSearchBox.Text);
-        double spare = to - from - (count * Fit.Widest + TabEnds) * scale;
-        double search = used ? searchWidth : Math.Clamp(spare, SearchNarrow, searchWidth);
+        double spare = to - from - (count * NameWidth() + TabEnds) * scale;
+        double search = used || spare >= searchWidth ? searchWidth : SearchIconWidth;
         bool fits = Fits(search, out var strip);
-        if (!used && (!fits || strip.Shown < count)) fits = Fits(search = SearchIconWidth, out strip);
         bool Fits(double box, out KillerFamily.Windowing.TitleTabStrip found) => Fit.Fit(from / scale, (to - box) / scale, count, TabEnds, 0, more, out found);
 
         bool title = fits && TabsInTitleWanted;
@@ -130,6 +129,19 @@ public partial class MainWindow
         Dispatcher.BeginInvoke(new Action(ShowOpenTab), System.Windows.Threading.DispatcherPriority.Loaded);
 
         static bool Near(double a, double b) => double.IsNaN(a) ? double.IsNaN(b) : Math.Abs(a - b) < 0.01;
+    }
+
+    // What a tab needs so that every open one shows its whole name, as far as the family's widest tab allows.
+    private double NameWidth()
+    {
+        double widest = Fit.Narrowest;
+        for (int index = 0; index < checkTabs.Count; index++)
+        {
+            if (CheckTabs.ItemContainerGenerator.ContainerFromIndex(index) is not ListBoxItem tab || tab.Template?.FindName("TabTitleClip", tab) is not Border clip
+                || tab.Template.FindName("TabTitle", tab) is not TextBlock name || clip.ActualWidth <= 0) return Fit.Widest;   // not laid out yet
+            widest = Math.Max(widest, tab.ActualWidth - clip.ActualWidth + name.ActualWidth);
+        }
+        return Math.Min(Fit.Widest, widest);
     }
 
     /// <summary>Scrolls the row to the open tab and as far beyond it as its shadow or its edges reach, and sets what depends on a tab's neighbors.</summary>

@@ -57,6 +57,8 @@ public partial class MainWindow
     private static readonly WorkflowKind[] SecurityWorkflows = [WorkflowKind.Defender, WorkflowKind.SecurityCenterService, WorkflowKind.CredentialManagerService, WorkflowKind.WebAccountManagerService, WorkflowKind.MicrosoftAccountSignInService, WorkflowKind.FirewallServices, WorkflowKind.Certificates, WorkflowKind.Privacy, WorkflowKind.BitLocker];
 
     private static ToolCategory CategoryOf(WorkflowKind kind) => ToolCategories.Single(category => category.Tools.Contains(kind));
+    internal static string AreaIcon(WorkflowKind kind) => CategoryOf(kind).Icon;
+    internal static string AreaIcon(string area) => ToolCategories.Single(category => category.Id == area).Icon;
 
     private bool synchronizingNavigation;
 

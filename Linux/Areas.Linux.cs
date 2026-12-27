@@ -55,15 +55,16 @@ public sealed class CheckTab : INotifyPropertyChanged
 {
     private readonly Func<string> title, icon;
 
-    private CheckTab(string key, Func<string> title, Func<string> icon) => (Key, this.title, this.icon) = (key, title, icon);
+    // A page has the glyph of the area that it stands in, the one in the sidebar.
+    private CheckTab(string key, Func<string> title, Func<string>? icon = null) => (Key, this.title, this.icon) = (key, title, icon ?? (() => MainWindow.HomeOf(this).Icon));
 
     internal static CheckTab ForArea(Func<string> title, Func<string> icon) => new("area", title, icon) { IsArea = true };
-    internal static CheckTab ForCheck(string key, LinuxCheck check) => new(key, () => check.Title, () => "") { Checks = [check], Home = check };
-    internal static CheckTab ForProblem(string key, Symptom problem) => new(key, () => problem.Title, () => "") { Checks = LinuxSymptoms.Checks(problem.Id), Home = LinuxSymptoms.Checks(problem.Id)[0], Problem = problem };
-    internal static CheckTab ForRepair(string key, LinuxRepair repair) => new(key, () => repair.Title, () => "") { Repair = repair, Home = LinuxChecks.Find(repair.Check) };
+    internal static CheckTab ForCheck(string key, LinuxCheck check) => new(key, () => check.Title) { Checks = [check], Home = check };
+    internal static CheckTab ForProblem(string key, Symptom problem) => new(key, () => problem.Title) { Checks = LinuxSymptoms.Checks(problem.Id), Home = LinuxSymptoms.Checks(problem.Id)[0], Problem = problem };
+    internal static CheckTab ForRepair(string key, LinuxRepair repair) => new(key, () => repair.Title) { Repair = repair, Home = LinuxChecks.Find(repair.Check) };
     internal const string FullScan = "scan";
     /// <summary>Everything that doesn't take minutes.</summary>
-    internal static CheckTab ForFullScan() => new(FullScan, () => LocalizedText.Get("Str_Workflow_CommonProblems"), () => "") { Checks = [.. LinuxChecks.All.Where(check => !check.Slow)] };
+    internal static CheckTab ForFullScan() => new(FullScan, () => LocalizedText.Get("Str_Workflow_CommonProblems")) { Checks = [.. LinuxChecks.All.Where(check => !check.Slow)] };
 
     public string Key { get; }
     public bool IsArea { get; private init; }
@@ -120,7 +121,7 @@ public partial class MainWindow
     private ToolCategory? CurrentArea => CategoryList.SelectedItem as ToolCategory;
     private static ToolCategory AreaOf(LinuxCheck check) => ToolCategories.Single(area => area.Has(check));
     /// <summary>The area that a page stands in. The full scan looks at everything and stands in Diagnostics, as on Windows.</summary>
-    private static ToolCategory HomeOf(CheckTab tab) => tab.Home is { } home ? AreaOf(home) : ToolCategories.Single(area => area.Id == "Diagnostics");
+    internal static ToolCategory HomeOf(CheckTab tab) => tab.Home is { } home ? AreaOf(home) : ToolCategories.Single(area => area.Id == "Diagnostics");
 
     private void InitializeNavigation()
     {

@@ -39,6 +39,20 @@ internal static class TitleTabsChecks
             Expect(Place(window, Tab(tabs, 3)).Right <= Place(window, search).Left, "Four tabs fit beside the search box.");
             ThemeManager.Apply(Theme.SE98);
             foreach (int open in new[] { 0, 1, 3 }) { tabs.SelectedIndex = open; Pump(300); Stands(window, $"98SE with tab {open + 1} open"); Classic(window, tabs, open); }
+            // With film grain on, 98SE's white open tab has it like its white page. With it off, neither has.
+            bool before = FilmGrain.Enabled;
+            FilmGrain.Initialize();   // as App.OnStartup does
+            foreach (bool grain in new[] { true, false, true })
+            {
+                FilmGrain.Set(grain);
+                Pump(300);
+                var at = Pixels(window);
+                Rect tab = Place(window, Tab(tabs, 3)), page = Page(window);
+                int Colors(double left, double top) => Enumerable.Range(0, 6 * 14).Select(i => at(left + i % 6, top + i / 6)).Distinct().Count();
+                int onTab = Colors(tab.Left + 3, tab.Top + 6), onPage = Colors(page.Left + 4, page.Top + 6);
+                Expect(grain ? onTab > 5 && onPage > 5 : onTab == 1 && onPage == 1, $"98SE with film grain {(grain ? "on" : "off")}: the open tab has {onTab} shades and its page {onPage}.");
+            }
+            FilmGrain.Set(before);
             ThemeManager.Apply(Theme.Dark);
             Pump(300);
 
@@ -121,6 +135,44 @@ internal static class TitleTabsChecks
         Expect(mirrored ? tabs.Right <= logo.Left && tabs.Left >= search.Right : tabs.Left >= logo.Right && tabs.Right <= search.Left,
             $"{when}: the tabs stand between the name and the search box. The name {logo.Left:0} to {logo.Right:0}, the tabs {tabs.Left:0} to {tabs.Right:0}, the search box {search.Left:0} to {search.Right:0}.");
         Expect(strip.ActualWidth > 40, when + ": there is room for a tab.");
+        for (int index = 0; index < strip.Items.Count; index++) Glyph(Tab(strip, index), $"{when}, tab {index + 1}: ");
+        // The hint can be read to its end, or the box shows only its magnifier.
+        var hint = Named<TextBlock>(window, "TitleSearchHint");
+        if (hint.Opacity > 0 && hint.IsVisible)
+        {
+            var whole = new TextBlock { Text = hint.Text, FontFamily = hint.FontFamily, FontSize = hint.FontSize, FontWeight = hint.FontWeight };
+            whole.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+            Expect(hint.ActualWidth >= whole.DesiredSize.Width - 0.5, $"{when}: the search box shows its whole hint. It has {hint.ActualWidth:0} for {whole.DesiredSize.Width:0}.");
+        }
+    }
+
+    // The sidebar's glyphs. A tool has the one of the area that it stands in.
+    private static readonly Dictionary<string, string> Glyphs = new()
+    {
+        ["Diagnostics"] = "\uE9D9", ["Windows Update"] = "\uE895", ["Network"] = "\uE968", ["Printing"] = "\uE772", ["BitLocker"] = "\uE72E", ["Privacy"] = "\uE890",
+    };
+
+    /// <summary>A glyph stands before the tab's name, in the name's color.</summary>
+    private static void Glyph(FrameworkElement tab, string which)
+    {
+        var parts = Descendants(tab).ToArray();
+        var name = parts.OfType<TextBlock>().Single(part => part.Name == "TabTitle");
+        var icon = parts.OfType<TextBlock>().Single(part => part.Name == "TabIcon");
+        Expect(icon.IsVisible && icon.Text.Length == 1 && icon.ActualWidth > 8, $"{which}{name.Text} has a glyph.");
+        if (Glyphs.TryGetValue(name.Text, out var glyph)) Same(which + name.Text + "'s glyph", ((int)glyph[0]).ToString("X4"), ((int)icon.Text[0]).ToString("X4"));
+        Same(which + "the glyph's color", ((SolidColorBrush)name.Foreground).Color.ToString(), ((SolidColorBrush)icon.Foreground).Color.ToString());
+        double end = icon.TranslatePoint(new Point(icon.ActualWidth, 0), tab).X, start = name.TranslatePoint(new Point(0, 0), tab).X;
+        Expect(end <= start + 0.5, $"{which}the glyph stands before the name. It ends at {end:0.#}, the name starts at {start:0.#}.");
+    }
+
+    private static IEnumerable<DependencyObject> Descendants(DependencyObject part)
+    {
+        for (int index = 0; index < VisualTreeHelper.GetChildrenCount(part); index++)
+        {
+            var child = VisualTreeHelper.GetChild(part, index);
+            yield return child;
+            foreach (var below in Descendants(child)) yield return below;
+        }
     }
 
     private static Rect Page(MainWindow window) => new[] { "ToolCard", "TerminalPanel" }.Select(name => Named<FrameworkElement>(window, name)).Where(page => page.IsVisible).Select(page => Place(window, page)).First();

@@ -181,6 +181,18 @@ internal static class FrameChecks
                 True(row.Top >= bar.Top && row.Top < bar.Center.Y && row.Bottom >= page.Top && row.Bottom < page.Top + 3, $"{when}: the tabs go from the title bar to the page. They stand at {row}, the bar at {bar}, the page at {page}");
                 True(row.Left >= name.Right && row.Right <= search.Left, $"{when}: the tabs stand between the name and the search box. They stand at {row}, the name at {name}, the search box at {search}");
                 real.Shoot($"title-{count}-{theme}-{scaling * 100:0}");
+                foreach (var each in tabs.GetVisualDescendants().OfType<ListBoxItem>())
+                {
+                    var icon = each.GetVisualDescendants().OfType<TextBlock>().Single(part => part.Name == "TabIcon");
+                    var title = each.GetVisualDescendants().OfType<TextBlock>().Single(part => part.Name == "TabTitle");
+                    True(icon.IsEffectivelyVisible && icon.Text?.Length == 1 && icon.Bounds.Width > 8, $"{when}: {title.Text} has a glyph");
+                    Same(title.Foreground?.ToString(), icon.Foreground?.ToString(), $"{when}: the color of {title.Text}'s glyph");
+                }
+                // The hint can be read to its end, or the box shows only its magnifier.
+                var hint = real.Named<TextBlock>("TitleSearchHint");
+                var whole = new TextBlock { Text = hint.Text, FontFamily = hint.FontFamily, FontSize = hint.FontSize, FontWeight = hint.FontWeight };
+                whole.Measure(Size.Infinity);
+                if (hint.Opacity > 0 && hint.IsEffectivelyVisible) True(hint.Bounds.Width >= whole.DesiredSize.Width - 0.5, $"{when}: the search box shows its whole hint. It has {hint.Bounds.Width:0} for {whole.DesiredSize.Width:0}");
                 // Straight down from the open tab into its page nothing crosses, least of all the page's own line.
                 var tab = tabs.ContainerFromIndex(tabs.SelectedIndex) ?? throw new Exception("The open tab isn't there.");
                 var foot = tab.TranslatePoint(new Point(6, tab.Bounds.Height), real.Window) ?? throw new Exception("The open tab has no place.");
@@ -188,7 +200,23 @@ internal static class FrameChecks
                 double[] rows = [.. Enumerable.Range(-5, 11).Select(down => Enumerable.Range(0, 5).Average(x => picture.GetPixel((int)(foot.X * scaling) + x, (int)(page.Top * scaling) + down).Green))];
                 // The grain alone makes a difference of up to 18, a line one of 40 or more.
                 True(rows.Max() - rows.Min() < 22,$"{when}: the open tab and its page are one sheet. The rows there: {string.Join(" ", rows.Select(row => row.ToString("0")))}");
-                if (scaling == 1 && theme == Theme.SE98) Classic(real, tabs, picture, when);
+                if (scaling == 1 && theme == Theme.SE98)
+                {
+                    Classic(real, tabs, picture, when);
+                    // With film grain on, the white open tab has it like its white page. With it off, neither has.
+                    bool before = FilmGrain.Enabled;
+                    foreach (bool grain in new[] { false, true })
+                    {
+                        FilmGrain.Set(grain);
+                        real.Settle();
+                        using var shown = Picture(real);
+                        int Colors(double left, double top) => Enumerable.Range(0, 6 * 14).Select(i => shown.GetPixel((int)left + i % 6, (int)top + i / 6)).Distinct().Count();
+                        int onTab = Colors(foot.X - 3, foot.Y - tab.Bounds.Height + 6), onPage = Colors(page.Left + 4, page.Top + 6);
+                        True(grain ? onTab > 5 && onPage > 5 : onTab == 1 && onPage == 1, $"{when} and film grain {(grain ? "on" : "off")}: the open tab has {onTab} shades and its page {onPage}");
+                    }
+                    FilmGrain.Set(before);
+                    real.Settle();
+                }
                 if (scaling != 1 || theme != Theme.Light) continue;
                 // It casts a soft shadow to both sides, which fades upward, so it is measured right above the foot's curves and compared with the bar
                 // a little further out. A neighbor's name could stand there on the left.
