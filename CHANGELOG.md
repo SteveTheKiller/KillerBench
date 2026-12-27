@@ -13,6 +13,7 @@
 - A repair that couldn't start because the disk was full can be started again once there is room, instead of being held back as unfinished.
 - Setting a network adapter's MTU works on an adapter whose settings were never changed before, instead of failing halfway.
 - Names with umlauts, accents or another alphabet, such as those of devices, printers and apps, are shown as Windows has them, instead of with wrong characters. A network adapter with such a name can be checked and repaired too.
+- A check's tab still has its report after you click the area it belongs to, instead of going back to its start page.
 - The technical details of a report show the time on your clock, instead of UTC without saying so.
 - A screen reader speaks the messages at the bottom of the window, such as how a check ended. It also says which page is open in the sidebar, instead of calling Diagnostics selected on Home and History. On Linux, it names each control as you move to it with the keyboard, and the arrow keys walk the language and theme menus from the first press.
 - A fast spin of the mouse wheel scrolls pages and dialogs the whole way, instead of losing turns while KillerBench is busy, and each turn moves them further.
