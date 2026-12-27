@@ -87,6 +87,13 @@ namespace KillerBench.Controls
             outline.SetResourceReference(Border.BorderBrushProperty, "PaneBorderBrush");
             _rounded.Add(outline);
             foreach (var layer in _rounded) _face.Children.Add(layer);
+            // At sizes such as 125% the tab can end a pixel short of the page's left line, so the face reaches one unit
+            // into the page, inside the outline.
+            foreach (var joint in new[] { PageInk(), Grain() })
+            {
+                (joint.Width, joint.HorizontalAlignment, joint.Margin) = (2, HorizontalAlignment.Right, new Thickness(0, 1, -1, 1));
+                _face.Children.Add(joint);
+            }
             Children.Add(_face);
             _rounded.Add(caster);
 
