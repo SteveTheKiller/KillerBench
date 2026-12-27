@@ -112,7 +112,9 @@ public partial class MainWindow
         TitleSearchHint.Opacity = search <= SearchIconWidth ? 0 : 1;
 
         // The bar is as tall as the tabs and what is over them, less what of them stands on the page. In 98SE that is more than its title takes.
-        double reach = ScaleHost.Margin.Top + (Classic ? Fit.ClassicFoot : 1) * appScale;
+        // The page's edge is drawn in whole pixels, so at 150% each of its lines is two of them and not one and a half.
+        double pixels = VisualTreeHelper.GetDpi(this).DpiScaleX, line = Math.Max(1, Math.Round(pixels, MidpointRounding.AwayFromZero) / pixels);
+        double reach = ScaleHost.Margin.Top + (Classic ? Fit.ClassicFoot : 1) * line * appScale;
         double grown = title && (Classic || scale > 1) ? Math.Ceiling(tab * scale + Fit.Clear - reach - 0.01) : 0;
         if (Math.Abs(CaptionBar.MinHeight - grown) > 0.5) CaptionBar.MinHeight = grown;
         if (!title) scale = 1;

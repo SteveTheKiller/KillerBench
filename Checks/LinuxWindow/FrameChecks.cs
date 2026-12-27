@@ -175,7 +175,7 @@ internal static class FrameChecks
         {
             foreach (var tool in tools.Take(count - 1)) { open.Invoke(real.Window, [tool]); real.Settle(); }
             Same(count, tabs.ItemCount, "the open tabs");
-            foreach (var (theme, scaling) in new[] { (Theme.Dark, 1.0), (Theme.Light, 1.0), (Theme.Light, 1.25), (Theme.SE98, 1.0), (Theme.SE98, 1.25) })
+            foreach (var (theme, scaling) in new[] { (Theme.Dark, 1.0), (Theme.Light, 1.0), (Theme.Light, 1.25), (Theme.Light, 1.5), (Theme.SE98, 1.0), (Theme.SE98, 1.25), (Theme.SE98, 1.5), (Theme.SE98, 1.75), (Theme.SE98, 2.0) })
             {
                 ThemeManager.Apply(theme);
                 real.Window.SetRenderScaling(scaling);
