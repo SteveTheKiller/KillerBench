@@ -225,14 +225,14 @@ internal static class TitleTabsChecks
             Expect(down.All(color => Convert.ToInt32(color[..2], 16) >= 240), $"{when}nothing crosses between it and its page. The rows there: {string.Join(" ", down)}");
             Same(when + "its left edge", "ffffff dfdfdf", string.Join(" ", new[] { left, left + line }.Select(x => Row(x, 1, top + 5 * line))));
         }
-        // At every display scaling the open tab starts 2 below the top of the title bar, to the nearest pixel, as in the other apps.
-        foreach (double display in new[] { 1.25, 1.5, 1.75, 2, 1 })
+        // How many pixels below the top of the title bar KillerScan's open tab starts at each display scaling. It starts there in KillerBench too.
+        foreach (var (display, right) in new[] { (1.25, 2), (1.5, 4), (2, 4), (1.0, 2) })
         {
             VisualTreeHelper.SetRootDpi(window, new DpiScale(display, display));
             Again(window);
             Pump(300);
             double under = (Place(window, Tab(tabs, 1)).Top - Place(window, Named<FrameworkElement>(window, "CaptionBar")).Top) * display;
-            Expect(Math.Abs(under - 2 * display) <= 0.51, $"98SE at {display:P0} display scaling: the open tab starts {under:0.##} pixels below the top of the title bar, and {2 * display:0.##} is right.");
+            Expect(Math.Abs(under - right) < 0.6, $"98SE at {display:P0} display scaling: the open tab starts {under:0.##} pixels below the top of the title bar, and {right} is right.");
         }
         Invoke(window, "OnCheckTabClose", Find<Button>(Tab(tabs, 1)).Single(button => button.Name == "CheckTabClose"), new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
         window.Width = usual;

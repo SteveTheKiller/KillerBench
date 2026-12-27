@@ -136,9 +136,8 @@ public partial class MainWindow
         // The page's edge is drawn in whole pixels, so at 150% each of its lines is two of them and not one and a half.
         double line = Math.Max(1, Math.Round(pixels, MidpointRounding.AwayFromZero) / pixels);
         double reach = ScaleHost.Margin.Top + (Classic ? Fit.ClassicFoot * Math.Max(line * appScale, classicLine * scale) : line * appScale);
-        // A tab is laid out in whole pixels and the bar ends on one, or at 150% the tabs stand a pixel lower than in the other apps.
-        double grown = title && (Classic || scale > 1) ? Math.Ceiling((Math.Round(tab * pixels) / pixels * scale + Fit.Clear - reach) * pixels - 0.01) / pixels : 0;
-        if (Math.Abs(CaptionBar.MinHeight - grown) > 0.1) CaptionBar.MinHeight = grown;
+        double grown = title && (Classic || scale > 1) ? Math.Ceiling(tab * scale + Fit.Clear - reach - 0.01) : 0;
+        if (Math.Abs(CaptionBar.MinHeight - grown) > 0.5) CaptionBar.MinHeight = grown;
         if (!title) scale = 1;
         if (CheckTabHost.LayoutTransform is not ScaleTransform now || now.ScaleX != scale) CheckTabHost.LayoutTransform = new ScaleTransform(scale, scale);
         var margin = new Thickness(0, 0, 0, title ? -reach : 0);
