@@ -76,6 +76,12 @@ public partial class MainWindow
         Anim.FadeIn(menu);
     }
 
+    partial void AddSystemMenuTiles(List<List<KillerFamily.Controls.CardTile>> groups)
+    {
+        bool on = TabsInTitleWanted;
+        groups[1].Add(new KillerFamily.Controls.CardTile(char.ConvertFromUtf32(0xE737), Loc("Str_Sys_TabsInTitle"), null, () => SetTabsInTitleBar(!on), false, true) { Checked = on, Id = "TabsInTitle" });
+    }
+
     private void SendSysCommand(int command)
     {
         switch (command)

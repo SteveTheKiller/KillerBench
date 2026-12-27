@@ -1025,6 +1025,8 @@
   <sys:String x:Key="Str_Sys_Minimize">Simge Durumuna Küçült</sys:String>
   <sys:String x:Key="Str_Sys_Maximize">Ekranı Kapla</sys:String>
   <sys:String x:Key="Str_Sys_Close">Kapat</sys:String>
+  <sys:String x:Key="Str_Sys_TabsInTitle">Sekmeler başlık çubuğunda</sys:String>
+  <sys:String x:Key="Str_TT_TabOverflow">Tüm sekmeler</sys:String>
   <sys:String x:Key="Str_Dlg_Preview">Önizleme</sys:String>
   <sys:String x:Key="Str_Tray_Open">{0} uygulamasını aç</sys:String>
   <sys:String x:Key="Str_Tray_Exit">Çıkış</sys:String>

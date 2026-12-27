@@ -6,8 +6,8 @@ using KillerBench.Services;
 using KillerBench.Shell;
 using static BenchWindow;
 
-/// <summary>The tabs stand in the title bar, between the app's name and the search box, and the open one runs into its page. In 98SE they have
-/// a row of their own under the title bar.</summary>
+/// <summary>The tabs stand in the title bar, between the app's name and the search box, in every theme, and the open one runs into its page.
+/// In 98SE each is a raised Windows 98 tab, and the search box stands on the buttons' line.</summary>
 internal static class TitleTabsChecks
 {
     internal static int Run()
@@ -30,7 +30,7 @@ internal static class TitleTabsChecks
             var bar = Place(window, Named<FrameworkElement>(window, "CaptionBar"));
             var search = Named<FrameworkElement>(window, "TitleSearchHost");
             var tabs = Named<ListBox>(window, "CheckTabs");
-            double free = (Place(window, Tab(tabs, 0)).Right + Place(window, search).Left) / 2;
+            double free = (Place(window, Named<FrameworkElement>(window, "LogoBar")).Right + Place(window, Tab(tabs, 0)).Left) / 2;
             Expect(window.InputHitTest(new Point(free, bar.Top + bar.Height / 2)) is DependencyObject hit && !Inside(hit, tabs), "The empty part of the title bar isn't the tabs'.");
 
             double full = search.ActualWidth;
@@ -38,11 +38,7 @@ internal static class TitleTabsChecks
             Stands(window, "Four tabs");
             Expect(Place(window, Tab(tabs, 3)).Right <= Place(window, search).Left, "Four tabs fit beside the search box.");
             ThemeManager.Apply(Theme.SE98);
-            Named<ListBox>(window, "WorkspaceNavigation").SelectedIndex = 0;
-            Pump(300);
-            string[] homeBar = Bar(window, out _, out _);
-            Named<ListBox>(window, "WorkspaceNavigation").SelectedIndex = 1;
-            foreach (int open in new[] { 0, 1, 3 }) { tabs.SelectedIndex = open; Pump(300); Classic(window, tabs, open, homeBar); }
+            foreach (int open in new[] { 0, 1, 3 }) { tabs.SelectedIndex = open; Pump(300); Stands(window, $"98SE with tab {open + 1} open"); Classic(window, tabs, open); }
             ThemeManager.Apply(Theme.Dark);
             Pump(300);
 
@@ -52,6 +48,8 @@ internal static class TitleTabsChecks
             var last = Place(window, Tab(tabs, 7));
             Expect(last.Right <= Place(window, tabs).Right - 11.5, $"The tab at the end of the row has room for its shadow. It ends at {last.Right:0}, the row at {Place(window, tabs).Right:0}.");
             Expect(last.Right <= Place(window, search).Left + 0.5,$"The tab that was opened last is scrolled into view. It ends at {last.Right:0}, and the search box starts at {Place(window, search).Left:0}.");
+            bool cut = tabs.Template.FindName("CheckTabScroll", tabs) is ScrollViewer { ScrollableWidth: > 0.5 };
+            Same("The menu with every tab shows when the row can't hold them", cut.ToString(), Named<FrameworkElement>(window, "CheckTabMore").IsVisible.ToString());
             Named<TextBox>(window, "TitleSearchBox").Focus();
             Pump(200);
             Expect(search.ActualWidth >= full - 1, "The search box is as wide as before while somebody types in it.");
@@ -72,41 +70,41 @@ internal static class TitleTabsChecks
         }, "the tabs stand in the title bar beside the app's name, the open one runs into its page, the search box makes room for them, and the empty part still moves the window.");
     }
 
-    // 98SE's title bar holds no tabs, so it looks the same with tabs open as on Home, buttons and search box included. The tabs have their
-    // own row between it and the page: a gray line around the open one, which runs into the page, and the window's gray under the others.
-    private static void Classic(MainWindow window, ListBox tabs, int open, string[] homeBar)
+    // Windows 98's numbers. A closed tab is raised and gray, with a light left edge, two dark lines on the right and the page's light top line
+    // under it. The open one is two lines taller, two wider on each side, over its neighbors, and nothing crosses between it and its page.
+    private static void Classic(MainWindow window, ListBox tabs, int open)
     {
         string when = $"98SE with tab {open + 1} open";
-        string[] now = Bar(window, out int width, out Func<double, double, string> at);
-        int other = Enumerable.Range(0, now.Length).FirstOrDefault(i => now[i] != homeBar[i], -1);
-        Expect(other < 0, $"{when}: the title bar looks as it does on Home. It differs at {other % width}, {other / width}.");
-        double under = Math.Round(Place(window, Named<FrameworkElement>(window, "CaptionBar")).Bottom), page = Math.Round(Page(window).Top);
+        var at = Pixels(window);
+        Rect minimize = Place(window, Named<Panel>(window, "CaptionButtons").Children.OfType<Button>().First()), search = Place(window, Named<FrameworkElement>(window, "TitleSearchBox"));
+        Same($"{when}: the search box is as tall as the title bar's buttons and on their line", $"{minimize.Top:0.#} {minimize.Height:0.#}", $"{search.Top:0.#} {search.Height:0.#}");
+        double page = Math.Round(Page(window).Top);
+        string Across(double from, double y) => string.Join(" ", Enumerable.Range(0, 3).Select(i => at(from + i, y)));
+        string Down(double x, double from, int count) => string.Join(" ", Enumerable.Range(0, count).Select(i => at(x, from + i)));
         for (int index = 0; index < tabs.Items.Count; index++)
         {
             var place = Place(window, Tab(tabs, index));
-            Expect(place.Top >= under && place.Height == 32, $"{when}, tab {index + 1}: it stands under the title bar, 32 high. It starts at {place.Top:0.#}, the bar ends at {under:0.#}, and it is {place.Height:0.#} high.");
             bool isOpen = index == open;
-            string[] column = [.. Enumerable.Range((int)place.Top, (int)(page - place.Top) + 1).Select(y => at(Math.Round(place.Left) + 6, y))];
-            string where = $"{when}, tab {index + 1}: from its top down to the page it is {string.Join(" ", column)}";
-            Expect(column[0] == (isOpen ? "808080" : "c0c0c0"), where + ". Only the open one has a line around it.");
-            Expect(column[1..^1].All(color => color == (isOpen ? "ffffff" : "c0c0c0")), where + ". It is one plain color.");
-            Expect(column[^1] == (isOpen ? "ffffff" : "808080"), where + ". Only the open one runs into the page.");
+            double left = Math.Round(place.Left) - (isOpen ? 2 : 0), right = Math.Round(place.Right) + (isOpen ? 2 : 0), top = Math.Round(place.Top) + (isOpen ? 0 : 2), middle = Math.Round(place.Top) + 12;
+            string face = isOpen ? "ffffff" : "c0c0c0", which = $"{when}, tab {index + 1}: ";
+            Same(which + "its top", $"ffffff dfdfdf {face}", Down(left + 6, top, 3));
+            Expect(at(left + 6, top - 1) is not ("ffffff" or "dfdfdf" or "c0c0c0"), which + "the title bar shows over it.");
+            // The open tab lies over the edges of both its neighbors.
+            if (index != open + 1) Same(which + "its left edge", $"ffffff dfdfdf {face}", Across(left, middle));
+            if (index != open - 1) Same(which + "its right edge", $"{face} 808080 000000", Across(right - 3, middle));
+            Same(which + "its foot", isOpen ? "ffffff ffffff ffffff ffffff" : "c0c0c0 ffffff dfdfdf ffffff", Down(left + 20, page - 1, 4));
         }
     }
 
-    /// <summary>The title bar's pixels, all of its width and height.</summary>
-    private static string[] Bar(MainWindow window, out int width, out Func<double, double, string> at)
+    /// <summary>The window as it is drawn, one color for each place.</summary>
+    private static Func<double, double, string> Pixels(MainWindow window)
     {
         var picture = new System.Windows.Media.Imaging.RenderTargetBitmap((int)window.ActualWidth, (int)window.ActualHeight, 96, 96, PixelFormats.Pbgra32);
         picture.Render(window);
         var pixels = new byte[picture.PixelWidth * picture.PixelHeight * 4];
         picture.CopyPixels(pixels, picture.PixelWidth * 4, 0);
-        int across = width = picture.PixelWidth;
-        at = (x, y) => { int i = ((int)y * across + (int)x) * 4; return $"{pixels[i + 2]:x2}{pixels[i + 1]:x2}{pixels[i]:x2}"; };
-        var pixel = at;
-        // One row further down than the bar, where the raised edge over the page starts.
-        int rows = (int)Math.Round(Place(window, Named<FrameworkElement>(window, "CaptionBar")).Bottom) + 1;
-        return [.. Enumerable.Range(0, rows * across).Select(i => pixel(i % across, i / across))];
+        int across = picture.PixelWidth;
+        return (x, y) => { int i = ((int)y * across + (int)x) * 4; return $"{pixels[i + 2]:x2}{pixels[i + 1]:x2}{pixels[i]:x2}"; };
     }
 
     // In the title bar, clear of the name and the search box, and the open tab reaches the page's top line.

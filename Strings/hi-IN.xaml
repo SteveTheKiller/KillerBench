@@ -1032,6 +1032,8 @@
   <sys:String x:Key="Str_Sys_Minimize">छोटा करें</sys:String>
   <sys:String x:Key="Str_Sys_Maximize">बड़ा करें</sys:String>
   <sys:String x:Key="Str_Sys_Close">बंद करें</sys:String>
+  <sys:String x:Key="Str_Sys_TabsInTitle">शीर्षक पट्टी में टैब</sys:String>
+  <sys:String x:Key="Str_TT_TabOverflow">सभी टैब</sys:String>
   <sys:String x:Key="Str_Dlg_Preview">पूर्वावलोकन</sys:String>
   <sys:String x:Key="Str_Tray_Open">{0} खोलें</sys:String>
   <sys:String x:Key="Str_Tray_Exit">बाहर निकलें</sys:String>

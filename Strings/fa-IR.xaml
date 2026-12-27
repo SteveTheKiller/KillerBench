@@ -1032,6 +1032,8 @@
   <sys:String x:Key="Str_Sys_Minimize">کوچک کردن</sys:String>
   <sys:String x:Key="Str_Sys_Maximize">بزرگ کردن</sys:String>
   <sys:String x:Key="Str_Sys_Close">بستن</sys:String>
+  <sys:String x:Key="Str_Sys_TabsInTitle">زبانه‌ها در نوار عنوان</sys:String>
+  <sys:String x:Key="Str_TT_TabOverflow">همه زبانه‌ها</sys:String>
   <sys:String x:Key="Str_Dlg_Preview">پیش‌نمایش</sys:String>
   <sys:String x:Key="Str_Tray_Open">باز کردن {0}</sys:String>
   <sys:String x:Key="Str_Tray_Exit">خروج</sys:String>

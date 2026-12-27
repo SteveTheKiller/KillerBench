@@ -1032,6 +1032,8 @@
   <sys:String x:Key="Str_Sys_Minimize">تصغير</sys:String>
   <sys:String x:Key="Str_Sys_Maximize">تكبير</sys:String>
   <sys:String x:Key="Str_Sys_Close">إغلاق</sys:String>
+  <sys:String x:Key="Str_Sys_TabsInTitle">علامات التبويب في شريط العنوان</sys:String>
+  <sys:String x:Key="Str_TT_TabOverflow">جميع علامات التبويب</sys:String>
   <sys:String x:Key="Str_Dlg_Preview">معاينة</sys:String>
   <sys:String x:Key="Str_Tray_Open">فتح {0}</sys:String>
   <sys:String x:Key="Str_Tray_Exit">إنهاء</sys:String>

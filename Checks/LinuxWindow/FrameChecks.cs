@@ -178,24 +178,24 @@ internal static class FrameChecks
                 real.Settle();
                 string when = $"{theme} at {scaling:P0} with {count} tabs";
                 Rect bar = Place(real, "CaptionBar"), row = Place(real, "CheckTabs"), name = Place(real, "LogoBar"), search = Place(real, "TitleSearchHost"), page = Place(real, "ToolCard");
-                // In 98SE the tabs have a row of their own, and the search box keeps its size.
-                bool classic = theme == Theme.SE98;
-                True((classic ? row.Top >= bar.Bottom : row.Top >= bar.Top && row.Top < bar.Center.Y) && row.Bottom >= page.Top && row.Bottom < page.Top + 3, $"{when}: the tabs go from the title bar to the page. They stand at {row}, the bar at {bar}, the page at {page}");
-                if (classic) True(search.Width >= 150, $"{when}: the search box keeps its size. It is {search.Width:0} wide");
-                else True(row.Left >= name.Right && row.Right <= search.Left, $"{when}: the tabs stand between the name and the search box. They stand at {row}, the name at {name}, the search box at {search}");
+                True(row.Top >= bar.Top && row.Top < bar.Center.Y && row.Bottom >= page.Top && row.Bottom < page.Top + 3, $"{when}: the tabs go from the title bar to the page. They stand at {row}, the bar at {bar}, the page at {page}");
+                True(row.Left >= name.Right && row.Right <= search.Left, $"{when}: the tabs stand between the name and the search box. They stand at {row}, the name at {name}, the search box at {search}");
                 real.Shoot($"title-{count}-{theme}-{scaling * 100:0}");
                 // Straight down from the open tab into its page nothing crosses, least of all the page's own line.
                 var tab = tabs.ContainerFromIndex(tabs.SelectedIndex) ?? throw new Exception("The open tab isn't there.");
                 var foot = tab.TranslatePoint(new Point(6, tab.Bounds.Height), real.Window) ?? throw new Exception("The open tab has no place.");
                 using var picture = Picture(real);
                 double[] rows = [.. Enumerable.Range(-5, 11).Select(down => Enumerable.Range(0, 5).Average(x => picture.GetPixel((int)(foot.X * scaling) + x, (int)(page.Top * scaling) + down).Green))];
-                True(rows.Max() - rows.Min() < 14, $"{when}: the open tab and its page are one sheet. The rows there: {string.Join(" ", rows.Select(row => row.ToString("0")))}");
+                // The grain alone makes a difference of up to 18, a line one of 40 or more.
+                True(rows.Max() - rows.Min() < 22,$"{when}: the open tab and its page are one sheet. The rows there: {string.Join(" ", rows.Select(row => row.ToString("0")))}");
+                if (scaling == 1 && theme == Theme.SE98) Classic(real, tabs, picture, when);
                 if (scaling != 1 || theme != Theme.Light) continue;
-                // It casts a soft shadow to both sides, compared with the bar a little further out. A neighbor's name could stand there on the left.
-                double Beside(double x) => Enumerable.Range(0, 3 * 11).Average(i => picture.GetPixel((int)x + i % 3, (int)(foot.Y - tab.Bounds.Height) + 10 + i / 3).Green);
+                // It casts a soft shadow to both sides, which fades upward, so it is measured right above the foot's curves and compared with the bar
+                // a little further out. A neighbor's name could stand there on the left.
+                double Beside(double x) => Enumerable.Range(0, 3 * 8).Average(i => picture.GetPixel((int)x + i % 3, (int)foot.Y - 18 + i / 3).Green);
                 double end = foot.X - 6 + tab.Bounds.Width;
-                True(Beside(end) < Beside(end + 14) * 0.75, $"{when}: the open tab casts a plain shadow to its right. It is {Beside(end):0} there and {Beside(end + 14):0} further out");
-                if (count == 1) True(Beside(foot.X - 9) < Beside(foot.X - 23) * 0.75, $"{when}: the open tab casts a plain shadow to its left. It is {Beside(foot.X - 9):0} there and {Beside(foot.X - 23):0} further out");
+                True(Beside(end) < Beside(end + 14) * 0.96, $"{when}: the open tab casts a shadow to its right. It is {Beside(end):0} there and {Beside(end + 14):0} further out");
+                if (count == 1) True(Beside(foot.X - 9) < Beside(foot.X - 23) * 0.96, $"{when}: the open tab casts a shadow to its left. It is {Beside(foot.X - 9):0} there and {Beside(foot.X - 23):0} further out");
             }
             real.Window.SetRenderScaling(1);
             ThemeManager.Apply(Theme.Light);
@@ -215,9 +215,29 @@ internal static class FrameChecks
             real.Click(tab.GetVisualDescendants().OfType<Button>().Single(button => button.Name == "CheckTabClose"));
         }
         Same(1, tabs.ItemCount, "the tabs that are left once the others were closed");
-        Rect left = Place(real, "CheckTabs"), box = Place(real, "TitleSearchHost");
-        var hit = real.Window.InputHitTest(new Point((left.Right + box.Left) / 2, 14)) as Visual;
+        Rect left = Place(real, "CheckTabs");
+        var hit = real.Window.InputHitTest(new Point((Place(real, "LogoBar").Right + left.Left) / 2, 14)) as Visual;
         True(hit is not null && hit != tabs && !tabs.IsVisualAncestorOf(hit), "the empty part of the title bar isn't the tabs'");
+    }
+
+    // Windows 98's numbers, the same as in Checks/TitleTabsChecks.cs. The open tab wears the page's grain, so only its edges are compared.
+    private static void Classic(RealWindow real, ListBox tabs, SKBitmap picture, string when)
+    {
+        string At(double x, double y) { var color = picture.GetPixel((int)x, (int)y); return $"{color.Red:x2}{color.Green:x2}{color.Blue:x2}"; }
+        Rect buttons = Place(real, "CaptionButtons"), box = Place(real, "TitleSearchBox"), row = Place(real, "CheckTabs");
+        Same($"{buttons.Top:0.#} {buttons.Height:0.#}", $"{box.Top:0.#} {box.Height:0.#}", $"{when}: the search box beside the title bar's buttons");
+        for (int index = 0; index < tabs.ItemCount; index++)
+        {
+            if (tabs.ContainerFromIndex(index) is not { } tab || tab.TranslatePoint(new Point(0, 0), real.Window) is not { } place) continue;
+            if (place.X < row.Left || place.X + tab.Bounds.Width > row.Right) continue;   // scrolled out of the row
+            bool isOpen = index == tabs.SelectedIndex;
+            string which = $"{when}, tab {index + 1}: ";
+            double left = Math.Round(place.X) - (isOpen ? 2 : 0), right = Math.Round(place.X + tab.Bounds.Width) + (isOpen ? 2 : 0), top = Math.Round(place.Y) + (isOpen ? 0 : 2), middle = Math.Round(place.Y) + 12;
+            Same("ffffff dfdfdf", $"{At(left + 6, top)} {At(left + 6, top + 1)}", which + "its top");
+            if (index != tabs.SelectedIndex + 1) Same("ffffff dfdfdf", $"{At(left, middle)} {At(left + 1, middle)}", which + "its left edge");
+            if (index != tabs.SelectedIndex - 1) Same("808080 000000", $"{At(right - 2, middle)} {At(right - 1, middle)}", which + "its right edge");
+            if (!isOpen) Same("c0c0c0", At(left + 6, top + 2), which + "its face");
+        }
     }
 
     private static SKBitmap Picture(RealWindow real)

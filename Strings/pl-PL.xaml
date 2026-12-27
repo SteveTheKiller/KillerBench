@@ -1025,6 +1025,8 @@
   <sys:String x:Key="Str_Sys_Minimize">Minimalizuj</sys:String>
   <sys:String x:Key="Str_Sys_Maximize">Maksymalizuj</sys:String>
   <sys:String x:Key="Str_Sys_Close">Zamknij</sys:String>
+  <sys:String x:Key="Str_Sys_TabsInTitle">Karty na pasku tytułu</sys:String>
+  <sys:String x:Key="Str_TT_TabOverflow">Wszystkie karty</sys:String>
   <sys:String x:Key="Str_Dlg_Preview">Podgląd</sys:String>
   <sys:String x:Key="Str_Tray_Open">Otwórz {0}</sys:String>
   <sys:String x:Key="Str_Tray_Exit">Zakończ</sys:String>

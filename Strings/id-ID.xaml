@@ -1032,6 +1032,8 @@
   <sys:String x:Key="Str_Sys_Minimize">Minimalkan</sys:String>
   <sys:String x:Key="Str_Sys_Maximize">Maksimalkan</sys:String>
   <sys:String x:Key="Str_Sys_Close">Tutup</sys:String>
+  <sys:String x:Key="Str_Sys_TabsInTitle">Tab di bilah judul</sys:String>
+  <sys:String x:Key="Str_TT_TabOverflow">Semua tab</sys:String>
   <sys:String x:Key="Str_Dlg_Preview">Pratinjau</sys:String>
   <sys:String x:Key="Str_Tray_Open">Buka {0}</sys:String>
   <sys:String x:Key="Str_Tray_Exit">Keluar</sys:String>

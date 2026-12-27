@@ -1025,6 +1025,8 @@
   <sys:String x:Key="Str_Sys_Minimize">ছোট করুন</sys:String>
   <sys:String x:Key="Str_Sys_Maximize">বড় করুন</sys:String>
   <sys:String x:Key="Str_Sys_Close">বন্ধ করুন</sys:String>
+  <sys:String x:Key="Str_Sys_TabsInTitle">টাইটেল বারে ট্যাব</sys:String>
+  <sys:String x:Key="Str_TT_TabOverflow">সব ট্যাব</sys:String>
   <sys:String x:Key="Str_Dlg_Preview">পূর্বরূপ</sys:String>
   <sys:String x:Key="Str_Tray_Open">{0} খুলুন</sys:String>
   <sys:String x:Key="Str_Tray_Exit">প্রস্থান</sys:String>

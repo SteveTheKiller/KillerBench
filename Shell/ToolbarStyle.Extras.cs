@@ -67,7 +67,10 @@ public partial class MainWindow
                 text.MaxWidth = double.IsFinite(button.MaxWidth) ? Math.Max(8, button.MaxWidth - 12) : double.PositiveInfinity;
             }
         }
-        TitleSearchBox.Height = Math.Max(18, height - 4);
+        // In 98SE the box is as tall as the title bar's buttons.
+        bool classic = ThemeManager.Current == Services.Theme.SE98 && TryFindResource("CaptionButtonHeight") is double;
+        TitleSearchBox.Height = classic ? (double)FindResource("CaptionButtonHeight") : Math.Max(18, height - 4);
+        TitleSearchBox.MinHeight = classic ? 0 : 26;
     }
 
     private void RefreshWorkspaceToolbarSelection()

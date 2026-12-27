@@ -1024,6 +1024,8 @@
   <sys:String x:Key="Str_Sys_Minimize">Згорнути</sys:String>
   <sys:String x:Key="Str_Sys_Maximize">Розгорнути</sys:String>
   <sys:String x:Key="Str_Sys_Close">Закрити</sys:String>
+  <sys:String x:Key="Str_Sys_TabsInTitle">Вкладки в заголовку</sys:String>
+  <sys:String x:Key="Str_TT_TabOverflow">Усі вкладки</sys:String>
   <sys:String x:Key="Str_Dlg_Preview">Попередній перегляд</sys:String>
   <sys:String x:Key="Str_Tray_Open">Відкрити {0}</sys:String>
   <sys:String x:Key="Str_Tray_Exit">Вийти</sys:String>

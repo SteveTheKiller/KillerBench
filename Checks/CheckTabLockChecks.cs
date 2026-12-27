@@ -231,7 +231,7 @@ internal static class CheckTabLockChecks
         {
             var button = new Button { Resources = new ResourceDictionary() };
             KillerFamily.Accessibility.HighContrastResources.SetIsActive(button, contrast);
-            typeof(ConfirmDialog).GetMethod("PaintDanger", Any)!.Invoke(null, [button]);
+            typeof(ConfirmDialog).Assembly.GetType("KillerFamily.Theming.DangerButton", throwOnError: true)?.GetMethod("Paint", Any)?.Invoke(null, [button]);
             return button;
         }
         Expect(Painted(false).Resources.Count > 0, "A risky confirmation shows its button in red.");

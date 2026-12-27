@@ -1032,6 +1032,8 @@
   <sys:String x:Key="Str_Sys_Minimize">چھوٹا کریں</sys:String>
   <sys:String x:Key="Str_Sys_Maximize">بڑا کریں</sys:String>
   <sys:String x:Key="Str_Sys_Close">بند کریں</sys:String>
+  <sys:String x:Key="Str_Sys_TabsInTitle">عنوان کی پٹی میں ٹیبز</sys:String>
+  <sys:String x:Key="Str_TT_TabOverflow">تمام ٹیبز</sys:String>
   <sys:String x:Key="Str_Dlg_Preview">پیش منظر</sys:String>
   <sys:String x:Key="Str_Tray_Open">{0} کھولیں</sys:String>
   <sys:String x:Key="Str_Tray_Exit">باہر نکلیں</sys:String>

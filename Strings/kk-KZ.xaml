@@ -1025,6 +1025,8 @@
   <sys:String x:Key="Str_Sys_Minimize">Жиыру</sys:String>
   <sys:String x:Key="Str_Sys_Maximize">Жаю</sys:String>
   <sys:String x:Key="Str_Sys_Close">Жабу</sys:String>
+  <sys:String x:Key="Str_Sys_TabsInTitle">Қойындылар тақырып жолында</sys:String>
+  <sys:String x:Key="Str_TT_TabOverflow">Барлық қойындылар</sys:String>
   <sys:String x:Key="Str_Dlg_Preview">Алдын ала қарау</sys:String>
   <sys:String x:Key="Str_Tray_Open">{0} ашу</sys:String>
   <sys:String x:Key="Str_Tray_Exit">Шығу</sys:String>

@@ -2,124 +2,167 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using KillerBench.Services;
+using Fit = KillerFamily.Windowing.TitleTabs;
 
 namespace KillerBench.Shell;
 
-// The page's tabs in the title bar. They start over the page's left edge, and further right where the narrow sidebar would put them
-// under the app's name. They scale with the page, so above 100% the title bar grows for them as far as the window has the height, on every page, so that nothing
-// jumps between Home and an area. When the tabs need the room, the search box folds to its icon until somebody uses it.
+// The page's tabs in the title bar, in every theme, by the family's rules and sizes (Shell or Controls TitleTabs.cs, KillerUI): all one width, beside
+// the search box, with their feet on the page. The box gets narrower before the tabs do, then folds to its icon until somebody uses it, and tabs that
+// still don't fit are in the menu at the end of the row. The tabs scale with the page, so above 100% the title bar grows for them as far as the window
+// has the height, on every page, so that nothing jumps between Home and an area. The window card's "Tabs in title bar" puts them into a row of their own.
 public partial class MainWindow
 {
-    // The least that is left beside the last tab to move the window by.
-    private const double TitleTabsGrip = 24;
-    // Over the open tab, at the window's edge.
-    private const double TitleTabsAbove = 2;
-    // Windows 98's title bar holds the name, the search box and the buttons only. There the tabs have a row of their own above the page.
-    private static bool TabsInTitleBar => ThemeManager.Current != Services.Theme.SE98;
     // How high the scaled window has to be, in its own units, before a tab grows past 100%.
     private const double TitleTabsRoom = 320;
-    private const double SearchIconWidth = 30;
+    private const double SearchNarrow = 120, SearchIconWidth = 30;
+    // 98SE's tab from the open one's top to its foot on the page, as tall as in KillerScan and Killendar.
+    private const double ClassicTabHeight = 27;
+    private const string TabsInTitleSetting = "TabsInTitleBar";
 
-    private double searchWidth = 210;
-    private bool tabsOverPageCorner = true;
-    private (double Row, double Tabs) tabsShown;
+    private double searchWidth = 210;   // what the box's hint needs, from ReflowCaption
+    private bool tabsInTitle = true;
+    private bool tabsOverPageCorner;
+    private (int First, int Count, double Width) tabsShown;
+
+    private static bool Classic => ThemeManager.Current == Services.Theme.SE98;
 
     private void InitializeTitleTabs()
     {
-        // The sidebar, the window's width, a tab's title and the language all end in a layout pass. Nothing is set twice, so this settles.
+        // The window's width, the tabs, a theme and the language all end in a layout pass. Nothing is set twice, so this settles.
         CaptionBar.LayoutUpdated += (_, _) => FitTitleTabs();
         TitleSearchBox.GotKeyboardFocus += (_, _) => FitTitleTabs();
         TitleSearchBox.LostKeyboardFocus += (_, _) => FitTitleTabs();
         CheckTabs.MouseLeave += (_, _) => FitTitleTabs();
+        CheckTabs.Tag = PageEdge;
+        // 98SE's text boxes are at least 22 high, more than its title bar's buttons.
+        TitleSearchHost.Resources["CompactInputMinHeight"] = 0.0;
     }
 
-    /// <summary>Puts the tabs into the title bar, which a tab fills down to its page, or into their row above the page.</summary>
-    private void SizeTitleTabs()
+    private void SetTabsInTitleBar(bool on)
     {
-        bool title = TabsInTitleBar;
-        Panel home = title ? CaptionBar : CheckTabRow;
-        if (CheckTabHost.Parent is Panel now && now != home)
-        {
-            now.Children.Remove(CheckTabHost);
-            home.Children.Insert(title ? home.Children.IndexOf(TitleSearchHost) : 0, CheckTabHost);
-        }
-        CheckTabHost.HorizontalAlignment = title ? HorizontalAlignment.Left : HorizontalAlignment.Stretch;
-        CheckTabs.Margin = title ? new Thickness(-Controls.TabShade.Reach, 0, -Controls.TabShade.Reach, 0) : new Thickness();
-        Resources["CheckTabRowEnds"] = title ? new Thickness(Controls.TabShade.Reach, 0, Controls.TabShade.Reach, 0) : new Thickness();
-        Resources["CheckTabMarkMargin"] = title ? new Thickness(-7, 0, -2, 0) : new Thickness(-7, 2, -2, 2);
-        Resources["CheckTabHeight"] = title ? (TryFindResource("TitleBarHeight") is double bar ? bar : 29) + ScaleHost.Margin.Top + 1 - TitleTabsAbove : 32.0;
+        ThemeManager.SetSetting(TabsInTitleSetting, on ? "1" : "0");
         FitTitleTabs();
     }
 
-    // In their own row the tabs scale with the page, and the title bar and the search box keep their size.
-    private void FitTabRow()
+    private static bool TabsInTitleWanted => ThemeManager.GetSetting(TabsInTitleSetting) != "0";
+
+    /// <summary>A theme changed, so the tabs' height and their foot on the page have to be set again.</summary>
+    private void SizeTitleTabs()
     {
-        if (CaptionBar.MinHeight > 0) CaptionBar.MinHeight = 0;
-        if (CheckTabHost.LayoutTransform is ScaleTransform { ScaleX: not 1 }) CheckTabHost.LayoutTransform = new ScaleTransform(1, 1);
-        if (CheckTabHost.Margin != new Thickness()) CheckTabHost.Margin = new Thickness();
-        if (Math.Abs(TitleSearchHost.Width - searchWidth) > 0.01) TitleSearchHost.Width = searchWidth;
-        TitleSearchHint.Opacity = 1;
-        if (tabsOverPageCorner) return;
-        tabsOverPageCorner = true;
-        FitPageCorner();
+        PlaceTabs();
+        FitTitleTabs();
     }
+
+    // The strip stands in the title bar or in the row above the page.
+    private void PlaceTabs()
+    {
+        Panel home = tabsInTitle ? CaptionBar : CheckTabRow;
+        if (CheckTabHost.Parent is Panel now && now != home)
+        {
+            now.Children.Remove(CheckTabHost);
+            home.Children.Insert(tabsInTitle ? home.Children.IndexOf(TitleSearchHost) : 0, CheckTabHost);
+        }
+        CheckTabHost.HorizontalAlignment = tabsInTitle ? HorizontalAlignment.Right : HorizontalAlignment.Stretch;
+        // Windows 98's title bar ends where the page begins. The others are one surface with the window around the page.
+        var around = ScaleHost.Margin;
+        double above = tabsInTitle && Classic ? 0 : 4;
+        if (around.Top != above) ScaleHost.Margin = new Thickness(around.Left, above, around.Right, around.Bottom);
+        // Windows 98's small buttons stand in the middle of the bar, with the search box on their line.
+        CaptionButtons.VerticalAlignment = Classic ? VerticalAlignment.Center : VerticalAlignment.Top;
+        // Room at both ends of the row: for the open tab's shadow, or in 98SE for what it is wider than its place. In a row of its own the first tab
+        // stands on the page's left side.
+        double ends = TabEnds / 2;
+        Resources["CheckTabRowEnds"] = new Thickness(tabsInTitle || Classic ? ends : 0, 0, ends, 0);
+        double bar = TryFindResource("TitleBarHeight") is double height ? height : 29;
+        Resources["CheckTabHeight"] = Classic ? ClassicTabHeight : tabsInTitle ? Fit.Height(bar) + ScaleHost.Margin.Top + 1 : 32.0;
+        // The page starts one line above the row's foot, and in 98SE two.
+        CheckTabRow.Margin = new Thickness(0, 0, 0, Classic ? -2 : -1);
+        if (tabsOverPageCorner == tabsInTitle) { tabsOverPageCorner = !tabsInTitle; FitPageCorner(); }
+        tabsShown = default;
+    }
+
+    private static double TabEnds => 2 * (Classic ? Fit.ClassicOverhang : Controls.TabShade.Reach);
 
     private void FitTitleTabs()
     {
-        if (LeftPanel is null || CheckTabHost is null || !titleSearchReady || CaptionBar.ActualWidth <= 0) return;
-        if (!TabsInTitleBar) { FitTabRow(); return; }
+        if (CheckTabHost is null || !titleSearchReady || CaptionBar.ActualWidth <= 0) return;
         double tab = TryFindResource("CheckTabHeight") is double height ? height : 32;
-        // Down to the page and over its top line, which scales with it.
-        double reach = ScaleHost.Margin.Top + appScale;
         // In a low window the page and the sidebar need the height more than the tabs do.
         double scale = Math.Min(appScale, Math.Max(1, ActualHeight / appScale / TitleTabsRoom));
-        double grown = scale > 1 ? Math.Ceiling(tab * scale + TitleTabsAbove - reach) : 0;
+        double from = LogoBar.DesiredSize.Width + Fit.Grab;
+        double to = CaptionBar.ActualWidth - CaptionButtons.DesiredSize.Width - TitleSearchHost.Margin.Left - TitleSearchHost.Margin.Right;
+        double more = CheckTabMore.Width;
+        int count = CheckTabs.Visibility == Visibility.Visible ? checkTabs.Count : 1;
+
+        bool used = TitleSearchBox.IsKeyboardFocusWithin || !string.IsNullOrEmpty(TitleSearchBox.Text);
+        double spare = to - from - (count * Fit.Widest + TabEnds) * scale;
+        double search = used ? searchWidth : Math.Clamp(spare, SearchNarrow, searchWidth);
+        bool fits = Fits(search, out var strip);
+        if (!used && (!fits || strip.Shown < count)) fits = Fits(search = SearchIconWidth, out strip);
+        bool Fits(double box, out KillerFamily.Windowing.TitleTabStrip found) => Fit.Fit(from / scale, (to - box) / scale, count, TabEnds, 0, more, out found);
+
+        bool title = fits && TabsInTitleWanted;
+        if (title != tabsInTitle) { tabsInTitle = title; PlaceTabs(); }
+        if (!title || CheckTabs.Visibility != Visibility.Visible) search = searchWidth;
+        // A click on a tab takes the focus from the box. It changes once the pointer has left the tabs, or a tab would move away under the click.
+        else if (CheckTabs.IsMouseOver && tabsShown.Count == count) search = TitleSearchHost.Width;
+        if (Math.Abs(TitleSearchHost.Width - search) > 0.5) TitleSearchHost.Width = search;
+        TitleSearchHint.Opacity = search <= SearchIconWidth ? 0 : 1;
+
+        // The bar is as tall as the tabs and what is over them, less what of them stands on the page. In 98SE that is more than its title takes.
+        double reach = ScaleHost.Margin.Top + (Classic ? Fit.ClassicFoot : 1) * appScale;
+        double grown = title && (Classic || scale > 1) ? Math.Ceiling(tab * scale + Fit.Clear - reach - 0.01) : 0;
         if (Math.Abs(CaptionBar.MinHeight - grown) > 0.5) CaptionBar.MinHeight = grown;
+        if (!title) scale = 1;
         if (CheckTabHost.LayoutTransform is not ScaleTransform now || now.ScaleX != scale) CheckTabHost.LayoutTransform = new ScaleTransform(scale, scale);
+        var margin = new Thickness(0, 0, 0, title ? -reach : 0);
+        if (Math.Abs(CheckTabHost.Margin.Bottom - margin.Bottom) > 0.1) CheckTabHost.Margin = margin;
+        double width = title ? strip.TabWidth : double.NaN, whole = title ? strip.Width : double.NaN;
+        if (!Near(CheckTabHost.Width, whole)) CheckTabHost.Width = whole;
+        if (Resources["CheckTabWidth"] is not double was || !Near(was, width)) Resources["CheckTabWidth"] = width;
+        var menu = title && strip.Shown < count ? Visibility.Visible : Visibility.Collapsed;
+        if (CheckTabMore.Visibility != menu) CheckTabMore.Visibility = menu;
 
-        // The sidebar runs 1px over the page's left line.
-        double name = LogoBar.DesiredSize.Width, page = ScaleHost.Margin.Left + (LeftPanel.Width - 1) * appScale;
-        // Between the name and the first tab there is room for the tab's shadow.
-        double gap = Controls.TabShade.Reach * Math.Max(1, scale);
-        bool over = page >= name + gap;
-        double left = over ? page - name : gap;
-        if (Math.Abs(CheckTabHost.Margin.Left - left) > 0.1 || Math.Abs(CheckTabHost.Margin.Bottom + reach) > 0.1)
-            CheckTabHost.Margin = new Thickness(left, 0, TitleTabsGrip, -reach);
-        if (tabsOverPageCorner != over) { tabsOverPageCorner = over; FitPageCorner(); }
-
-        double tabs = CheckTabs.Visibility == Visibility.Visible
-            ? checkTabs.Sum(open => (CheckTabs.ItemContainerGenerator.ContainerFromItem(open) as FrameworkElement)?.DesiredSize.Width ?? 0) * scale : 0;
-        double free = CaptionBar.ActualWidth - name - left - TitleTabsGrip - CaptionButtons.DesiredSize.Width
-            - TitleSearchHost.Margin.Left - TitleSearchHost.Margin.Right - searchWidth;
-        // A click on a tab takes the focus from the box. It folds once the pointer has left the tabs, or a tab would move away under the click.
-        bool pointed = CheckTabs.IsMouseOver && TitleSearchHost.Width > SearchIconWidth + 1;
-        bool folded = tabs > free && !pointed && !TitleSearchBox.IsKeyboardFocusWithin && string.IsNullOrEmpty(TitleSearchBox.Text);
-        double width = folded ? SearchIconWidth : searchWidth;
-        if (Math.Abs(TitleSearchHost.Width - width) > 0.5) TitleSearchHost.Width = width;
-        TitleSearchHint.Opacity = folded ? 0 : 1;
-
-        // Whoever scrolls the row leaves it there. When it or its tabs change their width, the open tab comes back whole.
-        var shown = (Math.Round(CheckTabHost.ActualWidth), Math.Round(tabs));
-        if (shown == tabsShown || tabs <= 0) return;
+        // Whoever scrolls the row leaves it there. When the row, its tabs or the open one change, the open one comes back whole.
+        var shown = (CheckTabs.SelectedIndex, count, Math.Round(CheckTabs.ActualWidth));
+        if (shown == tabsShown || CheckTabs.ActualWidth <= 0) return;
         tabsShown = shown;
         Dispatcher.BeginInvoke(new Action(ShowOpenTab), System.Windows.Threading.DispatcherPriority.Loaded);
+
+        static bool Near(double a, double b) => double.IsNaN(a) ? double.IsNaN(b) : Math.Abs(a - b) < 0.01;
     }
 
-    /// <summary>Scrolls the row to the open tab and as far beyond it as its shadow reaches.</summary>
+    /// <summary>Scrolls the row to the open tab and as far beyond it as its shadow or its edges reach, and sets what depends on a tab's neighbors.</summary>
     private void ShowOpenTab()
     {
-        if (CheckTabs.SelectedItem is not { } open) return;
-        CheckTabs.ScrollIntoView(open);
-        if (!TabsInTitleBar) return;
-        Dispatcher.BeginInvoke(new Action(() =>
+        for (int index = 0; index < checkTabs.Count; index++)
         {
-            if (!ReferenceEquals(CheckTabs.SelectedItem, open) || CheckTabs.Template?.FindName("CheckTabScroll", CheckTabs) is not ScrollViewer row
-                || CheckTabs.ItemContainerGenerator.ContainerFromItem(open) is not FrameworkElement tab) return;
-            Point? place = tab.TranslatePoint(new Point(0, 0), row);
-            if (place is not { } at) return;
-            double left = at.X - Controls.TabShade.Reach, right = at.X + tab.ActualWidth + Controls.TabShade.Reach - row.ViewportWidth;
-            if (left < -0.5) row.ScrollToHorizontalOffset(Math.Max(0, row.HorizontalOffset + left));
-            else if (right > 0.5) row.ScrollToHorizontalOffset(Math.Min(row.ScrollableWidth, row.HorizontalOffset + right));
-        }), System.Windows.Threading.DispatcherPriority.Loaded);
+            if (CheckTabs.ItemContainerGenerator.ContainerFromIndex(index) is not ListBoxItem tab) continue;
+            // The tab before the open one has no divider beside the open one's own edge.
+            tab.Tag = index + 1 == CheckTabs.SelectedIndex ? "beforeOpen" : null;
+            // On the page's left side the first tab runs straight down into it.
+            if (tab.Template?.FindName("TabFace", tab) is Controls.TabSurfaceBorder face) face.FlareLeft = index > 0 || tabsInTitle;
+        }
+        if (CheckTabs.SelectedItem is not { } open || CheckTabs.Template?.FindName("CheckTabScroll", CheckTabs) is not ScrollViewer row
+            || CheckTabs.ItemContainerGenerator.ContainerFromItem(open) is not FrameworkElement shown) return;
+        Point? place = shown.TranslatePoint(new Point(0, 0), row);
+        if (place is not { } at) return;
+        double ends = TabEnds / 2, left = at.X - ends, right = at.X + shown.ActualWidth + ends - row.ViewportWidth;
+        if (left < -0.5) row.ScrollToHorizontalOffset(Math.Max(0, row.HorizontalOffset + left));
+        else if (right > 0.5) row.ScrollToHorizontalOffset(Math.Min(row.ScrollableWidth, row.HorizontalOffset + right));
+    }
+
+    // Every open tab, because the row shows only some of them.
+    private void OnCheckTabMore(object sender, RoutedEventArgs e)
+    {
+        var menu = new ContextMenu { PlacementTarget = CheckTabMore, Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom };
+        menu.SetResourceReference(StyleProperty, "CardMenu");
+        foreach (var tab in checkTabs)
+        {
+            var item = new MenuItem { Header = tab.Title, IsChecked = ReferenceEquals(CheckTabs.SelectedItem, tab), IsEnabled = CheckTabs.IsEnabled };
+            item.Click += (_, _) => CheckTabs.SelectedItem = tab;
+            menu.Items.Add(item);
+        }
+        menu.IsOpen = true;
     }
 }

@@ -1025,6 +1025,8 @@
   <sys:String x:Key="Str_Sys_Minimize">最小化</sys:String>
   <sys:String x:Key="Str_Sys_Maximize">最大化</sys:String>
   <sys:String x:Key="Str_Sys_Close">閉じる</sys:String>
+  <sys:String x:Key="Str_Sys_TabsInTitle">タブをタイトル バーに</sys:String>
+  <sys:String x:Key="Str_TT_TabOverflow">すべてのタブ</sys:String>
   <sys:String x:Key="Str_Dlg_Preview">プレビュー</sys:String>
   <sys:String x:Key="Str_Tray_Open">{0} を開く</sys:String>
   <sys:String x:Key="Str_Tray_Exit">終了</sys:String>

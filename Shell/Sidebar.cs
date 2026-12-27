@@ -124,7 +124,8 @@ public partial class MainWindow
         foreach (var button in railButtons)
             button.Margin = button == railButtons[^1] ? new Thickness(0)
                 : compact ? new Thickness(0, 0, 0, 12) : new Thickness(0, 0, 14, 0);
-        SidebarRail.Margin = compact ? new Thickness(17, 0, 0, 4) : new Thickness(10, 0, 0, 10);
+        // One less on the right, or the buttons hold the column wider than 98SE's side tabs, which reach two lines into the page.
+        SidebarRail.Margin = compact ? new Thickness(17, 0, -1, 4) : new Thickness(10, 0, -1, 10);
         // The spacer keeps the tabs clear of the rail: one 32px step per stacked button. The sidebar ends where the
         // activity log starts, so an open log leaves the rail that much room already. Never under 16px: History's
         // curve has to end before the page's rounded bottom corner starts.

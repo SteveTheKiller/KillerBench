@@ -142,11 +142,14 @@
            report. The active tab wears the page's fill and edge and runs down over the page's top edge, so the tab
            and the page below it read as one sheet, as KillerShell's tabs in the title bar do. A run's report swaps in
            under the same tab. Locked while a run is busy, as the check picker is. The row is only as wide as its tabs,
-           so the rest of the title bar still moves the window. FitTitleTabs in Shell\TitleTabs.cs places and scales it.
-           98SE has the same row above its page instead, in CheckTabRow. -->
-      <kl:UnclippedGrid x:Name="CheckTabHost" Grid.Column="2" HorizontalAlignment="Left" VerticalAlignment="Bottom" UseLayoutRounding="True">
-        <!-- The row runs 12 past its tabs at both ends, the reach of an open tab's shadow (TabShade), which it would cut off. -->
-        <ListBox x:Name="CheckTabs" Margin="-12,0" Visibility="Collapsed" WindowChrome.IsHitTestVisibleInChrome="True"
+           so the rest of the title bar still moves the window. FitTitleTabs in Shell\TitleTabs.cs places and scales it. -->
+      <kl:UnclippedGrid x:Name="CheckTabHost" Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Bottom" UseLayoutRounding="True">
+        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+        <!-- Every open tab, while the row can't show them all. -->
+        <Button x:Name="CheckTabMore" Grid.Column="1" Width="24" Height="18" Visibility="Collapsed" VerticalAlignment="Center" Style="{StaticResource ChromeButton}" Content="&#xE70D;" Click="OnCheckTabMore"
+                WindowChrome.IsHitTestVisibleInChrome="True" ToolTip="{DynamicResource Str_TT_TabOverflow}"/>
+        <!-- The row runs past its tabs at both ends (CheckTabRowEnds), or it would cut off the open tab's shadow. -->
+        <ListBox x:Name="CheckTabs" Visibility="Collapsed" WindowChrome.IsHitTestVisibleInChrome="True"
                  Background="Transparent" BorderThickness="0" Padding="0" SelectionChanged="OnCheckTabSelected" PreviewMouseWheel="OnCheckTabsWheel"
                  IsEnabled="{Binding IsEnabled, ElementName=MainWorkflow}" AutomationProperties.Name="{DynamicResource Str_Advanced_Workflows}"
                  ScrollViewer.HorizontalScrollBarVisibility="Hidden" ScrollViewer.VerticalScrollBarVisibility="Disabled">
@@ -155,24 +158,41 @@
           </ControlTemplate></ListBox.Template>
           <ListBox.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate></ListBox.ItemsPanel>
           <ListBox.ItemContainerStyle><Style TargetType="ListBoxItem">
-            <Setter Property="Margin" Value="0,0,2,0"/><Setter Property="Cursor" Value="Hand"/><Setter Property="FocusVisualStyle" Value="{x:Null}"/>
-            <Setter Property="Foreground" Value="{DynamicResource MutedTextBrush}"/>
+            <Setter Property="Cursor" Value="Hand"/><Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Width" Value="{DynamicResource CheckTabWidth}"/>
+            <Setter Property="Foreground" Value="{DynamicResource CheckTabTextBrush}"/>
             <Setter Property="AutomationProperties.Name" Value="{Binding Title}"/>
             <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBoxItem">
-              <Grid MinHeight="{DynamicResource CheckTabHeight}">
-                <icons:TabShade x:Name="TabShadow" Visibility="Collapsed" CornerRadius="{DynamicResource CheckTabCornerRadius}"/>
-                <!-- The active tab's fill. Under Trash Polka it paints its own stretch of the page's ink. -->
-                <Border x:Name="TabPage" IsHitTestVisible="False" Visibility="Collapsed" CornerRadius="{DynamicResource CheckTabCornerRadius}" Background="{DynamicResource ContentPaneBrush}"
-                        icons:ThemeMotif.Part="Window" icons:ThemeMotif.BaseBrush="ContentPaneBrush"/>
-                <Border x:Name="TabFace" Background="Transparent" BorderBrush="Transparent" BorderThickness="1,1,1,0" CornerRadius="{DynamicResource CheckTabCornerRadius}"/>
-                <!-- Grain on the hover fill, and on the active tab so it matches the grained page it joins. -->
-                <Border x:Name="TabGrain" IsHitTestVisible="False" Visibility="Collapsed" CornerRadius="{DynamicResource CheckTabCornerRadius}" Background="{DynamicResource GrainTileBrush}" Opacity="{DynamicResource GrainOpacity}"/>                <DockPanel Margin="12,0,6,1" VerticalAlignment="Center">
+              <Grid x:Name="TabSpot" Background="Transparent" MinHeight="{DynamicResource CheckTabHeight}">
+                <!-- The family's tab (KillerUI). The open one wears the page's face, ink and grain, casts the page's shadow, and its foot curves out
+                     onto the page's top line. A closed one shows only its divider. -->
+                <icons:TabSurfaceBorder x:Name="TabFace" Visibility="{DynamicResource CheckTabFaceVisibility}" CornerRadius="0" BorderThickness="0,0,1,0" SnapsToDevicePixels="True" UseLayoutRounding="True"
+                        MenuBackground="Transparent" ContentBackground="{DynamicResource ContentPaneBrush}" InkBrushKey="ContentPaneBrush"
+                        FootEdge="{Binding Tag, RelativeSource={RelativeSource AncestorType=ListBox}}" DividerBrush="{DynamicResource PaneBorderBrush}" BorderBrush="{DynamicResource TabDividerFadeBrush}">
+                  <Grid IsHitTestVisible="False">
+                    <Grid Margin="{Binding FaceBleed, ElementName=TabFace}">
+                      <Border x:Name="TabInk" Visibility="Collapsed" icons:ThemeMotif.Part="Window" icons:ThemeMotif.BaseBrush="ContentPaneBrush"/>
+                      <Border x:Name="TabGrain" Visibility="Collapsed" CornerRadius="{Binding CornerRadius, ElementName=TabFace}" Background="{DynamicResource GrainTileBrush}" Opacity="{DynamicResource GrainOpacity}"/>
+                    </Grid>
+                    <Border x:Name="TabLine" Visibility="Collapsed" Height="2" VerticalAlignment="Bottom" Margin="8,0,8,1" Background="{DynamicResource TabHoverLineBrush}">
+                      <Border.OpacityMask><LinearGradientBrush StartPoint="0,0" EndPoint="1,0"><GradientStop Color="#00000000" Offset="0"/><GradientStop Color="#FF000000" Offset="0.3"/><GradientStop Color="#FF000000" Offset="0.7"/><GradientStop Color="#00000000" Offset="1"/></LinearGradientBrush></Border.OpacityMask>
+                    </Border>
+                  </Grid>
+                </icons:TabSurfaceBorder>
+                <!-- 98SE's. -->
+                <icons:RetroTabFace x:Name="TabClassic" Visibility="{DynamicResource RetroTabJoinVisibility}" Page="{Binding Tag, RelativeSource={RelativeSource AncestorType=ListBox}}"/>
+                <DockPanel Margin="10,0,6,1" VerticalAlignment="Center">
                   <Button x:Name="CheckTabClose" DockPanel.Dock="Right" Style="{StaticResource CheckTabCloseButton}" Click="OnCheckTabClose"
                           ToolTip="{DynamicResource Str_Content_Close}" AutomationProperties.Name="{Binding CloseName}"/>
                   <a11y:Glyph x:Name="TabIcon" DockPanel.Dock="Left" Text="{Binding Icon}" FontFamily="Segoe MDL2 Assets" FontSize="13" Foreground="{TemplateBinding Foreground}" Margin="0,0,7,0" VerticalAlignment="Center" Visibility="Collapsed" IsHitTestVisible="False"/>
                   <Grid>
-                    <theme:MarkerBack x:Name="TabMark" Words="{Binding Title}" Margin="{DynamicResource CheckTabMarkMargin}" Height="22" VerticalAlignment="Center" Visibility="Collapsed"/>
-                    <TextBlock x:Name="TabTitle" Text="{Binding Title}" FontSize="12.5" Foreground="{TemplateBinding Foreground}" VerticalAlignment="Center" Margin="0,0,6,0" TextWrapping="NoWrap"/>
+                    <theme:MarkerBack x:Name="TabMark" Words="{Binding Title}" Margin="-7,-3,-2,-3" Visibility="Collapsed"/>
+                    <!-- A title too long for its tab fades out, and scrolls to its end under the pointer. -->
+                    <Border x:Name="TabTitleClip" ClipToBounds="True" VerticalAlignment="Center" Margin="0,0,6,0" icons:TabTitleScroll.HoverSource="{Binding ElementName=TabSpot}">
+                      <StackPanel Orientation="Horizontal">
+                        <TextBlock x:Name="TabTitle" Text="{Binding Title}" FontSize="12.5" Foreground="{TemplateBinding Foreground}" TextWrapping="NoWrap"><TextBlock.RenderTransform><TranslateTransform/></TextBlock.RenderTransform></TextBlock>
+                      </StackPanel>
+                    </Border>
                   </Grid>
                 </DockPanel>
               </Grid>
@@ -180,19 +200,25 @@
                 <DataTrigger Binding="{Binding IsArea}" Value="True">
                   <Setter TargetName="CheckTabClose" Property="Visibility" Value="Collapsed"/>
                   <Setter TargetName="TabIcon" Property="Visibility" Value="Visible"/>
-                  <Setter TargetName="TabTitle" Property="Margin" Value="0,0,8,0"/>
                 </DataTrigger>
                 <DataTrigger Binding="{Binding IsRunning}" Value="True"><Setter TargetName="TabTitle" Property="Foreground" Value="{DynamicResource PageHeadingBrush}"/></DataTrigger>
                 <MultiDataTrigger><MultiDataTrigger.Conditions><Condition Binding="{Binding IsRunning}" Value="True"/><Condition Binding="{Binding Path=(a11y:HighContrastResources.IsActive), RelativeSource={RelativeSource Self}}" Value="True"/></MultiDataTrigger.Conditions><Setter TargetName="TabTitle" Property="Foreground" Value="{DynamicResource PrimaryBrush}"/></MultiDataTrigger>
                 <Trigger Property="IsMouseOver" Value="True">
-                  <Setter TargetName="TabFace" Property="Background" Value="{DynamicResource RowHoverBrush}"/>
-                  <Setter TargetName="TabGrain" Property="Visibility" Value="Visible"/>
+                  <Setter TargetName="TabLine" Property="Visibility" Value="Visible"/>
+                  <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
                 </Trigger>
+                <Trigger Property="Tag" Value="beforeOpen"><Setter TargetName="TabFace" Property="BorderBrush" Value="Transparent"/></Trigger>
                 <Trigger Property="IsSelected" Value="True">
+                  <!-- Over both its neighbors, so its shadow and its 98SE edges are whole on both sides. -->
+                  <Setter Property="Panel.ZIndex" Value="1"/>
+                  <Setter TargetName="TabClassic" Property="IsOpen" Value="True"/>
                   <Setter TargetName="TabMark" Property="Visibility" Value="Visible"/>
-                  <Setter TargetName="TabShadow" Property="Visibility" Value="Visible"/>
-                  <Setter TargetName="TabPage" Property="Visibility" Value="Visible"/>
-                  <Setter TargetName="TabFace" Property="Background" Value="Transparent"/>
+                  <Setter TargetName="TabInk" Property="Visibility" Value="Visible"/>
+                  <Setter TargetName="TabLine" Property="Visibility" Value="Visible"/>
+                  <Setter TargetName="TabLine" Property="Background" Value="{DynamicResource TabFootLineBrush}"/>
+                  <Setter TargetName="TabFace" Property="CornerRadius" Value="{DynamicResource CheckTabCornerRadius}"/>
+                  <Setter TargetName="TabFace" Property="BorderThickness" Value="1,1,1,0"/>
+                  <Setter TargetName="TabFace" Property="BlendProgress" Value="1"/>
                   <Setter TargetName="TabFace" Property="BorderBrush" Value="{DynamicResource PaneBorderBrush}"/>
                   <Setter TargetName="TabGrain" Property="Visibility" Value="Visible"/>
                   <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
@@ -204,8 +230,8 @@
       </kl:UnclippedGrid>
       <Grid x:Name="TitleSearchHost" Grid.Column="3" Width="210" Margin="8,0,8,0" VerticalAlignment="Center">
         <TextBox x:Name="TitleSearchBox" Padding="{DynamicResource TitleSearchPadding}" AutomationProperties.Name="{DynamicResource Str_Search_All}" TextChanged="OnTitleSearchChanged" GotKeyboardFocus="OnTitleSearchFocus" PreviewKeyDown="OnTitleSearchKey"/>
-        <a11y:Glyph Text="&#xE721;" FontFamily="Segoe MDL2 Assets" FontSize="14" Margin="8,0,0,0" HorizontalAlignment="Left" VerticalAlignment="Center" IsHitTestVisible="False"/>
-        <TextBlock x:Name="TitleSearchHint" Text="{DynamicResource Str_Search_All}" Margin="26,0,8,0" VerticalAlignment="Center" Foreground="{DynamicResource MutedTextBrush}" TextTrimming="CharacterEllipsis" IsHitTestVisible="False"/>
+        <a11y:Glyph Text="&#xE721;" FontFamily="Segoe MDL2 Assets" FontSize="{DynamicResource TitleSearchGlyphSize}" Margin="8,0,0,0" HorizontalAlignment="Left" VerticalAlignment="Center" IsHitTestVisible="False"/>
+        <TextBlock x:Name="TitleSearchHint" Text="{DynamicResource Str_Search_All}" Margin="{DynamicResource TitleSearchHintMargin}" VerticalAlignment="Center" Foreground="{DynamicResource MutedTextBrush}" TextTrimming="CharacterEllipsis" IsHitTestVisible="False"/>
         <Popup x:Name="TitleSearchPopup" PlacementTarget="{Binding ElementName=TitleSearchHost}" Placement="Bottom" HorizontalOffset="-22" VerticalOffset="-18" AllowsTransparency="True" StaysOpen="False">
           <Border x:Name="TitleSearchCard" Style="{StaticResource FlyoutCard}" Width="464">
             <Grid>
@@ -248,7 +274,7 @@
              It crosses the gap and runs 1px over the page's left line, so the open tab and its page read as one sheet.
              It stops where the activity log starts, so a tab never stands beside the log. The margin carries it over the
              gap: spanning both columns made WPF widen the gap under the narrow sidebar and push the page off the window. -->
-        <Border x:Name="LeftPanel" Grid.Column="0" Grid.RowSpan="2" Panel.ZIndex="3" Width="175" Margin="0,0,-9,0" HorizontalAlignment="Left" Background="Transparent">
+        <Border x:Name="LeftPanel" Grid.Column="0" Grid.RowSpan="2" Panel.ZIndex="3" Width="175" Margin="{DynamicResource SidebarReach}" HorizontalAlignment="Left" Background="Transparent">
           <DockPanel>
             <Border DockPanel.Dock="Bottom" Height="34"/>
             <bench:SidebarTabButton x:Name="SidebarHistory" DockPanel.Dock="Bottom" Style="{StaticResource SideNavButton}" Click="OnSidebarHistory" AutomationProperties.Name="{DynamicResource Str_Workspace_History}" ToolTip="{DynamicResource Str_Workspace_History}" Margin="0,0,0,4">
@@ -1244,7 +1270,7 @@
       <GridSplitter x:Name="OutputDivider" Grid.Column="3" Grid.Row="1" Grid.RowSpan="2" Width="8" HorizontalAlignment="Center" VerticalAlignment="Stretch" Background="Transparent" ResizeDirection="Columns" ResizeBehavior="PreviousAndNext" KeyboardIncrement="10" Cursor="SizeWE" Visibility="Collapsed">
         <GridSplitter.Template><ControlTemplate TargetType="GridSplitter"><Border Background="{TemplateBinding Background}"/></ControlTemplate></GridSplitter.Template>
       </GridSplitter>
-      <Grid x:Name="SidebarRail" Grid.Column="0" Grid.RowSpan="3" Panel.ZIndex="4" VerticalAlignment="Bottom" HorizontalAlignment="Left" Margin="10,0,0,10">
+      <Grid x:Name="SidebarRail" Grid.Column="0" Grid.RowSpan="3" Panel.ZIndex="4" VerticalAlignment="Bottom" HorizontalAlignment="Left" Margin="10,0,-1,10">
         <StackPanel Orientation="Horizontal">
           <Button x:Name="ActivityButton" Style="{StaticResource RailButton}" Content="&#xE756;" Click="OnToggleActivity" ToolTip="{DynamicResource Str_ToolTip_Toggle_activity_log_F3}" Margin="0,0,16,0"/>
           <Button x:Name="ShortcutButton" Style="{StaticResource RailButton}" Content="?" FontFamily="Consolas" FontSize="18" Click="OnShortcuts" ToolTip="{DynamicResource Str_ToolTip_Keyboard_shortcuts_F1}" Margin="0,0,16,0"><Button.Template><ControlTemplate TargetType="Button"><Border Background="Transparent"><TextBlock Text="?" FontFamily="Segoe UI" FontWeight="SemiBold" FontSize="16" Foreground="{DynamicResource TextBrush}" TextOptions.TextFormattingMode="Display" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border></ControlTemplate></Button.Template></Button>
@@ -1412,6 +1438,16 @@
         </StackPanel>
       </Grid>
       <Thumb x:Name="SidebarGrip" Grid.Column="3" Grid.Row="1" Visibility="Collapsed" IsHitTestVisible="False"/>
+        <!-- The page's outside, whichever page is open: the tabs above measure their feet from it. In 98SE it is the raised frame of a Windows 98
+             property sheet, white and light gray along the left and the top, gray and black along the right and the bottom. -->
+        <Border x:Name="PageEdge" Grid.Column="2" Grid.ColumnSpan="3" Grid.Row="1" Panel.ZIndex="1" IsHitTestVisible="False" BorderThickness="1" SnapsToDevicePixels="True">
+          <Grid Margin="-1" Visibility="{DynamicResource RetroTabJoinVisibility}">
+            <Border BorderBrush="{DynamicResource BevelOuterDarkBrush}" BorderThickness="0,0,1,1"/>
+            <Border BorderBrush="{DynamicResource BevelLightBrush}" BorderThickness="1,1,0,0"/>
+            <Border Margin="1" BorderBrush="{DynamicResource BevelDarkBrush}" BorderThickness="0,0,1,1"/>
+            <Border Margin="1" BorderBrush="{DynamicResource BevelInnerLightBrush}" BorderThickness="1,1,0,0"/>
+          </Grid>
+        </Border>
         <!-- What is on the pane clips, not the pane: Avalonia cuts the shadow of anything that clips. -->
         <Border x:Name="TerminalPanel" Grid.Column="4" Grid.Row="1" Style="{StaticResource Panel}" Effect="{x:Null}" Background="{DynamicResource ContentPaneBrush}" Margin="0"
                 icons:ThemeMotif.Part="Window" icons:ThemeMotif.BaseBrush="ContentPaneBrush">

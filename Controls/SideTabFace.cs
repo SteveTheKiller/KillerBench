@@ -57,7 +57,7 @@ namespace KillerBench.Controls
         private readonly PaneShade _caster = new() { Margin = new Thickness(0, 0, -24, 0) };
         private readonly List<Border> _rounded = [];
         private readonly Border[] _joints = [PageInk(), Grain()];
-        private readonly Border _retroFace;
+        private readonly Border _retroFace, _retroJoint;
         private readonly Rectangle _retroInner, _retroOuter;
 
         public SideTabFace()
@@ -114,6 +114,10 @@ namespace KillerBench.Controls
             _retroFoot = new Grid { Width = 2, Height = 2, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Bottom };
             _retroFoot.Children.Add(Line("BevelLightBrush", 1, 1, HorizontalAlignment.Left, VerticalAlignment.Bottom, default));
             _retroFoot.Children.Add(Line("BevelInnerLightBrush", 1, double.NaN, HorizontalAlignment.Right, VerticalAlignment.Stretch, default));
+            // The same reach into the page as above, for the sizes where the tab ends a pixel short.
+            _retroJoint = new Border { Width = 2, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 2, -1, 2) };
+            _retroJoint.SetResourceReference(Border.BackgroundProperty, "ContentPaneBrush");
+            _retroTab.Children.Add(_retroJoint);
             _retroTab.Children.Add(_retroFoot);
             Children.Add(_retroTab);
 
@@ -180,6 +184,7 @@ namespace KillerBench.Controls
 
             Show(_retroTab, retro);
             Show(_retroFoot, open);
+            Show(_retroJoint, open);
             _retroFace.SetResourceReference(Border.BackgroundProperty, open ? "ContentPaneBrush" : "TabInactiveBrush");
             // Open, it stands 2px wider and spreads over its neighbors; the first tab stays level with the page's top.
             _retroTab.Margin = !open ? new Thickness(3, 0, 2, 0) : new Thickness(1, atTop ? 0 : -2, 0, -1);

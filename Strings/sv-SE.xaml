@@ -1032,6 +1032,8 @@
   <sys:String x:Key="Str_Sys_Minimize">Minimera</sys:String>
   <sys:String x:Key="Str_Sys_Maximize">Maximera</sys:String>
   <sys:String x:Key="Str_Sys_Close">Stäng</sys:String>
+  <sys:String x:Key="Str_Sys_TabsInTitle">Flikar i namnlisten</sys:String>
+  <sys:String x:Key="Str_TT_TabOverflow">Alla flikar</sys:String>
   <sys:String x:Key="Str_Dlg_Preview">Förhandsgranskning</sys:String>
   <sys:String x:Key="Str_Tray_Open">Öppna {0}</sys:String>
   <sys:String x:Key="Str_Tray_Exit">Avsluta</sys:String>

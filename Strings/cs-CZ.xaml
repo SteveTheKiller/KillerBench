@@ -1025,6 +1025,8 @@
   <sys:String x:Key="Str_Sys_Minimize">Minimalizovat</sys:String>
   <sys:String x:Key="Str_Sys_Maximize">Maximalizovat</sys:String>
   <sys:String x:Key="Str_Sys_Close">Zavřít</sys:String>
+  <sys:String x:Key="Str_Sys_TabsInTitle">Karty v záhlaví</sys:String>
+  <sys:String x:Key="Str_TT_TabOverflow">Všechny karty</sys:String>
   <sys:String x:Key="Str_Dlg_Preview">Náhled</sys:String>
   <sys:String x:Key="Str_Tray_Open">Otevřít {0}</sys:String>
   <sys:String x:Key="Str_Tray_Exit">Ukončit</sys:String>

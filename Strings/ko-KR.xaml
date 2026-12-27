@@ -1032,6 +1032,8 @@
   <sys:String x:Key="Str_Sys_Minimize">최소화</sys:String>
   <sys:String x:Key="Str_Sys_Maximize">최대화</sys:String>
   <sys:String x:Key="Str_Sys_Close">닫기</sys:String>
+  <sys:String x:Key="Str_Sys_TabsInTitle">제목 표시줄에 탭</sys:String>
+  <sys:String x:Key="Str_TT_TabOverflow">모든 탭</sys:String>
   <sys:String x:Key="Str_Dlg_Preview">미리 보기</sys:String>
   <sys:String x:Key="Str_Tray_Open">{0} 열기</sys:String>
   <sys:String x:Key="Str_Tray_Exit">끝내기</sys:String>

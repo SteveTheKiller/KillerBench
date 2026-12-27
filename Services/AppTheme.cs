@@ -72,14 +72,22 @@ namespace KillerBench.Services
             // Report cards and metric tiles. 98SE draws them as white client areas inside its gray pane.
             ThemeManager.Mirror(d, "ReportCardBrush", "SurfaceBrush");
             ThemeManager.Mirror(d, "ReportMetricBrush", "PaneBrush");
-            // A closed sidebar tab's title. Windows 98 wrote every tab's title in black, and gray is hard to read on its gray.
-            ThemeManager.Mirror(d, "SideTabTextBrush", theme == Theme.SE98 ? "TextBrush" : "MutedTextBrush");
+            // A closed tab's title. Windows 98 wrote every tab's title in black, and in Light gray is hard to read on the sidebar's gray.
+            ThemeManager.Mirror(d, "SideTabTextBrush", theme is Theme.SE98 or Theme.Light ? "TextBrush" : "MutedTextBrush");
+            ThemeManager.Mirror(d, "CheckTabTextBrush", theme == Theme.SE98 ? "TextBrush" : "MutedTextBrush");
+            d["CheckTabFaceVisibility"] = theme == Theme.SE98 ? Visibility.Collapsed : Visibility.Visible;
+            // Windows 98's closed tabs are the window's plain gray, never a darker one.
+            if (theme == Theme.SE98) d["TabInactiveBrush"] = Frozen(Color.FromRgb(0xC0, 0xC0, 0xC0));
             // A page's title, the glyph beside it, its headings, and words on the pane that mark something. Trash Polka's own red is hard to read
             // on its ink, so they are lighter there.
             if (theme == Theme.TrashPolka && accent == Accent.Red) d["PageHeadingBrush"] = Frozen(Color.FromRgb(0xFF, 0x5A, 0x63));
             ThemeManager.Mirror(d, "PageHeadingBrush", "PrimaryBrush");
             // The room for the search box's icon. A text box counts its padding twice, except on 98SE, which takes only what one side has over the other.
-            d["TitleSearchPadding"] = theme == Theme.SE98 ? new Thickness(26, 5, 8, 5) : new Thickness(12, 0, 4, 0);
+            d["TitleSearchPadding"] = theme == Theme.SE98 ? new Thickness(24, 0, 8, 0) : new Thickness(12, 0, 4, 0);
+            d["TitleSearchHintMargin"] = new Thickness(26, 0, 8, theme == Theme.SE98 ? 3 : 0);
+            d["TitleSearchGlyphSize"] = theme == Theme.SE98 ? 11.0 : 14.0;
+            // How far the side tabs reach into the page, over the gap of 8 and the page's edge, which is two lines wide in 98SE.
+            d["SidebarReach"] = new Thickness(0, 0, theme == Theme.SE98 ? -10 : -9, 0);
             // A card's dimmed backdrop reaches back over 98SE's window frame, which the page stands inside of.
             var frame = d["WindowFramePadding"] is Thickness inset ? inset : default;
             d["OverlayBleed"] = new Thickness(-frame.Left, -frame.Top, -frame.Right, -frame.Bottom);

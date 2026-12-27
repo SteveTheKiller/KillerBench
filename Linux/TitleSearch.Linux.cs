@@ -34,6 +34,7 @@ public partial class MainWindow
         // WPF counts the shadow's margin as part of a card's place and a box's padding twice. Avalonia does neither.
         TitleSearchPopup.HorizontalOffset = TitleSearchPopup.VerticalOffset = 0;
         TitleSearchBox.Padding = new Thickness(24, 0, 8, 0);
+        TitleSearchHint.Margin = new Thickness(26, 0, 8, 0);   // 98SE's font stands in the middle of its line here, and too low on Windows
         titleSearchDelay.Tick += (_, _) => { titleSearchDelay.Stop(); SearchWorkspace(); };
         BindAction(WorkbenchCommands.SearchWorkspace, "Str_Search_All", TitleSearchBox, (_, _) => { TitleSearchBox.Focus(); TitleSearchBox.SelectAll(); QueueTitleSearch(); });
         if (TitleSearchResults.ItemTemplate is { } row)

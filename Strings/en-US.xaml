@@ -1034,6 +1034,8 @@
   <sys:String x:Key="Str_Sys_Minimize">Minimize</sys:String>
   <sys:String x:Key="Str_Sys_Maximize">Maximize</sys:String>
   <sys:String x:Key="Str_Sys_Close">Close</sys:String>
+  <sys:String x:Key="Str_Sys_TabsInTitle">Tabs in title bar</sys:String>
+  <sys:String x:Key="Str_TT_TabOverflow">All tabs</sys:String>
   <sys:String x:Key="Str_Dlg_Preview">Preview</sys:String>
   <sys:String x:Key="Str_Tray_Open">Open {0}</sys:String>
   <sys:String x:Key="Str_Tray_Exit">Exit</sys:String>

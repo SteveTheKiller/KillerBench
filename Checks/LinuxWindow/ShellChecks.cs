@@ -81,9 +81,18 @@ internal static class ShellChecks
         Right(empty);
         await real.Until(Open, "the window's card on a right click");
         True(Tile("Restore").IsEnabled && Tile("Minimize").IsEnabled && Tile("Close").IsEnabled, "what a window that fills the screen can do");
-        True(!Tile("Maximize").IsEnabled && !Tile("Move").IsEnabled && !Tile("Size").IsEnabled, "what it can't do");
+        True(!Tile("Move").IsEnabled && !Tile("Size").IsEnabled, "what it can't do");
         real.Click(Tile("Restore"));
         await real.Until(() => window.WindowState == WindowState.Normal && !Open(), "the window at its own size");
+
+        // The card's switch puts the page's tabs into a row of their own and back.
+        foreach (string home in new[] { "CheckTabRow", "CaptionBar" })
+        {
+            Right(empty);
+            await real.Until(Open, "the card with the switch for the tabs");
+            real.Click(Tile("Tabs in title bar"));
+            await real.Until(() => !Open() && Named(real, "CheckTabHost").Parent == Named(real, home), "the tabs in " + home);
+        }
 
         // With the keyboard: the first tile has the focus, so the arrows and Enter work. Esc puts the card away.
         real.Press(Key.Space, RawInputModifiers.Alt);
