@@ -68,6 +68,7 @@ internal static class TitleTabsChecks
             Pump(200);
             Expect(search.ActualWidth >= full - 1, "The search box is as wide as before while somebody types in it.");
             tabs.Focus();
+            Shadow(window, tabs);
 
             foreach (double scale in new[] { 0.8, 1.5, 2.5 })
             {
@@ -84,6 +85,39 @@ internal static class TitleTabsChecks
             window.FlowDirection = FlowDirection.LeftToRight;
             WholeNames(window, tabs);
         }, "the tabs stand in the title bar beside the app's name, the open one runs into its page, the search box makes room for them, and the empty part still moves the window.");
+    }
+
+    // The open tab has its shadow on both sides, with the sidebar's names showing and without them, in a full title bar too.
+    private static void Shadow(MainWindow window, ListBox tabs)
+    {
+        double wide = window.Width;
+        int was = tabs.SelectedIndex;
+        ThemeManager.Apply(Theme.Light);
+        foreach (double width in new[] { wide, 880 })
+        {
+            window.Width = width;
+            foreach (int open in new[] { 0, 1 })
+            {
+                tabs.SelectedIndex = open;
+                Pump(400);
+                var with = Pixels(window);
+                window.Resources["PaneShadowOpacity"] = 0.0;
+                Pump(200);
+                var without = Pixels(window);
+                window.Resources.Remove("PaneShadowOpacity");
+                Pump(200);
+                int Dark(double x, double y) => Convert.ToInt32(without(x, y)[2..4], 16) - Convert.ToInt32(with(x, y)[2..4], 16);
+                Rect tab = Place(window, Tab(tabs, open)), page = Page(window);
+                double middle = tab.Top + tab.Height / 2;
+                int left = Dark(tab.Left - 3, middle), right = Dark(tab.Right + 2, middle), on = Dark(tab.Left + 5, middle);
+                string when = $"{width:0} wide, tab {open + 1} open, which starts {tab.Left - page.Left:0} from the page's left side";
+                Expect(left >= 8 && right >= 8 && Math.Abs(left - right) <= 6 && on == 0, $"{when}: the tab has the same shadow on both sides and none on it. It is {left} on the left, {right} on the right and {on} on it.");
+            }
+        }
+        window.Width = wide;
+        tabs.SelectedIndex = was;
+        ThemeManager.Apply(Theme.Dark);
+        Pump(400);
     }
 
     // A tab is as wide as the longest open name needs, up to 240. The tabs that then don't fit are in the menu. A longer name fades and scrolls.
