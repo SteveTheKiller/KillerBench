@@ -65,6 +65,12 @@ internal static class ScanChecks
         real.Click(real.Named<Button>("MainGo"));
         await Report(real);
         real.Shoot("8-check-report");
+        // A click on the area it belongs to leads to the area's list, and the check's tab still has its report afterward.
+        int health = real.Named<ListBox>("CheckTabs").SelectedIndex;
+        real.Click(Row(real.Named<ListBox>("CategoryList"), "Storage"));
+        True(!real.Named<StackPanel>("ReportContent").IsEffectivelyVisible, "a click on the area shows its list");
+        real.Click(RowAt(real.Named<ListBox>("CheckTabs"), health));
+        True(real.Named<StackPanel>("ReportContent").IsEffectivelyVisible, "a check's tab brings its report back after a click on its own area");
 
         // A run that is stopped halfway keeps what it read, and never says that all is well.
         var held = new HeldDesk(after: 5);

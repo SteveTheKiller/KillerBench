@@ -63,9 +63,10 @@ public partial class MainWindow
         if (e.OriginalSource is not DependencyObject source ||
             ItemsControl.ContainerFromElement(CategoryList, source) is not ListBoxItem) return;
         if (!CategoryList.IsEnabled) return;
-        ShowToolsWorkspace();
-        // Clicking an area always shows its own tab, also when that area was already the current one.
+        // Clicking an area always shows its own tab, also when that area was already the current one. The tab that is left
+        // comes first, because it only remembers a report that is still showing.
         SelectAreaTab();
+        ShowToolsWorkspace();
     }
 
     // Keyboard selection in the area list opens the area too; programmatic syncs do not move the page.
