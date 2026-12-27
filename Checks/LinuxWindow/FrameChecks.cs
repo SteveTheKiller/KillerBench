@@ -102,6 +102,24 @@ internal static class FrameChecks
                 True(layer?.Children.Any(ring => ring.IsVisible && Avalonia.Controls.Primitives.AdornerLayer.GetAdornedElement(ring) == tab) == true, "the keyboard's ring is around " + (tab == top ? "the tab above the page" : "the side tab"));
                 real.Shoot(tab == top ? "tab-keyboard" : "side-keyboard");
             }
+            // The tab and its page stay one sheet on a screen at 125% too, where the page's line could show through between them.
+            real.Window.SetRenderScaling(1.25);
+            try
+            {
+                foreach (string name in new[] { "Home", "Storage" })
+                {
+                    Control tab = name == "Home" ? real.Named<Button>("SidebarHome") : Row(real.Named<ListBox>("CategoryList"), name);
+                    real.Click(tab);
+                    real.Settle();
+                    using var picture = Picture(real);
+                    var end = tab.TranslatePoint(new Point(tab.Bounds.Width, tab.Bounds.Height / 2), real.Window) ?? throw new Exception(name + " has no place in its window.");
+                    int x = (int)(end.X * 1.25), y = (int)(end.Y * 1.25);
+                    double line = Enumerable.Range(-6, 13).Min(over => Enumerable.Range(-6, 13).Average(down => picture.GetPixel(x + over, y + down).Green));
+                    real.Shoot($"joint-{name}-125");
+                    True(picture.Width > real.Window.Bounds.Width * 1.2 && line > 200, $"no line crosses from the open tab {name} into its page at 125%. The darkest column there is {line:0}");
+                }
+            }
+            finally { real.Window.SetRenderScaling(1); real.Settle(); }
             real.Click(real.Named<Button>("SidebarHome"));
 
             ThemeManager.Apply(Theme.SE98);
