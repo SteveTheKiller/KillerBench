@@ -117,6 +117,13 @@ internal static class FrameChecks
                     double line = Enumerable.Range(-6, 13).Min(over => Enumerable.Range(-6, 13).Average(down => picture.GetPixel(x + over, y + down).Green));
                     real.Shoot($"joint-{name}-125");
                     True(picture.Width > real.Window.Bounds.Width * 1.2 && line > 200, $"no line crosses from the open tab {name} into its page at 125%. The darkest column there is {line:0}");
+                    // Beside the curves too, no piece of that line stands between the curve and the page. Home has no curve above.
+                    double height = tab.Bounds.Height / 2;
+                    foreach (int row in name == "Home" ? new[] { (int)((end.Y + height) * 1.25) + 1 } : [(int)((end.Y - height) * 1.25) - 3, (int)((end.Y + height) * 1.25) + 1])
+                    {
+                        double stub = Enumerable.Range(-2, 8).Min(over => Enumerable.Range(0, 3).Average(down => picture.GetPixel(x + over, row + down).Green));
+                        True(stub > 195, $"the curve of the open tab {name} runs into its page at 125%, without a piece of the page's line beside it. The darkest column in row {row} is {stub:0}");
+                    }
                 }
             }
             finally { real.Window.SetRenderScaling(1); real.Settle(); }

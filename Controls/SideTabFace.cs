@@ -55,6 +55,7 @@ namespace KillerBench.Controls
         private readonly Border _divider, _line;
         private readonly Grid _shade = new(), _face = new(), _topEar, _bottomEar, _retroTab, _retroFoot;
         private readonly List<Border> _rounded = [];
+        private readonly Border[] _joints = [PageInk(), Grain()];
         private readonly Border _retroFace;
         private readonly Rectangle _retroInner, _retroOuter;
 
@@ -83,10 +84,10 @@ namespace KillerBench.Controls
             _rounded.Add(outline);
             foreach (var layer in _rounded) _face.Children.Add(layer);
             // At sizes such as 125% the tab can end a pixel short of the page's left line, so the face reaches one unit
-            // into the page, inside the outline.
-            foreach (var joint in new[] { PageInk(), Grain() })
+            // into the page, inside the outline and beside the curves.
+            foreach (var joint in _joints)
             {
-                (joint.Width, joint.HorizontalAlignment, joint.Margin) = (2, HorizontalAlignment.Right, new Thickness(0, 1, -1, 1));
+                (joint.Width, joint.HorizontalAlignment) = (2, HorizontalAlignment.Right);
                 _face.Children.Add(joint);
             }
             Children.Add(_face);
@@ -152,6 +153,8 @@ namespace KillerBench.Controls
             bool open = GetIsOpen(this), atTop = GetAtTop(this), retro = GetValue(RetroProperty) is Visibility.Visible;
             double corner = GetValue(TopTabCornerProperty) is CornerRadius radius ? radius.TopLeft : 0;
             foreach (var layer in _rounded) layer.CornerRadius = new CornerRadius(corner, 0, 0, corner);
+            // Five units up and down is where a curve has left the page's line.
+            foreach (var joint in _joints) joint.Margin = new Thickness(0, atTop ? 1 : -5, -1, -5);
 
             Show(_divider, !open && !retro && GetHasDivider(this));
             Show(_shade, open && !retro);
