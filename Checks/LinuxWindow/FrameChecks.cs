@@ -15,15 +15,26 @@ internal static class FrameChecks
         // As on Windows, a window that opens keeps a tenth of a small screen free. On Wayland that room is where the desktop's own bar is.
         foreach (var (screen, wanted, least, opens) in new[] { (1080.0, 793.0, 500.0, 793.0), (800, 793, 500, 720), (500, 793, 500, 500), (1280, 940, 800, 940), (1000, 940, 800, 900) })
             Same(opens, Math.Round(KillerBench.Shell.MainWindow.OpeningLength(wanted, least, screen), 3), $"a side of {wanted} on a screen of {screen}");
-        // Wayland names no screen until the window is on it, so the window keeps waiting until there is one.
-        var opened = new Size(real.Window.Width, real.Window.Height);
-        Same(false, real.Window.FitOpening(null), "the size is settled without a screen");
-        Same(opened, new Size(real.Window.Width, real.Window.Height), "the size without a screen");
-        (real.Window.Width, real.Window.Height) = (940, 793);
-        Same(true, real.Window.FitOpening(new Size(1280, 800)), "the size is settled on a screen");
-        Same(new Size(940, 720), new Size(real.Window.Width, real.Window.Height), "the size on a screen of 1280 x 800");
-        (real.Window.Width, real.Window.Height) = (opened.Width, opened.Height);
+        // Wayland names no screen until the window is on it. After that GNOME can still answer the first size, which brings it back.
+        Size opened = Now(), wanted793 = new(940, 793);
+        Size? screenNow = null;
+        Resize(wanted793);
+        var letGo = real.Window.HoldOpeningSize(() => screenNow);
         real.Settle();
+        Same(wanted793, Now(), "the size without a screen");
+        screenNow = new Size(1280, 800);
+        Resize(new(940, 792));
+        Same(new Size(940, 720), Now(), "the size on a screen of 1280 x 800");
+        Resize(wanted793);
+        Same(new Size(940, 720), Now(), "the size after the desktop brought the first one back");
+        letGo();
+        Resize(wanted793);
+        Same(wanted793, Now(), "the size a person gives the window later");
+        Resize(opened);
+
+        Size Now() => new(real.Window.Width, real.Window.Height);
+        void Resize(Size size) { (real.Window.Width, real.Window.Height) = (size.Width, size.Height); real.Settle(); }
+
         var before = ThemeManager.Current;
         try
         {

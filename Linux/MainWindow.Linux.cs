@@ -60,23 +60,30 @@ public partial class MainWindow : Window
         System.Windows.Shell.WindowChrome.SetWindowChrome(this, new System.Windows.Shell.WindowChrome { ResizeBorderThickness = new Thickness(6) });
         SourceInitialized += (_, _) =>
         {
-            if (!FitOpening(Room())) Screens.Changed += OnceKnown;
+            var letGo = HoldOpeningSize(() => (Screens.ScreenFromWindow(this) ?? Screens.Primary) is { } screen ? screen.WorkingArea.ToRect(screen.Scaling).Size : null);
+            Avalonia.Threading.DispatcherTimer.RunOnce(letGo, TimeSpan.FromSeconds(2));
             KillerFamily.Windowing.WorkAreaFit.Fit(this);
         };
-        Size? Room() => (Screens.ScreenFromWindow(this) ?? Screens.Primary) is { } screen ? screen.WorkingArea.ToRect(screen.Scaling).Size : null;
-        void OnceKnown(object? sender, EventArgs e) { if (FitOpening(Room())) Screens.Changed -= OnceKnown; }
     }
 
-    /// <summary>Fits the window that just opened to its screen. False while no screen is known: on Wayland it comes a moment after the window.</summary>
-    internal bool FitOpening(Size? room)
+    /// <summary>Keeps the window that just opened inside its screen until the returned action lets go. Once isn't enough on Wayland: the screen is
+    /// known only a moment after the window, and GNOME may answer the first size after that, which brings it back.</summary>
+    internal Action HoldOpeningSize(Func<Size?> room)
     {
-        if (room is not { } screen) return false;
-        if (WindowState == WindowState.Normal)
+        Fit();
+        Screens.Changed += OnScreens;
+        PropertyChanged += OnSize;
+        return () => { Screens.Changed -= OnScreens; PropertyChanged -= OnSize; };
+
+        void OnScreens(object? sender, EventArgs e) => Fit();
+        // Not in the middle of the desktop's own change, which sets one side after the other.
+        void OnSize(object? sender, AvaloniaPropertyChangedEventArgs e) { if (e.Property == ClientSizeProperty) Avalonia.Threading.Dispatcher.UIThread.Post(Fit); }
+        void Fit()
         {
+            if (WindowState != WindowState.Normal || room() is not { } screen) return;
             Width = OpeningLength(Width, MinWidth, screen.Width);
             Height = OpeningLength(Height, MinHeight, screen.Height);
         }
-        return true;
     }
 
     /// <summary>A side of the window as it opens keeps a tenth of the screen free, as WorkAreaFit does it on Windows. A Wayland desktop doesn't say
