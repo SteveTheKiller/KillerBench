@@ -31,6 +31,16 @@ internal static class SearchChecks
         double typed = At(box.GetVisualDescendants().OfType<TextPresenter>().First(), real).X, hint = At(real.Named<TextBlock>("TitleSearchHint"), real).X;
         True(Math.Abs(typed - hint) <= 2, "typed words start where the hint does, beside the magnifier: " + typed + ", " + hint);
         real.Shoot("20-search");
+        // 98SE draws its box itself. Changing the theme closes nothing, so the word is still there.
+        var theme = KillerBench.Services.ThemeManager.Current;
+        foreach (var other in new[] { KillerBench.Services.Theme.SE98, KillerBench.Services.Theme.TrashPolka, theme })
+        {
+            KillerBench.Services.ThemeManager.Apply(other);
+            real.Settle();
+            typed = At(box.GetVisualDescendants().OfType<TextPresenter>().First(), real).X;
+            hint = At(real.Named<TextBlock>("TitleSearchHint"), real).X;
+            True(Math.Abs(typed - hint) <= 2, $"typed words start where the hint does in {other}: {typed}, {hint}");
+        }
         real.Press(Key.Down);
         Same("Devices", Chosen(list), "the first row");
         real.Press(Key.Down);
