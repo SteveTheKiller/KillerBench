@@ -682,7 +682,7 @@
   "e2ce8eac": "Lỗi: {0}",
   "f7bc4aed": "Kernel này không hiển thị bộ đếm lỗi của Btrfs.",
   "a1e4768c": "Ảnh chụp nhanh mới nhất để quay lại là từ {0}. {1} đã tạo nó.",
-  "34eb76d7": "Đọc nhật ký hệ thống cần sudo, hoặc một tài khoản thuộc nhóm adm, wheel hoặc systemd-journal.",
+  "1d29d427": "Đọc nhật ký hệ thống cần sudo, hoặc một tài khoản thuộc nhóm systemd-journal.",
   "70fd68de": "Máy tính này không lưu nhật ký hệ thống nào mà KillerBench đọc được.",
   "3180865d": "mới, {0}",
   "c1e3e989": "{0} lên {1}",

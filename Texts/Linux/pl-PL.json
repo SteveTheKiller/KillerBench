@@ -726,7 +726,7 @@
   "e2ce8eac": "Błędy: {0}",
   "f7bc4aed": "To jądro nie pokazuje liczników błędów Btrfs.",
   "a1e4768c": "Najnowsza migawka, do której można wrócić, pochodzi z: {0}. Utworzył ją program {1}.",
-  "34eb76d7": "Odczyt dziennika systemowego wymaga sudo albo konta w grupie adm, wheel lub systemd-journal.",
+  "1d29d427": "Odczyt dziennika systemowego wymaga sudo albo konta w grupie systemd-journal.",
   "70fd68de": "Ten komputer nie prowadzi dziennika systemowego, który KillerBench potrafi odczytać.",
   "3180865d": "nowy, {0}",
   "c1e3e989": "{0} na {1}",

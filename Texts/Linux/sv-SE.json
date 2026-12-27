@@ -709,7 +709,7 @@
   "e2ce8eac": "Fel: {0}",
   "f7bc4aed": "Den här kärnan visar inte felräknarna för Btrfs.",
   "a1e4768c": "Den nyaste ögonblicksbilden att gå tillbaka till är från {0}. Den skapades av {1}.",
-  "34eb76d7": "För att läsa systemloggen krävs sudo, eller ett konto i gruppen adm, wheel eller systemd-journal.",
+  "1d29d427": "För att läsa systemloggen krävs sudo, eller ett konto i gruppen systemd-journal.",
   "70fd68de": "Den här datorn har ingen systemlogg som KillerBench kan läsa.",
   "3180865d": "ny, {0}",
   "c1e3e989": "{0} till {1}",

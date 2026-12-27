@@ -714,7 +714,7 @@
   "e2ce8eac": "Chyby: {0}",
   "f7bc4aed": "Toto jádro nezobrazuje počitadla chyb Btrfs.",
   "a1e4768c": "Nejnovější snímek, ke kterému se dá vrátit, je z: {0}. Vytvořil ho program {1}.",
-  "34eb76d7": "Ke čtení protokolu systému je potřeba sudo nebo účet ve skupině adm, wheel nebo systemd-journal.",
+  "1d29d427": "Ke čtení protokolu systému je potřeba sudo nebo účet ve skupině systemd-journal.",
   "70fd68de": "Tento počítač nevede žádný protokol systému, který by KillerBench dokázal číst.",
   "3180865d": "nový, {0}",
   "c1e3e989": "{0} na {1}",

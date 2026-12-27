@@ -703,7 +703,7 @@
   "e2ce8eac": "Errors: {0}",
   "f7bc4aed": "This kernel doesn't show the error counters of Btrfs.",
   "a1e4768c": "The newest snapshot to go back to is from {0}. {1} made it.",
-  "34eb76d7": "Reading the system log needs sudo, or an account in the adm, wheel or systemd-journal group.",
+  "1d29d427": "Reading the system log needs sudo, or an account in the systemd-journal group.",
   "70fd68de": "This computer keeps no system log that KillerBench can read.",
   "3180865d": "new, {0}",
   "c1e3e989": "{0} to {1}",

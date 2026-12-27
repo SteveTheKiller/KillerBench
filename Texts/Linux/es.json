@@ -712,7 +712,7 @@
   "e2ce8eac": "Errores: {0}",
   "f7bc4aed": "Este kernel no muestra los contadores de errores de Btrfs.",
   "a1e4768c": "La instantánea más reciente a la que volver es del {0}. La creó {1}.",
-  "34eb76d7": "Para leer el registro del sistema hace falta sudo, o una cuenta del grupo adm, wheel o systemd-journal.",
+  "1d29d427": "Para leer el registro del sistema hace falta sudo, o una cuenta del grupo systemd-journal.",
   "70fd68de": "Este equipo no guarda ningún registro del sistema que KillerBench pueda leer.",
   "3180865d": "nuevo, {0}",
   "c1e3e989": "{0} a {1}",

@@ -709,7 +709,7 @@
   "e2ce8eac": "Feil: {0}",
   "f7bc4aed": "Denne kjernen viser ikke feiltellerne til Btrfs.",
   "a1e4768c": "Det nyeste øyeblikksbildet å gå tilbake til er fra {0}. {1} laget det.",
-  "34eb76d7": "For å lese systemloggen trengs sudo, eller en konto i gruppen adm, wheel eller systemd-journal.",
+  "1d29d427": "For å lese systemloggen trengs sudo, eller en konto i gruppen systemd-journal.",
   "70fd68de": "Denne datamaskinen har ingen systemlogg som KillerBench kan lese.",
   "3180865d": "ny, {0}",
   "c1e3e989": "{0} til {1}",

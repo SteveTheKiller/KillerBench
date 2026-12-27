@@ -712,7 +712,7 @@
   "e2ce8eac": "Erreurs : {0}",
   "f7bc4aed": "Ce noyau n’affiche pas les compteurs d’erreurs de Btrfs.",
   "a1e4768c": "L’instantané le plus récent auquel revenir date du {0}. Il a été créé par {1}.",
-  "34eb76d7": "La lecture du journal système nécessite sudo, ou un compte membre du groupe adm, wheel ou systemd-journal.",
+  "1d29d427": "La lecture du journal système nécessite sudo, ou un compte membre du groupe systemd-journal.",
   "70fd68de": "Cet ordinateur ne conserve aucun journal système que KillerBench puisse lire.",
   "3180865d": "nouveau, {0}",
   "c1e3e989": "{0} vers {1}",

@@ -727,7 +727,7 @@
   "e2ce8eac": "Napake: {0}",
   "f7bc4aed": "To jedro ne prikazuje števcev napak za Btrfs.",
   "a1e4768c": "Najnovejši posnetek za vrnitev je z dne {0}. Naredil ga je program {1}.",
-  "34eb76d7": "Za branje sistemskega dnevnika je potreben sudo ali račun v skupini adm, wheel ali systemd-journal.",
+  "1d29d427": "Za branje sistemskega dnevnika je potreben sudo ali račun v skupini systemd-journal.",
   "70fd68de": "Ta računalnik ne vodi sistemskega dnevnika, ki bi ga KillerBench lahko prebral.",
   "3180865d": "nov, {0}",
   "c1e3e989": "{0} na {1}",

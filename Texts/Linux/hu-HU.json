@@ -703,7 +703,7 @@
   "e2ce8eac": "Hibák: {0}",
   "f7bc4aed": "Ez a kernel nem mutatja a Btrfs hibaszámlálóit.",
   "a1e4768c": "A legújabb pillanatkép, amelyhez vissza lehet térni, ekkori: {0}. Készítette: {1}.",
-  "34eb76d7": "A rendszernapló olvasásához sudo kell, vagy az adm, wheel vagy systemd-journal csoport valamelyikébe tartozó fiók.",
+  "1d29d427": "A rendszernapló olvasásához sudo kell, vagy a systemd-journal csoportba tartozó fiók.",
   "70fd68de": "Ez a számítógép nem vezet olyan rendszernaplót, amelyet a KillerBench olvasni tudna.",
   "3180865d": "új, {0}",
   "c1e3e989": "{0} → {1}",

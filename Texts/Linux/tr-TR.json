@@ -703,7 +703,7 @@
   "e2ce8eac": "Hatalar: {0}",
   "f7bc4aed": "Bu çekirdek Btrfs hata sayaçlarını göstermiyor.",
   "a1e4768c": "Geri dönülebilecek en yeni anlık görüntünün tarihi: {0}. Onu alan program: {1}.",
-  "34eb76d7": "Sistem günlüğünü okumak için sudo veya adm, wheel ya da systemd-journal grubunda bir hesap gerekir.",
+  "1d29d427": "Sistem günlüğünü okumak için sudo veya systemd-journal grubunda bir hesap gerekir.",
   "70fd68de": "Bu bilgisayar KillerBench'in okuyabileceği bir sistem günlüğü tutmuyor.",
   "3180865d": "yeni, {0}",
   "c1e3e989": "{0} sürümünden {1} sürümüne",

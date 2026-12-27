@@ -682,7 +682,7 @@
   "e2ce8eac": "Galat: {0}",
   "f7bc4aed": "Kernel ini tidak menampilkan penghitung galat Btrfs.",
   "a1e4768c": "Snapshot terbaru untuk kembali berasal dari {0}. {1} yang membuatnya.",
-  "34eb76d7": "Membaca log sistem memerlukan sudo, atau akun dalam grup adm, wheel, atau systemd-journal.",
+  "1d29d427": "Membaca log sistem memerlukan sudo, atau akun dalam grup systemd-journal.",
   "70fd68de": "Komputer ini tidak menyimpan log sistem yang bisa dibaca KillerBench.",
   "3180865d": "baru, {0}",
   "c1e3e989": "{0} ke {1}",

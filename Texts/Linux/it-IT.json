@@ -709,7 +709,7 @@
   "e2ce8eac": "Errori: {0}",
   "f7bc4aed": "Questo kernel non mostra i contatori degli errori di Btrfs.",
   "a1e4768c": "L’istantanea più recente a cui tornare è di questa data: {0}. L’ha creata {1}.",
-  "34eb76d7": "Per leggere il registro di sistema serve sudo, oppure un account nel gruppo adm, wheel o systemd-journal.",
+  "1d29d427": "Per leggere il registro di sistema serve sudo, oppure un account nel gruppo systemd-journal.",
   "70fd68de": "Questo computer non tiene un registro di sistema che KillerBench possa leggere.",
   "3180865d": "nuovo, {0}",
   "c1e3e989": "da {0} a {1}",

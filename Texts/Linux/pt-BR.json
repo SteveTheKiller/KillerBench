@@ -712,7 +712,7 @@
   "e2ce8eac": "Erros: {0}",
   "f7bc4aed": "Este kernel não mostra os contadores de erros do Btrfs.",
   "a1e4768c": "O snapshot mais novo para o qual voltar é de {0}. Ele foi criado por {1}.",
-  "34eb76d7": "Para ler o log do sistema é preciso usar sudo, ou uma conta no grupo adm, wheel ou systemd-journal.",
+  "1d29d427": "Para ler o log do sistema é preciso usar sudo, ou uma conta no grupo systemd-journal.",
   "70fd68de": "Este computador não guarda nenhum log do sistema que o KillerBench consiga ler.",
   "3180865d": "novo, {0}",
   "c1e3e989": "{0} para {1}",

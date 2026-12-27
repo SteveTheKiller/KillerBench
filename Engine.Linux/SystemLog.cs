@@ -6,7 +6,7 @@ namespace KillerBench.Engine.Linux;
 /// </summary>
 internal static class SystemLog
 {
-    public static Phrase NoAccess => $"Reading the system log needs sudo, or an account in the adm, wheel or systemd-journal group.";
+    public static Phrase NoAccess => $"Reading the system log needs sudo, or an account in the systemd-journal group.";   // adm and wheel may read it on some systems only, not on openSUSE
 
     public static bool CanRead(ILinuxSystem system) => Folder(system) is { } folder && system.CanRead(folder + "/system.journal");
 

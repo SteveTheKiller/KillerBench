@@ -703,7 +703,7 @@
   "e2ce8eac": "Fehler: {0}",
   "f7bc4aed": "Dieser Kernel zeigt die Fehlerzähler von Btrfs nicht an.",
   "a1e4768c": "Der neueste Schnappschuss, zu dem Sie zurückkehren können, ist vom {0}. Erstellt hat ihn {1}.",
-  "34eb76d7": "Zum Lesen des Systemprotokolls braucht es sudo oder ein Konto in der Gruppe adm, wheel oder systemd-journal.",
+  "1d29d427": "Zum Lesen des Systemprotokolls braucht es sudo oder ein Konto in der Gruppe systemd-journal.",
   "70fd68de": "Dieser Computer führt kein Systemprotokoll, das KillerBench lesen kann.",
   "3180865d": "neu, {0}",
   "c1e3e989": "{0} auf {1}",
