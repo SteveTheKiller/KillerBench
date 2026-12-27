@@ -52,6 +52,7 @@ public partial class MainWindow : Window
     private void InitializeWindowFrame()
     {
         WindowDecorations = Avalonia.Controls.WindowDecorations.None;
+        WindowShadow.Give(this);
         TextOptions.SetTextRenderingMode(this, TextRenderingMode.Antialias);   // gray smoothing, as the Windows app draws
         using (var icon = Avalonia.Platform.AssetLoader.Open(new Uri("avares://KillerBench/Assets/AppIcon.ico"))) Icon = new WindowIcon(icon);
         CaptionBar.Background ??= Brushes.Transparent;   // so its empty parts take the pointer
