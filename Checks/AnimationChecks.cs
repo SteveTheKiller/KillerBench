@@ -6,16 +6,20 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using KillerBench.Controls;
+using KillerBench.Engine.Workflows;
 using KillerBench.Services;
 using KillerBench.Shell;
 using static BenchWindow;
 
-/// <summary>The window with animations on, as people have it. Every other check runs with them off.</summary>
+/// <summary>The window with animations on. Every other check runs with them off. A busy computer can go seconds without drawing a picture, and a
+/// fade of 150 ms is over by then. So what moves takes a thousand times as long here, and the clock of the animations is put forward to the
+/// middle of the way, and once that was seen, to its end. Nothing depends on how fast the computer is.</summary>
 internal static class AnimationChecks
 {
     internal static int Run()
     {
         Anim.Enabled = true;
+        Anim.Speed = 0.001;
         using var desk = new FakeDesk();
         var closed = false;
         var opening = new List<double>();
@@ -28,20 +32,64 @@ internal static class AnimationChecks
         {
             return BenchWindow.Run(desk, window =>
             {
+                Until(() => opening.Count > 0);
+                // The clock began with this program, before the window's fade.
+                Forward(TimeSpan.Zero, Anim.FadeMs, 0.5);
+                Until(() => opening.Any(opacity => opacity > 0.3));
+                Forward(TimeSpan.Zero, Anim.FadeMs, 1);
+                Until(() => Named<Grid>(window, "RootGrid").Opacity == 1);
                 CompositionTarget.Rendering -= Opening;
                 Expect(opening.Count > 0 && opening[0] < 0.5, "The window isn't there in full before it fades in. It began at " + string.Join(", ", opening.Take(5)));
                 Expect(opening.Any(opacity => opacity is > 0 and < 1), "The window fades in.");
                 Expect(Named<Grid>(window, "RootGrid").Opacity == 1, "The window is there in full after it faded in.");
                 Log(window);
+                Tabs(window);
+                // The next two wait for their end by a clock of their own, and nothing is missed when they are quick.
+                Anim.Speed = 1;
                 Look(window);
                 window.Closed += (_, _) => closed = true;
                 window.Close();
                 Expect(!closed, "The window fades before it closes.");
-                for (int i = 0; i < 40 && !closed; i++) Pump(50);
+                Until(() => closed);
                 Expect(closed, "The window closes after it faded.");
             }, "With animations on, the window, the activity log and a new look move and end where they belong.");
         }
-        finally { Anim.Enabled = false; }
+        finally { Anim.Enabled = false; Anim.Speed = 1; }
+    }
+
+    // Something that never gets there ends the wait, and the check that follows says what is wrong.
+    private static void Until(Func<bool> there)
+    {
+        for (var waited = System.Diagnostics.Stopwatch.StartNew(); !there() && waited.Elapsed < TimeSpan.FromSeconds(30);) Pump(20);
+    }
+
+    // An animation counts its time from the first picture that is drawn with it.
+    private static void Drawn()
+    {
+        int pictures = 0;
+        void Count(object? sender, EventArgs e) => pictures++;
+        CompositionTarget.Rendering += Count;
+        Until(() => pictures >= 2);
+        CompositionTarget.Rendering -= Count;
+    }
+
+    private const System.Reflection.BindingFlags Own = System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public;
+
+    // The clock that all of WPF's animations go by. WPF keeps it to itself.
+    private static object Clock()
+    {
+        var context = typeof(Visual).Assembly.GetType("System.Windows.Media.MediaContext", throwOnError: true)!;
+        return context.GetProperty("TimeManager", Own)!.GetValue(context.GetProperty("CurrentMediaContext", Own)!.GetValue(null))!;
+    }
+
+    private static TimeSpan Now() => (TimeSpan)Clock().GetType().GetProperty("CurrentTime", Own)!.GetValue(Clock())!;
+
+    /// <summary>Puts the clock forward to a part of the way through a motion that began at this time or a little later. It stops short of the end, because
+    /// WPF says that an animation is over only when the time runs across its end by itself.</summary>
+    private static void Forward(TimeSpan began, double ms, double part)
+    {
+        var to = began + Anim.Length(ms * part).TimeSpan - TimeSpan.FromMilliseconds(200);
+        if (to > Now()) Clock().GetType().GetMethod("Seek", Own)!.Invoke(Clock(), [(int)to.TotalMilliseconds, System.Windows.Media.Animation.TimeSeekOrigin.BeginTime]);
     }
 
     private static void Log(MainWindow window)
@@ -54,6 +102,7 @@ internal static class AnimationChecks
         {
             var heights = new List<double>();
             double over = double.MinValue;
+            var clicked = TimeSpan.Zero;
             void Note(object? sender, EventArgs e)
             {
                 over = Math.Max(over, history.TranslatePoint(new Point(0, history.ActualHeight), window).Y - rail.TranslatePoint(new Point(), window).Y);
@@ -64,20 +113,76 @@ internal static class AnimationChecks
             for (int i = 0; i < clicks; i++)
             {
                 if (i > 0) Expect(log.Visibility == Visibility.Visible && button.Tag is null, turn + "it is still on its way out at the next click.");
+                bool showed = log.Visibility == Visibility.Visible;
+                clicked = Now();
                 Click(button);
-                Pump(120);
+                Drawn();
+                Forward(clicked, Anim.FoldMs, 0.5);
+                // On its way, or already where it goes, which is wrong and found below.
+                Until(() => log.ActualHeight is > 0 and < 124 || (showed ? log.Visibility != Visibility.Visible : log.ActualHeight == 124));
             }
             if (open && clicks == 1) Draw(window, "log-moving");
-            Pump(600);
+            // The picture that shows it on its way is seen by Note, a moment after its height has changed.
+            Until(() => heights.Any(height => height is > 0 and < 124) || (open ? log.ActualHeight == 124 : log.Visibility != Visibility.Visible));
+            Forward(clicked, Anim.FoldMs, 1);
+            Until(() => open ? log.ActualHeight == 124 && !log.ClipToBounds : log.Visibility != Visibility.Visible);
             CompositionTarget.Rendering -= Note;
-            // This desktop only draws five times a second, so a turn that changes its mind can end between two pictures.
-            if (clicks == 1) Expect(heights.Any(height => height is > 0 and < 124), turn + "it moves. Heights " + string.Join(", ", heights.Select(height => height.ToString("0"))));
+            Expect(heights.Any(height => height is > 0 and < 124), turn + "it moves. Heights " + string.Join(", ", heights.Select(height => height.ToString("0"))));
             Expect(over <= 0, turn + "History's tab stays clear of the app buttons. It reached " + over + " into them.");
             Expect(log.Visibility == (open ? Visibility.Visible : Visibility.Collapsed), turn + "it is " + log.Visibility);
             if (open) Expect(log.ActualHeight == 124 && !log.ClipToBounds, turn + "its height is " + log.ActualHeight + ", clipped " + log.ClipToBounds);
             if (open) Draw(window, "log-open");
         }
     }
+
+    // A tab that opens fades in. One that closes fades out where it stands, and then the others slide over from where they were.
+    private static void Tabs(MainWindow window)
+    {
+        double slow = Anim.Speed;
+        Anim.Speed = 1;
+        Named<ListBox>(window, "WorkspaceNavigation").SelectedIndex = 1;
+        var tabs = Named<ListBox>(window, "CheckTabs");
+        foreach (var kind in new[] { WorkflowKind.WindowsUpdate, WorkflowKind.Network, WorkflowKind.Printing }) { Invoke(window, "OpenCheck", kind); Pump(300); }
+        Until(Still);
+
+        Anim.Speed = slow;
+        var asked = Now();
+        Invoke(window, "OpenCheck", WorkflowKind.BitLocker);
+        Drawn();
+        Forward(asked, Anim.FadeMs, 0.5);
+        Until(() => Tab(tabs, 4).Opacity > 0.3);
+        Expect(Tab(tabs, 4).Opacity < 1, "A new tab fades in.");
+        Forward(asked, Anim.FadeMs, 1);
+        Until(Still);
+        Expect(Still(), "A new tab is there in full after it faded in.");
+
+        var closing = tabs.Items[1];
+        double width = Tab(tabs, 1).ActualWidth;
+        var stood = Enumerable.Range(0, tabs.Items.Count).ToDictionary(index => tabs.Items[index], index => Place(window, Tab(tabs, index)).Left);
+        Anim.Speed = 1;
+        Invoke(window, "OnCheckTabClose", new Border { DataContext = closing }, new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+        Expect(tabs.Items.Contains(closing), "A closed tab is still there while it fades out.");
+        // The fade's length is set by now. What slides after it is slow.
+        Anim.Speed = slow;
+        asked = Now();
+        Until(() => !tabs.Items.Contains(closing));
+        Expect(!tabs.Items.Contains(closing), "A closed tab is gone after it faded out.");
+        Drawn();
+        var now = Enumerable.Range(0, tabs.Items.Count).Select(index => (Was: stood[tabs.Items[index]], Is: Place(window, Tab(tabs, index)).Left)).ToArray();
+        Expect(now.All(tab => Math.Abs(tab.Is - tab.Was) < width / 10), "The other tabs slide from where they were. They stood at " + string.Join(", ", now.Select(tab => tab.Was.ToString("0"))) + " and start at " + string.Join(", ", now.Select(tab => tab.Is.ToString("0"))));
+        Expect(!Still(), "The other tabs slide over.");
+        Forward(asked, Anim.RoomMs, 1);
+        Until(Still);
+        Expect(Still(), "The other tabs come to rest.");
+        double[] lefts = [.. Enumerable.Range(0, tabs.Items.Count).Select(index => Place(window, Tab(tabs, index)).Left)];
+        Expect(lefts.Zip(lefts.Skip(1), (left, right) => right - left).All(step => Math.Abs(step - width) < width / 2), "The tabs stand side by side again: " + string.Join(", ", lefts.Select(left => left.ToString("0"))));
+
+        bool Still() => Enumerable.Range(0, tabs.Items.Count).All(index => tabs.ItemContainerGenerator.ContainerFromIndex(index) is ListBoxItem tab && tab.Opacity == 1 && (tab.RenderTransform?.Value ?? Matrix.Identity).IsIdentity);
+    }
+
+    private static Rect Place(MainWindow window, FrameworkElement part) => part.TransformToAncestor(window).TransformBounds(new Rect(0, 0, part.ActualWidth, part.ActualHeight));
+
+    private static ListBoxItem Tab(ListBox tabs, int index) => tabs.ItemContainerGenerator.ContainerFromIndex(index) as ListBoxItem ?? throw new InvalidOperationException("There is no tab " + index + ".");
 
     private static void Look(MainWindow window)
     {
@@ -96,7 +201,7 @@ internal static class AnimationChecks
         {
             pick();
             Expect(Pictures() == before + 1, "The old look fades into " + what + ".");
-            Pump(900);
+            Until(() => Pictures() == before);
             Expect(Pictures() == before, "Nothing of the old look is left over " + what + ".");
         }
     }

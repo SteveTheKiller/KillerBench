@@ -18,6 +18,9 @@ public partial class MainWindow
         areaTab = CheckTab.ForArea(() => CurrentArea?.Title ?? string.Empty, () => CurrentArea?.Icon ?? string.Empty);
         checkTabs.Add(areaTab);
         CheckTabs.ItemsSource = checkTabs;
+        Controls.TabGlide.Follow(CheckTabs);
+        // The row ends at the title bar's right, so it moves when a tab comes or goes. It has its new width in the same go, or the tabs would glide from the wrong place.
+        checkTabs.CollectionChanged += (_, _) => FitTitleTabs();
         CheckTabs.SelectedItem = areaTab;
         ApplyCheckTabCorners();
         // Every run turns Stop on and off itself, so the area tab follows the button rather than each run.
@@ -52,6 +55,12 @@ public partial class MainWindow
     {
         e.Handled = true;
         if (sender is not FrameworkElement { DataContext: CheckTab { IsArea: false } tab }) return;
+        Controls.TabGlide.Close(CheckTabs, tab, () => RemoveCheckTab(tab));
+    }
+
+    // The tab has faded out by now, and meanwhile others may have opened or closed.
+    private void RemoveCheckTab(CheckTab tab)
+    {
         int index = checkTabs.IndexOf(tab);
         if (index < 0) return;
         // Closing the active tab opens the one after it, or the one before it at the end of the row.

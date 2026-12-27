@@ -443,10 +443,56 @@ internal static class ShellChecks
                 Same(open, log.IsVisible, "whether the activity can be seen after " + presses + " presses");
                 if (open) Same(124.0, log.Bounds.Height, "its height in the end");
             }
+            await TabsMoveAsync(real);
         }
         finally { log.PropertyChanged -= Note; AnimationSwitch.On = false; }
 
         void Note(object? sender, AvaloniaPropertyChangedEventArgs e) { if (e.Property == Layoutable.HeightProperty && e.NewValue is double height) steps.Add(height); }
+    }
+
+    // A tab that opens fades in. One that closes fades out where it stands, and then the others slide over. Afterwards they are at rest and in full.
+    private static async Task TabsMoveAsync(RealWindow real)
+    {
+        var tabs = real.Named<ListBox>("CheckTabs");
+        var open = typeof(MainWindow).GetMethod("OpenCheck", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic) ?? throw new Exception("The window opens no checks.");
+        var tools = real.Named<ListBox>("CategoryList").Items.OfType<ToolCategory>().SelectMany(area => area.Tools).Take(4).ToArray();
+        real.Named<ListBox>("WorkspaceNavigation").SelectedIndex = 1;
+        real.Settle();
+        foreach (var tool in tools) { open.Invoke(real.Window, [tool]); await real.Until(Still, "the tab to be there in full"); }
+        int count = tabs.ItemCount;
+        True(count >= 4, "enough tabs are open: " + count);
+        tabs.ContainerFromIndex(1)!.BringIntoView();
+        real.Settle();
+
+        var closing = tabs.Items[1]!;
+        var faded = new List<double>();
+        var slid = new List<double>();
+        var gone = tabs.ContainerFromIndex(1)!;
+        gone.PropertyChanged += Fade;
+        real.Window.LayoutUpdated += Slide;
+        try
+        {
+            real.Click(gone.GetVisualDescendants().OfType<Button>().Single(button => button.Name == "CheckTabClose"));
+            await real.Until(() => !tabs.Items.Contains(closing), "the closed tab to be gone");
+            await real.Until(() => slid.Count > 0, "the other tabs to slide");
+            await real.Until(Still, "the other tabs to come to rest");
+        }
+        finally { gone.PropertyChanged -= Fade; real.Window.LayoutUpdated -= Slide; }
+        True(faded.Any(opacity => opacity is > 0 and < 1), "the closed tab fades: " + string.Join(", ", faded));
+        Same(count - 1, tabs.ItemCount, "the tabs that are left");
+
+        AnimationSwitch.On = false;
+        while (tabs.ItemCount > 1) real.Click(tabs.ContainerFromIndex(1)!.GetVisualDescendants().OfType<Button>().Single(button => button.Name == "CheckTabClose"));
+        Same(1, tabs.ItemCount, "with animations off a tab is gone at once");
+
+        bool Still() => Enumerable.Range(0, tabs.ItemCount).All(index => tabs.ContainerFromIndex(index) is { Opacity: 1 } tab && Shift(tab) == 0);
+        static double Shift(Visual tab) => tab.RenderTransform?.Value.M31 ?? 0;
+        void Fade(object? sender, AvaloniaPropertyChangedEventArgs e) { if (e.Property == Visual.OpacityProperty && tabs.Items.Contains(closing)) faded.Add(gone.Opacity); }
+        void Slide(object? sender, EventArgs e)
+        {
+            if (tabs.Items.Contains(closing)) return;
+            foreach (int index in Enumerable.Range(0, tabs.ItemCount)) if (tabs.ContainerFromIndex(index) is { } tab && Shift(tab) != 0) slid.Add(Shift(tab));
+        }
     }
 
     // ---- Saving ----
