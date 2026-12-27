@@ -183,7 +183,10 @@
                   <Button x:Name="CheckTabClose" DockPanel.Dock="Right" Style="{StaticResource CheckTabCloseButton}" Click="OnCheckTabClose"
                           ToolTip="{DynamicResource Str_Content_Close}" AutomationProperties.Name="{Binding CloseName}"/>
                   <!-- Over the open tab's marker stroke, which begins a little before the name. -->
-                  <a11y:Glyph x:Name="TabIcon" Panel.ZIndex="1" DockPanel.Dock="Left" Text="{Binding Icon}" FontFamily="Segoe MDL2 Assets" FontSize="14" Foreground="{Binding Foreground, ElementName=TabTitle}" Margin="{DynamicResource TabIconMargin}" VerticalAlignment="Center" IsHitTestVisible="False"/>
+                  <Grid Panel.ZIndex="1" DockPanel.Dock="Left" Margin="{DynamicResource TabIconMargin}" VerticalAlignment="Center" IsHitTestVisible="False" TextElement.Foreground="{Binding Foreground, ElementName=TabTitle}">
+                    <a11y:Glyph x:Name="TabIcon" Text="{Binding Icon}" Opacity="{Binding Icon, Converter={x:Static icons:AreaPicture.Instance}}" FontFamily="Segoe MDL2 Assets" FontSize="14" Foreground="{Binding Foreground, ElementName=TabTitle}" VerticalAlignment="Center"/>
+                    <ContentPresenter Content="{Binding Icon, Converter={x:Static icons:AreaPicture.Instance}, ConverterParameter=14}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                  </Grid>
                   <Grid>
                     <theme:MarkerBack x:Name="TabMark" Words="{Binding Title}" Margin="-7,-3,-2,-3" Visibility="Collapsed"/>
                     <!-- A title too long for its tab fades out, and scrolls to its end under the pointer. -->
@@ -291,7 +294,10 @@
                 <!-- The status dot sits at the row's right edge; in the icon-only sidebar that edge is the icon's corner, so it reads as a badge. -->
                 <Grid>
                   <DockPanel x:Name="CategoryLabel" VerticalAlignment="Center">
-                    <a11y:Glyph x:Name="CategoryIcon" DockPanel.Dock="Left" Text="{Binding Icon}" FontFamily="Segoe MDL2 Assets" FontSize="16" Width="18" Margin="{DynamicResource SidebarIconGap}" VerticalAlignment="Center" TextAlignment="Center" IsHitTestVisible="False"/>
+                    <Grid DockPanel.Dock="Left" Margin="{DynamicResource SidebarIconGap}" VerticalAlignment="Center" IsHitTestVisible="False">
+                      <a11y:Glyph x:Name="CategoryIcon" Text="{Binding Icon}" Opacity="{Binding Icon, Converter={x:Static icons:AreaPicture.Instance}}" FontFamily="Segoe MDL2 Assets" FontSize="16" Width="18" VerticalAlignment="Center" TextAlignment="Center"/>
+                      <ContentPresenter Content="{Binding Icon, Converter={x:Static icons:AreaPicture.Instance}, ConverterParameter=16}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Grid>
                     <Grid Margin="0,0,14,0" HorizontalAlignment="Left" VerticalAlignment="Center" Visibility="{DynamicResource SidebarLabelVisibility}">
                       <theme:MarkerBack Style="{StaticResource SideTabMark}" Words="{Binding Title}"/>
                       <TextBlock x:Name="CategoryText" Text="{Binding Title}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>

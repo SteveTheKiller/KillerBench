@@ -132,8 +132,10 @@ internal static class CategoryNavigationChecks
         Rect stripBounds = BoundsIn(strip, window);
         Rect toolBounds = BoundsIn(tools, window);
         double scale = ((FrameworkElement)window.FindName("ScaleHost")).LayoutTransform is ScaleTransform zoom ? zoom.ScaleX : 1;
-        Require(Math.Abs(stripBounds.Right - toolBounds.Left - scale) < .6,
-            $"The sidebar's tabs cover the page's 1px left line, so the open tab joins its page. Sidebar {stripBounds}, page {toolBounds}");
+        // 98SE's page has two lines at its edge.
+        int lines = ThemeManager.Current == Theme.SE98 ? 2 : 1;
+        Require(Math.Abs(stripBounds.Right - toolBounds.Left - lines * scale) < .6,
+            $"The sidebar's tabs cover the page's left edge, {lines} px, so the open tab joins its page. Sidebar {stripBounds}, page {toolBounds}");
         Require(stripBounds.Top <= toolBounds.Top + 1 && stripBounds.Bottom >= toolBounds.Bottom - 1,
             $"The sidebar runs down the left of the tool pane, at least as tall as it. Sidebar {stripBounds}, page {toolBounds}");
     }

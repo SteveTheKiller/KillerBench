@@ -308,7 +308,12 @@ internal static class TitleTabsChecks
         Expect(icon.IsVisible && icon.Text.Length == 1 && icon.ActualWidth > 8, $"{which}{name.Text} has a glyph.");
         if (Glyphs.TryGetValue(name.Text, out var glyph)) Same(which + name.Text + "'s glyph", ((int)glyph[0]).ToString("X4"), ((int)icon.Text[0]).ToString("X4"));
         Same(which + "the glyph's color", ((SolidColorBrush)name.Foreground).Color.ToString(), ((SolidColorBrush)icon.Foreground).Color.ToString());
-        Expect(Panel.GetZIndex(icon) > 0, which + "the glyph stands over Light's marker stroke, which reaches out before the name.");
+        // Privacy's crossed-out eye is drawn, because Windows 10's icon font may not have it.
+        var drawn = parts.OfType<KillerFamily.Controls.DrawnIcon>().ToArray();
+        Same(which + name.Text + "'s drawn picture", name.Text == "Privacy" ? "1, 14 wide, the glyph is hidden" : "0, 0 wide, the glyph shows",
+            $"{drawn.Length}, {drawn.Sum(picture => picture.ActualWidth):0} wide, the glyph {(icon.Opacity == 0 ? "is hidden" : "shows")}");
+        foreach (var picture in drawn) Same(which + "the picture's color", ((SolidColorBrush)name.Foreground).Color.ToString(), ((SolidColorBrush)picture.BorderBrush).Color.ToString());
+        Expect(Panel.GetZIndex((UIElement)icon.Parent) > 0, which + "the glyph stands over Light's marker stroke, which reaches out before the name.");
         double end = icon.TranslatePoint(new Point(icon.ActualWidth, 0), tab).X, start = name.TranslatePoint(new Point(0, 0), tab).X;
         Expect(end <= start + 0.5, $"{which}the glyph stands before the name. It ends at {end:0.#}, the name starts at {start:0.#}.");
     }
