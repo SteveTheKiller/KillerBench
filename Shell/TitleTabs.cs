@@ -136,7 +136,9 @@ public partial class MainWindow
         if (CheckTabMore.Visibility != menu) CheckTabMore.Visibility = menu;
 
         // Whoever scrolls the row leaves it there. When the row, its tabs or the open one change, the open one comes back whole.
-        (object? Open, int At, int Count, double Row, double Tab) shown = (CheckTabs.SelectedItem, CheckTabs.SelectedIndex, count, Math.Round(CheckTabs.ActualWidth), title ? Math.Round(width) : 0);
+        // The tab's width is the one it was laid out with: another display scaling rounds it differently, and nine tabs make that five pixels.
+        double laid = title && CheckTabs.ItemContainerGenerator.ContainerFromIndex(CheckTabs.SelectedIndex) is ListBoxItem opened ? Math.Round(opened.ActualWidth, 1) : 0;
+        (object? Open, int At, int Count, double Row, double Tab) shown = (CheckTabs.SelectedItem, CheckTabs.SelectedIndex, count, Math.Round(CheckTabs.ActualWidth), laid);
         if (shown == tabsShown || CheckTabs.ActualWidth <= 0) return;
         tabsShown = shown;
         Dispatcher.BeginInvoke(new Action(ShowOpenTab), System.Windows.Threading.DispatcherPriority.Loaded);
