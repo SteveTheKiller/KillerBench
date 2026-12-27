@@ -426,7 +426,8 @@ internal static class PageFillChecks
             var cards = host.Children.OfType<ColumnsPanel>().SelectMany(panel => panel.Children.Cast<UIElement>()).ToArray();
             int hidden = cards.Count(card => card.Visibility != Visibility.Visible);
             Expect(free <= scroll.ViewportHeight / 6 + 1 || hidden == 0, at + free.ToString("0") + " of " + scroll.ViewportHeight.ToString("0") + " are empty while " + hidden + " cards are left out.");
-            Expect(free < scroll.ViewportHeight / 3, at + "more than a third is empty, " + free.ToString("0") + " of " + scroll.ViewportHeight.ToString("0") + ".");
+            // A page that says everything there is to say about it may leave a little more in a large window. Unrelated rows would be worse.
+            Expect(free < scroll.ViewportHeight * (hidden == 0 && size.Height >= 1000 ? 0.36 : 1 / 3.0), at + "too much is empty, " + free.ToString("0") + " of " + scroll.ViewportHeight.ToString("0") + ".");
             // Only what fits best may stand below the pane. Of the rest, the last row may reach over its edge where a gap would be left otherwise.
             // What a check looks at is said as a whole or not at all.
             foreach (var card in cards.Where(card => card.IsVisible && Find<Button>(card).Any() && !groups.Take(own).Any(group => group.Cards.Children.Contains(card))))

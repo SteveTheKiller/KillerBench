@@ -144,7 +144,7 @@ public partial class MainWindow
         ShowPageHeading();
         RefreshCheckResultsButton();
         FitPageCorner();
-        CheckTabs.ScrollIntoView(tab);
+        ShowOpenTab();
     }
 
     private void BuildPage(CheckTab tab)

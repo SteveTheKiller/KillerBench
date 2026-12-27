@@ -111,7 +111,9 @@ internal static class WheelScrollChecks
         var report = (StackPanel)window.FindName("ReportContent");
         report.Children.OfType<Button>().Single().RaiseEvent(new RoutedEventArgs(Button.ClickEvent));   // Show details, for a longer page
         Settle(window);
-        Page(window, "the results table", (ScrollViewer)report.Parent, report);
+        DependencyObject around = report;
+        while (around is not ScrollViewer) around = VisualTreeHelper.GetParent(around) ?? throw new InvalidOperationException("The report doesn't scroll.");
+        Page(window, "the results table", (ScrollViewer)around, report);
     }
 
     // The row of tabs scrolls sideways under the wheel, half a pixel for each unit the wheel reports.

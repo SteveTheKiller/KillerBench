@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media;
 using KillerBench.Services;
 
 namespace KillerBench.Shell;
@@ -81,18 +82,29 @@ public partial class MainWindow
         double panel = TryFindResource("PanelCornerRadius") is CornerRadius corner ? corner.TopLeft : 6;
         double top = panel > 0 ? Math.Max(panel, 8) : 0;
         Resources["CheckTabCornerRadius"] = new CornerRadius(top, top, 0, 0);
+        // Windows 98's title bar is a color of its own, which the names of the other tabs can't be read on. There every tab is
+        // the window's plain gray and stands side by side with the next, one step lower than the open one.
+        bool classic = ThemeManager.Current == Services.Theme.SE98;
+        Resources["CheckTabRestBrush"] = classic && TryFindResource("BackgroundBrush") is Brush rest ? rest : Brushes.Transparent;
+        Resources["CheckTabGap"] = new Thickness(0, 0, classic ? 0 : 2, 0);
+        Resources["CheckTabLine"] = classic ? new Thickness() : new Thickness(1, 1, 1, 0);
+        Resources["CheckTabRestMargin"] = classic ? new Thickness(0, 1, 0, 1) : new Thickness();
+        Resources["CheckTabOpenBevel"] = new Thickness(0, 0, 0, 1);
+        CheckTabs.SetResourceReference(ForegroundProperty, classic ? "TextBrush" : "MutedTextBrush");
+        SizeTitleTabs();
         FitPageCorner();
     }
 
     /// <summary>The page squares its top-left corner while a tab runs straight into it there: the first check tab
-    /// above it, at the page's left edge, or the sidebar's Home tab beside it.</summary>
+    /// above it, when it starts at the page's left edge, or the sidebar's Home tab beside it.</summary>
     private void FitPageCorner()
     {
         if (ToolCard is null || TerminalPanel is null || OverviewPage is null || CheckTabs is null) return;
         double panel = TryFindResource("PanelCornerRadius") is CornerRadius corner ? corner.TopLeft : 6;
         bool scrolled = CheckTabs.Template?.FindName("CheckTabScroll", CheckTabs) is ScrollViewer { HorizontalOffset: > 0.5 };
-        bool joined = CheckTabs.Visibility == Visibility.Visible ? CheckTabs.SelectedIndex == 0 && !scrolled
+        bool joined = CheckTabs.Visibility == Visibility.Visible ? CheckTabs.SelectedIndex == 0 && !scrolled && tabsOverPageCorner
             : Controls.SideTabFace.GetIsOpen(SidebarHome);
+        PageShade.Corners = new CornerRadius(joined ? 0 : panel, panel, panel, panel);
         foreach (var page in new[] { ToolCard, TerminalPanel, OverviewPage })
         {
             if (joined)

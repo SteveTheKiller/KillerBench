@@ -54,6 +54,7 @@ namespace KillerBench.Controls
 
         private readonly Border _divider, _line;
         private readonly Grid _shade = new(), _face = new(), _topEar, _bottomEar, _retroTab, _retroFoot;
+        private readonly PaneShade _caster = new() { Margin = new Thickness(0, 0, -24, 0) };
         private readonly List<Border> _rounded = [];
         private readonly Border[] _joints = [PageInk(), Grain()];
         private readonly Border _retroFace;
@@ -67,13 +68,10 @@ namespace KillerBench.Controls
             _divider.SetResourceReference(Border.BackgroundProperty, "PaneBorderBrush");
             Children.Add(_divider);
 
-            // The open tab's shadow, the one its page casts. It falls below the tab and to its left. The clip keeps it
-            // off the tab above and off the page, which the tab is one sheet with, so its right end lies beyond that.
-            var caster = new Border { Margin = new Thickness(0, 0, -24, 0) };
-            caster.SetResourceReference(Border.BackgroundProperty, "ContentPaneBrush");
-            caster.SetResourceReference(EffectProperty, "PaneShadowEffect");
-            _shade.Children.Add(caster);
-            _shade.SizeChanged += (_, e) => _shade.Clip = new RectangleGeometry(new Rect(-24, 0, System.Math.Max(0, e.NewSize.Width + 23), e.NewSize.Height + 24));
+            // The open tab's shadow, the one its page casts: above the tab, below it and to its left. The clip keeps it off
+            // the page, which the tab is one sheet with.
+            _shade.Children.Add(_caster);
+            _shade.SizeChanged += (_, _) => ClipShade();
             Children.Add(_shade);
 
             // The open tab's face: the page's ink and grain, then its outline over them.
@@ -91,7 +89,6 @@ namespace KillerBench.Controls
                 _face.Children.Add(joint);
             }
             Children.Add(_face);
-            _rounded.Add(caster);
 
             // The curves above and below, from the tab's outline into the page's left line. Each box is the corner
             // beside the tab, with the page's face inside the curve.
@@ -147,12 +144,25 @@ namespace KillerBench.Controls
 
         private static void OnChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) => (d as SideTabFace)?.Refresh();
 
+        // Level with the page's top, the tab's shadow fades out over the page's corner as the page's own fades in, and the
+        // two make one even edge above both. Further down there is only the page's side, which the tab's shadow runs up to.
+        private void ClipShade()
+        {
+            bool atTop = GetAtTop(this);
+            _caster.Margin = new Thickness(0, 0, atTop ? 1 : -24, 0);
+            double width = System.Math.Max(0, _shade.ActualWidth - 1), height = _shade.ActualHeight;
+            var beside = new RectangleGeometry(new Rect(-24, -24, width + 24, height + 48));
+            _shade.Clip = !atTop ? beside : new GeometryGroup { FillRule = FillRule.Nonzero, Children = { beside, new RectangleGeometry(new Rect(-24, -24, width + 48, 24)) } };
+        }
+
         private void Refresh()
         {
             if (_line is null) return;   // a value arrived while the parts were still being built
             bool open = GetIsOpen(this), atTop = GetAtTop(this), retro = GetValue(RetroProperty) is Visibility.Visible;
             double corner = GetValue(TopTabCornerProperty) is CornerRadius radius ? radius.TopLeft : 0;
             foreach (var layer in _rounded) layer.CornerRadius = new CornerRadius(corner, 0, 0, corner);
+            _caster.Corners = new CornerRadius(corner, 0, 0, corner);
+            ClipShade();
             // Five units up and down is where a curve has left the page's line.
             foreach (var joint in _joints) joint.Margin = new Thickness(0, atTop ? 1 : -5, -1, -5);
 
@@ -161,7 +171,7 @@ namespace KillerBench.Controls
             Show(_face, open && !retro);
             // The Windows 98 tab spreads over its neighbors. The others stay in order, so the shadow of the open one
             // lies under the icon and title of the tab below it.
-            if (TemplatedParent is UIElement host) Panel.SetZIndex(host, open && retro ? 1 : 0);
+            Stand();
             Show(_topEar, open && !retro && !atTop);
             Show(_bottomEar, open && !retro);
             // No line for the focus: a click gives the tab the focus too, and the keyboard has the focus ring.
@@ -175,6 +185,15 @@ namespace KillerBench.Controls
             _retroTab.Margin = !open ? new Thickness(3, 0, 2, 0) : new Thickness(1, atTop ? 0 : -2, 0, -1);
             _retroInner.Margin = new Thickness(2, 0, open ? 1 : 0, 1);
             _retroOuter.Margin = new Thickness(2, 0, open ? 2 : 0, 0);
+        }
+
+        // A new theme goes through a list's rows in the order they are drawn in. Changing that order meanwhile makes it skip
+        // the row after the open one, which then keeps the old theme's colors. So the order changes once that is over.
+        private void Stand()
+        {
+            if (TemplatedParent is not UIElement host || Panel.GetZIndex(host) == Over()) return;
+            Dispatcher.BeginInvoke(new System.Action(() => Panel.SetZIndex(host, Over())), System.Windows.Threading.DispatcherPriority.Loaded);
+            int Over() => GetIsOpen(this) && GetValue(RetroProperty) is Visibility.Visible ? 1 : 0;
         }
 
         private static void Show(UIElement part, bool shown) => part.Visibility = shown ? Visibility.Visible : Visibility.Collapsed;

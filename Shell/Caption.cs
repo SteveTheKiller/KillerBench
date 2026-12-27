@@ -16,6 +16,7 @@ public partial class MainWindow
         CaptionButtons.SizeChanged += (_, _) => ReflowCaption();
         Loaded += (_, _) => ReflowCaption();
         ThemeManager.ThemeChanged += ReflowCaption;
+        InitializeTitleTabs();
         Closed += (_, _) => ThemeManager.ThemeChanged -= ReflowCaption;
         ReflowCaption();
     }
@@ -28,8 +29,9 @@ public partial class MainWindow
         double hint = Math.Ceiling(TitleSearchHint.DesiredSize.Width) + 2,
             room = ActualWidth - RootGrid.Margin.Left - RootGrid.Margin.Right - LogoBar.ActualWidth - CaptionButtons.ActualWidth - 76;
         TitleSearchHint.InvalidateMeasure();
-        TitleSearchHost.Width = Math.Max(Math.Clamp(ActualWidth * .21, 150, 240), Math.Min(hint, room));
-        double budget = Math.Max(184, room - TitleSearchHost.Width);
+        searchWidth = Math.Max(Math.Clamp(ActualWidth * .21, 150, 240), Math.Min(hint, room));
+        FitTitleTabs();
+        double budget = Math.Max(184, room - searchWidth);
         WorkspaceNavigation.MaxWidth = budget;
         RestoreToolbarCaptions();
         CompactWorkspaceToolbarButtons();

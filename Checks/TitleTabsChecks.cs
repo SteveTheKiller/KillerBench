@@ -1,0 +1,126 @@
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using KillerBench.Engine.Workflows;
+using KillerBench.Services;
+using KillerBench.Shell;
+using static BenchWindow;
+
+/// <summary>The tabs stand in the title bar, between the app's name and the search box, and the open one runs into its page.</summary>
+internal static class TitleTabsChecks
+{
+    internal static int Run()
+    {
+        using var desk = new FakeDesk { Elevated = true };
+        return BenchWindow.Run(desk, window =>
+        {
+            double home = Place(window, Named<FrameworkElement>(window, "OverviewPage")).Top;
+            Named<ListBox>(window, "WorkspaceNavigation").SelectedIndex = 1;
+            Pump(200);
+            foreach (var theme in new[] { Theme.Dark, Theme.Light, Theme.SE98 })
+            {
+                ThemeManager.Apply(theme);
+                Pump(300);
+                Stands(window, theme.ToString());
+                if (theme == Theme.Dark) Same(theme + ": the page starts where Home's does", home.ToString("0.#"), Page(window).Top.ToString("0.#"));
+            }
+            ThemeManager.Apply(Theme.Dark);
+            // The empty part of the title bar still moves the window, so it isn't the tabs'.
+            var bar = Place(window, Named<FrameworkElement>(window, "CaptionBar"));
+            var search = Named<FrameworkElement>(window, "TitleSearchHost");
+            var tabs = Named<ListBox>(window, "CheckTabs");
+            double free = (Place(window, Tab(tabs, 0)).Right + Place(window, search).Left) / 2;
+            Expect(window.InputHitTest(new Point(free, bar.Top + bar.Height / 2)) is DependencyObject hit && !Inside(hit, tabs), "The empty part of the title bar isn't the tabs'.");
+
+            double full = search.ActualWidth;
+            foreach (var kind in new[] { WorkflowKind.WindowsUpdate, WorkflowKind.Network, WorkflowKind.Printing }) { Invoke(window, "OpenCheck", kind); Pump(150); }
+            Stands(window, "Four tabs");
+            Expect(Place(window, Tab(tabs, 3)).Right <= Place(window, search).Left, "Four tabs fit beside the search box.");
+            ThemeManager.Apply(Theme.SE98);
+            foreach (int open in new[] { 0, 1, 3 }) { tabs.SelectedIndex = open; Pump(300); Classic(window, tabs, open); }
+            ThemeManager.Apply(Theme.Dark);
+            Pump(300);
+
+            foreach (var kind in new[] { WorkflowKind.BitLocker, WorkflowKind.Services, WorkflowKind.Privacy, WorkflowKind.DeviceProblems }) { Invoke(window, "OpenCheck", kind); Pump(150); }
+            Expect(search.ActualWidth < full && search.ActualWidth >= 30, $"The search box makes room for many tabs and keeps its icon. It went from {full:0} to {search.ActualWidth:0}.");
+            Stands(window, "Eight tabs");
+            var last = Place(window, Tab(tabs, 7));
+            Expect(last.Right <= Place(window, tabs).Right - 11.5, $"The tab at the end of the row has room for its shadow. It ends at {last.Right:0}, the row at {Place(window, tabs).Right:0}.");
+            Expect(last.Right <= Place(window, search).Left + 0.5,$"The tab that was opened last is scrolled into view. It ends at {last.Right:0}, and the search box starts at {Place(window, search).Left:0}.");
+            Named<TextBox>(window, "TitleSearchBox").Focus();
+            Pump(200);
+            Expect(search.ActualWidth >= full - 1, "The search box is as wide as before while somebody types in it.");
+            tabs.Focus();
+
+            foreach (double scale in new[] { 0.8, 1.5, 2.5 })
+            {
+                Invoke(window, "SetAppScale", scale);
+                Pump(300);
+                Stands(window, $"At {scale:P0}");
+                Rect open = Place(window, Tab(tabs, 7)), row = Place(window, tabs);
+                Expect(open.Left >= row.Left - 1 && open.Right <= row.Right + 2 * scale + 1, $"At {scale:P0} the open tab is still whole. It goes from {open.Left:0} to {open.Right:0}, the row from {row.Left:0} to {row.Right:0}.");
+            }
+            Invoke(window, "SetAppScale", 1.0);
+            window.FlowDirection = FlowDirection.RightToLeft;
+            Pump(300);
+            Stands(window, "From the right");
+        }, "the tabs stand in the title bar beside the app's name, the open one runs into its page, the search box makes room for them, and the empty part still moves the window.");
+    }
+
+    // Windows 98's tabs: plain gray, side by side, one piece with the raised edge over the page, with a little of the title bar above them.
+    private static void Classic(MainWindow window, ListBox tabs, int open)
+    {
+        var picture = new System.Windows.Media.Imaging.RenderTargetBitmap((int)window.ActualWidth, (int)window.ActualHeight, 96, 96, PixelFormats.Pbgra32);
+        picture.Render(window);
+        var pixels = new byte[picture.PixelWidth * picture.PixelHeight * 4];
+        picture.CopyPixels(pixels, picture.PixelWidth * 4, 0);
+        string At(double x, double y) { int at = ((int)y * picture.PixelWidth + (int)x) * 4; return $"{pixels[at + 2]:x2}{pixels[at + 1]:x2}{pixels[at]:x2}"; }
+
+        string when = $"98SE with tab {open + 1} open";
+        double bar = Math.Round(Place(window, Named<FrameworkElement>(window, "CaptionBar")).Top), under = Math.Round(Place(window, Named<FrameworkElement>(window, "CaptionBar")).Bottom), page = Math.Round(Page(window).Top);
+        for (int index = 0; index < tabs.Items.Count; index++)
+        {
+            var place = Place(window, Tab(tabs, index));
+            double x = Math.Round(place.Left) + 6;
+            string[] column = [.. Enumerable.Range((int)bar, (int)(page - bar) + 1).Select(y => At(x, y))];
+            bool isOpen = index == open;
+            string where = $"{when}, tab {index + 1}: from the title bar's top down to the page it is {string.Join(" ", column)}";
+            string free = At(Place(window, Tab(tabs, tabs.Items.Count - 1)).Right + 10, bar);
+            Expect(column[0] != "ffffff" && column[0] != "c0c0c0" && column[0] != "808080", where + ". A little of the title bar shows above it.");
+            Expect(column[isOpen ? 1 : 2] == "ffffff", where + $". It starts {(isOpen ? 1 : 2)} below the bar's top, with a light edge.");
+            Expect(column[(isOpen ? 2 : 3)..^1].All(color => color == (isOpen ? "ffffff" : "c0c0c0")), where + ". It is one plain color down to the page.");
+            Expect(column[^1] == (isOpen ? "ffffff" : "808080"), where + $". {(isOpen ? "It runs into the page" : "The page's line runs under it")}.");
+        }
+        // Side by side there is no gap with the title bar's color in it, and beyond the last one the raised edge has its light line.
+        double first = Math.Round(Place(window, Tab(tabs, 0)).Left), last = Math.Round(Place(window, Tab(tabs, tabs.Items.Count - 1)).Right) + 2;
+        string[] row = [.. Enumerable.Range((int)first, (int)(last - first)).Select(x => At(x, bar + 9))];
+        int gap = Array.FindIndex(row, color => Convert.ToInt32(color[2..4], 16) > Convert.ToInt32(color[..2], 16) + 40);
+        Expect(gap < 0 || gap >= row.Length - 2, $"{when}: the tabs stand side by side. The title bar shows {gap} from the first one's left side.");
+        Expect(At(last + 20, under) == "ffffff" && At(last + 20, under + 1) == "c0c0c0", $"{when}: the edge the tabs grow out of is raised beside them. It is {At(last + 20, under)}, {At(last + 20, under + 1)}.");
+    }
+
+    // In the title bar, clear of the name and the search box, and the open tab reaches the page's top line.
+    private static void Stands(MainWindow window, string when)
+    {
+        var bar = Place(window, Named<FrameworkElement>(window, "CaptionBar"));
+        var strip = Named<ListBox>(window, "CheckTabs");
+        var tabs = Place(window, strip);
+        Rect logo = Place(window, Named<FrameworkElement>(window, "LogoBar")), search = Place(window, Named<FrameworkElement>(window, "TitleSearchHost")), page = Page(window);
+        bool mirrored = window.FlowDirection == FlowDirection.RightToLeft;
+        // Below 100% the row is lower than the title bar and stands at its foot.
+        Expect(tabs.Top >= bar.Top && tabs.Top < bar.Top + bar.Height / 2, $"{when}: the tabs stand in the title bar. They start at {tabs.Top:0.#}, the title bar goes from {bar.Top:0.#} to {bar.Bottom:0.#}.");
+        Expect(tabs.Bottom >= page.Top && tabs.Bottom <= page.Top + 3, $"{when}: the open tab reaches its page. The tabs end at {tabs.Bottom:0.#}, the page starts at {page.Top:0.#}.");
+        Expect(mirrored ? tabs.Right <= logo.Left && tabs.Left >= search.Right : tabs.Left >= logo.Right && tabs.Right <= search.Left,
+            $"{when}: the tabs stand between the name and the search box. The name {logo.Left:0} to {logo.Right:0}, the tabs {tabs.Left:0} to {tabs.Right:0}, the search box {search.Left:0} to {search.Right:0}.");
+        Expect(strip.ActualWidth > 40, when + ": there is room for a tab.");
+    }
+
+    private static Rect Page(MainWindow window) => new[] { "ToolCard", "TerminalPanel" }.Select(name => Named<FrameworkElement>(window, name)).Where(page => page.IsVisible).Select(page => Place(window, page)).First();
+    private static FrameworkElement Tab(ListBox tabs, int index) => tabs.ItemContainerGenerator.ContainerFromIndex(index) as FrameworkElement ?? throw new InvalidOperationException("There is no tab " + index + ".");
+    private static bool Inside(DependencyObject? part, DependencyObject whole)
+    {
+        for (; part is Visual; part = VisualTreeHelper.GetParent(part)) if (ReferenceEquals(part, whole)) return true;
+        return false;
+    }
+    private static Rect Place(MainWindow window, FrameworkElement part) => part.TransformToAncestor(window).TransformBounds(new Rect(part.RenderSize));
+}

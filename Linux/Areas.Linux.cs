@@ -139,7 +139,11 @@ public partial class MainWindow
             ShowPartState(ToolCategories[e.Index]);
         };
         foreach (var area in ToolCategories) area.PropertyChanged += (_, _) => ShowPartState(area);
-        CheckTabs.ContainerPrepared += (_, e) => ShowTabState(e.Container);
+        CheckTabs.ContainerPrepared += (_, e) =>
+        {
+            e.Container.ClipToBounds = false;  // the open tab's shadow reaches over its edge
+            ShowTabState(e.Container);
+        };
         SystemAreas.PreviewMouseLeftButtonDown += OnMachinePartDown;
         SystemAreas.ItemsSource = ToolCategories;
         SystemAreas.SelectedIndex = 0;
@@ -267,7 +271,7 @@ public partial class MainWindow
         if (idle && !(tab.ShowingReport && OpenTabReport(tab))) SetOutputOpen(false);
         RefreshCheckResultsButton();
         FitPageCorner();
-        CheckTabs.ScrollIntoView(tab);
+        ShowOpenTab();
     }
 
     // The area tab only lists checks, so it has nothing to start. Stop stays up there while a run is on.
