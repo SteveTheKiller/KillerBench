@@ -12,8 +12,10 @@ public partial class MainWindow
 {
     // The least that is left beside the last tab to move the window by.
     private const double TitleTabsGrip = 24;
-    // Over the open tab, at the window's edge. In 98SE a line of the title bar's color shows there.
-    private static double TitleTabsAbove => ThemeManager.Current == Services.Theme.SE98 ? 1 : 2;
+    // Over the open tab, at the window's edge.
+    private const double TitleTabsAbove = 2;
+    // Windows 98's title bar holds the name, the search box and the buttons only. There the tabs have a row of their own above the page.
+    private static bool TabsInTitleBar => ThemeManager.Current != Services.Theme.SE98;
     // How high the scaled window has to be, in its own units, before a tab grows past 100%.
     private const double TitleTabsRoom = 320;
     private const double SearchIconWidth = 30;
@@ -31,16 +33,41 @@ public partial class MainWindow
         CheckTabs.MouseLeave += (_, _) => FitTitleTabs();
     }
 
-    /// <summary>A tab fills the title bar and runs down to its page. Windows 98's bar is lower than the others, and so are its tabs.</summary>
+    /// <summary>Puts the tabs into the title bar, which a tab fills down to its page, or into their row above the page.</summary>
     private void SizeTitleTabs()
     {
-        Resources["CheckTabHeight"] = (TryFindResource("TitleBarHeight") is double bar ? bar : 29) + ScaleHost.Margin.Top + 1 - TitleTabsAbove;
+        bool title = TabsInTitleBar;
+        Panel home = title ? CaptionBar : CheckTabRow;
+        if (CheckTabHost.Parent is Panel now && now != home)
+        {
+            now.Children.Remove(CheckTabHost);
+            home.Children.Insert(title ? home.Children.IndexOf(TitleSearchHost) : 0, CheckTabHost);
+        }
+        CheckTabHost.HorizontalAlignment = title ? HorizontalAlignment.Left : HorizontalAlignment.Stretch;
+        CheckTabs.Margin = title ? new Thickness(-Controls.TabShade.Reach, 0, -Controls.TabShade.Reach, 0) : new Thickness();
+        Resources["CheckTabRowEnds"] = title ? new Thickness(Controls.TabShade.Reach, 0, Controls.TabShade.Reach, 0) : new Thickness();
+        Resources["CheckTabMarkMargin"] = title ? new Thickness(-7, 0, -2, 0) : new Thickness(-7, 2, -2, 2);
+        Resources["CheckTabHeight"] = title ? (TryFindResource("TitleBarHeight") is double bar ? bar : 29) + ScaleHost.Margin.Top + 1 - TitleTabsAbove : 32.0;
         FitTitleTabs();
+    }
+
+    // In their own row the tabs scale with the page, and the title bar and the search box keep their size.
+    private void FitTabRow()
+    {
+        if (CaptionBar.MinHeight > 0) CaptionBar.MinHeight = 0;
+        if (CheckTabHost.LayoutTransform is ScaleTransform { ScaleX: not 1 }) CheckTabHost.LayoutTransform = new ScaleTransform(1, 1);
+        if (CheckTabHost.Margin != new Thickness()) CheckTabHost.Margin = new Thickness();
+        if (Math.Abs(TitleSearchHost.Width - searchWidth) > 0.01) TitleSearchHost.Width = searchWidth;
+        TitleSearchHint.Opacity = 1;
+        if (tabsOverPageCorner) return;
+        tabsOverPageCorner = true;
+        FitPageCorner();
     }
 
     private void FitTitleTabs()
     {
         if (LeftPanel is null || CheckTabHost is null || !titleSearchReady || CaptionBar.ActualWidth <= 0) return;
+        if (!TabsInTitleBar) { FitTabRow(); return; }
         double tab = TryFindResource("CheckTabHeight") is double height ? height : 32;
         // Down to the page and over its top line, which scales with it.
         double reach = ScaleHost.Margin.Top + appScale;
@@ -59,13 +86,6 @@ public partial class MainWindow
         if (Math.Abs(CheckTabHost.Margin.Left - left) > 0.1 || Math.Abs(CheckTabHost.Margin.Bottom + reach) > 0.1)
             CheckTabHost.Margin = new Thickness(left, 0, TitleTabsGrip, -reach);
         if (tabsOverPageCorner != over) { tabsOverPageCorner = over; FitPageCorner(); }
-
-        // In 98SE a closed tab's edges end where the raised edge over the page begins, and that edge has its light line beside the tabs.
-        var bevel = new Thickness(0, 1, 0, ScaleHost.Margin.Top / scale + 1);
-        if (Resources["CheckTabRestBevel"] is not Thickness edge || edge != bevel) Resources["CheckTabRestBevel"] = bevel;
-        bool rail = ThemeManager.Current == Services.Theme.SE98 && CheckTabs.Visibility == Visibility.Visible;
-        if (rail != (TabRail.Visibility == Visibility.Visible)) TabRail.Visibility = rail ? Visibility.Visible : Visibility.Collapsed;
-        if (Math.Abs(TabRail.Margin.Left - page) > 0.1) TabRail.Margin = new Thickness(page, 0, ScaleHost.Margin.Right, 0);
 
         double tabs = CheckTabs.Visibility == Visibility.Visible
             ? checkTabs.Sum(open => (CheckTabs.ItemContainerGenerator.ContainerFromItem(open) as FrameworkElement)?.DesiredSize.Width ?? 0) * scale : 0;
@@ -90,6 +110,7 @@ public partial class MainWindow
     {
         if (CheckTabs.SelectedItem is not { } open) return;
         CheckTabs.ScrollIntoView(open);
+        if (!TabsInTitleBar) return;
         Dispatcher.BeginInvoke(new Action(() =>
         {
             if (!ReferenceEquals(CheckTabs.SelectedItem, open) || CheckTabs.Template?.FindName("CheckTabScroll", CheckTabs) is not ScrollViewer row

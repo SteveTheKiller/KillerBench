@@ -178,8 +178,11 @@ internal static class FrameChecks
                 real.Settle();
                 string when = $"{theme} at {scaling:P0} with {count} tabs";
                 Rect bar = Place(real, "CaptionBar"), row = Place(real, "CheckTabs"), name = Place(real, "LogoBar"), search = Place(real, "TitleSearchHost"), page = Place(real, "ToolCard");
-                True(row.Top >= bar.Top && row.Top < bar.Center.Y && row.Bottom >= page.Top && row.Bottom < page.Top + 3, $"{when}: the tabs go from the title bar to the page. They stand at {row}, the bar at {bar}, the page at {page}");
-                True(row.Left >= name.Right && row.Right <= search.Left, $"{when}: the tabs stand between the name and the search box. They stand at {row}, the name at {name}, the search box at {search}");
+                // In 98SE the tabs have a row of their own, and the search box keeps its size.
+                bool classic = theme == Theme.SE98;
+                True((classic ? row.Top >= bar.Bottom : row.Top >= bar.Top && row.Top < bar.Center.Y) && row.Bottom >= page.Top && row.Bottom < page.Top + 3, $"{when}: the tabs go from the title bar to the page. They stand at {row}, the bar at {bar}, the page at {page}");
+                if (classic) True(search.Width >= 150, $"{when}: the search box keeps its size. It is {search.Width:0} wide");
+                else True(row.Left >= name.Right && row.Right <= search.Left, $"{when}: the tabs stand between the name and the search box. They stand at {row}, the name at {name}, the search box at {search}");
                 real.Shoot($"title-{count}-{theme}-{scaling * 100:0}");
                 // Straight down from the open tab into its page nothing crosses, least of all the page's own line.
                 var tab = tabs.ContainerFromIndex(tabs.SelectedIndex) ?? throw new Exception("The open tab isn't there.");
@@ -187,24 +190,6 @@ internal static class FrameChecks
                 using var picture = Picture(real);
                 double[] rows = [.. Enumerable.Range(-5, 11).Select(down => Enumerable.Range(0, 5).Average(x => picture.GetPixel((int)(foot.X * scaling) + x, (int)(page.Top * scaling) + down).Green))];
                 True(rows.Max() - rows.Min() < 14, $"{when}: the open tab and its page are one sheet. The rows there: {string.Join(" ", rows.Select(row => row.ToString("0")))}");
-                if (scaling == 1 && theme == Theme.SE98)
-                {
-                    // Windows 98's tabs are plain gray and one piece with the raised edge over the page, with a little of the title bar above.
-                    for (int index = 0; index < count; index++)
-                    {
-                        if (tabs.ContainerFromIndex(index) is not { } one || one.TranslatePoint(new Point(6, 0), real.Window) is not { } at || at.X < row.Left + 12 || at.X > row.Right - 24) continue;
-                        SKColor[] column = [.. Enumerable.Range((int)bar.Top, (int)(page.Top - bar.Top) + 1).Select(y => picture.GetPixel((int)at.X, y))];
-                        bool isOpen = one == tab;
-                        int light = isOpen ? 1 : 2;
-                        string shown = $"{when}, tab {index + 1}: " + string.Join(" ", column.Select(color => color.ToString()));
-                        True(Math.Abs(column[0].Green - column[0].Red) > 20, "a little of the title bar shows above. " + shown);
-                        // The film grain is on in this window, so a color is the plain one give or take that.
-                        static bool Like(SKColor color, int gray) => Math.Abs(color.Green - gray) <= 20 && Math.Abs(color.Green - color.Red) <= 8;
-                        True(Like(column[light], 255), "its top has a light edge. " + shown);
-                        True(column[(light + 1)..^1].All(color => Like(color, isOpen ? 255 : 0xC0)), "it is one plain color down to the page. " + shown);
-                        True(Like(column[^1], isOpen ? 255 : 0x80), "only the open one runs into the page. " + shown);
-                    }
-                }
                 if (scaling != 1 || theme != Theme.Light) continue;
                 // It casts a soft shadow to both sides, compared with the bar a little further out. A neighbor's name could stand there on the left.
                 double Beside(double x) => Enumerable.Range(0, 3 * 11).Average(i => picture.GetPixel((int)x + i % 3, (int)(foot.Y - tab.Bounds.Height) + 10 + i / 3).Green);
