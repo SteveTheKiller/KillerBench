@@ -56,14 +56,6 @@ html[data-theme="light"] .also-wm.light { display: block; }
 @container also (max-width: 366.99px) {
   body img.also-wm { height: 20.9cqi; }
 }
-/* KillerBench's About has no maker card, so the portrait sits beside the contact links. */
-html[data-theme] body.kp-tabbed .content #contact.on { display: grid; grid-template-columns: 240px minmax(0, 1fr); column-gap: 28px; align-items: start; }
-.kp-tabbed #contact > p, .kp-tabbed #contact > .contact-grid { grid-column: 2; }
-html[data-theme] body.kp-tabbed .content #contact .contact-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-@media (max-width: 765px) {
-  html[data-theme] body.kp-tabbed .content #contact.on { display: block; }
-  html[data-theme] body.kp-tabbed .content #contact .contact-grid { grid-template-columns: 1fr; }
-}
 </style>
 <link rel="stylesheet" href="landing-tabs.css?v=11">
 </head>
@@ -144,6 +136,12 @@ html[data-theme] body.kp-tabbed .content #contact .contact-grid { grid-template-
 <p data-i18n="about_sub">KillerBench is a diagnosis, repair and maintenance workbench for Windows and Linux by Steve the Killer, part of the <a href="https://killertools.net">Killer Tools family</a>. The desktop app, Engine and CLI share diagnostic evidence and supported repair workflows.</p>
 </section>
 
+<div class="about-card" id="maker">
+<h2 data-i18n="maker_h">The maker</h2>
+<img class="about-portrait" src="brand/profile.jpg" alt="Steve the Killer" width="240" height="280">
+<p data-i18n="maker_p1">I'm <b>Steve the Killer</b>. I've been fixing computers my whole life, eight of those years as a field technician across several companies and six as a full-stack developer, and now I work on an MSP's internal AI engineering team. KillerBench is the workbench I wanted on every one of those repair jobs.</p>
+</div>
+
 <div class="about-card" id="availability-and-scope"><h2 data-i18n="t1311">Availability and scope</h2>
 <p data-i18n="t1318">KillerBench is available for Windows x64 and Linux x64. <a href="help.html#setup">Download and setup</a> explains the installer, portable edition and CLI requirements. The presence of a tool is not proof that every failure, interruption or Windows configuration has been tested.</p>
 </div>
@@ -168,7 +166,6 @@ html[data-theme] body.kp-tabbed .content #contact .contact-grid { grid-template-
 
 <div class="about-card" id="contact">
 <h2 data-i18n="contact_h">Contact &amp; links</h2>
-<img class="about-portrait" src="brand/profile.jpg" alt="Steve the Killer" width="240" height="280">
 <p data-i18n="contact_p">Find me, file a bug, or just say hi:</p>
 <div class="contact-grid">
 <a href="https://thekiller.net" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm6.9 8h-3a16 16 0 00-1-4.2A8 8 0 0118.9 10zM12 4c.8 0 2 1.7 2.5 4.5h-5C10 5.7 11.2 4 12 4zM4.6 14a8 8 0 010-4h3.2a18 18 0 000 4H4.6zm.5 2h3a16 16 0 001 4.2A8 8 0 015.1 16zM7.8 10H4.6a8 8 0 013.2-4.2 16 16 0 00-1 4.2zM12 20c-.8 0-2-1.7-2.5-4.5h5C14 18.3 12.8 20 12 20zm.5-6.5h-1A16 16 0 0110 12c0-.7 .2-1.4 .5-2h3c.3 .6 .5 1.3 .5 2a16 16 0 01-1.5 1.5zm3.7 2.7a16 16 0 001-4.2h3.2a8 8 0 01-4.2 4.2z"/></svg><span>Steve the Killer<span class="sub">thekiller.net</span></span></a>
@@ -192,7 +189,8 @@ html[data-theme] body.kp-tabbed .content #contact .contact-grid { grid-template-
 <aside class="sidebar">
 <div class="sb-tabs"><span class="on" data-i18n="nav_about">About</span></div>
 <details class="contents"><summary>Contents</summary></details><nav class="outline">
-<a href="#availability-and-scope" class="on" data-i18n="t1311">Availability and scope</a>
+<a href="#maker" class="on" data-i18n="maker_h">The maker</a>
+<a href="#availability-and-scope" data-i18n="t1311">Availability and scope</a>
 <a href="#source-and-distribution-notices" data-i18n="t1312">Source and distribution notices</a>
 <a href="#privacy-and-external-services" data-i18n="t1313">Privacy and external services</a>
 <a href="#support" data-i18n="t1314">Support</a>
@@ -219,6 +217,7 @@ html[data-theme] body.kp-tabbed .content #contact .contact-grid { grid-template-
 <script src="kb-i18n-hi.js?v=4"></script>
 <script src="kb-i18n-id.js?v=4"></script>
 <script src="kb-i18n-linux.js?v=1"></script>
+<script src="kb-i18n-maker.js?v=1"></script>
 <script src="trash-polka.js?v=2"></script>
 <script src="kb.js?v=9"></script>
 <script>
