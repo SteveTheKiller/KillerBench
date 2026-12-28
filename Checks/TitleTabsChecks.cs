@@ -220,9 +220,9 @@ internal static class TitleTabsChecks
             Same(when + "the right corner's first row", "ffffff bar bar", Row(right - 3 * line, 3 * line, top).Replace("bar bar bar bar", "bar bar").Replace("ffffff ffffff", "ffffff"));
             Same(when + "the right corner's second row", "000000 bar", string.Join(" ", new[] { right - 2 * line, right - line }.Select(x => Row(x, 1, top + line))));
             Same(when + "its right edge", "808080 000000 bar", string.Join(" ", new[] { right - 2 * line, right - line, right }.Select(x => Row(x, 1, top + 5 * line))));
-            // The gray is 192. Between app sizes the rows can come out up to 15 shades off it, which can't be seen.
+            // The gray is 192. At uneven app sizes the family's tab leaves up to 12 shades of the page's second line, because it covers whole pixels.
             string[] down = [.. Enumerable.Range(-2, 6).Select(y => at(left + 8 * line, Math.Round(Page(window).Top) + y))];
-            Expect(down.All(color => Math.Abs(Convert.ToInt32(color[..2], 16) - 192) <= 15),$"{when}nothing crosses between it and its page. The rows there: {string.Join(" ", down)}");
+            Expect(down.All(color => Math.Abs(Convert.ToInt32(color[..2], 16) - 192) <= 12),$"{when}nothing crosses between it and its page. The rows there: {string.Join(" ", down)}");
             Same(when + "its left edge", "ffffff dfdfdf", string.Join(" ", new[] { left, left + line }.Select(x => Row(x, 1, top + 5 * line))));
         }
         // How many pixels below the top of the title bar KillerScan's open tab starts at each display scaling. It starts there in KillerBench too.

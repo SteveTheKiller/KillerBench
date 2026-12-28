@@ -67,6 +67,17 @@ internal static class PageColorChecks
                 Finish(window);
                 ClickReport(window, "Technical details");
                 Look(window, "a report", "", "Full system scan", "Full system scan report", "Next step");
+                Named<Expander>(window, "SessionSourcesExpander").IsExpanded = true;
+                Look(window, "a report's sources", "");
+                Named<Expander>(window, "SessionSourcesExpander").IsExpanded = false;
+                Invoke(window, "ShowRawOutput");
+                Look(window, "raw output", "");
+                Click(Named<Button>(window, "ReportViewButton"));
+                Click(Named<Button>(window, "ActivityButton"));
+                Pump(500);
+                Look(window, "the activity log", "");
+                Click(Named<Button>(window, "ActivityButton"));
+                Pump(500);
                 pages.SelectedIndex = 0;
                 Look(window, "Home after a scan", "DEMO / SYNTHETIC DIAGNOSIS", "Things to review: 1");
                 Summary(window);
@@ -119,6 +130,8 @@ internal static class PageColorChecks
     private static void Look(MainWindow window, string page, string still, params string[] lighter)
     {
         var (theme, accent) = (ThemeManager.Current, ThemeManager.AccentChoiceFor(Theme.TrashPolka));
+        // Nothing in the accent's color to look for: only whether 98SE shows it well.
+        if (lighter.Length == 0) { ThemeManager.Apply(Theme.SE98); Pump(200); Readable(window, page); ThemeManager.Apply(theme); Pump(50); return; }
         void All(string look, string color)
         {
             Pump(100);
@@ -155,6 +168,9 @@ internal static class PageColorChecks
         var cut = Find<System.Windows.Controls.Primitives.ScrollBar>(window).Where(bar => bar.IsVisible && bar.Orientation == Orientation.Vertical).SelectMany(bar =>
             Above(bar).OfType<ScrollContentPresenter>().Where(area => bar.TranslatePoint(new Point(bar.ActualWidth, 0), area).X > area.ActualWidth + 0.5).Select(_ => (bar.TemplatedParent as FrameworkElement)?.Name));
         Same(page + ", scrollbars that are cut off", "", string.Join(" ", cut));
+        string[] white = ["RecipeSelectionList", "DiagnosticAreaList", "ProfileSelection", "AvailableUpdateList", "ThirdPartyUpdateList", "ActivityLog"];
+        foreach (var list in Find<Control>(window).Where(list => list.IsVisible && white.Contains(list.Name)))
+            Same($"{page}, {list.Name} in 98SE", "#FFFFFFFF", (list.Background as SolidColorBrush)?.Color.ToString() ?? "no plain color");
         foreach (var table in Find<Grid>(window).Where(grid => grid.IsVisible && grid.Tag is "ResultsTable"))
             Same(page + ", the first row of a table in 98SE", "#FFFFFFFF", (table.Children.OfType<Border>().First(face => Grid.GetRow(face) == 1).Background as SolidColorBrush)?.Color.ToString() ?? "no plain color");
     }
@@ -169,8 +185,8 @@ internal static class PageColorChecks
     {
         foreach (var up in Above(text))
         {
-            // The title bar is a gradient, and a button's face is the kit's own and has its own checks.
-            if (up is System.Windows.Controls.Primitives.ButtonBase or FrameworkElement { Name: "CaptionBar" }) return null;
+            // The title bar is a gradient, a button's face is the kit's own and has its own checks, and a selected row draws its color beside its words.
+            if (up is System.Windows.Controls.Primitives.ButtonBase or ListBoxItem { IsSelected: true } or FrameworkElement { Name: "CaptionBar" }) return null;
             var row = up is Grid { Tag: "ResultsTable" } table && text is TextBlock cell ? table.Children.OfType<Border>().FirstOrDefault(face => Grid.GetRow(face) == Grid.GetRow(cell))?.Background : null;
             var brush = row ?? (up as Border)?.Background ?? (up as Panel)?.Background;
             if (brush is SolidColorBrush { Color.A: 255 } solid) return solid.Color;

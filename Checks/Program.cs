@@ -1690,8 +1690,10 @@ internal static class Program
                 "The sidebar runs down the left of the area page");
             var categories = (ListBox)window.FindName("CategoryList");
             var categoryOrigin = categories.TranslatePoint(new Point(), window);
-            Require(categoryOrigin.X >= controlOrigin.X - 1 && categoryOrigin.X + categories.ActualWidth <= controlOrigin.X + controlBank.ActualWidth + 1,
-                "Area navigation fits inside the sidebar");
+            // The list is wider than its tabs, for the open one's shadow and for the page's line it covers.
+            var more = categories.Margin;
+            Require(categoryOrigin.X >= controlOrigin.X + more.Left - 1 && categoryOrigin.X + categories.ActualWidth <= controlOrigin.X + controlBank.ActualWidth - more.Right + 1,
+                $"Area navigation fits inside the sidebar: the sidebar is at {controlOrigin.X:0.#}, {controlBank.ActualWidth:0.#} wide, and the areas at {categoryOrigin.X:0.#}, {categories.ActualWidth:0.#} wide.");
             Require(Grid.GetColumnSpan(categories) == 1 && ((FrameworkElement)window.FindName("DetailsPanel")).Visibility == Visibility.Collapsed &&
                 ((Button)window.FindName("ExportReportButton")).Visibility == Visibility.Visible,
                 "Category bank leads to the report workspace with a visible export action and no inspector sidebar");
@@ -2251,7 +2253,9 @@ internal static class Program
                 double paneOpacity = (double)window.FindResource("PaneShadowOpacity");
                 Require(paneOpacity == 0 ? window.TryFindResource("PaneShadowEffect") is null : window.TryFindResource("PaneShadowEffect") is System.Windows.Media.Effects.DropShadowEffect effect && effect.Opacity == paneOpacity, "Pane shadow follows theme, including flat themes");
                 var caption = (Grid)window.FindName("CaptionBar");
-                var captionPoint = caption.TranslatePoint(new Point(caption.ActualWidth / 2, caption.ActualHeight / 2), window);
+                // The tabs leave 120 of the bar beside the app's name empty.
+                var logo = (FrameworkElement)window.FindName("LogoBar");
+                var captionPoint = new Point(logo.TranslatePoint(new Point(logo.ActualWidth + 60, 0), window).X, caption.TranslatePoint(new Point(0, caption.ActualHeight / 2), window).Y);
                 Require(ReferenceEquals(window.InputHitTest(captionPoint), caption), "Empty title bar receives drag input in " + theme);
                 Require(text.Text.Contains("SYNTHETIC SAMPLE"), "Theme switch retains explicitly loaded sample evidence");
                 Require(text.Foreground is SolidColorBrush brush && window.TryFindResource("ConsoleTextBrush") is SolidColorBrush consoleText && brush.Color == consoleText.Color,

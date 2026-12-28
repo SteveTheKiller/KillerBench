@@ -78,6 +78,9 @@ namespace KillerBench.Services
             // Report cards and metric tiles. 98SE draws them as white client areas inside its gray pane.
             ThemeManager.Mirror(d, "ReportCardBrush", "SurfaceBrush");
             ThemeManager.Mirror(d, "ReportMetricBrush", "PaneBrush");
+            // The lists to choose single checks from have the window's color, and are white in 98SE as Windows 98's lists are. The activity log and
+            // the lists of updates and profiles use the family's ToolTreeBrush, which shows the page through and is white in 98SE too.
+            if (theme != Theme.SE98) d["ToolContentBrush"] = d["BackgroundBrush"];
             // The count on a badge of Home's picture. 98SE's gray is too close to its amber, so it has white there.
             ThemeManager.Mirror(d, "MapBadgeTextBrush", "BackgroundBrush");
             // A closed tab's title. Windows 98 wrote every tab's title in black, and in Light gray is hard to read on the sidebar's gray.

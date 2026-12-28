@@ -799,7 +799,7 @@
               <CheckBox x:Name="ProfileDependencyCheck" Content="{DynamicResource Str_Profile_CheckDependencies}" IsChecked="True"/>
               <Expander x:Name="ProfileSelectionExpander" Header="{DynamicResource Str_Profile_SelectAfterReview}" Foreground="{DynamicResource TextBrush}">
                 <StackPanel>
-                  <ListBox x:Name="ProfileSelection" AutomationProperties.Name="{DynamicResource Str_Profile_SelectAfterReview}" SelectionMode="Multiple" DisplayMemberPath="Path" MaxHeight="120" Background="Transparent" Foreground="{DynamicResource TextBrush}" BorderThickness="0" ItemContainerStyle="{StaticResource SourceItem}"/>
+                  <ListBox x:Name="ProfileSelection" AutomationProperties.Name="{DynamicResource Str_Profile_SelectAfterReview}" SelectionMode="Multiple" DisplayMemberPath="Path" MaxHeight="120" Background="{DynamicResource ToolTreeBrush}" Foreground="{DynamicResource TextBrush}" BorderThickness="0" ItemContainerStyle="{StaticResource SourceItem}"/>
                   <Button Content="{DynamicResource Str_Profile_PreviewSelected}" Click="OnPreviewProfiles" HorizontalAlignment="Left"/>
                 </StackPanel>
               </Expander>
@@ -886,7 +886,7 @@
                   <TextBlock Text="{DynamicResource Str_Update_Classification}"/>
                   <ComboBox x:Name="UpdateClassificationFilter" DisplayMemberPath="Name" SelectedValuePath="Id" SelectionChanged="OnUpdateFilterChanged" AutomationProperties.Name="{DynamicResource Str_Update_Classification}" Margin="0,0,0,4"/>
                   <TextBlock x:Name="UpdateFilterCount" TextWrapping="Wrap" Foreground="{DynamicResource MutedTextBrush}"/>
-                  <ListBox x:Name="AvailableUpdateList" SelectionChanged="OnUpdateSelectionChanged" SelectionMode="Multiple" DisplayMemberPath="Title" MaxHeight="160" MinHeight="40" Background="Transparent" Foreground="{DynamicResource TextBrush}" BorderThickness="0" ItemContainerStyle="{StaticResource SourceItem}"/>
+                  <ListBox x:Name="AvailableUpdateList" SelectionChanged="OnUpdateSelectionChanged" SelectionMode="Multiple" DisplayMemberPath="Title" MaxHeight="160" MinHeight="40" Background="{DynamicResource ToolTreeBrush}" Foreground="{DynamicResource TextBrush}" BorderThickness="0" ItemContainerStyle="{StaticResource SourceItem}"/>
                   <WrapPanel Margin="0,4,0,0">
                     <CheckBox x:Name="UpdateAllowRestart" Content="{DynamicResource Str_Update_AllowRestart}" Checked="OnUpdateSelectionChanged" Unchecked="OnUpdateSelectionChanged" VerticalAlignment="Center" Margin="0,0,8,0"/>
                     <CheckBox x:Name="UpdateAllowFeatureUpgrade" Content="{DynamicResource Str_Update_AllowFeatureUpgrade}" Checked="OnUpdateSelectionChanged" Unchecked="OnUpdateSelectionChanged" VerticalAlignment="Center" Margin="0,0,8,0"/>
@@ -901,7 +901,7 @@
               <Expander x:Name="ThirdPartyUpdateSection" Header="{DynamicResource Str_Update_SelectThirdParty}" Foreground="{DynamicResource TextBrush}" Margin="0,6,0,0">
                 <StackPanel>
                   <TextBlock x:Name="ThirdPartyUpdateCount" Text="{DynamicResource Str_Update_ThirdPartyPrompt}" TextWrapping="Wrap" Foreground="{DynamicResource MutedTextBrush}"/>
-                  <ListBox x:Name="ThirdPartyUpdateList" SelectionChanged="OnThirdPartyUpdateSelectionChanged" SelectionMode="Single" DisplayMemberPath="Name" MaxHeight="120" MinHeight="40" Background="Transparent" Foreground="{DynamicResource TextBrush}" BorderThickness="0" ItemContainerStyle="{StaticResource SourceItem}" AutomationProperties.Name="{DynamicResource Str_Update_SelectThirdParty}"/>
+                  <ListBox x:Name="ThirdPartyUpdateList" SelectionChanged="OnThirdPartyUpdateSelectionChanged" SelectionMode="Single" DisplayMemberPath="Name" MaxHeight="120" MinHeight="40" Background="{DynamicResource ToolTreeBrush}" Foreground="{DynamicResource TextBrush}" BorderThickness="0" ItemContainerStyle="{StaticResource SourceItem}" AutomationProperties.Name="{DynamicResource Str_Update_SelectThirdParty}"/>
                   <TextBlock Text="{DynamicResource Str_Update_TargetVersion}" Margin="0,4,0,0"/>
                   <ComboBox x:Name="ThirdPartyUpdateVersion" SelectionChanged="OnThirdPartyUpdateSelectionChanged" AutomationProperties.Name="{DynamicResource Str_Update_TargetVersion}"/>
                   <CheckBox x:Name="ThirdPartyUpdateAgreements" Content="{DynamicResource Str_Update_AcceptAgreements}" Checked="OnThirdPartyUpdateSelectionChanged" Unchecked="OnThirdPartyUpdateSelectionChanged" Margin="0,5,0,0"/>
@@ -1164,7 +1164,7 @@
                 <CheckBox x:Name="ShowDetailedDiagnosticAreas" Content="{DynamicResource Str_Advanced_ShowEvidenceAreas}" Margin="14,0,0,4" Visibility="Collapsed"
                           Checked="OnDiagnosticDetailChanged" Unchecked="OnDiagnosticDetailChanged"/>
                 <ListBox x:Name="DiagnosticAreaList" SelectionMode="Multiple" MaxHeight="180" Visibility="Collapsed"
-                         Background="{DynamicResource BackgroundBrush}" Foreground="{DynamicResource TextBrush}"
+                         Background="{DynamicResource ToolContentBrush}" Foreground="{DynamicResource TextBrush}"
                          IsEnabled="{Binding IsChecked, ElementName=FocusDiagnosticAreas}" SelectionChanged="OnDiagnosticAreasChanged"
                          ScrollViewer.HorizontalScrollBarVisibility="Disabled" Style="{StaticResource WorkbenchList}" ItemContainerStyle="{StaticResource CheckRow}" AutomationProperties.Name="{DynamicResource Str_Advanced_DiagnosticOnly}">
                   <ListBox.ItemTemplate><DataTemplate>
@@ -1180,7 +1180,7 @@
                     <Button Content="{DynamicResource Str_Advanced_None}" Padding="8,2" Margin="4,0,0,0" Click="OnClearRecipes" AutomationProperties.Name="{DynamicResource Str_Advanced_None}"/>
                   </StackPanel>
                 </DockPanel>
-                <ListBox x:Name="RecipeSelectionList" Background="{DynamicResource BackgroundBrush}" Foreground="{DynamicResource TextBrush}" SelectionMode="Multiple" MaxHeight="240" IsEnabled="{Binding IsChecked, ElementName=CustomizeRecipes}" SelectionChanged="OnRecipeSelectionChanged" ScrollViewer.HorizontalScrollBarVisibility="Disabled" Style="{StaticResource WorkbenchList}" ItemContainerStyle="{StaticResource CheckRow}" AutomationProperties.Name="{DynamicResource Str_Advanced_RecipeChecks}">
+                <ListBox x:Name="RecipeSelectionList" Background="{DynamicResource ToolContentBrush}" Foreground="{DynamicResource TextBrush}" SelectionMode="Multiple" MaxHeight="240" IsEnabled="{Binding IsChecked, ElementName=CustomizeRecipes}" SelectionChanged="OnRecipeSelectionChanged" ScrollViewer.HorizontalScrollBarVisibility="Disabled" Style="{StaticResource WorkbenchList}" ItemContainerStyle="{StaticResource CheckRow}" AutomationProperties.Name="{DynamicResource Str_Advanced_RecipeChecks}">
                   <ListBox.GroupStyle>
                     <GroupStyle>
                       <GroupStyle.HeaderTemplate>
@@ -1529,7 +1529,7 @@
 <Border Padding="14,10">
           <DockPanel>
             <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6"><Button DockPanel.Dock="Right" Content="{DynamicResource Str_Content_Hide}" Click="OnToggleActivity" Padding="6,2" ToolTip="{DynamicResource Str_ToolTip_Toggle_activity_log_F3}"/><Button x:Name="ExportActivityButton" DockPanel.Dock="Right" Content="{DynamicResource Str_ExportActivity}" Click="OnExportActivity" Padding="6,2" Margin="0,0,6,0" ToolTip="{DynamicResource Str_ExportActivityHint}" AutomationProperties.Name="{DynamicResource Str_ExportActivityHint}"/><TextBlock Text="{DynamicResource Str_Text_SESSION_ACTIVITY}" FontFamily="{DynamicResource UiFont}" FontSize="11" Foreground="{DynamicResource MutedTextBrush}"/></DockPanel>
-            <TextBox x:Name="ActivityLog" FlowDirection="LeftToRight" IsReadOnly="True" FontFamily="Consolas" FontSize="11" Background="Transparent" BorderThickness="0" VerticalScrollBarVisibility="Auto" AutomationProperties.Name="{DynamicResource Str_AutomationProperties_Name_Session_activity_log}"/>
+            <TextBox x:Name="ActivityLog" FlowDirection="LeftToRight" IsReadOnly="True" FontFamily="Consolas" FontSize="11" Background="{DynamicResource ToolTreeBrush}" BorderThickness="0" VerticalScrollBarVisibility="Auto" AutomationProperties.Name="{DynamicResource Str_AutomationProperties_Name_Session_activity_log}"/>
           </DockPanel>
         </Border></Grid>
 </Border>
