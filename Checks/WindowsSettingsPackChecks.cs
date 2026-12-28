@@ -131,7 +131,7 @@ internal static class WindowsSettingsPackChecks
         foreach (IActionPrimitive shell in new IActionPrimitive[] { new KillerBench.Engine.Windows.Primitives.WindowsExplorerStartAction(() => true), new KillerBench.Engine.Windows.Primitives.WindowsExplorerRestartAction(() => true) })
         {
             var refused = await shell.ExecuteAsync(new Dictionary<string, string>(), TimeSpan.FromSeconds(5), null, CancellationToken.None);
-            if (refused is not { Dispatched: false, Succeeded: false } || refused.Error?.Contains("Start Explorer normally from your desktop session", StringComparison.Ordinal) != true)
+            if (refused is not { Dispatched: false, Succeeded: false } || refused.Error?.Contains("Open KillerBench without administrator rights and try again.", StringComparison.Ordinal) != true)
                 throw new Exception(shell.Name + " did not refuse while elevated: " + refused);
         }
 

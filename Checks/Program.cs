@@ -2032,9 +2032,13 @@ internal static class Program
                     new Size(titleIcon.ActualWidth, titleIcon.ActualHeight) == stableTitleIconSize &&
                     controlBank.ActualHeight * scale >= zoomViewport.ActualHeight - 60 && controlBank.ActualWidth * scale <= zoomViewport.ActualWidth / 2,
                     "Zoom scales content while the sidebar runs the full height beside the page and caption controls retain their size. Scale=" + scale);
-                Require(new Size(window.ActualWidth, window.ActualHeight) == stableWindowSize &&
+                // The smallest window grows with the app, 800 x 500 at 100%, up to the screen's size. Only that makes the window larger.
+                Require(scale > 1 ? window.MinWidth <= 800 * scale && window.MinHeight <= 500 * scale : window.MinWidth == 800 && window.MinHeight == 500,
+                    $"The smallest window at {scale:P0} is {window.MinWidth:0} x {window.MinHeight:0}");
+                var expectedWindowSize = new Size(Math.Max(stableWindowSize.Width, window.MinWidth), Math.Max(stableWindowSize.Height, window.MinHeight));
+                Require(new Size(window.ActualWidth, window.ActualHeight) == expectedWindowSize &&
                     zoomHost.ActualWidth * scale <= zoomViewport.ActualWidth + 1 && zoomHost.ActualHeight * scale <= zoomViewport.ActualHeight + 1,
-                    "Every zoom level preserves the window and fits its workspace");
+                    $"Every zoom level keeps the window's size, or its smallest one, and fits its workspace. At {scale:P0} it is {window.ActualWidth:0} x {window.ActualHeight:0} and should be {expectedWindowSize}");
                 if (scale == 2.5)
                 {
                     Capture(window, Path.Combine(scratch, "zoom-250.png"));
@@ -2052,6 +2056,10 @@ internal static class Program
                 { RoutedEvent = System.Windows.Input.Mouse.PreviewMouseWheelEvent });
             Pump();
             Require(Math.Abs(((TextBox)window.FindName("EvidenceBox")).FontSize - ((Slider)window.FindName("SizeSlider")).Value) < 0.001, "Reverse wheel restores zoom");
+            // Every new app size also moves the window onto the screen, so its size and its place outside the desktop come back.
+            (window.Width, window.Height) = (stableWindowSize.Width, stableWindowSize.Height);
+            (window.Left, window.Top) = (SystemParameters.VirtualScreenLeft - stableWindowSize.Width - 200, SystemParameters.VirtualScreenTop);
+            Pump();
             Capture(window, Path.Combine(scratch, "icon-and-zoom.png"));
             var workflowPicker = (ComboBox)window.FindName("MainWorkflow");
             workflowPicker.SelectedIndex = (int)WorkflowKind.Printing;
