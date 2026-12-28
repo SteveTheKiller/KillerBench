@@ -5,11 +5,11 @@ internal static class FileReviewLinkOpenChecks
 {
     internal static void Run()
     {
+        TestMachine.Require();
         const string root = @"C:\Users\agent\AgentLab\killerbench-repair-20261115";
-        if (Environment.MachineName != "SN01" ||
-            Environment.GetEnvironmentVariable("KILLERBENCH_DISPOSABLE") != "yes-this-machine-is-disposable" ||
+        if (Environment.GetEnvironmentVariable("KILLERBENCH_DISPOSABLE") != "yes-this-machine-is-disposable" ||
             !File.Exists(Path.Combine(root, "current-task.json")))
-            throw new InvalidOperationException("Link-open acceptance requires the owned SN01 fixture.");
+            throw new InvalidOperationException("Link-open acceptance requires the owned fixture.");
         using var checkpoint = System.Text.Json.JsonDocument.Parse(File.ReadAllText(Path.Combine(root, "current-task.json")));
         if (checkpoint.RootElement.GetProperty("leaseToken").GetString() != "kb-repair-20261115-7b506f55")
             throw new InvalidOperationException("Link-open acceptance requires the current task lease.");

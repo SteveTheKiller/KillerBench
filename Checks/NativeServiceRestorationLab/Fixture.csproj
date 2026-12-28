@@ -4,5 +4,5 @@
     <ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable>
     <AssemblyName>NativeServiceRestorationLab</AssemblyName><EnableDefaultCompileItems>false</EnableDefaultCompileItems>
   </PropertyGroup>
-  <ItemGroup><Compile Include="Program.cs.fixture" /><ProjectReference Include="../../Engine.Windows/KillerBench.Engine.Windows.csproj" /></ItemGroup>
+  <ItemGroup><Compile Include="Program.cs.fixture" /><Compile Include="../TestMachine.cs" Link="TestMachine.cs" /><ProjectReference Include="../../Engine.Windows/KillerBench.Engine.Windows.csproj" /></ItemGroup>
 </Project>

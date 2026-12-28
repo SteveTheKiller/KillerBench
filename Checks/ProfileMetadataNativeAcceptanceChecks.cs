@@ -83,7 +83,8 @@ internal static class ProfileMetadataNativeAcceptanceChecks
 
     private static string RequireGuest()
     {
-        if (!OperatingSystem.IsWindows() || Environment.MachineName != "KILLERLAB-W11" ||
+        TestMachine.Require();
+        if (!OperatingSystem.IsWindows() ||
             Environment.GetEnvironmentVariable("KILLERBENCH_DISPOSABLE") != "yes-this-machine-is-disposable")
             throw new InvalidOperationException("Extended native acceptance requires the exact admitted guest and explicit disposable marker.");
         using var bios = Registry.LocalMachine.OpenSubKey(@"HARDWARE\DESCRIPTION\System\BIOS");

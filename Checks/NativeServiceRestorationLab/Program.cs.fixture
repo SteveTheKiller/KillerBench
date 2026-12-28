@@ -14,9 +14,9 @@ internal static class Program
         var evidence = new List<object>();
         try
         {
-            if (!OperatingSystem.IsWindows() || Environment.MachineName != "KILLERLAB-W11" ||
-                !NativeScenarioRunner.IsDisposable("KILLERLAB-W11"))
-                throw new InvalidOperationException("Exact disposable guest identity gate refused execution.");
+            TestMachine.Require();
+            if (!OperatingSystem.IsWindows() || !NativeScenarioRunner.IsDisposable(Environment.MachineName))
+                throw new InvalidOperationException("Disposable guest identity gate refused execution.");
             using var identity = WindowsIdentity.GetCurrent();
             if (!new WindowsPrincipal(identity).IsInRole(WindowsBuiltInRole.Administrator))
                 throw new InvalidOperationException("Elevated guest token required.");

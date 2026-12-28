@@ -108,7 +108,7 @@ internal static class LinuxDeviceChecks
         LinuxSample.Is(await LinuxSample.CheckAsync(Desktop(Card, Sink("alsa_output.pci", "Speakers", false), "alsa_output.pci"), Id), CheckStatus.Healthy, "Speakers");
         LinuxSample.Is(await LinuxSample.CheckAsync(Desktop(Card, Sink("alsa_output.pci", "Speakers", true), "alsa_output.pci"), Id), CheckStatus.Information, "muted");
         LinuxSample.Is(await LinuxSample.CheckAsync(Desktop(Card, Sink("auto_null", "Dummy Output", false), "auto_null"), Id), CheckStatus.Problem, "no output");
-        // The card of a virtual machine can be there with nothing to play to, and a microphone has nothing either. No restart changes that. Recorded on SN04.
+        // The card of a virtual machine can be there with nothing to play to, and a microphone has nothing either. No restart changes that. Recorded on one.
         const string Pcm = "/proc/asound/pcm";
         var silent = await LinuxSample.CheckAsync(Desktop(Card, Sink("auto_null", "Dummy Output", false), "auto_null").File(Pcm, ""), Id);
         LinuxSample.Is(silent, CheckStatus.Problem, "nothing to play to");

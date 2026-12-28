@@ -8,10 +8,11 @@ internal static class ScheduledTaskNativeAcceptanceChecks
 {
     internal static async Task RunAsync(string scratch)
     {
-        if (!OperatingSystem.IsWindows() || Environment.MachineName != "KILLERLAB-W11" ||
+        TestMachine.Require();
+        if (!OperatingSystem.IsWindows() ||
             Environment.GetEnvironmentVariable("KILLERBENCH_DISPOSABLE") != "yes-this-machine-is-disposable" ||
             !new WindowsPrincipal(WindowsIdentity.GetCurrent()).IsInRole(WindowsBuiltInRole.Administrator))
-            throw new InvalidOperationException("Native task acceptance requires the explicitly admitted disposable KillerLab guest.");
+            throw new InvalidOperationException("Native task acceptance requires the explicitly admitted disposable guest.");
         string name = "KillerBench-Acceptance-" + Guid.NewGuid().ToString("N");
         DateOnly date = DateOnly.FromDateTime(DateTime.Today.AddDays(2));
         var plan = new ScheduledTaskPlan(new("\\", name),

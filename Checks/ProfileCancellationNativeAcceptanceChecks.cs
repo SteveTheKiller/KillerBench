@@ -629,7 +629,8 @@ internal static class ProfileCancellationNativeAcceptanceChecks
 
     private static string RequireGuest()
     {
-        if (!OperatingSystem.IsWindows() || Environment.MachineName != "KILLERLAB-W11" ||
+        TestMachine.Require();
+        if (!OperatingSystem.IsWindows() ||
             Environment.GetEnvironmentVariable("KILLERBENCH_DISPOSABLE") != "yes-this-machine-is-disposable" ||
             Environment.ProcessPath != @"C:\Program Files\dotnet\dotnet.exe")
             throw new InvalidOperationException("Native cancellation requires the exact admitted guest, runtime and disposable marker before writes.");

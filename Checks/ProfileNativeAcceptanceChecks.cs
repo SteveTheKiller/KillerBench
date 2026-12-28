@@ -74,10 +74,10 @@ internal static class ProfileNativeAcceptanceChecks
 
     private static void RequireGuest()
     {
-        if (!OperatingSystem.IsWindows() || Environment.MachineName.Equals("SHREDDER", StringComparison.OrdinalIgnoreCase) ||
-            !Environment.MachineName.Equals("KILLERLAB-W11", StringComparison.OrdinalIgnoreCase) ||
+        TestMachine.Require();
+        if (!OperatingSystem.IsWindows() ||
             Environment.GetEnvironmentVariable("KILLERBENCH_DISPOSABLE") != "yes-this-machine-is-disposable")
-            throw new InvalidOperationException("Native acceptance requires the exact admitted KillerLab guest and disposable marker.");
+            throw new InvalidOperationException("Native acceptance requires an admitted guest and the disposable marker.");
         using var bios = Registry.LocalMachine.OpenSubKey(@"HARDWARE\DESCRIPTION\System\BIOS");
         if (bios?.GetValue("SystemManufacturer") as string != "Microsoft Corporation" ||
             bios.GetValue("SystemProductName") as string != "Virtual Machine" ||

@@ -1,7 +1,8 @@
 #!/bin/bash
 # What every repair test shares. It is read by the tests and not started by itself. First it refuses every computer that
 # isn't thrown away or rolled back afterward, and only then it defines how a test speaks.
-# For a virtual machine of the lab, after the snapshot was taken:
+# A virtual machine of the lab has the file /etc/killer-test-machine, which a person made there as root. lab-refuses.sh proves
+# that nothing goes on without it. After the snapshot was taken:
 #   echo NAME | sudo tee /etc/killerbench-disposable
 #   KILLERBENCH_DISPOSABLE=yes-this-machine-is-disposable Checks/Linux/TEST.sh --disposable-machine NAME
 # Run it from a normal account that may use sudo without a password. KillerBench has to be installed.
@@ -11,9 +12,9 @@ refuse() { echo "REFUSED: $1. Nothing was changed." >&2; exit 2; }
 [ $# = 2 ] && [ "$1" = --disposable-machine ] && [ "$2" = "$name" ] || refuse "name this computer with --disposable-machine"
 [ "${KILLERBENCH_DISPOSABLE:-}" = yes-this-machine-is-disposable ] || refuse "KILLERBENCH_DISPOSABLE isn't set"
 case ${name,,} in
-    sn03 | sn04) place=machine; [ "$(systemd-detect-virt)" = kvm ] || refuse "this isn't a virtual machine of the lab" ;;
     kb-ubuntu2404 | kb-fedora44 | kb-leap16) place=container; [ "$(systemd-detect-virt --container)" = podman ] || refuse "this isn't a container of the lab" ;;
-    *) refuse "$name isn't one of the test machines" ;;
+    *) place=machine; [ "$(stat -c %U /etc/killer-test-machine 2> /dev/null)" = root ] || refuse "$name isn't a machine kept for tests"
+        [ "$(systemd-detect-virt)" = kvm ] || refuse "this isn't a virtual machine of the lab" ;;
 esac
 [ "$(stat -c %U /etc/killerbench-disposable 2> /dev/null)" = root ] && [ "$(cat /etc/killerbench-disposable)" = "$name" ] || refuse "the marker for the snapshot is missing"
 [ "$(id -u)" != 0 ] && sudo -n true || refuse "it needs a normal account with sudo"

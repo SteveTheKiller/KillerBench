@@ -76,6 +76,11 @@ internal static class Program
                 DesktopExportChecks.RunPublicationAsync(CreateScratchDirectory()).GetAwaiter().GetResult();
                 return 0;
             }
+            if (args is ["--only", "test-machine"])
+            {
+                TestMachineChecks.Run();
+                return 0;
+            }
             if (args is ["--only", "redirected-root"])
             {
                 StorageRedirectedRootChecks.RunAsync().GetAwaiter().GetResult();
@@ -1385,6 +1390,7 @@ internal static class Program
             ServiceDependencyConfigurationChecks.Run();
             ServiceDllChecks.Run();
             SignedInUserChecks.Run();
+            TestMachineChecks.Run();
             ServiceTransitionChecks.Run();
             ServiceRecoveryPolicyChecks.Run();
             ServiceTriggerChecks.RunAsync().GetAwaiter().GetResult();

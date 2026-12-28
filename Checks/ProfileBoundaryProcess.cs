@@ -12,7 +12,8 @@ internal static class ProfileBoundaryProcess
     internal static bool TryRun(string[] args)
     {
         if (args is not ["--profile-boundary-attacker", var root]) return false;
-        if (!OperatingSystem.IsWindows() || Environment.MachineName != "KILLERLAB-W11" ||
+        TestMachine.Require();
+        if (!OperatingSystem.IsWindows() ||
             Environment.GetEnvironmentVariable("KILLERBENCH_DISPOSABLE") != "yes-this-machine-is-disposable" ||
             !Path.GetFullPath(root).StartsWith(@"C:\KillerLab\bench-readiness-20261101\evidence\profile-native-", StringComparison.OrdinalIgnoreCase))
             throw new Exception("The medium-token fixture requires its exact owned guest root.");

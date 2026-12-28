@@ -15,11 +15,11 @@ internal static class NativeAcceptancePackage
 {
     internal static async Task RunAsync(Func<Task> action)
     {
+        TestMachine.Require();
         using var bios = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(@"HARDWARE\DESCRIPTION\System\BIOS");
         string directory = Path.TrimEndingDirectorySeparator(AppContext.BaseDirectory);
         string runtime = Environment.ProcessPath ?? "";
-        if (Environment.MachineName != "KILLERLAB-W11" ||
-            !Equals(bios?.GetValue("SystemManufacturer"), "Microsoft Corporation") ||
+        if (!Equals(bios?.GetValue("SystemManufacturer"), "Microsoft Corporation") ||
             !Equals(bios?.GetValue("SystemProductName"), "Virtual Machine") ||
             Environment.GetEnvironmentVariable("KILLERBENCH_DISPOSABLE") != "yes-this-machine-is-disposable" ||
             !string.Equals(Path.GetDirectoryName(directory), @"C:\KillerLab\bench-resume-20261101", StringComparison.OrdinalIgnoreCase) ||
