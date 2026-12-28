@@ -1,5 +1,8 @@
 <p align="center">
-  <a href="https://killerbench.net"><img src="docs/wordmark.png" height="180" alt="KillerBench - Free Diagnostic Workbench"></a>
+  <a href="https://killerbench.net"><picture>
+    <source media="(prefers-color-scheme: light)" srcset="docs/wordmark-light.png">
+    <img src="docs/wordmark.png" height="180" alt="KillerBench: Free Diagnosis and Repair Workbench for Windows and Linux">
+  </picture></a>
 </p>
 
 Free and open-source diagnosis, repair and maintenance workbench for Windows and Linux. KillerBench checks the computer first, explains what it found with the evidence behind each finding, and changes something only when you pick a specific fix and confirm it.
