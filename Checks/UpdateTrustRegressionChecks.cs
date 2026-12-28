@@ -21,6 +21,7 @@ internal static class UpdateTrustRegressionChecks
     {
         ElevatedHelperHoldsTheInstalledCopyToTheFullPublisherName();
         PublisherChecksUseTheFullName();
+        ASignedCopyTakesOnlyWholeFilesOfTheSameName();
         UninstallTakesTheInstallerPublicationLeftovers();
         OnlyAnOfflineRevocationServerEarnsTheCacheOnlyRetry();
         EveryInstallLeaseIsScopedToItsFolder();
@@ -70,19 +71,26 @@ internal static class UpdateTrustRegressionChecks
     private static void PublisherChecksUseTheFullName()
     {
         var incoming = new AssemblyName("KillerBench") { Version = new Version(9, 0, 0, 0) };
-        string key = ((string[])AppType("ReleaseIdentity").GetField("PublisherPublicKeys", Statics)!.GetValue(null)!)[0];
-        object?[] Verify((bool, string) installed, (bool, string) signed, bool requireInstalled, string? thumb = null, string? signedKey = null) =>
-            [incoming, "9.0.0", new Version(1, 0, 0), installed, signed, requireInstalled, thumb, signedKey ?? key];
+        object?[] Verify((bool, string) installed, (bool, string) signed, bool requireInstalled, string? thumb = null) =>
+            [incoming, "9.0.0", new Version(1, 0, 0), installed, signed, requireInstalled, thumb];
 
-        // The publisher's name on a certificate with another key is refused.
-        try { Call("ReleaseIdentity", "Verify", Verify((true, ReleasePublisher), (true, ReleasePublisher), true, null, new string('0', 64))); throw new Exception("A release signed with an unpinned key was accepted"); }
-        catch (SecurityException e) { Require(e.Message == "The update is not signed with the publisher's key.", "An unpinned key is refused: " + e.Message); }
-
-        try { Call("ReleaseIdentity", "Verify", Verify((false, "(not signed)"), (true, "Stephen Rileyson"), false)); }
-        catch (SecurityException e) { Require(e.Message == "The update is not signed by the publisher.", "A name that only contains the publisher is refused: " + e.Message); goto accepted; }
-        throw new Exception("A name that only contains the publisher is refused");
-    accepted:
+        foreach (var (signed, reason) in new[]
+        {
+            ((true, "Stephen Rileyson"), "The update is not signed by the publisher."),
+            ((true, "Not " + ReleasePublisher), "The update is not signed by the publisher."),
+            ((true, "Microsoft Corporation"), "The update is not signed by the publisher."),
+            ((false, "(not signed)"), "The update has no valid Authenticode signature."),
+            ((false, ReleasePublisher), "The update has no valid Authenticode signature."),   // signed by the publisher, then changed
+        })
+        {
+            string said = "accepted";
+            try { Call("ReleaseIdentity", "Verify", Verify((true, ReleasePublisher), signed, true)); }
+            catch (SecurityException e) { said = e.Message; }
+            Require(said == reason, $"An update by {signed} is refused: {said}");
+        }
+        // The publisher's name is enough, also on a renewed certificate.
         Call("ReleaseIdentity", "Verify", Verify((true, ReleasePublisher), (true, ReleasePublisher), true));
+        Call("ReleaseIdentity", "Verify", Verify((true, ReleasePublisher), (true, ReleasePublisher), true, new string('B', 40)));
 
         // An unsigned local build cannot vouch for a publisher, so it takes only the pinned release certificate.
         string pinned = (string)AppType("ReleaseIdentity").GetField("DevelopmentUpdateSigner", Statics)!.GetValue(null)!;
@@ -90,6 +98,26 @@ internal static class UpdateTrustRegressionChecks
         try { Call("ReleaseIdentity", "Verify", Verify((false, "(none)"), (true, ReleasePublisher), false, new string('0', 40))); }
         catch (SecurityException) { return; }
         throw new Exception("An unsigned build accepted a release signed by another certificate");
+    }
+
+    // Microsoft's dotnet.exe stands in for an installed copy, because no signed KillerBench is in the repository.
+    private static void ASignedCopyTakesOnlyWholeFilesOfTheSameName()
+    {
+        string signed = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "dotnet", "dotnet.exe");
+        string folder = Scratch("replace"), broken = Path.Combine(folder, "broken.exe"), same = Path.Combine(folder, "same.exe"), unsigned = typeof(UpdateTrustRegressionChecks).Assembly.Location;
+        Directory.CreateDirectory(folder);
+        try
+        {
+            byte[] bytes = File.ReadAllBytes(signed);
+            File.WriteAllBytes(same, bytes);
+            bytes[bytes.Length / 2] ^= 0xFF;
+            File.WriteAllBytes(broken, bytes);
+            bool May(string candidate) => (bool)Call("CodeSignature", "MayReplace", signed, candidate)!;
+            Require(May(same), "A signed copy takes a file signed under the same name");
+            Require(!May(broken), "A signed copy refuses a changed file");
+            Require(!May(unsigned), "A signed copy refuses a file with no signature");
+        }
+        finally { Directory.Delete(folder, true); }
     }
 
     private static void UninstallTakesTheInstallerPublicationLeftovers()
@@ -121,13 +149,10 @@ internal static class UpdateTrustRegressionChecks
         {
             var calls = new List<(uint revocation, uint flags)>();
             Func<uint, uint, uint> native = (revocation, flags) => { calls.Add((revocation, flags)); return calls.Count == 1 ? first : retry; };
-            bool result = (bool)Call("CodeSignature", "VerifyTrust", native, true)!;
+            // The same with and without administrator rights: there is one check and nothing to tell it who asks.
+            Require(AppType("CodeSignature").GetMethods(Statics).Single(m => m.Name == "VerifyTrust").GetParameters().Length == 1, "One trust check for everybody");
+            bool result = (bool)Call("CodeSignature", "VerifyTrust", native)!;
             Require(result == trusted, $"Trust result for {first:X} then {retry:X}");
-            // An elevated check never takes the cache-only retry, so an offline revocation server refuses it.
-            var elevatedCalls = 0;
-            bool elevated = (bool)Call("CodeSignature", "VerifyTrust", (Func<uint, uint, uint>)((_, _) => elevatedCalls++ == 0 ? first : retry), false)!;
-            Require(elevated == (first == 0), $"Elevated trust result for {first:X}");
-            Require(elevatedCalls == 1, "An elevated check makes no offline retry");
             // WTD_REVOKE_WHOLECHAIN first; the retry is WTD_REVOKE_NONE with cache-only retrieval.
             Require(calls[0] == (1u, 0x80u), "The first check asks for whole-chain revocation");
             Require(calls.Count == (first == 0x80092013u || first == 0x800B010Eu ? 2 : 1), "Only an unreachable revocation server retries");
