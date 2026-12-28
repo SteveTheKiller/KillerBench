@@ -32,7 +32,8 @@ public partial class App : Application
         Controls.AnimationSwitch.Start();
         KillerFamily.Layout.ShortcutHints.Initialize(Preferences.Get, Preferences.Set);
         KillerFamily.Compat.TreeExtensions.TrackInput();
-        if (OnWayland) KillerFamily.Accessibility.ScreenReader.StartOnWayland();
+        KillerFamily.Compat.SelectedText.Track();   // a closed list shows its choice in the new language
+        if (OnWayland) { KillerFamily.Accessibility.ScreenReader.StartOnWayland(); KillerFamily.Compat.WaylandPointer.Start(); }
         Controls.AltDrag.Register();         // Alt+drag moves and Alt+right-drag sizes any window, as on Windows
         Controls.TextInputMenu.Register();   // the right-click card of every text box
         KillerFamily.Controls.WheelNotch.Register();   // a notch of the wheel goes as far as on Windows

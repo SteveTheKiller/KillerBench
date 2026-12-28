@@ -18,7 +18,6 @@ internal static class RightToLeftPinChecks
         "TaskDraftFolder", "TaskDraftExecutable", "TaskDraftArguments", "TaskDraftDirectory", "TaskDraftUser",
         "TaskDraftTime", "TaskDraftMinutes", "TaskDraftStartDate",
         "NetworkLookupHost", "NetworkTcpHost", "NetworkTcpPort", "FileReviewFolder", "ProposedComputerName",
-        "ThemeStatus", "FooterCopyright",
     ];
 
     internal static void Run()

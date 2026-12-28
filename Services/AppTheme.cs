@@ -89,6 +89,8 @@ namespace KillerBench.Services
             d["CheckTabFaceVisibility"] = theme == Theme.SE98 ? Visibility.Collapsed : Visibility.Visible;
             // Every other theme shows the title bar behind a closed tab.
             d["CheckTabClosedBrush"] = theme == Theme.SE98 ? d["TabInactiveBrush"] : Brushes.Transparent;
+            // 98SE's sunken cells part the footer's status from the version. Everywhere else the thin line does.
+            d["FooterVersionDividerVisibility"] = theme == Theme.SE98 ? Visibility.Collapsed : Visibility.Visible;
             // A page's title, the glyph beside it, its headings, and words on the pane that mark something. Trash Polka's own red is hard to read
             // on its ink, so they are lighter there.
             if (theme == Theme.TrashPolka && accent == Accent.Red) d["PageHeadingBrush"] = Frozen(Color.FromRgb(0xFF, 0x5A, 0x63));

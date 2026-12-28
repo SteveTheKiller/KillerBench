@@ -671,7 +671,7 @@ internal static class Program
             foreach (var footerTheme in new[] { KillerBench.Services.Theme.Light, KillerBench.Services.Theme.Black })
             {
                 KillerBench.Services.ThemeManager.Apply(footerTheme);
-                Require(((TextBlock)window.FindName("ThemeStatus")).Text == expectedFooter,
+                Require(((KillerFamily.Controls.FooterCorner)window.FindName("FooterCell")).VersionText.Text == expectedFooter,
                     "Footer retains the running version after theme changes");
             }
             FooterLinkChecks(window);
@@ -2871,19 +2871,19 @@ internal static class Program
     // only for its wiring, because clicking it downloads and runs setup.
     private static void FooterLinkChecks(Window window)
     {
-        foreach (string name in new[] { "ThemeStatus", "PortableBadge", "FooterCopyright" })
+        var corner = (KillerFamily.Controls.FooterCorner)window.FindName("FooterCell");
+        foreach (var (name, link) in new[] { ("The version", corner.VersionText), ("PORTABLE", corner.PortableText), ("The copyright", corner.Copyright) })
         {
-            var link = (TextBlock)window.FindName(name);
             var peer = System.Windows.Automation.Peers.UIElementAutomationPeer.CreatePeerForElement(link);
             Require(link.Focusable && KillerFamily.Controls.FooterLink.GetIsLink(link)
                 && peer.GetAutomationControlType() == System.Windows.Automation.Peers.AutomationControlType.Hyperlink
                 && peer.GetPattern(System.Windows.Automation.Peers.PatternInterface.Invoke) is not null,
                 name + " is a focusable footer hyperlink that UI Automation can Invoke");
         }
-        Require(HasClickHandler((TextBlock)window.FindName("PortableBadge")), "PORTABLE has a click handler");
+        Require(HasClickHandler(corner.PortableText), "PORTABLE has a click handler");
 
         var about = (FrameworkElement)window.FindName("AboutOverlay");
-        var version = (TextBlock)window.FindName("ThemeStatus");
+        var version = corner.VersionText;
         void Close()
         {
             about.BeginAnimation(UIElement.OpacityProperty, null);

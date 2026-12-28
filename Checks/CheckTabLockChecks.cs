@@ -45,7 +45,7 @@ internal static class CheckTabLockChecks
         {
             window.Show();
             Pump(700);
-            var badge = (FrameworkElement)window.FindName("PortableBadge");
+            var badge = ((KillerFamily.Controls.FooterCorner)window.FindName("FooterCell")).PortableText;
             Expect(reader is not null, "The portable check can be held open by a check.");
             Expect(badge.Visibility != Visibility.Visible, "The window loads while the portable signature check is still waiting.");
             answer.Set();

@@ -48,7 +48,6 @@ public partial class MainWindow
 
     private void RefreshTheme()
     {
-        ThemeStatus.Text = "v" + AppInfo.Version;
         RefreshWindowEdge(force: true);
         ApplyThemeBorder();
     }

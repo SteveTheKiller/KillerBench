@@ -33,7 +33,7 @@ internal static class ShellChecks
     // It says who made the app. A Linux program has no certificate inside, so nothing may sound as if one were broken.
     private static async Task AboutAsync(RealWindow real)
     {
-        real.Click(Named(real, "ThemeStatus"));
+        real.Click(real.Named<KillerFamily.Controls.FooterCorner>("FooterCell").VersionText);
         await real.Until(() => Named(real, "AboutOverlay").IsVisible && real.Named<TextBlock>("AboutSha256Block").Text?.Length == 64 && real.Named<TextBlock>("AboutPublisherBlock").Text != LocalizedText.Get("Str_About_Computing"), "the About card");
         string said = string.Join("\n", Named(real, "AboutOverlay").GetVisualDescendants().OfType<TextBlock>().Where(text => text.IsEffectivelyVisible)
             .Select(text => text.Inlines is { Count: > 0 } parts ? string.Concat(parts.OfType<Avalonia.Controls.Documents.Run>().Select(run => run.Text)) : text.Text));

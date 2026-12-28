@@ -209,7 +209,7 @@ internal static class UpdateChecks
     /// <summary>Opens About, waits for the offer, presses it and works in the question. Then About goes away again.</summary>
     private static async Task OfferedAsync(RealWindow real, Func<Window, Task> inside, Func<Task>? after = null)
     {
-        real.Click(real.Named<Control>("ThemeStatus"));
+        real.Click(real.Named<KillerFamily.Controls.FooterCorner>("FooterCell").VersionText);
         await real.Until(() => real.Named<Control>("AboutOverlay") is { IsVisible: true, Opacity: >= 1 } && real.Named<Button>("AboutUpdateButton").IsEffectivelyVisible, "the offer on the About card");
         await ShellChecks.InDialog(real, () => real.Click(real.Named<Button>("AboutUpdateButton")), inside);
         if (after is not null) await after();

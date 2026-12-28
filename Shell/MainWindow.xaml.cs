@@ -21,7 +21,7 @@ public partial class MainWindow : Window
         InitializeRailMenus();   // Shell/FamilyMenus.cs
         // Footer links click through FooterLink's Click event, which XAML can't attach on a static class,
         // so they are wired here: release on the link, Enter, Space and UI Automation's Invoke all open them.
-        KillerFamily.Controls.FooterLink.AddClickHandler(ThemeStatus, VersionLabel_Click);
+        InitializeFooter();   // Shell/Footer.cs
         KillerFamily.Controls.FooterLink.AddClickHandler(PortableBadge, Install_Click);
         // The evidence console reads like a console: raw lines, paths and commands stay left to right in
         // every language. Only the welcome text, which is the interface talking, reads in the language's direction.

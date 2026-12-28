@@ -18,7 +18,7 @@ public partial class MainWindow : Window
         HookEvents();
         InitializeRailMenus();   // Shell/FamilyMenus.cs
         InitializeCommands();
-        FooterLink.AddClickHandler(ThemeStatus, VersionLabel_Click);
+        InitializeFooter();   // Shell/Footer.cs
         // Raw output stays left to right in every language, as on Windows.
         EvidenceBox.FlowDirection = FlowDirection.LeftToRight;
         EvidenceBox.FontFamily = ActivityLog.FontFamily = new FontFamily("Consolas");   // Startup.Fonts has what stands in for it
@@ -74,7 +74,6 @@ public partial class MainWindow : Window
     {
         WindowDecorations = Avalonia.Controls.WindowDecorations.None;
         WindowShadow.Give(this);
-        TextOptions.SetTextRenderingMode(this, TextRenderingMode.Antialias);   // gray smoothing, as the Windows app draws
         using (var icon = Avalonia.Platform.AssetLoader.Open(new Uri("avares://KillerBench/Assets/AppIcon.ico"))) Icon = new WindowIcon(icon);
         CaptionBar.Background ??= Brushes.Transparent;   // so its empty parts take the pointer
         InitializeSystemMenu();

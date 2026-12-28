@@ -1,9 +1,17 @@
 // The WPF members KillerBench's shared files use that the kit leaves to each app.
 global using Selector = Avalonia.Controls.Primitives.SelectingItemsControl;
+global using static KillerBench.InheritedNames;
 using System.Runtime.CompilerServices;
 using Avalonia.Controls.Generators;
 
 namespace KillerBench;
+
+/// <summary>Properties every WPF element inherits, which the shared controls name without saying whose they are.</summary>
+internal static class InheritedNames
+{
+    internal static AvaloniaProperty VisibilityProperty => KillerFamily.Compat.Wpf.VisibilityProperty;
+    internal static AvaloniaProperty ToolTipProperty => Avalonia.Controls.ToolTip.TipProperty;
+}
 
 internal static class MemberExtensions
 {
@@ -36,7 +44,7 @@ internal static class MemberExtensions
     /// <summary>The caret goes to the end, and the box scrolls to where its caret is.</summary>
     public static void ScrollToEnd(this Avalonia.Controls.TextBox box) => box.CaretIndex = box.Text?.Length ?? 0;
 
-    // Text is drawn with gray smoothing at every size here, as MainWindow.Linux.cs asks for it.
+    // Text is drawn with gray smoothing at every size here, as the kit's Window asks for it.
     extension(TextRenderingMode) { public static TextRenderingMode Auto => TextRenderingMode.Antialias; }
 
     extension(ContextMenu menu)
