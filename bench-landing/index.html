@@ -52,7 +52,6 @@
 .hero-cta { display: flex; flex-direction: column; align-items: stretch; gap: 10px; flex: 0 1 360px; }
 .cta-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; max-width: 360px; }
 .cta-row .download-btn:first-child { grid-column: 1 / -1; }
-.cta-row .download-btn:not(:first-child) { min-width: 0; padding: 14px 8px; gap: 7px; font-size: 13px; text-align: center; }
 .download-btn { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; background: var(--btn); color: var(--btn-text); font-size: 15px; font-weight: 700; padding: 14px 28px; border-radius: 6px; box-shadow: 0 8px 20px rgba(0,0,0,0.35); transition: filter 0.15s, transform 0.1s, box-shadow 0.15s; }
 .download-btn:hover { filter: brightness(1.1); transform: translateY(-1px); box-shadow: 0 12px 28px rgba(0,0,0,0.5); color: var(--btn-text); }
 .download-btn:active { transform: translateY(1px); }
@@ -98,7 +97,6 @@ html[data-theme="light"] .blurb h3, html[data-theme="light"] .feature-card h3 { 
 .package-commands code { font: 13px/1.6 Consolas, 'Courier New', monospace; white-space: pre; user-select: all; }
 .package-commands .manager { color: var(--accent); font-weight: 700; }
 .package-commands .verb { color: var(--text2); }
-.cta-row .gh-btn { grid-column: 1 / -1; }
 /* Linux tab: the files on the left, the repository on the right. */
 .lin { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 28px; }
 .lin h3 { margin: 0 0 10px; font-family: var(--kt-font-card-title); font-weight: normal; font-size: 17px; letter-spacing: .4px; color: var(--accent); text-shadow: none; }
@@ -145,7 +143,7 @@ html[data-theme="light"] .blurb h3, html[data-theme="light"] .feature-card h3 { 
 <link rel="stylesheet" href="landing-tabs.css?v=12">
 <link rel="stylesheet" href="landing-tab-pick.css?v=1">
 <link rel="stylesheet" href="sums.css?v=7">
-<link rel="stylesheet" href="killersetup.css?v=1">
+<link rel="stylesheet" href="killersetup.css?v=2">
 </head>
 <body class="kp-tabbed" data-tabs="home">
 
@@ -226,9 +224,9 @@ html[data-theme="light"] .blurb h3, html[data-theme="light"] .feature-card h3 { 
 </div>
 <div class="hero2-copy">
 <p class="tagline" data-i18n="tagline">A free workbench that finds out what is wrong with a Windows or Linux computer and repairs it. KillerBench checks first, shows what it found, and changes only what you confirm.</p>
-<div class="kset-mark"><img src="brand/killersetup.png" alt="" width="50" height="50"><img class="kset-wm" src="brand/killersetup-logo-brand-dark.svg" alt="KillerSetup"></div>
 <div class="cta-row">
-<a href="https://github.com/SteveTheKiller/KillerSetup/releases/latest/download/KillerSetup-KillerBench.exe" class="download-btn kset-get"><span><b data-i18n="kset_get">Download KillerSetup</b><small data-i18n="kset_for">For Windows, with KillerBench selected</small></span></a>
+<a href="https://github.com/SteveTheKiller/KillerSetup/releases/latest/download/KillerSetup-KillerBench.exe" class="download-btn kset-get"><img src="brand/killersetup.png?v=2" alt="" width="38" height="38"><span data-i18n="kset_get">Download KillerSetup</span></a>
+<p class="kset-note" data-i18n="kset_for">For Windows, with KillerBench selected</p>
 <a href="https://github.com/SteveTheKiller/KillerBench/releases/latest/download/KillerBench-Portable.exe" class="download-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 3h2v10l3-3 1.4 1.4L12 16.8l-5.4-5.4L8 10l3 3V3zM4 17h2v3h12v-3h2v5H4z"/></svg><span data-i18n="cta_portable">Download portable</span></a>
 <a href="https://github.com/SteveTheKiller/KillerBench/releases/latest/download/killerbench-cli.exe" class="download-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 3h2v10l3-3 1.4 1.4L12 16.8l-5.4-5.4L8 10l3 3V3zM4 17h2v3h12v-3h2v5H4z"/></svg><span data-i18n="cta_cli">Download CLI</span></a>
 <a href="#grp-3" class="gh-btn kset-linux"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4h2v7h3l-4 5-4-5h3V4zM5 18h14v2H5z"/></svg><span data-i18n="kset_linux">KillerSetup for Linux</span></a>
