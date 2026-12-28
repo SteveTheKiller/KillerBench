@@ -104,10 +104,9 @@ public partial class MainWindow
         // The cleared height must be fitted again, so drop the key FitSystemMap uses to skip unchanged fits.
         heroFitKey = null;
         page.Measure(new Size(width, double.PositiveInfinity));
-        CaptionBar.Measure(new Size(Width, double.PositiveInfinity));
         double content = page.DesiredSize.Height + OverviewScroll.Padding.Top + OverviewScroll.Padding.Bottom + 12;
-        // Fit the Overview content, so the map isn't followed by a band of empty pane.
-        Height = Math.Max(MinHeight, content * appScale + CaptionBar.DesiredSize.Height + 28 + frame.Top + frame.Bottom);
+        // Fit the Overview content, so the map isn't followed by a band of empty pane. The title bar has the app's size too.
+        Height = Math.Max(MinHeight, content * appScale + Math.Ceiling(TallAtOne * appScale) + 28 + frame.Top + frame.Bottom);
     }
 
     private void AddOverviewChip(string key, int count, string brush)

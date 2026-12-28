@@ -293,7 +293,7 @@
             <!-- The list reaches 5px further left than its tabs, or its scroll area cuts the open tab's shadow off there, and 1px
                  further right, where the open tab covers the page's line at sizes such as 125%. -->
             <bench:SidebarAreaList x:Name="CategoryList" Margin="-5,0,-1,0" Background="Transparent" BorderThickness="0" SelectionChanged="OnCategorySelected" PreviewMouseLeftButtonUp="OnSidebarAreaClick" AutomationProperties.Name="{DynamicResource Str_Shell_Tools}" ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Auto" ScrollViewer.CanContentScroll="False">
-              <ListBox.Template><ControlTemplate TargetType="ListBox"><ScrollViewer Style="{StaticResource OverlayScrollViewer}" Focusable="False" CanContentScroll="False" VerticalScrollBarVisibility="{TemplateBinding ScrollViewer.VerticalScrollBarVisibility}" HorizontalScrollBarVisibility="Disabled"><ItemsPresenter Margin="5,8,1,8"/></ScrollViewer></ControlTemplate></ListBox.Template>
+              <ListBox.Template><ControlTemplate TargetType="ListBox"><ScrollViewer x:Name="CategoryScroll" Style="{StaticResource OverlayScrollViewer}" Focusable="False" CanContentScroll="False" VerticalScrollBarVisibility="{TemplateBinding ScrollViewer.VerticalScrollBarVisibility}" HorizontalScrollBarVisibility="Disabled"><ItemsPresenter Margin="5,8,1,8"/></ScrollViewer></ControlTemplate></ListBox.Template>
               <ListBox.ItemTemplate><DataTemplate>
                 <!-- The status dot sits at the row's right edge; in the icon-only sidebar that edge is the icon's corner, so it reads as a badge. -->
                 <Grid>

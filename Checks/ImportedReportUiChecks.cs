@@ -103,9 +103,11 @@ internal static class ImportedReportUiChecks
                 if (Math.Abs(heading.FontSize * headingScale - headingFont * scale) > .1 ||
                     Math.Abs(run.FontSize * actionScale - buttonFont * scale) > .1)
                     throw new Exception("Interface zoom did not scale report headings and action controls at " + percent + "%.");
-                if (!pane.IsVisible || Math.Abs(((FrameworkElement)window.FindName("CaptionBar")).ActualHeight - titleHeight) > .1 ||
-                    Math.Abs(icon.ActualHeight - 27) > .1)
-                    throw new Exception("Content zoom changed fixed titlebar geometry or hid the report.");
+                // The title bar and what is in it grow with the page. Its height is a whole number of pixels.
+                double iconHeight = icon.TransformToAncestor(window).TransformBounds(new Rect(icon.RenderSize)).Height;
+                if (!pane.IsVisible || Math.Abs(((FrameworkElement)window.FindName("CaptionBar")).ActualHeight - titleHeight * scale) > 1 ||
+                    Math.Abs(iconHeight - 27 * scale) > .1)
+                    throw new Exception("The title bar did not grow with the page at " + percent + "%, or the report is hidden.");
                 var output = (ScrollViewer)window.FindName("OutputScroll");
                 var sidebar = (FrameworkElement)window.FindName("LeftPanel");
                 var grip = (System.Windows.Controls.Primitives.Thumb)window.FindName("SidebarGrip");

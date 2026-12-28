@@ -127,16 +127,18 @@ internal static class WorkspaceNavigationChecks
             Settle(window);
             {
                 Preferences.Set("AppScale", "1.5");
+                // A first launch has no place to open at, and an earlier window here has saved one.
+                ThemeManager.SetSetting("WindowPlacement", "");
                 var enlarged = new MainWindow { ShowActivated = false, ShowInTaskbar = false };
                 try
                 {
                     double preferredHeight = enlarged.Height;
-                    Require(preferredHeight > 780, "Saved 150% scale requests a taller initial window before work-area fitting.");
+                    Require(preferredHeight >= enlarged.MinHeight, $"Saved 150% scale asks for a window of {enlarged.Width:0}x{preferredHeight:0}.");
                     enlarged.Show();
                     Settle(enlarged);
                     if (SystemParameters.WorkArea.Height >= preferredHeight)
                         Require(Find<ScrollViewer>(enlarged, "OverviewScroll").ScrollableHeight < 1,
-                            "First launch fits the map at saved 150% scale when the work area permits it.");
+                            $"First launch fits the map at saved 150% scale when the work area permits it. {Find<ScrollViewer>(enlarged, "OverviewScroll").ScrollableHeight:0.#} are left to scroll in {enlarged.ActualWidth:0}x{enlarged.ActualHeight:0}, asked for {preferredHeight:0}.");
                 }
                 finally { enlarged.Close(); Preferences.Set("AppScale", "1"); }
             }

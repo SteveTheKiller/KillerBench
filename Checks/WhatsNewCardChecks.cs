@@ -88,7 +88,7 @@ internal static class WhatsNewCardChecks
         if (!logo.IsVisible) { Failures.Add($"{when}: the header has no logo."); return; }
 
         // The card's icon and wordmark (98SE: its plain name) sit where the title bar's do, measured
-        // from each row's top-left, at the same size.
+        // from each row's left end and middle, at the same size. 98SE's title bar is taller than the card's.
         var title = (FrameworkElement)window.FindName("CaptionBar");
         var titleLogo = (Panel)window.FindName("LogoBar");
         int word = flat ? 2 : 1;
@@ -101,8 +101,9 @@ internal static class WhatsNewCardChecks
         {
             if (mine.IsVisible != theirs.IsVisible || !mine.IsVisible) { Failures.Add($"{when}: the card's {name} is not shown as the title bar's is."); continue; }
             Rect mb = Bounds(mine, window), tb = Bounds(theirs, window);
-            Vector d = (mb.TopLeft - h.TopLeft) - (tb.TopLeft - t.TopLeft);
-            if (Math.Abs(d.X) > 0.5 || Math.Abs(d.Y) > 0.5) Failures.Add($"{when}: the card's {name} sits {d.X:0.#},{d.Y:0.#} off the title bar's.");
+            Vector d = (mb.TopLeft - h.TopLeft) - (tb.TopLeft - t.TopLeft) + new Vector(0, (t.Height - h.Height) / 2);
+            // Half of an odd height is rounded.
+            if (Math.Abs(d.X) > 0.5 || Math.Abs(d.Y) > (t.Height == h.Height ? 0.5 : 1)) Failures.Add($"{when}: the card's {name} sits {d.X:0.#},{d.Y:0.#} off the title bar's.");
             if (Math.Abs(mb.Width - tb.Width) > 0.5 || Math.Abs(mb.Height - tb.Height) > 0.5)
                 Failures.Add($"{when}: the card's {name} is {mb.Width:0.#}x{mb.Height:0.#}, the title bar's {tb.Width:0.#}x{tb.Height:0.#}.");
         }

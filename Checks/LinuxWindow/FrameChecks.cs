@@ -278,6 +278,23 @@ internal static class FrameChecks
             True(Math.Abs(icon.Height - real.Named<Control>("TitlebarIcon").Bounds.Height * zoom) < 0.6, $"{when}: the icon is {icon.Height:0.#} high");
             True(box.Top > bar.Top && box.Bottom < bar.Bottom && page.Top >= bar.Bottom - 0.6, $"{when}: the search box is in the bar and the page under it. The box is {box}, the bar {bar}, the page {page}");
         }
+        // In a low window the areas scroll. The bar stays off the page, and the open area still runs into it.
+        double high = real.Window.Height;
+        real.Window.Height = real.Window.MinHeight;
+        resize.Invoke(real.Window, [1.3]);
+        foreach (var theme in new[] { Theme.SE98, Theme.Dark })
+        {
+            ThemeManager.Apply(theme);
+            real.Settle();
+            real.Shoot($"low-{theme}");
+            var areas = real.Named<ListBox>("CategoryList");
+            var bar = areas.GetVisualDescendants().OfType<Avalonia.Controls.Primitives.ScrollBar>().FirstOrDefault(part => part.IsEffectivelyVisible && part.Orientation == Avalonia.Layout.Orientation.Vertical) ?? throw new Exception($"{theme}: the areas have no scrollbar in a low window.");
+            var current = areas.ContainerFromIndex(areas.SelectedIndex) ?? throw new Exception("The open area isn't there.");
+            double page = Place(real, "ToolCard").Left, end = bar.TranslatePoint(new Point(bar.Bounds.Width, 0), real.Window)!.Value.X, tab = current.TranslatePoint(new Point(current.Bounds.Width, 0), real.Window)!.Value.X;
+            True(end <= page && tab >= page, $"{theme}: the areas' scrollbar ends at {end:0.#}, the open area at {tab:0.#}, and the page starts at {page:0.#}");
+        }
+        real.Window.Height = high;
+        resize.Invoke(real.Window, [1.0]);
         ThemeManager.Apply(Theme.Light);
         real.Settle();
         Rect left = Place(real, "CheckTabs");

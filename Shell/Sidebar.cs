@@ -1,7 +1,9 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using KillerBench.Controls;
+using KillerBench.Services;
 
 namespace KillerBench.Shell;
 
@@ -29,10 +31,32 @@ public partial class MainWindow
         // place. The tabs move without changing size when the sidebar's height changes or the areas scroll.
         LeftPanel.SizeChanged += (_, _) => RepaintMovedTabs();
         ActivityPanel.SizeChanged += (_, _) => FitRailSpacer();
-        CategoryList.AddHandler(ScrollViewer.ScrollChangedEvent, new ScrollChangedEventHandler((_, e) => { if (e.VerticalChange != 0) RepaintMovedTabs(); }));
+        CategoryList.AddHandler(ScrollViewer.ScrollChangedEvent, new ScrollChangedEventHandler((_, e) => { PlaceAreaScrollBar(); if (e.VerticalChange != 0) RepaintMovedTabs(); }));
+        CategoryList.Loaded += (_, _) => PlaceAreaScrollBar();
+        ThemeManager.ThemeChanged += PlaceAreaScrollBar;
+        Closed += (_, _) => ThemeManager.ThemeChanged -= PlaceAreaScrollBar;
         RefreshSidebarWidth();
         RefreshSidebarSelection();
     }
+
+    private double areaBarRoom;
+
+    // The areas' scrollbar stands over the ends of the tabs and not beside them, or the open tab would stop short of its page. It ends where the
+    // gap before the page starts, and the state's dot moves to its left.
+    private void PlaceAreaScrollBar()
+    {
+        if (CategoryList.Template?.FindName("CategoryScroll", CategoryList) is not ScrollViewer scroll || scroll.Template?.FindName("PART_VerticalScrollBar", scroll) is not ScrollBar bar) return;
+        // Linux has the tabs in a border of their own.
+        if ((scroll.Template.FindName("ViewportFadeHost", scroll) ?? scroll.Template.FindName("PART_ScrollContentPresenter", scroll)) is UIElement tabs && Grid.GetColumnSpan(tabs) != 2) Grid.SetColumnSpan(tabs, 2);
+        double reach = 1 - LeftPanel.Margin.Right;
+        if (bar.Margin.Right != reach) bar.Margin = new Thickness(0, 0, reach, 0);
+        double room = !sidebarCompact && bar.IsVisible ? reach + (TryFindResource("ScrollBarThickness") is double thick ? thick : 12) : 16;
+        if (areaBarRoom == room) return;
+        areaBarRoom = room;
+        SetAreaPadding();
+    }
+
+    private void SetAreaPadding() => LeftPanel.Resources["SidebarRowPadding"] = sidebarCompact ? new Thickness(17, 0, 16, 0) : new Thickness(10, 0, Math.Max(16, areaBarRoom), 0);
 
     // Once for any number of moves, after layout has placed the tabs. A part that did not move keeps its picture.
     private void RepaintMovedTabs()
@@ -110,7 +134,7 @@ public partial class MainWindow
         // Icons only: no label gap, and the 18px glyph centered in the 53px tab (1px border each side).
         LeftPanel.Resources["SidebarLabelVisibility"] = labels;
         LeftPanel.Resources["SidebarIconGap"] = compact ? new Thickness(0) : new Thickness(0, 0, 10, 0);
-        LeftPanel.Resources["SidebarRowPadding"] = compact ? new Thickness(17, 0, 16, 0) : new Thickness(10, 0, 16, 0);
+        SetAreaPadding();
         LeftPanel.Resources["SidebarDotAlignment"] = compact ? VerticalAlignment.Top : VerticalAlignment.Center;
         // A 16px scrollbar would eat the narrow column, so it hides there; the wheel and arrow keys still scroll.
         ScrollViewer.SetVerticalScrollBarVisibility(CategoryList, compact ? ScrollBarVisibility.Hidden : ScrollBarVisibility.Auto);
@@ -122,18 +146,21 @@ public partial class MainWindow
         if (SidebarRail.Children.OfType<StackPanel>().FirstOrDefault() is { } rail)
             rail.Orientation = compact ? Orientation.Vertical : Orientation.Horizontal;
         var railButtons = SidebarRail.Children.OfType<StackPanel>().SelectMany(panel => panel.Children.OfType<Button>()).ToList();
+        // Stacked, they move together where the areas would have to scroll: 86 for Home and History with the room around them, 32 for each area.
+        double missing = 86 + CategoryList.Items.Count * 32 + 16 + railButtons.Count * 32 - (ActualHeight - barHeight - 32) / appScale;
+        double gap = ActualHeight > 0 ? Math.Floor(Math.Clamp(12 - missing / railButtons.Count, 4, 12)) : 12;
         foreach (var button in railButtons)
             button.Margin = button == railButtons[^1] ? new Thickness(0)
-                : compact ? new Thickness(0, 0, 0, 12) : new Thickness(0, 0, 14, 0);
+                : compact ? new Thickness(0, 0, 0, gap) : new Thickness(0, 0, 14, 0);
         // One less on the right, or the buttons hold the column wider than 98SE's side tabs, which reach two lines into the page.
         SidebarRail.Margin = compact ? new Thickness(17, 0, -1, 4) : new Thickness(10, 0, -1, 10);
-        railRoom = compact ? railButtons.Count * 32 : 34;
+        railRoom = compact ? railButtons.Count * (20 + gap) : 34;
         FitRailSpacer();
     }
 
     private double railRoom;
 
-    // The spacer keeps the tabs clear of the rail: one 32px step per stacked button. The sidebar ends where the
+    // The spacer keeps the tabs clear of the rail: one step per stacked button. The sidebar ends where the
     // activity log starts, so the log leaves the rail as much room as it is high right now, also while it moves. Never
     // under 16px: History's curve has to end before the page's rounded bottom corner starts.
     private void FitRailSpacer()

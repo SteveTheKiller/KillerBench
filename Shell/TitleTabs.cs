@@ -115,6 +115,9 @@ public partial class MainWindow
         foreach (UIElement part in LogoBar.Children) if (part != TitlebarIcon) part.Opacity = cover ? 0 : 1;
     }
 
+    // The bar's height at 100%.
+    private double TallAtOne => Classic ? Fit.ClassicBar(ClassicTabHeight) : TryFindResource("TitleBarHeight") is double height ? height : 29;
+
     // What the bar was last sized for, and its height.
     private (double Tall, double App, bool Classic, double Pixels) barFor;
     private double barHeight;
@@ -160,7 +163,7 @@ public partial class MainWindow
         // page. The page's edge is drawn in whole pixels, so at 150% each of its lines is two of them and not one and a half.
         double line = Math.Max(1, Math.Round(pixels, MidpointRounding.AwayFromZero) / pixels);
         double reach = ScaleHost.Margin.Top + (Classic ? Fit.ClassicFoot * Math.Max(line * appScale, classicLine * scale) : line * appScale);
-        double tallest = Classic ? Fit.ClassicBar(ClassicTabHeight) : TryFindResource("TitleBarHeight") is double height ? height : 29;
+        double tallest = TallAtOne;
         if (barFor != (tallest, appScale, Classic, pixels))
         {
             barFor = (tallest, appScale, Classic, pixels);

@@ -20,6 +20,7 @@ internal static class TitleTabsChecks
             Pump(200);
             Corners(window);
             Grows(window);
+            AreasScroll(window);
             foreach (var theme in new[] { Theme.Dark, Theme.Light })
             {
                 ThemeManager.Apply(theme);
@@ -268,6 +269,45 @@ internal static class TitleTabsChecks
             Pump(300);
             Expect(Named<Panel>(window, "LogoBar").Children.Cast<UIElement>().All(part => part.Opacity == 1) && Place(window, Named<FrameworkElement>(window, "TitleSearchHost")).Left >= Place(window, Named<FrameworkElement>(window, "LogoBar")).Right - 0.5, $"{theme}: the name is back after a search.");
         }
+        Invoke(window, "SetAppScale", 1.0);
+        window.Width = wide;
+        window.Height = high;
+        Pump(200);
+    }
+
+    // Where the areas need a scrollbar, it stays off the page and the open area still runs into it.
+    private static void AreasScroll(MainWindow window)
+    {
+        double wide = window.Width, high = window.Height;
+        var list = Named<ListBox>(window, "CategoryList");
+        foreach (var theme in new[] { Theme.SE98, Theme.Dark, Theme.Light })
+            foreach (var (width, height, size) in new[] { (1000, 520, 1.0), (1900, 700, 1.25), (1900, 1000, 1.8), (1900, 1000, 2.0), (1900, 1000, 2.1), (1900, 1000, 1.0) })
+            {
+                ThemeManager.Apply(theme);
+                window.Width = width;
+                window.Height = height;
+                Invoke(window, "SetAppScale", size);
+                list.ScrollIntoView(list.SelectedItem);
+                Pump(300);
+                string when = $"{theme} in {width}x{height} at {size:P0}: ";
+                var bar = Descendants(list).OfType<System.Windows.Controls.Primitives.ScrollBar>().FirstOrDefault(part => part.IsVisible && part.Orientation == Orientation.Vertical);
+                Expect(bar is null == (height == 1000 && size == 1), $"{when}the areas {(bar is null ? "have no" : "have a")} scrollbar.");
+                double page = Place(window, Named<FrameworkElement>(window, "ToolCard")).Left;
+                var open = (ListBoxItem)list.ItemContainerGenerator.ContainerFromItem(list.SelectedItem);
+                Expect(Place(window, open).Right >= page, $"{when}the open area ends at {Place(window, open).Right:0.#} and its page starts at {page:0.#}.");
+                if (Environment.GetEnvironmentVariable("TITLE_TABS_OUT") is { Length: > 0 } folder) Save(window, System.IO.Path.Combine(folder, $"areas-{theme}-{height}-{size * 100:0}.png"));
+                if (bar is null) continue;
+                Rect track = Place(window, bar);
+                Expect(track.Right <= page, $"{when}the scrollbar ends at {track.Right:0.#} and the page starts at {page:0.#}.");
+                foreach (var dot in Descendants(open).OfType<System.Windows.Shapes.Ellipse>().Where(part => part.Name == "CategoryDot"))
+                {
+                    var before = dot.Visibility;
+                    dot.Visibility = Visibility.Visible;
+                    window.UpdateLayout();
+                    Expect(Place(window, dot).Right <= track.Left, $"{when}the state's dot ends at {Place(window, dot).Right:0.#} and the scrollbar starts at {track.Left:0.#}.");
+                    dot.Visibility = before;
+                }
+            }
         Invoke(window, "SetAppScale", 1.0);
         window.Width = wide;
         window.Height = high;
