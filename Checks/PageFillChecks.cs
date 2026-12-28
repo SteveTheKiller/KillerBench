@@ -30,6 +30,7 @@ internal static class PageFillChecks
                 Problem(window);
                 Repair(window);
                 Check(window);
+                Edges(window);
                 Areas(window, desk);
                 Details(window);
                 Pages(window, desk);
@@ -402,6 +403,66 @@ internal static class PageFillChecks
         var tools = WindowsBench.List.Areas.Single(own => own.Id == area).Tools;
         Same(page + " leads to problems of other areas", "", string.Join(", ", Named<StackPanel>(window, hostName).Children.OfType<ColumnsPanel>().SelectMany(cards => ProblemsIn(cards, desk))
             .Where(problem => WindowsBench.AreaOf(problem) != area && !tools.Any(tool => index.ToolsOf(problem).Contains(tool.Id)) && !alike.Contains(problem.Title)).Select(problem => problem.Title)));
+    }
+
+    // The shadow that says that there is more lies along the pane's own edge, not somewhere inside it, and a page has one scrollbar.
+    private static void Edges(MainWindow window)
+    {
+        Size(window, (940, 500));
+        foreach (var theme in new[] { Theme.Dark, Theme.Light, Theme.SE98 })
+        {
+            ThemeManager.Apply(theme);
+            foreach (var (open, name) in new (Action, string)[]
+            {
+                (() => Invoke(window, "OpenCheck", WorkflowKind.Privacy), "ToolScroll"),
+                (() => Open(window, "no internet", "No Internet access"), "PageScroll"),
+                (() =>
+                {
+                    var areas = Named<ListBox>(window, "CategoryList");
+                    areas.SelectedItem = areas.Items.Cast<object>().Single(own => Text(own, "Id") == "Storage");
+                    Named<ListBox>(window, "WorkspaceNavigation").SelectedIndex = 1;
+                    Named<ListBox>(window, "CheckTabs").SelectedIndex = 0;
+                }, "AreaCheckScroll")
+            })
+            {
+                open();
+                Pump(200);
+                var scroll = Named<ScrollViewer>(window, name);
+                scroll.ScrollToTop();
+                Pump(100);
+                string at = name + " in " + theme + ": ";
+                var pane = Named<Border>(window, "ToolCard");
+                Rect inside = new(pane.BorderThickness.Left, 0, pane.ActualWidth - pane.BorderThickness.Left - pane.BorderThickness.Right, pane.ActualHeight - pane.BorderThickness.Bottom);
+                var cue = Find<Border>(scroll).SingleOrDefault(part => part.IsVisible && part.VerticalAlignment == VerticalAlignment.Bottom && part.Height == 28 && !part.IsHitTestVisible);
+                Expect(cue is not null, at + "a page with more below has a shadow at its foot.");
+                if (cue is null) continue;
+                Rect shadow = cue.TransformToAncestor(pane).TransformBounds(new Rect(cue.RenderSize));
+                Expect(Math.Abs(shadow.Left - inside.Left) < 1.1 && Math.Abs(shadow.Right - inside.Right) < 1.1 && Math.Abs(shadow.Bottom - inside.Bottom) < 1.1,
+                    at + "the shadow is " + shadow + " and the pane is " + inside + ".");
+                var bars = Find<System.Windows.Controls.Primitives.ScrollBar>(scroll).Where(bar => bar.IsVisible && bar.Orientation == Orientation.Vertical).ToArray();
+                Expect(bars.Length == 1, at + "the page has " + bars.Length + " scrollbars.");
+                scroll.ScrollToBottom();
+                Pump(100);
+                Expect(!cue.IsVisible, at + "at the end there is no shadow at the foot.");
+                double foot = ((UIElement)scroll.Content).TransformToAncestor(pane).TransformBounds(new Rect(((UIElement)scroll.Content).RenderSize)).Bottom;
+                Expect(inside.Bottom - foot is > 13 and < 16, at + "the page ends " + (inside.Bottom - foot).ToString("0.#") + " above the pane's edge.");
+            }
+        }
+        ThemeManager.Apply(Theme.Dark);
+        // The shortcut list scrolls to its card's edge as well.
+        double lowest = window.MinHeight;
+        TitleTabsChecks.OnSmallScreen(window, 800, 400);   // In a longer language it scrolls in a higher window too.
+        Invoke(window, "ToggleShortcutsOverlay");
+        Pump(400);
+        var list = Named<ScrollViewer>(window, "KsListHostScroll");
+        var card = (FrameworkElement)Named<Grid>(window, "ShortcutCardGrid").Children[^1];
+        Rect area = list.TransformToAncestor(card).TransformBounds(new Rect(list.RenderSize));
+        Expect(list.IsVisible && list.ScrollableHeight > 0, "The shortcut list scrolls in a small window.");
+        Expect(area.Left < 1.6 && area.Right > card.ActualWidth - 1.6 && area.Bottom > card.ActualHeight - 1.6, "The shortcut list's scroll area is " + area + " in a card of " + card.RenderSize + ".");
+        if (Environment.GetEnvironmentVariable("TITLE_TABS_OUT") is { Length: > 0 } folder) TitleTabsChecks.Save(window, Path.Combine(folder, "keys-low.png"));
+        Invoke(window, "ToggleShortcutsOverlay");
+        window.MinHeight = lowest;
+        Size(window, Sizes[0]);
     }
 
     // ---- What is measured ----

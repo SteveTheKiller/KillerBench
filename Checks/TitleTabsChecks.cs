@@ -374,7 +374,7 @@ internal static class TitleTabsChecks
         static bool Near(string a, string b) => Enumerable.Range(0, 3).All(i => Math.Abs(Convert.ToInt32(a.Substring(i * 2, 2), 16) - Convert.ToInt32(b.Substring(i * 2, 2), 16)) <= 3);
     }
 
-    private static void Save(FrameworkElement window, string file)
+    internal static void Save(FrameworkElement window, string file)
     {
         var picture = new System.Windows.Media.Imaging.RenderTargetBitmap((int)window.ActualWidth, (int)window.ActualHeight, 96, 96, PixelFormats.Pbgra32);
         picture.Render(window);

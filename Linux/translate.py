@@ -60,8 +60,6 @@ def page(e):
         if x.tagName in('MultiTrigger','MultiDataTrigger') and any('HighContrastResources.IsActive' in c.getAttribute('Binding')+c.getAttribute('Property') for c in x.getElementsByTagName('Condition')): drop(x)
         # The window tells the drawing which part each row is, because a style can only set a property whose type it knows.
         if x.tagName=='Setter' and x.getAttribute('Property')=='icons:MachineMapPanel.Part': drop(x)
-        if x.tagName=='ResourceDictionary' and 'OverlayScrollViewer' in x.getAttribute('Source'): drop(x.parentNode)
-        if x.getAttribute('Style')=='{StaticResource OverlayScrollViewer}': x.setAttribute('Style','{StaticResource ShadowScrollViewer}'); w.hand['overlay scroll viewer']+=1
     # Windows can open a saved workflow in History. Here it has this session's results.
     for x in e.getElementsByTagName('TextBlock'):
         if x.getAttribute('Text')=='{DynamicResource Str_Workspace_HistoryHint}': x.setAttribute('Text','{DynamicResource Str_Workspace_SessionHint}')
