@@ -700,7 +700,6 @@
     keys.forEach(function (key, i) { own[key] = texts[locale][i]; });
     own.lin_help_history = history[locale];
     own.page_index_description = own.tagline.replace(/<[^>]*>/g, '');
-    own.page_index_title += ' | Windows, Linux';
     own.t1318 = own.t1318.replace('Windows x64', words[0]);
     own.t147 = own.t147.replace(first, own.t1318.match(first)[0]);
     own.t1173 = own.t1173.replace(first, words[1]);
