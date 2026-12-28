@@ -16,7 +16,7 @@ Full how-tos live in the [Help guide](https://killerbench.net/help.html), and th
 - Missing, failed or timed-out evidence stays Incomplete and never counts as healthy
 - Reports with one row for every check, the raw evidence beside them, and export as a web page or as text
 - Fourteen themes and twenty-eight languages, including Arabic, Hebrew, Persian and Urdu right to left, with the family About card and shortcut list. What a check finds on Windows is written in English
-- Diagnostics and report analysis run locally, with no account and no AI service
+- Diagnostics and report analysis run on your own computer
 
 ### On Windows
 
