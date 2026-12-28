@@ -44,12 +44,13 @@
 - Home, the areas and History are tabs down the left, and the open one runs into its page, instead of a filled button. The activity log opens beside the app buttons, under the tabs.
 - The tabs of open checks moved into the title bar, which leaves more room for the page. Each has the icon of its area. A long name gets a wider tab while the title bar has room, and tabs that don't fit are in a menu.
 - When many tabs need the room, the search box folds to its icon until you click it. On Linux, a right-click on the title bar can put the tabs back into a row of their own.
-- The whole title bar grows and shrinks with the app's size, with its icon, name, tabs, search box and buttons. In the 98SE theme the buttons fill it.
+- The whole title bar and the footer grow and shrink with the app's size, with everything in them. In the 98SE theme the window buttons fill the title bar.
 - In the 98SE theme, tabs are raised and pages are gray like Windows 98's, with white cards and tables on them.
 - The file dialog shows Killer icons for folders, drives and common file types, drawn in pixels in the 98SE theme. A switch in the theme menu brings back your system's own.
 - The Session sources card has four tiles in two rows. Workflows and Repairs are gone, because all they did was close the report, and so is the pencil that rearranged the tiles.
 - Right-clicking a text box opens the same kind of card as the other menus, with Undo and Redo on it.
 - The ring around the control the keyboard is on is a solid line with thin black and white edges, instead of a dotted one, and a mouse click hides it. The 98SE theme keeps the dots.
+- In the F1 shortcuts, Tab goes through the marked keys of the keyboard map, and a screen reader reads what each one does.
 - Film Grain works in the 98SE theme too. It's on the white areas, such as cards, tables and the search box, and the gray surfaces stay clean.
 - The Light theme's accent colors are highlighter inks. Buttons, switches and selected rows are filled with the ink, headings, the open tab's name and the app's name stand on a marker stroke, and links, icons and small text are dark, so every accent is easy to read. Text boxes and drop-downs are paler than the window around them.
 - Uninstalling deletes KillerBench's program files, and an update deletes the copy it replaces and those that earlier updates left behind. Your reports, your settings and any files of your own in its folder stay.

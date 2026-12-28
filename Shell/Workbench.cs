@@ -204,6 +204,7 @@ public partial class MainWindow
         OutputDivider.LayoutTransform = new ScaleTransform(1 / appScale, 1 / appScale);
         // The title bar has the same size as the page, so there is another width for the search box.
         ReflowCaption();
+        SizeFooter();
         // The sidebar scales with the content; below 900 effective pixels it drops to icons so the page keeps its width.
         RefreshSidebarWidth();
         SetOutputOpen(TerminalPanel.Visibility == Visibility.Visible);

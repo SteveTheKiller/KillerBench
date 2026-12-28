@@ -105,8 +105,8 @@ public partial class MainWindow
         heroFitKey = null;
         page.Measure(new Size(width, double.PositiveInfinity));
         double content = page.DesiredSize.Height + OverviewScroll.Padding.Top + OverviewScroll.Padding.Bottom + 12;
-        // Fit the Overview content, so the map isn't followed by a band of empty pane. The title bar has the app's size too.
-        Height = Math.Max(MinHeight, content * appScale + Math.Ceiling(TallAtOne * appScale) + 28 + frame.Top + frame.Bottom);
+        // Fit the Overview content, so the map isn't followed by a band of empty pane. The title bar and the footer have the app's size too.
+        Height = Math.Max(MinHeight, content * appScale + Math.Ceiling(TallAtOne * appScale) + Math.Ceiling(24 * appScale) + 4 + frame.Top + frame.Bottom);
     }
 
     private void AddOverviewChip(string key, int count, string brush)

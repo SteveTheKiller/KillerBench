@@ -147,7 +147,7 @@ public partial class MainWindow
             rail.Orientation = compact ? Orientation.Vertical : Orientation.Horizontal;
         var railButtons = SidebarRail.Children.OfType<StackPanel>().SelectMany(panel => panel.Children.OfType<Button>()).ToList();
         // Stacked, they move together where the areas would have to scroll: 86 for Home and History with the room around them, 32 for each area.
-        double missing = 86 + CategoryList.Items.Count * 32 + 16 + railButtons.Count * 32 - (ActualHeight - barHeight - 32) / appScale;
+        double missing = 86 + CategoryList.Items.Count * 32 + 16 + railButtons.Count * 32 - (ActualHeight - barHeight - RootGrid.RowDefinitions[2].Height.Value - 8) / appScale;
         double gap = ActualHeight > 0 ? Math.Floor(Math.Clamp(12 - missing / railButtons.Count, 4, 12)) : 12;
         foreach (var button in railButtons)
             button.Margin = button == railButtons[^1] ? new Thickness(0)

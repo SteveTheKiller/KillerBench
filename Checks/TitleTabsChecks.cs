@@ -241,6 +241,12 @@ internal static class TitleTabsChecks
                     Same(when + "Close", $"{bar.Height - edge} x {bar.Height - 2 * edge}", $"{close.Width:0.##} x {close.Height:0.##}");
                 }
                 else Same(when + "Close fills the title bar", $"{bar.Top:0.#} {bar.Bottom:0.#}", $"{close.Top:0.#} {close.Bottom:0.#}");
+                // The footer grows the same way, with its texts, and the page ends over it.
+                Rect corner = Place(window, Named<FrameworkElement>(window, "FooterCell")), page = Place(window, Named<FrameworkElement>(window, "ToolCard"));
+                double words = Place(window, Named<FrameworkElement>(window, "StatusLabel")).Height;
+                if (size == 1) whole.TryAdd("StatusLabel", new Size(0, words));
+                // 98SE's cell stands 2 in from the footer's top and foot.
+                Expect(Math.Abs(corner.Height - (classic ? 20 : 24) * size) < 1.01 &&Math.Abs(words - whole["StatusLabel"].Height * size) < 1.01 && page.Bottom <= corner.Top + 0.5, $"{when}the footer is {corner.Height:0.##} high, its words {words:0.#}, and the page ends at {page.Bottom:0.#} over {corner.Top:0.#}.");
                 Expect(box.Top > bar.Top && box.Bottom < bar.Bottom, $"{when}the search box is inside the title bar. It goes from {box.Top:0.#} to {box.Bottom:0.#}, the title bar from {bar.Top:0.#} to {bar.Bottom:0.#}.");
                 if (Environment.GetEnvironmentVariable("TITLE_TABS_OUT") is { Length: > 0 } folder) Save(window, System.IO.Path.Combine(folder, $"grows-{theme}-{size * 100:0}.png"));
             }
