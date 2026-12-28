@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media;
 using KillerBench.Services;
 using KillerFamily.Controls;
 
@@ -16,6 +17,17 @@ public partial class MainWindow
         FooterCell.VersionText.SetResourceReference(FrameworkElement.ToolTipProperty, "Str_KS_About");
         // Not FooterCorner's own VersionClick: that one is only the mouse, and Enter and Space open About too.
         FooterLink.AddClickHandler(FooterCell.VersionText, VersionLabel_Click);
+        ZoomViewport.SizeChanged += (_, _) => PlaceFooterGrain();
+        ContentPane.SizeChanged += (_, _) => PlaceFooterGrain();
+    }
+
+    // The page is a whole number of its own units high. At 250% a unit is two and a half pixels, so the page can end a little under the footer's top.
+    // The footer's grain starts below it then, or it would lie over the page's bottom line.
+    private void PlaceFooterGrain()
+    {
+        double pixels = VisualTreeHelper.GetDpi(this).DpiScaleY, under = ScaleHost.Margin.Top + ContentPane.ActualHeight * appScale - ZoomViewport.ActualHeight;
+        double top = Math.Max(0, Math.Ceiling(under * pixels - 0.01) / pixels);
+        if (FooterGrain.Margin.Top != top) FooterGrain.Margin = new Thickness(0, top, 0, 0);
     }
 
     /// <summary>The footer is outside what the app scales, as the title bar is, and takes the app's size the same way.</summary>

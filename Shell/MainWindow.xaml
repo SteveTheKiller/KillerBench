@@ -1552,7 +1552,7 @@
     </Grid>
     <Border Grid.Row="2" Background="{DynamicResource FooterBackgroundBrush}" Panel.ZIndex="-1"
             icons:ThemeMotif.Part="Chrome" icons:ThemeMotif.BaseBrush="FooterBackgroundBrush"/>
-    <Border Grid.Row="2" Background="{DynamicResource GrainTileBrush}" Opacity="{DynamicResource GrainOpacity}" IsHitTestVisible="False"/>
+    <Border x:Name="FooterGrain" Grid.Row="2" Background="{DynamicResource GrainTileBrush}" Opacity="{DynamicResource GrainOpacity}" IsHitTestVisible="False"/>
     <!-- 24 high at 100%, and it grows with the app as one piece (SizeFooter in Shell\Footer.cs, with the kit's TitleBarSize). -->
     <Grid x:Name="FooterParts" Grid.Row="2">
       <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>

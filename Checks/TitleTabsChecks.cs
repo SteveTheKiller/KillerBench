@@ -20,6 +20,7 @@ internal static class TitleTabsChecks
             Pump(200);
             Corners(window);
             Grows(window);
+            EndsOverFooter(window);
             AreasScroll(window);
             foreach (var theme in new[] { Theme.Dark, Theme.Light })
             {
@@ -243,12 +244,12 @@ internal static class TitleTabsChecks
                     Same(when + "Close", $"{bar.Height - edge} x {bar.Height - 2 * edge}", $"{close.Width:0.##} x {close.Height:0.##}");
                 }
                 else Same(when + "Close fills the title bar", $"{bar.Top:0.#} {bar.Bottom:0.#}", $"{close.Top:0.#} {close.Bottom:0.#}");
-                // The footer grows the same way, with its texts, and the page ends over it.
+                // The footer grows the same way, with its texts, and the page ends over it, or at most two pixels lower (EndsOverFooter).
                 Rect corner = Place(window, Named<FrameworkElement>(window, "FooterCell")), page = Place(window, Named<FrameworkElement>(window, "ToolCard"));
                 double words = Place(window, Named<FrameworkElement>(window, "StatusLabel")).Height;
                 if (size == 1) whole.TryAdd("StatusLabel", new Size(0, words));
                 // 98SE's cell stands 2 in from the footer's top and foot.
-                Expect(Math.Abs(corner.Height - (classic ? 20 : 24) * size) < 1.01 &&Math.Abs(words - whole["StatusLabel"].Height * size) < 1.01 && page.Bottom <= corner.Top + 0.5, $"{when}the footer is {corner.Height:0.##} high, its words {words:0.#}, and the page ends at {page.Bottom:0.#} over {corner.Top:0.#}.");
+                Expect(Math.Abs(corner.Height - (classic ? 20 : 24) * size) < 1.01 &&Math.Abs(words - whole["StatusLabel"].Height * size) < 1.01 && page.Bottom <= corner.Top + (size == 1 ? 0.01 : 1.5), $"{when}the footer is {corner.Height:0.##} high, its words {words:0.#}, and the page ends at {page.Bottom:0.#} over {corner.Top:0.#}.");
                 Expect(box.Top > bar.Top && box.Bottom < bar.Bottom, $"{when}the search box is inside the title bar. It goes from {box.Top:0.#} to {box.Bottom:0.#}, the title bar from {bar.Top:0.#} to {bar.Bottom:0.#}.");
                 if (Environment.GetEnvironmentVariable("TITLE_TABS_OUT") is { Length: > 0 } folder) Save(window, System.IO.Path.Combine(folder, $"grows-{theme}-{size * 100:0}.png"));
             }
@@ -285,6 +286,34 @@ internal static class TitleTabsChecks
     /// <summary>The smallest window grows with the app and stops at the screen. This is what is left on a screen of this size.</summary>
     internal static void OnSmallScreen(Window window, double width, double height) =>
         (window.MinWidth, window.MinHeight, window.Width, window.Height) = (Math.Min(window.MinWidth, width), Math.Min(window.MinHeight, height), width, height);
+
+    // Off 100% the page can end up to a pixel and a half under the footer's top, whatever the window's height. The footer's grain stays off its bottom line.
+    private static void EndsOverFooter(MainWindow window)
+    {
+        double wide = window.Width, high = window.Height;
+        window.Width = 1900;
+        foreach (var theme in new[] { Theme.SE98, Theme.Dark })
+        {
+            ThemeManager.Apply(theme);
+            foreach (double size in new[] { 1, 0.85, 1.25, 1.5, 1.75, 2.5 })
+            {
+                Invoke(window, "SetAppScale", size);
+                double start = Math.Max(700, window.MinHeight);
+                foreach (int more in new[] { 0, 1, 2, 3, 4 })
+                {
+                    window.Height = start + more;
+                    Pump(60);
+                    double page = Place(window, Named<FrameworkElement>(window, "ToolCard")).Bottom, footer = Place(window, Named<FrameworkElement>(window, "FooterParts")).Top, grain = Place(window, Named<FrameworkElement>(window, "FooterGrain")).Top;
+                    Expect(grain >= page - 0.01 && grain >= footer && grain <= Math.Max(footer, page + 1), $"{theme} at {size:P0} in a window {window.ActualHeight:0.#} high: the page ends at {page:0.##}, the footer starts at {footer:0.##} and its grain at {grain:0.##}.");
+                    if (size == 2.5 && more == 2 && Environment.GetEnvironmentVariable("TITLE_TABS_OUT") is { Length: > 0 } folder) Save(window, System.IO.Path.Combine(folder, $"foot-{theme}.png"));
+                }
+            }
+        }
+        Invoke(window, "SetAppScale", 1.0);
+        window.Width = wide;
+        window.Height = high;
+        Pump(200);
+    }
 
     // Where the areas need a scrollbar, it stays off the page and the open area still runs into it.
     private static void AreasScroll(MainWindow window)
