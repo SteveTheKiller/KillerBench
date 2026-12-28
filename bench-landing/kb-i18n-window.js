@@ -423,4 +423,34 @@
   "zh-cn": ["KillerBench 有 28 种语言，选择新语言后立即生效。", "名称、说明和保存的报告都使用您选择的语言。检查的发现以英文显示，原始输出和命令行也是英文。"],
   "zh": ["KillerBench 有 28 種語言，選擇新語言後立即生效。", "名稱、說明和儲存的報告都使用您選擇的語言。檢查找到的內容是以英文寫成的，原始輸出和命令列也是英文。"]
   });
+
+  add(["win_undo"], {
+  "ar": ["اختر الإعداد مرة أخرى. يعرض KillerBench آخر تغيير أجراه عليه، ويعيد <strong>التراجع عن هذا التغيير</strong> القيمة السابقة. وإذا تغيّر الإعداد مرة أخرى منذ ذلك الحين، يخبرك KillerBench بذلك بدلًا من ذلك."],
+  "bn": ["সেটিংটি আবার বেছে নিন। KillerBench এতে করা তার শেষ পরিবর্তনটি দেখায়, আর <strong>এই পরিবর্তনটি পূর্বাবস্থায় ফেরান</strong> আগের মানটি ফিরিয়ে আনে। এরপর সেটিংটি আবার পরিবর্তন করা হয়ে থাকলে KillerBench তার বদলে সেটাই জানায়।"],
+  "cs": ["Zvolte nastavení znovu. KillerBench ukáže svou poslední změnu a <strong>Vrátit tuto změnu</strong> obnoví předchozí hodnotu. Pokud se nastavení od té doby znovu změnilo, KillerBench to místo toho oznámí."],
+  "de": ["Wählen Sie die Einstellung noch einmal. KillerBench zeigt seine letzte Änderung daran, und <strong>Diese Änderung rückgängig machen</strong> stellt den alten Wert wieder her. Wurde die Einstellung seitdem wieder geändert, sagt KillerBench das stattdessen."],
+  "es": ["Vuelve a elegir la configuración. KillerBench muestra el último cambio que le hizo, y <strong>Deshacer este cambio</strong> recupera el valor anterior. Si la configuración se ha vuelto a cambiar desde entonces, KillerBench te lo dice en su lugar."],
+  "fa": ["تنظیم را دوباره انتخاب کنید. KillerBench آخرین تغییری را که در آن داده نشان می‌دهد و <strong>واگرد این تغییر</strong> مقدار قبلی را برمی‌گرداند. اگر تنظیم از آن زمان دوباره تغییر کرده باشد، KillerBench به‌جای آن همین را می‌گوید."],
+  "fr": ["Choisissez de nouveau le paramètre. KillerBench affiche la dernière modification qu’il y a faite, et <strong>Rétablir l'ancienne valeur</strong> la défait. Si le paramètre a encore été modifié depuis, KillerBench vous le dit à la place."],
+  "he": ["בוחרים שוב את ההגדרה. KillerBench מציג את השינוי האחרון שעשה בה, ו<strong>החזרת הערך הקודם</strong> מבטל אותו. אם ההגדרה השתנתה שוב מאז, KillerBench אומר זאת במקום."],
+  "hi": ["सेटिंग फिर से चुनें। KillerBench उसमें किया अपना पिछला बदलाव दिखाता है, और <strong>यह बदलाव पूर्ववत करें</strong> पुराना मान वापस लाता है। अगर उसके बाद सेटिंग फिर बदली गई है, तो KillerBench इसके बजाय यही बताता है।"],
+  "hu": ["Válassza ki újra a beállítást. A KillerBench megmutatja, mit módosított rajta utoljára, és a <strong>Módosítás visszavonása</strong> visszaállítja a korábbi értéket. Ha a beállítás azóta újra megváltozott, a KillerBench ehelyett ezt közli."],
+  "id": ["Pilih lagi pengaturannya. KillerBench menampilkan perubahan terakhir yang dibuatnya, dan <strong>Urungkan perubahan ini</strong> mengembalikan nilai lama. Jika pengaturan sudah diubah lagi sejak itu, KillerBench memberitahukannya sebagai gantinya."],
+  "it": ["Scegli di nuovo l'impostazione. KillerBench mostra l'ultima modifica che vi ha fatto, e <strong>Ripristina il valore precedente</strong> la annulla. Se da allora l'impostazione è stata cambiata di nuovo, KillerBench te lo dice."],
+  "ja": ["設定をもう一度選択します。KillerBenchが最後に行った変更が表示され、<strong>この変更を元に戻す</strong> で以前の値に戻せます。その後に設定がもう一度変更されていた場合は、代わりにそのことが表示されます。"],
+  "kk": ["Параметрді қайта таңдаңыз. KillerBench оған енгізген соңғы өзгерісін көрсетеді, ал <strong>Бұрынғы мәнді қайтару</strong> сол өзгерісті болдырмайды. Содан бері параметр қайта өзгертілсе, KillerBench оның орнына осыны айтады."],
+  "ko": ["설정을 다시 선택하세요. KillerBench가 마지막으로 변경한 내용이 표시되고, <strong>이 변경 되돌리기</strong>를 누르면 이전 값으로 돌아갑니다. 그 후에 설정이 다시 변경되었다면 대신 그 사실을 알려 줍니다."],
+  "nb": ["Velg innstillingen på nytt. KillerBench viser den siste endringen den gjorde, og <strong>Angre denne endringen</strong> setter den gamle verdien tilbake. Hvis innstillingen er endret igjen siden, sier KillerBench det i stedet."],
+  "pl": ["Wybierz ustawienie ponownie. KillerBench pokazuje swoją ostatnią zmianę, a <strong>Cofnij tę zmianę</strong> przywraca poprzednią wartość. Jeśli od tego czasu ustawienie znowu zmieniono, KillerBench zamiast tego o tym informuje."],
+  "pt": ["Escolha a configuração de novo. O KillerBench mostra a última alteração que fez nela, e <strong>Desfazer esta alteração</strong> traz de volta o valor anterior. Se a configuração foi alterada de novo desde então, o KillerBench avisa isso."],
+  "ru": ["Выберите параметр ещё раз. KillerBench показывает своё последнее изменение, а кнопка <strong>Вернуть прежнее значение</strong> отменяет его. Если с тех пор параметр снова изменили, KillerBench сообщит об этом."],
+  "sl": ["Znova izberite nastavitev. KillerBench pokaže svojo zadnjo spremembo, <strong>Razveljavi to spremembo</strong> pa povrne prejšnjo vrednost. Če je bila nastavitev od takrat znova spremenjena, KillerBench namesto tega pove to."],
+  "sv": ["Välj inställningen igen. KillerBench visar sin senaste ändring av den, och <strong>Ångra den här ändringen</strong> återställer det gamla värdet. Om inställningen har ändrats igen sedan dess säger KillerBench det i stället."],
+  "tr": ["Ayarı yeniden seçin. KillerBench bu ayarda yaptığı son değişikliği gösterir ve <strong>Bu değişikliği geri al</strong> eski değeri geri getirir. Ayar o zamandan beri yeniden değiştirildiyse KillerBench bunun yerine bunu söyler."],
+  "uk": ["Виберіть параметр ще раз. KillerBench показує свою останню зміну, а кнопка <strong>Повернути попереднє значення</strong> скасовує її. Якщо відтоді параметр знову змінили, KillerBench повідомить про це."],
+  "ur": ["ترتیب دوبارہ منتخب کریں۔ KillerBench اس میں کی گئی اپنی آخری تبدیلی دکھاتا ہے، اور <strong>یہ تبدیلی واپس لیں</strong> پرانی قدر بحال کرتا ہے۔ اگر اس کے بعد ترتیب دوبارہ بدلی گئی ہو تو KillerBench اس کے بجائے یہی بتاتا ہے۔"],
+  "vi": ["Chọn lại cài đặt đó. KillerBench cho thấy thay đổi gần nhất mà nó đã thực hiện, và <strong>Hoàn tác thay đổi này</strong> khôi phục giá trị cũ. Nếu cài đặt đã được thay đổi lần nữa kể từ đó, KillerBench sẽ báo cho bạn biết."],
+  "zh-cn": ["再次选择该设置。KillerBench 会显示它上一次所做的更改，<strong>撤销此更改</strong> 会恢复旧值。如果此后该设置又被更改过，KillerBench 会改为告诉您这一点。"],
+  "zh": ["再次選擇該設定。KillerBench 會顯示它上一次所做的變更，<strong>復原此變更</strong> 會還原舊值。如果此後該設定又被變更過，KillerBench 會改為告訴您這一點。"]
+  });
 }());
