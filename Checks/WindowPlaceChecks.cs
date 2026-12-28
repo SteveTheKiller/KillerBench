@@ -46,6 +46,20 @@ internal static class WindowPlaceChecks
                     Close(window);
                 }
 
+                // The smallest size grows with the app, up to the screen's, so the sidebar and the page keep their room.
+                kept["WindowPlacement"] = $"{area.Left + 60},{area.Top + 40},{wanted.Width},{wanted.Height},0";
+                var sized = Open();
+                foreach (double size in new[] { 1.0, 1.25, 2.5, 0.7 })
+                {
+                    typeof(MainWindow).GetMethod("ApplyAppScale", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.Invoke(sized, [size]);
+                    Pump(300);
+                    Size least = new(Math.Min(800 * Math.Max(1, size), area.Width), Math.Min(500 * Math.Max(1, size), area.Height));
+                    Rect now = Place(sized);
+                    Expect((sized.MinWidth, sized.MinHeight) == (Math.Floor(least.Width), Math.Floor(least.Height)), $"At {size:P0} the smallest window is {least}. It is {sized.MinWidth} x {sized.MinHeight}.");
+                    Expect(now.Width >= least.Width - 1 && now.Height >= least.Height - 1 && area.Contains(new Rect(now.Left + 1, now.Top + 1, now.Width - 2, now.Height - 2)), $"At {size:P0} the window grew to {least} on the screen {area}. It is {now}.");
+                }
+                Close(sized);
+
                 kept["WindowPlacement"] = "not a place";
                 var plain = Open();
                 Expect(area.Contains(Place(plain).TopLeft), "A setting that can't be read opens the window as usual.");

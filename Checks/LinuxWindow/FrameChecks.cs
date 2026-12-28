@@ -280,8 +280,10 @@ internal static class FrameChecks
         }
         // In a low window the areas scroll. The bar stays off the page, and the open area still runs into it.
         double high = real.Window.Height;
-        real.Window.Height = real.Window.MinHeight;
+        double least = real.Window.MinHeight;
         resize.Invoke(real.Window, [1.3]);
+        // On a screen as low as this. On a higher one the smallest window grows with the app.
+        real.Window.Height = real.Window.MinHeight = least;
         foreach (var theme in new[] { Theme.SE98, Theme.Dark })
         {
             ThemeManager.Apply(theme);

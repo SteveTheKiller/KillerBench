@@ -73,9 +73,11 @@ internal static class TitleTabsChecks
             tabs.Focus();
             Shadow(window, tabs);
 
+            Size screen = new(window.ActualWidth, window.ActualHeight);
             foreach (double scale in new[] { 0.8, 1.5, 2.5 })
             {
                 Invoke(window, "SetAppScale", scale);
+                OnSmallScreen(window, screen.Width, screen.Height);
                 Pump(300);
                 // The whole bar grows, so at 250% no tab fits beside its other parts, and the tabs have a row of their own under it.
                 if (scale < 2) Stands(window, $"At {scale:P0}");
@@ -251,13 +253,12 @@ internal static class TitleTabsChecks
                 if (Environment.GetEnvironmentVariable("TITLE_TABS_OUT") is { Length: > 0 } folder) Save(window, System.IO.Path.Combine(folder, $"grows-{theme}-{size * 100:0}.png"));
             }
         }
-        // The smallest window at the largest size still has all its buttons.
-        window.Width = window.MinWidth;
-        window.Height = window.MinHeight;
+        // On a screen as small as the smallest window, the largest size still has all its buttons.
         foreach (var theme in new[] { Theme.SE98, Theme.Dark })
         {
             ThemeManager.Apply(theme);
             Invoke(window, "SetAppScale", 2.5);
+            OnSmallScreen(window, 800, 500);
             Pump(300);
             Rect bar = Place(window, Named<FrameworkElement>(window, "CaptionBar")), buttons = Place(window, Named<FrameworkElement>(window, "CaptionButtons")), box = Place(window, Named<FrameworkElement>(window, "TitleSearchHost"));
             Expect(buttons.Right <= bar.Right + 0.5 && box.Right <= buttons.Left && box.Left >= Place(window, Named<FrameworkElement>(window, "LogoBar")).Right - 0.5, $"{theme} at 250% in the smallest window: the search box goes from {box.Left:0} to {box.Right:0} and the buttons from {buttons.Left:0} to {buttons.Right:0}, and the title bar ends at {bar.Right:0}.");
@@ -280,6 +281,10 @@ internal static class TitleTabsChecks
         window.Height = high;
         Pump(200);
     }
+
+    /// <summary>The smallest window grows with the app and stops at the screen. This is what is left on a screen of this size.</summary>
+    private static void OnSmallScreen(Window window, double width, double height) =>
+        (window.MinWidth, window.MinHeight, window.Width, window.Height) = (Math.Min(window.MinWidth, width), Math.Min(window.MinHeight, height), width, height);
 
     // Where the areas need a scrollbar, it stays off the page and the open area still runs into it.
     private static void AreasScroll(MainWindow window)
