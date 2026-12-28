@@ -49,9 +49,11 @@ using System.Windows.Shapes;
 // XAML CONTRACT - the overlay needs these named parts (README, "The F1 overlay", has the markup):
 //   ShortcutsOverlay   the dimmed full-window Grid, Collapsed, MouseLeftButtonDown=ShortcutsOverlay_Click
 //   ShortcutCardGrid   the card root, MouseLeftButtonDown=ShortcutsCard_Click. HorizontalAlignment
-//                      Stretch with a margin, NOT Center: centered, the card sizes to the board's
-//                      natural width and the window clips whatever does not fit. MaxWidth is set
-//                      per view in code (1080 map, 640 list).
+//                      Center with a margin, so the card wraps its content instead of filling
+//                      MaxWidth. The map's DownOnly Viewbox and the list's
+//                      disabled horizontal scroll still take the window's width as their limit, so
+//                      a narrow window shrinks the card. MaxWidth is set per view in code (1080 map,
+//                      640 list).
 //   KsViewList, KsViewKeyboard   the two KsToggle view buttons (KsViewList_Click, KsViewKeyboard_Click)
 //   KsListHostScroll   ScrollViewer around KsListHost, the StackPanel the list is built into
 //   KsMapHost          StackPanel holding KsLayerTabs (StackPanel, horizontal - the layer tabs are
@@ -219,7 +221,7 @@ namespace KillerBench.Shell
         ///     KsCatFile    #00fff9   cyan
         ///     KsCatTools   #ffd319   yellow
         ///     KsCatEdit    #ff2975   hot pink
-        ///     KsCatNav     #c38aff   violet, as light as each theme needs to read on its card and keys
+        ///     KsCatNav     #c38aff   violet, as light as each theme needs to read on its card and keys (tests/CardColors)
         ///     KsCatView    #f222ff   magenta
         ///     KsCatSearch  #00b3ff   azure
         ///     KsCatHelp    #39ff14   green
@@ -291,7 +293,7 @@ namespace KillerBench.Shell
             inner.Children.Add(actHost);
             inner.Children.Add(bar);
 
-            var key = new Border
+            var key = new KeyCap
             {
                 Width = Unit * w - 4,
                 Height = CapHeight,
@@ -317,11 +319,19 @@ namespace KillerBench.Shell
                 bar.SetResourceReference(Shape.FillProperty, k);
                 bar.Visibility = Visibility.Visible;
 
+                // A bound key is a keyboard stop too: focus shows the same detail line as the pointer, and a screen
+                // reader reads that line as the key's name.
+                string spoken = (gesture ?? "") + "   " + (label ?? "");
+                key.Focusable = true;
+                System.Windows.Automation.AutomationProperties.SetName(key, spoken);
+                key.GotKeyboardFocus += (_, _2) => { if (detail != null) detail.Text = spoken; };
+                key.LostKeyboardFocus += (_, _2) => { if (detail != null) detail.Text = " "; };
+
                 var lift = new TranslateTransform();
                 key.RenderTransform = lift;
                 key.MouseEnter += (_, _2) =>
                 {
-                    if (detail != null) detail.Text = (gesture ?? "") + "   " + (label ?? "");
+                    if (detail != null) detail.Text = spoken;
                     lift.BeginAnimation(TranslateTransform.YProperty,
                         new DoubleAnimation(-3, Controls.Anim.Length(Controls.Anim.LiftMs)));
                 };
@@ -338,6 +348,19 @@ namespace KillerBench.Shell
                 capText.SetResourceReference(TextBlock.ForegroundProperty, "DimTextBrush");
             }
             return key;
+        }
+
+        /// <summary>A keycap on the map. A plain Border has no automation peer, so a bound key would never reach a
+        /// screen reader.</summary>
+        private sealed class KeyCap : Border
+        {
+#if NET48 || WINDOWS
+            protected override System.Windows.Automation.Peers.AutomationPeer OnCreateAutomationPeer() =>
+                new System.Windows.Automation.Peers.FrameworkElementAutomationPeer(this);
+#else
+            protected override Avalonia.Automation.Peers.AutomationPeer OnCreateAutomationPeer() =>
+                new Avalonia.Automation.Peers.ControlAutomationPeer(this);
+#endif
         }
 
         /// <summary>The detail line that sits under the board and reads out the hovered key.
@@ -602,7 +625,13 @@ namespace KillerBench.Shell
             // so the two stay balanced without splitting a group at an arbitrary row. An action
             // with several keys (a compatibility alias) is one row, its keys joined.
             int leftRows = 0, rightRows = 0;
-            foreach (var cat in Enum.GetValues<KsCat>())
+#if NET5_0_OR_GREATER
+            // A native build can't look an enum's values up by its type, and warns about it.
+            var cats = Enum.GetValues<KsCat>();
+#else
+            var cats = (KsCat[])Enum.GetValues(typeof(KsCat));
+#endif
+            foreach (var cat in cats)
             {
                 var rows = new List<(string Keys, string LabelKey)>();
                 foreach (var b in KsAll)
