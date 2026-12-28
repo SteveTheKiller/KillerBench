@@ -168,9 +168,8 @@ public partial class MainWindow
     private void RegisterGuardedActionReport(WorkflowKind kind, Phrase title, Phrase came, string output, string detail, string journal,
         bool verified, Phrase afterwards, bool requiresRestart = false)
     {
-        string nativeStatus = NativeCapabilityDetails(kind);
-        detail += "\n\n" + nativeStatus;
-        AppendWorkflowOutput(output + "\n\n" + nativeStatus);
+        // The list with the internal names is for the raw output only.
+        AppendWorkflowOutput(output + "\n\n" + NativeCapabilityDetails(kind));
         Phrase next = requiresRestart ? (Phrase)$"Restart Windows, then choose the same thing here again. KillerBench won't do it a second time then, it only checks whether it worked."
             : verified ? afterwards : (Phrase)$"Look at the saved record and at how things are now before you try again.";
         RegisterWorkflowResult(new WorkflowResult(kind, Environment.MachineName, DateTimeOffset.UtcNow, came,

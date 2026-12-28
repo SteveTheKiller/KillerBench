@@ -48,6 +48,13 @@ public partial class MainWindow
                 capability.Id + ": " + Controls.LocalizedText.Get("Str_NativeLab_" + capability.Status)));
     }
 
+    /// <summary>The same for a person's report, each line once and without the internal names.</summary>
+    private static string NativeCapabilitySummary(WorkflowKind kind)
+    {
+        var labels = CapabilitiesForWorkflow(kind).Select(capability => Controls.LocalizedText.Get("Str_NativeLab_" + capability.Status)).Distinct(StringComparer.Ordinal).ToArray();
+        return labels.Length == 0 ? Controls.LocalizedText.Get("Str_NativeLab_DiagnosticOnly") : string.Join("\n", labels);
+    }
+
     private void RefreshNativeCapabilityStatus()
     {
         if (NativeCapabilityStatus is null || MainWorkflow?.SelectedItem is not WorkflowDefinition workflow) return;

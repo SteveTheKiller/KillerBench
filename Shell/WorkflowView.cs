@@ -15,7 +15,7 @@ public partial class MainWindow
     private void RegisterWorkflowResult(WorkflowResult result, string? reportTitle = null, bool demo = false)
     {
         if (!demo && result.Checks.Count > 0)
-            result = result with { Checks = [.. result.Checks, new WorkflowCheck(NativeCapabilityCheckName,CheckState.Information, NativeCapabilityDetails(result.Kind))] };
+            result = result with { Checks = [.. result.Checks, new WorkflowCheck(NativeCapabilityCheckName,CheckState.Information, NativeCapabilitySummary(result.Kind))] };
         string summary = WorkflowReport.Format(result);
         AppendWorkflowOutput("Workflow completed: " + result.Status + ". Read the Report view for findings and next actions.");
         // The list shows only the last path segment, so a title never carries a separator.

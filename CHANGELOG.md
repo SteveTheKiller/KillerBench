@@ -17,7 +17,7 @@
 - KillerBench reopens after an update on a computer that has both `HTTP_PROXY` and `http_proxy` set, instead of staying closed.
 - Names with umlauts, accents or another alphabet, such as those of devices, printers and apps, are shown as Windows has them, instead of with wrong characters. A network adapter with such a name can be checked and repaired too.
 - A check's tab still has its report after you click the area it belongs to, instead of going back to its start page.
-- The technical details of a report show the time on your clock, instead of UTC without saying so.
+- The report of a change you made no longer lists KillerBench's internal names, and a report's technical details show the time on your clock, instead of UTC without saying so.
 - A screen reader speaks the messages at the bottom of the window, such as how a check ended. It also says which page is open in the sidebar, instead of calling Diagnostics selected on Home and History.
 - A fast spin of the mouse wheel scrolls pages and dialogs the whole way, instead of losing turns while KillerBench is busy, and each turn moves them further.
 - Pages with their own switches, such as Privacy and BitLocker, no longer say that nothing there changes your PC. They say that the check only reads and that something changes only when you choose and start it, and Privacy explains in plain words what a change touches.

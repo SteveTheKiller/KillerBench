@@ -47,6 +47,7 @@ internal static class PrivacyUndoViewChecks
             Finish(window);
             Expect(camera.User == 1 && camera.Writes == 2, "A yes puts the old value back.");
             Expect(Report(window).Length > 0, "Putting it back ends in a report.");
+            Expect(!Report(window).Any(text => text.Contains("command.", StringComparison.Ordinal)), "The report has no internal names: " + string.Join(" | ", Report(window)));
             Page(window);
             Expect(!Shows(window, "PrivacySettingUndo"), "What was put back isn't offered again.");
 
