@@ -105,6 +105,8 @@ internal static class ShortcutCommandChecks
             string name = peer?.GetName() ?? "";
             Require(name.Length > 5 && peer!.IsKeyboardFocusable(), "A marked key has no name for a screen reader: " + name);
             Require(Inside<TextBlock>((FrameworkElement)window.FindName("ShortcutsOverlay")).Any(line => line.IsVisible && line.Text == name), "The line under the map doesn't say: " + name);
+            // WPF's own is a line of thin black dots, which nobody sees on a dark key.
+            Require(key.FocusVisualStyle != null && DependencyPropertyHelper.GetValueSource(key, FrameworkElement.FocusVisualStyleProperty).BaseValueSource != BaseValueSource.Default, "The app's focus ring isn't on " + name);
         }
         Require(reached.Count == marked.Count, $"Tab reaches {reached.Count} of {marked.Count} marked keys.");
     }
