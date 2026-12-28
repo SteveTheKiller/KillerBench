@@ -242,7 +242,7 @@
   <sys:String x:Key="Str_Profile_CheckInterrupted">Preveri prekinjeno varnostno kopiranje</sys:String>
   <sys:String x:Key="Str_Profile_CheckInterruptedTip">Preveri nedokončano varnostno kopijo brez ponovnega kopiranja datotek</sys:String>
   <sys:String x:Key="Str_Profile_VerificationBoundary">Preverjanje primerja celoten nabor običajnih datotek, njihove dolžine in zgoščene vrednosti SHA-256. Ne dokazuje pravilnosti dovoljenj, alternativnih tokov, šifriranih datotek, stanja aplikacij ali vedenja pri obnovitvi.</sys:String>
-  <sys:String x:Key="Str_Privacy_Description">Izberite področja za pregled. Za odložišče in podprte nastavitve računa, vključno z dostopom do kamere in mikrofona, so na voljo ločeni zaščiteni kontrolniki.</sys:String>
+  <sys:String x:Key="Str_Privacy_Description">Izberite, kaj naj se preveri. Spodaj lahko tudi vklopite ali izklopite zgodovino odložišča in druge nastavitve svojega računa, na primer dostop do kamere in mikrofona.</sys:String>
   <sys:String x:Key="Str_Privacy_ClipboardHistory">Zgodovina odložišča</sys:String>
   <sys:String x:Key="Str_Privacy_InspectOnly">Samo preglej</sys:String>
   <sys:String x:Key="Str_Privacy_TurnOn">Vklopi</sys:String>
@@ -355,7 +355,7 @@
   <sys:String x:Key="Str_Privacy_UndoAsk">Ta nastavitev se vrne na: {0}. KillerBench najprej znova preveri, da je ni spremenilo nič drugega.</sys:String>
   <sys:String x:Key="Str_Privacy_Setting">Nastavitev zasebnosti</sys:String>
   <sys:String x:Key="Str_Privacy_Action">Dejanje</sys:String>
-  <sys:String x:Key="Str_Privacy_Boundary">Spremembe veljajo samo za ta račun. Ustrezni pravilniki, dostop do naprav za celoten računalnik, izjeme za posamezne aplikacije, diagnostično zbiranje in shranjena vsebina odložišča se ohranijo. Preverjeni dnevniki podpirajo zaščiteno razveljavitev.</sys:String>
+  <sys:String x:Key="Str_Privacy_Boundary">Sprememba tukaj vpliva samo na vaš račun. Ne dotakne se nastavitev za ves računalnik, nastavitev, o katerih odloča pravilnik, dovoljenj, ki ste jih dali posameznim aplikacijam, količine diagnostičnih podatkov, ki jih zbira Windows, ali vsebine odložišča. Zadnjo spremembo nastavitve lahko razveljavite, razen če je bila znova spremenjena ali o njej zdaj odloča pravilnik.</sys:String>
   <sys:String x:Key="Str_BitLocker_Description">Začni preverjanje privzeto samo pregleduje. Varnostno kopiranje, šifriranje in nadaljevanje zaščite zahtevajo vsako svojo ustrezno potrditev spodaj.</sys:String>
   <sys:String x:Key="Str_BitLocker_Volume">Nosilec</sys:String>
   <sys:String x:Key="Str_BitLocker_Operation">Opravilo</sys:String>
@@ -1029,6 +1029,7 @@
   <sys:String x:Key="Str_NativeLab_StaleEvidence">Uporaba na lastno odgovornost</sys:String>
   <sys:String x:Key="Str_NativeLab_IncompleteEvidence">Uporaba na lastno odgovornost</sys:String>
   <sys:String x:Key="Str_NativeLab_LabVerified">V laboratoriju preverjeno za zabeležene scenarije</sys:String>
+  <sys:String x:Key="Str_NativeLab_OwnSwitches">Preverjanje samo bere. Nekaj se spremeni šele, ko to izberete na tej strani in zaženete.</sys:String>
   <sys:String x:Key="Str_NativeLab_DiagnosticOnly">Samo diagnostika; popravilo se ne zažene</sys:String>
   <sys:String x:Key="Str_Sys_Restore">Obnovi</sys:String>
   <sys:String x:Key="Str_Sys_Move">Premakni</sys:String>

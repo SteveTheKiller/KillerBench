@@ -259,7 +259,7 @@
   <sys:String x:Key="Str_Profile_CheckInterrupted">检查中断的备份</sys:String>
   <sys:String x:Key="Str_Profile_CheckInterruptedTip">在不再次复制文件的情况下验证待处理备份</sys:String>
   <sys:String x:Key="Str_Profile_VerificationBoundary">验证比较完整的常规文件集、长度和 SHA-256 哈希值。它不验证权限、替代数据流、加密文件、应用程序状态或恢复行为。</sys:String>
-  <sys:String x:Key="Str_Privacy_Description">选择要检查的区域。剪贴板和受支持的账户设置（包括相机和麦克风访问）提供单独的受保护控件。</sys:String>
+  <sys:String x:Key="Str_Privacy_Description">选择要检查的内容。您还可以在下方打开或关闭剪贴板历史记录以及账户的其他设置，例如相机和麦克风访问。</sys:String>
   <sys:String x:Key="Str_Privacy_ClipboardHistory">剪贴板历史</sys:String>
   <sys:String x:Key="Str_Privacy_InspectOnly">仅检查</sys:String>
   <sys:String x:Key="Str_Privacy_TurnOn">开启</sys:String>
@@ -372,7 +372,7 @@
   <sys:String x:Key="Str_Privacy_UndoAsk">此设置将恢复为：{0}。KillerBench 会先再次确认没有其他程序更改过它。</sys:String>
   <sys:String x:Key="Str_Privacy_Setting">隐私设置</sys:String>
   <sys:String x:Key="Str_Privacy_Action">操作</sys:String>
-  <sys:String x:Key="Str_Privacy_Boundary">更改仅应用于此账户。匹配的策略、全机设备访问、按应用程序的例外、诊断收集和已存储的剪贴板内容均保持不变。已验证的日志支持受保护的撤销。</sys:String>
+  <sys:String x:Key="Str_Privacy_Boundary">此处的更改只影响您的账户，不会改动整台计算机的设置、由策略控制的设置、您授予单个应用的权限、Windows 收集的诊断数据量，也不会改动剪贴板中的内容。您可以撤销某项设置的上一次更改，除非它之后又被更改过，或现在由策略控制。</sys:String>
   <sys:String x:Key="Str_BitLocker_Description">默认情况下，“开始检查”只执行检查。备份、加密和恢复保护都需要下方对应的确认。</sys:String>
   <sys:String x:Key="Str_BitLocker_Volume">卷</sys:String>
   <sys:String x:Key="Str_BitLocker_Encryption">加密</sys:String>
@@ -1030,6 +1030,7 @@
   <sys:String x:Key="Str_NativeLab_StaleEvidence">使用风险自负</sys:String>
   <sys:String x:Key="Str_NativeLab_IncompleteEvidence">使用风险自负</sys:String>
   <sys:String x:Key="Str_NativeLab_LabVerified">已在实验室中验证所记录的场景</sys:String>
+  <sys:String x:Key="Str_NativeLab_OwnSwitches">检查只读取信息。只有在此页面上选择并启动后，才会进行更改。</sys:String>
   <sys:String x:Key="Str_NativeLab_DiagnosticOnly">仅诊断；不执行修复</sys:String>
   <sys:String x:Key="Str_Sys_Restore">还原</sys:String>
   <sys:String x:Key="Str_Sys_Move">移动</sys:String>

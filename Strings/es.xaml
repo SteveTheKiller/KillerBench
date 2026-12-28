@@ -259,7 +259,7 @@
   <sys:String x:Key="Str_Profile_CheckInterrupted">Comprobar copia de seguridad interrumpida</sys:String>
   <sys:String x:Key="Str_Profile_CheckInterruptedTip">Verifica una copia de seguridad pendiente sin copiar archivos de nuevo</sys:String>
   <sys:String x:Key="Str_Profile_VerificationBoundary">La verificación compara el conjunto completo de archivos regulares, longitudes y hashes SHA-256. No prueba permisos, flujos alternativos, archivos cifrados, estado de aplicaciones ni comportamiento de restauración.</sys:String>
-  <sys:String x:Key="Str_Privacy_Description">Elige áreas para inspeccionar. Hay controles protegidos separados para Portapapeles y configuración de cuenta compatible, incluido el acceso a cámara y micrófono.</sys:String>
+  <sys:String x:Key="Str_Privacy_Description">Elige qué quieres revisar. Más abajo también puedes activar o desactivar el historial del portapapeles y otros ajustes de tu cuenta, como el acceso a la cámara y al micrófono.</sys:String>
   <sys:String x:Key="Str_Privacy_ClipboardHistory">Historial del portapapeles</sys:String>
   <sys:String x:Key="Str_Privacy_InspectOnly">Solo inspeccionar</sys:String>
   <sys:String x:Key="Str_Privacy_TurnOn">Activar</sys:String>
@@ -372,7 +372,7 @@
   <sys:String x:Key="Str_Privacy_UndoAsk">Esta configuración vuelve a: {0}. KillerBench comprueba antes otra vez que nada más la haya cambiado.</sys:String>
   <sys:String x:Key="Str_Privacy_Setting">Configuración de privacidad</sys:String>
   <sys:String x:Key="Str_Privacy_Action">Acción</sys:String>
-  <sys:String x:Key="Str_Privacy_Boundary">Los cambios se aplican solo a esta cuenta. Se conservan directivas coincidentes, acceso a dispositivos de todo el equipo, excepciones por aplicación, recopilación de diagnósticos y contenido almacenado del portapapeles. Los diarios verificados admiten deshacer protegido.</sys:String>
+  <sys:String x:Key="Str_Privacy_Boundary">Un cambio aquí afecta solo a tu cuenta. No toca los ajustes de todo el equipo, los que controla una directiva, los permisos que diste a aplicaciones concretas, la cantidad de datos de diagnóstico que recopila Windows ni lo que hay en tu portapapeles. Puedes deshacer el último cambio de un ajuste, salvo que se haya vuelto a cambiar o que ahora lo controle una directiva.</sys:String>
   <sys:String x:Key="Str_BitLocker_Description">De forma predeterminada, Iniciar comprobación solo inspecciona. La copia de seguridad, el cifrado y la reanudación de la protección requieren cada uno la confirmación correspondiente de abajo.</sys:String>
   <sys:String x:Key="Str_BitLocker_Volume">Volumen</sys:String>
   <sys:String x:Key="Str_BitLocker_Encryption">Cifrado</sys:String>
@@ -1030,6 +1030,7 @@
   <sys:String x:Key="Str_NativeLab_StaleEvidence">Úselo bajo su propia responsabilidad</sys:String>
   <sys:String x:Key="Str_NativeLab_IncompleteEvidence">Úselo bajo su propia responsabilidad</sys:String>
   <sys:String x:Key="Str_NativeLab_LabVerified">Verificado en el laboratorio para los escenarios registrados</sys:String>
+  <sys:String x:Key="Str_NativeLab_OwnSwitches">La comprobación solo lee. Algo cambia únicamente cuando lo eliges en esta página y lo inicias.</sys:String>
   <sys:String x:Key="Str_NativeLab_DiagnosticOnly">Solo diagnóstico; no se ejecuta ninguna reparación</sys:String>
   <sys:String x:Key="Str_Sys_Restore">Restaurar</sys:String>
   <sys:String x:Key="Str_Sys_Move">Mover</sys:String>

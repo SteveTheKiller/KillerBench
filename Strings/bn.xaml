@@ -258,7 +258,7 @@
   <sys:String x:Key="Str_Profile_CheckInterrupted">বাধাপ্রাপ্ত ব্যাকআপ পরীক্ষা করুন</sys:String>
   <sys:String x:Key="Str_Profile_CheckInterruptedTip">ফাইলগুলো আবার কপি না করে একটি মুলতুবি ব্যাকআপ যাচাই করুন</sys:String>
   <sys:String x:Key="Str_Profile_VerificationBoundary">যাচাই সম্পূর্ণ নিয়মিত ফাইল সেট, দৈর্ঘ্য এবং SHA-256 হ্যাশ তুলনা করে। এটি অনুমতি, বিকল্প স্ট্রিমস, এনক্রিপ্টেড ফাইল, অ্যাপ্লিকেশন অবস্থা বা পুনরুদ্ধার আচরণ প্রমাণ করে না।</sys:String>
-  <sys:String x:Key="Str_Privacy_Description">নিরীক্ষণ করার জন্য এলাকা নির্বাচন করুন। ক্লিপবোর্ড এবং সমর্থিত অ্যাকাউন্ট সেটিংস, যেমন ক্যামেরা এবং মাইক্রোফোন অ্যাক্সেস, আলাদা সুরক্ষিত নিয়ন্ত্রণের মাধ্যমে উপলব্ধ।</sys:String>
+  <sys:String x:Key="Str_Privacy_Description">কী দেখতে চান তা বেছে নিন। নিচে আপনি ক্লিপবোর্ড ইতিহাস এবং আপনার অ্যাকাউন্টের অন্যান্য সেটিং, যেমন ক্যামেরা ও মাইক্রোফোনের অ্যাক্সেস, চালু বা বন্ধও করতে পারেন।</sys:String>
   <sys:String x:Key="Str_Privacy_ClipboardHistory">ক্লিপবোর্ড ইতিহাস</sys:String>
   <sys:String x:Key="Str_Privacy_InspectOnly">শুধুমাত্র নিরীক্ষণ করুন</sys:String>
   <sys:String x:Key="Str_Privacy_TurnOn">চালু করুন</sys:String>
@@ -371,7 +371,7 @@
   <sys:String x:Key="Str_Privacy_UndoAsk">এই সেটিংটি ফিরে যাবে: {0}। KillerBench আগে আবার দেখে নেয় যে অন্য কিছু এটি পরিবর্তন করেনি।</sys:String>
   <sys:String x:Key="Str_Privacy_Setting">গোপনীয়তা সেটিং</sys:String>
   <sys:String x:Key="Str_Privacy_Action">কাজ</sys:String>
-  <sys:String x:Key="Str_Privacy_Boundary">পরিবর্তন শুধু এই অ্যাকাউন্টে প্রযোজ্য। মিলে যাওয়া নীতি, মেশিন জুড়ে ডিভাইস অ্যাক্সেস, প্রতি অ্যাপ্লিকেশনের ব্যতিক্রম, ডায়াগনস্টিক সংগ্রহ এবং সংরক্ষিত ক্লিপবোর্ড বিষয়বস্তু অপরিবর্তিত থাকে। যাচাইকৃত জার্নাল সুরক্ষিতভাবে পূর্বাবস্থায় ফেরানো সমর্থন করে।</sys:String>
+  <sys:String x:Key="Str_Privacy_Boundary">এখানে করা পরিবর্তন শুধু আপনার অ্যাকাউন্টে কাজ করে। এটি পুরো কম্পিউটারের সেটিং, কোনো নীতির নিয়ন্ত্রণে থাকা সেটিং, আলাদা অ্যাপকে দেওয়া আপনার অনুমতি, Windows কতটা ডায়াগনস্টিক ডেটা সংগ্রহ করে তা, বা আপনার ক্লিপবোর্ডে যা আছে তাতে হাত দেয় না। কোনো সেটিংয়ের শেষ পরিবর্তন আপনি পূর্বাবস্থায় ফেরাতে পারেন, যদি না সেটি আবার পরিবর্তন করা হয়ে থাকে বা এখন কোনো নীতি সেটি নিয়ন্ত্রণ করে।</sys:String>
   <sys:String x:Key="Str_BitLocker_Description">ডিফল্টভাবে পরীক্ষা শুরু করুন শুধু পরীক্ষা করে। ব্যাকআপ, এনক্রিপশন এবং সুরক্ষা পুনরায় চালুর জন্য নিচে সংশ্লিষ্ট নিশ্চিতকরণ প্রয়োজন।</sys:String>
   <sys:String x:Key="Str_BitLocker_Volume">ভলিউম</sys:String>
   <sys:String x:Key="Str_BitLocker_Encryption">এনক্রিপশন</sys:String>
@@ -1030,6 +1030,7 @@
   <sys:String x:Key="Str_NativeLab_StaleEvidence">নিজ দায়িত্বে ব্যবহার করুন</sys:String>
   <sys:String x:Key="Str_NativeLab_IncompleteEvidence">নিজ দায়িত্বে ব্যবহার করুন</sys:String>
   <sys:String x:Key="Str_NativeLab_LabVerified">নথিভুক্ত পরিস্থিতিগুলো ল্যাবে যাচাই করা হয়েছে</sys:String>
+  <sys:String x:Key="Str_NativeLab_OwnSwitches">পরীক্ষাটি শুধু পড়ে। আপনি এই পৃষ্ঠায় কিছু বেছে নিয়ে শুরু করলেই কেবল তা পরিবর্তিত হয়।</sys:String>
   <sys:String x:Key="Str_NativeLab_DiagnosticOnly">শুধু রোগনির্ণয়; কোনো মেরামত চালানো হয় না</sys:String>
   <sys:String x:Key="Str_Sys_Restore">পুনরুদ্ধার</sys:String>
   <sys:String x:Key="Str_Sys_Move">সরান</sys:String>

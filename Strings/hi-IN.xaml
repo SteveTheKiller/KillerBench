@@ -242,7 +242,7 @@
   <sys:String x:Key="Str_Profile_CheckInterrupted">बाधित बैकअप जाँचें</sys:String>
   <sys:String x:Key="Str_Profile_CheckInterruptedTip">फ़ाइलें दोबारा कॉपी किए बिना लंबित बैकअप सत्यापित करें</sys:String>
   <sys:String x:Key="Str_Profile_VerificationBoundary">सत्यापन पूरे सामान्य-फ़ाइल सेट, लंबाई और SHA-256 हैश की तुलना करता है। यह अनुमतियों, वैकल्पिक स्ट्रीम, एन्क्रिप्टेड फ़ाइलों, ऐप्लिकेशन स्थिति या पुनर्स्थापना व्यवहार को सिद्ध नहीं करता।</sys:String>
-  <sys:String x:Key="Str_Privacy_Description">जाँचने के लिए क्षेत्र चुनें। क्लिपबोर्ड और समर्थित खाता सेटिंग के लिए, कैमरा और माइक्रोफ़ोन पहुँच सहित, अलग सुरक्षित नियंत्रण उपलब्ध हैं।</sys:String>
+  <sys:String x:Key="Str_Privacy_Description">चुनें कि क्या जाँचना है। नीचे आप क्लिपबोर्ड इतिहास और अपने खाते की दूसरी सेटिंग, जैसे कैमरा और माइक्रोफ़ोन की पहुँच, चालू या बंद भी कर सकते हैं।</sys:String>
   <sys:String x:Key="Str_Privacy_ClipboardHistory">क्लिपबोर्ड इतिहास</sys:String>
   <sys:String x:Key="Str_Privacy_InspectOnly">केवल जाँचें</sys:String>
   <sys:String x:Key="Str_Privacy_TurnOn">चालू करें</sys:String>
@@ -355,7 +355,7 @@
   <sys:String x:Key="Str_Privacy_UndoAsk">यह सेटिंग वापस इस पर जाएगी: {0}। KillerBench पहले फिर से जाँचता है कि किसी और चीज़ ने इसे नहीं बदला है।</sys:String>
   <sys:String x:Key="Str_Privacy_Setting">गोपनीयता सेटिंग</sys:String>
   <sys:String x:Key="Str_Privacy_Action">कार्रवाई</sys:String>
-  <sys:String x:Key="Str_Privacy_Boundary">परिवर्तन केवल इसी खाते पर लागू होते हैं। मेल खाती नीति, मशीन-व्यापी डिवाइस पहुँच, प्रति-ऐप्लिकेशन अपवाद, नैदानिक संग्रह और संग्रहीत क्लिपबोर्ड सामग्री सुरक्षित रहती है। सत्यापित जर्नल सुरक्षित पूर्ववत करने का समर्थन करते हैं।</sys:String>
+  <sys:String x:Key="Str_Privacy_Boundary">यहाँ का बदलाव केवल आपके खाते पर असर डालता है। यह पूरे कंप्यूटर की सेटिंग, किसी नीति से नियंत्रित सेटिंग, अलग-अलग ऐप को दी गई आपकी अनुमतियों, Windows कितना नैदानिक डेटा इकट्ठा करता है, या आपके क्लिपबोर्ड में जो है, उसे नहीं छूता। आप किसी सेटिंग का पिछला बदलाव पूर्ववत कर सकते हैं, बशर्ते वह फिर से बदली न गई हो और अब कोई नीति उसे नियंत्रित न करती हो।</sys:String>
   <sys:String x:Key="Str_BitLocker_Description">जाँच शुरू करें चुनने पर डिफ़ॉल्ट रूप से केवल जाँच होती है। बैकअप, एन्क्रिप्शन और सुरक्षा फिर शुरू करने के लिए नीचे संबंधित पुष्टि आवश्यक है।</sys:String>
   <sys:String x:Key="Str_BitLocker_Volume">वॉल्यूम</sys:String>
   <sys:String x:Key="Str_BitLocker_Operation">ऑपरेशन</sys:String>
@@ -1037,6 +1037,7 @@
   <sys:String x:Key="Str_NativeLab_StaleEvidence">अपने जोखिम पर उपयोग करें</sys:String>
   <sys:String x:Key="Str_NativeLab_IncompleteEvidence">अपने जोखिम पर उपयोग करें</sys:String>
   <sys:String x:Key="Str_NativeLab_LabVerified">दर्ज परिदृश्यों के लिए लैब में सत्यापित</sys:String>
+  <sys:String x:Key="Str_NativeLab_OwnSwitches">जाँच केवल पढ़ती है। कुछ तभी बदलता है जब आप उसे इस पेज पर चुनकर शुरू करते हैं।</sys:String>
   <sys:String x:Key="Str_NativeLab_DiagnosticOnly">केवल निदान; कोई मरम्मत नहीं भेजी जाती</sys:String>
   <sys:String x:Key="Str_Sys_Restore">पुनर्स्थापित करें</sys:String>
   <sys:String x:Key="Str_Sys_Move">ले जाएँ</sys:String>

@@ -243,7 +243,7 @@
   <sys:String x:Key="Str_Profile_CheckInterrupted">Megszakított biztonsági mentés ellenőrzése</sys:String>
   <sys:String x:Key="Str_Profile_CheckInterruptedTip">Függőben lévő biztonsági mentés ellenőrzése a fájlok újbóli másolása nélkül</sys:String>
   <sys:String x:Key="Str_Profile_VerificationBoundary">Az ellenőrzés a teljes normál fájlkészletet, méreteket és SHA-256 kivonatokat hasonlítja össze. Nem igazolja az engedélyeket, alternatív adatfolyamokat, titkosított fájlokat, alkalmazásállapotot vagy visszaállítási viselkedést.</sys:String>
-  <sys:String x:Key="Str_Privacy_Description">Válassza ki a vizsgálandó területeket. Külön őrzött vezérlők érhetők el a vágólaphoz és a támogatott fiókbeállításokhoz, beleértve a kamera- és mikrofonhozzáférést.</sys:String>
+  <sys:String x:Key="Str_Privacy_Description">Válassza ki, mit nézzen meg az ellenőrzés. Lejjebb be- vagy kikapcsolhatja a vágólapelőzményeket és fiókja más beállításait is, például a kamera és a mikrofon elérését.</sys:String>
   <sys:String x:Key="Str_Privacy_ClipboardHistory">Vágólapelőzmények</sys:String>
   <sys:String x:Key="Str_Privacy_InspectOnly">Csak vizsgálat</sys:String>
   <sys:String x:Key="Str_Privacy_TurnOn">Bekapcsolás</sys:String>
@@ -356,7 +356,7 @@
   <sys:String x:Key="Str_Privacy_UndoAsk">A beállítás erre áll vissza: {0}. A KillerBench előbb újra ellenőrzi, hogy semmi más nem módosította.</sys:String>
   <sys:String x:Key="Str_Privacy_Setting">Adatvédelmi beállítás</sys:String>
   <sys:String x:Key="Str_Privacy_Action">Művelet</sys:String>
-  <sys:String x:Key="Str_Privacy_Boundary">Az alkalmazás csak ezt a fiókot módosítja. Az egyező házirend, gépszintű eszközhozzáférés, alkalmazásonkénti kivételek, diagnosztikai gyűjtés és tárolt vágólaptartalom megmarad. Az ellenőrzött naplók őrzött visszavonást támogatnak.</sys:String>
+  <sys:String x:Key="Str_Privacy_Boundary">Az itteni módosítás csak az Ön fiókját érinti. Nem nyúl az egész számítógépre vonatkozó beállításokhoz, a házirend által meghatározott beállításokhoz, az egyes alkalmazásoknak adott engedélyekhez, ahhoz, hogy a Windows mennyi diagnosztikai adatot gyűjt, sem a vágólap tartalmához. Egy beállítás utolsó módosítását visszavonhatja, kivéve ha azóta újra megváltozott, vagy most házirend határozza meg.</sys:String>
   <sys:String x:Key="Str_BitLocker_Description">Az Ellenőrzés indítása alapértelmezés szerint csak vizsgál. A biztonsági mentéshez, a titkosításhoz és a védelem folytatásához egyaránt szükség van az alábbi megfelelő megerősítésre.</sys:String>
   <sys:String x:Key="Str_BitLocker_Volume">Kötet</sys:String>
   <sys:String x:Key="Str_BitLocker_Operation">Művelet</sys:String>
@@ -1030,6 +1030,7 @@
   <sys:String x:Key="Str_NativeLab_StaleEvidence">Saját felelősségre használja</sys:String>
   <sys:String x:Key="Str_NativeLab_IncompleteEvidence">Saját felelősségre használja</sys:String>
   <sys:String x:Key="Str_NativeLab_LabVerified">A rögzített forgatókönyvekre laborban ellenőrizve</sys:String>
+  <sys:String x:Key="Str_NativeLab_OwnSwitches">Az ellenőrzés csak olvas. Csak az változik meg, amit ezen az oldalon kiválaszt és elindít.</sys:String>
   <sys:String x:Key="Str_NativeLab_DiagnosticOnly">Csak diagnosztika; nem indul javítás</sys:String>
   <sys:String x:Key="Str_Sys_Restore">Visszaállítás</sys:String>
   <sys:String x:Key="Str_Sys_Move">Áthelyezés</sys:String>

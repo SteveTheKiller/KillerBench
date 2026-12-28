@@ -242,7 +242,7 @@
   <sys:String x:Key="Str_Profile_CheckInterrupted">Kontroller avbrutt sikkerhetskopiering</sys:String>
   <sys:String x:Key="Str_Profile_CheckInterruptedTip">Verifiser en ventende sikkerhetskopi uten å kopiere filer på nytt</sys:String>
   <sys:String x:Key="Str_Profile_VerificationBoundary">Verifiseringen sammenligner hele settet med vanlige filer, lengder og SHA-256-hasher. Den beviser ikke tillatelser, alternative strømmer, krypterte filer, apptilstand eller gjenopprettingsatferd.</sys:String>
-  <sys:String x:Key="Str_Privacy_Description">Velg områder som skal inspiseres. Egne beskyttede kontroller er tilgjengelige for utklippstavlen og støttede kontoinnstillinger, inkludert kamera- og mikrofontilgang.</sys:String>
+  <sys:String x:Key="Str_Privacy_Description">Velg hva som skal kontrolleres. Nedenfor kan du også slå utklippstavleloggen og andre innstillinger for kontoen din av eller på, for eksempel tilgang til kamera og mikrofon.</sys:String>
   <sys:String x:Key="Str_Privacy_ClipboardHistory">Utklippstavlelogg</sys:String>
   <sys:String x:Key="Str_Privacy_InspectOnly">Bare inspiser</sys:String>
   <sys:String x:Key="Str_Privacy_TurnOn">Slå på</sys:String>
@@ -355,7 +355,7 @@
   <sys:String x:Key="Str_Privacy_UndoAsk">Denne innstillingen går tilbake til: {0}. KillerBench kontrollerer først på nytt at ingenting annet har endret den.</sys:String>
   <sys:String x:Key="Str_Privacy_Setting">Personverninnstilling</sys:String>
   <sys:String x:Key="Str_Privacy_Action">Handling</sys:String>
-  <sys:String x:Key="Str_Privacy_Boundary">Endringer gjelder bare denne kontoen. Samsvarende policy, enhetstilgang for hele maskinen, unntak per program, diagnoseinnsamling og lagret utklippstavleinnhold beholdes. Verifiserte journaler støtter beskyttet angring.</sys:String>
+  <sys:String x:Key="Str_Privacy_Boundary">En endring her gjelder bare kontoen din. Den rører ikke innstillinger for hele datamaskinen, innstillinger som styres av en policy, tillatelser du har gitt enkelte apper, hvor mye diagnosedata Windows samler inn, eller det som ligger på utklippstavlen. Du kan angre den siste endringen av en innstilling, med mindre den er endret igjen eller nå styres av en policy.</sys:String>
   <sys:String x:Key="Str_BitLocker_Description">Start kontroll inspiserer som standard. Sikkerhetskopiering, kryptering og gjenopptatt beskyttelse krever hver sin bekreftelse nedenfor.</sys:String>
   <sys:String x:Key="Str_BitLocker_Volume">Volum</sys:String>
   <sys:String x:Key="Str_BitLocker_Operation">Operasjon</sys:String>
@@ -1029,6 +1029,7 @@
   <sys:String x:Key="Str_NativeLab_StaleEvidence">Bruk på eget ansvar</sys:String>
   <sys:String x:Key="Str_NativeLab_IncompleteEvidence">Bruk på eget ansvar</sys:String>
   <sys:String x:Key="Str_NativeLab_LabVerified">Kontrollert i testmiljøet for de registrerte scenarioene</sys:String>
+  <sys:String x:Key="Str_NativeLab_OwnSwitches">Kontrollen leser bare. Noe endres først når du velger det på denne siden og starter det.</sys:String>
   <sys:String x:Key="Str_NativeLab_DiagnosticOnly">Bare diagnostikk; ingen reparasjon utføres</sys:String>
   <sys:String x:Key="Str_Sys_Restore">Gjenopprett</sys:String>
   <sys:String x:Key="Str_Sys_Move">Flytt</sys:String>

@@ -259,7 +259,7 @@
   <sys:String x:Key="Str_Profile_CheckInterrupted">Kesintiye uğrayan yedeği denetle</sys:String>
   <sys:String x:Key="Str_Profile_CheckInterruptedTip">Dosyaları tekrar kopyalamadan bekleyen bir yedeği doğrula</sys:String>
   <sys:String x:Key="Str_Profile_VerificationBoundary">Doğrulama tam normal dosya kümesini, uzunlukları ve SHA-256 karmalarını karşılaştırır. İzinleri, alternatif akışları, şifreli dosyaları, uygulama durumunu veya geri yükleme davranışını kanıtlamaz.</sys:String>
-  <sys:String x:Key="Str_Privacy_Description">İncelenecek alanları seçin. Kamera ve mikrofon erişimi dahil Pano ve desteklenen hesap ayarları için ayrı korumalı denetimler kullanılabilir.</sys:String>
+  <sys:String x:Key="Str_Privacy_Description">Neye bakılacağını seçin. Aşağıda pano geçmişini ve kamera ile mikrofon erişimi gibi hesabınızın diğer ayarlarını da açıp kapatabilirsiniz.</sys:String>
   <sys:String x:Key="Str_Privacy_ClipboardHistory">Pano geçmişi</sys:String>
   <sys:String x:Key="Str_Privacy_InspectOnly">Yalnızca incele</sys:String>
   <sys:String x:Key="Str_Privacy_TurnOn">Aç</sys:String>
@@ -372,7 +372,7 @@
   <sys:String x:Key="Str_Privacy_UndoAsk">Bu ayar şuna döner: {0}. KillerBench önce başka hiçbir şeyin onu değiştirmediğini yeniden denetler.</sys:String>
   <sys:String x:Key="Str_Privacy_Setting">Gizlilik ayarı</sys:String>
   <sys:String x:Key="Str_Privacy_Action">Eylem</sys:String>
-  <sys:String x:Key="Str_Privacy_Boundary">Değişiklikler yalnızca bu hesaba uygulanır. Eşleşen ilke, makine genelinde cihaz erişimi, uygulama başına istisnalar, tanılama toplama ve saklanan pano içerikleri korunur. Doğrulanmış günlükler korumalı geri almayı destekler.</sys:String>
+  <sys:String x:Key="Str_Privacy_Boundary">Buradaki bir değişiklik yalnızca hesabınızı etkiler. Tüm bilgisayarın ayarlarına, bir ilkenin yönettiği ayarlara, tek tek uygulamalara verdiğiniz izinlere, Windows'un ne kadar tanılama verisi topladığına veya panonuzdakilere dokunmaz. Bir ayarın son değişikliğini geri alabilirsiniz, ancak ayar yeniden değiştirildiyse veya artık bir ilke tarafından yönetiliyorsa geri alamazsınız.</sys:String>
   <sys:String x:Key="Str_BitLocker_Description">Denetimi başlat varsayılan olarak yalnızca inceler. Yedekleme, şifreleme ve korumayı sürdürme işlemlerinin her biri aşağıdaki ilgili onayı gerektirir.</sys:String>
   <sys:String x:Key="Str_BitLocker_Volume">Birim</sys:String>
   <sys:String x:Key="Str_BitLocker_Encryption">Şifreleme</sys:String>
@@ -1030,6 +1030,7 @@
   <sys:String x:Key="Str_NativeLab_StaleEvidence">Kendi sorumluluğunuzda kullanın</sys:String>
   <sys:String x:Key="Str_NativeLab_IncompleteEvidence">Kendi sorumluluğunuzda kullanın</sys:String>
   <sys:String x:Key="Str_NativeLab_LabVerified">Kaydedilen senaryolar için laboratuvarda doğrulandı</sys:String>
+  <sys:String x:Key="Str_NativeLab_OwnSwitches">Denetim yalnızca okur. Bir şey ancak onu bu sayfada seçip başlattığınızda değişir.</sys:String>
   <sys:String x:Key="Str_NativeLab_DiagnosticOnly">Yalnızca tanılama; onarım başlatılmaz</sys:String>
   <sys:String x:Key="Str_Sys_Restore">Geri Yükle</sys:String>
   <sys:String x:Key="Str_Sys_Move">Taşı</sys:String>

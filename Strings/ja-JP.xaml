@@ -259,7 +259,7 @@
   <sys:String x:Key="Str_Profile_CheckInterrupted">中断されたバックアップを確認</sys:String>
   <sys:String x:Key="Str_Profile_CheckInterruptedTip">ファイルを再度コピーせずに保留中のバックアップを確認します</sys:String>
   <sys:String x:Key="Str_Profile_VerificationBoundary">検証では、完全な通常ファイルセット、長さ、およびSHA-256ハッシュを比較します。これは権限、代替ストリーム、暗号化ファイル、アプリケーションの状態、または復元動作を証明するものではありません。</sys:String>
-  <sys:String x:Key="Str_Privacy_Description">確認する領域を選択します。クリップボードおよびカメラとマイクへのアクセスを含むサポートされるアカウント設定用の個別の保護コントロールがあります。</sys:String>
+  <sys:String x:Key="Str_Privacy_Description">確認する項目を選択します。下では、クリップボードの履歴のほか、カメラやマイクへのアクセスなど、アカウントの他の設定もオンまたはオフにできます。</sys:String>
   <sys:String x:Key="Str_Privacy_ClipboardHistory">クリップボードの履歴</sys:String>
   <sys:String x:Key="Str_Privacy_InspectOnly">確認のみ</sys:String>
   <sys:String x:Key="Str_Privacy_TurnOn">オンにする</sys:String>
@@ -372,7 +372,7 @@
   <sys:String x:Key="Str_Privacy_UndoAsk">この設定は次の状態に戻ります: {0}。KillerBench は、ほかの何かが設定を変更していないことを先にもう一度確認します。</sys:String>
   <sys:String x:Key="Str_Privacy_Setting">プライバシー設定</sys:String>
   <sys:String x:Key="Str_Privacy_Action">アクション</sys:String>
-  <sys:String x:Key="Str_Privacy_Boundary">変更はこのアカウントにのみ適用されます。該当するポリシー、マシン全体のデバイス アクセス、アプリケーションごとの例外、診断データの収集、保存されたクリップボードの内容は保持されます。検証済みのジャーナルにより、保護された元に戻す操作が可能です。</sys:String>
+  <sys:String x:Key="Str_Privacy_Boundary">ここでの変更は、自分のアカウントだけに影響します。コンピューター全体の設定、ポリシーで管理されている設定、個々のアプリに与えた許可、Windows が収集する診断データの量、クリップボードの内容には影響しません。設定の最後の変更は元に戻せます。ただし、その後に再び変更された場合や、現在ポリシーで管理されている場合は戻せません。</sys:String>
   <sys:String x:Key="Str_BitLocker_Description">既定では、[チェックを開始] は検査のみを行います。バックアップ、暗号化、保護の再開には、下の対応する確認が必要です。</sys:String>
   <sys:String x:Key="Str_BitLocker_Volume">ボリューム</sys:String>
   <sys:String x:Key="Str_BitLocker_Encryption">暗号化</sys:String>
@@ -1030,6 +1030,7 @@
   <sys:String x:Key="Str_NativeLab_StaleEvidence">自己責任でご使用ください</sys:String>
   <sys:String x:Key="Str_NativeLab_IncompleteEvidence">自己責任でご使用ください</sys:String>
   <sys:String x:Key="Str_NativeLab_LabVerified">記録されたシナリオについてラボで検証済み</sys:String>
+  <sys:String x:Key="Str_NativeLab_OwnSwitches">チェックは読み取るだけです。このページで選択して開始したときにのみ、変更が行われます。</sys:String>
   <sys:String x:Key="Str_NativeLab_DiagnosticOnly">診断のみ。修復は実行されません</sys:String>
   <sys:String x:Key="Str_Sys_Restore">元のサイズに戻す</sys:String>
   <sys:String x:Key="Str_Sys_Move">移動</sys:String>

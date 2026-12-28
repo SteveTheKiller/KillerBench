@@ -243,7 +243,7 @@
   <sys:String x:Key="Str_Profile_CheckInterrupted">Үзілген сақтық көшірмені тексеру</sys:String>
   <sys:String x:Key="Str_Profile_CheckInterruptedTip">Файлдарды қайта көшірмей күтудегі сақтық көшірмені тексеру</sys:String>
   <sys:String x:Key="Str_Profile_VerificationBoundary">Тексеру толық қалыпты файл жиынын, ұзындықтарды және SHA-256 хэштерін салыстырады. Ол рұқсаттарды, балама ағындарды, шифрланған файлдарды, қолданба күйін немесе қалпына келтіру мінез-құлқын дәлелдемейді.</sys:String>
-  <sys:String x:Key="Str_Privacy_Description">Тексерілетін аймақтарды таңдаңыз. Алмасу буфері мен қолдау көрсетілетін тіркелгі параметрлері, соның ішінде камера мен микрофонға қатынас үшін бөлек қорғалған басқару элементтері бар.</sys:String>
+  <sys:String x:Key="Str_Privacy_Description">Нені тексеру керегін таңдаңыз. Төменде алмасу буферінің тарихын және тіркелгіңіздің басқа параметрлерін, мысалы, камера мен микрофонға қатынасуды қосуға немесе өшіруге де болады.</sys:String>
   <sys:String x:Key="Str_Privacy_ClipboardHistory">Алмасу буферінің тарихы</sys:String>
   <sys:String x:Key="Str_Privacy_InspectOnly">Тек тексеру</sys:String>
   <sys:String x:Key="Str_Privacy_TurnOn">Қосу</sys:String>
@@ -356,7 +356,7 @@
   <sys:String x:Key="Str_Privacy_UndoAsk">Бұл параметр мына күйге қайтады: {0}. KillerBench алдымен оны басқа ештеңе өзгертпегенін қайта тексереді.</sys:String>
   <sys:String x:Key="Str_Privacy_Setting">Құпиялық параметрі</sys:String>
   <sys:String x:Key="Str_Privacy_Action">Әрекет</sys:String>
-  <sys:String x:Key="Str_Privacy_Boundary">Өзгерістерді қолдану тек осы тіркелгіні өзгертеді. Сәйкес саясат, бүкіл компьютердегі құрылғы қатынасы, әр қолданба ерекшеліктері, диагностикалық жинау және сақталған Clipboard мазмұны сақталады. Тексерілген журналдар қорғалған қайтаруды қолдайды.</sys:String>
+  <sys:String x:Key="Str_Privacy_Boundary">Мұндағы өзгеріс тек сіздің тіркелгіңізге әсер етеді. Ол бүкіл компьютердің параметрлеріне, саясат басқаратын параметрлерге, жеке қолданбаларға берген рұқсаттарыңызға, Windows жинайтын диагностикалық деректердің көлеміне және алмасу буферіңіздегі мазмұнға тимейді. Параметрдің соңғы өзгерісін қайтаруға болады, бірақ ол содан бері қайта өзгертілсе немесе қазір оны саясат басқарса, мүмкін емес.</sys:String>
   <sys:String x:Key="Str_BitLocker_Description">«Тексеруді бастау» әдепкі бойынша тек тексереді. Сақтық көшірме, шифрлау және қорғауды жалғастыру әрқайсысы төмендегі сәйкес растауды қажет етеді.</sys:String>
   <sys:String x:Key="Str_BitLocker_Volume">Том</sys:String>
   <sys:String x:Key="Str_BitLocker_Operation">Әрекет</sys:String>
@@ -1030,6 +1030,7 @@
   <sys:String x:Key="Str_NativeLab_StaleEvidence">Өз жауапкершілігіңізбен пайдаланыңыз</sys:String>
   <sys:String x:Key="Str_NativeLab_IncompleteEvidence">Өз жауапкершілігіңізбен пайдаланыңыз</sys:String>
   <sys:String x:Key="Str_NativeLab_LabVerified">Жазылған сценарийлер зертханада тексерілген</sys:String>
+  <sys:String x:Key="Str_NativeLab_OwnSwitches">Тексеру тек оқиды. Бірдеңе осы бетте таңдап, іске қосқаныңызда ғана өзгереді.</sys:String>
   <sys:String x:Key="Str_NativeLab_DiagnosticOnly">Тек диагностика; жөндеу іске қосылмайды</sys:String>
   <sys:String x:Key="Str_Sys_Restore">Қалпына келтіру</sys:String>
   <sys:String x:Key="Str_Sys_Move">Жылжыту</sys:String>

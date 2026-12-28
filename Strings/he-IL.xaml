@@ -242,7 +242,7 @@
   <sys:String x:Key="Str_Profile_CheckInterrupted">בדיקת גיבוי שהופסק</sys:String>
   <sys:String x:Key="Str_Profile_CheckInterruptedTip">אימות גיבוי ממתין בלי להעתיק קבצים שוב</sys:String>
   <sys:String x:Key="Str_Profile_VerificationBoundary">האימות משווה את קבוצת הקבצים הרגילים המלאה, את האורכים ואת גיבובי SHA-256. הוא אינו מוכיח הרשאות, זרמים חלופיים, קבצים מוצפנים, מצב יישומים או התנהגות שחזור.</sys:String>
-  <sys:String x:Key="Str_Privacy_Description">יש לבחור אזורים לבדיקה. בקרות מוגנות נפרדות זמינות עבור הלוח והגדרות חשבון נתמכות, כולל גישה למצלמה ולמיקרופון.</sys:String>
+  <sys:String x:Key="Str_Privacy_Description">יש לבחור מה לבדוק. למטה אפשר גם להפעיל או לכבות את היסטוריית הלוח והגדרות אחרות של החשבון שלך, כמו גישה למצלמה ולמיקרופון.</sys:String>
   <sys:String x:Key="Str_Privacy_ClipboardHistory">היסטוריית הלוח</sys:String>
   <sys:String x:Key="Str_Privacy_InspectOnly">בדיקה בלבד</sys:String>
   <sys:String x:Key="Str_Privacy_TurnOn">הפעלה</sys:String>
@@ -355,7 +355,7 @@
   <sys:String x:Key="Str_Privacy_UndoAsk">ההגדרה חוזרת אל: {0}. KillerBench בודק קודם שוב ששום דבר אחר לא שינה אותה.</sys:String>
   <sys:String x:Key="Str_Privacy_Setting">הגדרת פרטיות</sys:String>
   <sys:String x:Key="Str_Privacy_Action">פעולה</sys:String>
-  <sys:String x:Key="Str_Privacy_Boundary">השינויים חלים על החשבון הזה בלבד. מדיניות תואמת, גישה להתקנים ברמת המחשב, חריגים לפי יישום, איסוף נתוני אבחון ותוכן הלוח השמור נשמרים. יומנים מאומתים תומכים בביטול מוגן.</sys:String>
+  <sys:String x:Key="Str_Privacy_Boundary">שינוי כאן משפיע רק על החשבון שלך. הוא לא נוגע בהגדרות של המחשב כולו, בהגדרות שמדיניות קובעת, בהרשאות שנתת ליישומים בודדים, בכמות נתוני האבחון ש-Windows אוסף או במה שנמצא בלוח שלך. אפשר לבטל את השינוי האחרון של הגדרה, אלא אם היא שונתה שוב או שמדיניות קובעת אותה עכשיו.</sys:String>
   <sys:String x:Key="Str_BitLocker_Description">התחלת בדיקה בודקת כברירת מחדל. גיבוי, הצפנה וחידוש ההגנה דורשים כל אחד את האישור התואם שלהלן.</sys:String>
   <sys:String x:Key="Str_BitLocker_Volume">כונן</sys:String>
   <sys:String x:Key="Str_BitLocker_Operation">פעולה</sys:String>
@@ -1037,6 +1037,7 @@
   <sys:String x:Key="Str_NativeLab_StaleEvidence">השימוש באחריותך בלבד</sys:String>
   <sys:String x:Key="Str_NativeLab_IncompleteEvidence">השימוש באחריותך בלבד</sys:String>
   <sys:String x:Key="Str_NativeLab_LabVerified">אומת במעבדה עבור התרחישים שתועדו</sys:String>
+  <sys:String x:Key="Str_NativeLab_OwnSwitches">הבדיקה רק קוראת. משהו משתנה רק אחרי שבוחרים בו בדף הזה ומתחילים.</sys:String>
   <sys:String x:Key="Str_NativeLab_DiagnosticOnly">אבחון בלבד; לא מופעל תיקון</sys:String>
   <sys:String x:Key="Str_Sys_Restore">שחזור</sys:String>
   <sys:String x:Key="Str_Sys_Move">הזזה</sys:String>

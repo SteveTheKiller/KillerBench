@@ -242,7 +242,7 @@
   <sys:String x:Key="Str_Profile_CheckInterrupted">رکاوٹ زدہ بیک اپ کو جانچیں</sys:String>
   <sys:String x:Key="Str_Profile_CheckInterruptedTip">فائلوں کو دوبارہ کاپی کیے بغیر زیر التوا بیک اپ کی تصدیق کریں</sys:String>
   <sys:String x:Key="Str_Profile_VerificationBoundary">تصدیق عام فائلوں کے مکمل سیٹ، لمبائیوں اور SHA-256 ہیشز کا موازنہ کرتی ہے۔ یہ اجازتوں، متبادل اسٹریمز، انکرپٹڈ فائلوں، ایپلیکیشن کی حالت یا بحالی کے رویے کو ثابت نہیں کرتی۔</sys:String>
-  <sys:String x:Key="Str_Privacy_Description">جانچنے کے لیے حصے منتخب کریں۔ کلپ بورڈ اور معاون اکاؤنٹ کی ترتیبات، بشمول کیمرا اور مائیکروفون کی رسائی، کے لیے الگ محفوظ کنٹرولز دستیاب ہیں۔</sys:String>
+  <sys:String x:Key="Str_Privacy_Description">منتخب کریں کہ کیا جانچنا ہے۔ نیچے آپ کلپ بورڈ کی تاریخ اور اپنے اکاؤنٹ کی دوسری ترتیبات، جیسے کیمرا اور مائیکروفون تک رسائی، آن یا آف بھی کر سکتے ہیں۔</sys:String>
   <sys:String x:Key="Str_Privacy_ClipboardHistory">کلپ بورڈ کی تاریخ</sys:String>
   <sys:String x:Key="Str_Privacy_InspectOnly">صرف معائنہ کریں</sys:String>
   <sys:String x:Key="Str_Privacy_TurnOn">آن کریں</sys:String>
@@ -355,7 +355,7 @@
   <sys:String x:Key="Str_Privacy_UndoAsk">یہ ترتیب واپس اس پر جائے گی: {0}۔ KillerBench پہلے دوبارہ جانچتا ہے کہ کسی اور چیز نے اسے نہیں بدلا۔</sys:String>
   <sys:String x:Key="Str_Privacy_Setting">رازداری کی ترتیب</sys:String>
   <sys:String x:Key="Str_Privacy_Action">ایکشن</sys:String>
-  <sys:String x:Key="Str_Privacy_Boundary">تبدیلیاں صرف اس اکاؤنٹ پر لاگو ہوتی ہیں۔ مماثل پالیسی، پوری مشین کی ڈیوائس رسائی، فی ایپلیکیشن استثنا، تشخیصی ڈیٹا کی جمع کاری اور محفوظ شدہ کلپ بورڈ مواد برقرار رہتے ہیں۔ تصدیق شدہ جرنلز محفوظ واپسی کی سہولت دیتے ہیں۔</sys:String>
+  <sys:String x:Key="Str_Privacy_Boundary">یہاں کی تبدیلی صرف آپ کے اکاؤنٹ پر اثر ڈالتی ہے۔ یہ پورے کمپیوٹر کی ترتیبات، کسی پالیسی کے ماتحت ترتیبات، الگ الگ ایپس کو دی گئی آپ کی اجازتوں، Windows کے جمع کردہ تشخیصی ڈیٹا کی مقدار، یا آپ کے کلپ بورڈ کے مواد کو نہیں چھیڑتی۔ آپ کسی ترتیب کی آخری تبدیلی واپس لے سکتے ہیں، سوائے اس کے کہ وہ دوبارہ بدلی گئی ہو یا اب کوئی پالیسی اسے کنٹرول کرتی ہو۔</sys:String>
   <sys:String x:Key="Str_BitLocker_Description">جانچ شروع کریں بطور ڈیفالٹ معائنہ کرتا ہے۔ بیک اپ، انکرپشن اور تحفظ کی بحالی میں سے ہر ایک کے لیے نیچے متعلقہ تصدیق درکار ہے۔</sys:String>
   <sys:String x:Key="Str_BitLocker_Volume">والیوم</sys:String>
   <sys:String x:Key="Str_BitLocker_Operation">عمل</sys:String>
@@ -1037,6 +1037,7 @@
   <sys:String x:Key="Str_NativeLab_StaleEvidence">اپنی ذمہ داری پر استعمال کریں</sys:String>
   <sys:String x:Key="Str_NativeLab_IncompleteEvidence">اپنی ذمہ داری پر استعمال کریں</sys:String>
   <sys:String x:Key="Str_NativeLab_LabVerified">ریکارڈ شدہ منظرناموں کے لیے لیب میں تصدیق شدہ</sys:String>
+  <sys:String x:Key="Str_NativeLab_OwnSwitches">جانچ صرف پڑھتی ہے۔ کچھ تبھی بدلتا ہے جب آپ اسے اس صفحے پر منتخب کر کے شروع کریں۔</sys:String>
   <sys:String x:Key="Str_NativeLab_DiagnosticOnly">صرف تشخیصی؛ کوئی مرمت روانہ نہیں کی جاتی</sys:String>
   <sys:String x:Key="Str_Sys_Restore">بحال کریں</sys:String>
   <sys:String x:Key="Str_Sys_Move">منتقل کریں</sys:String>

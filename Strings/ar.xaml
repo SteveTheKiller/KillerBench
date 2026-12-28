@@ -242,7 +242,7 @@
   <sys:String x:Key="Str_Profile_CheckInterrupted">فحص النسخ الاحتياطي المقطوع</sys:String>
   <sys:String x:Key="Str_Profile_CheckInterruptedTip">تحقق من نسخة احتياطية معلقة دون نسخ الملفات مرة أخرى</sys:String>
   <sys:String x:Key="Str_Profile_VerificationBoundary">تقارن عملية التحقق مجموعة الملفات العادية الكاملة وأطوالها وتجزئات SHA-256. ولا تثبت الأذونات أو التدفقات البديلة أو الملفات المشفرة أو حالة التطبيق أو سلوك الاستعادة.</sys:String>
-  <sys:String x:Key="Str_Privacy_Description">اختر المناطق المراد فحصها. تتوفر عناصر تحكم محمية منفصلة للحافظة وإعدادات الحساب المدعومة، بما في ذلك الوصول إلى الكاميرا والميكروفون.</sys:String>
+  <sys:String x:Key="Str_Privacy_Description">اختر ما تريد فحصه. يمكنك أيضًا في الأسفل تشغيل محفوظات الحافظة وإعدادات أخرى في حسابك أو إيقافها، مثل الوصول إلى الكاميرا والميكروفون.</sys:String>
   <sys:String x:Key="Str_Privacy_ClipboardHistory">محفوظات الحافظة</sys:String>
   <sys:String x:Key="Str_Privacy_InspectOnly">فحص فقط</sys:String>
   <sys:String x:Key="Str_Privacy_TurnOn">تشغيل</sys:String>
@@ -355,7 +355,7 @@
   <sys:String x:Key="Str_Privacy_UndoAsk">يعود هذا الإعداد إلى: {0}. يتحقق KillerBench أولًا مرة أخرى من أن شيئًا آخر لم يغيّره.</sys:String>
   <sys:String x:Key="Str_Privacy_Setting">إعداد الخصوصية</sys:String>
   <sys:String x:Key="Str_Privacy_Action">إجراء</sys:String>
-  <sys:String x:Key="Str_Privacy_Boundary">تنطبق التغييرات على هذا الحساب فقط. يتم الحفاظ على النهج المطابق والوصول إلى الأجهزة على مستوى الجهاز والاستثناءات الخاصة بكل تطبيق وجمع بيانات التشخيص ومحتويات الحافظة المخزنة. تدعم السجلات الموثقة التراجع المحمي.</sys:String>
+  <sys:String x:Key="Str_Privacy_Boundary">أي تغيير هنا يؤثر في حسابك فقط. ولا يمس إعدادات الكمبيوتر بأكمله، ولا الإعدادات التي يتحكم فيها نهج، ولا الأذونات التي منحتها لتطبيقات بعينها، ولا كمية بيانات التشخيص التي يجمعها Windows، ولا ما هو موجود في الحافظة. يمكنك التراجع عن آخر تغيير لأي إعداد، إلا إذا تغيّر مرة أخرى أو أصبح نهج يتحكم فيه الآن.</sys:String>
   <sys:String x:Key="Str_BitLocker_Description">يفحص بدء الفحص افتراضيًا. يتطلب النسخ الاحتياطي والتشفير واستئناف الحماية كلٌّ منها التأكيد المطابق أدناه.</sys:String>
   <sys:String x:Key="Str_BitLocker_Volume">وحدة التخزين</sys:String>
   <sys:String x:Key="Str_BitLocker_Operation">العملية</sys:String>
@@ -1037,6 +1037,7 @@
   <sys:String x:Key="Str_NativeLab_StaleEvidence">استخدمه على مسؤوليتك</sys:String>
   <sys:String x:Key="Str_NativeLab_IncompleteEvidence">استخدمه على مسؤوليتك</sys:String>
   <sys:String x:Key="Str_NativeLab_LabVerified">تم التحقق منه في المختبر للسيناريوهات المسجلة</sys:String>
+  <sys:String x:Key="Str_NativeLab_OwnSwitches">الفحص يقرأ فقط. لا يتغير شيء إلا عندما تختاره في هذه الصفحة وتبدأه.</sys:String>
   <sys:String x:Key="Str_NativeLab_DiagnosticOnly">للتشخيص فقط. لا يتم إرسال أي إصلاح</sys:String>
   <sys:String x:Key="Str_Sys_Restore">استعادة</sys:String>
   <sys:String x:Key="Str_Sys_Move">نقل</sys:String>

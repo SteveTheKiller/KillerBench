@@ -242,7 +242,7 @@
   <sys:String x:Key="Str_Profile_CheckInterrupted">Check interrupted backup</sys:String>
   <sys:String x:Key="Str_Profile_CheckInterruptedTip">Verify a pending backup without copying files again</sys:String>
   <sys:String x:Key="Str_Profile_VerificationBoundary">Verification compares the complete regular-file set, lengths and SHA-256 hashes. It does not prove permissions, alternate streams, encrypted files, application state or restore behavior.</sys:String>
-  <sys:String x:Key="Str_Privacy_Description">Choose areas to inspect. Separate guarded controls are available for Clipboard and supported account settings, including camera and microphone access.</sys:String>
+  <sys:String x:Key="Str_Privacy_Description">Choose what to look at. Below you can also turn clipboard history and other settings of your account on or off, such as access to the camera and microphone.</sys:String>
   <sys:String x:Key="Str_Privacy_ClipboardHistory">Clipboard history</sys:String>
   <sys:String x:Key="Str_Privacy_InspectOnly">Inspect only</sys:String>
   <sys:String x:Key="Str_Privacy_TurnOn">Turn on</sys:String>
@@ -357,7 +357,7 @@
   <sys:String x:Key="Str_Privacy_UndoAsk">This setting goes back to: {0}. KillerBench first checks again that nothing else has changed it.</sys:String>
   <sys:String x:Key="Str_Privacy_Setting">Privacy setting</sys:String>
   <sys:String x:Key="Str_Privacy_Action">Action</sys:String>
-  <sys:String x:Key="Str_Privacy_Boundary">Changes apply only to this account. Matching policy, machine-wide device access, per-application exceptions, diagnostic collection and stored clipboard contents are preserved. Verified journals support guarded undo.</sys:String>
+  <sys:String x:Key="Str_Privacy_Boundary">A change here affects only your account. It doesn't touch settings for the whole computer, settings that a policy controls, permissions you gave to single apps, how much diagnostic data Windows collects, or what is on your clipboard. You can undo the last change to a setting, unless it was changed again or a policy controls it now.</sys:String>
   <sys:String x:Key="Str_BitLocker_Description">Start check inspects by default. Backup, encryption and protection resume each require the matching confirmation below.</sys:String>
   <sys:String x:Key="Str_BitLocker_Volume">Volume</sys:String>
   <sys:String x:Key="Str_BitLocker_Operation">Operation</sys:String>
@@ -1039,6 +1039,7 @@
   <sys:String x:Key="Str_NativeLab_StaleEvidence">Use at your own risk</sys:String>
   <sys:String x:Key="Str_NativeLab_IncompleteEvidence">Use at your own risk</sys:String>
   <sys:String x:Key="Str_NativeLab_LabVerified">Lab verified for the recorded scenarios</sys:String>
+  <sys:String x:Key="Str_NativeLab_OwnSwitches">The check only reads. Something changes only when you choose it on this page and start it.</sys:String>
   <sys:String x:Key="Str_NativeLab_DiagnosticOnly">Diagnostic only; no repair is dispatched</sys:String>
   <sys:String x:Key="Str_Sys_Restore">Restore</sys:String>
   <sys:String x:Key="Str_Sys_Move">Move</sys:String>

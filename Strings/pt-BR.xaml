@@ -242,7 +242,7 @@
   <sys:String x:Key="Str_Profile_CheckInterrupted">Verificar backup interrompido</sys:String>
   <sys:String x:Key="Str_Profile_CheckInterruptedTip">Verifica um backup pendente sem copiar os arquivos novamente</sys:String>
   <sys:String x:Key="Str_Profile_VerificationBoundary">A verificação compara o conjunto completo de arquivos regulares, os tamanhos e os hashes SHA-256. Ela não comprova permissões, fluxos alternativos, arquivos criptografados, estado de aplicativos nem o comportamento da restauração.</sys:String>
-  <sys:String x:Key="Str_Privacy_Description">Escolha as áreas a inspecionar. Controles protegidos separados estão disponíveis para a Área de Transferência e as configurações de conta compatíveis, incluindo o acesso à câmera e ao microfone.</sys:String>
+  <sys:String x:Key="Str_Privacy_Description">Escolha o que verificar. Abaixo você também pode ativar ou desativar o histórico da área de transferência e outras configurações da sua conta, como o acesso à câmera e ao microfone.</sys:String>
   <sys:String x:Key="Str_Privacy_ClipboardHistory">Histórico da área de transferência</sys:String>
   <sys:String x:Key="Str_Privacy_InspectOnly">Somente inspecionar</sys:String>
   <sys:String x:Key="Str_Privacy_TurnOn">Ativar</sys:String>
@@ -355,7 +355,7 @@
   <sys:String x:Key="Str_Privacy_UndoAsk">Esta configuração volta para: {0}. O KillerBench primeiro confere de novo se nada mais a alterou.</sys:String>
   <sys:String x:Key="Str_Privacy_Setting">Configuração de privacidade</sys:String>
   <sys:String x:Key="Str_Privacy_Action">Ação</sys:String>
-  <sys:String x:Key="Str_Privacy_Boundary">Aplicar altera somente esta conta. Políticas correspondentes, acesso a dispositivos em todo o computador, exceções por aplicativo, coleta de diagnósticos e o conteúdo armazenado da área de transferência são preservados. Diários verificados permitem desfazer com proteção.</sys:String>
+  <sys:String x:Key="Str_Privacy_Boundary">Uma alteração aqui afeta somente a sua conta. Ela não mexe nas configurações do computador inteiro, nas que uma política controla, nas permissões que você deu a aplicativos específicos, na quantidade de dados de diagnóstico que o Windows coleta nem no que está na sua área de transferência. Você pode desfazer a última alteração de uma configuração, a menos que ela tenha sido alterada de novo ou que uma política a controle agora.</sys:String>
   <sys:String x:Key="Str_BitLocker_Description">Por padrão, Iniciar verificação apenas inspeciona. Backup, criptografia e retomada da proteção exigem cada um a confirmação correspondente abaixo.</sys:String>
   <sys:String x:Key="Str_BitLocker_Volume">Volume</sys:String>
   <sys:String x:Key="Str_BitLocker_Operation">Operação</sys:String>
@@ -1029,6 +1029,7 @@
   <sys:String x:Key="Str_NativeLab_StaleEvidence">Use por sua conta e risco</sys:String>
   <sys:String x:Key="Str_NativeLab_IncompleteEvidence">Use por sua conta e risco</sys:String>
   <sys:String x:Key="Str_NativeLab_LabVerified">Verificado no laboratório para os cenários registrados</sys:String>
+  <sys:String x:Key="Str_NativeLab_OwnSwitches">A verificação apenas lê. Algo só muda quando você o escolhe nesta página e o inicia.</sys:String>
   <sys:String x:Key="Str_NativeLab_DiagnosticOnly">Somente diagnóstico; nenhum reparo é executado</sys:String>
   <sys:String x:Key="Str_Sys_Restore">Restaurar</sys:String>
   <sys:String x:Key="Str_Sys_Move">Mover</sys:String>

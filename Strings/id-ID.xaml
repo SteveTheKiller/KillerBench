@@ -242,7 +242,7 @@
   <sys:String x:Key="Str_Profile_CheckInterrupted">Periksa pencadangan yang terputus</sys:String>
   <sys:String x:Key="Str_Profile_CheckInterruptedTip">Verifikasi pencadangan yang tertunda tanpa menyalin berkas lagi</sys:String>
   <sys:String x:Key="Str_Profile_VerificationBoundary">Verifikasi membandingkan kumpulan berkas biasa yang lengkap, panjang, dan hash SHA-256. Verifikasi tidak membuktikan izin, aliran alternatif, berkas terenkripsi, status aplikasi, atau perilaku pemulihan.</sys:String>
-  <sys:String x:Key="Str_Privacy_Description">Pilih area yang akan diperiksa. Kontrol berpengaman terpisah tersedia untuk Clipboard dan pengaturan akun yang didukung, termasuk akses kamera dan mikrofon.</sys:String>
+  <sys:String x:Key="Str_Privacy_Description">Pilih apa yang akan diperiksa. Di bawah, Anda juga dapat mengaktifkan atau menonaktifkan riwayat clipboard dan pengaturan lain di akun Anda, seperti akses ke kamera dan mikrofon.</sys:String>
   <sys:String x:Key="Str_Privacy_ClipboardHistory">Riwayat Clipboard</sys:String>
   <sys:String x:Key="Str_Privacy_InspectOnly">Hanya periksa</sys:String>
   <sys:String x:Key="Str_Privacy_TurnOn">Aktifkan</sys:String>
@@ -355,7 +355,7 @@
   <sys:String x:Key="Str_Privacy_UndoAsk">Pengaturan ini kembali ke: {0}. KillerBench memeriksa lagi dulu bahwa tidak ada hal lain yang mengubahnya.</sys:String>
   <sys:String x:Key="Str_Privacy_Setting">Pengaturan privasi</sys:String>
   <sys:String x:Key="Str_Privacy_Action">Tindakan</sys:String>
-  <sys:String x:Key="Str_Privacy_Boundary">Perubahan hanya berlaku untuk akun ini. Kebijakan yang cocok, akses perangkat seluruh mesin, pengecualian per aplikasi, pengumpulan diagnostik, dan isi clipboard yang tersimpan tetap dipertahankan. Jurnal yang terverifikasi mendukung pembatalan berpengaman.</sys:String>
+  <sys:String x:Key="Str_Privacy_Boundary">Perubahan di sini hanya memengaruhi akun Anda. Perubahan ini tidak menyentuh pengaturan untuk seluruh komputer, pengaturan yang dikendalikan kebijakan, izin yang Anda berikan kepada aplikasi tertentu, banyaknya data diagnostik yang dikumpulkan Windows, atau isi clipboard Anda. Anda dapat mengurungkan perubahan terakhir pada suatu pengaturan, kecuali jika pengaturan itu sudah diubah lagi atau sekarang dikendalikan kebijakan.</sys:String>
   <sys:String x:Key="Str_BitLocker_Description">Mulai pemeriksaan hanya memeriksa secara default. Pencadangan, enkripsi, dan melanjutkan perlindungan masing-masing memerlukan konfirmasi yang sesuai di bawah.</sys:String>
   <sys:String x:Key="Str_BitLocker_Volume">Volume</sys:String>
   <sys:String x:Key="Str_BitLocker_Operation">Operasi</sys:String>
@@ -1037,6 +1037,7 @@
   <sys:String x:Key="Str_NativeLab_StaleEvidence">Gunakan dengan risiko Anda sendiri</sys:String>
   <sys:String x:Key="Str_NativeLab_IncompleteEvidence">Gunakan dengan risiko Anda sendiri</sys:String>
   <sys:String x:Key="Str_NativeLab_LabVerified">Diverifikasi di lab untuk skenario yang tercatat</sys:String>
+  <sys:String x:Key="Str_NativeLab_OwnSwitches">Pemeriksaan hanya membaca. Sesuatu baru berubah jika Anda memilihnya di halaman ini dan memulainya.</sys:String>
   <sys:String x:Key="Str_NativeLab_DiagnosticOnly">Hanya diagnostik; tidak ada perbaikan yang dikirim</sys:String>
   <sys:String x:Key="Str_Sys_Restore">Pulihkan</sys:String>
   <sys:String x:Key="Str_Sys_Move">Pindahkan</sys:String>

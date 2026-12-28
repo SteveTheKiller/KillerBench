@@ -242,7 +242,7 @@
   <sys:String x:Key="Str_Profile_CheckInterrupted">Перевірити перерване резервне копіювання</sys:String>
   <sys:String x:Key="Str_Profile_CheckInterruptedTip">Перевірити незавершене резервне копіювання без повторного копіювання файлів</sys:String>
   <sys:String x:Key="Str_Profile_VerificationBoundary">Перевірка порівнює повний набір звичайних файлів, довжини та хеші SHA-256. Вона не доводить дозволи, альтернативні потоки, зашифровані файли, стан застосунків чи поведінку відновлення.</sys:String>
-  <sys:String x:Key="Str_Privacy_Description">Виберіть ділянки для перевірки. Для буфера обміну та підтримуваних налаштувань облікового запису, зокрема доступу до камери й мікрофона, доступні окремі захищені елементи керування.</sys:String>
+  <sys:String x:Key="Str_Privacy_Description">Виберіть, що перевірити. Нижче можна також увімкнути або вимкнути журнал буфера обміну та інші налаштування вашого облікового запису, наприклад доступ до камери й мікрофона.</sys:String>
   <sys:String x:Key="Str_Privacy_ClipboardHistory">Журнал буфера обміну</sys:String>
   <sys:String x:Key="Str_Privacy_InspectOnly">Лише перевірити</sys:String>
   <sys:String x:Key="Str_Privacy_TurnOn">Увімкнути</sys:String>
@@ -355,7 +355,7 @@
   <sys:String x:Key="Str_Privacy_UndoAsk">Налаштування повернеться до значення: {0}. KillerBench спершу ще раз перевірить, що більше ніщо його не змінило.</sys:String>
   <sys:String x:Key="Str_Privacy_Setting">Налаштування конфіденційності</sys:String>
   <sys:String x:Key="Str_Privacy_Action">Дія</sys:String>
-  <sys:String x:Key="Str_Privacy_Boundary">Застосування змінює лише цей обліковий запис. Відповідна політика, доступ до пристроїв для всієї машини, винятки для окремих застосунків, збір діагностики та збережений вміст буфера обміну залишаються без змін. Перевірені журнали підтримують захищене скасування.</sys:String>
+  <sys:String x:Key="Str_Privacy_Boundary">Зміна тут стосується лише вашого облікового запису. Вона не зачіпає налаштувань усього комп’ютера, налаштувань, якими керує політика, дозволів, які ви надали окремим застосункам, обсягу діагностичних даних, що їх збирає Windows, і вмісту буфера обміну. Останню зміну налаштування можна скасувати, якщо його не змінили знову і якщо ним зараз не керує політика.</sys:String>
   <sys:String x:Key="Str_BitLocker_Description">За замовчуванням «Почати перевірку» лише перевіряє. Резервне копіювання, шифрування та відновлення захисту потребують відповідного підтвердження нижче.</sys:String>
   <sys:String x:Key="Str_BitLocker_Volume">Том</sys:String>
   <sys:String x:Key="Str_BitLocker_Operation">Операція</sys:String>
@@ -1029,6 +1029,7 @@
   <sys:String x:Key="Str_NativeLab_StaleEvidence">Використовуйте на власний ризик</sys:String>
   <sys:String x:Key="Str_NativeLab_IncompleteEvidence">Використовуйте на власний ризик</sys:String>
   <sys:String x:Key="Str_NativeLab_LabVerified">Перевірено в лабораторії для записаних сценаріїв</sys:String>
+  <sys:String x:Key="Str_NativeLab_OwnSwitches">Перевірка лише читає. Щось змінюється, тільки коли ви вибираєте це на цій сторінці й запускаєте.</sys:String>
   <sys:String x:Key="Str_NativeLab_DiagnosticOnly">Лише діагностика; виправлення не запускається</sys:String>
   <sys:String x:Key="Str_Sys_Restore">Відновити</sys:String>
   <sys:String x:Key="Str_Sys_Move">Перемістити</sys:String>

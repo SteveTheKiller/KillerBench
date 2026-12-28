@@ -26,10 +26,17 @@ internal static class CapabilityDesktopChecks
             Get<ComboBox>("RepairChoice").SelectedIndex = 1;
             Require(Get<TextBox>("RepairPreview").Text.Contains("Use at your own risk", StringComparison.Ordinal), "Changing the focused repair preserves its current label");
             Get<ComboBox>("MainWorkflow").SelectedItem = WorkflowCatalog.All.Single(item => item.Kind == WorkflowKind.ScheduledTasks);
-            // Scheduled Tasks offers no automatic repair, so its line says the check only reads. The tooltip lists the registration.
-            Require(Get<TextBlock>("NativeCapabilityStatus").Text == "Diagnostic only; no repair is dispatched" &&
+            // Scheduled Tasks has a registration of its own on the page, so its line may not say that nothing here changes anything. The tooltip lists it.
+            const string ownSwitches = "The check only reads. Something changes only when you choose it on this page and start it.";
+            Require(Get<TextBlock>("NativeCapabilityStatus").Text == ownSwitches &&
                 Get<TextBlock>("NativeCapabilityStatus").ToolTip is string status && status.Contains("command.task-register", StringComparison.Ordinal),
                 "Main workflow status maps dedicated task registration to the shared native capability");
+            foreach (var (kind, line) in new[] { (WorkflowKind.Privacy, ownSwitches), (WorkflowKind.BitLocker, ownSwitches), (WorkflowKind.Certificates, "Diagnostic only; no repair is dispatched") })
+            {
+                Get<ComboBox>("MainWorkflow").SelectedItem = WorkflowCatalog.All.Single(item => item.Kind == kind);
+                Require(Get<TextBlock>("NativeCapabilityStatus").Text == line, kind + " says under its options: " + Get<TextBlock>("NativeCapabilityStatus").Text);
+            }
+            Get<ComboBox>("MainWorkflow").SelectedItem = WorkflowCatalog.All.Single(item => item.Kind == WorkflowKind.ScheduledTasks);
             Get<Expander>("TaskDraftExpander").RaiseEvent(new RoutedEventArgs(FrameworkElement.LoadedEvent));
             Get<TextBox>("TaskDraftName").Text = "Capability fixture";
             Get<TextBox>("TaskDraftExecutable").Text = "C:\\Fixture\\tool.exe";

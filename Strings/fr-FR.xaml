@@ -471,7 +471,7 @@
   <sys:String x:Key="Str_Profile_CheckInterrupted">Vérifier la sauvegarde interrompue</sys:String>
   <sys:String x:Key="Str_Profile_CheckInterruptedTip">Vérifier une sauvegarde en attente sans recopier les fichiers</sys:String>
   <sys:String x:Key="Str_Profile_VerificationBoundary">La vérification compare l&apos;ensemble complet des fichiers normaux, les longueurs et les hachages SHA-256. Elle ne prouve pas les autorisations, flux alternatifs, fichiers chiffrés, état d&apos;application ou comportement de restauration.</sys:String>
-  <sys:String x:Key="Str_Privacy_Description">Choisissez les zones à inspecter. Des contrôles protégés séparés sont disponibles pour le Presse-papiers et les paramètres de compte pris en charge, y compris l&apos;accès à la caméra et au microphone.</sys:String>
+  <sys:String x:Key="Str_Privacy_Description">Choisissez ce qu’il faut examiner. Plus bas, vous pouvez aussi activer ou désactiver l’historique du Presse-papiers et d’autres paramètres de votre compte, comme l’accès à la caméra et au microphone.</sys:String>
   <sys:String x:Key="Str_Privacy_ClipboardHistory">Historique du Presse-papiers</sys:String>
   <sys:String x:Key="Str_Privacy_InspectOnly">Inspection uniquement</sys:String>
   <sys:String x:Key="Str_Privacy_TurnOn">Activer</sys:String>
@@ -584,7 +584,7 @@
   <sys:String x:Key="Str_Privacy_UndoAsk">Ce paramètre revient à : {0}. KillerBench vérifie d'abord à nouveau que rien d'autre ne l'a modifié.</sys:String>
   <sys:String x:Key="Str_Privacy_Setting">Paramètre de confidentialité</sys:String>
   <sys:String x:Key="Str_Privacy_Action">Action</sys:String>
-  <sys:String x:Key="Str_Privacy_Boundary">Les changements s&apos;appliquent uniquement à ce compte. La stratégie correspondante, l&apos;accès appareil à l&apos;échelle de la machine, les exceptions par application, la collecte de diagnostic et le contenu stocké du Presse-papiers sont préservés. Les journaux vérifiés prennent en charge une annulation protégée.</sys:String>
+  <sys:String x:Key="Str_Privacy_Boundary">Une modification ici ne concerne que votre compte. Elle ne touche pas aux paramètres de tout l’ordinateur, à ceux qu’une stratégie contrôle, aux autorisations que vous avez données à certaines applications, à la quantité de données de diagnostic que Windows recueille, ni au contenu de votre Presse-papiers. Vous pouvez annuler la dernière modification d’un paramètre, sauf s’il a été modifié de nouveau ou si une stratégie le contrôle maintenant.</sys:String>
   <sys:String x:Key="Str_BitLocker_Description">Par défaut, Lancer la vérification inspecte seulement. La sauvegarde, le chiffrement et la reprise de la protection exigent chacun la confirmation correspondante ci-dessous.</sys:String>
   <sys:String x:Key="Str_BitLocker_Volume">Volume</sys:String>
   <sys:String x:Key="Str_BitLocker_Encryption">Chiffrement</sys:String>
@@ -1030,6 +1030,7 @@
   <sys:String x:Key="Str_NativeLab_StaleEvidence">Utilisation à vos risques et périls</sys:String>
   <sys:String x:Key="Str_NativeLab_IncompleteEvidence">Utilisation à vos risques et périls</sys:String>
   <sys:String x:Key="Str_NativeLab_LabVerified">Vérifié en laboratoire pour les scénarios consignés</sys:String>
+  <sys:String x:Key="Str_NativeLab_OwnSwitches">La vérification ne fait que lire. Rien ne change tant que vous ne l’avez pas choisi sur cette page et lancé.</sys:String>
   <sys:String x:Key="Str_NativeLab_DiagnosticOnly">Diagnostic uniquement ; aucune réparation n’est exécutée</sys:String>
   <sys:String x:Key="Str_Sys_Restore">Restaurer</sys:String>
   <sys:String x:Key="Str_Sys_Move">Déplacer</sys:String>

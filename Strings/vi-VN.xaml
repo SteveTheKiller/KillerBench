@@ -242,7 +242,7 @@
   <sys:String x:Key="Str_Profile_CheckInterrupted">Kiểm tra sao lưu bị gián đoạn</sys:String>
   <sys:String x:Key="Str_Profile_CheckInterruptedTip">Xác minh một bản sao lưu đang chờ mà không cần sao chép lại các tệp</sys:String>
   <sys:String x:Key="Str_Profile_VerificationBoundary">Xác minh so sánh toàn bộ tập tin thường, độ dài và các băm SHA-256. Nó không chứng minh quyền truy cập, luồng thay thế, tệp mã hóa, trạng thái ứng dụng hoặc hành vi khôi phục.</sys:String>
-  <sys:String x:Key="Str_Privacy_Description">Chọn các khu vực để kiểm tra. Các điều khiển được bảo vệ riêng có sẵn cho bảng nhớ tạm và các cài đặt tài khoản được hỗ trợ, bao gồm quyền truy cập máy ảnh và micrô.</sys:String>
+  <sys:String x:Key="Str_Privacy_Description">Chọn những gì cần kiểm tra. Bên dưới, bạn cũng có thể bật hoặc tắt lịch sử bảng nhớ tạm và các cài đặt khác của tài khoản, chẳng hạn quyền truy cập máy ảnh và micrô.</sys:String>
   <sys:String x:Key="Str_Privacy_ClipboardHistory">Lịch sử bảng nhớ tạm</sys:String>
   <sys:String x:Key="Str_Privacy_InspectOnly">Chỉ kiểm tra</sys:String>
   <sys:String x:Key="Str_Privacy_TurnOn">Bật</sys:String>
@@ -355,7 +355,7 @@
   <sys:String x:Key="Str_Privacy_UndoAsk">Cài đặt này trở lại: {0}. KillerBench kiểm tra lại trước rằng không có gì khác đã thay đổi nó.</sys:String>
   <sys:String x:Key="Str_Privacy_Setting">Cài đặt quyền riêng tư</sys:String>
   <sys:String x:Key="Str_Privacy_Action">Hành động</sys:String>
-  <sys:String x:Key="Str_Privacy_Boundary">Thay đổi chỉ áp dụng cho tài khoản này. Chính sách tương ứng, quyền truy cập thiết bị trên toàn máy, ngoại lệ theo từng ứng dụng, việc thu thập chẩn đoán và nội dung bảng nhớ tạm đã lưu được giữ nguyên. Nhật ký đã xác minh hỗ trợ hoàn tác có bảo vệ.</sys:String>
+  <sys:String x:Key="Str_Privacy_Boundary">Thay đổi ở đây chỉ ảnh hưởng đến tài khoản của bạn. Nó không động đến cài đặt cho toàn bộ máy tính, cài đặt do chính sách kiểm soát, quyền bạn đã cấp cho từng ứng dụng, lượng dữ liệu chẩn đoán mà Windows thu thập hay những gì có trong bảng nhớ tạm. Bạn có thể hoàn tác thay đổi gần nhất của một cài đặt, trừ khi cài đặt đó đã bị thay đổi lần nữa hoặc hiện do chính sách kiểm soát.</sys:String>
   <sys:String x:Key="Str_BitLocker_Description">Theo mặc định, Bắt đầu kiểm tra chỉ kiểm tra. Sao lưu, mã hóa và tiếp tục bảo vệ đều cần xác nhận tương ứng bên dưới.</sys:String>
   <sys:String x:Key="Str_BitLocker_Volume">Ổ đĩa</sys:String>
   <sys:String x:Key="Str_BitLocker_Operation">Thao tác</sys:String>
@@ -1029,6 +1029,7 @@
   <sys:String x:Key="Str_NativeLab_StaleEvidence">Tự chịu rủi ro khi sử dụng</sys:String>
   <sys:String x:Key="Str_NativeLab_IncompleteEvidence">Tự chịu rủi ro khi sử dụng</sys:String>
   <sys:String x:Key="Str_NativeLab_LabVerified">Đã xác minh trong phòng thử nghiệm cho các kịch bản đã ghi</sys:String>
+  <sys:String x:Key="Str_NativeLab_OwnSwitches">Lượt kiểm tra chỉ đọc. Chỉ khi bạn chọn một mục trên trang này và bắt đầu thì mới có thay đổi.</sys:String>
   <sys:String x:Key="Str_NativeLab_DiagnosticOnly">Chỉ chẩn đoán; không thực hiện sửa chữa</sys:String>
   <sys:String x:Key="Str_Sys_Restore">Khôi phục</sys:String>
   <sys:String x:Key="Str_Sys_Move">Di chuyển</sys:String>

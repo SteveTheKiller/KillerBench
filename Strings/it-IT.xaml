@@ -255,7 +255,7 @@
   <sys:String x:Key="Str_Profile_CheckInterrupted">Controlla backup interrotto</sys:String>
   <sys:String x:Key="Str_Profile_CheckInterruptedTip">Verifica un backup in sospeso senza copiare di nuovo i file</sys:String>
   <sys:String x:Key="Str_Profile_VerificationBoundary">La verifica confronta l&apos;insieme completo dei file normali, lunghezze e hash SHA-256. Non prova autorizzazioni, flussi alternativi, file cifrati, stato applicazione o comportamento di ripristino.</sys:String>
-  <sys:String x:Key="Str_Privacy_Description">Scegli aree da ispezionare. Controlli protetti separati sono disponibili per Appunti e impostazioni account supportate, inclusi accesso a fotocamera e microfono.</sys:String>
+  <sys:String x:Key="Str_Privacy_Description">Scegli che cosa controllare. Più in basso puoi anche attivare o disattivare la cronologia degli Appunti e altre impostazioni del tuo account, come l’accesso alla fotocamera e al microfono.</sys:String>
   <sys:String x:Key="Str_Privacy_ClipboardHistory">Cronologia Appunti</sys:String>
   <sys:String x:Key="Str_Privacy_InspectOnly">Solo ispeziona</sys:String>
   <sys:String x:Key="Str_Privacy_TurnOn">Attiva</sys:String>
@@ -368,7 +368,7 @@
   <sys:String x:Key="Str_Privacy_UndoAsk">Questa impostazione torna a: {0}. KillerBench controlla prima di nuovo che nient'altro l'abbia cambiata.</sys:String>
   <sys:String x:Key="Str_Privacy_Setting">Impostazione privacy</sys:String>
   <sys:String x:Key="Str_Privacy_Action">Azione</sys:String>
-  <sys:String x:Key="Str_Privacy_Boundary">L&apos;applicazione modifica solo questo account. Criteri corrispondenti, accesso dispositivo a livello macchina, eccezioni per applicazione, raccolta diagnostica e contenuto Appunti archiviato vengono preservati. I journal verificati supportano annullamento protetto.</sys:String>
+  <sys:String x:Key="Str_Privacy_Boundary">Una modifica qui riguarda solo il tuo account. Non tocca le impostazioni di tutto il computer, quelle controllate da un criterio, le autorizzazioni che hai dato a singole app, la quantità di dati di diagnostica raccolti da Windows né il contenuto degli Appunti. Puoi annullare l’ultima modifica di un’impostazione, a meno che sia stata modificata di nuovo o che ora la controlli un criterio.</sys:String>
   <sys:String x:Key="Str_BitLocker_Description">Per impostazione predefinita, Avvia controllo ispeziona soltanto. Backup, crittografia e ripresa della protezione richiedono ciascuno la conferma corrispondente qui sotto.</sys:String>
   <sys:String x:Key="Str_BitLocker_Volume">Volume</sys:String>
   <sys:String x:Key="Str_BitLocker_Encryption">Cifratura</sys:String>
@@ -1030,6 +1030,7 @@
   <sys:String x:Key="Str_NativeLab_StaleEvidence">Usare a proprio rischio</sys:String>
   <sys:String x:Key="Str_NativeLab_IncompleteEvidence">Usare a proprio rischio</sys:String>
   <sys:String x:Key="Str_NativeLab_LabVerified">Verificato in laboratorio per gli scenari registrati</sys:String>
+  <sys:String x:Key="Str_NativeLab_OwnSwitches">Il controllo si limita a leggere. Qualcosa cambia solo quando lo scegli in questa pagina e lo avvii.</sys:String>
   <sys:String x:Key="Str_NativeLab_DiagnosticOnly">Solo diagnostica; non viene eseguita alcuna riparazione</sys:String>
   <sys:String x:Key="Str_Sys_Restore">Ripristina</sys:String>
   <sys:String x:Key="Str_Sys_Move">Sposta</sys:String>

@@ -258,7 +258,7 @@
   <sys:String x:Key="Str_Profile_CheckInterrupted">Zkontrolovat přerušenou zálohu</sys:String>
   <sys:String x:Key="Str_Profile_CheckInterruptedTip">Ověřit čekající zálohu bez opětovného kopírování souborů</sys:String>
   <sys:String x:Key="Str_Profile_VerificationBoundary">Ověření porovnává kompletní sadu běžných souborů, délky a SHA-256 hashe. Neprokazuje oprávnění, alternativní proudy, šifrované soubory, stav aplikace ani chování při obnovení.</sys:String>
-  <sys:String x:Key="Str_Privacy_Description">Vyberte oblasti pro kontrolu. Samostatné chráněné ovládací prvky jsou k dispozici pro Schránku a podporovaná nastavení účtu, včetně přístupu ke kameře a mikrofonu.</sys:String>
+  <sys:String x:Key="Str_Privacy_Description">Vyberte, co se má zkontrolovat. Níže můžete také zapnout nebo vypnout historii schránky a další nastavení svého účtu, například přístup ke kameře a mikrofonu.</sys:String>
   <sys:String x:Key="Str_Privacy_ClipboardHistory">Historie schránky</sys:String>
   <sys:String x:Key="Str_Privacy_InspectOnly">Pouze kontrolovat</sys:String>
   <sys:String x:Key="Str_Privacy_TurnOn">Zapnout</sys:String>
@@ -371,7 +371,7 @@
   <sys:String x:Key="Str_Privacy_UndoAsk">Toto nastavení se vrátí na: {0}. KillerBench nejdřív znovu ověří, že ho nezměnilo nic jiného.</sys:String>
   <sys:String x:Key="Str_Privacy_Setting">Nastavení soukromí</sys:String>
   <sys:String x:Key="Str_Privacy_Action">Akce</sys:String>
-  <sys:String x:Key="Str_Privacy_Boundary">Změny se týkají pouze tohoto účtu. Odpovídající zásady, přístup k zařízením pro celý počítač, výjimky pro jednotlivé aplikace, sběr diagnostických dat a uložený obsah schránky zůstanou zachovány. Ověřené deníky podporují chráněné vrácení zpět.</sys:String>
+  <sys:String x:Key="Str_Privacy_Boundary">Změna se tu týká jen vašeho účtu. Nesahá na nastavení celého počítače, na nastavení, o kterých rozhoduje zásada, na oprávnění, která jste dali jednotlivým aplikacím, na to, kolik diagnostických dat Windows shromažďuje, ani na obsah schránky. Poslední změnu nastavení můžete vrátit, pokud se od té doby znovu nezměnilo nebo o něm teď nerozhoduje zásada.</sys:String>
   <sys:String x:Key="Str_BitLocker_Description">Spustit kontrolu ve výchozím nastavení pouze kontroluje. Záloha, šifrování a obnovení ochrany vyžadují každé odpovídající potvrzení níže.</sys:String>
   <sys:String x:Key="Str_BitLocker_Volume">Svazek</sys:String>
   <sys:String x:Key="Str_BitLocker_Encryption">Šifrování</sys:String>
@@ -1030,6 +1030,7 @@
   <sys:String x:Key="Str_NativeLab_StaleEvidence">Použití na vlastní riziko</sys:String>
   <sys:String x:Key="Str_NativeLab_IncompleteEvidence">Použití na vlastní riziko</sys:String>
   <sys:String x:Key="Str_NativeLab_LabVerified">Ověřeno v laboratoři pro zaznamenané scénáře</sys:String>
+  <sys:String x:Key="Str_NativeLab_OwnSwitches">Kontrola pouze čte. Něco se změní, jen když to na této stránce vyberete a spustíte.</sys:String>
   <sys:String x:Key="Str_NativeLab_DiagnosticOnly">Pouze diagnostika; oprava se nespouští</sys:String>
   <sys:String x:Key="Str_Sys_Restore">Obnovit</sys:String>
   <sys:String x:Key="Str_Sys_Move">Přesunout</sys:String>

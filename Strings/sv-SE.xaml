@@ -242,7 +242,7 @@
   <sys:String x:Key="Str_Profile_CheckInterrupted">Kontrollera avbruten säkerhetskopiering</sys:String>
   <sys:String x:Key="Str_Profile_CheckInterruptedTip">Verifiera en väntande säkerhetskopia utan att kopiera filerna igen</sys:String>
   <sys:String x:Key="Str_Profile_VerificationBoundary">Verifieringen jämför hela uppsättningen vanliga filer, längder och SHA-256-hashvärden. Den bevisar inte behörigheter, alternativa dataströmmar, krypterade filer, programtillstånd eller hur en återställning fungerar.</sys:String>
-  <sys:String x:Key="Str_Privacy_Description">Välj områden att granska. Separata skyddade kontroller finns för Urklipp och kontoinställningar som stöds, inklusive åtkomst till kamera och mikrofon.</sys:String>
+  <sys:String x:Key="Str_Privacy_Description">Välj vad som ska kontrolleras. Nedanför kan du också slå på eller av urklippshistoriken och andra inställningar för ditt konto, till exempel åtkomst till kamera och mikrofon.</sys:String>
   <sys:String x:Key="Str_Privacy_ClipboardHistory">Urklippshistorik</sys:String>
   <sys:String x:Key="Str_Privacy_InspectOnly">Endast granskning</sys:String>
   <sys:String x:Key="Str_Privacy_TurnOn">Aktivera</sys:String>
@@ -355,7 +355,7 @@
   <sys:String x:Key="Str_Privacy_UndoAsk">Inställningen går tillbaka till: {0}. KillerBench kontrollerar först igen att inget annat har ändrat den.</sys:String>
   <sys:String x:Key="Str_Privacy_Setting">Sekretessinställning</sys:String>
   <sys:String x:Key="Str_Privacy_Action">Åtgärd</sys:String>
-  <sys:String x:Key="Str_Privacy_Boundary">Ändringar gäller bara det här kontot. Matchande principer, enhetsåtkomst för hela datorn, undantag per program, diagnostikinsamling och sparat innehåll i Urklipp bevaras. Verifierade journaler gör skyddad ångring möjlig.</sys:String>
+  <sys:String x:Key="Str_Privacy_Boundary">En ändring här gäller bara ditt konto. Den rör inte inställningar för hela datorn, inställningar som en princip styr, behörigheter du har gett enskilda appar, hur mycket diagnostikdata Windows samlar in eller det som finns i Urklipp. Du kan ångra den senaste ändringen av en inställning, om den inte har ändrats igen eller nu styrs av en princip.</sys:String>
   <sys:String x:Key="Str_BitLocker_Description">Starta kontroll granskar som standard. Säkerhetskopiering, kryptering och återupptagning av skyddet kräver var och en den matchande bekräftelsen nedan.</sys:String>
   <sys:String x:Key="Str_BitLocker_Volume">Volym</sys:String>
   <sys:String x:Key="Str_BitLocker_Operation">Åtgärd</sys:String>
@@ -1037,6 +1037,7 @@
   <sys:String x:Key="Str_NativeLab_StaleEvidence">Används på egen risk</sys:String>
   <sys:String x:Key="Str_NativeLab_IncompleteEvidence">Används på egen risk</sys:String>
   <sys:String x:Key="Str_NativeLab_LabVerified">Labbverifierad för de registrerade scenarierna</sys:String>
+  <sys:String x:Key="Str_NativeLab_OwnSwitches">Kontrollen läser bara. Något ändras först när du väljer det på den här sidan och startar det.</sys:String>
   <sys:String x:Key="Str_NativeLab_DiagnosticOnly">Endast diagnostik. Ingen reparation skickas</sys:String>
   <sys:String x:Key="Str_Sys_Restore">Återställ</sys:String>
   <sys:String x:Key="Str_Sys_Move">Flytta</sys:String>

@@ -259,7 +259,7 @@
   <sys:String x:Key="Str_Profile_CheckInterrupted">檢查中斷的備份</sys:String>
   <sys:String x:Key="Str_Profile_CheckInterruptedTip">驗證待處理的備份而不需再次複製檔案</sys:String>
   <sys:String x:Key="Str_Profile_VerificationBoundary">驗證會比較完整的常規檔案集、長度和 SHA-256 雜湊值。它不證明權限、替代資料流、加密檔案、應用程式狀態或還原行為。</sys:String>
-  <sys:String x:Key="Str_Privacy_Description">選擇要檢查的區域。剪貼簿與支援的帳戶設定（包括相機與麥克風存取）另有個別的受保護控制項。</sys:String>
+  <sys:String x:Key="Str_Privacy_Description">選擇要檢查的內容。您也可以在下方開啟或關閉剪貼簿歷史記錄以及帳戶的其他設定，例如相機與麥克風存取。</sys:String>
   <sys:String x:Key="Str_Privacy_ClipboardHistory">剪貼簿歷史記錄</sys:String>
   <sys:String x:Key="Str_Privacy_InspectOnly">僅檢查</sys:String>
   <sys:String x:Key="Str_Privacy_TurnOn">開啟</sys:String>
@@ -372,7 +372,7 @@
   <sys:String x:Key="Str_Privacy_UndoAsk">此設定會恢復為：{0}。KillerBench 會先再次確認沒有其他程式變更過它。</sys:String>
   <sys:String x:Key="Str_Privacy_Setting">隱私設定</sys:String>
   <sys:String x:Key="Str_Privacy_Action">操作</sys:String>
-  <sys:String x:Key="Str_Privacy_Boundary">僅對此帳戶套用變更。相符政策、整台機器的裝置存取、每個應用程式的例外、診斷收集和已儲存的剪貼簿內容將被保留。已驗證的記錄支援受控復原。</sys:String>
+  <sys:String x:Key="Str_Privacy_Boundary">此處的變更只影響您的帳戶，不會更動整台電腦的設定、由原則控制的設定、您授予個別應用程式的權限、Windows 收集的診斷資料量，也不會更動剪貼簿中的內容。您可以復原某項設定的上一次變更，除非它之後又被變更過，或現在由原則控制。</sys:String>
   <sys:String x:Key="Str_BitLocker_Description">預設情況下，「開始檢查」只執行檢查。備份、加密和繼續保護都需要下方對應的確認。</sys:String>
   <sys:String x:Key="Str_BitLocker_Volume">磁碟區</sys:String>
   <sys:String x:Key="Str_BitLocker_Encryption">加密</sys:String>
@@ -1030,6 +1030,7 @@
   <sys:String x:Key="Str_NativeLab_StaleEvidence">使用風險自負</sys:String>
   <sys:String x:Key="Str_NativeLab_IncompleteEvidence">使用風險自負</sys:String>
   <sys:String x:Key="Str_NativeLab_LabVerified">已在實驗室中驗證所記錄的情境</sys:String>
+  <sys:String x:Key="Str_NativeLab_OwnSwitches">檢查只讀取資訊。只有在此頁面上選擇並啟動後，才會進行變更。</sys:String>
   <sys:String x:Key="Str_NativeLab_DiagnosticOnly">僅診斷；不執行修復</sys:String>
   <sys:String x:Key="Str_Sys_Restore">還原</sys:String>
   <sys:String x:Key="Str_Sys_Move">移動</sys:String>

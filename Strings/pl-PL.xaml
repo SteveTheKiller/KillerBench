@@ -243,7 +243,7 @@
   <sys:String x:Key="Str_Profile_CheckInterrupted">Sprawdź przerwaną kopię zapasową</sys:String>
   <sys:String x:Key="Str_Profile_CheckInterruptedTip">Zweryfikuj oczekującą kopię zapasową bez ponownego kopiowania plików</sys:String>
   <sys:String x:Key="Str_Profile_VerificationBoundary">Weryfikacja porównuje kompletny zestaw zwykłych plików, długości i skróty SHA-256. Nie potwierdza uprawnień, alternatywnych strumieni, zaszyfrowanych plików, stanu aplikacji ani zachowania przywracania.</sys:String>
-  <sys:String x:Key="Str_Privacy_Description">Wybierz obszary do sprawdzenia. Osobne chronione kontrolki są dostępne dla schowka i obsługiwanych ustawień konta, w tym dostępu do kamery i mikrofonu.</sys:String>
+  <sys:String x:Key="Str_Privacy_Description">Wybierz, co sprawdzić. Niżej możesz też włączyć lub wyłączyć historię schowka i inne ustawienia swojego konta, na przykład dostęp do kamery i mikrofonu.</sys:String>
   <sys:String x:Key="Str_Privacy_ClipboardHistory">Historia schowka</sys:String>
   <sys:String x:Key="Str_Privacy_InspectOnly">Tylko sprawdź</sys:String>
   <sys:String x:Key="Str_Privacy_TurnOn">Włącz</sys:String>
@@ -356,7 +356,7 @@
   <sys:String x:Key="Str_Privacy_UndoAsk">To ustawienie wróci do stanu: {0}. KillerBench najpierw jeszcze raz sprawdza, czy nic innego go nie zmieniło.</sys:String>
   <sys:String x:Key="Str_Privacy_Setting">Ustawienie prywatności</sys:String>
   <sys:String x:Key="Str_Privacy_Action">Akcja</sys:String>
-  <sys:String x:Key="Str_Privacy_Boundary">Zmiany dotyczą tylko tego konta. Pasujące zasady, dostęp urządzenia dla całego komputera, wyjątki poszczególnych aplikacji, zbieranie diagnostyki i zapisana zawartość schowka są zachowane. Zweryfikowane dzienniki obsługują chronione cofnięcie.</sys:String>
+  <sys:String x:Key="Str_Privacy_Boundary">Zmiana w tym miejscu dotyczy tylko Twojego konta. Nie narusza ustawień całego komputera, ustawień, o których decydują zasady, uprawnień nadanych przez Ciebie poszczególnym aplikacjom, ilości danych diagnostycznych zbieranych przez Windows ani zawartości schowka. Ostatnią zmianę ustawienia możesz cofnąć, chyba że zmieniono je ponownie albo decydują o nim teraz zasady.</sys:String>
   <sys:String x:Key="Str_BitLocker_Description">Domyślnie Rozpocznij sprawdzanie tylko sprawdza. Kopia zapasowa, szyfrowanie i wznowienie ochrony wymagają każde odpowiedniego potwierdzenia poniżej.</sys:String>
   <sys:String x:Key="Str_BitLocker_Volume">Wolumin</sys:String>
   <sys:String x:Key="Str_BitLocker_Operation">Operacja</sys:String>
@@ -1030,6 +1030,7 @@
   <sys:String x:Key="Str_NativeLab_StaleEvidence">Używasz na własne ryzyko</sys:String>
   <sys:String x:Key="Str_NativeLab_IncompleteEvidence">Używasz na własne ryzyko</sys:String>
   <sys:String x:Key="Str_NativeLab_LabVerified">Zweryfikowano w laboratorium dla zapisanych scenariuszy</sys:String>
+  <sys:String x:Key="Str_NativeLab_OwnSwitches">Sprawdzanie tylko odczytuje. Coś zmienia się dopiero wtedy, gdy wybierzesz to na tej stronie i uruchomisz.</sys:String>
   <sys:String x:Key="Str_NativeLab_DiagnosticOnly">Tylko diagnostyka; naprawa nie jest uruchamiana</sys:String>
   <sys:String x:Key="Str_Sys_Restore">Przywróć</sys:String>
   <sys:String x:Key="Str_Sys_Move">Przenieś</sys:String>

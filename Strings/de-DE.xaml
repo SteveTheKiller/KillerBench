@@ -258,7 +258,7 @@
   <sys:String x:Key="Str_Profile_CheckInterrupted">Unterbrochene Sicherung prüfen</sys:String>
   <sys:String x:Key="Str_Profile_CheckInterruptedTip">Ausstehende Sicherung prüfen, ohne Dateien erneut zu kopieren</sys:String>
   <sys:String x:Key="Str_Profile_VerificationBoundary">Die Prüfung vergleicht die vollständige reguläre Dateimenge, Längen und SHA-256-Hashes. Sie belegt keine Berechtigungen, alternativen Streams, verschlüsselten Dateien, Anwendungszustände oder Wiederherstellungsverhalten.</sys:String>
-  <sys:String x:Key="Str_Privacy_Description">Bereiche zum Prüfen auswählen. Separate geschützte Steuerelemente sind für Zwischenablage und unterstützte Kontoeinstellungen verfügbar, einschließlich Kamera- und Mikrofonzugriff.</sys:String>
+  <sys:String x:Key="Str_Privacy_Description">Wählen Sie aus, was geprüft werden soll. Darunter können Sie auch den Zwischenablageverlauf und andere Einstellungen Ihres Kontos ein- oder ausschalten, zum Beispiel den Zugriff auf Kamera und Mikrofon.</sys:String>
   <sys:String x:Key="Str_Privacy_ClipboardHistory">Zwischenablageverlauf</sys:String>
   <sys:String x:Key="Str_Privacy_InspectOnly">Nur prüfen</sys:String>
   <sys:String x:Key="Str_Privacy_TurnOn">Einschalten</sys:String>
@@ -371,7 +371,7 @@
   <sys:String x:Key="Str_Privacy_UndoAsk">Diese Einstellung geht zurück auf: {0}. KillerBench prüft vorher noch einmal, dass nichts anderes sie geändert hat.</sys:String>
   <sys:String x:Key="Str_Privacy_Setting">Datenschutzeinstellung</sys:String>
   <sys:String x:Key="Str_Privacy_Action">Aktion</sys:String>
-  <sys:String x:Key="Str_Privacy_Boundary">Änderungen betreffen nur dieses Konto. Passende Richtlinie, maschinenweiter Gerätezugriff, Ausnahmen pro Anwendung, Diagnosesammlung und gespeicherte Zwischenablageinhalte bleiben erhalten. Verifizierte Journale unterstützen geschütztes Rückgängigmachen.</sys:String>
+  <sys:String x:Key="Str_Privacy_Boundary">Eine Änderung hier betrifft nur Ihr Konto. Sie berührt keine Einstellungen für den ganzen Computer, keine Einstellungen, die eine Richtlinie vorgibt, keine Berechtigungen, die Sie einzelnen Apps gegeben haben, nicht, wie viele Diagnosedaten Windows sammelt, und nicht den Inhalt Ihrer Zwischenablage. Die letzte Änderung einer Einstellung können Sie rückgängig machen, außer sie wurde seitdem wieder geändert oder eine Richtlinie gibt sie jetzt vor.</sys:String>
   <sys:String x:Key="Str_BitLocker_Description">„Prüfung starten“ prüft standardmäßig nur. Sicherung, Verschlüsselung und Fortsetzen des Schutzes erfordern jeweils die passende Bestätigung unten.</sys:String>
   <sys:String x:Key="Str_BitLocker_Volume">Volume</sys:String>
   <sys:String x:Key="Str_BitLocker_Encryption">Verschlüsselung</sys:String>
@@ -1030,6 +1030,7 @@
   <sys:String x:Key="Str_NativeLab_StaleEvidence">Verwendung auf eigene Gefahr</sys:String>
   <sys:String x:Key="Str_NativeLab_IncompleteEvidence">Verwendung auf eigene Gefahr</sys:String>
   <sys:String x:Key="Str_NativeLab_LabVerified">Für die dokumentierten Szenarien im Labor geprüft</sys:String>
+  <sys:String x:Key="Str_NativeLab_OwnSwitches">Die Prüfung liest nur. Etwas ändert sich erst, wenn Sie es auf dieser Seite auswählen und starten.</sys:String>
   <sys:String x:Key="Str_NativeLab_DiagnosticOnly">Nur Diagnose; keine Reparatur wird ausgeführt</sys:String>
   <sys:String x:Key="Str_Sys_Restore">Wiederherstellen</sys:String>
   <sys:String x:Key="Str_Sys_Move">Verschieben</sys:String>

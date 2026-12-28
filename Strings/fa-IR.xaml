@@ -242,7 +242,7 @@
   <sys:String x:Key="Str_Profile_CheckInterrupted">بررسی پشتیبان نیمه‌تمام</sys:String>
   <sys:String x:Key="Str_Profile_CheckInterruptedTip">پشتیبان در انتظار را بدون کپی دوباره فایل‌ها تأیید کنید</sys:String>
   <sys:String x:Key="Str_Profile_VerificationBoundary">تأیید، مجموعه کامل فایل‌های معمولی، طول‌ها و هش‌های SHA-256 را مقایسه می‌کند. مجوزها، جریان‌های جایگزین، فایل‌های رمزگذاری‌شده، وضعیت برنامه یا رفتار بازیابی را اثبات نمی‌کند.</sys:String>
-  <sys:String x:Key="Str_Privacy_Description">حوزه‌هایی را برای بازرسی انتخاب کنید. کنترل‌های محافظت‌شده جداگانه‌ای برای کلیپ‌بورد و تنظیمات حساب پشتیبانی‌شده، از جمله دسترسی به دوربین و میکروفون، در دسترس است.</sys:String>
+  <sys:String x:Key="Str_Privacy_Description">انتخاب کنید چه چیزی بررسی شود. در پایین می‌توانید تاریخچه کلیپ‌بورد و تنظیمات دیگر حسابتان، مانند دسترسی به دوربین و میکروفون، را هم روشن یا خاموش کنید.</sys:String>
   <sys:String x:Key="Str_Privacy_ClipboardHistory">تاریخچه کلیپ‌بورد</sys:String>
   <sys:String x:Key="Str_Privacy_InspectOnly">فقط بازرسی</sys:String>
   <sys:String x:Key="Str_Privacy_TurnOn">روشن کردن</sys:String>
@@ -355,7 +355,7 @@
   <sys:String x:Key="Str_Privacy_UndoAsk">این تنظیم برمی‌گردد به: {0}. KillerBench ابتدا دوباره بررسی می‌کند که چیز دیگری آن را تغییر نداده باشد.</sys:String>
   <sys:String x:Key="Str_Privacy_Setting">تنظیم حریم خصوصی</sys:String>
   <sys:String x:Key="Str_Privacy_Action">کنش</sys:String>
-  <sys:String x:Key="Str_Privacy_Boundary">تغییرات فقط برای این حساب اعمال می‌شود. خط‌مشی منطبق، دسترسی دستگاه در سطح دستگاه، استثناهای هر برنامه، جمع‌آوری تشخیصی و محتوای ذخیره‌شده کلیپ‌بورد حفظ می‌شود. ژورنال‌های تأییدشده از واگرد محافظت‌شده پشتیبانی می‌کنند.</sys:String>
+  <sys:String x:Key="Str_Privacy_Boundary">تغییر در اینجا فقط روی حساب شما اثر دارد. به تنظیمات کل کامپیوتر، تنظیماتی که یک سیاست تعیین می‌کند، مجوزهایی که به برنامه‌های جداگانه داده‌اید، مقدار داده‌های تشخیصی که Windows جمع می‌کند و آنچه در کلیپ‌بورد شماست دست نمی‌زند. می‌توانید آخرین تغییر یک تنظیم را واگرد کنید، مگر اینکه دوباره تغییر کرده باشد یا اکنون یک سیاست آن را تعیین کند.</sys:String>
   <sys:String x:Key="Str_BitLocker_Description">«شروع بررسی» به‌طور پیش‌فرض فقط بازرسی می‌کند. پشتیبان‌گیری، رمزگذاری و از سرگیری حفاظت هر کدام به تأیید مربوط در زیر نیاز دارند.</sys:String>
   <sys:String x:Key="Str_BitLocker_Volume">حجم</sys:String>
   <sys:String x:Key="Str_BitLocker_Operation">عملیات</sys:String>
@@ -1037,6 +1037,7 @@
   <sys:String x:Key="Str_NativeLab_StaleEvidence">با مسئولیت خودتان استفاده کنید</sys:String>
   <sys:String x:Key="Str_NativeLab_IncompleteEvidence">با مسئولیت خودتان استفاده کنید</sys:String>
   <sys:String x:Key="Str_NativeLab_LabVerified">در سناریوهای ثبت‌شده در آزمایشگاه تأیید شده</sys:String>
+  <sys:String x:Key="Str_NativeLab_OwnSwitches">بررسی فقط می‌خواند. چیزی تنها زمانی تغییر می‌کند که آن را در این صفحه انتخاب و شروع کنید.</sys:String>
   <sys:String x:Key="Str_NativeLab_DiagnosticOnly">فقط تشخیصی؛ هیچ تعمیری ارسال نمی‌شود</sys:String>
   <sys:String x:Key="Str_Sys_Restore">بازیابی</sys:String>
   <sys:String x:Key="Str_Sys_Move">انتقال</sys:String>
