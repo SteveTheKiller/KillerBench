@@ -93,7 +93,8 @@ html[data-theme="light"] .kbmap { --kc-file:#009e99; --kc-view:#a316b5; --kc-nav
 #linux pre code { padding: 0; }
 .kbmap-detail { font-family: Consolas, monospace; font-size: 13px; color: var(--accent); height: 20px; margin-top: 10px; }
 </style>
-<link rel="stylesheet" href="landing-tabs.css?v=11">
+<link rel="stylesheet" href="landing-tabs.css?v=12">
+<link rel="stylesheet" href="landing-tab-pick.css?v=1">
 </head>
 <body class="compact-sidebar sidebar-first" data-tabs="help">
 
@@ -810,7 +811,7 @@ function sync(e){if(e.getModifierState&&e.getModifierState("AltGraph"))return;va
 window.addEventListener("keydown",sync);window.addEventListener("keyup",sync);window.addEventListener("blur",function(){layer="base";paint();});paint();document.addEventListener("kb-languagechange",function(){rebuildLabels();paint();});
 function fit(){var wrap=board.parentNode;board.style.transform="";wrap.style.height="";var s=wrap.clientWidth/board.offsetWidth;if(s>0&&s<1){board.style.transform="scale("+s+")";wrap.style.height=(board.offsetHeight*s+6)+"px";}}
 fit();window.addEventListener("resize",fit);map.closest(".acc-item")&&map.closest(".acc-item").querySelector(".acc-head").addEventListener("click",function(){setTimeout(fit,0);});})();</script>
-<script src="landing-tabs.js?v=7"></script>
+<script src="landing-tabs.js?v=8"></script><script src="landing-tab-pick.js?v=1"></script>
 <script src="kb-i18n.js?v=14"></script>
 <script src="kb-i18n-ar.js?v=3"></script>
 <script src="kb-i18n-he.js?v=3"></script>
