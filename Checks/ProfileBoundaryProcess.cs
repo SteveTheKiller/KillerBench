@@ -15,7 +15,7 @@ internal static class ProfileBoundaryProcess
         TestMachine.Require();
         if (!OperatingSystem.IsWindows() ||
             Environment.GetEnvironmentVariable("KILLERBENCH_DISPOSABLE") != "yes-this-machine-is-disposable" ||
-            !Path.GetFullPath(root).StartsWith(@"C:\KillerLab\bench-readiness-20261101\evidence\profile-native-", StringComparison.OrdinalIgnoreCase))
+            !Path.GetFullPath(root).StartsWith(Path.Combine(TestMachine.Folder(), "evidence", "profile-native-"),StringComparison.OrdinalIgnoreCase))
             throw new Exception("The medium-token fixture requires its exact owned guest root.");
         try { return RunAttacker(root); }
         catch (Exception error)
@@ -91,7 +91,8 @@ internal static class ProfileBoundaryProcess
                     using var desktop = new PrivateDesktop(identity.User!.Value);
                     var startup = new Startup { Size = Marshal.SizeOf<Startup>(), Desktop = desktop.Name };
                     string environmentText = "COMPUTERNAME=" + Environment.MachineName + "\0" +
-                        "KILLERBENCH_DISPOSABLE=yes-this-machine-is-disposable\0OS=Windows_NT\0" +
+                        "KILLERBENCH_DISPOSABLE=yes-this-machine-is-disposable\0" +
+                        TestMachine.FolderVariable + "=" + TestMachine.Folder() + "\0OS=Windows_NT\0" +
                         "PATH=" + Environment.SystemDirectory + "\0" +
                         "SystemRoot=" + Environment.GetFolderPath(Environment.SpecialFolder.Windows) + "\0" +
                         "TEMP=" + root + "\0TMP=" + root + "\0" +

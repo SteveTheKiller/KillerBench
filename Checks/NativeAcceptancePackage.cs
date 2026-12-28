@@ -22,7 +22,7 @@ internal static class NativeAcceptancePackage
         if (!Equals(bios?.GetValue("SystemManufacturer"), "Microsoft Corporation") ||
             !Equals(bios?.GetValue("SystemProductName"), "Virtual Machine") ||
             Environment.GetEnvironmentVariable("KILLERBENCH_DISPOSABLE") != "yes-this-machine-is-disposable" ||
-            !string.Equals(Path.GetDirectoryName(directory), @"C:\KillerLab\bench-resume-20261101", StringComparison.OrdinalIgnoreCase) ||
+            !string.Equals(Path.GetDirectoryName(directory), TestMachine.Folder(), StringComparison.OrdinalIgnoreCase) ||
             !System.Text.RegularExpressions.Regex.IsMatch(Path.GetFileName(directory), @"\Agreen[0-9]+\z") ||
             runtime != @"C:\Program Files\dotnet\dotnet.exe")
             throw new InvalidOperationException("Protected acceptance package admission failed before writes.");

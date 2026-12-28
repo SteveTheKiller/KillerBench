@@ -18,7 +18,6 @@ using Microsoft.Win32.SafeHandles;
 [System.Runtime.Versioning.SupportedOSPlatform("windows")]
 internal static class ProfileMetadataNativeAcceptanceChecks
 {
-    private const string GuestParent = @"C:\KillerLab\bench-resume-20261101";
     private const string ProtectedSddl = "O:BAG:BAD:P(A;OICI;FA;;;BA)(A;OICI;FA;;;SY)";
     private static readonly string[] PrivilegeNames = ["SeBackupPrivilege", "SeRestorePrivilege", "SeSecurityPrivilege"];
     private sealed class BlockedException(string message) : Exception(message);
@@ -96,7 +95,7 @@ internal static class ProfileMetadataNativeAcceptanceChecks
             throw new InvalidOperationException("Extended native acceptance requires an elevated administrator token.");
         string full = Path.TrimEndingDirectorySeparator(Path.GetFullPath(AppContext.BaseDirectory));
         string name = Path.GetFileName(full);
-        if (!string.Equals(Path.GetDirectoryName(full), GuestParent, StringComparison.OrdinalIgnoreCase) ||
+        if (!string.Equals(Path.GetDirectoryName(full), TestMachine.Folder(), StringComparison.OrdinalIgnoreCase) ||
             !name.StartsWith("green", StringComparison.Ordinal) || name.Length <= 5 || !name[5..].All(char.IsAsciiDigit))
             throw new InvalidOperationException("Extended native acceptance must run from the exact admitted green-number fixture directory.");
         for (string? ancestor = full; ancestor is not null; ancestor = Path.GetDirectoryName(ancestor))

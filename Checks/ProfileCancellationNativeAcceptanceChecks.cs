@@ -18,7 +18,6 @@ using Microsoft.Win32;
 [System.Runtime.Versioning.SupportedOSPlatform("windows")]
 internal static class ProfileCancellationNativeAcceptanceChecks
 {
-    private const string GuestParent = @"C:\KillerLab\bench-resume-20261101";
     private const string FileName = "synthetic-512MiB.bin";
     private const string IdentityPropertyAccess = "Properties_.Item(name,0).Value";
     private sealed class BlockedException(string message, object? evidence = null) : Exception(message)
@@ -641,7 +640,7 @@ internal static class ProfileCancellationNativeAcceptanceChecks
         if (!new WindowsPrincipal(identity).IsInRole(WindowsBuiltInRole.Administrator)) throw new InvalidOperationException("Native cancellation requires an elevated administrator.");
         string full = Path.TrimEndingDirectorySeparator(Path.GetFullPath(AppContext.BaseDirectory));
         string name = Path.GetFileName(full);
-        if (!string.Equals(Path.GetDirectoryName(full), GuestParent, StringComparison.OrdinalIgnoreCase) ||
+        if (!string.Equals(Path.GetDirectoryName(full), TestMachine.Folder(), StringComparison.OrdinalIgnoreCase) ||
             !name.StartsWith("green", StringComparison.Ordinal) || name.Length <= 5 || !name[5..].All(char.IsAsciiDigit))
             throw new InvalidOperationException("Native cancellation requires the exact admitted green-number package directory.");
         for (string? path = full; path is not null; path = Path.GetDirectoryName(path))

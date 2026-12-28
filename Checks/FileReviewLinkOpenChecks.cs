@@ -6,7 +6,7 @@ internal static class FileReviewLinkOpenChecks
     internal static void Run()
     {
         TestMachine.Require();
-        const string root = @"C:\Users\agent\AgentLab\killerbench-repair-20261115";
+        string root = TestMachine.Folder();
         if (Environment.GetEnvironmentVariable("KILLERBENCH_DISPOSABLE") != "yes-this-machine-is-disposable" ||
             !File.Exists(Path.Combine(root, "current-task.json")))
             throw new InvalidOperationException("Link-open acceptance requires the owned fixture.");

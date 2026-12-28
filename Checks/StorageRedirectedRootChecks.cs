@@ -7,7 +7,7 @@ internal static class StorageRedirectedRootChecks
     internal static async Task RunAsync()
     {
         TestMachine.Require();
-        const string task = @"C:\Users\agent\AgentLab\killerbench-repair-20261115";
+        string task = TestMachine.Folder();
         if (Environment.GetEnvironmentVariable("KILLERBENCH_DISPOSABLE") != "yes-this-machine-is-disposable" ||
             !File.Exists(Path.Combine(task, "owned-test-marker.txt")))
             throw new InvalidOperationException("Redirected-root acceptance requires the owned fixture.");

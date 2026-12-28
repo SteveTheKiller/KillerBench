@@ -27,6 +27,27 @@ internal static class TestMachineChecks
                 throw new Exception(name + " ran without the marker file.");
             });
         if (Directory.Exists(nowhere)) throw new Exception("A refused check left a folder behind.");
-        Console.WriteLine("PASS: the nine starts of checks that change Windows or a disk refuse a machine without the marker file.");
+        FolderIsNamed(nowhere);
+        Console.WriteLine("PASS: the nine starts of checks that change Windows or a disk refuse a machine without the marker file, and without the folder they may work in.");
+    }
+
+    // The folder that such a check may work in is named by the person who starts it.
+    private static void FolderIsNamed(string nowhere)
+    {
+        string? before = Environment.GetEnvironmentVariable(TestMachine.FolderVariable);
+        try
+        {
+            foreach (string? wrong in new[] { null, " ", "folder", @"\folder", nowhere, Environment.ProcessPath, Path.GetPathRoot(Environment.SystemDirectory) })
+            {
+                Environment.SetEnvironmentVariable(TestMachine.FolderVariable, wrong);
+                try { TestMachine.Folder(); }
+                catch (InvalidOperationException error) when (error.Message == TestMachine.FolderRefusal) { continue; }
+                throw new Exception("This was taken as the folder to work in: " + (wrong ?? "nothing"));
+            }
+            string real = Path.TrimEndingDirectorySeparator(AppContext.BaseDirectory);
+            Environment.SetEnvironmentVariable(TestMachine.FolderVariable, real + Path.DirectorySeparatorChar);
+            if (TestMachine.Folder() != real) throw new Exception("The named folder isn't the one to work in: " + TestMachine.Folder());
+        }
+        finally { Environment.SetEnvironmentVariable(TestMachine.FolderVariable, before); }
     }
 }
