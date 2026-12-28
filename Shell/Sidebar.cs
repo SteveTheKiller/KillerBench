@@ -48,9 +48,9 @@ public partial class MainWindow
         if (CategoryList.Template?.FindName("CategoryScroll", CategoryList) is not ScrollViewer scroll || scroll.Template?.FindName("PART_VerticalScrollBar", scroll) is not ScrollBar bar) return;
         // Linux has the tabs in a border of their own.
         if ((scroll.Template.FindName("ViewportFadeHost", scroll) ?? scroll.Template.FindName("PART_ScrollContentPresenter", scroll)) is UIElement tabs && Grid.GetColumnSpan(tabs) != 2) Grid.SetColumnSpan(tabs, 2);
-        double reach = 1 - LeftPanel.Margin.Right;
+        double reach = -CategoryList.Margin.Right - LeftPanel.Margin.Right;
         if (bar.Margin.Right != reach) bar.Margin = new Thickness(0, 0, reach, 0);
-        double room = !sidebarCompact && bar.IsVisible ? reach + (TryFindResource("ScrollBarThickness") is double thick ? thick : 12) : 16;
+        double room = !sidebarCompact && bar.IsVisible ? 1 - LeftPanel.Margin.Right + (TryFindResource("ScrollBarThickness") is double thick ? thick : 12) : 16;
         if (areaBarRoom == room) return;
         areaBarRoom = room;
         SetAreaPadding();

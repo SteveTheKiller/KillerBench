@@ -359,6 +359,12 @@ internal static class TitleTabsChecks
             Pump(300);
             double under = (Place(window, Tab(tabs, 1)).Top - Place(window, Named<FrameworkElement>(window, "CaptionBar")).Top) * display;
             Expect(Math.Abs(under - right) < 0.6, $"98SE at {display:P0} display scaling: the open tab starts {under:0.##} pixels below the top of the title bar, and {right} is right.");
+            // The open area in the sidebar runs into its page as well.
+            var list = Named<ListBox>(window, "CategoryList");
+            Rect area = Place(window, (ListBoxItem)list.ItemContainerGenerator.ContainerFromItem(list.SelectedItem));
+            var drawn = Pixels(window, display);
+            string[] across = [.. Enumerable.Range(-6, 13).Select(x => drawn(Math.Round(area.Right * display) + x, (area.Top + area.Height / 2) * display))];
+            Expect(across.All(color => color == "c0c0c0"), $"98SE at {display:P0} display scaling: nothing crosses between the open area and its page. The pixels there: {string.Join(" ", across)}");
         }
         Invoke(window, "OnCheckTabClose", Find<Button>(Tab(tabs, 1)).Single(button => button.Name == "CheckTabClose"), new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
         window.Width = usual;
@@ -384,9 +390,9 @@ internal static class TitleTabsChecks
     }
 
     /// <summary>The window as it is drawn, one color for each place.</summary>
-    private static Func<double, double, string> Pixels(MainWindow window)
+    private static Func<double, double, string> Pixels(MainWindow window, double display = 1)
     {
-        var picture = new System.Windows.Media.Imaging.RenderTargetBitmap((int)window.ActualWidth, (int)window.ActualHeight, 96, 96, PixelFormats.Pbgra32);
+        var picture = new System.Windows.Media.Imaging.RenderTargetBitmap((int)(window.ActualWidth * display), (int)(window.ActualHeight * display), 96 * display, 96 * display, PixelFormats.Pbgra32);
         picture.Render(window);
         var pixels = new byte[picture.PixelWidth * picture.PixelHeight * 4];
         picture.CopyPixels(pixels, picture.PixelWidth * 4, 0);
