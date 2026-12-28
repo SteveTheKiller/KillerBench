@@ -1,6 +1,6 @@
 # FACTS implementation contract
 
-Source inspected in full: `C:/Users/steve/Scripts/killer-scripts/FACTS.ps1`, September 13, 2026. The synopsis labels it v2.3; the displayed version is v2.5. Neither label establishes a validated KillerBench capability.
+Source inspected in full: `killer-scripts/FACTS.ps1`, September 13, 2026. The synopsis labels it v2.3; the displayed version is v2.5. Neither label establishes a validated KillerBench capability.
 
 ## Actions to expose separately
 

@@ -1,6 +1,6 @@
 # Native tool coverage
 
-Source inventory: `C:/Users/steve/Scripts/killer-scripts`, inspected September 12, 2026. This directory contains 18 tools and newer versions than the earlier PS Toolbox copies. This is an implementation queue, not a claim of completed script parity.
+Source inventory: the `killer-scripts` folder, inspected September 12, 2026. This directory contains 18 tools and newer versions than the earlier PS Toolbox copies. This is an implementation queue, not a claim of completed script parity.
 
 PEEK now combines bounded Operational history with the System-channel transitions used by the original script. Its latest recognized download, ready, install, completion, failure or rollback transition includes the local update title and exact result code when present while excluding service, revision and URL fields.
 

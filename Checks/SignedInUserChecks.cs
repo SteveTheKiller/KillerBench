@@ -9,7 +9,7 @@ internal static class SignedInUserChecks
 
     public static void Run()
     {
-        static string? Profile(string sid) => sid == User ? @"C:\Users\steve" : null;
+        static string? Profile(string sid) => sid == User ? @"C:\Users\alice" : null;
 
         var same = SignedInUser.Resolve(Admin, [Admin], Own, _ => throw new Exception("unread"), _ => throw new Exception("unread"));
         Require(same == new SignedInUser.Identity(Own, false), "The running account's own folder is used when it owns the session shell");
@@ -17,13 +17,13 @@ internal static class SignedInUserChecks
         Require(noShell == new SignedInUser.Identity(Own, false), "Without a session shell the running account is the only account");
 
         var other = SignedInUser.Resolve(Admin, [User, User], Own, _ => null, Profile);
-        Require(other == new SignedInUser.Identity(@"C:\Users\steve\AppData\Local", true),
+        Require(other == new SignedInUser.Identity(@"C:\Users\alice\AppData\Local", true),
             "An over-the-shoulder elevation resolves the signed-in user's default local folder");
         var redirected = SignedInUser.Resolve(Admin, [User], Own, _ => @"%USERPROFILE%\Local", Profile);
-        Require(redirected.LocalApplicationData == @"C:\Users\steve\Local",
+        Require(redirected.LocalApplicationData == @"C:\Users\alice\Local",
             "The signed-in user's shell folder is expanded against that user's own profile");
-        var absolute = SignedInUser.Resolve(Admin, [User], Own, _ => @"D:\Data\Steve\Local", Profile);
-        Require(absolute.LocalApplicationData == @"D:\Data\Steve\Local", "An absolute shell folder is used as configured");
+        var absolute = SignedInUser.Resolve(Admin, [User], Own, _ => @"D:\Data\Alice\Local", Profile);
+        Require(absolute.LocalApplicationData == @"D:\Data\Alice\Local", "An absolute shell folder is used as configured");
 
         Refused(() => SignedInUser.Resolve(Admin, [User, Admin], Own, _ => null, Profile), "Two shell accounts in one session are ambiguous");
         Refused(() => SignedInUser.Resolve(Admin, [User], Own, _ => null, _ => null), "An unregistered profile is refused");

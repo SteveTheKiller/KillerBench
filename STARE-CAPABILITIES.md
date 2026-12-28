@@ -4,7 +4,7 @@ When desktop draft inspection or CLI `task-plan --check-conflicts` observes a ta
 
 `ScheduledTaskDefinition.ReadAsync` and CLI `task-definition TASK_FOLDER TASK_NAME` inspect one exact stored task definition through Task Scheduler. Collection is read-only, limited to 20 seconds and 1 MiB of XML. The result retains the exact provider path, raw evidence and XML; malformed, mismatched or incomplete observations do not establish task absence. XML parsing prohibits DTDs and requires the Task namespace. Registration read-back separately compares the observed definition with the exact requested semantics.
 
-Source: `C:/Users/steve/Scripts/killer-scripts/STARE.ps1`, v1.1, inspected September 13, 2026. No scheduled tasks were created, changed or deleted during inspection.
+Source: `killer-scripts/STARE.ps1`, v1.1, inspected September 13, 2026. No scheduled tasks were created, changed or deleted during inspection.
 
 | Source capability | Native workbench behavior to implement |
 | --- | --- |
