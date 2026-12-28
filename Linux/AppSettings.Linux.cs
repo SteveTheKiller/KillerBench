@@ -36,6 +36,7 @@ public partial class MainWindow
             AboutWhatsNewCheck_Click(sender, e);
         };
         _appSettings = dialog;
+        KillerFamily.Windowing.DialogScale.Apply(dialog);
         try { dialog.ShowDialog(); }
         finally { _appSettings = null; }
     }

@@ -67,6 +67,7 @@ namespace KillerBench.Shell
             dialog.AgentRepairClearLockLink.Click += OnAgentRepairClearLock;
 
             _appSettings = dialog;
+            KillerFamily.Windowing.DialogScale.Apply(dialog);
             try { dialog.ShowDialog(); }
             finally { _appSettings = null; }
         }

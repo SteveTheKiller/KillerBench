@@ -202,6 +202,8 @@ public partial class MainWindow
         appScale = double.IsFinite(scale) ? Math.Clamp(Math.Round(scale, 3), 0.7, 2.5) : 1;
         ScaleHost.LayoutTransform = new ScaleTransform(appScale, appScale);
         OutputDivider.LayoutTransform = new ScaleTransform(1 / appScale, 1 / appScale);
+        // Said here, so a dialog also gets the size that was saved the last time.
+        KillerFamily.Windowing.DialogScale.SetAppSize(this, appScale);
         // 800 x 500 at 100%, as in MainWindow.xaml. A larger app keeps the same room, as far as the screen allows.
         KillerFamily.Windowing.WorkAreaFit.SetMinimum(this, 800 * Math.Max(1, appScale), 500 * Math.Max(1, appScale));
         // The title bar has the same size as the page, so there is another width for the search box.
