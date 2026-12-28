@@ -283,7 +283,7 @@ internal static class TitleTabsChecks
     }
 
     /// <summary>The smallest window grows with the app and stops at the screen. This is what is left on a screen of this size.</summary>
-    private static void OnSmallScreen(Window window, double width, double height) =>
+    internal static void OnSmallScreen(Window window, double width, double height) =>
         (window.MinWidth, window.MinHeight, window.Width, window.Height) = (Math.Min(window.MinWidth, width), Math.Min(window.MinHeight, height), width, height);
 
     // Where the areas need a scrollbar, it stays off the page and the open area still runs into it.

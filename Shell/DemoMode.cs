@@ -11,7 +11,9 @@ public partial class MainWindow
     {
         ZoomViewport.IsHitTestVisible = false;
         WorkspaceNavigation.IsHitTestVisible = false;
-        TitleSearchBox.IsEnabled = false;
+        // Not turned off, or the site's pictures would show the box faded.
+        TitleSearchBox.Focusable = false;
+        TitleSearchBox.IsHitTestVisible = false;
         AllowDrop = false;
     }
 

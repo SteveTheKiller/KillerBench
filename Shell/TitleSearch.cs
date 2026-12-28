@@ -41,7 +41,7 @@ public partial class MainWindow
             (_, _) => { TitleSearchBox.Focus(); TitleSearchBox.SelectAll(); QueueTitleSearch(); });
         WorkspaceNavigation.IsEnabledChanged += (_, _) =>
         {
-            TitleSearchBox.IsEnabled = WorkspaceNavigation.IsEnabled && !App.ScreenshotMode;
+            TitleSearchBox.IsEnabled = WorkspaceNavigation.IsEnabled || App.ScreenshotMode;
             if (!TitleSearchBox.IsEnabled) CloseTitleSearch();
         };
         Deactivated += (_, _) => CloseTitleSearch();

@@ -54,7 +54,9 @@ internal static class PageColorChecks
             Look(window, "a log file", "", "Servicing source files reported missing");
             pages.SelectedIndex = 0;
             Invoke(window, "ShowHome");
+            double wide = window.ActualWidth, high = window.ActualHeight;
             Invoke(window, "SetAppScale", 2.5);
+            TitleTabsChecks.OnSmallScreen(window, wide, high);   // A bigger screen has room for the picture at 250%.
             Look(window, "Home as a list", "", "glyph Repair", "glyph Storage");
             Invoke(window, "SetAppScale", 1.0);
 

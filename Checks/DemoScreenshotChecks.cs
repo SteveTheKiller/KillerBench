@@ -106,13 +106,12 @@ internal static class DemoScreenshotChecks
         try
         {
             window.Show();
-            // The map fits its viewport now, so a short window is what makes the score column scroll.
-            window.MinHeight = 0;
-            window.Height = 320;
             Call(window, "ApplyAppScale", 2.5);
             var navigation = (ListBox)window.FindName("WorkspaceNavigation");
             var destinations = navigation.Items.OfType<ListBoxItem>().ToDictionary(item => (string)item.Tag);
             Call(window, "ApplyAppScale", 1d);
+            // The map fits its viewport now, so a short window is what makes the score column scroll.
+            TitleTabsChecks.OnSmallScreen(window, 800, 320);
             navigation.SelectedItem = destinations["Overview"];
             Settle(window);
             var overview = (Border)window.FindName("OverviewPage");
@@ -135,6 +134,7 @@ internal static class DemoScreenshotChecks
             viewer.ScrollToTop();
             Settle(window);
             Call(window, "ApplyAppScale", 2.5);
+            TitleTabsChecks.OnSmallScreen(window, 800, 500);
             navigation.SelectedItem = destinations["History"];
             Settle(window);
             var open = (Button)window.FindName("OpenSavedWorkflowButton");
@@ -372,9 +372,12 @@ internal static class DemoScreenshotChecks
             Require(Logical(report).OfType<TextBlock>().Any(heading => heading.Text == "Full system scan report") &&
                 window.FindName("ZoomViewport") is Grid { IsHitTestVisible: false } && !window.AllowDrop,
                 "Screenshot launch opens a finished, read-only synthetic report");
+            Require(window.FindName("TitleSearchBox") is TextBox { IsEnabled: true, Focusable: false },
+                "The search box looks as it does while nothing runs, and takes no text");
 
             if (!shot.Grain) { Call(window, "ToggleFilmGrain"); grainToggled = true; }
             if (shot.Scale != 1) Call(window, "ApplyAppScale", shot.Scale);
+            TitleTabsChecks.OnSmallScreen(window, shot.Width, shot.Height);   // The picture keeps its size at 250% too.
             bool overviewShot = shot.Kind == WorkflowKind.CommonProblems;
             var navigation = (ListBox)window.FindName("WorkspaceNavigation");
             string destination = overviewShot || shot.Area is not null ? "Overview" : "Tools";
