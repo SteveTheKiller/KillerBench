@@ -1065,6 +1065,12 @@ html[dir="rtl"] .hero2 .wm-logo { object-position: right center; }
 @media (min-width: 561px) {
   html[dir="rtl"] .kp-tabbed #maker .about-portrait { float: left; margin: 4px 28px 14px 0; }
 }
+/* The maker's paragraph is three lines at desktop widths, so the photo is four lines tall and they share one row. */
+@media (min-width: 766px) {
+  html[data-theme] body.kp-tabbed .content #maker.about-card.on { display: flex; flex-direction: row-reverse; align-items: center; gap: 28px; }
+  .kp-tabbed #maker > p { flex: 1; }
+  html[data-theme] .kp-tabbed #maker .about-portrait { flex: none; width: 88px; height: 102px; margin: 0; }
+}
 /* The language and accent buttons sit at the left end of the bar, so their menus open rightward
    from it instead of running off the left edge. */
 html[dir="rtl"] .lang-menu, html[dir="rtl"] .acc-pop { right: auto; left: 0; }
