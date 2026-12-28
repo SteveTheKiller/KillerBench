@@ -7,8 +7,8 @@ namespace KillerBench.Services
     /// <summary>
     /// APP-OWNED: how KillerBench updates on the shared update stack (Services/UpdateService.cs).
     /// KillerBench installs the way KillerPDF does rather than by copying an exe over itself. An
-    /// installed copy hands the verified installer the same /install-user or /silent command a manual
-    /// upgrade uses, into the folder it is already installed in. A portable copy replaces its launcher
+    /// installed copy starts the verified installer with the same /install-user or /silent command a manual
+    /// upgrade uses, into the folder it is already installed in, and asks it to start the new copy. A portable copy replaces its launcher
     /// once the launcher and this process have exited. A copy that is neither, such as a development
     /// build, is not updated; the download step fails and the release page opens instead.
     /// </summary>
@@ -32,10 +32,19 @@ namespace KillerBench.Services
                 target.Unsupported = true;
                 return;
             }
+            InstalledTarget(target, installed.Value.Directory, installed.Value.Machine);
+        }
+
+        /// <summary>The signed installer starts itself, so the UAC prompt names the publisher. It closes the
+        /// running copy, installs into the same folder and starts the new copy.</summary>
+        internal static void InstalledTarget(UpdateTarget target, string directory, bool machine)
+        {
             target.Asset = SelfUpdate.InstallerAsset;
-            target.Machine = installed.Value.Machine;
-            target.InstallerArguments = (installed.Value.Machine ? "/silent" : "/install-user")
-                + " /install-dir64:" + Convert.ToBase64String(Encoding.UTF8.GetBytes(installed.Value.Directory));
+            target.Machine = machine;
+            target.DirectInstaller = true;
+            target.InstallerArguments = (machine ? "/silent" : "/install-user")
+                + " /install-dir64:" + Convert.ToBase64String(Encoding.UTF8.GetBytes(directory))
+                + " " + KillerLauncher.UpdateRelaunchArguments.Relaunch;
         }
 
         /// <summary>True when this copy runs behind the portable launcher, the same test the update uses.

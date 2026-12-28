@@ -166,6 +166,11 @@ internal static class Program
                 QueuedRelaunchChecks.Run(Path.GetTempPath());
                 return 0;
             }
+            if (args is ["--only", "installed-update"])
+            {
+                InstalledUpdateChecks.Run();
+                return 0;
+            }
             if (args is ["--only", "update-trust"])
             {
                 UpdateTrustRegressionChecks.Run();
@@ -1145,6 +1150,7 @@ internal static class Program
             WindowsRetentionScopeChecks.RunAsync().GetAwaiter().GetResult();
             GoalOptionValidationChecks.RunAsync().GetAwaiter().GetResult();
             InstallerRuntimeChecks.Run();
+            InstalledUpdateChecks.Run();
             UpdateHelperChecks.Run(scratch);
             UpdateVariableChecks.Run(scratch);
             ExecutableDeploymentChecks.Run(scratch);

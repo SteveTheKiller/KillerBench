@@ -57,8 +57,8 @@ namespace KillerLauncher
                         Application.SetCompatibleTextRenderingDefault(false);
                         return InstallerWizard.Run(args);
                     }
-                    return Install(machine: false, desktop: args.Any(a => string.Equals(a, "/desktop", StringComparison.OrdinalIgnoreCase)),
-                        destinationOverride: ReadInstallDirectory(args));
+                    return RelaunchAfterInstall(Install(machine: false, desktop: args.Any(a => string.Equals(a, "/desktop", StringComparison.OrdinalIgnoreCase)),
+                        destinationOverride: ReadInstallDirectory(args)), args, machine: false);
                 }
                 if (args.Any(a => string.Equals(a, "/silent", StringComparison.OrdinalIgnoreCase)))
                 {
@@ -70,8 +70,9 @@ namespace KillerLauncher
                     // With admin rights (winget, choco, RMM) the install is machine-wide. Without
                     // them, as the Microsoft Store runs installers, it is the normal per-user
                     // install with no prompt. The app never needs admin rights.
-                    return Install(machine: KillerFamily.Deployment.InstallerExitCodes.IsElevated(), desktop: args.Any(a =>
-                        string.Equals(a, "/desktop", StringComparison.OrdinalIgnoreCase)), destinationOverride: ReadInstallDirectory(args));
+                    bool machine = KillerFamily.Deployment.InstallerExitCodes.IsElevated();
+                    return RelaunchAfterInstall(Install(machine: machine, desktop: args.Any(a =>
+                        string.Equals(a, "/desktop", StringComparison.OrdinalIgnoreCase)), destinationOverride: ReadInstallDirectory(args)), args, machine);
                 }
                 Application.EnableVisualStyles();
                 Application.SetCompatibleTextRenderingDefault(false);
@@ -87,14 +88,29 @@ namespace KillerLauncher
             catch (Exception ex)
             {
 #if INSTALLER_PACKAGE
-                if (args.Any(a => string.Equals(a, "/silent", StringComparison.OrdinalIgnoreCase)))
+                // The application's own Update button runs a machine install as /silent with /relaunch.
+                // The app has already closed and nobody is watching a console, so that run shows the
+                // failure and brings the old copy back; plain /silent (winget, an RMM) stays quiet.
+                bool updateHandoff = UpdateRelaunchArguments.Requested(args);
+                if (!updateHandoff && args.Any(a => string.Equals(a, "/silent", StringComparison.OrdinalIgnoreCase)))
                 {
                     Console.Error.WriteLine(ProductName + " setup failed: " + ex.Message);
                     return KillerFamily.Deployment.InstallerExitCodes.FromException(ex);
                 }
                 Application.EnableVisualStyles();
                 Application.SetCompatibleTextRenderingDefault(false);
-                return InstallerWizard.ShowFailure(ex.Message, KillerFamily.Deployment.InstallerExitCodes.FromException(ex));
+                try
+                {
+                    return InstallerWizard.ShowFailure(ex.Message, KillerFamily.Deployment.InstallerExitCodes.FromException(ex));
+                }
+                finally
+                {
+                    // Exit code 0 here only lets the relaunch run; the failure code is returned above.
+                    if (updateHandoff)
+                        RelaunchAfterInstall(0, args,
+                            machine: !args.Any(a => string.Equals(a, "/install-user", StringComparison.OrdinalIgnoreCase))
+                                && KillerFamily.Deployment.InstallerExitCodes.IsElevated());
+                }
 #else
                 if (args.Any(a => string.Equals(a, "--startup-smoke", StringComparison.OrdinalIgnoreCase)))
                 {
@@ -304,6 +320,29 @@ namespace KillerLauncher
 
         internal static string DefaultInstallDirectory(bool machine) =>
             machine ? MachineInstallDirectory : UserInstallDirectory;
+
+        // The self-update hands off to this installer directly, with no script in between, and
+        // asks it to start the new copy. An elevated installer starts it through explorer.exe so
+        // the application comes back at the user's normal integrity level.
+        private static int RelaunchAfterInstall(int exitCode, string[] args, bool machine)
+        {
+            if (exitCode != 0 || !UpdateRelaunchArguments.Requested(args)) return exitCode;
+            try
+            {
+                string destination = ReadInstallDirectory(args) ?? DefaultInstallDirectory(machine);
+                string executable = Path.Combine(destination, InnerExeName);
+                if (!File.Exists(executable)) return exitCode;
+                if (KillerFamily.Deployment.InstallerExitCodes.IsElevated())
+                    Process.Start(new ProcessStartInfo(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "explorer.exe"), "\"" + executable + "\"") { UseShellExecute = true });
+                else
+                    Process.Start(new ProcessStartInfo(executable) { UseShellExecute = true, WorkingDirectory = destination });
+            }
+            catch (Exception)
+            {
+                // The installation itself succeeded; the user can start the new copy normally.
+            }
+            return exitCode;
+        }
 
         internal sealed class InstalledCopy
         {
