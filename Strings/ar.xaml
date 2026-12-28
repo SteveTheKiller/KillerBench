@@ -355,7 +355,7 @@
   <sys:String x:Key="Str_Privacy_UndoAsk">يعود هذا الإعداد إلى: {0}. يتحقق KillerBench أولًا مرة أخرى من أن شيئًا آخر لم يغيّره.</sys:String>
   <sys:String x:Key="Str_Privacy_Setting">إعداد الخصوصية</sys:String>
   <sys:String x:Key="Str_Privacy_Action">إجراء</sys:String>
-  <sys:String x:Key="Str_Privacy_Boundary">أي تغيير هنا يؤثر في حسابك فقط. ولا يمس إعدادات الكمبيوتر بأكمله، ولا الإعدادات التي يتحكم فيها نهج، ولا الأذونات التي منحتها لتطبيقات بعينها، ولا كمية بيانات التشخيص التي يجمعها Windows، ولا ما هو موجود في الحافظة. يمكنك التراجع عن آخر تغيير لأي إعداد، إلا إذا تغيّر مرة أخرى أو أصبح نهج يتحكم فيه الآن.</sys:String>
+  <sys:String x:Key="Str_Privacy_Boundary">أي تغيير هنا يؤثر في حسابك فقط. ولا يمس إعدادات الكمبيوتر بأكمله، ولا الإعدادات التي تتحكم فيها سياسة، ولا الأذونات التي منحتها لتطبيقات بعينها، ولا كمية بيانات التشخيص التي يجمعها Windows، ولا ما هو موجود في الحافظة. يمكنك التراجع عن آخر تغيير لأي إعداد، إلا إذا تغيّر مرة أخرى أو أصبحت سياسة تتحكم فيه الآن.</sys:String>
   <sys:String x:Key="Str_BitLocker_Description">يفحص بدء الفحص افتراضيًا. يتطلب النسخ الاحتياطي والتشفير واستئناف الحماية كلٌّ منها التأكيد المطابق أدناه.</sys:String>
   <sys:String x:Key="Str_BitLocker_Volume">وحدة التخزين</sys:String>
   <sys:String x:Key="Str_BitLocker_Operation">العملية</sys:String>
