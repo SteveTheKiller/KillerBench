@@ -188,13 +188,14 @@ internal static class TitleTabsChecks
             var place = Place(window, Tab(tabs, index));
             bool isOpen = index == open;
             double left = Math.Round(place.Left) - (isOpen ? 2 : 0), right = Math.Round(place.Right) + (isOpen ? 2 : 0), top = Math.Round(place.Top) + (isOpen ? 0 : 2), middle = Math.Round(place.Top) + 12;
-            string face = "c0c0c0", which = $"{when}, tab {index + 1}: ";
+            // The family's closed tabs are darker than the open one.
+            string face = isOpen ? "c0c0c0" : "9f9f9f", which = $"{when}, tab {index + 1}: ";
             Same(which + "its top", $"ffffff dfdfdf {face}", Down(left + 6, top, 3));
             Expect(at(left + 6, top - 1) is not ("ffffff" or "dfdfdf" or "c0c0c0"), which + "the title bar shows over it.");
             // The open tab lies over the edges of both its neighbors.
             if (index != open + 1) Same(which + "its left edge", $"ffffff dfdfdf {face}", Across(left, middle));
             if (index != open - 1) Same(which + "its right edge", $"{face} 808080 000000", Across(right - 3, middle));
-            Same(which + "its foot", isOpen ? "c0c0c0 c0c0c0 c0c0c0 c0c0c0" : "c0c0c0 ffffff dfdfdf c0c0c0", Down(left + 20, page - 1, 4));
+            Same(which + "its foot", isOpen ? "c0c0c0 c0c0c0 c0c0c0 c0c0c0" : "9f9f9f ffffff dfdfdf c0c0c0", Down(left + 20, page - 1, 4));
         }
     }
 
@@ -220,9 +221,8 @@ internal static class TitleTabsChecks
             Same(when + "the right corner's first row", "ffffff bar bar", Row(right - 3 * line, 3 * line, top).Replace("bar bar bar bar", "bar bar").Replace("ffffff ffffff", "ffffff"));
             Same(when + "the right corner's second row", "000000 bar", string.Join(" ", new[] { right - 2 * line, right - line }.Select(x => Row(x, 1, top + line))));
             Same(when + "its right edge", "808080 000000 bar", string.Join(" ", new[] { right - 2 * line, right - line, right }.Select(x => Row(x, 1, top + 5 * line))));
-            // The gray is 192. At uneven app sizes the family's tab leaves up to 12 shades of the page's second line, because it covers whole pixels.
             string[] down = [.. Enumerable.Range(-2, 6).Select(y => at(left + 8 * line, Math.Round(Page(window).Top) + y))];
-            Expect(down.All(color => Math.Abs(Convert.ToInt32(color[..2], 16) - 192) <= 12),$"{when}nothing crosses between it and its page. The rows there: {string.Join(" ", down)}");
+            Expect(down.All(color => color == "c0c0c0"), $"{when}nothing crosses between it and its page. The rows there: {string.Join(" ", down)}");
             Same(when + "its left edge", "ffffff dfdfdf", string.Join(" ", new[] { left, left + line }.Select(x => Row(x, 1, top + 5 * line))));
         }
         // How many pixels below the top of the title bar KillerScan's open tab starts at each display scaling. It starts there in KillerBench too.
@@ -278,7 +278,8 @@ internal static class TitleTabsChecks
         bool mirrored = window.FlowDirection == FlowDirection.RightToLeft;
         // Below 100% the row is lower than the title bar and stands at its foot.
         Expect(tabs.Top >= bar.Top && tabs.Top < bar.Top + bar.Height / 2, $"{when}: the tabs stand in the title bar. They start at {tabs.Top:0.#}, the title bar goes from {bar.Top:0.#} to {bar.Bottom:0.#}.");
-        Expect(tabs.Bottom >= page.Top && tabs.Bottom <= page.Top + 3, $"{when}: the open tab reaches its page. The tabs end at {tabs.Bottom:0.#}, the page starts at {page.Top:0.#}.");
+        double foot = Place(window, Tab(strip, strip.SelectedIndex)).Bottom;
+        Expect(foot >= page.Top && foot <= page.Top + 3, $"{when}: the open tab reaches its page. It ends at {foot:0.#}, the page starts at {page.Top:0.#}.");
         Expect(mirrored ? tabs.Right <= logo.Left && tabs.Left >= search.Right : tabs.Left >= logo.Right && tabs.Right <= search.Left,
             $"{when}: the tabs stand between the name and the search box. The name {logo.Left:0} to {logo.Right:0}, the tabs {tabs.Left:0} to {tabs.Right:0}, the search box {search.Left:0} to {search.Right:0}.");
         Expect(strip.ActualWidth > 40, when + ": there is room for a tab.");

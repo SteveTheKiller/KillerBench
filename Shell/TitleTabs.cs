@@ -102,8 +102,13 @@ public partial class MainWindow
     private void SetRowEnds()
     {
         double ends = TabEnds / 2;
-        Resources["CheckTabRowEnds"] = new Thickness(tabsInTitle || Classic ? ends : 0, 0, ends, 0);
+        Resources["CheckTabRowEnds"] = new Thickness(tabsInTitle || Classic ? ends : 0, 0, ends, RowFoot);
+        CheckTabMore.Margin = new Thickness(0, 0, 0, RowFoot);
     }
+
+    // The scrolled row reaches this far below its tabs in 98SE, or it cuts off what the open one covers of the page's lines at uneven app sizes.
+    // In whole pixels, so that nothing else moves.
+    private double RowFoot => tabsInTitle && Classic && VisualTreeHelper.GetDpi(this).DpiScaleX is var pixels ? 2 * Math.Max(1, Math.Round(pixels)) / pixels : 0;
 
     private void FitTitleTabs()
     {
@@ -142,7 +147,8 @@ public partial class MainWindow
         if (Math.Abs(CaptionBar.MinHeight - grown) > 0.5) CaptionBar.MinHeight = grown;
         if (!title) scale = 1;
         if (CheckTabHost.LayoutTransform is not ScaleTransform now || now.ScaleX != scale) CheckTabHost.LayoutTransform = new ScaleTransform(scale, scale);
-        var margin = new Thickness(0, 0, 0, title ? -reach : 0);
+        if (Resources["CheckTabRowEnds"] is not Thickness ends || ends.Bottom != RowFoot) SetRowEnds();
+        var margin = new Thickness(0, 0, 0, title ? -reach - RowFoot * scale : 0);
         if (Math.Abs(CheckTabHost.Margin.Bottom - margin.Bottom) > 0.1) CheckTabHost.Margin = margin;
         double width = title ? strip.TabWidth : double.NaN, whole = title ? strip.Width : double.NaN;
         // The row's width and not the host's: Windows scales an element's own size with its LayoutTransform, and Linux only what is inside.

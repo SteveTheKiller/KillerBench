@@ -182,7 +182,9 @@ internal static class FrameChecks
                 real.Settle();
                 string when = $"{theme} at {scaling:P0} with {count} tabs";
                 Rect bar = Place(real, "CaptionBar"), row = Place(real, "CheckTabs"), name = Place(real, "LogoBar"), search = Place(real, "TitleSearchHost"), page = Place(real, "ToolCard");
-                True(row.Top >= bar.Top && row.Top < bar.Center.Y && row.Bottom >= page.Top && row.Bottom < page.Top + 3, $"{when}: the tabs go from the title bar to the page. They stand at {row}, the bar at {bar}, the page at {page}");
+                var standing = tabs.ContainerFromIndex(tabs.SelectedIndex) ?? throw new Exception(when + ": the open tab isn't there.");
+                double ends = standing.TranslatePoint(new Point(0, standing.Bounds.Height), real.Window)!.Value.Y;
+                True(row.Top >= bar.Top && row.Top < bar.Center.Y && ends >= page.Top && ends < page.Top + 3, $"{when}: the tabs go from the title bar to the page. They stand at {row} and end at {ends:0.#}, the bar at {bar}, the page at {page}");
                 True(row.Left >= name.Right && row.Right <= search.Left, $"{when}: the tabs stand between the name and the search box. They stand at {row}, the name at {name}, the search box at {search}");
                 real.Shoot($"title-{count}-{theme}-{scaling * 100:0}");
                 foreach (var each in tabs.GetVisualDescendants().OfType<ListBoxItem>())
@@ -298,7 +300,7 @@ internal static class FrameChecks
             Same("ffffff dfdfdf", $"{At(left + 6, top)} {At(left + 6, top + 1)}", which + "its top");
             if (index != tabs.SelectedIndex + 1) Same("ffffff dfdfdf", $"{At(left, middle)} {At(left + 1, middle)}", which + "its left edge");
             if (index != tabs.SelectedIndex - 1) Same("808080 000000", $"{At(right - 2, middle)} {At(right - 1, middle)}", which + "its right edge");
-            Same("c0c0c0", At(left + 6, top + 2), which + "its face");
+            Same(isOpen ? "c0c0c0" : "9f9f9f", At(left + 6, top + 2), which + "its face");
         }
     }
 
