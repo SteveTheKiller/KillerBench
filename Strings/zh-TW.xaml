@@ -360,6 +360,16 @@
   <sys:String x:Key="Str_Area_FullReport">完整報告</sys:String>
   <sys:String x:Key="Str_Area_AllTools">此領域的所有工具</sys:String>
   <sys:String x:Key="Str_Area_BeforeCheck">選擇一項檢查，查看此領域的狀況。</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoLast">KillerBench 上次變更：{0}。之前：{1}。之後：{2}。</sys:String>
+  <sys:String x:Key="Str_Privacy_StateOn">開</sys:String>
+  <sys:String x:Key="Str_Privacy_StateOff">關</sys:String>
+  <sys:String x:Key="Str_Privacy_StateUnset">未設定</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoButton">復原此變更</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoChanged">無法在此復原，因為該設定在那之後又被變更過。</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoManaged">無法在此復原，因為現在由原則或整台電腦的設定決定。</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoUnfinished">目前還無法復原，因為該設定的另一次變更中斷了。請再套用一次變更，KillerBench 會先查看那次變更的結果。</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoUnreadable">KillerBench 無法讀取此設定或其記錄，因此無法在此復原上次變更。</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoAsk">此設定會恢復為：{0}。KillerBench 會先再次確認沒有其他程式變更過它。</sys:String>
   <sys:String x:Key="Str_Privacy_Setting">隱私設定</sys:String>
   <sys:String x:Key="Str_Privacy_Action">操作</sys:String>
   <sys:String x:Key="Str_Privacy_Boundary">僅對此帳戶套用變更。相符政策、整台機器的裝置存取、每個應用程式的例外、診斷收集和已儲存的剪貼簿內容將被保留。已驗證的記錄支援受控復原。</sys:String>

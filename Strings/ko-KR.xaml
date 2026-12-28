@@ -343,6 +343,16 @@
   <sys:String x:Key="Str_Area_FullReport">전체 보고서</sys:String>
   <sys:String x:Key="Str_Area_AllTools">이 영역의 모든 도구</sys:String>
   <sys:String x:Key="Str_Area_BeforeCheck">이 영역의 상태를 보려면 검사를 선택하세요.</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoLast">KillerBench의 마지막 변경: {0}. 이전: {1}. 이후: {2}.</sys:String>
+  <sys:String x:Key="Str_Privacy_StateOn">켜짐</sys:String>
+  <sys:String x:Key="Str_Privacy_StateOff">꺼짐</sys:String>
+  <sys:String x:Key="Str_Privacy_StateUnset">설정 안 됨</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoButton">이 변경 되돌리기</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoChanged">그 뒤로 설정이 다시 변경되었기 때문에 여기서는 되돌릴 수 없습니다.</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoManaged">지금은 정책이나 컴퓨터 전체 설정이 우선하기 때문에 여기서는 되돌릴 수 없습니다.</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoUnfinished">이 설정의 다른 변경이 중단되었기 때문에 아직 되돌릴 수 없습니다. 변경을 한 번 더 적용하면 KillerBench가 먼저 그 변경이 어떻게 끝났는지 확인합니다.</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoUnreadable">KillerBench가 이 설정이나 그 기록을 읽을 수 없어 마지막 변경을 여기서 되돌릴 수 없습니다.</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoAsk">이 설정이 다음으로 돌아갑니다: {0}. KillerBench는 먼저 다른 무언가가 설정을 바꾸지 않았는지 다시 확인합니다.</sys:String>
   <sys:String x:Key="Str_Privacy_Setting">개인 정보 설정</sys:String>
   <sys:String x:Key="Str_Privacy_Action">동작</sys:String>
   <sys:String x:Key="Str_Privacy_Boundary">변경 사항은 이 계정에만 적용됩니다. 일치하는 정책, 컴퓨터 전체 장치 액세스, 애플리케이션별 예외, 진단 수집, 저장된 클립보드 내용은 보존됩니다. 확인된 기록을 통해 보호된 실행 취소를 할 수 있습니다.</sys:String>

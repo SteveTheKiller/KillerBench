@@ -343,6 +343,16 @@
   <sys:String x:Key="Str_Area_FullReport">דוח מלא</sys:String>
   <sys:String x:Key="Str_Area_AllTools">כל הכלים בתחום הזה</sys:String>
   <sys:String x:Key="Str_Area_BeforeCheck">יש לבחור בדיקה כדי לראות מה המצב בתחום הזה.</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoLast">השינוי האחרון של KillerBench: {0}. לפני כן: {1}. אחרי כן: {2}.</sys:String>
+  <sys:String x:Key="Str_Privacy_StateOn">פועל</sys:String>
+  <sys:String x:Key="Str_Privacy_StateOff">כבוי</sys:String>
+  <sys:String x:Key="Str_Privacy_StateUnset">לא מוגדר</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoButton">החזרת הערך הקודם</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoChanged">אי אפשר להחזיר אותו כאן, כי ההגדרה השתנתה שוב מאז.</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoManaged">אי אפשר להחזיר אותו כאן, כי עכשיו קובעת מדיניות או הגדרה של כל המחשב.</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoUnfinished">עדיין אי אפשר להחזיר אותו, כי שינוי אחר של ההגדרה נקטע באמצע. יש להחיל שינוי פעם נוספת, ו-KillerBench יבדוק קודם איך הסתיים השינוי ההוא.</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoUnreadable">KillerBench לא יכול לקרוא את ההגדרה או את הרישום שלה, ולכן אי אפשר להחזיר כאן את הערך הקודם.</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoAsk">ההגדרה חוזרת אל: {0}. KillerBench בודק קודם שוב ששום דבר אחר לא שינה אותה.</sys:String>
   <sys:String x:Key="Str_Privacy_Setting">הגדרת פרטיות</sys:String>
   <sys:String x:Key="Str_Privacy_Action">פעולה</sys:String>
   <sys:String x:Key="Str_Privacy_Boundary">השינויים חלים על החשבון הזה בלבד. מדיניות תואמת, גישה להתקנים ברמת המחשב, חריגים לפי יישום, איסוף נתוני אבחון ותוכן הלוח השמור נשמרים. יומנים מאומתים תומכים בביטול מוגן.</sys:String>

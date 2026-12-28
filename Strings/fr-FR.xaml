@@ -572,6 +572,16 @@
   <sys:String x:Key="Str_Area_FullReport">Rapport complet</sys:String>
   <sys:String x:Key="Str_Area_AllTools">Tous les outils de ce domaine</sys:String>
   <sys:String x:Key="Str_Area_BeforeCheck">Choisissez une vérification pour voir l’état de ce domaine.</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoLast">Dernière modification par KillerBench : {0}. Avant : {1}. Après : {2}.</sys:String>
+  <sys:String x:Key="Str_Privacy_StateOn">Activé</sys:String>
+  <sys:String x:Key="Str_Privacy_StateOff">Désactivé</sys:String>
+  <sys:String x:Key="Str_Privacy_StateUnset">Non défini</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoButton">Rétablir l'ancienne valeur</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoChanged">L'ancienne valeur ne peut pas être rétablie ici, car le paramètre a encore été modifié depuis.</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoManaged">L'ancienne valeur ne peut pas être rétablie ici, car une stratégie ou un paramètre de tout l'ordinateur décide maintenant.</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoUnfinished">L'ancienne valeur ne peut pas encore être rétablie, car une autre modification de ce paramètre a été interrompue. Appliquez une modification encore une fois et KillerBench regardera d'abord comment celle-là s'est terminée.</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoUnreadable">KillerBench ne peut pas lire ce paramètre ou son enregistrement, donc l'ancienne valeur ne peut pas être rétablie ici.</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoAsk">Ce paramètre revient à : {0}. KillerBench vérifie d'abord à nouveau que rien d'autre ne l'a modifié.</sys:String>
   <sys:String x:Key="Str_Privacy_Setting">Paramètre de confidentialité</sys:String>
   <sys:String x:Key="Str_Privacy_Action">Action</sys:String>
   <sys:String x:Key="Str_Privacy_Boundary">Les changements s&apos;appliquent uniquement à ce compte. La stratégie correspondante, l&apos;accès appareil à l&apos;échelle de la machine, les exceptions par application, la collecte de diagnostic et le contenu stocké du Presse-papiers sont préservés. Les journaux vérifiés prennent en charge une annulation protégée.</sys:String>

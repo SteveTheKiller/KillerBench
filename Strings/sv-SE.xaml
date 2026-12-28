@@ -343,6 +343,16 @@
   <sys:String x:Key="Str_Area_FullReport">Fullständig rapport</sys:String>
   <sys:String x:Key="Str_Area_AllTools">Alla verktyg i det här området</sys:String>
   <sys:String x:Key="Str_Area_BeforeCheck">Välj en kontroll för att se hur det står till i det här området.</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoLast">Senast ändrad av KillerBench: {0}. Före: {1}. Efter: {2}.</sys:String>
+  <sys:String x:Key="Str_Privacy_StateOn">På</sys:String>
+  <sys:String x:Key="Str_Privacy_StateOff">Av</sys:String>
+  <sys:String x:Key="Str_Privacy_StateUnset">Inte angiven</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoButton">Ångra den här ändringen</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoChanged">Den kan inte ångras här, eftersom inställningen har ändrats igen sedan dess.</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoManaged">Den kan inte ångras här, eftersom en princip eller en inställning för hela datorn bestämmer nu.</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoUnfinished">Den kan inte ångras än, eftersom en annan ändring av inställningen avbröts. Tillämpa en ändring en gång till, så tittar KillerBench först på hur den slutade.</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoUnreadable">KillerBench kan inte läsa den här inställningen eller dess post, så den senaste ändringen kan inte ångras här.</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoAsk">Inställningen går tillbaka till: {0}. KillerBench kontrollerar först igen att inget annat har ändrat den.</sys:String>
   <sys:String x:Key="Str_Privacy_Setting">Sekretessinställning</sys:String>
   <sys:String x:Key="Str_Privacy_Action">Åtgärd</sys:String>
   <sys:String x:Key="Str_Privacy_Boundary">Ändringar gäller bara det här kontot. Matchande principer, enhetsåtkomst för hela datorn, undantag per program, diagnostikinsamling och sparat innehåll i Urklipp bevaras. Verifierade journaler gör skyddad ångring möjlig.</sys:String>

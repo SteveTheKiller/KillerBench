@@ -357,6 +357,16 @@
   <sys:String x:Key="Str_Area_FullReport">Полный отчёт</sys:String>
   <sys:String x:Key="Str_Area_AllTools">Все инструменты в этой области</sys:String>
   <sys:String x:Key="Str_Area_BeforeCheck">Выберите проверку, чтобы узнать, как обстоят дела в этой области.</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoLast">Последнее изменение от KillerBench: {0}. До: {1}. После: {2}.</sys:String>
+  <sys:String x:Key="Str_Privacy_StateOn">Включено</sys:String>
+  <sys:String x:Key="Str_Privacy_StateOff">Выключено</sys:String>
+  <sys:String x:Key="Str_Privacy_StateUnset">Не задано</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoButton">Вернуть прежнее значение</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoChanged">Вернуть прежнее значение здесь нельзя, потому что с тех пор настройку снова изменили.</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoManaged">Вернуть прежнее значение здесь нельзя, потому что теперь её определяет политика или настройка для всего компьютера.</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoUnfinished">Вернуть прежнее значение пока нельзя, потому что другое изменение этой настройки прервалось. Примените изменение ещё раз, и KillerBench сначала посмотрит, чем закончилось то.</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoUnreadable">KillerBench не может прочитать эту настройку или запись о ней, поэтому вернуть прежнее значение здесь нельзя.</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoAsk">Настройка вернётся к значению: {0}. KillerBench сначала ещё раз проверит, что больше ничто её не изменило.</sys:String>
   <sys:String x:Key="Str_Privacy_Setting">Настройка конфиденциальности</sys:String>
   <sys:String x:Key="Str_Privacy_Action">Действие</sys:String>
   <sys:String x:Key="Str_Privacy_Boundary">Изменения применяются только к этой учётной записи. Соответствующие политики, доступ к устройствам для всей машины, исключения для отдельных приложений, сбор диагностических данных и сохранённое содержимое буфера обмена сохраняются. Проверенные журналы поддерживают защищённую отмену.</sys:String>

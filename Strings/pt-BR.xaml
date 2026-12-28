@@ -343,6 +343,16 @@
   <sys:String x:Key="Str_Area_FullReport">Relatório completo</sys:String>
   <sys:String x:Key="Str_Area_AllTools">Todas as ferramentas desta área</sys:String>
   <sys:String x:Key="Str_Area_BeforeCheck">Escolha uma verificação para ver como estão as coisas nesta área.</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoLast">Última alteração do KillerBench: {0}. Antes: {1}. Depois: {2}.</sys:String>
+  <sys:String x:Key="Str_Privacy_StateOn">Ativado</sys:String>
+  <sys:String x:Key="Str_Privacy_StateOff">Desativado</sys:String>
+  <sys:String x:Key="Str_Privacy_StateUnset">Não definido</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoButton">Desfazer esta alteração</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoChanged">Não dá para desfazer aqui, porque a configuração foi alterada de novo desde então.</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoManaged">Não dá para desfazer aqui, porque agora quem manda é uma política ou uma configuração do computador inteiro.</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoUnfinished">Ainda não dá para desfazer, porque outra alteração desta configuração foi interrompida. Aplique uma alteração mais uma vez, e o KillerBench primeiro vê como aquela terminou.</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoUnreadable">O KillerBench não consegue ler esta configuração ou o registro dela, então a última alteração não pode ser desfeita aqui.</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoAsk">Esta configuração volta para: {0}. O KillerBench primeiro confere de novo se nada mais a alterou.</sys:String>
   <sys:String x:Key="Str_Privacy_Setting">Configuração de privacidade</sys:String>
   <sys:String x:Key="Str_Privacy_Action">Ação</sys:String>
   <sys:String x:Key="Str_Privacy_Boundary">Aplicar altera somente esta conta. Políticas correspondentes, acesso a dispositivos em todo o computador, exceções por aplicativo, coleta de diagnósticos e o conteúdo armazenado da área de transferência são preservados. Diários verificados permitem desfazer com proteção.</sys:String>

@@ -305,6 +305,8 @@ internal static class Program
             if (args is ["--only", "window-language"]) return IsolatedDesktop.Run("--isolated-window-language");
             if (args is ["--isolated-declutter"]) return DeclutterChecks.Run();
             if (args is ["--only", "declutter"]) return IsolatedDesktop.Run("--isolated-declutter");
+            if (args is ["--isolated-privacy-undo"]) return PrivacyUndoViewChecks.Run();
+            if (args is ["--only", "privacy-undo"]) return IsolatedDesktop.Run("--isolated-privacy-undo");
             if (args is ["--isolated-page-colors"]) return PageColorChecks.Run();
             if (args is ["--only", "page-colors"]) return IsolatedDesktop.Run("--isolated-page-colors");
             if (args is ["--isolated-title-tabs"]) return TitleTabsChecks.Run();
@@ -1556,6 +1558,7 @@ internal static class Program
             PrivacyChecks.Run();
             PrivacyClipboardHistoryChecks.RunAsync(scratch).GetAwaiter().GetResult();
             PrivacyBooleanSettingChecks.RunAsync(scratch).GetAwaiter().GetResult();
+            PrivacyUndoOfferChecks.RunAsync(scratch).GetAwaiter().GetResult();
             ProfilePlanningChecks.Run();
             ProfileRegistrationChecks.Run();
             ProfileOperationalCorrelationChecks.Run();

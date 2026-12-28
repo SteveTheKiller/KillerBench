@@ -356,6 +356,16 @@
   <sys:String x:Key="Str_Area_FullReport">Rapporto completo</sys:String>
   <sys:String x:Key="Str_Area_AllTools">Tutti gli strumenti di quest’area</sys:String>
   <sys:String x:Key="Str_Area_BeforeCheck">Scegli un controllo per vedere come stanno le cose in quest’area.</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoLast">Ultima modifica di KillerBench: {0}. Prima: {1}. Dopo: {2}.</sys:String>
+  <sys:String x:Key="Str_Privacy_StateOn">Attivo</sys:String>
+  <sys:String x:Key="Str_Privacy_StateOff">Disattivato</sys:String>
+  <sys:String x:Key="Str_Privacy_StateUnset">Non impostato</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoButton">Ripristina il valore precedente</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoChanged">Qui non si può ripristinare il valore precedente, perché da allora l'impostazione è stata cambiata di nuovo.</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoManaged">Qui non si può ripristinare il valore precedente, perché ora decide un criterio o un'impostazione di tutto il computer.</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoUnfinished">Non si può ancora ripristinare il valore precedente, perché un'altra modifica di questa impostazione è stata interrotta. Applica una modifica ancora una volta e KillerBench guarderà prima com'è finita quella.</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoUnreadable">KillerBench non riesce a leggere questa impostazione o la sua registrazione, quindi qui non si può ripristinare il valore precedente.</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoAsk">Questa impostazione torna a: {0}. KillerBench controlla prima di nuovo che nient'altro l'abbia cambiata.</sys:String>
   <sys:String x:Key="Str_Privacy_Setting">Impostazione privacy</sys:String>
   <sys:String x:Key="Str_Privacy_Action">Azione</sys:String>
   <sys:String x:Key="Str_Privacy_Boundary">L&apos;applicazione modifica solo questo account. Criteri corrispondenti, accesso dispositivo a livello macchina, eccezioni per applicazione, raccolta diagnostica e contenuto Appunti archiviato vengono preservati. I journal verificati supportano annullamento protetto.</sys:String>

@@ -343,6 +343,16 @@
   <sys:String x:Key="Str_Area_FullReport">Laporan lengkap</sys:String>
   <sys:String x:Key="Str_Area_AllTools">Semua alat di area ini</sys:String>
   <sys:String x:Key="Str_Area_BeforeCheck">Pilih pemeriksaan untuk melihat keadaan area ini.</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoLast">Terakhir diubah oleh KillerBench: {0}. Sebelumnya: {1}. Sesudahnya: {2}.</sys:String>
+  <sys:String x:Key="Str_Privacy_StateOn">Aktif</sys:String>
+  <sys:String x:Key="Str_Privacy_StateOff">Nonaktif</sys:String>
+  <sys:String x:Key="Str_Privacy_StateUnset">Tidak diatur</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoButton">Urungkan perubahan ini</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoChanged">Perubahan ini tidak bisa diurungkan di sini, karena pengaturannya sudah diubah lagi sejak itu.</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoManaged">Perubahan ini tidak bisa diurungkan di sini, karena sekarang sebuah kebijakan atau pengaturan untuk seluruh komputer yang menentukan.</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoUnfinished">Perubahan ini belum bisa diurungkan, karena perubahan lain pada pengaturan ini terputus. Terapkan sebuah perubahan sekali lagi, dan KillerBench akan melihat dulu bagaimana perubahan itu berakhir.</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoUnreadable">KillerBench tidak bisa membaca pengaturan ini atau catatannya, jadi perubahan terakhirnya tidak bisa diurungkan di sini.</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoAsk">Pengaturan ini kembali ke: {0}. KillerBench memeriksa lagi dulu bahwa tidak ada hal lain yang mengubahnya.</sys:String>
   <sys:String x:Key="Str_Privacy_Setting">Pengaturan privasi</sys:String>
   <sys:String x:Key="Str_Privacy_Action">Tindakan</sys:String>
   <sys:String x:Key="Str_Privacy_Boundary">Perubahan hanya berlaku untuk akun ini. Kebijakan yang cocok, akses perangkat seluruh mesin, pengecualian per aplikasi, pengumpulan diagnostik, dan isi clipboard yang tersimpan tetap dipertahankan. Jurnal yang terverifikasi mendukung pembatalan berpengaman.</sys:String>

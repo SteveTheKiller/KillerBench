@@ -39,6 +39,7 @@ namespace KillerBench.Shell
         {
             Refresh(PrivacyAreas);
             Refresh(PrivacyBooleanSettingChoice);
+            ShowPrivacyUndo();
 
             static void Refresh(DependencyObject element)
             {

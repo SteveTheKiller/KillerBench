@@ -343,6 +343,16 @@
   <sys:String x:Key="Str_Area_FullReport">Celotno poročilo</sys:String>
   <sys:String x:Key="Str_Area_AllTools">Vsa orodja za to področje</sys:String>
   <sys:String x:Key="Str_Area_BeforeCheck">Izberite preverjanje, da vidite, kako je na tem področju.</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoLast">Zadnja sprememba programa KillerBench: {0}. Prej: {1}. Potem: {2}.</sys:String>
+  <sys:String x:Key="Str_Privacy_StateOn">Vklopljeno</sys:String>
+  <sys:String x:Key="Str_Privacy_StateOff">Izklopljeno</sys:String>
+  <sys:String x:Key="Str_Privacy_StateUnset">Ni nastavljeno</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoButton">Razveljavi to spremembo</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoChanged">Tukaj je ni mogoče razveljaviti, ker je bila nastavitev od takrat znova spremenjena.</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoManaged">Tukaj je ni mogoče razveljaviti, ker zdaj odloča pravilnik ali nastavitev za ves računalnik.</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoUnfinished">Zaenkrat je ni mogoče razveljaviti, ker je bila druga sprememba te nastavitve prekinjena. Spremembo uveljavite še enkrat in KillerBench bo najprej pogledal, kako se je tista končala.</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoUnreadable">KillerBench ne more prebrati te nastavitve ali njenega zapisa, zato zadnje spremembe tukaj ni mogoče razveljaviti.</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoAsk">Ta nastavitev se vrne na: {0}. KillerBench najprej znova preveri, da je ni spremenilo nič drugega.</sys:String>
   <sys:String x:Key="Str_Privacy_Setting">Nastavitev zasebnosti</sys:String>
   <sys:String x:Key="Str_Privacy_Action">Dejanje</sys:String>
   <sys:String x:Key="Str_Privacy_Boundary">Spremembe veljajo samo za ta račun. Ustrezni pravilniki, dostop do naprav za celoten računalnik, izjeme za posamezne aplikacije, diagnostično zbiranje in shranjena vsebina odložišča se ohranijo. Preverjeni dnevniki podpirajo zaščiteno razveljavitev.</sys:String>

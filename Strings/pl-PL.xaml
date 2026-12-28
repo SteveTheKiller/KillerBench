@@ -344,6 +344,16 @@
   <sys:String x:Key="Str_Area_FullReport">Pełny raport</sys:String>
   <sys:String x:Key="Str_Area_AllTools">Wszystkie narzędzia w tym obszarze</sys:String>
   <sys:String x:Key="Str_Area_BeforeCheck">Wybierz kontrolę, aby zobaczyć, jak wygląda sytuacja w tym obszarze.</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoLast">Ostatnia zmiana przez KillerBench: {0}. Przedtem: {1}. Potem: {2}.</sys:String>
+  <sys:String x:Key="Str_Privacy_StateOn">Włączone</sys:String>
+  <sys:String x:Key="Str_Privacy_StateOff">Wyłączone</sys:String>
+  <sys:String x:Key="Str_Privacy_StateUnset">Nieustawione</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoButton">Cofnij tę zmianę</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoChanged">Nie można jej tu cofnąć, bo od tego czasu ustawienie znowu się zmieniło.</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoManaged">Nie można jej tu cofnąć, bo teraz decydują zasady lub ustawienie całego komputera.</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoUnfinished">Nie można jej jeszcze cofnąć, bo inna zmiana tego ustawienia została przerwana. Zastosuj zmianę jeszcze raz, a KillerBench najpierw sprawdzi, jak skończyła się tamta.</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoUnreadable">KillerBench nie może odczytać tego ustawienia lub jego zapisu, więc ostatniej zmiany nie można tu cofnąć.</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoAsk">To ustawienie wróci do stanu: {0}. KillerBench najpierw jeszcze raz sprawdza, czy nic innego go nie zmieniło.</sys:String>
   <sys:String x:Key="Str_Privacy_Setting">Ustawienie prywatności</sys:String>
   <sys:String x:Key="Str_Privacy_Action">Akcja</sys:String>
   <sys:String x:Key="Str_Privacy_Boundary">Zmiany dotyczą tylko tego konta. Pasujące zasady, dostęp urządzenia dla całego komputera, wyjątki poszczególnych aplikacji, zbieranie diagnostyki i zapisana zawartość schowka są zachowane. Zweryfikowane dzienniki obsługują chronione cofnięcie.</sys:String>

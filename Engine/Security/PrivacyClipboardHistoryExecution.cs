@@ -152,9 +152,7 @@ public static class PrivacyClipboardHistoryExecution
         TimeSpan limit = ValidateTimeout(commandTimeout);
         token.ThrowIfCancellationRequested();
         var prior = await ReadCompletedAsync(completedJournalPath, token).ConfigureAwait(false);
-        if (prior.Outcome != PrivacyChangeOutcome.Verified || !CurrentMachine(prior.Machine) || prior.Before is null ||
-            prior.After is null || Blocker(prior.Before) is not null || Blocker(prior.After) is not null ||
-            !prior.After.UserValuePresent || prior.After.UserValue != (prior.RequestedEnabled ? 1 : 0))
+        if (!Undoable(prior) || prior.Before is null)
             return new(PrivacyChangeOutcome.Blocked, prior.RequestedEnabled,
                 "Only a complete verified Clipboard history change can be undone.", completedJournalPath);
 
@@ -294,6 +292,30 @@ public static class PrivacyClipboardHistoryExecution
                 "Current state could not be established: " + error.Message + " The pending record was retained.", pendingPath);
         }
     }
+
+    /// <summary>Looks whether the newest recorded change can be taken back with <see cref="UndoAsync"/>. It writes nothing.</summary>
+    public static Task<PrivacyUndoOffer> OfferUndoAsync(string journalFolder, IPrivacyClipboardHistoryHost host, CancellationToken token = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(journalFolder);
+        ArgumentNullException.ThrowIfNull(host);
+        return PrivacyUndoOffer.FindAsync(journalFolder, "privacy-clipboard-history", async path =>
+        {
+            var record = await ReadCompletedAsync(path, token).ConfigureAwait(false);
+            return new(record.Outcome == PrivacyChangeOutcome.Verified, Undoable(record), record.RequestedEnabled,
+                record.Before is { UserValuePresent: true } before ? before.UserValue == 1 : null);
+        }, async entry =>
+        {
+            var current = await Required(host.ReadAsync, "Clipboard history undo inspection", TimeSpan.FromSeconds(15), token: token).ConfigureAwait(false);
+            if (!current.Complete) return PrivacyUndoState.Unreadable;
+            if (Blocker(current) is not null) return PrivacyUndoState.Managed;
+            return current.UserValuePresent && current.UserValue == (entry.RequestedEnabled ? 1 : 0) ? PrivacyUndoState.Ready : PrivacyUndoState.ChangedSince;
+        });
+    }
+
+    private static bool Undoable(PrivacyClipboardHistoryResult record) =>
+        record.Outcome == PrivacyChangeOutcome.Verified && CurrentMachine(record.Machine) && record.Before is not null &&
+        record.After is not null && Blocker(record.Before) is null && Blocker(record.After) is null &&
+        record.After.UserValuePresent && record.After.UserValue == (record.RequestedEnabled ? 1 : 0);
 
     private static string? Blocker(PrivacyClipboardHistoryEvidence evidence)
     {

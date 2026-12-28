@@ -343,6 +343,16 @@
   <sys:String x:Key="Str_Area_FullReport">पूरी रिपोर्ट</sys:String>
   <sys:String x:Key="Str_Area_AllTools">इस क्षेत्र के सभी टूल</sys:String>
   <sys:String x:Key="Str_Area_BeforeCheck">इस क्षेत्र का हाल देखने के लिए कोई जाँच चुनें।</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoLast">KillerBench का पिछला बदलाव: {0}। पहले: {1}। बाद में: {2}।</sys:String>
+  <sys:String x:Key="Str_Privacy_StateOn">चालू</sys:String>
+  <sys:String x:Key="Str_Privacy_StateOff">बंद</sys:String>
+  <sys:String x:Key="Str_Privacy_StateUnset">सेट नहीं</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoButton">यह बदलाव पूर्ववत करें</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoChanged">इसे यहाँ पूर्ववत नहीं किया जा सकता, क्योंकि उसके बाद सेटिंग फिर बदली गई है।</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoManaged">इसे यहाँ पूर्ववत नहीं किया जा सकता, क्योंकि अब कोई नीति या पूरे कंप्यूटर की कोई सेटिंग इसे नियंत्रित करती है।</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoUnfinished">इसे अभी पूर्ववत नहीं किया जा सकता, क्योंकि इसका एक और बदलाव बीच में रुक गया था। एक बार फिर कोई बदलाव लागू करें, KillerBench पहले देखेगा कि वह बदलाव कैसे ख़त्म हुआ।</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoUnreadable">KillerBench यह सेटिंग या इसका रिकॉर्ड नहीं पढ़ सकता, इसलिए इसका पिछला बदलाव यहाँ पूर्ववत नहीं किया जा सकता।</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoAsk">यह सेटिंग वापस इस पर जाएगी: {0}। KillerBench पहले फिर से जाँचता है कि किसी और चीज़ ने इसे नहीं बदला है।</sys:String>
   <sys:String x:Key="Str_Privacy_Setting">गोपनीयता सेटिंग</sys:String>
   <sys:String x:Key="Str_Privacy_Action">कार्रवाई</sys:String>
   <sys:String x:Key="Str_Privacy_Boundary">परिवर्तन केवल इसी खाते पर लागू होते हैं। मेल खाती नीति, मशीन-व्यापी डिवाइस पहुँच, प्रति-ऐप्लिकेशन अपवाद, नैदानिक संग्रह और संग्रहीत क्लिपबोर्ड सामग्री सुरक्षित रहती है। सत्यापित जर्नल सुरक्षित पूर्ववत करने का समर्थन करते हैं।</sys:String>

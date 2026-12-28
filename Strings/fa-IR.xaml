@@ -343,6 +343,16 @@
   <sys:String x:Key="Str_Area_FullReport">گزارش کامل</sys:String>
   <sys:String x:Key="Str_Area_AllTools">همه ابزارهای این حوزه</sys:String>
   <sys:String x:Key="Str_Area_BeforeCheck">یک بررسی را انتخاب کنید تا ببینید وضعیت این حوزه چگونه است.</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoLast">آخرین تغییر KillerBench: {0}. پیش از آن: {1}. پس از آن: {2}.</sys:String>
+  <sys:String x:Key="Str_Privacy_StateOn">روشن</sys:String>
+  <sys:String x:Key="Str_Privacy_StateOff">خاموش</sys:String>
+  <sys:String x:Key="Str_Privacy_StateUnset">تنظیم‌نشده</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoButton">واگرد این تغییر</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoChanged">اینجا نمی‌توان آن را واگرد کرد، چون تنظیم از آن زمان دوباره تغییر کرده است.</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoManaged">اینجا نمی‌توان آن را واگرد کرد، چون اکنون یک سیاست یا تنظیمی برای کل کامپیوتر تعیین‌کننده است.</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoUnfinished">هنوز نمی‌توان آن را واگرد کرد، چون تغییر دیگری در آن نیمه‌کاره مانده است. یک بار دیگر تغییری را اعمال کنید تا KillerBench ابتدا ببیند آن تغییر چگونه پایان یافته است.</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoUnreadable">KillerBench نمی‌تواند این تنظیم یا سابقه‌اش را بخواند، پس آخرین تغییر را نمی‌توان اینجا واگرد کرد.</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoAsk">این تنظیم برمی‌گردد به: {0}. KillerBench ابتدا دوباره بررسی می‌کند که چیز دیگری آن را تغییر نداده باشد.</sys:String>
   <sys:String x:Key="Str_Privacy_Setting">تنظیم حریم خصوصی</sys:String>
   <sys:String x:Key="Str_Privacy_Action">کنش</sys:String>
   <sys:String x:Key="Str_Privacy_Boundary">تغییرات فقط برای این حساب اعمال می‌شود. خط‌مشی منطبق، دسترسی دستگاه در سطح دستگاه، استثناهای هر برنامه، جمع‌آوری تشخیصی و محتوای ذخیره‌شده کلیپ‌بورد حفظ می‌شود. ژورنال‌های تأییدشده از واگرد محافظت‌شده پشتیبانی می‌کنند.</sys:String>

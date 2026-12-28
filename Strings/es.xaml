@@ -360,6 +360,16 @@
   <sys:String x:Key="Str_Area_FullReport">Informe completo</sys:String>
   <sys:String x:Key="Str_Area_AllTools">Todas las herramientas de esta área</sys:String>
   <sys:String x:Key="Str_Area_BeforeCheck">Elige una comprobación para ver cómo están las cosas en esta área.</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoLast">Último cambio de KillerBench: {0}. Antes: {1}. Después: {2}.</sys:String>
+  <sys:String x:Key="Str_Privacy_StateOn">Activado</sys:String>
+  <sys:String x:Key="Str_Privacy_StateOff">Desactivado</sys:String>
+  <sys:String x:Key="Str_Privacy_StateUnset">Sin definir</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoButton">Deshacer este cambio</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoChanged">Aquí no se puede deshacer, porque la configuración se ha vuelto a cambiar desde entonces.</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoManaged">Aquí no se puede deshacer, porque ahora manda una directiva o una configuración de todo el equipo.</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoUnfinished">Todavía no se puede deshacer, porque otro cambio de esta configuración se interrumpió. Aplique un cambio otra vez y KillerBench mirará primero cómo terminó aquel.</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoUnreadable">KillerBench no puede leer esta configuración o su registro, así que aquí no se puede deshacer el último cambio.</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoAsk">Esta configuración vuelve a: {0}. KillerBench comprueba antes otra vez que nada más la haya cambiado.</sys:String>
   <sys:String x:Key="Str_Privacy_Setting">Configuración de privacidad</sys:String>
   <sys:String x:Key="Str_Privacy_Action">Acción</sys:String>
   <sys:String x:Key="Str_Privacy_Boundary">Los cambios se aplican solo a esta cuenta. Se conservan directivas coincidentes, acceso a dispositivos de todo el equipo, excepciones por aplicación, recopilación de diagnósticos y contenido almacenado del portapapeles. Los diarios verificados admiten deshacer protegido.</sys:String>

@@ -343,6 +343,16 @@
   <sys:String x:Key="Str_Area_FullReport">Повний звіт</sys:String>
   <sys:String x:Key="Str_Area_AllTools">Усі інструменти в цій області</sys:String>
   <sys:String x:Key="Str_Area_BeforeCheck">Виберіть перевірку, щоб побачити, який стан у цій області.</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoLast">Остання зміна від KillerBench: {0}. До: {1}. Після: {2}.</sys:String>
+  <sys:String x:Key="Str_Privacy_StateOn">Увімкнено</sys:String>
+  <sys:String x:Key="Str_Privacy_StateOff">Вимкнено</sys:String>
+  <sys:String x:Key="Str_Privacy_StateUnset">Не задано</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoButton">Повернути попереднє значення</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoChanged">Повернути попереднє значення тут не можна, бо відтоді налаштування знову змінили.</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoManaged">Повернути попереднє значення тут не можна, бо тепер його визначає політика або налаштування для всього комп'ютера.</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoUnfinished">Повернути попереднє значення поки не можна, бо іншу зміну цього налаштування було перервано. Застосуйте зміну ще раз, і KillerBench спершу подивиться, чим закінчилася та.</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoUnreadable">KillerBench не може прочитати це налаштування або запис про нього, тому повернути попереднє значення тут не можна.</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoAsk">Налаштування повернеться до значення: {0}. KillerBench спершу ще раз перевірить, що більше ніщо його не змінило.</sys:String>
   <sys:String x:Key="Str_Privacy_Setting">Налаштування конфіденційності</sys:String>
   <sys:String x:Key="Str_Privacy_Action">Дія</sys:String>
   <sys:String x:Key="Str_Privacy_Boundary">Застосування змінює лише цей обліковий запис. Відповідна політика, доступ до пристроїв для всієї машини, винятки для окремих застосунків, збір діагностики та збережений вміст буфера обміну залишаються без змін. Перевірені журнали підтримують захищене скасування.</sys:String>

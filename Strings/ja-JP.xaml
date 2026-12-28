@@ -360,6 +360,16 @@
   <sys:String x:Key="Str_Area_FullReport">レポート全文</sys:String>
   <sys:String x:Key="Str_Area_AllTools">この領域のすべてのツール</sys:String>
   <sys:String x:Key="Str_Area_BeforeCheck">この領域の状態を確認するには、チェック項目を選択してください。</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoLast">KillerBench による最後の変更: {0}。変更前: {1}。変更後: {2}。</sys:String>
+  <sys:String x:Key="Str_Privacy_StateOn">オン</sys:String>
+  <sys:String x:Key="Str_Privacy_StateOff">オフ</sys:String>
+  <sys:String x:Key="Str_Privacy_StateUnset">未設定</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoButton">この変更を元に戻す</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoChanged">その後に設定がもう一度変更されたため、ここでは元に戻せません。</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoManaged">現在はポリシーまたはコンピューター全体の設定で決まっているため、ここでは元に戻せません。</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoUnfinished">この設定の別の変更が途中で止まったため、まだ元に戻せません。もう一度変更を適用すると、KillerBench は最初にその変更がどう終わったかを確認します。</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoUnreadable">KillerBench がこの設定またはその記録を読み取れないため、最後の変更をここでは元に戻せません。</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoAsk">この設定は次の状態に戻ります: {0}。KillerBench は、ほかの何かが設定を変更していないことを先にもう一度確認します。</sys:String>
   <sys:String x:Key="Str_Privacy_Setting">プライバシー設定</sys:String>
   <sys:String x:Key="Str_Privacy_Action">アクション</sys:String>
   <sys:String x:Key="Str_Privacy_Boundary">変更はこのアカウントにのみ適用されます。該当するポリシー、マシン全体のデバイス アクセス、アプリケーションごとの例外、診断データの収集、保存されたクリップボードの内容は保持されます。検証済みのジャーナルにより、保護された元に戻す操作が可能です。</sys:String>

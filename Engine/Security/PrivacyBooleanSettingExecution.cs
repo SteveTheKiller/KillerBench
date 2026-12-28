@@ -294,9 +294,7 @@ public static class PrivacyBooleanSettingExecution
     {
         Validate(definition, journalFolder, host);
         var prior = await ReadAsync<PrivacyBooleanResult>(completedJournalPath, token).ConfigureAwait(false);
-        if (prior.Outcome != PrivacyChangeOutcome.Verified || prior.SettingKey != definition.Key || !CurrentMachine(prior.Machine) ||
-            prior.Before is null || prior.After is null || Blocker(definition, prior.Before, prior.RequestedEnabled) is not null ||
-            Blocker(definition, prior.After, prior.RequestedEnabled) is not null || !prior.After.UserValuePresent || prior.After.UserValue != (prior.RequestedEnabled ? 1 : 0))
+        if (!Undoable(definition, prior) || prior.Before is null)
             return new(PrivacyChangeOutcome.Blocked, definition.Key, prior.RequestedEnabled,
                 "Only a complete same-machine verified " + definition.Title + " change can be undone.", completedJournalPath);
         string root = Path.GetFullPath(journalFolder);
@@ -359,7 +357,31 @@ public static class PrivacyBooleanSettingExecution
         return result;
     }
 
-    private static string? Blocker(PrivacyBooleanSettingDefinition definition, PrivacyBooleanEvidence evidence, bool requestedEnabled)
+    /// <summary>Looks whether the newest recorded change can be taken back with <see cref="UndoAsync"/>. It writes nothing.</summary>
+    public static Task<PrivacyUndoOffer> OfferUndoAsync(PrivacyBooleanSettingDefinition definition, string journalFolder,
+        IPrivacyBooleanSettingHost host, CancellationToken token = default)
+    {
+        Validate(definition, journalFolder, host);
+        return PrivacyUndoOffer.FindAsync(journalFolder, definition.Key, async path =>
+        {
+            var record = await ReadAsync<PrivacyBooleanResult>(path, token).ConfigureAwait(false);
+            return new(record.Outcome == PrivacyChangeOutcome.Verified, Undoable(definition, record), record.RequestedEnabled,
+                record.Before is { UserValuePresent: true } before ? before.UserValue == 1 : null);
+        }, async entry =>
+        {
+            var current = await Required(host.ReadAsync, definition.Title + " undo inspection", TimeSpan.FromSeconds(15), token: token).ConfigureAwait(false);
+            if (!current.Complete) return PrivacyUndoState.Unreadable;
+            if (Blocker(definition, current, entry.RequestedEnabled) is not null || Blocker(definition, current, entry.Before == true) is not null) return PrivacyUndoState.Managed;
+            return current.UserValuePresent && current.UserValue == (entry.RequestedEnabled ? 1 : 0) ? PrivacyUndoState.Ready : PrivacyUndoState.ChangedSince;
+        });
+    }
+
+    private static bool Undoable(PrivacyBooleanSettingDefinition definition, PrivacyBooleanResult record) =>
+        record.Outcome == PrivacyChangeOutcome.Verified && record.SettingKey == definition.Key && CurrentMachine(record.Machine) &&
+        record.Before is not null && record.After is not null && Blocker(definition, record.Before, record.RequestedEnabled) is null &&
+        Blocker(definition, record.After, record.RequestedEnabled) is null && record.After.UserValuePresent && record.After.UserValue == (record.RequestedEnabled ? 1 : 0);
+
+    private static string? Blocker(PrivacyBooleanSettingDefinition definition,PrivacyBooleanEvidence evidence, bool requestedEnabled)
     {
         bool unsupportedPolicy = evidence.PolicyValuePresent && (definition.ValueKind == PrivacyBooleanValueKind.ConsentString
             ? evidence.PolicyValue is < 0 or > 2

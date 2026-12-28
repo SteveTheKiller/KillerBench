@@ -344,6 +344,16 @@
   <sys:String x:Key="Str_Area_FullReport">Teljes jelentés</sys:String>
   <sys:String x:Key="Str_Area_AllTools">A terület összes eszköze</sys:String>
   <sys:String x:Key="Str_Area_BeforeCheck">Válasszon egy ellenőrzést, hogy lássa, hogyan állnak a dolgok ezen a területen.</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoLast">A KillerBench utolsó módosítása: {0}. Előtte: {1}. Utána: {2}.</sys:String>
+  <sys:String x:Key="Str_Privacy_StateOn">Be</sys:String>
+  <sys:String x:Key="Str_Privacy_StateOff">Ki</sys:String>
+  <sys:String x:Key="Str_Privacy_StateUnset">Nincs beállítva</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoButton">Módosítás visszavonása</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoChanged">Itt nem vonható vissza, mert a beállítás azóta újra megváltozott.</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoManaged">Itt nem vonható vissza, mert most egy házirend vagy az egész számítógépre vonatkozó beállítás dönt.</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoUnfinished">Még nem vonható vissza, mert a beállítás egy másik módosítása félbeszakadt. Alkalmazzon még egyszer egy módosítást, és a KillerBench először megnézi, hogyan végződött az előző.</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoUnreadable">A KillerBench nem tudja beolvasni ezt a beállítást vagy a feljegyzését, ezért az utolsó módosítás itt nem vonható vissza.</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoAsk">A beállítás erre áll vissza: {0}. A KillerBench előbb újra ellenőrzi, hogy semmi más nem módosította.</sys:String>
   <sys:String x:Key="Str_Privacy_Setting">Adatvédelmi beállítás</sys:String>
   <sys:String x:Key="Str_Privacy_Action">Művelet</sys:String>
   <sys:String x:Key="Str_Privacy_Boundary">Az alkalmazás csak ezt a fiókot módosítja. Az egyező házirend, gépszintű eszközhozzáférés, alkalmazásonkénti kivételek, diagnosztikai gyűjtés és tárolt vágólaptartalom megmarad. Az ellenőrzött naplók őrzött visszavonást támogatnak.</sys:String>

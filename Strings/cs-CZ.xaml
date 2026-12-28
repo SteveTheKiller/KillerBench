@@ -359,6 +359,16 @@
   <sys:String x:Key="Str_Area_FullReport">Úplná zpráva</sys:String>
   <sys:String x:Key="Str_Area_AllTools">Všechny nástroje v této oblasti</sys:String>
   <sys:String x:Key="Str_Area_BeforeCheck">Vyberte kontrolu a uvidíte, jak na tom tato oblast je.</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoLast">Poslední změna od KillerBench: {0}. Předtím: {1}. Potom: {2}.</sys:String>
+  <sys:String x:Key="Str_Privacy_StateOn">Zapnuto</sys:String>
+  <sys:String x:Key="Str_Privacy_StateOff">Vypnuto</sys:String>
+  <sys:String x:Key="Str_Privacy_StateUnset">Nenastaveno</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoButton">Vrátit tuto změnu</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoChanged">Tady ji nelze vrátit, protože se nastavení od té doby znovu změnilo.</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoManaged">Tady ji nelze vrátit, protože teď rozhoduje zásada nebo nastavení pro celý počítač.</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoUnfinished">Zatím ji nelze vrátit, protože jiná změna tohoto nastavení byla přerušena. Použijte změnu ještě jednou a KillerBench se nejdřív podívá, jak ta předchozí dopadla.</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoUnreadable">KillerBench nemůže přečíst toto nastavení nebo jeho záznam, takže poslední změnu tady nelze vrátit.</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoAsk">Toto nastavení se vrátí na: {0}. KillerBench nejdřív znovu ověří, že ho nezměnilo nic jiného.</sys:String>
   <sys:String x:Key="Str_Privacy_Setting">Nastavení soukromí</sys:String>
   <sys:String x:Key="Str_Privacy_Action">Akce</sys:String>
   <sys:String x:Key="Str_Privacy_Boundary">Změny se týkají pouze tohoto účtu. Odpovídající zásady, přístup k zařízením pro celý počítač, výjimky pro jednotlivé aplikace, sběr diagnostických dat a uložený obsah schránky zůstanou zachovány. Ověřené deníky podporují chráněné vrácení zpět.</sys:String>

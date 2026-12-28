@@ -359,6 +359,16 @@
   <sys:String x:Key="Str_Area_FullReport">Vollständiger Bericht</sys:String>
   <sys:String x:Key="Str_Area_AllTools">Alle Werkzeuge in diesem Bereich</sys:String>
   <sys:String x:Key="Str_Area_BeforeCheck">Wählen Sie eine Prüfung aus, um zu sehen, wie es in diesem Bereich steht.</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoLast">Zuletzt von KillerBench geändert: {0}. Vorher: {1}. Nachher: {2}.</sys:String>
+  <sys:String x:Key="Str_Privacy_StateOn">Ein</sys:String>
+  <sys:String x:Key="Str_Privacy_StateOff">Aus</sys:String>
+  <sys:String x:Key="Str_Privacy_StateUnset">Nicht festgelegt</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoButton">Diese Änderung rückgängig machen</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoChanged">Das lässt sich hier nicht rückgängig machen, weil die Einstellung seitdem wieder geändert wurde.</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoManaged">Das lässt sich hier nicht rückgängig machen, weil jetzt eine Richtlinie oder eine Einstellung für den ganzen Computer bestimmt.</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoUnfinished">Das lässt sich noch nicht rückgängig machen, weil eine andere Änderung daran unterbrochen wurde. Wenden Sie noch einmal eine Änderung an, dann sieht KillerBench zuerst nach, wie jene ausgegangen ist.</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoUnreadable">KillerBench kann diese Einstellung oder den Eintrag dazu nicht lesen, deshalb lässt sich die letzte Änderung hier nicht rückgängig machen.</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoAsk">Diese Einstellung geht zurück auf: {0}. KillerBench prüft vorher noch einmal, dass nichts anderes sie geändert hat.</sys:String>
   <sys:String x:Key="Str_Privacy_Setting">Datenschutzeinstellung</sys:String>
   <sys:String x:Key="Str_Privacy_Action">Aktion</sys:String>
   <sys:String x:Key="Str_Privacy_Boundary">Änderungen betreffen nur dieses Konto. Passende Richtlinie, maschinenweiter Gerätezugriff, Ausnahmen pro Anwendung, Diagnosesammlung und gespeicherte Zwischenablageinhalte bleiben erhalten. Verifizierte Journale unterstützen geschütztes Rückgängigmachen.</sys:String>

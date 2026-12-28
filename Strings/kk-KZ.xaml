@@ -344,6 +344,16 @@
   <sys:String x:Key="Str_Area_FullReport">Толық есеп</sys:String>
   <sys:String x:Key="Str_Area_AllTools">Осы саладағы барлық құралдар</sys:String>
   <sys:String x:Key="Str_Area_BeforeCheck">Бұл салада жағдай қандай екенін көру үшін тексеруді таңдаңыз.</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoLast">KillerBench соңғы рет өзгерткен: {0}. Бұрын: {1}. Кейін: {2}.</sys:String>
+  <sys:String x:Key="Str_Privacy_StateOn">Қосулы</sys:String>
+  <sys:String x:Key="Str_Privacy_StateOff">Өшірулі</sys:String>
+  <sys:String x:Key="Str_Privacy_StateUnset">Орнатылмаған</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoButton">Бұрынғы мәнді қайтару</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoChanged">Мұнда бұрынғы мәнді қайтару мүмкін емес, себебі содан бері параметр қайта өзгертілген.</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoManaged">Мұнда бұрынғы мәнді қайтару мүмкін емес, себебі қазір оны саясат немесе бүкіл компьютердің параметрі басқарады.</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoUnfinished">Бұрынғы мәнді әзірге қайтару мүмкін емес, себебі бұл параметрдің басқа бір өзгерісі үзіліп қалған. Өзгерісті тағы бір рет қолданыңыз, сонда KillerBench алдымен оның қалай аяқталғанын қарайды.</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoUnreadable">KillerBench бұл параметрді немесе оның жазбасын оқи алмайды, сондықтан мұнда бұрынғы мәнді қайтару мүмкін емес.</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoAsk">Бұл параметр мына күйге қайтады: {0}. KillerBench алдымен оны басқа ештеңе өзгертпегенін қайта тексереді.</sys:String>
   <sys:String x:Key="Str_Privacy_Setting">Құпиялық параметрі</sys:String>
   <sys:String x:Key="Str_Privacy_Action">Әрекет</sys:String>
   <sys:String x:Key="Str_Privacy_Boundary">Өзгерістерді қолдану тек осы тіркелгіні өзгертеді. Сәйкес саясат, бүкіл компьютердегі құрылғы қатынасы, әр қолданба ерекшеліктері, диагностикалық жинау және сақталған Clipboard мазмұны сақталады. Тексерілген журналдар қорғалған қайтаруды қолдайды.</sys:String>

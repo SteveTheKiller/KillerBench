@@ -343,6 +343,16 @@
   <sys:String x:Key="Str_Area_FullReport">مکمل رپورٹ</sys:String>
   <sys:String x:Key="Str_Area_AllTools">اس حصے کے تمام ٹولز</sys:String>
   <sys:String x:Key="Str_Area_BeforeCheck">یہ دیکھنے کے لیے کہ اس حصے کی حالت کیا ہے، کوئی جانچ منتخب کریں۔</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoLast">KillerBench کی آخری تبدیلی: {0}۔ پہلے: {1}۔ بعد میں: {2}۔</sys:String>
+  <sys:String x:Key="Str_Privacy_StateOn">آن</sys:String>
+  <sys:String x:Key="Str_Privacy_StateOff">آف</sys:String>
+  <sys:String x:Key="Str_Privacy_StateUnset">مقرر نہیں</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoButton">یہ تبدیلی واپس لیں</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoChanged">اسے یہاں واپس نہیں لیا جا سکتا، کیونکہ اس کے بعد ترتیب دوبارہ بدلی گئی ہے۔</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoManaged">اسے یہاں واپس نہیں لیا جا سکتا، کیونکہ اب کوئی پالیسی یا پورے کمپیوٹر کی کوئی ترتیب فیصلہ کرتی ہے۔</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoUnfinished">اسے ابھی واپس نہیں لیا جا سکتا، کیونکہ اس ترتیب کی ایک اور تبدیلی بیچ میں رک گئی تھی۔ ایک بار پھر کوئی تبدیلی لاگو کریں، KillerBench پہلے دیکھے گا کہ وہ کیسے ختم ہوئی۔</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoUnreadable">KillerBench یہ ترتیب یا اس کا ریکارڈ نہیں پڑھ سکتا، اس لیے اس کی آخری تبدیلی یہاں واپس نہیں لی جا سکتی۔</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoAsk">یہ ترتیب واپس اس پر جائے گی: {0}۔ KillerBench پہلے دوبارہ جانچتا ہے کہ کسی اور چیز نے اسے نہیں بدلا۔</sys:String>
   <sys:String x:Key="Str_Privacy_Setting">رازداری کی ترتیب</sys:String>
   <sys:String x:Key="Str_Privacy_Action">ایکشن</sys:String>
   <sys:String x:Key="Str_Privacy_Boundary">تبدیلیاں صرف اس اکاؤنٹ پر لاگو ہوتی ہیں۔ مماثل پالیسی، پوری مشین کی ڈیوائس رسائی، فی ایپلیکیشن استثنا، تشخیصی ڈیٹا کی جمع کاری اور محفوظ شدہ کلپ بورڈ مواد برقرار رہتے ہیں۔ تصدیق شدہ جرنلز محفوظ واپسی کی سہولت دیتے ہیں۔</sys:String>

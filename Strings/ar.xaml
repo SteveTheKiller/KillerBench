@@ -343,6 +343,16 @@
   <sys:String x:Key="Str_Area_FullReport">التقرير الكامل</sys:String>
   <sys:String x:Key="Str_Area_AllTools">جميع الأدوات في هذه المنطقة</sys:String>
   <sys:String x:Key="Str_Area_BeforeCheck">اختر فحصًا لترى حالة هذه المنطقة.</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoLast">آخر تغيير أجراه KillerBench: {0}. قبله: {1}. بعده: {2}.</sys:String>
+  <sys:String x:Key="Str_Privacy_StateOn">مشغّل</sys:String>
+  <sys:String x:Key="Str_Privacy_StateOff">متوقف</sys:String>
+  <sys:String x:Key="Str_Privacy_StateUnset">غير معيّن</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoButton">التراجع عن هذا التغيير</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoChanged">لا يمكن التراجع عنه هنا، لأن الإعداد تغيّر مرة أخرى منذ ذلك الحين.</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoManaged">لا يمكن التراجع عنه هنا، لأن سياسة أو إعدادًا للكمبيوتر كله يتحكم به الآن.</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoUnfinished">لا يمكن التراجع عنه بعد، لأن تغييرًا آخر له انقطع. طبّق تغييرًا مرة أخرى، وسينظر KillerBench أولًا كيف انتهى ذلك التغيير.</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoUnreadable">لا يستطيع KillerBench قراءة هذا الإعداد أو سجله، لذلك لا يمكن التراجع عن آخر تغيير هنا.</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoAsk">يعود هذا الإعداد إلى: {0}. يتحقق KillerBench أولًا مرة أخرى من أن شيئًا آخر لم يغيّره.</sys:String>
   <sys:String x:Key="Str_Privacy_Setting">إعداد الخصوصية</sys:String>
   <sys:String x:Key="Str_Privacy_Action">إجراء</sys:String>
   <sys:String x:Key="Str_Privacy_Boundary">تنطبق التغييرات على هذا الحساب فقط. يتم الحفاظ على النهج المطابق والوصول إلى الأجهزة على مستوى الجهاز والاستثناءات الخاصة بكل تطبيق وجمع بيانات التشخيص ومحتويات الحافظة المخزنة. تدعم السجلات الموثقة التراجع المحمي.</sys:String>

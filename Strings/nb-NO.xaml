@@ -343,6 +343,16 @@
   <sys:String x:Key="Str_Area_FullReport">Fullstendig rapport</sys:String>
   <sys:String x:Key="Str_Area_AllTools">Alle verktøy i dette området</sys:String>
   <sys:String x:Key="Str_Area_BeforeCheck">Velg en kontroll for å se hvordan det står til i dette området.</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoLast">Sist endret av KillerBench: {0}. Før: {1}. Etter: {2}.</sys:String>
+  <sys:String x:Key="Str_Privacy_StateOn">På</sys:String>
+  <sys:String x:Key="Str_Privacy_StateOff">Av</sys:String>
+  <sys:String x:Key="Str_Privacy_StateUnset">Ikke angitt</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoButton">Angre denne endringen</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoChanged">Den kan ikke angres her, fordi innstillingen er endret på nytt siden da.</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoManaged">Den kan ikke angres her, fordi en policy eller en innstilling for hele datamaskinen bestemmer nå.</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoUnfinished">Den kan ikke angres ennå, fordi en annen endring av innstillingen ble avbrutt. Bruk en endring én gang til, så ser KillerBench først på hvordan den forrige endte.</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoUnreadable">KillerBench kan ikke lese denne innstillingen eller oppføringen for den, så den siste endringen kan ikke angres her.</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoAsk">Denne innstillingen går tilbake til: {0}. KillerBench kontrollerer først på nytt at ingenting annet har endret den.</sys:String>
   <sys:String x:Key="Str_Privacy_Setting">Personverninnstilling</sys:String>
   <sys:String x:Key="Str_Privacy_Action">Handling</sys:String>
   <sys:String x:Key="Str_Privacy_Boundary">Endringer gjelder bare denne kontoen. Samsvarende policy, enhetstilgang for hele maskinen, unntak per program, diagnoseinnsamling og lagret utklippstavleinnhold beholdes. Verifiserte journaler støtter beskyttet angring.</sys:String>

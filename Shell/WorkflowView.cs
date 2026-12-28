@@ -57,6 +57,7 @@ public partial class MainWindow
     private void OnPrivacyBooleanSettingChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
     {
         PrivacyBooleanApply?.IsChecked = false;
+        if (sender == PrivacyBooleanSettingChoice) RefreshPrivacyUndo();
     }
 
     private void OnFirewallProfileSelectionChanged(object sender, System.Windows.RoutedEventArgs e)
@@ -218,6 +219,7 @@ public partial class MainWindow
         MainAutoRepair.SetResourceReference(System.Windows.Controls.ContentControl.ContentProperty, selectedPrinter ? "Str_Main_AutoRepairPrinterOffline" : storageRepair ? "Str_Main_AutoRepairFilesystem" : storageOptimization ? "Str_Main_AutoRepairOptimization" : systemRestoreCreate ? "Str_Main_AutoRepairRestorePoint" : orca ? "Str_Main_AutoRepairOutlookCaches" : components ? "Str_Main_AutoRepairComponentCleanup" : "Str_Main_AutoRepair");
         BitLockerSettings?.Visibility =bitlocker ? System.Windows.Visibility.Visible : System.Windows.Visibility.Collapsed;
         PrivacySettings?.Visibility =privacy ? System.Windows.Visibility.Visible : System.Windows.Visibility.Collapsed;
+        RefreshPrivacyUndo();
         UpdateSettings?.Visibility =updates ? System.Windows.Visibility.Visible : System.Windows.Visibility.Collapsed;
         if (UpdateSourceChoice is not null && UpdateSoftware is not null && UpdateDrivers is not null)
             UpdateSourceChoice.IsEnabled = UpdateSoftware.IsChecked == true || UpdateDrivers.IsChecked == true;
@@ -786,11 +788,15 @@ public partial class MainWindow
                 SetScanLight(verified ? "ready" : "attention", Said(came, detail));
                 return;
             }
+            if (kind == WorkflowKind.Privacy && privacyUndoRequested is { } undo)
+            {
+                await UndoPrivacyAsync(undo, progress, stop.Token);
+                return;
+            }
             if (applyPrivacyClipboardHistory)
             {
-                string privacyFolder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                    "KillerBench", "Privacy");
-                var privacyHost = new WindowsPrivacyClipboardHistoryHost();
+                string privacyFolder = Privacy.Folder;
+                var privacyHost = Privacy.Clipboard;
                 string title;
                 string detail;
                 string? journal;
@@ -827,9 +833,8 @@ public partial class MainWindow
             }
             if (applyPrivacyBoolean && privacyBooleanDefinition is not null)
             {
-                string privacyFolder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                    "KillerBench", "Privacy");
-                var privacyHost = new WindowsPrivacyBooleanSettingHost(privacyBooleanDefinition);
+                string privacyFolder = Privacy.Folder;
+                var privacyHost = Privacy.Setting(privacyBooleanDefinition);
                 string pendingPath = Path.Combine(privacyFolder, privacyBooleanDefinition.Key + ".pending.json");
                 string title;
                 string detail;
@@ -861,8 +866,7 @@ public partial class MainWindow
                     "\nJournal: " + (journal ?? "No change journal created.") +
                     "\n\nMatching policy and unrelated privacy settings were preserved.";
                 RegisterGuardedActionReport(WorkflowKind.Privacy, Phrase.From(privacyBooleanDefinition.Title), came, output, detail,
-                    journal ?? "No change journal created.", verified,
-                    $"See how your apps behave with it before you change another privacy setting.");
+                    journal ?? "No change journal created.", verified, TryYourApps);
                 SetScanLight(verified ? "ready" : "attention", Said(came, detail));
                 return;
             }
@@ -1491,7 +1495,7 @@ public partial class MainWindow
             string detail = "Workflow not completed: " + error.Message;
             AppendWorkflowOutput(detail);
             workflowOutputActive = false;
-            Phrase guidance = autoRepair || applyTime || applyPrivacyClipboardHistory || applyPrivacyBoolean || CleanupRemove.IsChecked == true
+            Phrase guidance = autoRepair || applyTime || privacyUndoRequested is not null || applyPrivacyClipboardHistory || applyPrivacyBoolean || CleanupRemove.IsChecked == true
                 ? (Phrase)$"It isn't confirmed whether the repair got to its end. Look at the raw output and at the saved record before you try again."
                 : (Phrase)$"Not everything was checked, so this doesn't say whether the computer is healthy.";
             RegisterLook(kind, $"Unfinished check", CutShort, [new WorkflowCheck(HowItEnded, CheckState.Unknown, detail), new WorkflowCheck(ToDoNext, CheckState.Information, guidance)],
@@ -1511,6 +1515,7 @@ public partial class MainWindow
             CleanupRemove.IsChecked = false;
             PrivacyClipboardHistoryApply.IsChecked = false;
             PrivacyBooleanApply.IsChecked = false;
+            RefreshPrivacyUndo();
             ModeLabel.SetResourceReference(System.Windows.Controls.TextBlock.TextProperty, "Str_Mode_Ended");
             if (closeAfterOperation) Close();
         }

@@ -964,6 +964,12 @@
                 </StackPanel>
                 <CheckBox x:Name="PrivacyClipboardHistoryApply" Content="{DynamicResource Str_Privacy_Apply}" VerticalAlignment="Bottom" Margin="0,8,0,6"/>
               </WrapPanel>
+              <StackPanel x:Name="PrivacyClipboardUndo" Visibility="Collapsed" Margin="0,2,0,6">
+                <TextBlock x:Name="PrivacyClipboardUndoText" TextWrapping="Wrap"/>
+                <Button x:Name="PrivacyClipboardUndoButton" Style="{StaticResource SurfaceButton}" Click="OnUndoPrivacy" HorizontalAlignment="Left" Margin="0,6,0,0">
+                  <StackPanel Orientation="Horizontal"><a11y:Glyph Text="&#xE7A7;" FontFamily="Segoe MDL2 Assets" FontSize="12" VerticalAlignment="Center" Margin="0,0,8,0"/><TextBlock Text="{DynamicResource Str_Privacy_UndoButton}"/></StackPanel>
+                </Button>
+              </StackPanel>
               <WrapPanel Margin="0,6,0,0">
                 <StackPanel Margin="0,0,8,0">
                   <TextBlock Text="{DynamicResource Str_Privacy_Setting}" Foreground="{DynamicResource MutedTextBrush}" Margin="0,0,0,2"/>
@@ -981,6 +987,12 @@
                 </StackPanel>
                 <CheckBox x:Name="PrivacyBooleanApply" Content="{DynamicResource Str_Privacy_Apply}" VerticalAlignment="Bottom" Margin="0,8,0,6"/>
               </WrapPanel>
+              <StackPanel x:Name="PrivacySettingUndo" Visibility="Collapsed" Margin="0,2,0,6">
+                <TextBlock x:Name="PrivacySettingUndoText" TextWrapping="Wrap"/>
+                <Button x:Name="PrivacySettingUndoButton" Style="{StaticResource SurfaceButton}" Click="OnUndoPrivacy" HorizontalAlignment="Left" Margin="0,6,0,0">
+                  <StackPanel Orientation="Horizontal"><a11y:Glyph Text="&#xE7A7;" FontFamily="Segoe MDL2 Assets" FontSize="12" VerticalAlignment="Center" Margin="0,0,8,0"/><TextBlock Text="{DynamicResource Str_Privacy_UndoButton}"/></StackPanel>
+                </Button>
+              </StackPanel>
               <TextBlock Text="{DynamicResource Str_Privacy_Boundary}" Foreground="{DynamicResource MutedTextBrush}" TextWrapping="Wrap" Margin="0,8,0,0"/>
             </StackPanel>
             <StackPanel x:Name="BitLockerSettings" Visibility="Collapsed" Margin="0,0,0,6">

@@ -360,6 +360,16 @@
   <sys:String x:Key="Str_Area_FullReport">Tam rapor</sys:String>
   <sys:String x:Key="Str_Area_AllTools">Bu alandaki tüm araçlar</sys:String>
   <sys:String x:Key="Str_Area_BeforeCheck">Bu alanda durumun nasıl olduğunu görmek için bir denetim seçin.</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoLast">KillerBench'in son değişikliği: {0}. Önce: {1}. Sonra: {2}.</sys:String>
+  <sys:String x:Key="Str_Privacy_StateOn">Açık</sys:String>
+  <sys:String x:Key="Str_Privacy_StateOff">Kapalı</sys:String>
+  <sys:String x:Key="Str_Privacy_StateUnset">Ayarlanmamış</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoButton">Bu değişikliği geri al</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoChanged">Burada geri alınamaz, çünkü ayar o zamandan beri yeniden değiştirildi.</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoManaged">Burada geri alınamaz, çünkü artık bir ilke veya tüm bilgisayar için geçerli bir ayar belirliyor.</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoUnfinished">Henüz geri alınamaz, çünkü bu ayarın başka bir değişikliği yarıda kaldı. Bir değişikliği bir kez daha uygulayın, KillerBench önce onun nasıl bittiğine bakar.</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoUnreadable">KillerBench bu ayarı veya kaydını okuyamıyor, bu yüzden son değişikliği burada geri alınamaz.</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoAsk">Bu ayar şuna döner: {0}. KillerBench önce başka hiçbir şeyin onu değiştirmediğini yeniden denetler.</sys:String>
   <sys:String x:Key="Str_Privacy_Setting">Gizlilik ayarı</sys:String>
   <sys:String x:Key="Str_Privacy_Action">Eylem</sys:String>
   <sys:String x:Key="Str_Privacy_Boundary">Değişiklikler yalnızca bu hesaba uygulanır. Eşleşen ilke, makine genelinde cihaz erişimi, uygulama başına istisnalar, tanılama toplama ve saklanan pano içerikleri korunur. Doğrulanmış günlükler korumalı geri almayı destekler.</sys:String>

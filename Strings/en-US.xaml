@@ -345,6 +345,16 @@
   <sys:String x:Key="Str_Area_FullReport">Full report</sys:String>
   <sys:String x:Key="Str_Area_AllTools">All tools in this area</sys:String>
   <sys:String x:Key="Str_Area_BeforeCheck">Choose a check to see how things are in this area.</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoLast">Last changed by KillerBench: {0}. Before: {1}. After: {2}.</sys:String>
+  <sys:String x:Key="Str_Privacy_StateOn">On</sys:String>
+  <sys:String x:Key="Str_Privacy_StateOff">Off</sys:String>
+  <sys:String x:Key="Str_Privacy_StateUnset">Not set</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoButton">Undo this change</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoChanged">It can't be undone here, because the setting was changed again since then.</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoManaged">It can't be undone here, because a policy or a setting for the whole computer is in charge now.</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoUnfinished">It can't be undone yet, because another change of it was interrupted. Apply a change once more, and KillerBench first looks at how that one ended.</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoUnreadable">KillerBench can't read this setting or its record, so its last change can't be undone here.</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoAsk">This setting goes back to: {0}. KillerBench first checks again that nothing else has changed it.</sys:String>
   <sys:String x:Key="Str_Privacy_Setting">Privacy setting</sys:String>
   <sys:String x:Key="Str_Privacy_Action">Action</sys:String>
   <sys:String x:Key="Str_Privacy_Boundary">Changes apply only to this account. Matching policy, machine-wide device access, per-application exceptions, diagnostic collection and stored clipboard contents are preserved. Verified journals support guarded undo.</sys:String>

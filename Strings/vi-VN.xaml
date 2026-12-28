@@ -343,6 +343,16 @@
   <sys:String x:Key="Str_Area_FullReport">Báo cáo đầy đủ</sys:String>
   <sys:String x:Key="Str_Area_AllTools">Tất cả công cụ trong lĩnh vực này</sys:String>
   <sys:String x:Key="Str_Area_BeforeCheck">Chọn một mục kiểm tra để xem tình hình của lĩnh vực này.</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoLast">KillerBench thay đổi lần cuối: {0}. Trước: {1}. Sau: {2}.</sys:String>
+  <sys:String x:Key="Str_Privacy_StateOn">Bật</sys:String>
+  <sys:String x:Key="Str_Privacy_StateOff">Tắt</sys:String>
+  <sys:String x:Key="Str_Privacy_StateUnset">Chưa đặt</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoButton">Hoàn tác thay đổi này</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoChanged">Không thể hoàn tác ở đây, vì cài đặt đã được thay đổi lần nữa kể từ đó.</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoManaged">Không thể hoàn tác ở đây, vì hiện nay một chính sách hoặc một cài đặt cho cả máy tính đang quyết định.</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoUnfinished">Chưa thể hoàn tác, vì một thay đổi khác của cài đặt này đã bị gián đoạn. Hãy áp dụng một thay đổi lần nữa, KillerBench sẽ xem trước thay đổi kia đã kết thúc ra sao.</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoUnreadable">KillerBench không đọc được cài đặt này hoặc bản ghi của nó, nên không thể hoàn tác thay đổi cuối cùng ở đây.</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoAsk">Cài đặt này trở lại: {0}. KillerBench kiểm tra lại trước rằng không có gì khác đã thay đổi nó.</sys:String>
   <sys:String x:Key="Str_Privacy_Setting">Cài đặt quyền riêng tư</sys:String>
   <sys:String x:Key="Str_Privacy_Action">Hành động</sys:String>
   <sys:String x:Key="Str_Privacy_Boundary">Thay đổi chỉ áp dụng cho tài khoản này. Chính sách tương ứng, quyền truy cập thiết bị trên toàn máy, ngoại lệ theo từng ứng dụng, việc thu thập chẩn đoán và nội dung bảng nhớ tạm đã lưu được giữ nguyên. Nhật ký đã xác minh hỗ trợ hoàn tác có bảo vệ.</sys:String>

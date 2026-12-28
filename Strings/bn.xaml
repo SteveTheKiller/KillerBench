@@ -359,6 +359,16 @@
   <sys:String x:Key="Str_Area_FullReport">সম্পূর্ণ প্রতিবেদন</sys:String>
   <sys:String x:Key="Str_Area_AllTools">এই ক্ষেত্রের সব সরঞ্জাম</sys:String>
   <sys:String x:Key="Str_Area_BeforeCheck">এই ক্ষেত্রের অবস্থা দেখতে একটি পরীক্ষা বেছে নিন।</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoLast">KillerBench শেষবার পরিবর্তন করেছে: {0}। আগে: {1}। পরে: {2}।</sys:String>
+  <sys:String x:Key="Str_Privacy_StateOn">চালু</sys:String>
+  <sys:String x:Key="Str_Privacy_StateOff">বন্ধ</sys:String>
+  <sys:String x:Key="Str_Privacy_StateUnset">নির্ধারিত নয়</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoButton">এই পরিবর্তনটি পূর্বাবস্থায় ফেরান</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoChanged">এখানে পূর্বাবস্থায় ফেরানো যাবে না, কারণ এরপর সেটিংটি আবার পরিবর্তন করা হয়েছে।</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoManaged">এখানে পূর্বাবস্থায় ফেরানো যাবে না, কারণ এখন একটি নীতি বা পুরো কম্পিউটারের একটি সেটিং এটি নিয়ন্ত্রণ করছে।</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoUnfinished">এখনই পূর্বাবস্থায় ফেরানো যাবে না, কারণ এর আরেকটি পরিবর্তন মাঝপথে থেমে গিয়েছিল। আবার একটি পরিবর্তন প্রয়োগ করুন, KillerBench আগে দেখবে সেটি কীভাবে শেষ হয়েছিল।</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoUnreadable">KillerBench এই সেটিং বা এর রেকর্ড পড়তে পারছে না, তাই এর শেষ পরিবর্তনটি এখানে পূর্বাবস্থায় ফেরানো যাবে না।</sys:String>
+  <sys:String x:Key="Str_Privacy_UndoAsk">এই সেটিংটি ফিরে যাবে: {0}। KillerBench আগে আবার দেখে নেয় যে অন্য কিছু এটি পরিবর্তন করেনি।</sys:String>
   <sys:String x:Key="Str_Privacy_Setting">গোপনীয়তা সেটিং</sys:String>
   <sys:String x:Key="Str_Privacy_Action">কাজ</sys:String>
   <sys:String x:Key="Str_Privacy_Boundary">পরিবর্তন শুধু এই অ্যাকাউন্টে প্রযোজ্য। মিলে যাওয়া নীতি, মেশিন জুড়ে ডিভাইস অ্যাক্সেস, প্রতি অ্যাপ্লিকেশনের ব্যতিক্রম, ডায়াগনস্টিক সংগ্রহ এবং সংরক্ষিত ক্লিপবোর্ড বিষয়বস্তু অপরিবর্তিত থাকে। যাচাইকৃত জার্নাল সুরক্ষিতভাবে পূর্বাবস্থায় ফেরানো সমর্থন করে।</sys:String>
