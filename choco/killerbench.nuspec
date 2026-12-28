@@ -24,7 +24,7 @@
 - Repair Windows Update, services, networking, printing, and drives with errors. KillerBench checks afterward and tells you if a fix isn't confirmed or needs a restart first
 - Encrypt the Windows drive with BitLocker and back up its recovery key, scan with Defender and update its definitions, turn the firewall back on, and check certificates
 - Preview what a cleanup would delete, then delete temporary files and caches for good. Find old user profiles and back them up
-- Change privacy settings for your account, one at a time. The separate command-line tool can put the old value back
+- Change Windows privacy settings for your account, one at a time. An Undo button takes back the last change KillerBench made to a setting, unless the setting was changed again or a policy controls it now
 - Name a new computer, see which common apps are missing, and install Windows and app updates
 - Export reports as a web page or as text
 - Script checks and repairs with killerbench-cli, a separate download
