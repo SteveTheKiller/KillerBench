@@ -204,6 +204,8 @@ public partial class MainWindow
         OutputDivider.LayoutTransform = new ScaleTransform(1 / appScale, 1 / appScale);
         // The sidebar scales with the content; below 900 effective pixels it drops to icons so the page keeps its width.
         RefreshSidebarWidth();
+        // The title bar has the same size as the page, so there is another width for the search box.
+        ReflowCaption();
         SetOutputOpen(TerminalPanel.Visibility == Visibility.Visible);
         // Panes never scroll sideways at any zoom: content takes the viewport width and text wraps inside it.
         // A forced minimum content width wider than the viewport is what clipped text mid-word above 100%.

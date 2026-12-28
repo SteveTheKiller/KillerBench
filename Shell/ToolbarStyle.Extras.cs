@@ -69,7 +69,9 @@ public partial class MainWindow
         }
         // In 98SE the box is as tall as the title bar's buttons.
         bool classic = ThemeManager.Current == Services.Theme.SE98 && TryFindResource("CaptionButtonHeight") is double;
-        TitleSearchBox.Height = classic ? (double)FindResource("CaptionButtonHeight") : Math.Max(18, height - 4);
+        // The title bar's own (TitleBarSize), which fill it.
+        if (classic) TitleSearchBox.SetResourceReference(HeightProperty, "CaptionButtonHeight");
+        else TitleSearchBox.Height = Math.Max(18, height - 4);
         TitleSearchBox.MinHeight = classic ? 0 : 26;
     }
 

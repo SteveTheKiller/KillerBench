@@ -44,6 +44,7 @@
 - Home, the areas and History are tabs down the left, and the open one runs into its page, instead of a filled button. The activity log opens beside the app buttons, under the tabs.
 - The tabs of open checks moved into the title bar, which leaves more room for the page. Each has the icon of its area. A long name gets a wider tab while the title bar has room, and tabs that don't fit are in a menu.
 - When many tabs need the room, the search box folds to its icon until you click it. On Linux, a right-click on the title bar can put the tabs back into a row of their own.
+- The whole title bar grows and shrinks with the app's size, with its icon, name, tabs, search box and buttons. In the 98SE theme the buttons fill it.
 - In the 98SE theme, tabs are raised and pages are gray like Windows 98's, with white cards and tables on them.
 - The file dialog shows Killer icons for folders, drives and common file types, drawn in pixels in the 98SE theme. A switch in the theme menu brings back your system's own.
 - The Session sources card has four tiles in two rows. Workflows and Repairs are gone, because all they did was close the report, and so is the pencil that rearranged the tiles.

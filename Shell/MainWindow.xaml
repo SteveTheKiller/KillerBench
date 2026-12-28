@@ -119,31 +119,13 @@
     <Border Background="{DynamicResource TitleBarBrush}" IsHitTestVisible="False"
             icons:ThemeMotif.Part="Chrome" icons:ThemeMotif.BaseBrush="TitleBarBrush"/>
     <Border Background="{DynamicResource GrainTileBrush}" Opacity="{DynamicResource GrainOpacity}" IsHitTestVisible="False"/>    <Grid x:Name="CaptionBar" Background="Transparent" Height="{DynamicResource TitleBarHeight}" MouseLeftButtonDown="OnCaptionDrag" Panel.ZIndex="1">
-      <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*" MinWidth="32"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-      <StackPanel x:Name="LogoBar" Orientation="Horizontal" Margin="{DynamicResource TitleLogoMargin}" RenderTransform="{DynamicResource TitleLogoTransform}" VerticalAlignment="Center" PreviewMouseWheel="OnAppScale" ToolTip="{DynamicResource Str_ToolTip_Scroll_here_to_resize_the_interface}">
-        <icons:AppIcon x:Name="TitlebarIcon" Width="{DynamicResource TitleIconSize}" Height="{DynamicResource TitleIconSize}" Margin="{DynamicResource MainTitleIconMargin}" RenderOptions.BitmapScalingMode="NearestNeighbor" AutomationProperties.Name="{DynamicResource Str_ToolTip_Scroll_here_to_resize_the_interface}"/>
-        <Grid Margin="0,-18,0,-22" VerticalAlignment="Center"><Grid.RenderTransform><TranslateTransform Y="-5"/></Grid.RenderTransform>
-          <TextBlock Margin="1,2,0,0" IsHitTestVisible="False" Opacity="{DynamicResource WordmarkShadowOpacity}" FontFamily="{DynamicResource WordmarkFont}" FontSize="{DynamicResource TitleWordmarkSize}" Visibility="{DynamicResource WordmarkVisibility}"><TextBlock.Effect><BlurEffect Radius="3"/></TextBlock.Effect><Run Text="Killer" Foreground="#D8000000"/><Run FontFamily="{DynamicResource WordmarkAccentFont}" Text="Bench" FontSize="{DynamicResource TitleWordmarkBoldSize}" Foreground="#D8000000"/></TextBlock>
-          <TextBlock Margin="1,2,0,0" IsHitTestVisible="False" Opacity="{DynamicResource WordmarkAccentShadowOpacity}" FontFamily="{DynamicResource WordmarkFont}" FontSize="{DynamicResource TitleWordmarkSize}" Visibility="{DynamicResource WordmarkVisibility}"><TextBlock.Effect><BlurEffect Radius="3"/></TextBlock.Effect><Run Text="Killer" Foreground="Transparent"/><Run FontFamily="{DynamicResource WordmarkAccentFont}" Text="Bench" FontSize="{DynamicResource TitleWordmarkBoldSize}" Foreground="#D8000000"/></TextBlock>
-          <TextBlock theme:Bevel.Enabled="True" FontFamily="{DynamicResource WordmarkFont}" FontSize="{DynamicResource TitleWordmarkSize}" Visibility="{DynamicResource WordmarkVisibility}"><Run Text="Killer" Foreground="{DynamicResource TextBrush}"/><Run FontFamily="{DynamicResource WordmarkAccentFont}" Text="Bench" FontSize="{DynamicResource TitleWordmarkBoldSize}" Foreground="{DynamicResource AccentLogo}"/></TextBlock>
-        </Grid>
-        <TextBlock Text="KillerBench" FontFamily="{DynamicResource ChromeFontFamily}" Foreground="{DynamicResource ChromeTextBrush}" FontWeight="Bold" Visibility="{DynamicResource PlainTitleVisibility}"/>
-      </StackPanel>
-      <!-- The page model. The sidebar drives it; the caption no longer shows it. -->
-      <ListBox x:Name="WorkspaceNavigation" Grid.Column="1" Margin="12,0,0,0" Visibility="Collapsed" Background="Transparent" BorderThickness="0" SelectionChanged="OnWorkspaceSelected" ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Disabled" AutomationProperties.Name="{DynamicResource Str_Workspace_Overview}">
-        <ListBox.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate></ListBox.ItemsPanel>
-        <ListBox.ContextMenu><ContextMenu x:Name="ToolbarMenu" Style="{StaticResource CardMenu}"/></ListBox.ContextMenu>
-        <ListBox.ItemContainerStyle><Style TargetType="ListBoxItem"><Setter Property="Margin" Value="0,0,4,0"/><Setter Property="IsTabStop" Value="False"/><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBoxItem"><ContentPresenter/></ControlTemplate></Setter.Value></Setter></Style></ListBox.ItemContainerStyle>
-        <ListBoxItem Tag="Overview"><Button x:Name="OverviewButton" Content="{DynamicResource Str_Workspace_Overview}" Style="{StaticResource ViewToolbarButton}" Click="OnWorkspaceToolbarClick" AutomationProperties.Name="{DynamicResource Str_Workspace_Overview}"/></ListBoxItem>
-        <ListBoxItem Tag="Tools"><Button x:Name="ToolsButton" Content="{DynamicResource Str_Workspace_Tools}" Style="{StaticResource ViewToolbarButton}" Click="OnWorkspaceToolbarClick" AutomationProperties.Name="{DynamicResource Str_Workspace_Tools}"/></ListBoxItem>
-        <ListBoxItem Tag="History"><Button x:Name="HistoryButton" Content="{DynamicResource Str_Workspace_History}" Style="{StaticResource ViewToolbarButton}" Click="OnWorkspaceToolbarClick" AutomationProperties.Name="{DynamicResource Str_Workspace_History}"/></ListBoxItem>
-      </ListBox>
       <!-- The Tools page's tabs: the area's own tab first, then every check opened from it, from search or from a
            report. The active tab wears the page's fill and edge and runs down over the page's top edge, so the tab
            and the page below it read as one sheet, as KillerShell's tabs in the title bar do. A run's report swaps in
            under the same tab. Locked while a run is busy, as the check picker is. The row is only as wide as its tabs,
-           so the rest of the title bar still moves the window. FitTitleTabs in Shell\TitleTabs.cs places and scales it. -->
-      <kl:UnclippedGrid x:Name="CheckTabHost" Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Bottom" UseLayoutRounding="True">
+           so the rest of the title bar still moves the window. FitTitleTabs in Shell\TitleTabs.cs places and scales it.
+           It stands beside the parts that TitleBarSize grows, because it joins the page's edge on whole pixels. -->
+      <kl:UnclippedGrid x:Name="CheckTabHost" HorizontalAlignment="Right" VerticalAlignment="Bottom" UseLayoutRounding="True">
         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
         <!-- Every open tab, while the row can't show them all. -->
         <Button x:Name="CheckTabMore" Grid.Column="1" Width="24" Height="18" Visibility="Collapsed" VerticalAlignment="Center" Style="{StaticResource ChromeButton}" Content="&#xE70D;" Click="OnCheckTabMore"
@@ -228,6 +210,27 @@
           </Style></ListBox.ItemContainerStyle>
         </ListBox>
       </kl:UnclippedGrid>
+      <!-- Everything else in the bar grows with the app as one piece (FitTitleTabs, with the kit's TitleBarSize). -->
+      <Grid x:Name="TitleBarParts">
+      <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+      <StackPanel x:Name="LogoBar" Orientation="Horizontal" Margin="{DynamicResource TitleLogoMargin}" RenderTransform="{DynamicResource TitleLogoTransform}" VerticalAlignment="Center" PreviewMouseWheel="OnAppScale" ToolTip="{DynamicResource Str_ToolTip_Scroll_here_to_resize_the_interface}">
+        <icons:AppIcon x:Name="TitlebarIcon" Width="{DynamicResource TitleIconSize}" Height="{DynamicResource TitleIconSize}" Margin="{DynamicResource MainTitleIconMargin}" RenderOptions.BitmapScalingMode="NearestNeighbor" AutomationProperties.Name="{DynamicResource Str_ToolTip_Scroll_here_to_resize_the_interface}"/>
+        <Grid Margin="0,-18,0,-22" VerticalAlignment="Center"><Grid.RenderTransform><TranslateTransform Y="-5"/></Grid.RenderTransform>
+          <TextBlock Margin="1,2,0,0" IsHitTestVisible="False" Opacity="{DynamicResource WordmarkShadowOpacity}" FontFamily="{DynamicResource WordmarkFont}" FontSize="{DynamicResource TitleWordmarkSize}" Visibility="{DynamicResource WordmarkVisibility}"><TextBlock.Effect><BlurEffect Radius="3"/></TextBlock.Effect><Run Text="Killer" Foreground="#D8000000"/><Run FontFamily="{DynamicResource WordmarkAccentFont}" Text="Bench" FontSize="{DynamicResource TitleWordmarkBoldSize}" Foreground="#D8000000"/></TextBlock>
+          <TextBlock Margin="1,2,0,0" IsHitTestVisible="False" Opacity="{DynamicResource WordmarkAccentShadowOpacity}" FontFamily="{DynamicResource WordmarkFont}" FontSize="{DynamicResource TitleWordmarkSize}" Visibility="{DynamicResource WordmarkVisibility}"><TextBlock.Effect><BlurEffect Radius="3"/></TextBlock.Effect><Run Text="Killer" Foreground="Transparent"/><Run FontFamily="{DynamicResource WordmarkAccentFont}" Text="Bench" FontSize="{DynamicResource TitleWordmarkBoldSize}" Foreground="#D8000000"/></TextBlock>
+          <TextBlock theme:Bevel.Enabled="True" FontFamily="{DynamicResource WordmarkFont}" FontSize="{DynamicResource TitleWordmarkSize}" Visibility="{DynamicResource WordmarkVisibility}"><Run Text="Killer" Foreground="{DynamicResource TextBrush}"/><Run FontFamily="{DynamicResource WordmarkAccentFont}" Text="Bench" FontSize="{DynamicResource TitleWordmarkBoldSize}" Foreground="{DynamicResource AccentLogo}"/></TextBlock>
+        </Grid>
+        <TextBlock Text="KillerBench" FontFamily="{DynamicResource ChromeFontFamily}" Foreground="{DynamicResource ChromeTextBrush}" FontWeight="Bold" Visibility="{DynamicResource PlainTitleVisibility}"/>
+      </StackPanel>
+      <!-- The page model. The sidebar drives it; the caption no longer shows it. -->
+      <ListBox x:Name="WorkspaceNavigation" Grid.Column="1" Margin="12,0,0,0" Visibility="Collapsed" Background="Transparent" BorderThickness="0" SelectionChanged="OnWorkspaceSelected" ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Disabled" AutomationProperties.Name="{DynamicResource Str_Workspace_Overview}">
+        <ListBox.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate></ListBox.ItemsPanel>
+        <ListBox.ContextMenu><ContextMenu x:Name="ToolbarMenu" Style="{StaticResource CardMenu}"/></ListBox.ContextMenu>
+        <ListBox.ItemContainerStyle><Style TargetType="ListBoxItem"><Setter Property="Margin" Value="0,0,4,0"/><Setter Property="IsTabStop" Value="False"/><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBoxItem"><ContentPresenter/></ControlTemplate></Setter.Value></Setter></Style></ListBox.ItemContainerStyle>
+        <ListBoxItem Tag="Overview"><Button x:Name="OverviewButton" Content="{DynamicResource Str_Workspace_Overview}" Style="{StaticResource ViewToolbarButton}" Click="OnWorkspaceToolbarClick" AutomationProperties.Name="{DynamicResource Str_Workspace_Overview}"/></ListBoxItem>
+        <ListBoxItem Tag="Tools"><Button x:Name="ToolsButton" Content="{DynamicResource Str_Workspace_Tools}" Style="{StaticResource ViewToolbarButton}" Click="OnWorkspaceToolbarClick" AutomationProperties.Name="{DynamicResource Str_Workspace_Tools}"/></ListBoxItem>
+        <ListBoxItem Tag="History"><Button x:Name="HistoryButton" Content="{DynamicResource Str_Workspace_History}" Style="{StaticResource ViewToolbarButton}" Click="OnWorkspaceToolbarClick" AutomationProperties.Name="{DynamicResource Str_Workspace_History}"/></ListBoxItem>
+      </ListBox>
       <Grid x:Name="TitleSearchHost" Grid.Column="3" Width="210" Margin="8,0,8,0" VerticalAlignment="Center">
         <TextBox x:Name="TitleSearchBox" Padding="{DynamicResource TitleSearchPadding}" AutomationProperties.Name="{DynamicResource Str_Search_All}" TextChanged="OnTitleSearchChanged" GotKeyboardFocus="OnTitleSearchFocus" PreviewKeyDown="OnTitleSearchKey"/>
         <a11y:Glyph Text="&#xE721;" FontFamily="Segoe MDL2 Assets" FontSize="{DynamicResource TitleSearchGlyphSize}" Margin="8,0,0,0" HorizontalAlignment="Left" VerticalAlignment="Center" IsHitTestVisible="False"/>
@@ -254,11 +257,12 @@
           </Border>
         </Popup>
       </Grid>
-      <StackPanel x:Name="CaptionButtons" Grid.Column="4" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">
+      <StackPanel x:Name="CaptionButtons" Grid.Column="4" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="{DynamicResource CaptionButtonsMargin}">
         <Button Style="{StaticResource ChromeButton}" Content="&#xE921;" Click="OnMinimize" ToolTip="{DynamicResource Str_ToolTip_Minimize}"/>
         <Button x:Name="MaximizeButton" Style="{StaticResource ChromeButton}" Content="&#xE922;" Click="OnMaximize" ToolTip="{DynamicResource Str_ToolTip_Maximize_or_restore}"/>
         <Button Style="{StaticResource ChromeCloseButton}" Content="&#xE8BB;" Click="OnClose" ToolTip="{DynamicResource Str_ToolTip_Close}"/>
       </StackPanel>
+      </Grid>
     </Grid>
     <!-- It doesn't clip: the page's shadow falls over its edge onto the footer, as in the other apps. -->
     <Grid x:Name="ZoomViewport" Grid.Row="1">

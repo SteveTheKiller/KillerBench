@@ -19,6 +19,7 @@ internal static class TitleTabsChecks
             Named<ListBox>(window, "WorkspaceNavigation").SelectedIndex = 1;
             Pump(200);
             Corners(window);
+            Grows(window);
             foreach (var theme in new[] { Theme.Dark, Theme.Light })
             {
                 ThemeManager.Apply(theme);
@@ -75,7 +76,9 @@ internal static class TitleTabsChecks
             {
                 Invoke(window, "SetAppScale", scale);
                 Pump(300);
-                Stands(window, $"At {scale:P0}");
+                // The whole bar grows, so at 250% no tab fits beside its other parts, and the tabs have a row of their own under it.
+                if (scale < 2) Stands(window, $"At {scale:P0}");
+                else Expect(Place(window, tabs).Top >= Place(window, Named<FrameworkElement>(window, "CaptionBar")).Bottom, $"At {scale:P0} the tabs stand in a row of their own.");
                 Rect open = Place(window, Tab(tabs, 7)), row = Place(window, tabs);
                 Expect(open.Left >= row.Left - 1 && open.Right <= row.Right + 2 * scale + 1, $"At {scale:P0} the open tab is still whole. It goes from {open.Left:0} to {open.Right:0}, the row from {row.Left:0} to {row.Right:0}.");
             }
@@ -199,6 +202,78 @@ internal static class TitleTabsChecks
         }
     }
 
+    // The title bar grows with the app as one piece, as in the other apps: 29 high, and 27 in 98SE, times the app's size. In 98SE its buttons and the
+    // search box fill it, with as much over them as under them and right of Close. KillerScan has 25 x 23 at 100%, 37 x 34 at 150 and 50 x 46 at 200.
+    private static void Grows(MainWindow window)
+    {
+        double wide = window.Width, high = window.Height;
+        window.Width = 1900;
+        window.Height = 700;
+        foreach (var theme in new[] { Theme.SE98, Theme.Dark, Theme.Light })
+        {
+            ThemeManager.Apply(theme);
+            bool classic = theme == Theme.SE98;
+            var whole = new Dictionary<string, Size>();
+            foreach (double size in new[] { 1, 0.7, 0.85, 1.1, 1.25, 1.5, 1.75, 2, 2.5, 1 })
+            {
+                Invoke(window, "SetAppScale", size);
+                Pump(300);
+                string when = $"{theme} at {size:P0}: ";
+                Rect bar = Place(window, Named<FrameworkElement>(window, "CaptionBar"));
+                Expect(Math.Abs(bar.Height - (classic ? 27 : 29) * size) < 1.01 && Math.Abs(bar.Height - Math.Round(bar.Height)) < 0.01, $"{when}the title bar is {bar.Height:0.##} high.");
+                // Killendar's, whose bar is as tall. KillerScan's has 35 and 40 at 125 and 150%, because its scan button is rounded first.
+                if (classic && size is 1 or 1.25 or 1.5 or 2 or 2.5) Same(when + "height", size switch { 1 => "27", 1.25 => "34", 1.5 => "41", 2 => "54", _ => "68" }, $"{bar.Height:0.##}");
+                foreach (string name in new[] { "TitlebarIcon", "LogoBar", "TitleSearchBox", "CaptionButtons" })
+                {
+                    Size now = Place(window, Named<FrameworkElement>(window, name)).Size;
+                    if (!whole.TryGetValue(name, out var first)) { whole[name] = now; continue; }
+                    Expect(Math.Abs(now.Height - first.Height * size) <= 2.5, $"{when}{name} is {now.Height:0.#} high and {first.Height:0.#} at 100%.");
+                    // The box gives its room to the tabs, and the name and the buttons are whole pixels wide.
+                    // 98SE's name is set in whole pixels at 100% and smoothly at the other sizes, which is narrower.
+                    if (name != "TitleSearchBox" && !(classic && name == "LogoBar")) Expect(Math.Abs(now.Width - first.Width * size) <= 6, $"{when}{name} is {now.Width:0.#} wide and {first.Width:0.#} at 100%.");
+                }
+                Rect close = Place(window, Named<Panel>(window, "CaptionButtons").Children.OfType<Button>().Last()), box = Place(window, Named<FrameworkElement>(window, "TitleSearchBox"));
+                if (classic)
+                {
+                    double edge = Math.Floor(2 * size + 0.5);
+                    Same(when + "blue over, under and right of Close", $"{edge} {edge} {edge}", $"{Math.Round(close.Top - bar.Top)} {Math.Round(bar.Bottom - close.Bottom)} {Math.Round(bar.Right - close.Right)}");
+                    Same(when + "Close", $"{bar.Height - edge} x {bar.Height - 2 * edge}", $"{close.Width:0.##} x {close.Height:0.##}");
+                }
+                else Same(when + "Close fills the title bar", $"{bar.Top:0.#} {bar.Bottom:0.#}", $"{close.Top:0.#} {close.Bottom:0.#}");
+                Expect(box.Top > bar.Top && box.Bottom < bar.Bottom, $"{when}the search box is inside the title bar. It goes from {box.Top:0.#} to {box.Bottom:0.#}, the title bar from {bar.Top:0.#} to {bar.Bottom:0.#}.");
+                if (Environment.GetEnvironmentVariable("TITLE_TABS_OUT") is { Length: > 0 } folder) Save(window, System.IO.Path.Combine(folder, $"grows-{theme}-{size * 100:0}.png"));
+            }
+        }
+        // The smallest window at the largest size still has all its buttons.
+        window.Width = window.MinWidth;
+        window.Height = window.MinHeight;
+        foreach (var theme in new[] { Theme.SE98, Theme.Dark })
+        {
+            ThemeManager.Apply(theme);
+            Invoke(window, "SetAppScale", 2.5);
+            Pump(300);
+            Rect bar = Place(window, Named<FrameworkElement>(window, "CaptionBar")), buttons = Place(window, Named<FrameworkElement>(window, "CaptionButtons")), box = Place(window, Named<FrameworkElement>(window, "TitleSearchHost"));
+            Expect(buttons.Right <= bar.Right + 0.5 && box.Right <= buttons.Left && box.Left >= Place(window, Named<FrameworkElement>(window, "LogoBar")).Right - 0.5, $"{theme} at 250% in the smallest window: the search box goes from {box.Left:0} to {box.Right:0} and the buttons from {buttons.Left:0} to {buttons.Right:0}, and the title bar ends at {bar.Right:0}.");
+            if (Environment.GetEnvironmentVariable("TITLE_TABS_OUT") is { Length: > 0 } folder) Save(window, System.IO.Path.Combine(folder, $"small-{theme}.png"));
+            // Somebody who types there can read it, and the name is back afterward.
+            var words = Named<TextBox>(window, "TitleSearchBox");
+            words.Text = "disk";
+            Pump(500);
+            box = Place(window, words);
+            double text = (words.ViewportWidth) * 2.5;
+            Expect(text > 150 && box.Right <= Place(window, Named<FrameworkElement>(window, "CaptionButtons")).Left, $"{theme} at 250% in the smallest window: {text:0} px for what is typed, and the box goes from {box.Left:0} to {box.Right:0}.");
+            if (Environment.GetEnvironmentVariable("TITLE_TABS_OUT") is { Length: > 0 } typed) Save(window, System.IO.Path.Combine(typed, $"typed-{theme}.png"));
+            if (Environment.GetEnvironmentVariable("TITLE_TABS_OUT") is { Length: > 0 } list && Named<System.Windows.Controls.Primitives.Popup>(window, "TitleSearchPopup") is { IsOpen: true, Child: { } card } && PresentationSource.FromVisual(card)?.RootVisual is FrameworkElement whole) Save(whole,System.IO.Path.Combine(list, $"found-{theme}.png"));
+            words.Clear();
+            Pump(300);
+            Expect(Named<Panel>(window, "LogoBar").Children.Cast<UIElement>().All(part => part.Opacity == 1) && Place(window, Named<FrameworkElement>(window, "TitleSearchHost")).Left >= Place(window, Named<FrameworkElement>(window, "LogoBar")).Right - 0.5, $"{theme}: the name is back after a search.");
+        }
+        Invoke(window, "SetAppScale", 1.0);
+        window.Width = wide;
+        window.Height = high;
+        Pump(200);
+    }
+
     // Both of 98SE's top corners are cut at every app size, on whole pixels. Half a pixel off, the right one's black line fills its cut, and it looks square.
     private static void Corners(MainWindow window)
     {
@@ -248,7 +323,7 @@ internal static class TitleTabsChecks
         static bool Near(string a, string b) => Enumerable.Range(0, 3).All(i => Math.Abs(Convert.ToInt32(a.Substring(i * 2, 2), 16) - Convert.ToInt32(b.Substring(i * 2, 2), 16)) <= 3);
     }
 
-    private static void Save(MainWindow window, string file)
+    private static void Save(FrameworkElement window, string file)
     {
         var picture = new System.Windows.Media.Imaging.RenderTargetBitmap((int)window.ActualWidth, (int)window.ActualHeight, 96, 96, PixelFormats.Pbgra32);
         picture.Render(window);

@@ -8,13 +8,11 @@ namespace KillerBench.Shell;
 
 // The page's tabs in the title bar, in every theme, by the family's rules and sizes (Shell or Controls TitleTabs.cs, KillerUI): beside the search box,
 // with their feet on the page. They are one width, and room that is left goes to the long names. The box shows its whole hint, or folds to its icon until
-// somebody uses it when the names need that room, and tabs that still don't fit are in the menu at the end of the row. The tabs scale with the page, so above 100% the title bar grows for them as far as the window
-// has the height, on every page, so that nothing jumps between Home and an area. The window card's "Tabs in title bar" puts them into a row of their own.
+// somebody uses it when the names need that room, and tabs that still don't fit are in the menu at the end of the row. The whole bar grows with
+// the app as one piece (Controls\TitleBarSize.cs), on every page, so that nothing jumps between Home and an area. The window card's "Tabs in title bar" puts them into a row of their own.
 public partial class MainWindow
 {
-    // How high the scaled window has to be, in its own units, before a tab grows past 100%.
-    private const double TitleTabsRoom = 320;
-    private const double SearchIconWidth = 30;
+    private const double SearchIconWidth = 30, SearchReadable = 150;
     // 98SE's tab from the open one's top to its foot on the page, as tall as in KillerScan and Killendar.
     private const double ClassicTabHeight = 27;
     private const string TabsInTitleSetting = "TabsInTitleBar";
@@ -62,20 +60,16 @@ public partial class MainWindow
         if (CheckTabHost.Parent is Panel now && now != home)
         {
             now.Children.Remove(CheckTabHost);
-            home.Children.Insert(tabsInTitle ? home.Children.IndexOf(TitleSearchHost) : 0, CheckTabHost);
+            home.Children.Insert(0, CheckTabHost);
         }
         CheckTabHost.HorizontalAlignment = tabsInTitle ? HorizontalAlignment.Right : HorizontalAlignment.Stretch;
         // Windows 98's title bar ends where the page begins. The others are one surface with the window around the page.
         var around = ScaleHost.Margin;
         double above = tabsInTitle && Classic ? 0 : 4;
         if (around.Top != above) ScaleHost.Margin = new Thickness(around.Left, above, around.Right, around.Bottom);
-        // Windows 98's small buttons stand in the middle of the bar, with the search box on their line.
-        CaptionButtons.VerticalAlignment = Classic ? VerticalAlignment.Center : VerticalAlignment.Top;
         // Room at both ends of the row: for the open tab's shadow, or in 98SE for what it is wider than its place. In a row of its own the first tab
         // stands on the page's left side.
         SetRowEnds();
-        double bar = TryFindResource("TitleBarHeight") is double height ? height : 29;
-        Resources["CheckTabHeight"] = Classic ? ClassicTabHeight : tabsInTitle ? Fit.Height(bar) + ScaleHost.Margin.Top + 1 : 32.0;
         // The page starts one line above the row's foot, and in 98SE two.
         CheckTabRow.Margin = new Thickness(0, 0, 0, Classic ? -2 : -1);
         if (tabsOverPageCorner == tabsInTitle) { tabsOverPageCorner = !tabsInTitle; FitPageCorner(); }
@@ -110,15 +104,32 @@ public partial class MainWindow
     // In whole pixels, so that nothing else moves.
     private double RowFoot => tabsInTitle && Classic && VisualTreeHelper.GetDpi(this).DpiScaleX is var pixels ? 2 * Math.Max(1, Math.Round(pixels)) / pixels : 0;
 
+    // In a small window at a large app size the box covers the app's name while somebody types in it.
+    private void CoverName(bool cover)
+    {
+        int column = cover ? 0 : 3;
+        if (Grid.GetColumn(TitleSearchHost) == column) return;
+        Grid.SetColumn(TitleSearchHost, column);
+        Grid.SetColumnSpan(TitleSearchHost, cover ? 4 : 1);
+        TitleSearchHost.HorizontalAlignment = cover ? HorizontalAlignment.Right : HorizontalAlignment.Stretch;
+        foreach (UIElement part in LogoBar.Children) if (part != TitlebarIcon) part.Opacity = cover ? 0 : 1;
+    }
+
+    // What the bar was last sized for, and its height.
+    private (double Tall, double App, bool Classic, double Pixels) barFor;
+    private double barHeight;
+
     private void FitTitleTabs()
     {
         if (CheckTabHost is null || !titleSearchReady || CaptionBar.ActualWidth <= 0) return;
-        double tab = TryFindResource("CheckTabHeight") is double height ? height : 32;
-        // In a low window the page and the sidebar need the height more than the tabs do.
-        double scale = Math.Min(appScale, Math.Max(1, ActualHeight / appScale / TitleTabsRoom)), pixels = VisualTreeHelper.GetDpi(this).DpiScaleX;
-        MeasureClassicLine((tabsInTitle ? scale : appScale) * pixels);
+        // Every width in here is in the bar's own units, before it grows.
+        double scale = Fit.BarScale(appScale, Classic), pixels = VisualTreeHelper.GetDpi(this).DpiScaleX;
+        MeasureClassicLine(scale * pixels);
         double from = LogoBar.DesiredSize.Width + Fit.Grab;
-        double to = CaptionBar.ActualWidth - CaptionButtons.DesiredSize.Width - TitleSearchHost.Margin.Left - TitleSearchHost.Margin.Right;
+        // The smallest window at the largest app size has room for the name, the folded box and the window's buttons, and for little between them.
+        double gap = CaptionBar.ActualWidth / scale - LogoBar.DesiredSize.Width - CaptionButtons.DesiredSize.Width < SearchIconWidth + 20 ? 2 : 8;
+        if (TitleSearchHost.Margin.Left != gap) TitleSearchHost.Margin = new Thickness(gap, 0, gap, 0);
+        double beside = CaptionButtons.DesiredSize.Width + TitleSearchHost.Margin.Left + TitleSearchHost.Margin.Right, to = CaptionBar.ActualWidth / scale - beside;
         double more = CheckTabMore.Width;
         bool several = CheckTabs.Visibility == Visibility.Visible;
         double[] names = several ? NameWidths() : [Fit.Narrowest];
@@ -127,29 +138,51 @@ public partial class MainWindow
         bool used = TitleSearchBox.IsKeyboardFocusWithin || !string.IsNullOrEmpty(TitleSearchBox.Text);
         // A click on a tab takes the focus from the box. It changes once the pointer has left the tabs, or a tab would move away under the click.
         bool held = several && tabsInTitle && CheckTabs.IsMouseOver && tabsShown.Count == count;
-        double search = held ? TitleSearchHost.Width : searchWidth;
+        // In a small window at a large app size the box gives way before the window's buttons do.
+        double full = Math.Clamp(to - LogoBar.DesiredSize.Width, SearchIconWidth, searchWidth);
+        if (full < searchWidth && !used) full = SearchIconWidth;
+        bool cover = used && full < Math.Min(SearchReadable, searchWidth);
+        if (cover) full = Math.Clamp(to - TitlebarIcon.DesiredSize.Width - LogoBar.Margin.Left, full, searchWidth);
+        CoverName(cover);
+        double search = held ? TitleSearchHost.Width : full;
         bool fits = Fits(search, out var strip, out double[] widths);
         if (!held && !used &&!(fits && strip.Shown == count && names.Zip(widths, (needs, has) => has >= needs - 0.5).All(whole => whole)))
             fits = Fits(search = SearchIconWidth, out strip, out widths);
-        bool Fits(double box, out KillerFamily.Windowing.TitleTabStrip found, out double[] each) => Fit.Fit(from / scale, (to - box) / scale, names, TabEnds, 0, more, out found, out each);
+        bool Fits(double box, out KillerFamily.Windowing.TitleTabStrip found, out double[] each) => Fit.Fit(from, to - box, names, TabEnds, 0, more, out found, out each);
 
         bool title = fits && TabsInTitleWanted;
         if (title != tabsInTitle) { tabsInTitle = title; PlaceTabs(); }
-        if (!title || !several) search = searchWidth;
+        if (!title || !several) search = full;
         if (Math.Abs(TitleSearchHost.Width - search) > 0.5) TitleSearchHost.Width = search;
         TitleSearchHint.Opacity = search <= SearchIconWidth ? 0 : 1;
 
-        // The bar is as tall as the tabs and what is over them, less what of them stands on the page. In 98SE that is more than its title takes.
-        // The page's edge is drawn in whole pixels, so at 150% each of its lines is two of them and not one and a half.
+        // The kit grows the whole bar: 98SE's is as tall as its tabs need, and the others' as the theme says. A tab starts under its top and ends on the
+        // page. The page's edge is drawn in whole pixels, so at 150% each of its lines is two of them and not one and a half.
         double line = Math.Max(1, Math.Round(pixels, MidpointRounding.AwayFromZero) / pixels);
         double reach = ScaleHost.Margin.Top + (Classic ? Fit.ClassicFoot * Math.Max(line * appScale, classicLine * scale) : line * appScale);
-        double grown = title && (Classic || scale > 1) ? Math.Ceiling(tab * scale + Fit.Clear - reach - 0.01) : 0;
-        if (Math.Abs(CaptionBar.MinHeight - grown) > 0.5) CaptionBar.MinHeight = grown;
-        if (!title) scale = 1;
-        if (CheckTabHost.LayoutTransform is not ScaleTransform now || now.ScaleX != scale) CheckTabHost.LayoutTransform = new ScaleTransform(scale, scale);
+        double tallest = Classic ? Fit.ClassicBar(ClassicTabHeight) : TryFindResource("TitleBarHeight") is double height ? height : 29;
+        if (barFor != (tallest, appScale, Classic, pixels))
+        {
+            barFor = (tallest, appScale, Classic, pixels);
+            barHeight = KillerFamily.Windowing.TitleBarSize.Grow(TitleBarParts, tallest, appScale, Classic);
+        }
+        double bar = barHeight;
+        if (CaptionBar.Height != bar)
+        {
+            CaptionBar.Height = bar;
+            // Trash Polka pins its ink to the window, and a taller bar moves what is under it.
+            Dispatcher.BeginInvoke(new Action(Controls.ThemeMotif.Retune), System.Windows.Threading.DispatcherPriority.Loaded);
+        }
+        // The buttons end where the bar does, also where whole pixels made it another height than the theme's. 98SE's size is TitleBarSize's.
+        if (Classic) { if (CaptionButtons.Resources.Contains("CaptionButtonHeight")) CaptionButtons.Resources.Remove("CaptionButtonHeight"); }
+        else if (CaptionButtons.Resources["CaptionButtonHeight"] is not double fills || fills != bar / scale) CaptionButtons.Resources["CaptionButtonHeight"] = bar / scale;
+        double tab = Classic ? ClassicTabHeight : title ? (bar + reach) / scale - Fit.Clear : 32;
+        if (Resources["CheckTabHeight"] is not double tall || Math.Abs(tall - tab) > 0.001) Resources["CheckTabHeight"] = tab;
+        double grown = title ? scale : 1;
+        if (CheckTabHost.LayoutTransform is not ScaleTransform now || now.ScaleX != grown) CheckTabHost.LayoutTransform = new ScaleTransform(grown, grown);
         if (Resources["CheckTabRowEnds"] is not Thickness ends || ends.Bottom != RowFoot) SetRowEnds();
-        var margin = new Thickness(0, 0, 0, title ? -reach - RowFoot * scale : 0);
-        if (Math.Abs(CheckTabHost.Margin.Bottom - margin.Bottom) > 0.1) CheckTabHost.Margin = margin;
+        var margin = title ? new Thickness(0, 0, (beside + search) * scale, -reach - RowFoot * scale) : default;
+        if (Math.Abs(CheckTabHost.Margin.Bottom - margin.Bottom) > 0.1 || Math.Abs(CheckTabHost.Margin.Right - margin.Right) > 0.1) CheckTabHost.Margin = margin;
         double width = title ? strip.TabWidth : double.NaN, whole = title ? strip.Width : double.NaN;
         // The row's width and not the host's: Windows scales an element's own size with its LayoutTransform, and Linux only what is inside.
         double row = strip.Shown < count ? whole - more : whole;

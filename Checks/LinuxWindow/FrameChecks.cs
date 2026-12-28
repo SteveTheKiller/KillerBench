@@ -258,6 +258,28 @@ internal static class FrameChecks
             real.Click(tab.GetVisualDescendants().OfType<Button>().Single(button => button.Name == "CheckTabClose"));
         }
         Same(1, tabs.ItemCount, "the tabs that are left once the others were closed");
+        // The whole bar grows with the app, as on Windows (TitleTabsChecks.Grows).
+        var resize = typeof(KillerBench.Shell.MainWindow).GetMethod("SetAppScale", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic) ?? throw new Exception("The window has no app size.");
+        foreach (var (theme, zoom, tall) in new[] { (Theme.SE98, 1.25, 34), (Theme.SE98, 1.5, 41), (Theme.SE98, 2.0, 54), (Theme.SE98, 2.5, 68), (Theme.Dark, 1.25, 36), (Theme.Dark, 1.5, 44), (Theme.Dark, 2.0, 58), (Theme.Dark, 2.5, 72), (Theme.SE98, 1.0, 27), (Theme.Dark, 1.0, 29) })
+        {
+            ThemeManager.Apply(theme);
+            resize.Invoke(real.Window, [zoom]);
+            real.Settle();
+            string when = $"{theme} at an app size of {zoom:P0}";
+            // On the screen. Place gives an element's own size, before anything scales it.
+            Rect Drawn(string part) { var each = real.Named<Control>(part); return new Rect(each.TranslatePoint(default, real.Window)!.Value, each.TranslatePoint(new Point(each.Bounds.Width, each.Bounds.Height), real.Window)!.Value); }
+            Rect bar = Place(real, "CaptionBar"), icon = Drawn("TitlebarIcon"), box = Drawn("TitleSearchBox"), page = Drawn("ToolCard");
+            var shut = real.Named<Panel>("CaptionButtons").Children.OfType<Button>().Last();
+            Point from = shut.TranslatePoint(default, real.Window)!.Value, to = shut.TranslatePoint(new Point(shut.Bounds.Width, shut.Bounds.Height), real.Window)!.Value;
+            real.Shoot($"grows-{theme}-{zoom * 100:0}");
+            Same(tall, (int)Math.Round(bar.Height), $"{when}: the title bar's height");
+            double edge = theme == Theme.SE98 ? Math.Floor(2 * zoom + 0.5) : 0;
+            True(Math.Abs(from.Y - bar.Top - edge) < 0.6 && Math.Abs(bar.Bottom - to.Y - edge) < 0.6 && Math.Abs(bar.Right - to.X - edge) < 1.1, $"{when}: Close fills the bar. It goes from {from} to {to}, the bar is {bar}");
+            True(Math.Abs(icon.Height - real.Named<Control>("TitlebarIcon").Bounds.Height * zoom) < 0.6, $"{when}: the icon is {icon.Height:0.#} high");
+            True(box.Top > bar.Top && box.Bottom < bar.Bottom && page.Top >= bar.Bottom - 0.6, $"{when}: the search box is in the bar and the page under it. The box is {box}, the bar {bar}, the page {page}");
+        }
+        ThemeManager.Apply(Theme.Light);
+        real.Settle();
         Rect left = Place(real, "CheckTabs");
         var hit = real.Window.InputHitTest(new Point((Place(real, "LogoBar").Right + left.Left) / 2, 14)) as Visual;
         True(hit is not null && hit != tabs && !tabs.IsVisualAncestorOf(hit), "the empty part of the title bar isn't the tabs'");
