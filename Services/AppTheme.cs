@@ -101,6 +101,10 @@ namespace KillerBench.Services
             d["TitleSearchGlyphSize"] = theme == Theme.SE98 ? 11.0 : 14.0;
             // How far the side tabs reach into the page, over the gap of 8 and the page's edge, which is two lines wide in 98SE.
             d["SidebarReach"] = new Thickness(0, 0, theme == Theme.SE98 ? -10 : -9, 0);
+            // The list of areas ends one line past its tabs, and past two in 98SE, so that it doesn't cut off what the open one covers of the page's edge.
+            int past = theme == Theme.SE98 ? 2 : 1;
+            d["SidebarListReach"] = new Thickness(-5, 0, -past, 0);
+            d["SidebarListRoom"] = new Thickness(5, 8, past, 8);
             // A card's dimmed backdrop reaches back over 98SE's window frame, which the page stands inside of.
             var frame = d["WindowFramePadding"] is Thickness inset ? inset : default;
             d["OverlayBleed"] = new Thickness(-frame.Left, -frame.Top, -frame.Right, -frame.Bottom);
