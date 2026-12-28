@@ -36,10 +36,13 @@ namespace KillerBench.Services
         }
 
         /// <summary>The signed installer starts itself, so the UAC prompt names the publisher. It closes the
-        /// running copy, installs into the same folder and starts the new copy.</summary>
+        /// running copy, installs into the same folder and starts the new copy. An installation carrying its
+        /// runtime uses KillerBench-Store.exe so its update keeps that runtime.</summary>
         internal static void InstalledTarget(UpdateTarget target, string directory, bool machine)
         {
-            target.Asset = SelfUpdate.InstallerAsset;
+            bool bundledRuntime = File.Exists(Path.Combine(directory, "coreclr.dll"))
+                && File.Exists(Path.Combine(directory, "System.Private.CoreLib.dll"));
+            target.Asset = bundledRuntime ? SelfUpdate.StoreAsset : SelfUpdate.InstallerAsset;
             target.Machine = machine;
             target.DirectInstaller = true;
             target.InstallerArguments = (machine ? "/silent" : "/install-user")

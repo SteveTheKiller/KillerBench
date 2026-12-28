@@ -20,6 +20,7 @@ public static partial class SelfUpdate
     public const string Repo = "https://github.com/SteveTheKiller/KillerBench";
     public const string InstallerAsset = "KillerBench.exe";
     public const string PortableAsset = "KillerBench-Portable.exe";
+    public const string StoreAsset = "KillerBench-Store.exe";
 
     public static bool StartupCheckEnabled(string? setting) => setting != "0";
 
