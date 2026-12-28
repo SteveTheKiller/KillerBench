@@ -33,6 +33,7 @@
 - The Trash Polka theme's name is translated in every language, and so are the other theme names in Hindi, Indonesian and Persian and the Home tab in Korean and Swedish.
 - Chinese, Japanese and Korean characters in titles and headings match the size of the Latin letters beside them, and a key such as Ctrl+Shift+Plus stays on one line in the F1 shortcuts.
 - Gray buttons such as Cancel stand out from the pane, card or window behind them, and every button changes under the mouse, in every theme. In most themes, gray buttons had the same color as the pane they were on, and some buttons hardly changed.
+- Pressing a key no longer draws a frame around a whole page or list. Buttons and text boxes keep their focus ring.
 - History has the clock from its tab beside its heading, instead of the picture for Diagnostics.
 - The window has the raised frame of Windows 98 in the 98SE theme, as the dialogs have, instead of ending without an edge.
 - The page's shadow falls on the footer, instead of stopping at its edge. In Trash Polka, the footer and the buttons keep their part of the picture when the window is resized or a page scrolls.

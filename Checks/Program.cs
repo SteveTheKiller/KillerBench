@@ -334,6 +334,8 @@ internal static class Program
             if (args is ["--isolated-open-repairs"]) return OpenRepairChecks.Run();
             if (args is ["--only", "open-repairs"]) return IsolatedDesktop.Run("--isolated-open-repairs");
             if (args is ["--isolated-results-table"]) return ResultsTableChecks.Run();
+            if (args is ["--isolated-pane-frame"]) return PaneFrameChecks.Run();
+            if (args is ["--only", "pane-frame"]) return IsolatedDesktop.Run("--isolated-pane-frame");
             if (args is ["--only", "results-table"]) return IsolatedDesktop.Run("--isolated-results-table");
             if (args is ["--isolated-spoken-status"]) return SpokenStatusChecks.Run();
             if (args is ["--only", "spoken-status"]) return IsolatedDesktop.Run("--isolated-spoken-status");
