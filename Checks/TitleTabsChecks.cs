@@ -292,7 +292,7 @@ internal static class TitleTabsChecks
     {
         double wide = window.Width, high = window.Height;
         window.Width = 1900;
-        foreach (var theme in new[] { Theme.SE98, Theme.Dark })
+        foreach (var theme in new[] { Theme.SE98, Theme.Light, Theme.TrashPolka, Theme.Dark })
         {
             ThemeManager.Apply(theme);
             foreach (double size in new[] { 1, 0.85, 1.25, 1.5, 1.75, 2.5 })
