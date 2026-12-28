@@ -67,6 +67,7 @@ internal static class ShortcutCommandChecks
             window.UpdateLayout();
             Require(CtrlShiftTab().Tag?.ToString() == "on",
                 "Ctrl+Shift has its own keyboard-map layer");
+            MarkedKeys(window, CtrlShiftTab());
         }
         finally
         {
@@ -82,6 +83,40 @@ internal static class ShortcutCommandChecks
             window.UpdateLayout();
         }
         Console.WriteLine("PASS: 6 public shortcut commands, 6 disabled-action guards, overlay guard, evidence search and Ctrl+Shift map layer.");
+    }
+
+    /// <summary>Tab goes from the map's layers to every marked key, which says what it does and has a name for a screen reader.</summary>
+    private static void MarkedKeys(Window window, Button from)
+    {
+        var rows = (StackPanel)window.FindName("KsMapRows");
+        var marked = Inside<Border>(rows).Where(key => key.Focusable).ToList();
+        Require(marked.Count > 0, "The map marks no key.");
+        window.Activate();
+        Require(Keyboard.Focus(from) == from, "The map's layer takes no focus.");
+        var reached = new List<Border>();
+        for (int press = 0; press < marked.Count + 12 && reached.Count < marked.Count; press++)
+        {
+            var on = (DependencyObject)Keyboard.FocusedElement;
+            InputManager.Current.ProcessInput(new KeyEventArgs(Keyboard.PrimaryDevice, PresentationSource.FromDependencyObject(on), Environment.TickCount, Key.Tab) { RoutedEvent = Keyboard.KeyDownEvent });
+            window.Dispatcher.Invoke(() => { }, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+            if (Keyboard.FocusedElement is not Border key || !marked.Contains(key) || reached.Contains(key)) continue;
+            reached.Add(key);
+            var peer = System.Windows.Automation.Peers.UIElementAutomationPeer.CreatePeerForElement(key);
+            string name = peer?.GetName() ?? "";
+            Require(name.Length > 5 && peer!.IsKeyboardFocusable(), "A marked key has no name for a screen reader: " + name);
+            Require(Inside<TextBlock>((FrameworkElement)window.FindName("ShortcutsOverlay")).Any(line => line.IsVisible && line.Text == name), "The line under the map doesn't say: " + name);
+        }
+        Require(reached.Count == marked.Count, $"Tab reaches {reached.Count} of {marked.Count} marked keys.");
+    }
+
+    private static IEnumerable<T> Inside<T>(DependencyObject root) where T : DependencyObject
+    {
+        for (int i = 0; i < System.Windows.Media.VisualTreeHelper.GetChildrenCount(root); i++)
+        {
+            var child = System.Windows.Media.VisualTreeHelper.GetChild(root, i);
+            if (child is T found) yield return found;
+            foreach (var deeper in Inside<T>(child)) yield return deeper;
+        }
     }
 
     private static void Require(bool condition, string message)

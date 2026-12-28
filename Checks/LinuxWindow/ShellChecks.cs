@@ -337,6 +337,19 @@ internal static class ShellChecks
         Same("", string.Join("; ", keys.Keys.Except(listed)), "keys that are checked and not listed");
         real.Click(real.Named<Button>("KsViewKeyboard"));
         real.Shoot("s4-keyboard");
+        // Tab goes to every marked key, which says what it does and has a name for a screen reader.
+        var marked = real.Named<StackPanel>("KsMapRows").GetVisualDescendants().OfType<Border>().Where(key => key.Focusable).ToList();
+        var reached = new HashSet<object>();
+        for (int press = 0; press < marked.Count + 15 && reached.Count < marked.Count; press++)
+        {
+            real.Press(Key.Tab);
+            if (Focused(real) is not Border key || !marked.Contains(key) || !reached.Add(key)) continue;
+            if (reached.Count == 1) real.Shoot("s4-keyboard-focus");
+            string name = Avalonia.Automation.Peers.ControlAutomationPeer.CreatePeerForElement(key).GetName();
+            True(name.Length > 5 && Named(real, "ShortcutsOverlay").GetVisualDescendants().OfType<TextBlock>().Any(line => line.IsEffectivelyVisible && line.Text == name), "a marked key is named, and the line under the map says it: " + name);
+        }
+        Same(marked.Count, reached.Count, "marked keys that Tab reaches");
+        True(marked.Count > 3, "the map marks keys: " + marked.Count);
         real.Click(real.Named<Button>("KsViewList"));
         var wrong = new List<string>();
         foreach (var (key, check) in keys)
