@@ -165,11 +165,15 @@ internal static class ShellChecks
     private static async Task TipsAsync(RealWindow real)
     {
         const RawInputModifiers Zoom = RawInputModifiers.Control | RawInputModifiers.Shift;
+        double first = 0;
         foreach (int steps in new[] { 0, 4 })
         {
             for (int i = 0; i < steps; i++) real.Press(Key.OemPlus, Zoom);
             string size = Preferences.Get("AppScale") + " of its size: ";
             var (pointer, tip) = await RestAsync(real, real.Named<Button>("SidebarHome"));
+            real.Shoot("tip-" + steps, RealWindow.Shown<ToolTip>().Single());
+            if (steps == 0) first = tip.Width;
+            True(Math.Abs(tip.Width / first - (1 + steps * 0.05)) < 0.03, size + $"Home's tooltip has the app's size. It is {tip.Width:0.#} wide, and {first:0.#} at 100%");
             True(tip.Top > pointer.Y, size + "Home's tooltip is below the pointer. Pointer " + pointer + ", tooltip " + tip);
             foreach (string name in new[] { "ActivityButton", "ShortcutButton", "LangButton", "ThemeButton", "SettingsButton" })
             {

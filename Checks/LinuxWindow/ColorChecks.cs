@@ -21,7 +21,10 @@ internal static class ColorChecks
         LookAt(real, "home-entry", "", real.Named<Button>("SidebarHome"), "Home in the sidebar", "icon E80F");
         real.Click(real.Named<Button>("SidebarHome"));
         const Avalonia.Input.RawInputModifiers Zoom = Avalonia.Input.RawInputModifiers.Control | Avalonia.Input.RawInputModifiers.Shift;
+        double wide = real.Window.Width, high = real.Window.Height;
         for (int i = 0; i < 30; i++) real.Press(Avalonia.Input.Key.OemPlus, Zoom);
+        // The window grows with the app, and a bigger screen has room for the picture at 250%. A small one doesn't.
+        (real.Window.MinWidth, real.Window.MinHeight, real.Window.Width, real.Window.Height) = (wide, high, wide, high);
         Look(real, "home-list", "", "glyph Network", "glyph Storage");
         real.Press(Avalonia.Input.Key.D0, Zoom);
         real.Click(Row(real.Named<ListBox>("CategoryList"), "Network"));
