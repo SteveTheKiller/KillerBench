@@ -17,9 +17,21 @@
     <bugTrackerUrl>https://github.com/SteveTheKiller/KillerBench/issues</bugTrackerUrl>
     <tags>windows diagnostics repair maintenance troubleshooting admin</tags>
     <summary>Windows diagnostics, guarded repairs, and maintenance tools with readable reports.</summary>
-    <description>KillerBench is a Windows diagnostics, repair, and maintenance toolbox. Run a read-only system scan, review findings in readable reports or raw output, and explicitly confirm supported repairs. Tools cover Windows Update, services, networking, printing, storage, security, BitLocker, privacy, applications, and computer setup. Includes report export, 14 themes, and 28 interface languages. A separate CLI download supports scripting and integration. Free and open source under GPL v3.
+    <description>Free and open-source diagnosis, repair, and maintenance workbench for Windows, for people who fix computers. KillerBench checks the computer first, shows the evidence behind each finding, and changes something only when you pick a fix and confirm it.
 
-This package installs the x64 desktop application and requires the .NET 10 Desktop Runtime. Uninstall removes KillerBench's program files, its registration and its shortcuts. Your reports, settings and any files of your own in its folder stay.</description>
+- Run a full system scan that repairs nothing and changes no settings, and see what needs attention first
+- Search for everyday problems, such as an offline printer or Wi-Fi that keeps dropping, and see what to check or repair
+- Repair Windows Update, services, networking, printing, and drives with errors. KillerBench checks afterward and tells you if a fix isn't confirmed or needs a restart first
+- Encrypt the Windows drive with BitLocker and back up its recovery key, scan with Defender and update its definitions, turn the firewall back on, and check certificates
+- Preview what a cleanup would delete, then delete temporary files and caches for good. Find old user profiles and back them up
+- Change privacy settings for your account, one at a time. The separate command-line tool can put the old value back
+- Name a new computer, see which common apps are missing, and install Windows and app updates
+- Export reports as a web page or as text
+- Script checks and repairs with killerbench-cli, a separate download
+- Fourteen themes and twenty-eight languages. What the checks find on Windows is written in English
+- Also runs on Linux, with its own checks and repairs for Linux systems
+- Installs on 64-bit (x64) Windows with the .NET 10 Desktop Runtime. Uninstalling keeps your reports, settings, and any files of your own in its folder
+- GPLv3, no account, no telemetry. The only time KillerBench goes online without being asked is an update check when it starts, which can be turned off</description>
     <releaseNotes>https://github.com/SteveTheKiller/KillerBench/releases/tag/v1.0.0</releaseNotes>
     <dependencies>
       <dependency id="dotnet-10.0-desktopruntime" version="[10.0.0,11.0.0)" />
