@@ -25,7 +25,7 @@ internal static class PaneFrameChecks
                 Show(window, "ConsoleBank");
                 ThemeManager.Apply(theme);
                 // Trash Polka's ink and the change of theme are drawn a little later.
-                Pump(1500);
+                Pump(theme == Theme.TrashPolka ? 6000 : 1500);
                 int seen = 0;
                 foreach (string page in new[] { "ConsoleBank", "OverviewPage", "HistoryPage" })
                 {

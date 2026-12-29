@@ -117,6 +117,7 @@ internal static class DefaultAudioEndpointChecks
         try { new AudioEndpointSelection(Role: (AudioEndpointRole)99).Validate(); throw new Exception("Invalid endpoint role was accepted."); }
         catch (ArgumentOutOfRangeException) { }
 
+        MissingAudioEndpointChecks.Run();
         Console.WriteLine("PASS: default audio selection, roles, form factors, shared and exclusive-format capability, volume, mute, documented processing properties, states, incomplete evidence and repair isolation.");
     }
 }

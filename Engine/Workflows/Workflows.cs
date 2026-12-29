@@ -14,6 +14,9 @@ public sealed record WorkflowCheck(string Name, CheckState State, string Detail,
     public ServiceDependencyGraphResult? ServiceDependencies { get; init; }
     public IReadOnlyList<CheckMetric>? Metrics { get; init; }
     public bool DemandStartAuthorized { get; init; }
+    /// <summary>True when the check is unknown because KillerBench didn't run as administrator. Only saved and printed when it is true.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool RequiresElevation { get; init; }
     public CheckState EffectiveState => State is CheckState.Clear or CheckState.Information &&
         (Evidence is { ExitCode: not 0 } or { TimedOut: true } or { Truncated: true } || !string.IsNullOrWhiteSpace(Evidence?.Error))
         ? CheckState.Unknown : State;

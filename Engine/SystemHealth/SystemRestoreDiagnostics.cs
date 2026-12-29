@@ -22,7 +22,7 @@ public static class SystemRestoreDiagnostics
     {
         token.ThrowIfCancellationRequested();
         if (!OperatingSystem.IsWindows()) throw new PlatformNotSupportedException("System Restore inspection requires Windows.");
-        return Interpret(await BoundedTool.RunAsync(Step(), TimeSpan.FromSeconds(30), token: token).ConfigureAwait(false));
+        return Interpret(await BoundedTool.RunAsync(Step(), TimeSpan.FromSeconds(30), token: token).ConfigureAwait(false)).WithElevationNote();
     }
 
     public static WorkflowCheck Interpret(ToolResult result, DateTimeOffset? nowUtc = null)

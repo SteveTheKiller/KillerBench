@@ -79,7 +79,7 @@ public static class WinRmListeners
     public static IReadOnlyList<WorkflowCheck> Describe(WinRmListenerInventory inventory)
     {
         if (!inventory.Complete)
-            return [new("WinRM listeners", CheckState.Unknown, "Listener inventory was unavailable, invalid or exceeded the 32-listener evidence bound. No absence or current availability was inferred." + Scope, Evidence: inventory.Evidence)];
+            return [new WorkflowCheck("WinRM listeners", CheckState.Unknown, "Listener inventory was unavailable, invalid or exceeded the 32-listener evidence bound. No absence or current availability was inferred." + Scope, Evidence: inventory.Evidence).WithElevationNote()];
         if (inventory.Listeners.Count == 0)
             return [new("WinRM listeners", CheckState.Information, "No listener registrations were found in the inspected registry location." + Scope, Evidence: inventory.Evidence)];
         var checks = new List<WorkflowCheck>

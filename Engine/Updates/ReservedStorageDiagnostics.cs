@@ -22,7 +22,7 @@ public static class ReservedStorageDiagnostics
                 ?? throw new InvalidOperationException("Reserved-storage provider returned no task.")).WaitAsync(deadline.Token).ConfigureAwait(false)
                 ?? throw new InvalidOperationException("Reserved-storage provider returned no evidence.");
             token.ThrowIfCancellationRequested();
-            return Interpret(evidence);
+            return Interpret(evidence).WithElevationNote();
         }
         catch (OperationCanceledException) when (!token.IsCancellationRequested && deadline.IsCancellationRequested)
         {

@@ -272,6 +272,10 @@ internal static class Program
                 LinuxEngineChecks.RunAsync(Path.GetTempPath()).GetAwaiter().GetResult();
                 return 0;
             }
+            // Checks that Windows only answers for administrators.
+            if (args is ["--only", "elevation-note"]) { ElevationNoteChecks.RunAsync().GetAwaiter().GetResult(); return 0; }
+            // The default audio devices, including roles that have none.
+            if (args is ["--only", "audio-endpoints"]) { DefaultAudioEndpointChecks.Run(); return 0; }
             // The lists of device makers that come with KillerBench, and both command lines that read them.
             if (args is ["--only", "hardware-lists"])
             {
@@ -1558,6 +1562,7 @@ internal static class Program
             MemoryDiagnosticResultChecks.Run();
             StorageReliabilityChecks.Run();
             ShadowStorageChecks.RunAsync().GetAwaiter().GetResult();
+            ElevationNoteChecks.RunAsync().GetAwaiter().GetResult();
             DiskQuotaChecks.RunAsync().GetAwaiter().GetResult();
             NtfsSelfHealingChecks.RunAsync().GetAwaiter().GetResult();
             DeleteNotificationChecks.RunAsync().GetAwaiter().GetResult();

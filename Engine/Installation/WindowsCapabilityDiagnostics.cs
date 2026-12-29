@@ -26,7 +26,7 @@ public static class WindowsCapabilityDiagnostics
             ?? throw new InvalidOperationException("Windows capability provider returned no task.")).ConfigureAwait(false)
             ?? throw new InvalidOperationException("Windows capability provider returned no evidence.");
         token.ThrowIfCancellationRequested();
-        return Interpret(evidence);
+        return Interpret(evidence).WithElevationNote();
     }
 
     public static WorkflowCheck Interpret(ToolResult evidence)

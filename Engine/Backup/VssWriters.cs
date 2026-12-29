@@ -9,7 +9,7 @@ public static class VssWriters
         token.ThrowIfCancellationRequested();
         if (!OperatingSystem.IsWindows()) throw new PlatformNotSupportedException("VSS writer inspection requires Windows.");
         return Interpret(await BoundedTool.RunAsync(new("vssadmin.exe", ["list", "writers"], true),
-            TimeSpan.FromSeconds(30), token: token).ConfigureAwait(false), token);
+            TimeSpan.FromSeconds(30), token: token).ConfigureAwait(false), token).WithElevationNote();
     }
 
     public static WorkflowCheck Interpret(ToolResult evidence, CancellationToken token = default)

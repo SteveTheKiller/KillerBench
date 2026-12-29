@@ -13,7 +13,7 @@ public static class WindowsRecoveryDiagnostics
     {
         token.ThrowIfCancellationRequested();
         if (!OperatingSystem.IsWindows()) throw new PlatformNotSupportedException("Windows Recovery Environment inspection requires Windows.");
-        return Interpret(await BoundedTool.RunAsync(Step(), TimeSpan.FromSeconds(20), token: token).ConfigureAwait(false));
+        return Interpret(await BoundedTool.RunAsync(Step(), TimeSpan.FromSeconds(20), token: token).ConfigureAwait(false)).WithElevationNote();
     }
 
     public static WorkflowCheck Interpret(ToolResult result)

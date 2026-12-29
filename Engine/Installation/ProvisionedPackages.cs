@@ -13,9 +13,9 @@ public static class ProvisionedPackages
         var observed = Interpret(inventory.Evidence);
         var checks = new List<WorkflowCheck>
         {
-            new("Provisioned app packages", observed.Complete ? CheckState.Information : CheckState.Unknown,
+            new WorkflowCheck("Provisioned app packages", observed.Complete ? CheckState.Information : CheckState.Unknown,
                 $"{observed.Packages.Count} packages staged in the running Windows image for new users. " +
-                "Existing user registrations and removal eligibility are separate. No packages changed.", Evidence: observed.Evidence)
+                "Existing user registrations and removal eligibility are separate. No packages changed.", Evidence: observed.Evidence).WithElevationNote()
         };
         checks.AddRange(observed.Packages.Select(package => new WorkflowCheck("Provisioned: " + package.PackageName,
             CheckState.Information, $"Name: {package.Name}. Version: {package.Version}. Architecture: {package.Architecture}. Intended for new users; installation success and managed ownership are unverified.")));

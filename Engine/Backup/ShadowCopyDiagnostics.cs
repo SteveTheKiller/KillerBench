@@ -30,7 +30,7 @@ public static class ShadowCopyDiagnostics
             var evidence = await pending.WaitAsync(deadline.Token).ConfigureAwait(false)
                 ?? throw new InvalidOperationException("Shadow copy collector returned no evidence.");
             token.ThrowIfCancellationRequested();
-            return Interpret(evidence, DateTimeOffset.UtcNow);
+            return Interpret(evidence, DateTimeOffset.UtcNow).WithElevationNote();
         }
         catch (OperationCanceledException) when (!token.IsCancellationRequested && deadline.IsCancellationRequested)
         {

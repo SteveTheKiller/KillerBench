@@ -20,7 +20,7 @@ public static class SmbConnectionDiagnostics
                 ["-NoLogo", "-NoProfile", "-NonInteractive", "-Command", script], true),
                 TimeSpan.FromSeconds(30), token: token).ConfigureAwait(false);
             token.ThrowIfCancellationRequested();
-            return Interpret(result);
+            return Interpret(result).WithElevationNote();
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidOperationException or
             NotSupportedException or System.Security.SecurityException or System.ComponentModel.Win32Exception)

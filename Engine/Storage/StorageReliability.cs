@@ -12,8 +12,9 @@ public static class StorageReliability
             "$items=@(Get-CimInstance -Namespace root/Microsoft/Windows/Storage -ClassName MSFT_StorageReliabilityCounter -OperationTimeoutSec 15 | " +
             "Select-Object -First 65 DeviceId,Temperature,TemperatureMax,Wear,ReadErrorsUncorrected,WriteErrorsUncorrected); " +
             "[pscustomobject]@{counters=$items}|ConvertTo-Json -Depth 4 -Compress";
-        return Interpret(await BoundedTool.RunAsync(new(PrintRecovery.Tool,
+        var checks = Interpret(await BoundedTool.RunAsync(new(PrintRecovery.Tool,
             ["-NoLogo", "-NoProfile", "-NonInteractive", "-Command", script], true), TimeSpan.FromSeconds(25), token: token).ConfigureAwait(false));
+        return [.. checks.Select(check => check.WithElevationNote())];
     }
 
     public static IReadOnlyList<WorkflowCheck> Interpret(ToolResult result)

@@ -28,7 +28,7 @@ public static class VssProviderDiagnostics
             var evidence = await pending.WaitAsync(deadline.Token).ConfigureAwait(false)
                 ?? throw new InvalidOperationException("VSS provider collector returned no evidence.");
             token.ThrowIfCancellationRequested();
-            return Interpret(evidence);
+            return Interpret(evidence).WithElevationNote();
         }
         catch (OperationCanceledException) when (!token.IsCancellationRequested && deadline.IsCancellationRequested)
         {

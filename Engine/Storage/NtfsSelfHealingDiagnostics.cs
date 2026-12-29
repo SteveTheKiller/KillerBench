@@ -27,7 +27,7 @@ public static class NtfsSelfHealingDiagnostics
             var evidence = await pending.WaitAsync(deadline.Token).ConfigureAwait(false)
                 ?? throw new InvalidOperationException("NTFS self-healing provider returned no evidence.");
             token.ThrowIfCancellationRequested();
-            return Interpret(volume, evidence, token);
+            return Interpret(volume, evidence, token).WithElevationNote();
         }
         catch (OperationCanceledException) when (!token.IsCancellationRequested && deadline.IsCancellationRequested)
         {

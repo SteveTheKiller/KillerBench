@@ -19,7 +19,7 @@ public static class ServicingPackageDiagnostics
         var evidence = await BoundedTool.RunAsync(new(PrintRecovery.Tool,
             ["-NoLogo", "-NoProfile", "-NonInteractive", "-Command", script], true),
             TimeSpan.FromMinutes(2), token: token).ConfigureAwait(false);
-        return Interpret(evidence);
+        return Interpret(evidence).WithElevationNote();
     }
 
     public static WorkflowCheck Interpret(ToolResult evidence)

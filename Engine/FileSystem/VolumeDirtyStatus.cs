@@ -14,7 +14,7 @@ public static partial class VolumeDirtyStatus
         volume = StorageDiagnostics.NormalizeVolume(volume);
         token.ThrowIfCancellationRequested();
         if (!OperatingSystem.IsWindows()) throw new PlatformNotSupportedException("Volume dirty-bit inspection requires Windows.");
-        return Interpret(volume, await BoundedTool.RunAsync(Step(volume), TimeSpan.FromSeconds(15), token: token).ConfigureAwait(false));
+        return Interpret(volume, await BoundedTool.RunAsync(Step(volume), TimeSpan.FromSeconds(15), token: token).ConfigureAwait(false)).WithElevationNote();
     }
 
     public static WorkflowCheck Interpret(string volume, ToolResult result)

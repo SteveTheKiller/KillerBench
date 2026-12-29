@@ -35,6 +35,7 @@ public sealed record DefaultAudioEndpointInventory(IReadOnlyList<DefaultAudioEnd
 public static partial class DefaultAudioEndpoints
 {
     private const uint DeviceStateActive = 0x00000001;
+    private const int NotFound = unchecked((int)0x80070490);
     private const uint ClsCtxAll = 23;
     private static readonly StrategyBasedComWrappers ComWrappers = new();
     private static readonly Guid MMDeviceEnumeratorClassId = new("BCDE0395-E52F-467C-8E3D-C4579291692E");
@@ -159,23 +160,33 @@ public static partial class DefaultAudioEndpoints
     [SupportedOSPlatform("windows")]
     private static DefaultAudioEndpointInventory Read()
     {
-        var endpoints = new List<DefaultAudioEndpoint>(6);
         try
         {
-            Marshal.ThrowExceptionForHR(CoCreateInstance(in MMDeviceEnumeratorClassId, IntPtr.Zero, ClsCtxAll,
+            ThrowIfFailed(CoCreateInstance(in MMDeviceEnumeratorClassId, IntPtr.Zero, ClsCtxAll,
                 in MMDeviceEnumeratorInterfaceId, out IntPtr enumeratorPointer));
             IMMDeviceEnumerator enumerator;
             try { enumerator = (IMMDeviceEnumerator)ComWrappers.GetOrCreateObjectForComInstance(enumeratorPointer, CreateObjectFlags.UniqueInstance); }
             finally { Marshal.Release(enumeratorPointer); }
-            try
-            {
-                foreach (AudioEndpointRole role in Enum.GetValues<AudioEndpointRole>())
-                {
-                    endpoints.Add(ReadEndpoint(enumerator, DataFlow.Render, AudioEndpointDirection.Output, role));
-                    endpoints.Add(ReadEndpoint(enumerator, DataFlow.Capture, AudioEndpointDirection.Input, role));
-                }
-            }
+            try { return Read(enumerator); }
             finally { ReleaseCom(enumerator); }
+        }
+        catch (Exception error) when (error is COMException or InvalidCastException or ArgumentException)
+        {
+            return new([], false, error.Message);
+        }
+    }
+
+    [SupportedOSPlatform("windows")]
+    internal static DefaultAudioEndpointInventory Read(IMMDeviceEnumerator enumerator)
+    {
+        var endpoints = new List<DefaultAudioEndpoint>(6);
+        try
+        {
+            foreach (AudioEndpointRole role in Enum.GetValues<AudioEndpointRole>())
+            {
+                if (ReadEndpoint(enumerator, DataFlow.Render, AudioEndpointDirection.Output, role) is { } output) endpoints.Add(output);
+                if (ReadEndpoint(enumerator, DataFlow.Capture, AudioEndpointDirection.Input, role) is { } input) endpoints.Add(input);
+            }
             return new(endpoints.AsReadOnly(), true);
         }
         catch (Exception error) when (error is COMException or InvalidCastException or ArgumentException)
@@ -185,19 +196,23 @@ public static partial class DefaultAudioEndpoints
     }
 
     [SupportedOSPlatform("windows")]
-    private static DefaultAudioEndpoint ReadEndpoint(IMMDeviceEnumerator enumerator, DataFlow flow, AudioEndpointDirection direction, AudioEndpointRole role)
+    private static DefaultAudioEndpoint? ReadEndpoint(IMMDeviceEnumerator enumerator, DataFlow flow, AudioEndpointDirection direction, AudioEndpointRole role)
     {
-        Marshal.ThrowExceptionForHR(enumerator.GetDefaultAudioEndpoint(flow, (NativeRole)role, out IMMDevice device));
+        // Null means Windows has no default device for this role. Describe reports the role as missing.
+        int found = enumerator.GetDefaultAudioEndpoint(flow, (NativeRole)role, out IMMDevice? device);
+        if (found == NotFound) return null;
+        ThrowIfFailed(found);
+        if (device is null) return null;
         try
         {
-            Marshal.ThrowExceptionForHR(device.GetId(out string id));
-            Marshal.ThrowExceptionForHR(device.GetState(out uint state));
+            ThrowIfFailed(device.GetId(out string id));
+            ThrowIfFailed(device.GetState(out uint state));
             string? name = null;
             AudioEndpointFormFactor? formFactor = null;
             bool? systemEffectsEnabled = null;
             bool? eventDrivenModeSupported = null;
             string? propertyError = null;
-            if (device.OpenPropertyStore(ReadPropertyStore, out IPropertyStore store) >= 0)
+            if (device.OpenPropertyStore(ReadPropertyStore, out IPropertyStore? store) >= 0 && store is not null)
             {
                 try
                 {
@@ -270,6 +285,13 @@ public static partial class DefaultAudioEndpoints
         finally { ReleaseCom(device); }
     }
 
+    // Marshal.ThrowExceptionForHR turns some results into other exceptions, such as a NullReferenceException for
+    // E_POINTER. Every failed audio call has to arrive as the one kind the readers here handle.
+    private static void ThrowIfFailed(int result)
+    {
+        if (result < 0) throw new COMException(Marshal.GetExceptionForHR(result)?.Message, result);
+    }
+
     private static void ReleaseCom(object comObject)
     {
         if (comObject is ComObject wrapper) wrapper.FinalRelease();
@@ -297,13 +319,14 @@ public static partial class DefaultAudioEndpoints
     private static AudioClientFormatResult ReadAudioClientFormat(IMMDevice device)
     {
         Guid interfaceId = AudioClientId;
-        Marshal.ThrowExceptionForHR(device.Activate(ref interfaceId, AllServerContexts, IntPtr.Zero, out IntPtr instance));
+        ThrowIfFailed(device.Activate(ref interfaceId, AllServerContexts, IntPtr.Zero, out IntPtr instance));
         try
         {
             var client = (IAudioClient)ComWrappers.GetOrCreateObjectForComInstance(instance, CreateObjectFlags.UniqueInstance);
             try
             {
-                Marshal.ThrowExceptionForHR(client.GetMixFormat(out IntPtr formatPointer));
+                ThrowIfFailed(client.GetMixFormat(out IntPtr formatPointer));
+                if (formatPointer == IntPtr.Zero) throw new InvalidDataException("Windows returned no shared audio format.");
                 try
                 {
                     WaveFormat format = Marshal.PtrToStructure<WaveFormat>(formatPointer);
@@ -337,16 +360,16 @@ public static partial class DefaultAudioEndpoints
     private static AudioEndpointVolumeResult ReadEndpointVolume(IMMDevice device)
     {
         Guid interfaceId = AudioEndpointVolumeId;
-        Marshal.ThrowExceptionForHR(device.Activate(ref interfaceId, AllServerContexts, IntPtr.Zero, out IntPtr instance));
+        ThrowIfFailed(device.Activate(ref interfaceId, AllServerContexts, IntPtr.Zero, out IntPtr instance));
         try
         {
             var volume = (IAudioEndpointVolume)ComWrappers.GetOrCreateObjectForComInstance(instance, CreateObjectFlags.UniqueInstance);
             try
             {
-                Marshal.ThrowExceptionForHR(volume.GetMasterVolumeLevelScalar(out float scalar));
+                ThrowIfFailed(volume.GetMasterVolumeLevelScalar(out float scalar));
                 if (!float.IsFinite(scalar) || scalar is < 0 or > 1)
                     throw new InvalidDataException("Windows returned an invalid normalized endpoint volume.");
-                Marshal.ThrowExceptionForHR(volume.GetMute(out int muted));
+                ThrowIfFailed(volume.GetMute(out int muted));
                 if (muted is not 0 and not 1)
                     throw new InvalidDataException("Windows returned an invalid endpoint mute state.");
                 return new(scalar, muted == 1);
