@@ -7,12 +7,13 @@ public sealed record UpdateHistoryEntry(string Id, int Revision, string Title, D
 
 public static class UpdateHistoryDiagnostics
 {
+    // Windows Update's dates are in UTC already but don't say so, and ToUniversalTime would take them for local time.
     public static RepairStep Step() => new(PrintRecovery.Tool,
         ["-NoLogo", "-NoProfile", "-NonInteractive", "-Command",
         "$ErrorActionPreference='Stop'; $session=New-Object -ComObject Microsoft.Update.Session; $session.ClientApplicationID='KillerBench'; " +
         "$searcher=$session.CreateUpdateSearcher(); $total=$searcher.GetTotalHistoryCount(); $entries=@(); " +
         "if($total -gt 0){$history=$searcher.QueryHistory(0,[Math]::Min(100,$total)); for($i=0;$i -lt $history.Count;$i++){ $entry=$history.Item($i); " +
-        "$entries+=[pscustomobject]@{id=$entry.UpdateIdentity.UpdateID;revision=$entry.UpdateIdentity.RevisionNumber;title=$entry.Title;date=$entry.Date.ToUniversalTime().ToString('o');operation=[int]$entry.Operation;result=[int]$entry.ResultCode;hresult=[int]$entry.HResult} }}; " +
+        "$entries+=[pscustomobject]@{id=$entry.UpdateIdentity.UpdateID;revision=$entry.UpdateIdentity.RevisionNumber;title=$entry.Title;date=[DateTime]::SpecifyKind($entry.Date,[DateTimeKind]::Utc).ToString('o');operation=[int]$entry.Operation;result=[int]$entry.ResultCode;hresult=[int]$entry.HResult} }}; " +
         "[pscustomobject]@{total=$total;entries=$entries} | ConvertTo-Json -Depth 4 -Compress"], true);
 
     public static async Task<WorkflowCheck> CheckAsync(CancellationToken token = default)

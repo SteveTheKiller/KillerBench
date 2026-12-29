@@ -35,6 +35,11 @@ internal static class Program
             finally { try { Directory.Delete(ownershipScratch, true); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
             return 0;
         }
+        if (args is ["--only", "update-history"])
+        {
+            UpdateHistoryChecks.Run();
+            return 0;
+        }
         if (args is ["--only", "storage-dispatch"])
         {
             StorageDispatchChecks.RunAsync().GetAwaiter().GetResult();

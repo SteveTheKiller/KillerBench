@@ -13,6 +13,19 @@ internal static class UpdateHistoryChecks
         var step = UpdateHistoryDiagnostics.Step();
         Require(step.Verification && step.Arguments[^1].Contains("QueryHistory(0", StringComparison.Ordinal) && step.Arguments[^1].Contains("Min(100", StringComparison.Ordinal),
             "Update history uses a bounded read-only newest-first query");
+
+        // Windows Update gives its dates in UTC without saying so. The real script reads a stand-in for it here. On a computer
+        // whose clock runs on UTC, a second conversion would change nothing and this can't fail.
+        const string windowsUpdate =
+            "function New-Object { $entry=[pscustomobject]@{UpdateIdentity=[pscustomobject]@{UpdateID='" + id + "';RevisionNumber=7};Title='Fixture update';" +
+            "Date=[datetime]::new(2026,9,14,11,50,0);Operation=1;ResultCode=2;HResult=0}; " +
+            "$history=[pscustomobject]@{Count=1;Entry=$entry} | Add-Member -PassThru ScriptMethod Item { $this.Entry }; " +
+            "$searcher=[pscustomobject]@{History=$history} | Add-Member -PassThru ScriptMethod GetTotalHistoryCount { 1 } | Add-Member -PassThru ScriptMethod QueryHistory { $this.History }; " +
+            "[pscustomobject]@{ClientApplicationID='';Searcher=$searcher} | Add-Member -PassThru ScriptMethod CreateUpdateSearcher { $this.Searcher } }; ";
+        var read = BoundedTool.RunAsync(step with { Arguments = [.. step.Arguments[..^1], windowsUpdate + step.Arguments[^1]] }, TimeSpan.FromSeconds(30)).GetAwaiter().GetResult();
+        var tenMinutesAgo = UpdateHistoryDiagnostics.Interpret(read, now);
+        Require(tenMinutesAgo.State == CheckState.Information && tenMinutesAgo.Detail.Contains("2026-09-14T11:50:00.0000000+00:00", StringComparison.Ordinal),
+            "An update from ten minutes ago keeps its time and doesn't land in the future: " + read.Output + read.Error);
         var success = UpdateHistoryDiagnostics.Interpret(Evidence("[" + Entry(2) + "]"), now);
         Require(success is { State: CheckState.Information, Repair: null, Evidence: not null } && success.Detail.Contains("Succeeded") && success.Detail.Contains("0x00000000"),
             "Recent successful history remains informational with exact identity and HRESULT");
