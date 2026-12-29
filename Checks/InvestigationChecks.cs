@@ -38,6 +38,27 @@ internal static partial class InvestigationChecks
             applicationEvidence with { Output = "broken" }, applicationEvidence with { Output = applicationEvidence.Output.Replace("<Level>2", "<Level>4") },
             applicationEvidence with { Output = "<Events>" + string.Concat(Enumerable.Repeat(installerEvent, 201)) + "</Events>" } })
             Check(ApplicationEvents.Interpret(invalidApplication).State == CheckState.Unknown, "Application history incomplete or unexpected evidence remains unknown");
+        // The event log can answer with more than KillerBench reads. The cut falls in the middle of an event, and the newest ones stand in front of it.
+        string Hour(int hour) => applicationEvidence.Output["<Events>".Length..^"</Events>".Length].Replace("T12:", $"T{hour}:").Replace("<EventRecordID>42", "<EventRecordID>" + hour);
+        var cutApplications = applicationEvidence with { Truncated = true, Output = "<Events>" + Hour(20) + Hour(19) + Hour(18) + Hour(17)[..^40] };
+        var newestApplications = ApplicationEvents.Interpret(cutApplications);
+        Check(newestApplications.State == CheckState.Unknown && newestApplications.Repair is null && newestApplications.Evidence == cutApplications &&
+            newestApplications.Detail.Contains("The newest 3 ") && newestApplications.Detail.Contains("Example application | Event 11708 | 3 records") &&
+            newestApplications.Detail.Contains("record 20") && !newestApplications.Detail.Contains("record 17") && !newestApplications.Detail.Contains("malformed"),
+            "A cut application history still shows its newest whole records and stays incomplete: " + newestApplications.Detail);
+        Check(newestApplications.Detail.Contains("Older records were left out: everything before 2026-09-12T18:00:00Z"),
+            "A cut application history says which records were left out: " + newestApplications.Detail);
+        var manyApplications = ApplicationEvents.Interpret(applicationEvidence with { Output = "<Events>" + string.Concat(Enumerable.Repeat(Hour(20), 200)) + Hour(17) + "</Events>" });
+        Check(manyApplications.State == CheckState.Unknown && manyApplications.Detail.Contains("The newest 200 ") &&
+            manyApplications.Detail.Contains("Older records were left out: everything before 2026-09-12T20:00:00Z"),
+            "More than 200 application records say which ones were left out: " + manyApplications.Detail);
+        foreach (var unusable in new[] { cutApplications with { Output = "<Events>" + Hour(20)[..^40] }, cutApplications with { ExitCode = 5 },
+            cutApplications with { TimedOut = true }, cutApplications with { Error = "Fixture collection error" } })
+        {
+            var nothing = ApplicationEvents.Interpret(unusable);
+            Check(nothing.State == CheckState.Unknown && nothing.Evidence == unusable && !nothing.Detail.Contains("newest"),
+                "A cut answer without a whole record, or from a failed command, shows no records");
+        }
         Check(ApplicationEvents.Interpret(applicationEvidence with { Output = "<Events/>" }).State == CheckState.Information &&
             !Workflows.SupportsRepair(WorkflowKind.Applications) && Workflows.Scopes(WorkflowKind.Applications).Length == 0,
             "Application history is informational even when empty and has no repair actions");

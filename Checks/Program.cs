@@ -277,6 +277,17 @@ internal static class Program
             // The default audio devices, including roles that have none.
             if (args is ["--only", "audio-endpoints"]) { DefaultAudioEndpointChecks.Run(); return 0; }
             if (args is ["--only", "reliability-history"]) { ReliabilityHistoryChecks.Run(); ReliabilityOperationalCorrelationChecks.Run(); return 0; }
+            // The errors that Windows recorded for apps, and every conclusion that reads them.
+            if (args is ["--only", "application-events"])
+            {
+                InvestigationChecks.Run();
+                ServiceEventChecks.Run();
+                ApplicationStabilityCorrelationChecks.Run();
+                ApplicationDeploymentOperationalCorrelationChecks.Run();
+                InstalledApplicationOperationalCorrelationChecks.Run();
+                ReliabilityOperationalCorrelationChecks.Run();
+                return 0;
+            }
             if (args is ["--only", "service-triggers"]) { ServiceTriggerChecks.RunAsync().GetAwaiter().GetResult(); return 0; }
             // The list of installed services, and every check that reads it.
             if (args is ["--only", "service-startup-config"])
