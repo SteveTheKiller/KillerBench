@@ -33,6 +33,17 @@ internal static class ServicePathQuotingChecks
         }) Require(invalid.State == CheckState.Unknown && invalid.Repair is null,
             "Malformed, duplicate, excessive or failed service path quoting evidence remains unknown");
         Require(!attention.Detail.Contains("C:\\", StringComparison.OrdinalIgnoreCase), "Service path quoting summary excludes full paths");
+        // Windows doesn't tell an ordinary account the path of a few of its own services, such as LSM. The registry does.
+        const string services = "function Get-CimInstance{foreach($name in 'LSM','KillerBenchNoSuchService'){[pscustomobject]@{Name=$name;DisplayName=$name;ServiceType='Unknown';PathName=$null}}};";
+        var closed = ServicePathQuotingDiagnostics.ReadAsync(services).GetAwaiter().GetResult();
+        using (var read = System.Text.Json.JsonDocument.Parse(closed.Output))
+        {
+            var rows = read.RootElement.GetProperty("services").EnumerateArray().ToDictionary(row => row.GetProperty("name").GetString() ?? "");
+            Require(rows["LSM"].GetProperty("status").GetString() == "NoSpaces" && rows["LSM"].GetProperty("binaryFile").GetString() == "svchost.exe",
+                "A service whose path Windows keeps to itself is read from the registry: " + closed.Output);
+            Require(rows["KillerBenchNoSuchService"].GetProperty("status").GetString() == "Unsupported" &&
+                ServicePathQuotingDiagnostics.Interpret(closed).State == CheckState.Unknown, "A service without a path anywhere still leaves the check incomplete");
+        }
         Console.WriteLine("PASS: bounded service executable path quoting, driver exclusion, path privacy and review-only findings; no service changes.");
     }
 

@@ -13,12 +13,18 @@ public static class ServicePathQuotingDiagnostics
     ], StringComparer.Ordinal);
     private const string Scope = " Full executable paths, command arguments, service accounts and process IDs are excluded. Driver registrations are outside this check. Quoting evidence does not establish binary trust, compatibility or service function. No service, executable, driver, startup setting, account, permission or registry value changed.";
 
-    public static async Task<WorkflowCheck> CheckAsync(CancellationToken token = default)
+    public static async Task<WorkflowCheck> CheckAsync(CancellationToken token = default) =>
+        Interpret(await ReadAsync("", token).ConfigureAwait(false));
+
+    /// <summary>Checks only name something in <paramref name="before"/>: PowerShell that stands in for the services Windows lists.</summary>
+    internal static async Task<ToolResult> ReadAsync(string before, CancellationToken token = default)
     {
         const string script = "$ErrorActionPreference='Stop';$ProgressPreference='SilentlyContinue';" +
             "$source=@(Get-CimInstance Win32_Service -ErrorAction Stop|Sort-Object Name|Select-Object -First 1025);$rows=[Collections.Generic.List[object]]::new();" +
             "foreach($service in $source){try{$type=[string]$service.ServiceType;if($type -match 'Driver'){$rows.Add([pscustomobject]@{name=[string]$service.Name;displayName=[string]$service.DisplayName;serviceType=$type;binaryFile=$null;status='NotApplicable';complete=$true;issue=$null});continue};" +
-            "$raw=[string]$service.PathName;if([string]::IsNullOrWhiteSpace($raw)){$rows.Add([pscustomobject]@{name=[string]$service.Name;displayName=[string]$service.DisplayName;serviceType=$type;binaryFile=$null;status='Unsupported';complete=$true;issue=$null});continue};" +
+            // Windows keeps the path of a few of its own services from an ordinary account. The registry has it.
+            "$raw=[string]$service.PathName;if([string]::IsNullOrWhiteSpace($raw)){try{$raw=[string][Microsoft.Win32.Registry]::GetValue('HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\'+$service.Name,'ImagePath',$null)}catch{}};" +
+            "if([string]::IsNullOrWhiteSpace($raw)){$rows.Add([pscustomobject]@{name=[string]$service.Name;displayName=[string]$service.DisplayName;serviceType=$type;binaryFile=$null;status='Unsupported';complete=$true;issue=$null});continue};" +
             "$text=[Environment]::ExpandEnvironmentVariables($raw.Trim());if($text.StartsWith('\\??\\')){$text=$text.Substring(4)};if($text.StartsWith('\\SystemRoot\\',[StringComparison]::OrdinalIgnoreCase)){$text=Join-Path $env:SystemRoot $text.Substring(12)}elseif($text.StartsWith('System32\\',[StringComparison]::OrdinalIgnoreCase)){$text=Join-Path $env:SystemRoot $text};" +
             "$quoted=$text.StartsWith([string][char]34);$match=if($quoted){[regex]::Match($text,'^\"([^\"]+)\"')}else{[regex]::Match($text,'^(.+?\\.exe)(?=\\s|$)',[Text.RegularExpressions.RegexOptions]::IgnoreCase)};" +
             "if(-not $match.Success){$rows.Add([pscustomobject]@{name=[string]$service.Name;displayName=[string]$service.DisplayName;serviceType=$type;binaryFile=$null;status='Unsupported';complete=$true;issue=$null});continue};" +
@@ -27,10 +33,10 @@ public static class ServicePathQuotingDiagnostics
             "catch{$rows.Add([pscustomobject]@{name=[string]$service.Name;displayName='';serviceType='';binaryFile=$null;status='Unavailable';complete=$false;issue=$_.Exception.GetType().Name})}};" +
             "[pscustomobject]@{complete=($source.Count-le 1024);services=$rows}|ConvertTo-Json -Depth 4 -Compress";
         var evidence = await BoundedTool.RunAsync(new(PrintRecovery.Tool,
-            ["-NoLogo", "-NoProfile", "-NonInteractive", "-Command", script], true),
+            ["-NoLogo", "-NoProfile", "-NonInteractive", "-Command", before + script], true),
             TimeSpan.FromSeconds(30), token: token).ConfigureAwait(false);
         token.ThrowIfCancellationRequested();
-        return Interpret(evidence);
+        return evidence;
     }
 
     public static WorkflowCheck Interpret(ToolResult evidence)
