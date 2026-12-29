@@ -29,8 +29,8 @@ internal static class KnowledgeCommands
             macVendor ? "Usage: mac-vendor [PACK_PATH] MAC_ADDRESS" :
             pciVendor ? "Usage: pci-vendor [PACK_PATH] PCI_HARDWARE_ID" :
             usbVendor ? "Usage: usb-vendor [PACK_PATH] USB_HARDWARE_ID" :
-            uefiVendor ? "Usage: uefi-vendor PACK_PATH PNP|ACPI VENDOR_ID" :
-            bluetoothCompany ? "Usage: bluetooth-company PACK_PATH DECIMAL_OR_0xHEX_ID" :
+            uefiVendor ? "Usage: uefi-vendor [PACK_PATH] PNP|ACPI VENDOR_ID" :
+            bluetoothCompany ? "Usage: bluetooth-company [PACK_PATH] DECIMAL_OR_0xHEX_ID" :
             info ? "Usage: knowledge-info [PACK_PATH]" :
             args[0] == "knowledge-log" ? "Usage: knowledge-log PACK_PATH CONTEXT LOG_PATH" :
             args[0] == "knowledge-search" ? "Usage: knowledge-search PACK_PATH CONTEXT TEXT" : "Usage: knowledge PACK_PATH CONTEXT CODE"); return 2; }

@@ -9,7 +9,7 @@
 
 ### Added
 
-- The command line on Windows and Linux names the maker of a network adapter, a PCI card or a USB device from lists that come with KillerBench. A data file of your own still works.
+- The command line on Windows and Linux names the maker of a network adapter, a PCI card, a USB or Bluetooth device, a screen or a board from lists that come with KillerBench. A data file of your own still works.
 - On Windows, the code box on the pages under Devices does the same for a hardware ID or a MAC address.
 
 ## [2.0.0] - 2026-12-28

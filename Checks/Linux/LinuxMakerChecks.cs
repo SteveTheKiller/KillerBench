@@ -41,8 +41,8 @@ internal static class LinuxMakerChecks
             await Says(0, ["usb-vendor", "046d:c52b"], "Logitech", "usb-ids.gowdy.us");
             await Says(3, ["mac-vendor", pack, "00:00:01:22:33:44"], "No matching");
             await Says(0, ["knowledge-info"], "PCI", "USB", "MAC", "Martin Mare", "Redistributions in binary form");
-            await Fails(1, "bluetooth-company", "6");
-            await Fails(1, "uefi-vendor", "acpi", "EXMP");
+            await Says(0, ["bluetooth-company", "6"], "Microsoft", "bluetooth-numbers-database");
+            await Says(0, ["uefi-vendor", "pnp", "DEL"], "Dell Inc.", "systemd");
 
             await Fails(2, "mac-vendor");
             await Fails(1, "mac-vendor", pack);

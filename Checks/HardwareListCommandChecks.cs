@@ -12,8 +12,10 @@ internal static class HardwareListCommandChecks
         await Says(0, "Logitech, Inc.", "usb-vendor", @"USB\VID_046D&PID_C52B");
         await Says(3, "No matching PCI vendor", "pci-vendor", @"PCI\VEN_0009&DEV_0001");
         await Says(0, "Redistributions in binary form", "knowledge-info");
-        await Fails(1, "has no list of Bluetooth companies", "bluetooth-company", "6");
-        await Fails(1, "has no list of UEFI vendors", "uefi-vendor", "acpi", "EXMP");
+        await Says(0, "Microsoft", "bluetooth-company", "6");
+        await Fails(2, "Usage: bluetooth-company [PACK_PATH] DECIMAL_OR_0xHEX_ID", "bluetooth-company");
+        await Says(0, "Intel Corporation", "uefi-vendor", "acpi", "INTC");
+        await Fails(2, "Usage: uefi-vendor [PACK_PATH] PNP|ACPI VENDOR_ID", "uefi-vendor", "acpi");
         await Fails(2, "Usage: mac-vendor [PACK_PATH] MAC_ADDRESS", "mac-vendor");
 
         // A pack that is named is the only one asked, also when it doesn't know the number.

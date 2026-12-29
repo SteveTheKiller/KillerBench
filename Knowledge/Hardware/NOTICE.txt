@@ -18,6 +18,20 @@ Copyright (c) the Wireshark contributors
 GNU General Public License, version 2 or later. KillerBench uses it under version 3, which is in LICENSE.txt.
 Wireshark builds it from the public listings of the IEEE Registration Authority.
 
+uefi-vendors.hwdb, 20-acpi-vendor.hwdb from the hardware database of systemd
+https://github.com/systemd/systemd
+Copyright (c) the systemd contributors
+GNU Lesser General Public License, version 2.1 or later. KillerBench uses it under version 3 of the GNU General Public
+License, as section 3 of that license allows. The text is in LICENSE.txt.
+systemd builds it from the PNP and ACPI ID registries of the UEFI Forum.
+Changed for KillerBench: a line with the date was added, and long dashes became hyphens.
+
+bluetooth-companies.txt, company_ids.json from the bluetooth-numbers-database
+https://github.com/nordicsemi/bluetooth-numbers-database
+Copyright (c) 2019 - 2020, Nordic Semiconductor ASA. All rights reserved.
+The 3-clause BSD License below.
+Changed for KillerBench: written as text, with long dashes as hyphens.
+
 The 3-clause BSD License
 
 Redistribution and use in source and binary forms, with or without

@@ -5,7 +5,7 @@ using System.Text;
 namespace KillerBench.Engine.Knowledge;
 
 /// <summary>A list of device makers that comes with KillerBench.</summary>
-public enum HardwareList { Pci, Usb, Mac }
+public enum HardwareList { Pci, Usb, Mac, Uefi, Bluetooth }
 
 /// <summary>What the lists know about a number: who made the device and what it is called, or null for what they don't know.</summary>
 public sealed record HardwareAnswer(string Number, string? Maker, string? Device, string Detail, string SourceUrl, DateOnly? ListDate);
@@ -23,17 +23,19 @@ public static class HardwareLists
         HardwareList.Pci => new("pci.ids", "pci-hardware-vendors", "PCI", "https://pci-ids.ucw.cz/", "BSD-3-Clause, copyright Martin Mares and Albert Pool", "VEN_", "&DEV_", "device"),
         HardwareList.Usb => new("usb.ids", "usb-hardware-vendors", "USB", "https://usb-ids.gowdy.us/", "BSD-3-Clause, copyright Stephen J. Gowdy", "VID_", "&PID_", "product"),
         HardwareList.Mac => new("mac-vendors.txt", "ieee-mac-vendors", "MAC", "https://www.wireshark.org/download/automated/data/manuf", "GPL-2.0-or-later, from the Wireshark manufacturer database", "", "", ""),
+        HardwareList.Uefi => new("uefi-vendors.hwdb", "uefi-pnp-acpi-vendors", "UEFI", "https://github.com/systemd/systemd/blob/main/hwdb.d/20-acpi-vendor.hwdb", "LGPL-2.1-or-later, from the systemd hardware database", "", "", ""),
+        HardwareList.Bluetooth => new("bluetooth-companies.txt", "bluetooth-company-identifiers", "Bluetooth", "https://github.com/nordicsemi/bluetooth-numbers-database", "BSD-3-Clause, copyright Nordic Semiconductor ASA", "", "", ""),
         _ => throw new ArgumentOutOfRangeException(nameof(list))
     };
 
-    /// <summary>The list a lookup command reads when no pack is named. The two others have none, and say so.</summary>
+    /// <summary>The list a lookup command reads when no pack is named.</summary>
     public static KnowledgeCatalog ForCommand(string command, CancellationToken token = default) => command switch
     {
         "pci-vendor" => Load(HardwareList.Pci, token),
         "usb-vendor" => Load(HardwareList.Usb, token),
         "mac-vendor" => Load(HardwareList.Mac, token),
-        "bluetooth-company" => throw new InvalidDataException("This version of KillerBench has no list of Bluetooth companies. Name a data file with one."),
-        "uefi-vendor" => throw new InvalidDataException("This version of KillerBench has no list of UEFI vendors. Name a data file with one."),
+        "bluetooth-company" => Load(HardwareList.Bluetooth, token),
+        "uefi-vendor" => Load(HardwareList.Uefi, token),
         _ => throw new ArgumentOutOfRangeException(nameof(command))
     };
 
@@ -126,6 +128,8 @@ public static class HardwareLists
             token.ThrowIfCancellationRequested();
             if (raw.Length == 0 || raw[0] == '#') continue;
             if (list == HardwareList.Mac) { Block(raw); continue; }
+            if (list == HardwareList.Uefi) { Record(raw); continue; }
+            if (list == HardwareList.Bluetooth) { Company(raw); continue; }
             // Behind the makers come the classes of devices, and two tabs stand before a part of a device.
             if (raw.StartsWith("C ", StringComparison.Ordinal)) break;
             if (raw.StartsWith("\t\t", StringComparison.Ordinal)) continue;
@@ -167,6 +171,34 @@ public static class HardwareLists
             string title = raw[(tab + 1)..].Trim();
             if (!ValidTitle(title)) throw Wrong("contains an invalid code or title");
             Add("mac-vendor", raw[..tab].ToUpperInvariant(), title, "MAC address block from the Wireshark manufacturer database.", "MAC address blocks");
+        }
+
+        // "0x0006", a tab and the company.
+        void Company(string raw)
+        {
+            if (raw.Length < 8 || !raw.StartsWith("0x", StringComparison.Ordinal) || raw[6] != '\t' || !raw[2..6].All(Uri.IsHexDigit)) throw Wrong("contains an unsupported record");
+            string title = raw[7..].Trim();
+            if (!ValidTitle(title)) throw Wrong("contains an invalid code or title");
+            Add("bluetooth-company", "0x" + raw[2..6].ToUpperInvariant(), title, "Bluetooth company identifier from the bluetooth-numbers-database.", "Bluetooth company identifiers");
+        }
+
+        // Two lines: "acpi:DEL*:", and under it " ID_VENDOR_FROM_DATABASE=Dell Inc."
+        void Record(string raw)
+        {
+            const string Head = "acpi:", Name = " ID_VENDOR_FROM_DATABASE=";
+            // A few records leave out the last colon.
+            string id = raw.TrimEnd(':');
+            if (id.StartsWith(Head, StringComparison.Ordinal) && id.EndsWith('*')) { vendorCode = id[Head.Length..^1]; return; }
+            if (vendorCode is null || !raw.StartsWith(Name, StringComparison.Ordinal)) throw Wrong("contains an unsupported record");
+            string title = raw[Name.Length..].Trim();
+            if (!ValidTitle(title)) throw Wrong("contains an invalid code or title");
+            string code = vendorCode;
+            // Three letters are a PNP ID, and four letters or digits an ACPI ID. Everything else is a pattern of systemd's own.
+            string context = code.Length == 3 && code.All(char.IsAsciiLetterUpper) ? "pnp-vendor" : code.Length == 4 && code.All(letter => char.IsAsciiLetterUpper(letter) || char.IsAsciiDigit(letter)) ? "acpi-vendor" : "";
+            if (context.Length == 0) return;
+            // The later name of the same ID counts, as in systemd.
+            if (keys.Remove(context + "\0" + code)) entries.RemoveAll(entry => entry.Context == context && entry.Code == code);
+            Add(context, code, title, "UEFI vendor ID from the systemd hardware database.", context == "pnp-vendor" ? "PNP vendor IDs" : "ACPI vendor IDs");
         }
 
         void Add(string context, string code, string title, string explanation, string appliesTo)

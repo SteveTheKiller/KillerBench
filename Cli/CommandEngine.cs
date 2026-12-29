@@ -335,8 +335,9 @@ public static class CommandEngine
             Console.WriteLine("killerbench driver-reference PACK_PATH HARDWARE_ID x86|x64|arm64 client|server BUILD (reference candidates only)");
             Console.WriteLine("killerbench mac-vendor [PACK_PATH] MAC_ADDRESS (longest-prefix lookup in the built-in list or your own pack; no network request)");
             Console.WriteLine("killerbench pci-vendor [PACK_PATH] PCI_HARDWARE_ID (exact lookup in the built-in list or your own pack; no network request or driver selection)");
-            Console.WriteLine("killerbench usb-vendor [PACK_PATH] USB_HARDWARE_ID (exact lookup in the built-in list or your own pack; no network request or driver selection)");            Console.WriteLine("killerbench uefi-vendor PACK_PATH PNP|ACPI VENDOR_ID (exact local UEFI registry lookup; no network request or driver selection)");
-            Console.WriteLine("killerbench bluetooth-company PACK_PATH DECIMAL_OR_0xHEX_ID (exact local Bluetooth SIG assignment lookup; no network request)");
+            Console.WriteLine("killerbench usb-vendor [PACK_PATH] USB_HARDWARE_ID (exact lookup in the built-in list or your own pack; no network request or driver selection)");
+            Console.WriteLine("killerbench uefi-vendor [PACK_PATH] PNP|ACPI VENDOR_ID (exact lookup in the built-in list or your own pack; no network request or driver selection)");
+            Console.WriteLine("killerbench bluetooth-company [PACK_PATH] DECIMAL_OR_0xHEX_ID (exact lookup in the built-in list or your own pack; no network request)");
             Console.WriteLine("killerbench win32-code DECIMAL_OR_0xHEX (offline installed-Windows message lookup)");
             Console.WriteLine("killerbench device-code DECIMAL_OR_0xHEX (offline Device Manager problem-code reference)");
             Console.WriteLine("killerbench recipes [WORKFLOW] (list installed definitions or workflow-specific dependencies and limits; no execution)");

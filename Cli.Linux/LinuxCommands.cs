@@ -33,8 +33,8 @@ internal static class LinuxCommands
           killerbench-cli mac-vendor [FILE] 00:11:22:33:44:55   a network adapter
           killerbench-cli pci-vendor [FILE] 8086:1533           a card, as lspci -nn shows it
           killerbench-cli usb-vendor [FILE] 046d:c52b           a USB device, as lsusb shows it
-          killerbench-cli uefi-vendor FILE PNP|ACPI ID          a screen or a board
-          killerbench-cli bluetooth-company FILE NUMBER         a Bluetooth device
+          killerbench-cli uefi-vendor [FILE] PNP|ACPI ID        a screen or a board
+          killerbench-cli bluetooth-company [FILE] NUMBER       a Bluetooth device
           killerbench-cli knowledge-info                        the lists that come with it, and their licenses
 
         FILE is a data file of your own. It is asked instead of the list that comes with KillerBench.

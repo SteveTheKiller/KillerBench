@@ -27,6 +27,14 @@ internal static class HardwareListChecks
         var adapters = Read(HardwareList.Mac, "# Date: 2026-12-22\r\n001122\tExample Networks\r\n001122334\tExample Small Networks\r\n");
         LinuxSample.Require(MacVendorLookup.Find(adapters, "00:11:22:33:44:55").Match?.Title == "Example Small Networks" && MacVendorLookup.Find(adapters, "00:11:22:99:44:55").Match?.Title == "Example Networks", "An address has its maker.");
 
+        var radios = Read(HardwareList.Bluetooth, "# Date: 2026-11-13\n0x0006\tExample Radio\n0xFFFF\tExample Test ID\n");
+        LinuxSample.Require(radios.Count == 2 && BluetoothCompanyLookup.Find(radios, "6").Match?.Title == "Example Radio", "A Bluetooth company has its name.");
+
+        // Screens have three letters and boards four. A pattern is no exact ID, and when an ID comes twice, the later name counts, as in systemd.
+        var boards = Read(HardwareList.Uefi, "# Date: 2026-09-16\n\nacpi:EXM*:\n ID_VENDOR_FROM_DATABASE=Old name\n\nacpi:EXM*:\n ID_VENDOR_FROM_DATABASE=Example Screens\n\nacpi:EXMP*\n ID_VENDOR_FROM_DATABASE=Example Boards\n\nacpi:AB@*:\n ID_VENDOR_FROM_DATABASE=A pattern\n");
+        LinuxSample.Require(boards.Count == 2 && UefiVendorLookup.Find(boards, UefiVendorRegistry.Pnp, "exm").Match?.Title == "Example Screens" &&
+            UefiVendorLookup.Find(boards, UefiVendorRegistry.Acpi, "EXMP").Match?.Title == "Example Boards", "Screens and boards have their makers.");
+
         foreach (var (list, wrong, why) in new[]
         {
             (HardwareList.Pci, "1234  Example Chips\n", "without a date"), (HardwareList.Pci, "# Date: 2026-02-12\n", "without an entry"),
@@ -48,7 +56,10 @@ internal static class HardwareListChecks
         LinuxSample.Require(PciHardwareLookup.Find(HardwareLists.Load(HardwareList.Pci), @"PCI\VEN_8086&DEV_1533") is { Vendor.Title: "Intel Corporation", Device: not null }, "The PCI list knows Intel.");
         LinuxSample.Require(UsbHardwareLookup.Find(HardwareLists.Load(HardwareList.Usb), @"USB\VID_046D&PID_C52B") is { Vendor.Title: "Logitech, Inc.", Product: not null }, "The USB list knows Logitech.");
         LinuxSample.Require(MacVendorLookup.Find(HardwareLists.Load(HardwareList.Mac), "00:00:01:22:33:44").Match?.Title == "Xerox Corporation", "The list for network adapters knows Xerox.");
-        foreach (var (list, atLeast) in new[] { (HardwareList.Pci, 20_000), (HardwareList.Usb, 20_000), (HardwareList.Mac, 50_000) })
+        LinuxSample.Require(UefiVendorLookup.Find(HardwareLists.Load(HardwareList.Uefi), UefiVendorRegistry.Pnp, "DEL").Match?.Title == "Dell Inc." &&
+            UefiVendorLookup.Find(HardwareLists.Load(HardwareList.Uefi), UefiVendorRegistry.Acpi, "INTC").Match?.Title == "Intel Corporation" && HardwareLists.Notices.Contains("systemd", StringComparison.Ordinal), "The UEFI list knows Dell and Intel.");
+        LinuxSample.Require(BluetoothCompanyLookup.Find(HardwareLists.Load(HardwareList.Bluetooth), "0x0006").Match?.Title == "Microsoft" && HardwareLists.Notices.Contains("Nordic Semiconductor", StringComparison.Ordinal), "The Bluetooth list knows Microsoft.");
+        foreach (var (list, atLeast) in new[] { (HardwareList.Bluetooth, 4_000),(HardwareList.Uefi, 2_500), (HardwareList.Pci, 20_000), (HardwareList.Usb, 20_000), (HardwareList.Mac, 50_000) })
             LinuxSample.Require(HardwareLists.Load(list).Count >= atLeast, "The whole " + list + " list ships.");
         LinuxSample.Require(HardwareLists.Notices.Contains("Redistributions in binary form must reproduce", StringComparison.Ordinal) && HardwareLists.Notices.Contains("Martin Mare", StringComparison.Ordinal) &&
             HardwareLists.Notices.Contains("Stephen J. Gowdy", StringComparison.Ordinal) && HardwareLists.Notices.Contains("Wireshark", StringComparison.Ordinal), "The notices of the lists come with them.");

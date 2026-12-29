@@ -8,7 +8,7 @@ KillerBench reference catalogs are independent of executable repair recipes. A m
 
 - `mac-vendor`, `pci-vendor` and `usb-vendor` read them when no pack is named. A pack that is named is the only one asked.
 - `knowledge-info` without a path shows each list with its date, source, number of entries and license.
-- There is no list of Bluetooth companies or UEFI vendors. `bluetooth-company` and `uefi-vendor` say so and need a pack.
+- `uefi-vendor` reads the makers of screens and boards from systemd's hardware database, and `bluetooth-company` the companies from the bluetooth-numbers-database, in the same way.
 - `build/refresh-hardware-lists.ps1` replaces the lists with newer files that are already on the computer.
 
 ## Current format
@@ -103,9 +103,9 @@ PCI vendor references: `killerbench-cli pci-vendor [PACK_PATH] PCI_HARDWARE_ID`.
 
 USB vendor references: `killerbench-cli usb-vendor [PACK_PATH] USB_HARDWARE_ID`. Quote the hardware ID in the shell. The Engine requires one complete `USB\VID_hhhh&PID_hhhh` identity, permits bounded suffix fields, and rejects repeated vendor or product fields. It returns exact vendor and product assignments plus pack provenance without a network request. A registry assignment does not prove the manufacturer of the complete product, establish driver compatibility or authorize a download or installation.
 
-UEFI vendor references: `killerbench-cli uefi-vendor PACK_PATH PNP|ACPI VENDOR_ID`. The Engine requires one exact three-letter PNP ID or four-character ACPI ID and keeps the two registries separate. It returns the exact assignment plus pack provenance without a network request. A registry assignment does not prove the manufacturer of the complete product, establish driver compatibility or authorize a download or installation.
+UEFI vendor references: `killerbench-cli uefi-vendor [PACK_PATH] PNP|ACPI VENDOR_ID`. The Engine requires one exact three-letter PNP ID or four-character ACPI ID and keeps the two registries separate. It returns the exact assignment plus pack provenance without a network request. A registry assignment does not prove the manufacturer of the complete product, establish driver compatibility or authorize a download or installation.
 
-Bluetooth company references: `killerbench-cli bluetooth-company PACK_PATH DECIMAL_OR_0xHEX_ID`. The Engine accepts one unsigned 16-bit decimal or `0x`-prefixed identifier and normalizes it to four hexadecimal digits. It returns the exact Bluetooth SIG assignment plus pack provenance without inspecting radio traffic or making a network request. An assignment does not prove the manufacturer of the complete product, establish driver compatibility or authorize a download or installation.
+Bluetooth company references: `killerbench-cli bluetooth-company [PACK_PATH] DECIMAL_OR_0xHEX_ID`. The Engine accepts one unsigned 16-bit decimal or `0x`-prefixed identifier and normalizes it to four hexadecimal digits. It returns the exact Bluetooth SIG assignment plus pack provenance without inspecting radio traffic or making a network request. An assignment does not prove the manufacturer of the complete product, establish driver compatibility or authorize a download or installation.
 
 In the app, expand Advanced tools, enter the product context and code, then choose Open pack and look up code. Results include pack provenance and applicability in the console. The code box on the pages under Devices also takes a PCI or USB hardware ID or a MAC address and answers from the lists that come with KillerBench.
 
