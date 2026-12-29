@@ -44,6 +44,10 @@ KillerBench is a free, open-source workbench that finds out what's wrong with a 
 **Windows 10 or 11:** get it from [killerbench.net](https://killerbench.net), the [Microsoft Store](https://apps.microsoft.com/detail/xp8916tn4b47s0), or a terminal:
 
 ```powershell
+winget install killerbench
+```
+
+```powershell
 choco install killerbench
 ```
 
