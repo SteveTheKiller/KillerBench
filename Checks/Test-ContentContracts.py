@@ -123,10 +123,12 @@ def package():
 
 
 def distribution():
-    text = (ROOT / 'README.md').read_text(encoding='utf-8')
-    assert '`KillerBench-Portable.exe`' in text, 'Portable artifact missing from distribution guidance'
-    assert '`KillerBench.exe`' in text and 'installer' in text
+    # The README stays short, so the front page says which file needs what.
+    text = (ROOT / 'bench-landing/index.html').read_text(encoding='utf-8')
+    assert '/KillerBench-Portable.exe"' in text, 'Portable artifact missing from distribution guidance'
+    assert '/KillerBench.exe"' in text and 'installer' in text
     assert '.NET 10 Runtime' in text and 'Desktop Runtime' in text, 'CLI/runtime distinction missing'
+    text = (ROOT / 'README.md').read_text(encoding='utf-8')
     source = re.search(r'\[([^\]]*)\]\(https://github\.com/SteveTheKiller/KillerBench/releases/download/v([\d.]+)/KillerBench-([\d.]+)-src\.zip\)', text)
     assert source and source[2] == source[3], 'Public source link missing or pointing at two versions'
     # The release script moves the address and not the words, so a version in the words goes stale.

@@ -272,7 +272,7 @@ internal static class LinuxHelperChecks
     }
 
     // A copy from a folder or an AppImage has no helper, on purpose: a program that a normal account can change must never start as root.
-    // So it says how to get the package. The commands are those of the README.
+    // So it says how to get the package. The commands are those of the Help page.
     private static async Task WithoutPackageAsync(string folder)
     {
         const string Repo = "https://packages.killertools.net/killertools";
