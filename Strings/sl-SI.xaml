@@ -1044,7 +1044,7 @@
   <sys:String x:Key="Str_Tray_Exit">Izhod</sys:String>
   <sys:String x:Key="Str_Knowledge_Description">Poiščite kode sistema Windows in upravitelja naprav. Brez sprememb.</sys:String>
   <sys:String x:Key="Str_Knowledge_CodeLabel">Koda napake Windows (0x80070005)</sys:String>
-  <sys:String x:Key="Str_Knowledge_DeviceLabel">Koda upravitelja naprav (43)</sys:String>
+  <sys:String x:Key="Str_Knowledge_DeviceLabel">Koda upravitelja naprav (43), ID strojne opreme ali naslov MAC</sys:String>
   <sys:String x:Key="Str_Knowledge_Run">Poišči kodo</sys:String>
   <sys:String x:Key="Str_Knowledge_PackHeader">Lokalni referenčni paket</sys:String>
   <sys:String x:Key="Str_Knowledge_PackDescription">Izbirna datoteka JSON. Zgoraj koda ali besedilo, spodaj izdelek.</sys:String>

@@ -107,7 +107,7 @@ UEFI vendor references: `killerbench-cli uefi-vendor PACK_PATH PNP|ACPI VENDOR_I
 
 Bluetooth company references: `killerbench-cli bluetooth-company PACK_PATH DECIMAL_OR_0xHEX_ID`. The Engine accepts one unsigned 16-bit decimal or `0x`-prefixed identifier and normalizes it to four hexadecimal digits. It returns the exact Bluetooth SIG assignment plus pack provenance without inspecting radio traffic or making a network request. An assignment does not prove the manufacturer of the complete product, establish driver compatibility or authorize a download or installation.
 
-In the app, expand Advanced tools, enter the product context and code, then choose Open pack and look up code. Results include pack provenance and applicability in the console. No production catalog is bundled yet.
+In the app, expand Advanced tools, enter the product context and code, then choose Open pack and look up code. Results include pack provenance and applicability in the console. The code box on the pages under Devices also takes a PCI or USB hardware ID or a MAC address and answers from the lists that come with KillerBench.
 
 ## Validation still required
 

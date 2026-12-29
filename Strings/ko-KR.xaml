@@ -590,7 +590,7 @@
   <sys:String x:Key="Str_Knowledge_Header">오류 코드 조회</sys:String>
   <sys:String x:Key="Str_Knowledge_Description">Windows 오류 또는 장치 관리자 문제 코드에 대한 설명을 찾습니다. 설정은 변경되지 않습니다.</sys:String>
   <sys:String x:Key="Str_Knowledge_CodeLabel">오류 코드 (예: 0x80070005)</sys:String>
-  <sys:String x:Key="Str_Knowledge_DeviceLabel">장치 관리자 문제 코드 (예: 43)</sys:String>
+  <sys:String x:Key="Str_Knowledge_DeviceLabel">장치 관리자 코드(43), 하드웨어 ID 또는 MAC 주소</sys:String>
   <sys:String x:Key="Str_Knowledge_Run">코드 조회</sys:String>
   <sys:String x:Key="Str_Knowledge_PackHeader">로컬 참조 팩 검색</sys:String>
   <sys:String x:Key="Str_Knowledge_PackDescription">선택 사항: 참조 팩 JSON 파일을 열어 코드나 텍스트를 검색합니다. 위에 코드나 검색어를 입력하고 아래에서 해당 제품을 선택하세요.</sys:String>

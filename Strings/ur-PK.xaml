@@ -590,7 +590,7 @@
   <sys:String x:Key="Str_Knowledge_Header">ایرر کوڈ کی تلاش</sys:String>
   <sys:String x:Key="Str_Knowledge_Description">Windows ایرر یا ڈیوائس مینیجر کے مسئلے کے کوڈ کی وضاحت تلاش کریں۔ کوئی ترتیب تبدیل نہیں ہوتی۔</sys:String>
   <sys:String x:Key="Str_Knowledge_CodeLabel">ایرر کوڈ (مثلاً 0x80070005)</sys:String>
-  <sys:String x:Key="Str_Knowledge_DeviceLabel">ڈیوائس مینیجر کا مسئلہ کوڈ (مثلاً 43)</sys:String>
+  <sys:String x:Key="Str_Knowledge_DeviceLabel">ڈیوائس مینیجر کوڈ (43)، ہارڈویئر ID یا MAC پتا</sys:String>
   <sys:String x:Key="Str_Knowledge_Run">کوڈ تلاش کریں</sys:String>
   <sys:String x:Key="Str_Knowledge_PackHeader">مقامی ریفرنس پیک میں تلاش کریں</sys:String>
   <sys:String x:Key="Str_Knowledge_PackDescription">اختیاری: اس کے کوڈز یا متن میں تلاش کے لیے ریفرنس پیک کی JSON فائل کھولیں۔ کوڈ یا تلاش کا متن اوپر اور اس کی پروڈکٹ نیچے درج کریں۔</sys:String>

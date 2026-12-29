@@ -1044,7 +1044,7 @@
   <sys:String x:Key="Str_Tray_Exit">Вийти</sys:String>
   <sys:String x:Key="Str_Knowledge_Description">Пошук кодів Windows і Диспетчера пристроїв. Нічого не змінюється.</sys:String>
   <sys:String x:Key="Str_Knowledge_CodeLabel">Код помилки Windows (0x80070005)</sys:String>
-  <sys:String x:Key="Str_Knowledge_DeviceLabel">Код Диспетчера пристроїв (43)</sys:String>
+  <sys:String x:Key="Str_Knowledge_DeviceLabel">Код Диспетчера пристроїв (43), ідентифікатор обладнання або MAC-адреса</sys:String>
   <sys:String x:Key="Str_Knowledge_Run">Знайти код</sys:String>
   <sys:String x:Key="Str_Knowledge_PackHeader">Локальний довідковий пакет</sys:String>
   <sys:String x:Key="Str_Knowledge_PackDescription">Необов’язковий файл JSON. Вище код або текст, нижче продукт.</sys:String>

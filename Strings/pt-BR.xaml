@@ -1044,7 +1044,7 @@
   <sys:String x:Key="Str_Tray_Exit">Sair</sys:String>
   <sys:String x:Key="Str_Knowledge_Description">Consulte códigos do Windows e do Gerenciador de Dispositivos. Nada é alterado.</sys:String>
   <sys:String x:Key="Str_Knowledge_CodeLabel">Código de erro do Windows (0x80070005)</sys:String>
-  <sys:String x:Key="Str_Knowledge_DeviceLabel">Código do Gerenciador de Dispositivos (43)</sys:String>
+  <sys:String x:Key="Str_Knowledge_DeviceLabel">Código do Gerenciador de Dispositivos (43), ID de hardware ou endereço MAC</sys:String>
   <sys:String x:Key="Str_Knowledge_Run">Consultar código</sys:String>
   <sys:String x:Key="Str_Knowledge_PackHeader">Pacote de referência local</sys:String>
   <sys:String x:Key="Str_Knowledge_PackDescription">JSON opcional. Digite o código ou texto acima e o produto abaixo.</sys:String>

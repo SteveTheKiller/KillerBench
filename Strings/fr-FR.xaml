@@ -1045,7 +1045,7 @@
   <sys:String x:Key="Str_Tray_Exit">Quitter</sys:String>
   <sys:String x:Key="Str_Knowledge_Description">Consultez les codes Windows et du Gestionnaire de périphériques. Aucune modification.</sys:String>
   <sys:String x:Key="Str_Knowledge_CodeLabel">Code d’erreur Windows (0x80070005)</sys:String>
-  <sys:String x:Key="Str_Knowledge_DeviceLabel">Code du Gestionnaire de périphériques (43)</sys:String>
+  <sys:String x:Key="Str_Knowledge_DeviceLabel">Code du Gestionnaire de périphériques (43), ID matériel ou adresse MAC</sys:String>
   <sys:String x:Key="Str_Knowledge_Run">Rechercher un code</sys:String>
   <sys:String x:Key="Str_Knowledge_PackHeader">Pack de référence local</sys:String>
   <sys:String x:Key="Str_Knowledge_PackDescription">Fichier JSON facultatif. Code ou texte au-dessus, produit ci-dessous.</sys:String>

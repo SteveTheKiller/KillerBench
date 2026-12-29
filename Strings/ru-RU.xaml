@@ -1045,7 +1045,7 @@
   <sys:String x:Key="Str_Tray_Exit">Выход</sys:String>
   <sys:String x:Key="Str_Knowledge_Description">Поиск кодов Windows и диспетчера устройств. Ничего не изменяется.</sys:String>
   <sys:String x:Key="Str_Knowledge_CodeLabel">Код ошибки Windows (0x80070005)</sys:String>
-  <sys:String x:Key="Str_Knowledge_DeviceLabel">Код диспетчера устройств (43)</sys:String>
+  <sys:String x:Key="Str_Knowledge_DeviceLabel">Код диспетчера устройств (43), ИД оборудования или MAC-адрес</sys:String>
   <sys:String x:Key="Str_Knowledge_Run">Найти код</sys:String>
   <sys:String x:Key="Str_Knowledge_PackHeader">Локальный справочный пакет</sys:String>
   <sys:String x:Key="Str_Knowledge_PackDescription">Необязательный файл JSON. Выше код или текст, ниже продукт.</sys:String>

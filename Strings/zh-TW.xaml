@@ -1045,7 +1045,7 @@
   <sys:String x:Key="Str_Tray_Exit">結束</sys:String>
   <sys:String x:Key="Str_Knowledge_Description">查詢 Windows 和裝置管理員代碼。不會變更任何設定。</sys:String>
   <sys:String x:Key="Str_Knowledge_CodeLabel">Windows 錯誤碼（例如 0x80070005）</sys:String>
-  <sys:String x:Key="Str_Knowledge_DeviceLabel">裝置管理員代碼（例如 43）</sys:String>
+  <sys:String x:Key="Str_Knowledge_DeviceLabel">裝置管理員代碼（43）、硬體識別碼或 MAC 位址</sys:String>
   <sys:String x:Key="Str_Knowledge_Run">查詢代碼</sys:String>
   <sys:String x:Key="Str_Knowledge_PackHeader">本機參考套件</sys:String>
   <sys:String x:Key="Str_Knowledge_PackDescription">選用 JSON 檔案。上方輸入代碼或搜尋文字，下方輸入產品名稱。</sys:String>

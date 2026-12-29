@@ -1045,7 +1045,7 @@
   <sys:String x:Key="Str_Tray_Exit">終了</sys:String>
   <sys:String x:Key="Str_Knowledge_Description">Windows やデバイス マネージャーのコードを調べます。設定は変更しません。</sys:String>
   <sys:String x:Key="Str_Knowledge_CodeLabel">Windows エラー コード（例: 0x80070005）</sys:String>
-  <sys:String x:Key="Str_Knowledge_DeviceLabel">デバイス マネージャーのコード（例: 43）</sys:String>
+  <sys:String x:Key="Str_Knowledge_DeviceLabel">デバイス マネージャーのコード（43）、ハードウェア ID、または MAC アドレス</sys:String>
   <sys:String x:Key="Str_Knowledge_Run">コードを調べる</sys:String>
   <sys:String x:Key="Str_Knowledge_PackHeader">ローカル参照パック</sys:String>
   <sys:String x:Key="Str_Knowledge_PackDescription">任意の JSON ファイル。上にコードまたは検索語、下に製品を入力してください。</sys:String>

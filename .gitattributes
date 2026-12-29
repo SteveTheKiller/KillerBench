@@ -1,7 +1,8 @@
 # Keep the canonical GNU license copies byte-for-byte unchanged.
 /LICENSE.txt -text
-# The lists of device makers stay as their publishers wrote them.
-/Knowledge/Hardware/* -text
+# The lists of device makers are data and stay as their publishers wrote them, also where a maker's name has a long dash.
+/Knowledge/Hardware/*.ids binary
+/Knowledge/Hardware/mac-vendors.txt binary
 # The Linux package scripts run under bash, which stops at a carriage return.
 *.sh text eol=lf
 *.policy text eol=lf

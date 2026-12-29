@@ -1045,7 +1045,7 @@
   <sys:String x:Key="Str_Tray_Exit">Шығу</sys:String>
   <sys:String x:Key="Str_Knowledge_Description">Windows және Құрылғылар диспетчері кодтарын іздеу. Ештеңе өзгермейді.</sys:String>
   <sys:String x:Key="Str_Knowledge_CodeLabel">Windows қате коды (0x80070005)</sys:String>
-  <sys:String x:Key="Str_Knowledge_DeviceLabel">Құрылғылар диспетчері коды (43)</sys:String>
+  <sys:String x:Key="Str_Knowledge_DeviceLabel">Құрылғылар диспетчері коды (43), жабдық идентификаторы немесе MAC мекенжайы</sys:String>
   <sys:String x:Key="Str_Knowledge_Run">Кодты іздеу</sys:String>
   <sys:String x:Key="Str_Knowledge_PackHeader">Жергілікті анықтамалық жинақ</sys:String>
   <sys:String x:Key="Str_Knowledge_PackDescription">Қосымша JSON файлы. Жоғарыда код не мәтін, төменде өнім.</sys:String>

@@ -1045,7 +1045,7 @@
   <sys:String x:Key="Str_Tray_Exit">প্রস্থান</sys:String>
   <sys:String x:Key="Str_Knowledge_Description">Windows ও Device Manager কোড খুঁজুন। কোনো পরিবর্তন হবে না।</sys:String>
   <sys:String x:Key="Str_Knowledge_CodeLabel">Windows ত্রুটি কোড (0x80070005)</sys:String>
-  <sys:String x:Key="Str_Knowledge_DeviceLabel">Device Manager কোড (43)</sys:String>
+  <sys:String x:Key="Str_Knowledge_DeviceLabel">Device Manager কোড (43), হার্ডওয়্যার ID বা MAC ঠিকানা</sys:String>
   <sys:String x:Key="Str_Knowledge_Run">কোড খুঁজুন</sys:String>
   <sys:String x:Key="Str_Knowledge_PackHeader">স্থানীয় রেফারেন্স প্যাক</sys:String>
   <sys:String x:Key="Str_Knowledge_PackDescription">ঐচ্ছিক JSON প্যাক। উপরে কোড বা পাঠ্য, নিচে পণ্য লিখুন।</sys:String>

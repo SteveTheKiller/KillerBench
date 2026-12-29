@@ -590,7 +590,7 @@
   <sys:String x:Key="Str_Knowledge_Header">Pencarian kode galat</sys:String>
   <sys:String x:Key="Str_Knowledge_Description">Temukan penjelasan untuk galat Windows atau kode masalah Pengelola Perangkat. Tidak ada pengaturan yang diubah.</sys:String>
   <sys:String x:Key="Str_Knowledge_CodeLabel">Kode galat (misalnya, 0x80070005)</sys:String>
-  <sys:String x:Key="Str_Knowledge_DeviceLabel">Kode masalah Pengelola Perangkat (misalnya, 43)</sys:String>
+  <sys:String x:Key="Str_Knowledge_DeviceLabel">Kode Pengelola Perangkat (43), ID perangkat keras, atau alamat MAC</sys:String>
   <sys:String x:Key="Str_Knowledge_Run">Cari kode</sys:String>
   <sys:String x:Key="Str_Knowledge_PackHeader">Cari di paket referensi lokal</sys:String>
   <sys:String x:Key="Str_Knowledge_PackDescription">Opsional: buka berkas JSON paket referensi untuk mencari kode atau teksnya. Masukkan kode atau teks pencarian di atas dan produknya di bawah.</sys:String>

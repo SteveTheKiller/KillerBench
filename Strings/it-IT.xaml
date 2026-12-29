@@ -1045,7 +1045,7 @@
   <sys:String x:Key="Str_Tray_Exit">Esci</sys:String>
   <sys:String x:Key="Str_Knowledge_Description">Consulta codici Windows e Gestione dispositivi. Nessuna modifica.</sys:String>
   <sys:String x:Key="Str_Knowledge_CodeLabel">Codice errore Windows (0x80070005)</sys:String>
-  <sys:String x:Key="Str_Knowledge_DeviceLabel">Codice Gestione dispositivi (43)</sys:String>
+  <sys:String x:Key="Str_Knowledge_DeviceLabel">Codice Gestione dispositivi (43), ID hardware o indirizzo MAC</sys:String>
   <sys:String x:Key="Str_Knowledge_Run">Cerca codice</sys:String>
   <sys:String x:Key="Str_Knowledge_PackHeader">Pacchetto di riferimento locale</sys:String>
   <sys:String x:Key="Str_Knowledge_PackDescription">JSON facoltativo. Inserisci sopra il codice o testo e sotto il prodotto.</sys:String>

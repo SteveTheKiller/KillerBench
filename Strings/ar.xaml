@@ -590,7 +590,7 @@
   <sys:String x:Key="Str_Knowledge_Header">البحث عن رمز خطأ</sys:String>
   <sys:String x:Key="Str_Knowledge_Description">ابحث عن شرح لخطأ في Windows أو لرمز مشكلة في إدارة الأجهزة. لا يتم تغيير أي إعدادات.</sys:String>
   <sys:String x:Key="Str_Knowledge_CodeLabel">رمز الخطأ (مثل 0x80070005)</sys:String>
-  <sys:String x:Key="Str_Knowledge_DeviceLabel">رمز مشكلة إدارة الأجهزة (مثل 43)</sys:String>
+  <sys:String x:Key="Str_Knowledge_DeviceLabel">رمز إدارة الأجهزة (43) أو معرّف الجهاز أو عنوان MAC</sys:String>
   <sys:String x:Key="Str_Knowledge_Run">البحث عن الرمز</sys:String>
   <sys:String x:Key="Str_Knowledge_PackHeader">البحث في حزمة مرجعية محلية</sys:String>
   <sys:String x:Key="Str_Knowledge_PackDescription">اختياري: افتح ملف JSON لحزمة مرجعية للبحث في رموزها أو نصوصها. أدخل الرمز أو نص البحث أعلاه ومنتجه أدناه.</sys:String>

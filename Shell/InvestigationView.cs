@@ -31,7 +31,7 @@ public partial class MainWindow
             (report.Findings.Count == 0 ? Controls.LocalizedText.Get("Str_Ui_NoRuleMatch")
                 : Controls.LocalizedText.Format("Str_Ui_FindingsCount", report.Findings.Count));
         bool importedReport = evidence is not null && !workflowSummaries.TryGetValue(evidence, out _) &&
-            !historicalWorkflows.TryGetValue(evidence, out _) && !pageReports.TryGetValue(evidence, out _);
+            !historicalWorkflows.TryGetValue(evidence, out _) && !pageReports.TryGetValue(evidence, out _) && !lookups.TryGetValue(evidence, out _);
         if (importedReport)
         {
             reportAvailable = true;

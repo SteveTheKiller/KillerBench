@@ -590,7 +590,7 @@
   <sys:String x:Key="Str_Knowledge_Header">جست‌وجوی کد خطا</sys:String>
   <sys:String x:Key="Str_Knowledge_Description">توضیح یک خطای Windows یا کد مشکل مدیر دستگاه را بیابید. هیچ تنظیمی تغییر نمی‌کند.</sys:String>
   <sys:String x:Key="Str_Knowledge_CodeLabel">کد خطا (برای مثال 0x80070005)</sys:String>
-  <sys:String x:Key="Str_Knowledge_DeviceLabel">کد مشکل مدیر دستگاه (برای مثال 43)</sys:String>
+  <sys:String x:Key="Str_Knowledge_DeviceLabel">کد مدیر دستگاه (43)، شناسهٔ سخت‌افزار یا نشانی MAC</sys:String>
   <sys:String x:Key="Str_Knowledge_Run">جست‌وجوی کد</sys:String>
   <sys:String x:Key="Str_Knowledge_PackHeader">جست‌وجو در بسته مرجع محلی</sys:String>
   <sys:String x:Key="Str_Knowledge_PackDescription">اختیاری: یک فایل JSON بسته مرجع را باز کنید تا کدها یا متن آن جست‌وجو شود. کد یا متن جست‌وجو را در بالا و محصول آن را در پایین وارد کنید.</sys:String>

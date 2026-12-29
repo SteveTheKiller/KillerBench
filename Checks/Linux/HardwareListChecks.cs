@@ -39,6 +39,11 @@ internal static class HardwareListChecks
             LinuxSample.Require(refused, "A list " + why + " is refused.");
         }
 
+        // A person pastes what Device Manager shows, and doesn't say which list to ask.
+        LinuxSample.Require(HardwareLists.Find(@" PCI\VEN_8086&DEV_1533&SUBSYS_00000001 ") is { Maker: "Intel Corporation", Device: not null } &&
+            HardwareLists.Find(@"usb\vid_046d&pid_c52b") is { Maker: "Logitech, Inc." } && HardwareLists.Find("00-00-01-22-33-44") is { Maker: "Xerox Corporation", Device: null } &&
+            HardwareLists.Find(@"PCI\VEN_0009&DEV_0001") is { Maker: null } && HardwareLists.Find("43") is null && HardwareLists.Find("no sound") is null, "Each number goes to its own list, and a code is none.");
+
         // What ships.
         LinuxSample.Require(PciHardwareLookup.Find(HardwareLists.Load(HardwareList.Pci), @"PCI\VEN_8086&DEV_1533") is { Vendor.Title: "Intel Corporation", Device: not null }, "The PCI list knows Intel.");
         LinuxSample.Require(UsbHardwareLookup.Find(HardwareLists.Load(HardwareList.Usb), @"USB\VID_046D&PID_C52B") is { Vendor.Title: "Logitech, Inc.", Product: not null }, "The USB list knows Logitech.");

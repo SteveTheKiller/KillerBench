@@ -1,4 +1,5 @@
 using System.IO;
+using System.Runtime.CompilerServices;
 using System.Text.Json;
 using System.Windows;
 using KillerBench.Engine;
@@ -70,6 +71,17 @@ public partial class MainWindow
         }
     }
 
+    // What was looked up is no log, so the report about opened files has nothing to say about it, and the answer itself is opened.
+    private readonly ConditionalWeakTable<TextEvidence, object> lookups = [];
+
+    private void RegisterLookup(TextEvidence found)
+    {
+        // The list and the heading show only the last path segment, so a title never carries a separator.
+        var answer = found with { Source = string.Join(' ', found.Source.Split(['/', '\\', ':'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)) };
+        lookups.Add(answer, answer);
+        RegisterSource(answer);
+    }
+
     private void OnWindowsCodeLookup(object sender, RoutedEventArgs e)
     {
         if (readCancellation is not null) return;
@@ -92,18 +104,46 @@ public partial class MainWindow
             lines.AddRange(["", "WINDOWS UPDATE RESULT CODE", update.Symbol, update.Meaning,
                 "Next: " + update.DiagnosticScope, "Source: " + WindowsUpdateErrorCatalog.SourceUrl,
                 "Reference only. The code does not identify the failing update, prove current update state or authorize repair."]);
-        RegisterSource(new TextEvidence("Win32 code: " + code, [.. lines], false));
+        RegisterLookup(new TextEvidence("Win32 code: " + code, [.. lines], false));
         Report(Controls.LocalizedText.Get(result.Message is null ? "Str_Tkp_NoWindowsMessage" : "Str_Tkp_WindowsLoaded"));
         SetScanLight("incomplete", Controls.LocalizedText.Get("Str_Tkp_ReferenceOnly"));
+    }
+
+    /// <summary>Who made a device, from the lists that come with KillerBench.</summary>
+    private async void OnDeviceMakerLookup(string number)
+    {
+        using var stop = new CancellationTokenSource();
+        readCancellation = stop;
+        SetCaptureBusy(true);
+        try
+        {
+            if (await Task.Run(() => HardwareLists.Find(number, stop.Token)) is not { } made) return;
+            var lines = new List<string> { "DEVICE MAKER", "Number: " + made.Number, "Maker: " + (made.Maker ?? "not in the list") };
+            if (made.Device is not null) lines.Add("Device: " + made.Device);
+            lines.AddRange([made.Detail, "Source: " + made.SourceUrl]);
+            if (made.ListDate is { } date) lines.Add("List of: " + date.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture));
+            RegisterLookup(new TextEvidence("Device maker: " + made.Number, [.. lines], false));
+            Report(made.Maker is null ? Controls.LocalizedText.Get("Str_Search_NoMatches") : string.Join(", ", new[] { made.Maker, made.Device }.OfType<string>()));
+            SetScanLight("incomplete", Controls.LocalizedText.Get("Str_Tkp_ReferenceOnly"));
+        }
+        catch (Exception error) when (error is ArgumentException or InvalidDataException or OperationCanceledException)
+        { Report(Controls.LocalizedText.Get("Str_Search_NoMatches")); }
+        finally
+        {
+            readCancellation = null;
+            SetCaptureBusy(false);
+            if (closeAfterOperation) Close();
+        }
     }
 
     private void OnDeviceCodeLookup(object sender, RoutedEventArgs e)
     {
         if (readCancellation is not null) return;
+        if (HardwareLists.IsNumber(KnowledgeCode.Text)) { OnDeviceMakerLookup(KnowledgeCode.Text); return; }
         if (!DeviceProblemCodeCatalog.TryParse(KnowledgeCode.Text, out uint code))
         { Report(Controls.LocalizedText.Get("Str_Tkp_EnterDeviceCode")); return; }
         var entry = DeviceProblemCodeCatalog.Find(code);
-        RegisterSource(new TextEvidence("Device Manager code: " + code,
+        RegisterLookup(new TextEvidence("Device Manager code: " + code,
             [
                 "DEVICE MANAGER PROBLEM CODE",
                 "Code: " + code + " (0x" + code.ToString("X") + ")",
@@ -138,7 +178,7 @@ public partial class MainWindow
             {
                 var matches = await Task.Run(() => catalog.Search(context, code, token: stop.Token));
                 stop.Token.ThrowIfCancellationRequested();
-                RegisterSource(FormatKnowledgeSearch(catalog, context, code, matches));
+                RegisterLookup(FormatKnowledgeSearch(catalog, context, code, matches));
                 Report(Controls.LocalizedText.Format("Str_Tkp_SearchReady", matches.Matches.Count, matches.TotalMatches, catalog.PackId, sessionKnowledgeCatalogs.Count));
                 SetScanLight("incomplete", Controls.LocalizedText.Get("Str_Tkp_ReferenceOnly"));
                 return;
@@ -158,7 +198,7 @@ public partial class MainWindow
                     "Download reference: " + driver.DownloadUrl,
                     "Device match and package compatibility have not been checked. No download or installation performed."]);
             lines.Add("Local reference only. Publisher signature has not been verified. This match does not diagnose the machine or authorize a repair.");
-            RegisterSource(new TextEvidence("Reference: " + context + " / " + code, [.. lines], false));
+            RegisterLookup(new TextEvidence("Reference: " + context + " / " + code, [.. lines], false));
             Report(Controls.LocalizedText.Format(entry is null ? "Str_Tkp_ReferenceMissing" : "Str_Tkp_ReferenceLoaded", catalog.PackId, sessionKnowledgeCatalogs.Count));
             SetScanLight("incomplete", Controls.LocalizedText.Get("Str_Tkp_ReferenceOnly"));
         }

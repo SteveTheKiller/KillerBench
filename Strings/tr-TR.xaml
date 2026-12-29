@@ -1045,7 +1045,7 @@
   <sys:String x:Key="Str_Tray_Exit">Çıkış</sys:String>
   <sys:String x:Key="Str_Knowledge_Description">Windows ve Aygıt Yöneticisi kodlarını arayın. Hiçbir şey değiştirilmez.</sys:String>
   <sys:String x:Key="Str_Knowledge_CodeLabel">Windows hata kodu (0x80070005)</sys:String>
-  <sys:String x:Key="Str_Knowledge_DeviceLabel">Aygıt Yöneticisi kodu (43)</sys:String>
+  <sys:String x:Key="Str_Knowledge_DeviceLabel">Aygıt Yöneticisi kodu (43), donanım kimliği veya MAC adresi</sys:String>
   <sys:String x:Key="Str_Knowledge_Run">Kodu ara</sys:String>
   <sys:String x:Key="Str_Knowledge_PackHeader">Yerel başvuru paketi</sys:String>
   <sys:String x:Key="Str_Knowledge_PackDescription">İsteğe bağlı JSON dosyası. Yukarıya kod veya metin, aşağıya ürün girin.</sys:String>

@@ -1044,7 +1044,7 @@
   <sys:String x:Key="Str_Tray_Exit">Thoát</sys:String>
   <sys:String x:Key="Str_Knowledge_Description">Tra cứu mã Windows và Trình quản lý Thiết bị. Không thay đổi gì.</sys:String>
   <sys:String x:Key="Str_Knowledge_CodeLabel">Mã lỗi Windows (0x80070005)</sys:String>
-  <sys:String x:Key="Str_Knowledge_DeviceLabel">Mã Trình quản lý Thiết bị (43)</sys:String>
+  <sys:String x:Key="Str_Knowledge_DeviceLabel">Mã Trình quản lý Thiết bị (43), ID phần cứng hoặc địa chỉ MAC</sys:String>
   <sys:String x:Key="Str_Knowledge_Run">Tra cứu mã</sys:String>
   <sys:String x:Key="Str_Knowledge_PackHeader">Gói tham chiếu cục bộ</sys:String>
   <sys:String x:Key="Str_Knowledge_PackDescription">Tệp JSON tùy chọn. Nhập mã hoặc văn bản ở trên, sản phẩm ở dưới.</sys:String>

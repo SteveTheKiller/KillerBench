@@ -590,7 +590,7 @@
   <sys:String x:Key="Str_Knowledge_Header">त्रुटि कोड लुकअप</sys:String>
   <sys:String x:Key="Str_Knowledge_Description">किसी Windows त्रुटि या डिवाइस प्रबंधक समस्या कोड की व्याख्या खोजें। कोई सेटिंग नहीं बदली जाती।</sys:String>
   <sys:String x:Key="Str_Knowledge_CodeLabel">त्रुटि कोड (उदाहरण: 0x80070005)</sys:String>
-  <sys:String x:Key="Str_Knowledge_DeviceLabel">डिवाइस प्रबंधक समस्या कोड (उदाहरण: 43)</sys:String>
+  <sys:String x:Key="Str_Knowledge_DeviceLabel">डिवाइस प्रबंधक कोड (43), हार्डवेयर ID या MAC पता</sys:String>
   <sys:String x:Key="Str_Knowledge_Run">कोड खोजें</sys:String>
   <sys:String x:Key="Str_Knowledge_PackHeader">स्थानीय संदर्भ पैक में खोजें</sys:String>
   <sys:String x:Key="Str_Knowledge_PackDescription">वैकल्पिक: उसके कोड या टेक्स्ट में खोजने के लिए संदर्भ-पैक JSON फ़ाइल खोलें। ऊपर कोड या खोज टेक्स्ट और नीचे उसका उत्पाद दर्ज करें।</sys:String>

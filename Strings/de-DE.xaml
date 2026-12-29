@@ -1045,7 +1045,7 @@
   <sys:String x:Key="Str_Tray_Exit">Beenden</sys:String>
   <sys:String x:Key="Str_Knowledge_Description">Windows- und Geräte-Manager-Codes nachschlagen. Keine Änderungen.</sys:String>
   <sys:String x:Key="Str_Knowledge_CodeLabel">Windows-Fehlercode (0x80070005)</sys:String>
-  <sys:String x:Key="Str_Knowledge_DeviceLabel">Geräte-Manager-Code (43)</sys:String>
+  <sys:String x:Key="Str_Knowledge_DeviceLabel">Geräte-Manager-Code (43), Hardware-ID oder MAC-Adresse</sys:String>
   <sys:String x:Key="Str_Knowledge_Run">Code nachschlagen</sys:String>
   <sys:String x:Key="Str_Knowledge_PackHeader">Lokales Referenzpaket</sys:String>
   <sys:String x:Key="Str_Knowledge_PackDescription">Optionale JSON-Datei. Oben Code oder Suchtext, unten das Produkt eingeben.</sys:String>

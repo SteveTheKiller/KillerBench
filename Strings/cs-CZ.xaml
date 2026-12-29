@@ -1045,7 +1045,7 @@
   <sys:String x:Key="Str_Tray_Exit">Ukončit</sys:String>
   <sys:String x:Key="Str_Knowledge_Description">Vyhledejte kódy Windows a Správce zařízení. Nic se nezmění.</sys:String>
   <sys:String x:Key="Str_Knowledge_CodeLabel">Kód chyby Windows (0x80070005)</sys:String>
-  <sys:String x:Key="Str_Knowledge_DeviceLabel">Kód Správce zařízení (43)</sys:String>
+  <sys:String x:Key="Str_Knowledge_DeviceLabel">Kód Správce zařízení (43), ID hardwaru nebo adresa MAC</sys:String>
   <sys:String x:Key="Str_Knowledge_Run">Vyhledat kód</sys:String>
   <sys:String x:Key="Str_Knowledge_PackHeader">Místní referenční balíček</sys:String>
   <sys:String x:Key="Str_Knowledge_PackDescription">Volitelný soubor JSON. Nahoře zadejte kód či text, dole produkt.</sys:String>

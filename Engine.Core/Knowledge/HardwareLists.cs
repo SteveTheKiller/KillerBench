@@ -7,6 +7,9 @@ namespace KillerBench.Engine.Knowledge;
 /// <summary>A list of device makers that comes with KillerBench.</summary>
 public enum HardwareList { Pci, Usb, Mac }
 
+/// <summary>What the lists know about a number: who made the device and what it is called, or null for what they don't know.</summary>
+public sealed record HardwareAnswer(string Number, string? Maker, string? Device, string Detail, string SourceUrl, DateOnly? ListDate);
+
 /// <summary>
 /// The lists of device makers that come with KillerBench. They lie as text in Knowledge/Hardware, go into this library as one zip, and are read only when
 /// somebody asks. build/refresh-hardware-lists.ps1 replaces them. The knowledge builder makes its packs from the same text with <see cref="Parse"/>.
@@ -33,6 +36,41 @@ public static class HardwareLists
         "uefi-vendor" => throw new InvalidDataException("This version of KillerBench has no list of UEFI vendors. Name a data file with one."),
         _ => throw new ArgumentOutOfRangeException(nameof(command))
     };
+
+    /// <summary>Who made a device, from what a person can copy out of Device Manager: a PCI or USB hardware ID, or a MAC address. Null for anything else.</summary>
+    /// <exception cref="ArgumentException">It begins like a hardware ID, but isn't a whole one.</exception>
+    public static HardwareAnswer? Find(string text, CancellationToken token = default)
+    {
+        if (!IsNumber(text)) return null;
+        text = text.Trim();
+        if (text.StartsWith(@"PCI\", StringComparison.OrdinalIgnoreCase))
+        {
+            string id = PciHardwareLookup.Normalize(text);
+            var found = PciHardwareLookup.Find(Load(HardwareList.Pci, token), id);
+            return Answer(HardwareList.Pci, id, found.Detail, found.Vendor, found.Device);
+        }
+        if (text.StartsWith(@"USB\", StringComparison.OrdinalIgnoreCase))
+        {
+            string id = UsbHardwareLookup.Normalize(text);
+            var found = UsbHardwareLookup.Find(Load(HardwareList.Usb, token), id);
+            return Answer(HardwareList.Usb, id, found.Detail, found.Vendor, found.Product);
+        }
+        var block = MacVendorLookup.Find(Load(HardwareList.Mac, token), text);
+        return Answer(HardwareList.Mac, block.Address, block.Detail, block.Match, null);
+    }
+
+    /// <summary>True for a MAC address and for what begins like a PCI or USB hardware ID. It reads no list.</summary>
+    public static bool IsNumber(string text)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        text = text.Trim();
+        if (text.StartsWith(@"PCI\", StringComparison.OrdinalIgnoreCase) || text.StartsWith(@"USB\", StringComparison.OrdinalIgnoreCase)) return true;
+        try { return MacVendorLookup.Normalize(text).Length > 0; }
+        catch (ArgumentException) { return false; }
+    }
+
+    private static HardwareAnswer Answer(HardwareList list, string number, string detail, KnowledgeEntry? maker, KnowledgeEntry? device) =>
+        new(number, maker?.Title, device?.Title, detail, Of(list).SourceUrl, (maker ?? device)?.VerifiedOn);
 
     /// <summary>A list as it ships.</summary>
     public static KnowledgeCatalog Load(HardwareList list, CancellationToken token = default)

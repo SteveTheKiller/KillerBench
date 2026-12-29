@@ -331,6 +331,8 @@ internal static class Program
             if (args is ["--only", "declutter"]) return IsolatedDesktop.Run("--isolated-declutter");
             if (args is ["--isolated-privacy-undo"]) return PrivacyUndoViewChecks.Run();
             if (args is ["--only", "privacy-undo"]) return IsolatedDesktop.Run("--isolated-privacy-undo");
+            if (args is ["--isolated-device-maker-box"]) return DeviceMakerBoxChecks.Run();
+            if (args is ["--only", "device-maker-box"]) return IsolatedDesktop.Run("--isolated-device-maker-box");
             if (args is ["--isolated-page-colors"]) return PageColorChecks.Run();
             if (args is ["--only", "page-colors"]) return IsolatedDesktop.Run("--isolated-page-colors");
             if (args is ["--isolated-title-tabs"]) return TitleTabsChecks.Run();

@@ -1044,7 +1044,7 @@
   <sys:String x:Key="Str_Tray_Exit">Avslutt</sys:String>
   <sys:String x:Key="Str_Knowledge_Description">Slå opp koder fra Windows og Enhetsbehandling. Ingenting endres.</sys:String>
   <sys:String x:Key="Str_Knowledge_CodeLabel">Windows-feilkode (0x80070005)</sys:String>
-  <sys:String x:Key="Str_Knowledge_DeviceLabel">Enhetsbehandling-kode (43)</sys:String>
+  <sys:String x:Key="Str_Knowledge_DeviceLabel">Enhetsbehandling-kode (43), maskinvare-ID eller MAC-adresse</sys:String>
   <sys:String x:Key="Str_Knowledge_Run">Slå opp kode</sys:String>
   <sys:String x:Key="Str_Knowledge_PackHeader">Lokal referansepakke</sys:String>
   <sys:String x:Key="Str_Knowledge_PackDescription">Valgfri JSON-fil. Skriv kode eller tekst ovenfor og produkt nedenfor.</sys:String>

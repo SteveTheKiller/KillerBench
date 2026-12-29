@@ -1045,7 +1045,7 @@
   <sys:String x:Key="Str_Tray_Exit">退出</sys:String>
   <sys:String x:Key="Str_Knowledge_Description">查询 Windows 和设备管理器代码。不会更改任何设置。</sys:String>
   <sys:String x:Key="Str_Knowledge_CodeLabel">Windows 错误代码（例如 0x80070005）</sys:String>
-  <sys:String x:Key="Str_Knowledge_DeviceLabel">设备管理器代码（例如 43）</sys:String>
+  <sys:String x:Key="Str_Knowledge_DeviceLabel">设备管理器代码（43）、硬件 ID 或 MAC 地址</sys:String>
   <sys:String x:Key="Str_Knowledge_Run">查询代码</sys:String>
   <sys:String x:Key="Str_Knowledge_PackHeader">本地参考包</sys:String>
   <sys:String x:Key="Str_Knowledge_PackDescription">可选 JSON 文件。上方输入代码或搜索文本，下方输入产品名称。</sys:String>

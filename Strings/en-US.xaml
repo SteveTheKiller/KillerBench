@@ -592,7 +592,7 @@
   <sys:String x:Key="Str_Knowledge_Header">Error code lookup</sys:String>
   <sys:String x:Key="Str_Knowledge_Description">Find an explanation for a Windows error or Device Manager problem code. No settings are changed.</sys:String>
   <sys:String x:Key="Str_Knowledge_CodeLabel">Error code (for example, 0x80070005)</sys:String>
-  <sys:String x:Key="Str_Knowledge_DeviceLabel">Device Manager problem code (for example, 43)</sys:String>
+  <sys:String x:Key="Str_Knowledge_DeviceLabel">Device Manager code (43), hardware ID or MAC address</sys:String>
   <sys:String x:Key="Str_Knowledge_Run">Look up code</sys:String>
   <sys:String x:Key="Str_Knowledge_PackHeader">Search a local reference pack</sys:String>
   <sys:String x:Key="Str_Knowledge_PackDescription">Optional: open a reference-pack JSON file to search its codes or text. Enter the code or search text above and its product below.</sys:String>

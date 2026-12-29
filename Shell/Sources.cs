@@ -72,6 +72,7 @@ public partial class MainWindow
         else if (!workflowSummaries.TryGetValue(selected, out _)) ClearWorkflowReport();
         ShowEvidence();
         if (pageReport is not null) RenderPageReport(pageReport);
+        if (lookups.TryGetValue(selected, out _)) ShowRawOutput();
         if (workflowSummaries.TryGetValue(selected, out var workflow))
         {
             if (workflowReportTitles.TryGetValue(selected, out var reportTitle)) RenderNamedWorkflowReport(workflow, reportTitle);

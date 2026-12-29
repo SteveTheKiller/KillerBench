@@ -1045,7 +1045,7 @@
   <sys:String x:Key="Str_Tray_Exit">Zakończ</sys:String>
   <sys:String x:Key="Str_Knowledge_Description">Sprawdź kody Windows i Menedżera urządzeń. Bez zmian.</sys:String>
   <sys:String x:Key="Str_Knowledge_CodeLabel">Kod błędu Windows (0x80070005)</sys:String>
-  <sys:String x:Key="Str_Knowledge_DeviceLabel">Kod Menedżera urządzeń (43)</sys:String>
+  <sys:String x:Key="Str_Knowledge_DeviceLabel">Kod Menedżera urządzeń (43), identyfikator sprzętu lub adres MAC</sys:String>
   <sys:String x:Key="Str_Knowledge_Run">Wyszukaj kod</sys:String>
   <sys:String x:Key="Str_Knowledge_PackHeader">Lokalny pakiet referencyjny</sys:String>
   <sys:String x:Key="Str_Knowledge_PackDescription">Opcjonalny plik JSON. Powyżej kod lub tekst, poniżej produkt.</sys:String>

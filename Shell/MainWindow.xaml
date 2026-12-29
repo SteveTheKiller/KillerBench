@@ -1242,7 +1242,7 @@
           </Grid></Expander>
             <Expander x:Name="KnowledgeTools" Header="{DynamicResource Str_Knowledge_Header}" Foreground="{DynamicResource TextBrush}" Margin="0,12,0,0"><StackPanel Margin="0,8,0,0">
               <TextBlock Text="{DynamicResource Str_Knowledge_Description}" TextWrapping="Wrap" Margin="0,0,0,10" Foreground="{DynamicResource MutedTextBrush}"/>
-              <TextBlock x:Name="CodeLookupLabel" Text="{DynamicResource Str_Knowledge_CodeLabel}" Margin="0,0,0,4"/>
+              <TextBlock x:Name="CodeLookupLabel" Text="{DynamicResource Str_Knowledge_CodeLabel}" TextWrapping="Wrap" Margin="0,0,0,4"/>
               <TextBox x:Name="KnowledgeCode" FlowDirection="LeftToRight" AutomationProperties.Name="{DynamicResource Str_Knowledge_CodeTip}" ToolTip="{DynamicResource Str_Knowledge_CodeTip}" Margin="0,0,0,8"/>
               <Button x:Name="KnowledgeRunButton" Content="{DynamicResource Str_Knowledge_Run}" Click="OnLookupErrorCode" HorizontalAlignment="Left"/>
               <Expander Header="{DynamicResource Str_Knowledge_PackHeader}" Foreground="{DynamicResource TextBrush}" Margin="0,14,0,0"><StackPanel Margin="0,8,0,0">

@@ -590,7 +590,7 @@
   <sys:String x:Key="Str_Knowledge_Header">Sök felkod</sys:String>
   <sys:String x:Key="Str_Knowledge_Description">Hitta en förklaring till ett Windows-fel eller en problemkod i Enhetshanteraren. Inga inställningar ändras.</sys:String>
   <sys:String x:Key="Str_Knowledge_CodeLabel">Felkod (till exempel 0x80070005)</sys:String>
-  <sys:String x:Key="Str_Knowledge_DeviceLabel">Problemkod i Enhetshanteraren (till exempel 43)</sys:String>
+  <sys:String x:Key="Str_Knowledge_DeviceLabel">Kod i Enhetshanteraren (43), maskinvaru-ID eller MAC-adress</sys:String>
   <sys:String x:Key="Str_Knowledge_Run">Slå upp kod</sys:String>
   <sys:String x:Key="Str_Knowledge_PackHeader">Sök i ett lokalt referenspaket</sys:String>
   <sys:String x:Key="Str_Knowledge_PackDescription">Valfritt: öppna en JSON-fil med ett referenspaket för att söka bland dess koder eller text. Ange koden eller söktexten ovan och dess produkt nedan.</sys:String>

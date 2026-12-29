@@ -590,7 +590,7 @@
   <sys:String x:Key="Str_Knowledge_Header">חיפוש קוד שגיאה</sys:String>
   <sys:String x:Key="Str_Knowledge_Description">חיפוש הסבר לשגיאה של Windows או לקוד בעיה ב-Device Manager. לא משתנות הגדרות.</sys:String>
   <sys:String x:Key="Str_Knowledge_CodeLabel">קוד שגיאה (לדוגמה, 0x80070005)</sys:String>
-  <sys:String x:Key="Str_Knowledge_DeviceLabel">קוד בעיה ב-Device Manager (לדוגמה, 43)</sys:String>
+  <sys:String x:Key="Str_Knowledge_DeviceLabel">קוד של Device Manager (43), מזהה חומרה או כתובת MAC</sys:String>
   <sys:String x:Key="Str_Knowledge_Run">חיפוש הקוד</sys:String>
   <sys:String x:Key="Str_Knowledge_PackHeader">חיפוש בחבילת עזר מקומית</sys:String>
   <sys:String x:Key="Str_Knowledge_PackDescription">אופציונלי: פתיחת קובץ JSON של חבילת עזר כדי לחפש בקודים או בטקסט שלה. יש להזין למעלה את הקוד או את טקסט החיפוש, ולמטה את המוצר שלו.</sys:String>

@@ -1045,7 +1045,7 @@
   <sys:String x:Key="Str_Tray_Exit">Kilépés</sys:String>
   <sys:String x:Key="Str_Knowledge_Description">Windows- és Eszközkezelő-kódok keresése. Semmi sem módosul.</sys:String>
   <sys:String x:Key="Str_Knowledge_CodeLabel">Windows-hibakód (0x80070005)</sys:String>
-  <sys:String x:Key="Str_Knowledge_DeviceLabel">Eszközkezelő-kód (43)</sys:String>
+  <sys:String x:Key="Str_Knowledge_DeviceLabel">Eszközkezelő-kód (43), hardverazonosító vagy MAC-cím</sys:String>
   <sys:String x:Key="Str_Knowledge_Run">Kód keresése</sys:String>
   <sys:String x:Key="Str_Knowledge_PackHeader">Helyi referenciacsomag</sys:String>
   <sys:String x:Key="Str_Knowledge_PackDescription">Opcionális JSON-fájl. Felül a kód vagy szöveg, alul a termék.</sys:String>
