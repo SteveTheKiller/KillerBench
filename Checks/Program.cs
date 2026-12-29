@@ -289,6 +289,7 @@ internal static class Program
                 return 0;
             }
             if (args is ["--only", "service-triggers"]) { ServiceTriggerChecks.RunAsync().GetAwaiter().GetResult(); return 0; }
+            if (args is ["--only", "msi-cache"]) { MsiCacheChecks.Run(); InstallationEnvironmentCorrelationChecks.Run(); return 0; }
             if (args is ["--only", "service-path-quoting"]) { ServicePathQuotingChecks.Run(); return 0; }
             // The list of installed services, and every check that reads it.
             if (args is ["--only", "service-startup-config"])
