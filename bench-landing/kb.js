@@ -600,20 +600,15 @@
   var all = links.concat(extras);
   var busy = false;
 
+  // The items are measured against the bar's own padding. A bar that is too full spills over on both sides
+  // on a phone, and scrollWidth counts only one of them and, in Chrome, none of the padding.
   function over() {
-    // A phone shows the one pixel that a wider page can let go.
-    if (bar.scrollWidth > bar.clientWidth + (window.innerWidth < 766 ? 0 : 1)) return true;
-    // Right to left, Chromium leaves overflow into the start padding out of scrollWidth, so check item edges too.
-    var cs = getComputedStyle(bar);
-    if (cs.direction !== 'rtl') return false;
-    // The rects are window pixels and the padding is page pixels (landing-scale.css).
-    var r = bar.getBoundingClientRect(), scale = parseFloat(cs.getPropertyValue('--ui-scale')) || 1;
-    var lo = r.left + parseFloat(cs.paddingLeft) * scale - 1, hi = r.right - parseFloat(cs.paddingRight) * scale + 1;
-    for (var k = 0; k < bar.children.length; k++) {
-      var cr = bar.children[k].getBoundingClientRect();
-      if (cr.width > 0 && (cr.left < lo || cr.right > hi)) return true;
-    }
-    return false;
+    var box = bar.getBoundingClientRect(), style = getComputedStyle(bar), scale = box.width / bar.offsetWidth || 1;
+    var left = box.left + parseFloat(style.paddingLeft) * scale - 1, right = box.right - parseFloat(style.paddingRight) * scale + 1;
+    return [].some.call(bar.children, function (c) {
+      var r = c.getBoundingClientRect();
+      return r.width > 0 && (r.left < left || r.right > right);
+    });
   }
   function close() { menu.hidden = true; btn.setAttribute('aria-expanded', 'false'); }
   function fit() {
