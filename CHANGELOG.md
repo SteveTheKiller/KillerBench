@@ -11,7 +11,7 @@
 - Recent application errors shows the newest records on a PC that has very many and says which older ones it left out, instead of showing none.
 - The check of the packages Windows Installer keeps for repairs and removals names the programs that have lost theirs, instead of always ending in an error.
 - The service trigger check knows every kind of trigger Windows has, instead of leaving dozens of services unread on Windows 11.
-- The check of how services start recognizes the services Windows runs for each signed-in account, instead of never finishing its review.
+- The check of how services start recognizes the services Windows runs for each signed-in account, instead of never finishing its review. A delayed start mark on a manual service, which Windows ignores, is only mentioned.
 - The check for unquoted service paths finishes without administrator rights, instead of missing the few services whose path Windows doesn't list.
 - Looking up an error code shows the answer right away, instead of a report that nothing matched.
 

@@ -15,9 +15,16 @@ internal static class ServiceStartupConfigurationChecks
         var nonDriverBoot = ServiceStartupConfigurationDiagnostics.Check(Inventory(automatic.Replace("\"Auto\"", "\"Boot\"").Replace("\"delayedAutoStart\":true", "\"delayedAutoStart\":false")));
         Require(nonDriverBoot.State == CheckState.Attention && nonDriverBoot.Repair is null && nonDriverBoot.Detail.Contains("driver-only", StringComparison.Ordinal),
             "Boot or system start on a non-driver requests owner review without selecting a startup change");
-        var staleDelayed = ServiceStartupConfigurationDiagnostics.Check(Inventory(manual.Replace("\"delayedAutoStart\":false", "\"delayedAutoStart\":true")));
-        Require(staleDelayed.State == CheckState.Attention && staleDelayed.Repair is null && staleDelayed.Detail.Contains("delayed-start flag", StringComparison.Ordinal),
-            "Delayed-start outside an automatic user-mode service requests review");
+        string marked = manual.Replace("\"delayedAutoStart\":false", "\"delayedAutoStart\":true");
+        var ignored = ServiceStartupConfigurationDiagnostics.Check(Inventory(automatic + "," + marked));
+        Require(ignored is { State: CheckState.Information, Repair: null } && ignored.Detail.Contains("1 manual service has a delayed-start mark", StringComparison.Ordinal) &&
+            ignored.Detail.Contains("and 1 delayed automatic", StringComparison.Ordinal), "The delayed-start mark of a manual service, which Windows ignores, is only mentioned");
+        foreach (string odd in new[] { marked.Replace("\"Manual\"", "\"Disabled\""), marked.Replace("\"Own Process\"", "\"Kernel Driver\"") })
+        {
+            var staleDelayed = ServiceStartupConfigurationDiagnostics.Check(Inventory(odd + "," + marked.Replace("ManualSvc", "OtherSvc")));
+            Require(staleDelayed is { State: CheckState.Attention, Repair: null } && staleDelayed.Detail.Contains("1 record has a delayed-start flag", StringComparison.Ordinal) &&
+                staleDelayed.Detail.Contains("1 manual service has a delayed-start mark", StringComparison.Ordinal), "Delayed-start on a disabled service or a driver still requests review");
+        }
         var unknown = ServiceStartupConfigurationDiagnostics.Check(Inventory(manual.Replace("\"Own Process\"", "\"Unknown\"")));
         Require(unknown.State == CheckState.Unknown && unknown.Repair is null, "Unknown service type keeps aggregate startup classification unknown");
         var perUser = ServiceStartupConfigurationDiagnostics.Check(Inventory(automatic + "," + manual.Replace("\"Own Process\"", "\"0xE0\"")));
