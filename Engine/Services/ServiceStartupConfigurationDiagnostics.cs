@@ -22,12 +22,13 @@ public static class ServiceStartupConfigurationDiagnostics
             int boot = snapshot.Services.Count(service => service.StartMode == "Boot");
             int system = snapshot.Services.Count(service => service.StartMode == "System");
             int delayed = snapshot.Services.Count(service => service.DelayedAutoStart);
-            int unknown = snapshot.Services.Count(service => service.StartMode == "Unknown" || service.ServiceType == "Unknown");
+            int perUser = snapshot.Services.Count(service => ServiceInventoryDiagnostics.IsPerUser(service.ServiceType));
+            int unknown =snapshot.Services.Count(service => service.StartMode == "Unknown" || service.ServiceType == "Unknown");
             int bootOrSystemNonDriver = snapshot.Services.Count(service =>
                 (service.StartMode is "Boot" or "System") &&
                 !IsDriver(service.ServiceType) && service.ServiceType != "Unknown");
             int invalidDelayed = snapshot.Services.Count(service => service.DelayedAutoStart && (service.StartMode != "Auto" || IsDriver(service.ServiceType)));
-            string summary = $"Reviewed {snapshot.Services.Count} installed service startup configurations: {automatic} automatic, {manual} manual, {disabled} disabled, {boot} boot, {system} system, and {delayed} delayed automatic. {unknown} records have an unknown startup mode or service type.";
+            string summary = $"Reviewed {snapshot.Services.Count} installed service startup configurations: {automatic} automatic, {manual} manual, {disabled} disabled, {boot} boot, {system} system, and {delayed} delayed automatic. Per-user services among them: {perUser}. {unknown} records have an unknown startup mode or service type.";
             if (unknown > 0) return Unknown(summary + " Complete startup configuration classification could not be established.");
             if (bootOrSystemNonDriver > 0 || invalidDelayed > 0)
                 return new("Service startup configuration", CheckState.Attention,

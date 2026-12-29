@@ -5,6 +5,9 @@ internal static class ReliabilityHistoryChecks
 {
     internal static void Run()
     {
+        // A null character ends a command line, so Windows would hand PowerShell only the part in front of it.
+        Require(!ReliabilityHistory.Script.Any(char.IsControl), "The reliability command reaches PowerShell whole, without control characters");
+
         var now = new DateTimeOffset(2026, 9, 14, 12, 0, 0, TimeSpan.Zero);
         var crash = Row(now.AddHours(-1), "Application Error", "editor.exe", 1000, "Faulting module editor.dll");
         var repeated = Evidence(true, crash, Row(now.AddHours(-2), "Application Error", "editor.exe", 1000, "Earlier failure"),

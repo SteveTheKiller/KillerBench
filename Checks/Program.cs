@@ -276,6 +276,22 @@ internal static class Program
             if (args is ["--only", "elevation-note"]) { ElevationNoteChecks.RunAsync().GetAwaiter().GetResult(); return 0; }
             // The default audio devices, including roles that have none.
             if (args is ["--only", "audio-endpoints"]) { DefaultAudioEndpointChecks.Run(); return 0; }
+            if (args is ["--only", "reliability-history"]) { ReliabilityHistoryChecks.Run(); ReliabilityOperationalCorrelationChecks.Run(); return 0; }
+            if (args is ["--only", "service-triggers"]) { ServiceTriggerChecks.RunAsync().GetAwaiter().GetResult(); return 0; }
+            // The list of installed services, and every check that reads it.
+            if (args is ["--only", "service-startup-config"])
+            {
+                ServiceInventoryChecks.Run();
+                ServiceStartupConfigurationChecks.Run();
+                ServiceDependencyConfigurationChecks.Run();
+                ServiceTransitionChecks.Run();
+                ServiceRecoveryPolicyChecks.Run();
+                ServiceEventCorrelationChecks.Run();
+                ServiceOperationalCorrelationChecks.Run();
+                DebloatPlanningChecks.Run();
+                ServicingActivityMonitorChecks.RunAsync().GetAwaiter().GetResult();
+                return 0;
+            }
             // The lists of device makers that come with KillerBench, and both command lines that read them.
             if (args is ["--only", "hardware-lists"])
             {

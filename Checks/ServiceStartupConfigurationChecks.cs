@@ -20,6 +20,9 @@ internal static class ServiceStartupConfigurationChecks
             "Delayed-start outside an automatic user-mode service requests review");
         var unknown = ServiceStartupConfigurationDiagnostics.Check(Inventory(manual.Replace("\"Own Process\"", "\"Unknown\"")));
         Require(unknown.State == CheckState.Unknown && unknown.Repair is null, "Unknown service type keeps aggregate startup classification unknown");
+        var perUser = ServiceStartupConfigurationDiagnostics.Check(Inventory(automatic + "," + manual.Replace("\"Own Process\"", "\"0xE0\"")));
+        Require(perUser is { State: CheckState.Information, Repair: null } && perUser.Detail.Contains("Per-user services among them: 1.", StringComparison.Ordinal) &&
+            perUser.Detail.Contains("0 records have an unknown", StringComparison.Ordinal), "A per-user service is counted as one and leaves the check complete");
         foreach (var invalid in new[]
         {
             ServiceStartupConfigurationDiagnostics.Check(Inventory(automatic, false)),

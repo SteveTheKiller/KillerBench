@@ -13,6 +13,21 @@ internal static class ServiceInventoryChecks
             "Bounded service inventory reports current state and startup counts without repair");
         Require(!evidence.Output.Contains("StartName", StringComparison.Ordinal) && !evidence.Output.Contains("PathName", StringComparison.Ordinal),
             "Service inventory schema excludes accounts and executable paths");
+        // What Windows calls "Unknown" comes as the number from the registry. The numbers are SERVICE_* in winnt.h.
+        foreach (var (number, name) in new[]
+        {
+            ("0x10", "Own Process"), ("0x20", "Share Process"), ("0x110", "Own Process"), ("0x210", "Packaged Own Process"),
+            ("0x50", "User Own Process Template"), ("0x60", "User Share Process Template"),
+            ("0xD0", "User Own Process Instance"), ("0xE0", "User Share Process Instance"),
+            ("0x0", "Unknown"), ("0x30", "Unknown"), ("0x40", "Unknown"), ("0x90", "Unknown"), ("0x1010", "Unknown"), ("0xZZ", "Unknown"), ("Unknown", "Unknown")
+        })
+            Require(ServiceInventoryDiagnostics.Parse(json.Replace("\"Own Process\"", "\"" + number + "\"")).Services[0].ServiceType == name,
+                "Service type " + number + " is " + name);
+        foreach (var (number, name) in new[] { ("0x0", "Boot"), ("0x1", "System"), ("0x2", "Auto"), ("0x3", "Manual"), ("0x4", "Disabled"), ("0x5", "Unknown") })
+            Require(ServiceInventoryDiagnostics.Parse(json.Replace("\"Auto\"", "\"" + number + "\"")).Services[0].StartMode == name,
+                "Startup mode " + number + " is " + name);
+        Require(!ServiceInventoryDiagnostics.Script.Any(char.IsControl), "The inventory command reaches PowerShell whole");
+
         int invalidIndex = 0;
         foreach (string invalid in new[]
         {

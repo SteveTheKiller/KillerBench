@@ -11,9 +11,16 @@ public sealed record ServiceTriggerSnapshot(bool Complete, IReadOnlyList<Service
 public static partial class ServiceTriggerDiagnostics
 {
     public const int MaximumTriggersPerService = 64;
-    private static readonly HashSet<string> Types = new([
-        "DeviceInterface", "IpAddress", "DomainJoin", "FirewallPort", "GroupPolicy", "NetworkEndpoint", "Custom"
-    ], StringComparer.Ordinal);
+    // SERVICE_TRIGGER_TYPE_* in winsvc.h.
+    private static readonly Dictionary<uint, string> TypeNames = new()
+    {
+        [1] = "DeviceInterface", [2] = "IpAddress", [3] = "DomainJoin", [4] = "FirewallPort",
+        [5] = "GroupPolicy", [6] = "NetworkEndpoint", [7] = "SystemState", [20] = "Custom", [30] = "Aggregate"
+    };
+    private static readonly HashSet<string> Types = new(TypeNames.Values, StringComparer.Ordinal);
+
+    /// <summary>The name of a trigger type, or null for a number that Windows doesn't document.</summary>
+    internal static string? TypeName(uint type) => TypeNames.GetValueOrDefault(type);
     private static readonly HashSet<string> Actions = new(["Start", "Stop"], StringComparer.Ordinal);
 
     public static async Task<WorkflowCheck> CheckAsync(WorkflowCheck inventory, Func<IReadOnlyList<string>, CancellationToken, Task<ServiceTriggerSnapshot>>? collect = null,
@@ -175,13 +182,9 @@ public static partial class ServiceTriggerDiagnostics
                 for (int index = 0; index < info.TriggerCount; index++)
                 {
                     var trigger = Marshal.PtrToStructure<TriggerValue>(IntPtr.Add(info.Triggers, checked(index * size)));
-                    string type = trigger.Type switch
-                    {
-                        1 => "DeviceInterface", 2 => "IpAddress", 3 => "DomainJoin", 4 => "FirewallPort",
-                        5 => "GroupPolicy", 6 => "NetworkEndpoint", 20 => "Custom", _ => ""
-                    };
+                    string? type = TypeName(trigger.Type);
                     string action = trigger.Action switch { 1 => "Start", 2 => "Stop", _ => "" };
-                    if (type.Length == 0 || action.Length == 0 || trigger.DataItemCount > MaximumTriggersPerService)
+                    if (type is null || action.Length == 0 || trigger.DataItemCount > MaximumTriggersPerService)
                         return Unreadable(name);
                     triggers.Add(new(type, action, trigger.DataItemCount));
                 }

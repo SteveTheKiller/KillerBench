@@ -7,6 +7,9 @@
 - The audio check no longer stops with an error when Windows has no default speakers or microphone. It names what is missing and shows the rest.
 - The Windows Update history is shown in time zones behind UTC, such as those of the Americas, instead of being thrown away as unreadable after a recent update. In all other time zones, its times are no longer off by some hours.
 - A check that Windows only answers for administrators, such as those for shadow copies, reserved storage or SMB connections, says so instead of only saying that it couldn't be read.
+- Reliability history shows the crashes and installs of the last 14 days, instead of never being readable.
+- The service trigger check knows every kind of trigger Windows has, instead of leaving dozens of services unread on Windows 11.
+- The check of how services start recognizes the services Windows runs for each signed-in account, instead of never finishing its review.
 - Looking up an error code shows the answer right away, instead of a report that nothing matched.
 
 ### Added

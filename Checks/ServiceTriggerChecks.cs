@@ -26,6 +26,16 @@ internal static class ServiceTriggerChecks
             !check.Detail.Contains("\\\\pipe\\secret", StringComparison.OrdinalIgnoreCase),
             "Service trigger summary retains bounded types and actions without trigger payload");
 
+        // Every SERVICE_TRIGGER_TYPE_* in winsvc.h.
+        foreach (uint type in new uint[] { 1, 2, 3, 4, 5, 6, 7, 20, 30 })
+        {
+            Require(ServiceTriggerDiagnostics.TypeName(type) is { Length: > 0 }, "Trigger type " + type + " has a name");
+            var named = snapshot with { Services = [snapshot.Services[0] with { Triggers = [new(ServiceTriggerDiagnostics.TypeName(type)!, "Start", 1)] }, snapshot.Services[1]] };
+            Require(ServiceTriggerDiagnostics.Assess(named, installed).State == CheckState.Information, "Trigger type " + type + " is accepted");
+        }
+        foreach (uint type in new uint[] { 0, 8, 19, 21, 31 })
+            Require(ServiceTriggerDiagnostics.TypeName(type) is null, "Undocumented trigger type " + type + " stays unread");
+
         foreach (var invalid in new[]
         {
             snapshot with { Complete = false },

@@ -10,18 +10,19 @@ public static class ReliabilityHistory
     private const int MaximumRecords = 200;
     private const string Scope = "Reliability records are historical observations. They do not establish current health, root cause, application ownership or repair eligibility. No applications, services or settings changed.";
 
+    internal const string Script = "$ErrorActionPreference='Stop'; $ProgressPreference='SilentlyContinue'; " +
+        "$rows=@(Get-CimInstance -ClassName Win32_ReliabilityRecords -OperationTimeoutSec 15 | Where-Object TimeGenerated -ge (Get-Date).AddDays(-14) | Sort-Object TimeGenerated -Descending | Select-Object -First 201 | ForEach-Object { " +
+        "$source=([string]$_.SourceName) -replace '[\\x00-\\x1F\\x7F]',' '; $product=([string]$_.ProductName) -replace '[\\x00-\\x1F\\x7F]',' '; $message=([string]$_.Message) -replace '[\\x00-\\x1F\\x7F]',' '; " +
+        "if($source.Length -gt 256){$source=$source.Substring(0,256)}; if($product.Length -gt 256){$product=$product.Substring(0,256)}; if($message.Length -gt 1024){$message=$message.Substring(0,1024)}; " +
+        "[pscustomobject]@{time=$_.TimeGenerated.ToUniversalTime().ToString('O');source=$source;product=$product;eventId=[uint32]$_.EventIdentifier;message=$message} }); " +
+        "[pscustomobject]@{complete=($rows.Count -le 200);records=@($rows | Select-Object -First 200)}|ConvertTo-Json -Depth 4 -Compress";
+
     public static async Task<IReadOnlyList<WorkflowCheck>> CheckAsync(CancellationToken token = default)
     {
         token.ThrowIfCancellationRequested();
         if (!OperatingSystem.IsWindows()) throw new PlatformNotSupportedException("Reliability history requires Windows.");
-        const string script = "$ErrorActionPreference='Stop'; $ProgressPreference='SilentlyContinue'; " +
-            "$rows=@(Get-CimInstance -ClassName Win32_ReliabilityRecords -OperationTimeoutSec 15 | Where-Object TimeGenerated -ge (Get-Date).AddDays(-14) | Sort-Object TimeGenerated -Descending | Select-Object -First 201 | ForEach-Object { " +
-            "$source=([string]$_.SourceName) -replace '[\x00-\x1F\x7F]',' '; $product=([string]$_.ProductName) -replace '[\x00-\x1F\x7F]',' '; $message=([string]$_.Message) -replace '[\x00-\x1F\x7F]',' '; " +
-            "if($source.Length -gt 256){$source=$source.Substring(0,256)}; if($product.Length -gt 256){$product=$product.Substring(0,256)}; if($message.Length -gt 1024){$message=$message.Substring(0,1024)}; " +
-            "[pscustomobject]@{time=$_.TimeGenerated.ToUniversalTime().ToString('O');source=$source;product=$product;eventId=[uint32]$_.EventIdentifier;message=$message} }); " +
-            "[pscustomobject]@{complete=($rows.Count -le 200);records=@($rows | Select-Object -First 200)}|ConvertTo-Json -Depth 4 -Compress";
         var evidence = await BoundedTool.RunAsync(new(PrintRecovery.Tool,
-            ["-NoLogo", "-NoProfile", "-NonInteractive", "-Command", script], true), TimeSpan.FromSeconds(30), token: token).ConfigureAwait(false);
+            ["-NoLogo", "-NoProfile", "-NonInteractive", "-Command", Script], true), TimeSpan.FromSeconds(30), token: token).ConfigureAwait(false);
         return Interpret(evidence, DateTimeOffset.UtcNow, token);
     }
 
