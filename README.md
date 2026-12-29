@@ -5,37 +5,52 @@
   </picture></a>
 </p>
 
-Free and open-source diagnosis and repair workbench for Windows and Linux. It checks the computer first and changes only what you confirm.
-
-[Website](https://killerbench.net) · [Help](https://killerbench.net/help.html) · [Technical](https://killerbench.net/technical.html) · [Developer guide](https://killerbench.net/engine/)
+KillerBench is a free, open-source workbench that finds out what's wrong with a Windows or Linux computer and repairs it. It checks first, shows you the evidence, and changes only what you confirm.
 
 ## Features
 
-- Full system scan with the evidence behind every finding
-- Guided repairs that show what they change and check the result
-- Windows Update, networking, printing, storage, services and drivers
-- BitLocker, privacy settings, cleanup and PC onboarding
-- Packages, services, startup and sound on Linux
-- Reports as a web page or text
-- Command line with JSON output
-- 14 themes and 28 languages
+- Scan the whole computer and see what needs attention first
+- Search for an everyday problem, like an offline printer, and get the fix
+- See what a repair will change before you confirm it
+- Check afterward that every repair really worked
+- Pick up a repair that was cut off, without running it twice
+- See when a check couldn't finish, so nothing passes as healthy by mistake
+- Repair Windows Update and damaged system files with DISM and SFC
+- Fix network, Wi-Fi, DHCP, and DNS problems
+- Fix printers and stuck print jobs
+- Check sound, cameras, Bluetooth, and other devices
+- Check drives, volumes, and Storage Spaces
+- Track down crashes, blue screens, and hardware errors
+- Check and repair Windows services
+- Check Defender, the firewall, and certificates
+- Encrypt and decrypt drives with BitLocker
+- Back up BitLocker keys to a file, Active Directory, or Entra ID
+- Change Windows privacy settings and undo what you changed
+- Clean up files, with a preview of what goes
+- Review old user profiles, scheduled tasks, and Windows clutter
+- Review installed apps, Office, Outlook, and browser extensions
+- Get a new PC ready with Onboarding
+- Repair packages, services, startup, and sound on Linux
+- Get the right command on Linux systems where a repair isn't offered
+- Open Linux log files and see where the trouble is
+- Go back to finished checks and repairs in History
+- Save reports as a web page or text, with the raw evidence
+- Run every check and report on your own computer
+- Use it from the command line, PowerShell, RMM, or KillerMCP, with JSON output
+- 14 themes and 28 languages, including right-to-left ones
 
 ## Install
 
-**Windows 10 or 11, x64**
+**Windows 10 or 11:** get it from [killerbench.net](https://killerbench.net), the [Microsoft Store](https://apps.microsoft.com/detail/xp8916tn4b47s0), or a terminal:
 
 ```powershell
 choco install killerbench
 ```
 
-Or get it from the [Microsoft Store](https://apps.microsoft.com/detail/xp8916tn4b47s0) or the [latest release](https://github.com/SteveTheKiller/KillerBench/releases/latest). The portable version needs no .NET.
+**Linux:** install it with [KillerSetup](https://killertools.net/setup#linux), or download the .deb, .rpm, AppImage, or .tar.gz from the [latest release](https://github.com/SteveTheKiller/KillerBench/releases/latest).
 
-**Linux, 64-bit**
-
-[Add the Killer Tools repository](https://killerbench.net/help.html#linux_install), or download the `.deb`, `.rpm`, AppImage or `.tar.gz` from the [latest release](https://github.com/SteveTheKiller/KillerBench/releases/latest).
+The [user guide](https://killerbench.net/help.html) covers everything else, and the [developer guide](https://killerbench.net/engine/) explains the engine. To build KillerBench or help out, start with [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
-[GPLv3](LICENSE.txt), at your own risk. [Source of this release](https://github.com/SteveTheKiller/KillerBench/releases/download/v2.0.0/KillerBench-2.0.0-src.zip) · [Licensing details](LICENSING.md)
-
-Part of [killertools.net](https://killertools.net).
+KillerBench is licensed under the [GPLv3](LICENSE.txt), and you use it at your own risk. Here's the [source code of this release](https://github.com/SteveTheKiller/KillerBench/releases/download/v2.0.0/KillerBench-2.0.0-src.zip).
