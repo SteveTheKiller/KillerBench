@@ -70,7 +70,19 @@ public static class CommandEngine
         "repair", "scan", "open", "investigate", "analyze"
     ];
 
+    /// <summary>Runs one command. Its JSON is short unless the switch asks for everything (see <see cref="ShortAnswer"/>).</summary>
     public static async Task<int> RunAsync(string[] args)
+    {
+        int full = Array.IndexOf(args, ShortAnswer.Switch);
+        if (full > 0) return await DispatchAsync([.. args[..full], .. args[(full + 1)..]]);
+        TextWriter output = Console.Out;
+        using var brief = new ShortAnswerWriter(output, args);
+        Console.SetOut(brief);
+        try { return await DispatchAsync(args); }
+        finally { Console.SetOut(output); }
+    }
+
+    private static async Task<int> DispatchAsync(string[] args)
     {
         if (args.Length > 0 && args[0] == "capabilities")
         {
@@ -80,6 +92,7 @@ public static class CommandEngine
             {
                 SchemaVersion = 1,
                 Version = typeof(CommandEngine).Assembly.GetName().Version?.ToString() ?? "unknown",
+                FullAnswerSwitch = ShortAnswer.Switch,
                 Commands = CommandNames.Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).ToArray()
             }, Capture.JsonOptions));
             return 0;
@@ -254,6 +267,7 @@ public static class CommandEngine
         if (args.Length == 0 || args is ["help"] or ["--help"] or ["-h"])
         {
             Console.WriteLine("KillerBench command-line Windows maintenance workbench. Diagnostics are read-only by default; every machine change requires --execute and its command-specific safeguards.");
+            Console.WriteLine("JSON answers are short: they leave out raw evidence and long lists, and their leftOut field says what is missing. Add " + ShortAnswer.Switch + " to any command to get everything. Repairs, other changes and installed-apps always answer in full.");
             Console.WriteLine("killerbench workflow-options [WORKFLOW [--set KEY=VALUE ...]] (show or validate host-neutral controls; no scan or repair)");
             Console.WriteLine("killerbench backup-events (VSS and volsnap history; JSON evidence; no changes)");
             Console.WriteLine("killerbench servicing-monitor [--refresh 1..60] [--samples 1..120] [--skip-events] [--skip-history] [--skip-services] [--skip-restart] [--skip-setup] [--skip-compatibility] [--skip-readiness] [--skip-transfers] [--skip-delivery-optimization] [--skip-installer] [--skip-scheduled-task] (read-only Servicing activity snapshots)");

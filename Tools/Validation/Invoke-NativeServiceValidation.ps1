@@ -39,7 +39,7 @@ if ($LASTEXITCODE -ne 0) { throw "Service pack export failed with exit code $LAS
 $recipes = @((Get-Content $packJson -Raw | ConvertFrom-Json).Recipes | ForEach-Object { $_.Id })
 if ($Recipe) { $recipes = $recipes | Where-Object { $_ -eq $Recipe }; if (-not $recipes) { throw "Recipe '$Recipe' is not in the service pack." } }
 if (-not $recipes) { throw 'The service pack contains no recipes.' }
-$planJson = & $Cli validation-plan
+$planJson = & $Cli validation-plan --full
 if ($LASTEXITCODE -ne 0) { throw "Validation plan failed with exit code $LASTEXITCODE." }
 $plans = @(($planJson | ConvertFrom-Json).recipes | Where-Object { $recipes -contains $_.recipeId })
 if ($plans.Count -ne $recipes.Count) { throw 'The validation plan does not cover every requested service recipe.' }

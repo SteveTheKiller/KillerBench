@@ -15,6 +15,10 @@
 - The check for unquoted service paths finishes without administrator rights, instead of missing the few services whose path Windows doesn't list.
 - Looking up an error code shows the answer right away, instead of a report that nothing matched.
 
+### Changed
+
+- JSON answers of the Windows command line are short: they leave out raw evidence and long lists, say so, and give everything with `--full`. Those that ran to megabytes now take under 50 KB.
+
 ### Added
 
 - The command line on Windows and Linux names the maker of a network adapter, a PCI card, a USB or Bluetooth device, a screen or a board from lists that come with KillerBench. A data file of your own still works.

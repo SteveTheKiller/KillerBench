@@ -4,7 +4,7 @@ $cli = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../Cli/bin/Debug/net10.0
 foreach ($repairFlag in @($false, $true)) {
     $start = New-Object Diagnostics.ProcessStartInfo
     $start.FileName = (Get-Command dotnet -ErrorAction Stop).Source
-    $start.Arguments = '"' + $cli + '" workflow app-packages --json' + $(if ($repairFlag) { ' --auto-repair' } else { '' })
+    $start.Arguments = '"' + $cli + '" workflow app-packages --json --full' + $(if ($repairFlag) { ' --auto-repair' } else { '' })
     if ($AllUsers) { $start.Arguments += ' --all-users' }
     if ($IncludeProvisioned) { $start.Arguments += ' --include-provisioned' }
     $start.UseShellExecute = $false

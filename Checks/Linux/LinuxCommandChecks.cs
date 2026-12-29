@@ -26,6 +26,12 @@ internal static class LinuxCommandChecks
         var check = json.RootElement.GetProperty("Checks")[0];
         LinuxSample.Require(code == 3 && json.RootElement.GetProperty("System").GetString() == "Debian GNU/Linux 13 (trixie)" && check.GetProperty("Id").GetString() == "services.failed" && check.GetProperty("Status").GetString() == "Problem" &&
             check.GetProperty("Items")[0].GetProperty("Value").GetString() == "cups.service", "The same as JSON: " + text);
+        // The Windows command line leaves raw evidence out unless it is asked for everything. This one has none to leave out, and takes the same switch.
+        foreach (string[] same in new string[][] { ["check", "services.failed", "--json"], ["scan", "--json"], ["symptom", "run", "clock.wrong", "--json"] })
+        {
+            var (brief, whole) = (await RunAsync(new RecordedLinux(), same), await RunAsync(new RecordedLinux(), [.. same, "--full"]));
+            LinuxSample.Require(brief.Code == whole.Code && whole.Error.Length == 0 && brief.Text.Length is > 100 and < 64_000 && Math.Abs(brief.Text.Length - whole.Text.Length) < 100, "'" + string.Join(' ', same) + "' is short and the same with --full: " + brief.Text.Length + ", " + whole.Text.Length + " " + whole.Error);
+        }
 
         (code, text, _) = await RunAsync(new RecordedLinux(), "checks");
         LinuxSample.Require(code == 0 && text.Contains("services.failed", StringComparison.Ordinal), "The checks are listed.");

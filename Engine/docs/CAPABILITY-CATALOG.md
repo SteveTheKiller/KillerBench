@@ -927,6 +927,18 @@ See [knowledge-pack format and trust boundaries](../KNOWLEDGE-PACKS.md) for sche
 
 The CLI command `workflow-report JOURNAL.json OUTPUT.html|OUTPUT.txt [--include-repairs] [--theme THEME] [--accent ACCENT] [--overwrite]` reads a historical workflow journal and writes the selected report. It never uses the journal as current repair authority and never runs a command. Existing output is preserved unless `--overwrite` is explicit.
 
+## Short answers
+
+The Windows CLI shortens the JSON it prints, for every command and in one place (`ShortAnswer`). The engine's own results, saved journals, reports and the desktop are not affected. `--full` gives everything, and `capabilities` names the switch in `fullAnswerSwitch`. Exit codes are the same either way.
+
+- Raw output of a tool longer than 200 characters is replaced by `outputCharactersLeftOut`. Its exit code, error, `truncated` and `timedOut` stay. `truncated` still only means that the collection itself was cut. A servicing log that needs a look keeps its findings and their last retained lines.
+- A list of results keeps up to 60 that need a look and up to 40 others, judged by `effectiveState`.
+- `recipes`, `validation-plan`, `app-packages`, `task-inventory` and `task-check` keep every entry with fewer fields. `validation-plan --recipe ID` stays detailed.
+- Nothing is longer than 128 KB: the largest lists and texts of any other answer are cut to fit.
+- `leftOut` says what is missing, with counts and the names of omitted results. An answer that is a list has it in one last entry named "Short answer".
+
+Runs with `--execute`, `--auto-repair` or `--repair`, recovery and undo commands, and `installed-apps`, whose saved answer `installed-apps-compare` reads, are never shortened. `workflow-journal` refuses a saved short answer. The Linux CLI has no raw evidence in its JSON and accepts `--full` without a difference.
+
 ## Repair exit codes
 
 `RepairResult.GetExitCode()` returns 0 only for verified repair evidence, 3 for unresolved results, 4 when restart evidence is present and 130 for stopped work. Pass `canceled: true` when the caller received a cancellation request; it takes precedence. The direct repair CLI uses these same codes.

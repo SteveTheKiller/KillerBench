@@ -9,7 +9,7 @@ foreach ($command in @('crash-review', 'bits-jobs', 'backup-events', 'vss-provid
     foreach ($extra in @('', ' --execute')) {
         $start = New-Object System.Diagnostics.ProcessStartInfo
         $start.FileName = (Get-Command dotnet -ErrorAction Stop).Source
-        $start.Arguments = '"' + $cli + '" ' + $command + $extra
+        $start.Arguments = '"' + $cli + '" ' + $command + $extra + ' --full'
         $start.UseShellExecute = $false
         $start.CreateNoWindow = $true
         $start.WindowStyle = [Diagnostics.ProcessWindowStyle]::Hidden

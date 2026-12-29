@@ -24,6 +24,7 @@ internal static class LinuxCommands
           killerbench-cli review [RECORD]                  repairs that nothing has confirmed
 
         With --deeper, scan, check and report also ask for your password and look as root.
+        JSON answers are always complete here. --full, which Windows needs for that, is accepted.
         To see who made a device by its number: killerbench-cli mac-vendor
         """;
 
@@ -44,6 +45,9 @@ internal static class LinuxCommands
 
     public static async Task<int> RunAsync(string[] arguments, ILinuxSystem system, RepairHands hands, TextWriter output, TextWriter error, CancellationToken token)
     {
+        // Scripts and agents ask both command lines for a whole answer with --full. Here every answer is whole already.
+        int full = Array.IndexOf(arguments, "--full");
+        if (full > 0) arguments = [.. arguments[..full], .. arguments[(full + 1)..]];
         var repairs = new RepairCommands(system, hands, output, error, token);
         try
         {

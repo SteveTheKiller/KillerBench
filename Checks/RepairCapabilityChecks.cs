@@ -70,7 +70,7 @@ internal static class RepairCapabilityChecks
             string[] paths = records.Select(record => Path.Combine(root, record.ScenarioId + ".json")).ToArray();
             foreach (string[] command in new[]
             {
-                new[] { "validation-coverage", firstRecord },
+                new[] { "validation-coverage", firstRecord, ShortAnswer.Switch },
                 new[] { "validation-report", Path.Combine(root, "capability-report.txt") }.Concat(paths).ToArray(),
                 new[] { "validation-report", Path.Combine(root, "capability-report.html") }.Concat(paths).ToArray()
             })

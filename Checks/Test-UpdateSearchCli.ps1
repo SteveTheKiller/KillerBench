@@ -5,7 +5,7 @@ if (-not (Test-Path -LiteralPath $cli)) { throw 'Build the CLI before checking u
 function Invoke-SearchCli([string]$Arguments, [int]$Limit = 10000) {
     $start = New-Object System.Diagnostics.ProcessStartInfo
     $start.FileName = (Get-Command dotnet -ErrorAction Stop).Source
-    $start.Arguments = '"' + $cli + '" update-search ' + $Arguments
+    $start.Arguments = '"' + $cli + '" update-search ' + $Arguments + ' --full'
     $start.UseShellExecute = $false
     $start.CreateNoWindow = $true
     $start.WindowStyle = [Diagnostics.ProcessWindowStyle]::Hidden

@@ -4,7 +4,7 @@ if (-not (Test-Path -LiteralPath $cli)) { throw 'Build the CLI before running fo
 function Invoke-Focused([string]$options, [string]$command = 'common-check') {
     $start = New-Object Diagnostics.ProcessStartInfo
     $start.FileName = (Get-Command dotnet).Source
-    $start.Arguments = '"' + $cli + '" ' + $command + ' ' + $options
+    $start.Arguments = '"' + $cli + '" ' + $command + ' ' + $options + ' --full'
     $start.UseShellExecute = $false
     $start.CreateNoWindow = $true
     $start.WindowStyle = 'Hidden'

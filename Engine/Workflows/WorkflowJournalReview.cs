@@ -39,8 +39,10 @@ public static class WorkflowJournalReview
         {
             using var document = JsonDocument.Parse(data, new JsonDocumentOptions { MaxDepth = 32 });
             var root = document.RootElement;
+            RequireWhole(root);
             if (root.ValueKind == JsonValueKind.Object && root.TryGetProperty("record", out var retained))
             {
+                RequireWhole(retained);
                 if (root.EnumerateObject().Select(p => p.Name).Distinct().Count() != root.EnumerateObject().Count())
                     throw new InvalidDataException("Workflow review wrapper is ambiguous.");
                 root = retained;
@@ -61,5 +63,12 @@ public static class WorkflowJournalReview
             return snapshot;
         }
         catch (JsonException error) { throw new InvalidDataException("Workflow journal JSON is incomplete or invalid.", error); }
+
+        // The command line's short answers leave out evidence and results, so a saved one would pass for the whole run.
+        static void RequireWhole(JsonElement root)
+        {
+            if (root.ValueKind == JsonValueKind.Object && root.TryGetProperty("leftOut", out _))
+                throw new InvalidDataException("This file holds a short answer, so parts of the run are missing. Save it again with --full.");
+        }
     }
 }

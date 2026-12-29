@@ -6,7 +6,7 @@ if (-not (Test-Path -LiteralPath $cli)) { throw 'Build the CLI before running th
 function Invoke-KillerBenchCli([string]$Arguments) {
     $start = New-Object System.Diagnostics.ProcessStartInfo
     $start.FileName = (Get-Command dotnet -ErrorAction Stop).Source
-    $start.Arguments = '"' + $cli + '" ' + $Arguments
+    $start.Arguments = '"' + $cli + '" ' + $Arguments + ' --full'
     $start.UseShellExecute = $false
     $start.CreateNoWindow = $true
     $start.WindowStyle = [Diagnostics.ProcessWindowStyle]::Hidden
