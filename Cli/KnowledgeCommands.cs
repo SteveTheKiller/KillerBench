@@ -13,17 +13,25 @@ internal static class KnowledgeCommands
         bool uefiVendor = args[0] == "uefi-vendor";
         bool bluetoothCompany = args[0] == "bluetooth-company";
         bool info = args[0] == "knowledge-info";
+        // Without a pack there is one word less, and the list that comes with KillerBench answers.
+        bool builtIn = ((macVendor || pciVendor || usbVendor || bluetoothCompany) && args.Length == 2) || (uefiVendor && args.Length == 3);
+        if (builtIn) args = [args[0], "", .. args[1..]];
+        if (info && args.Length == 1)
+        {
+            Console.WriteLine(JsonSerializer.Serialize(new { Lists = Enum.GetValues<HardwareList>().Select(list => HardwareLists.Load(list).Summarize()), Notices = HardwareLists.Notices.ReplaceLineEndings("\n").Split('\n') }, Capture.JsonOptions));
+            return 0;
+        }
         int build = 0;
         if ((setLookup && (args.Length < 4 || args.Length > 35)) || (!setLookup && !drivers && !macVendor && !pciVendor && !usbVendor && !uefiVendor && !bluetoothCompany && !info && args.Length != 4) || (info && args.Length != 2) || ((macVendor || pciVendor || usbVendor || bluetoothCompany) && args.Length != 3) || (uefiVendor && args.Length != 4) || (drivers && (args.Length != 6 ||
             !int.TryParse(args[5], System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out build) || build <= 0)))
         { Console.Error.WriteLine(drivers ? "Usage: driver-reference PACK_PATH HARDWARE_ID x86|x64|arm64 client|server BUILD" :
             setLookup ? "Usage: knowledge-set CONTEXT CODE PACK_PATH [PACK_PATH ...]" :
-            macVendor ? "Usage: mac-vendor PACK_PATH MAC_ADDRESS" :
-            pciVendor ? "Usage: pci-vendor PACK_PATH PCI_HARDWARE_ID" :
-            usbVendor ? "Usage: usb-vendor PACK_PATH USB_HARDWARE_ID" :
+            macVendor ? "Usage: mac-vendor [PACK_PATH] MAC_ADDRESS" :
+            pciVendor ? "Usage: pci-vendor [PACK_PATH] PCI_HARDWARE_ID" :
+            usbVendor ? "Usage: usb-vendor [PACK_PATH] USB_HARDWARE_ID" :
             uefiVendor ? "Usage: uefi-vendor PACK_PATH PNP|ACPI VENDOR_ID" :
             bluetoothCompany ? "Usage: bluetooth-company PACK_PATH DECIMAL_OR_0xHEX_ID" :
-            info ? "Usage: knowledge-info PACK_PATH" :
+            info ? "Usage: knowledge-info [PACK_PATH]" :
             args[0] == "knowledge-log" ? "Usage: knowledge-log PACK_PATH CONTEXT LOG_PATH" :
             args[0] == "knowledge-search" ? "Usage: knowledge-search PACK_PATH CONTEXT TEXT" : "Usage: knowledge PACK_PATH CONTEXT CODE"); return 2; }
         using var stop = new CancellationTokenSource(TimeSpan.FromSeconds(30));
@@ -49,7 +57,7 @@ internal static class KnowledgeCommands
                 }, Capture.JsonOptions));
                 return setResolution.Found ? 0 : 3;
             }
-            var catalog = await KnowledgeCatalog.ReadFileAsync(args[1], stop.Token);
+            var catalog = builtIn ? HardwareLists.ForCommand(args[0], stop.Token) : await KnowledgeCatalog.ReadFileAsync(args[1], stop.Token);
             if (info)
             {
                 Console.WriteLine(JsonSerializer.Serialize(catalog.Summarize(stop.Token), Capture.JsonOptions));

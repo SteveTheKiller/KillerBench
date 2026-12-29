@@ -1,0 +1,54 @@
+using System.IO;
+using System.Text;
+using KillerBench.Engine;
+using KillerBench.Engine.Devices;
+using KillerBench.Engine.Knowledge;
+
+/// <summary>The lists of device makers that come with KillerBench. The rules are tested with made-up entries, and the lists that ship with a few numbers
+/// that everybody knows.</summary>
+internal static class HardwareListChecks
+{
+    internal static void Run()
+    {
+        const string pci = "#\tDate:    2026-02-12 03:15:02\n1234  Example Chips\n\t5678  Example Gigabit\n\t\t0001 0002  A board that uses it\nabcd  Example Boards\nC 00  Not a maker\n";
+        var cards = Read(HardwareList.Pci, pci);
+        var card = PciHardwareLookup.Find(cards, @"PCI\VEN_1234&DEV_5678&SUBSYS_00000001");
+        LinuxSample.Require(cards.Count == 3 && card.Vendor?.Title == "Example Chips" && card.Device?.Title == "Example Gigabit" && card.Device.SourceUrl == "https://pci-ids.ucw.cz/", "A card has its maker and its name.");
+        LinuxSample.Require(cards.PublishedOn == new DateOnly(2026, 2, 12) && cards.Revision == 20260212 && cards.License.Contains("BSD", StringComparison.Ordinal), "A list says how old it is and under which license it comes.");
+
+        var devices = Read(HardwareList.Usb, "# Date:    2025-12-13 20:34:01\n1234  Example Mice\n\t5678  Example Mouse\n\t\t01  One part of it\n");
+        LinuxSample.Require(UsbHardwareLookup.Find(devices, @"USB\VID_1234&PID_5678").Product?.Title == "Example Mouse", "A USB device has its name.");
+
+        // The real list has a maker called ???, whom nobody knows. That one is left out, and the rest is read.
+        var unnamed = Read(HardwareList.Usb, "# Date: 2026-02-12\n1111  ???\n\t2222  An adapter\n1234  Example Mice\n");
+        LinuxSample.Require(unnamed.Count == 1 && UsbHardwareLookup.Find(unnamed, @"USB\VID_1111&PID_2222") is { Vendor: null, Product: null }, "A maker without a name is no answer.");
+
+        // The smallest block that an address lies in names the maker.
+        var adapters = Read(HardwareList.Mac, "# Date: 2026-12-22\r\n001122\tExample Networks\r\n001122334\tExample Small Networks\r\n");
+        LinuxSample.Require(MacVendorLookup.Find(adapters, "00:11:22:33:44:55").Match?.Title == "Example Small Networks" && MacVendorLookup.Find(adapters, "00:11:22:99:44:55").Match?.Title == "Example Networks", "An address has its maker.");
+
+        foreach (var (list, wrong, why) in new[]
+        {
+            (HardwareList.Pci, "1234  Example Chips\n", "without a date"), (HardwareList.Pci, "# Date: 2026-02-12\n", "without an entry"),
+            (HardwareList.Pci, "# Date: 2026-02-12\n1234  One\n1234  Another\n", "with one number twice"), (HardwareList.Usb, "# Date: 2026-02-12\n\t5678  No maker above it\n", "with a device before its maker"),
+            (HardwareList.Mac, "# Date: 2026-02-12\n0011\tToo short\n", "with half a number"), (HardwareList.Mac, "# Date: 2026-02-12\n001122\n", "with a number and no maker")
+        })
+        {
+            bool refused = false;
+            try { Read(list, wrong); } catch (InvalidDataException) { refused = true; }
+            LinuxSample.Require(refused, "A list " + why + " is refused.");
+        }
+
+        // What ships.
+        LinuxSample.Require(PciHardwareLookup.Find(HardwareLists.Load(HardwareList.Pci), @"PCI\VEN_8086&DEV_1533") is { Vendor.Title: "Intel Corporation", Device: not null }, "The PCI list knows Intel.");
+        LinuxSample.Require(UsbHardwareLookup.Find(HardwareLists.Load(HardwareList.Usb), @"USB\VID_046D&PID_C52B") is { Vendor.Title: "Logitech, Inc.", Product: not null }, "The USB list knows Logitech.");
+        LinuxSample.Require(MacVendorLookup.Find(HardwareLists.Load(HardwareList.Mac), "00:00:01:22:33:44").Match?.Title == "Xerox Corporation", "The list for network adapters knows Xerox.");
+        foreach (var (list, atLeast) in new[] { (HardwareList.Pci, 20_000), (HardwareList.Usb, 20_000), (HardwareList.Mac, 50_000) })
+            LinuxSample.Require(HardwareLists.Load(list).Count >= atLeast, "The whole " + list + " list ships.");
+        LinuxSample.Require(HardwareLists.Notices.Contains("Redistributions in binary form must reproduce", StringComparison.Ordinal) && HardwareLists.Notices.Contains("Martin Mare", StringComparison.Ordinal) &&
+            HardwareLists.Notices.Contains("Stephen J. Gowdy", StringComparison.Ordinal) && HardwareLists.Notices.Contains("Wireshark", StringComparison.Ordinal), "The notices of the lists come with them.");
+        Console.WriteLine("PASS: the lists of device makers that come with KillerBench are read, dated and complete, and a damaged one is refused.");
+    }
+
+    private static KnowledgeCatalog Read(HardwareList list, string text) => HardwareLists.Read(list, new MemoryStream(Encoding.UTF8.GetBytes(text)));
+}

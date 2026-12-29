@@ -272,6 +272,15 @@ internal static class Program
                 LinuxEngineChecks.RunAsync(Path.GetTempPath()).GetAwaiter().GetResult();
                 return 0;
             }
+            // The lists of device makers that come with KillerBench, and both command lines that read them.
+            if (args is ["--only", "hardware-lists"])
+            {
+                HardwareListChecks.Run();
+                LinuxMakerChecks.RunAsync(Path.GetTempPath()).GetAwaiter().GetResult();
+                HardwareListCommandChecks.RunAsync().GetAwaiter().GetResult();
+                KnowledgeChecks.Run();
+                return 0;
+            }
             // The areas and the results table that every window reads.
             if (args is ["--only", "bench-list"]) { BenchListChecks.Run(); WindowsBenchChecks.Run(); ProblemIndexChecks.Run(); return 0; }
             if (args is ["--only", "windows-problems"]) { WindowsProblemChecks.RunAsync().GetAwaiter().GetResult(); return 0; }
@@ -1135,6 +1144,7 @@ internal static class Program
             RecipeRecordFormatChecks.RunAsync(scratch).GetAwaiter().GetResult();
             RecipeEngineChecks.RunAsync(scratch).GetAwaiter().GetResult();
             LinuxEngineChecks.RunAsync(scratch).GetAwaiter().GetResult();
+            HardwareListCommandChecks.RunAsync().GetAwaiter().GetResult();
             RecipeOperationChecks.RunAsync().GetAwaiter().GetResult();
             RecipeOperationChecks.RunFileAsync(scratch).GetAwaiter().GetResult();
             RestartRecoveryChecks.RunAsync(scratch).GetAwaiter().GetResult();

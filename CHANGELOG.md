@@ -6,6 +6,10 @@
 
 - The Windows Update history is shown in time zones behind UTC, such as those of the Americas, instead of being thrown away as unreadable after a recent update. In all other time zones, its times are no longer off by some hours.
 
+### Added
+
+- The command line on Windows and Linux names the maker of a network adapter, a PCI card or a USB device from lists that come with KillerBench. A data file of your own still works.
+
 ## [2.0.0] - 2026-12-28
 
 2.0.0 brings KillerBench to Linux, finds and repairs everyday problems from the search box, and explains its checks and repairs in plain words in every language.

@@ -18,5 +18,17 @@
     <!-- Who made a device, by its number. Both command lines have it, so it is built here and left out of the Windows engine beside it. -->
     <Compile Include="../Engine/Knowledge/KnowledgeCatalog.cs;../Engine/Knowledge/MacVendorLookup.cs;../Engine/Knowledge/BluetoothCompanyLookup.cs" Link="Knowledge/%(Filename)%(Extension)" />
     <Compile Include="../Engine/Devices/DriverReference.cs;../Engine/Devices/PciHardwareLookup.cs;../Engine/Devices/UsbHardwareLookup.cs;../Engine/Devices/UefiVendorLookup.cs" Link="Devices/%(Filename)%(Extension)" />
+    <!-- The lists that come with it, and their notices. They go in as one zip, because plain they take five times the room. -->
+    <HardwareListFile Include="../Knowledge/Hardware/*.*" />
   </ItemGroup>
+  <Target Name="ZipHardwareLists" BeforeTargets="AssignTargetPaths" Inputs="@(HardwareListFile);$(MSBuildProjectFullPath)" Outputs="$(IntermediateOutputPath)HardwareLists.zip">
+    <RemoveDir Directories="$(IntermediateOutputPath)HardwareLists" />
+    <Copy SourceFiles="@(HardwareListFile)" DestinationFolder="$(IntermediateOutputPath)HardwareLists" />
+    <ZipDirectory SourceDirectory="$(IntermediateOutputPath)HardwareLists" DestinationFile="$(IntermediateOutputPath)HardwareLists.zip" Overwrite="true" />
+  </Target>
+  <Target Name="EmbedHardwareLists" BeforeTargets="AssignTargetPaths" AfterTargets="ZipHardwareLists">
+    <ItemGroup>
+      <EmbeddedResource Include="$(IntermediateOutputPath)HardwareLists.zip" LogicalName="HardwareLists" />
+    </ItemGroup>
+  </Target>
 </Project>

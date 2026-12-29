@@ -2,6 +2,15 @@
 
 KillerBench reference catalogs are independent of executable repair recipes. A match explains a code in a specific product context. It does not establish a current diagnosis, authorize a command, or prove that a driver package is appropriate.
 
+## The lists that come with KillerBench
+
+`Knowledge/Hardware` holds the makers of PCI cards, USB devices and network adapters as their publishers wrote them, with their notices in `NOTICE.txt`. The build packs them into `KillerBench.Engine.Core`, so both command lines, the window and KillerMCP have the same data.
+
+- `mac-vendor`, `pci-vendor` and `usb-vendor` read them when no pack is named. A pack that is named is the only one asked.
+- `knowledge-info` without a path shows each list with its date, source, number of entries and license.
+- There is no list of Bluetooth companies or UEFI vendors. `bluetooth-company` and `uefi-vendor` say so and need a pack.
+- `build/refresh-hardware-lists.ps1` replaces the lists with newer files that are already on the computer.
+
 ## Current format
 
 Schema 1 is UTF-8 JSON with case-sensitive property names:
@@ -82,17 +91,17 @@ Local app imports currently perform structural validation only and label results
 
 CLI: `killerbench-cli knowledge PACK_PATH CONTEXT CODE`
 
-Pack inventory: `killerbench-cli knowledge-info PACK_PATH`. The Engine and CLI return validated pack metadata plus deterministic per-context entry and driver-reference counts. Inventory does not sample entries, verify factual accuracy or establish publisher trust.
+Pack inventory: `killerbench-cli knowledge-info [PACK_PATH]`. The Engine and CLI return validated pack metadata plus deterministic per-context entry and driver-reference counts. Inventory does not sample entries, verify factual accuracy or establish publisher trust.
 
 Log references: `killerbench-cli knowledge-log PACK_PATH CONTEXT LOG_PATH`. The shared Engine analyzes bounded text and attaches references to observed eight-digit hexadecimal codes in the selected context. Unmatched codes, occurrence counts, original evidence lines and truncation flags remain in the report. Context is explicitly supplied, not inferred from a filename. Decimal codes and numeric aliases are not inferred. This does not run repairs or convert reference matches into findings.
 
 Driver references: `killerbench-cli driver-reference PACK_PATH HARDWARE_ID x86|x64|arm64 client|server BUILD`. Quote hardware IDs in the shell. No downloads occur. There is not yet a production driver catalog or automatic device-to-catalog UI.
 
-MAC vendor references: `killerbench-cli mac-vendor PACK_PATH MAC_ADDRESS`. The Engine accepts 12 hexadecimal digits, six colon- or hyphen-separated octets, or three dot-separated groups. It checks 36-bit, 28-bit and then 24-bit IEEE assignments and returns the longest prefix present in the validated local pack. It makes no network request. Multicast and locally administered addresses do not receive vendor claims because they do not reliably identify one registry assignment. A match identifies the registered assignment owner; it does not prove the current device manufacturer.
+MAC vendor references: `killerbench-cli mac-vendor [PACK_PATH] MAC_ADDRESS`. The Engine accepts 12 hexadecimal digits, six colon- or hyphen-separated octets, or three dot-separated groups. It checks 36-bit, 28-bit and then 24-bit IEEE assignments and returns the longest prefix present in the validated local pack. It makes no network request. Multicast and locally administered addresses do not receive vendor claims because they do not reliably identify one registry assignment. A match identifies the registered assignment owner; it does not prove the current device manufacturer.
 
-PCI vendor references: `killerbench-cli pci-vendor PACK_PATH PCI_HARDWARE_ID`. Quote the hardware ID in the shell. The Engine requires one complete `PCI\VEN_hhhh&DEV_hhhh` identity, permits bounded suffix fields, and rejects repeated vendor or device fields. It returns exact vendor and device assignments plus pack provenance without a network request. A registry assignment does not prove the manufacturer of the complete product, establish driver compatibility or authorize a download or installation.
+PCI vendor references: `killerbench-cli pci-vendor [PACK_PATH] PCI_HARDWARE_ID`. Quote the hardware ID in the shell. The Engine requires one complete `PCI\VEN_hhhh&DEV_hhhh` identity, permits bounded suffix fields, and rejects repeated vendor or device fields. It returns exact vendor and device assignments plus pack provenance without a network request. A registry assignment does not prove the manufacturer of the complete product, establish driver compatibility or authorize a download or installation.
 
-USB vendor references: `killerbench-cli usb-vendor PACK_PATH USB_HARDWARE_ID`. Quote the hardware ID in the shell. The Engine requires one complete `USB\VID_hhhh&PID_hhhh` identity, permits bounded suffix fields, and rejects repeated vendor or product fields. It returns exact vendor and product assignments plus pack provenance without a network request. A registry assignment does not prove the manufacturer of the complete product, establish driver compatibility or authorize a download or installation.
+USB vendor references: `killerbench-cli usb-vendor [PACK_PATH] USB_HARDWARE_ID`. Quote the hardware ID in the shell. The Engine requires one complete `USB\VID_hhhh&PID_hhhh` identity, permits bounded suffix fields, and rejects repeated vendor or product fields. It returns exact vendor and product assignments plus pack provenance without a network request. A registry assignment does not prove the manufacturer of the complete product, establish driver compatibility or authorize a download or installation.
 
 UEFI vendor references: `killerbench-cli uefi-vendor PACK_PATH PNP|ACPI VENDOR_ID`. The Engine requires one exact three-letter PNP ID or four-character ACPI ID and keeps the two registries separate. It returns the exact assignment plus pack provenance without a network request. A registry assignment does not prove the manufacturer of the complete product, establish driver compatibility or authorize a download or installation.
 

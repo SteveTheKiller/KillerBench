@@ -204,8 +204,7 @@ public static class CommandEngine
         if (args.Length > 0 && args[0] is "name-review" or "name-rename" or "name-rename-recover") return await ComputerNameCommands.RunAsync(args);
         if (args.Length > 0 && args[0] is "storage-check" or "storage-repair-plan" or "storage-repair-review" or "storage-repair" or "storage-repair-recover" or "volume-optimize" or "volume-optimize-recover") return await StorageCommands.RunAsync(args);
         if (args.Length > 0 && args[0] == "win32-code") return WindowsErrorCommands.Run(args);
-        if (args.Length > 0 && args[0] is "knowledge" or "knowledge-info" or "knowledge-set" or "knowledge-log" or "knowledge-search" or "driver-reference" or "mac-vendor" or "pci-vendor" or "usb-vendor" or "uefi-vendor" or "bluetooth-company") return await KnowledgeCommands.RunAsync(args);
-        if (args.Length > 0 && args[0] is "printer-check" or "printer-list" or "printer-repair" or
+        if (args.Length > 0 && args[0] is "knowledge" or "knowledge-info" or "knowledge-set" or "knowledge-log" or "knowledge-search" or "driver-reference" or "mac-vendor" or "pci-vendor" or "usb-vendor" or "uefi-vendor" or "bluetooth-company") return await KnowledgeCommands.RunAsync(args);        if (args.Length > 0 && args[0] is "printer-check" or "printer-list" or "printer-repair" or
             "print-job-list" or "print-job-cancel" or "print-job-cancel-recover" or
             "default-printer-set" or "default-printer-set-recover") return await PrinterCommands.RunAsync(args);
         if (args.Length > 0 && args[0] is "time-plan" or "time-verify" or "time-recover" or "time-configure") return await TimeCommands.RunAsync(args);
@@ -323,7 +322,7 @@ public static class CommandEngine
             Console.WriteLine("investigate also accepts a saved .evtx archive (Windows only; newest 200 records, no date filter).");
             Console.WriteLine("investigate accepts exported .xml Events documents (first 200 records in file order; no date filter).");
             Console.WriteLine("killerbench knowledge PACK_PATH CONTEXT CODE (local reference lookup; no repair execution)");
-            Console.WriteLine("killerbench knowledge-info PACK_PATH (pack metadata and per-context entry counts; no changes)");
+            Console.WriteLine("killerbench knowledge-info [PACK_PATH] (metadata and per-context entry counts of a pack, or of the built-in lists with their licenses; no changes)");
             Console.WriteLine("killerbench knowledge-compare BEFORE_JSON AFTER_JSON (reference changes only; no pack installation)");
             Console.WriteLine("killerbench knowledge-status CONFIG_JSON STORAGE_ROOT (verify every configured installed database; no download or activation)");
             Console.WriteLine("killerbench knowledge-update CONFIG_JSON STORAGE_ROOT (fetch and atomically activate signed database candidates from configured HTTPS endpoints)");
@@ -334,10 +333,9 @@ public static class CommandEngine
             Console.WriteLine("killerbench knowledge-log PACK_PATH CONTEXT LOG_PATH (attach contextual references to observed codes)");
             Console.WriteLine("killerbench knowledge-set CONTEXT CODE PACK_PATH [PACK_PATH ...] (resolve one exact identity across up to 32 packs; conflicts are never selected)");
             Console.WriteLine("killerbench driver-reference PACK_PATH HARDWARE_ID x86|x64|arm64 client|server BUILD (reference candidates only)");
-            Console.WriteLine("killerbench mac-vendor PACK_PATH MAC_ADDRESS (longest-prefix local pack lookup; no network request)");
-            Console.WriteLine("killerbench pci-vendor PACK_PATH PCI_HARDWARE_ID (exact local pack lookup; no network request or driver selection)");
-            Console.WriteLine("killerbench usb-vendor PACK_PATH USB_HARDWARE_ID (exact local pack lookup; no network request or driver selection)");
-            Console.WriteLine("killerbench uefi-vendor PACK_PATH PNP|ACPI VENDOR_ID (exact local UEFI registry lookup; no network request or driver selection)");
+            Console.WriteLine("killerbench mac-vendor [PACK_PATH] MAC_ADDRESS (longest-prefix lookup in the built-in list or your own pack; no network request)");
+            Console.WriteLine("killerbench pci-vendor [PACK_PATH] PCI_HARDWARE_ID (exact lookup in the built-in list or your own pack; no network request or driver selection)");
+            Console.WriteLine("killerbench usb-vendor [PACK_PATH] USB_HARDWARE_ID (exact lookup in the built-in list or your own pack; no network request or driver selection)");            Console.WriteLine("killerbench uefi-vendor PACK_PATH PNP|ACPI VENDOR_ID (exact local UEFI registry lookup; no network request or driver selection)");
             Console.WriteLine("killerbench bluetooth-company PACK_PATH DECIMAL_OR_0xHEX_ID (exact local Bluetooth SIG assignment lookup; no network request)");
             Console.WriteLine("killerbench win32-code DECIMAL_OR_0xHEX (offline installed-Windows message lookup)");
             Console.WriteLine("killerbench device-code DECIMAL_OR_0xHEX (offline Device Manager problem-code reference)");

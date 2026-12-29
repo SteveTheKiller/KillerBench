@@ -1,5 +1,6 @@
 using System.IO;
 using KillerBench.Engine.Core.Checks;
+using KillerBench.Engine.Knowledge;
 using KillerBench.Engine.Linux;
 
 namespace KillerBench.Cli.Linux;
@@ -23,17 +24,20 @@ internal static class LinuxCommands
           killerbench-cli review [RECORD]                  repairs that nothing has confirmed
 
         With --deeper, scan, check and report also ask for your password and look as root.
-        To see who made a device by its number, with a data file that you bring: killerbench-cli mac-vendor
+        To see who made a device by its number: killerbench-cli mac-vendor
         """;
 
     private const string MakerUsage = """
-        These look up who made a device, in a data file on this computer. They ask nothing over the network. Add --json for a program.
+        These look up who made a device, on this computer and without the network. Add --json for a program.
 
-          killerbench-cli mac-vendor FILE 00:11:22:33:44:55     a network adapter
-          killerbench-cli pci-vendor FILE 8086:1533             a card, as lspci -nn shows it
-          killerbench-cli usb-vendor FILE 046d:c52b             a USB device, as lsusb shows it
+          killerbench-cli mac-vendor [FILE] 00:11:22:33:44:55   a network adapter
+          killerbench-cli pci-vendor [FILE] 8086:1533           a card, as lspci -nn shows it
+          killerbench-cli usb-vendor [FILE] 046d:c52b           a USB device, as lsusb shows it
           killerbench-cli uefi-vendor FILE PNP|ACPI ID          a screen or a board
           killerbench-cli bluetooth-company FILE NUMBER         a Bluetooth device
+          killerbench-cli knowledge-info                        the lists that come with it, and their licenses
+
+        FILE is a data file of your own. It is asked instead of the list that comes with KillerBench.
         """;
 
     private static string Version => typeof(LinuxCommands).Assembly.GetName().Version?.ToString(3) ?? "unknown";
@@ -59,6 +63,7 @@ internal static class LinuxCommands
                 ["repair", var id, .. var rest] => await repairs.RepairAsync(id, rest).ConfigureAwait(false),
                 ["review", .. var rest] => await repairs.ReviewAsync(rest).ConfigureAwait(false),
                 ["mac-vendor" or "pci-vendor" or "usb-vendor" or "uefi-vendor" or "bluetooth-company", ..] => await MakerAsync().ConfigureAwait(false),
+                ["knowledge-info"] => Print(output, HardwareLists.Describe(token)),
                 _ =>throw new UsageException(Usage)
             };
         }

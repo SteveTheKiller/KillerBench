@@ -35,7 +35,17 @@ internal static class LinuxMakerChecks
             using var uefi = JsonDocument.Parse(text);
             LinuxSample.Require(uefi.RootElement.GetProperty("registry").GetString() == "Acpi", "The registry has its name: " + text);
 
-            await Fails(2, "mac-vendor", pack);
+            // Without a file, the lists that come with KillerBench answer. A file that is named is the only one asked.
+            await Says(0, ["mac-vendor", "00:00:01:22:33:44"], "Xerox Corporation", "wireshark.org");
+            await Says(0, ["pci-vendor", "8086:1533"], "Intel Corporation", "pci-ids.ucw.cz");
+            await Says(0, ["usb-vendor", "046d:c52b"], "Logitech", "usb-ids.gowdy.us");
+            await Says(3, ["mac-vendor", pack, "00:00:01:22:33:44"], "No matching");
+            await Says(0, ["knowledge-info"], "PCI", "USB", "MAC", "Martin Mare", "Redistributions in binary form");
+            await Fails(1, "bluetooth-company", "6");
+            await Fails(1, "uefi-vendor", "acpi", "EXMP");
+
+            await Fails(2, "mac-vendor");
+            await Fails(1, "mac-vendor", pack);
             await Fails(2, "uefi-vendor", pack, "usb", "EXMP");
             await Fails(1, "mac-vendor", pack, "00:11");
             await Fails(1, "mac-vendor", pack + ".gone", "00:11:22:33:44:55");

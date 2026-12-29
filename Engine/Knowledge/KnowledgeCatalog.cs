@@ -152,6 +152,12 @@ public sealed class KnowledgeCatalog
         using var document = JsonDocument.Parse(utf8, new JsonDocumentOptions { MaxDepth = 16 });
         RejectDuplicateFields(document.RootElement, token);
         var pack = document.RootElement.Deserialize(KnowledgeJson.Default.KnowledgePack) ?? throw new InvalidDataException("Missing knowledge pack.");
+        return From(pack, token);
+    }
+
+    /// <summary>Checks the entries of a pack, wherever they come from.</summary>
+    internal static KnowledgeCatalog From(KnowledgePack pack, CancellationToken token)
+    {
         token.ThrowIfCancellationRequested();
         if (pack.SchemaVersion is not (1 or 2) || pack.Revision < 1 || !Text(pack.Id, 128) || !Text(pack.License, 2000) ||
             pack.PublishedOn == default || pack.Entries is null || pack.Entries.Count is 0 or > 100_000)

@@ -10,7 +10,7 @@ using KillerBench.Engine.Knowledge;
 namespace KillerBench.Cli.Linux;
 
 /// <summary>Who made a device, by its number. The commands, the data files and the JSON are those of the Windows command line. Nothing is asked over
-/// the network, so the person brings the data file.</summary>
+/// the network: the lists that come with KillerBench answer, or the data file that is named.</summary>
 internal static partial class MakerCommands
 {
     // Only for programs and people, never inside a web page, so umlauts stay as they are.
@@ -20,32 +20,40 @@ internal static partial class MakerCommands
     internal static async Task<(int Code, string Text)?> RunAsync(string[] arguments, CancellationToken token)
     {
         bool json = arguments is [.., "--json"];
-        switch (json ? arguments[..^1] : arguments)
+        // Without a data file there is one word less.
+        string?[] words = (json ? arguments[..^1] : arguments) switch
         {
-            case ["mac-vendor", var pack, var number]:
+            [("mac-vendor" or "pci-vendor" or "usb-vendor" or "bluetooth-company") and var command, var number] => [command, null, number],
+            ["uefi-vendor", var list, var number] => ["uefi-vendor", null, list, number],
+            var all => (string?[])all
+        };
+        async Task<KnowledgeCatalog> ReadAsync(string? pack) => pack is null ? HardwareLists.ForCommand(arguments[0], token) : await KnowledgeCatalog.ReadFileAsync(pack, token).ConfigureAwait(false);
+        switch (words)
+        {
+            case ["mac-vendor", var pack, { } number]:
             {
-                var found = MacVendorLookup.Find(await KnowledgeCatalog.ReadFileAsync(pack, token).ConfigureAwait(false), number);
+                var found = MacVendorLookup.Find(await ReadAsync(pack).ConfigureAwait(false), number);
                 return Answer(json ? JsonSerializer.Serialize(found, Json.MacVendorResult) : null, found.PackId, found.Revision, found.Detail, ("Maker", found.Match));
             }
-            case ["pci-vendor", var pack, var number]:
+            case ["pci-vendor", var pack, { } number]:
             {
-                var found = PciHardwareLookup.Find(await KnowledgeCatalog.ReadFileAsync(pack, token).ConfigureAwait(false), ShortForm().Replace(number, @"PCI\VEN_$1&DEV_$2"));
+                var found = PciHardwareLookup.Find(await ReadAsync(pack).ConfigureAwait(false),ShortForm().Replace(number, @"PCI\VEN_$1&DEV_$2"));
                 return Answer(json ? JsonSerializer.Serialize(found, Json.PciHardwareResult) : null, found.PackId, found.Revision, found.Detail, ("Maker", found.Vendor), ("Device", found.Device));
             }
-            case ["usb-vendor", var pack, var number]:
+            case ["usb-vendor", var pack, { } number]:
             {
-                var found = UsbHardwareLookup.Find(await KnowledgeCatalog.ReadFileAsync(pack, token).ConfigureAwait(false), ShortForm().Replace(number, @"USB\VID_$1&PID_$2"));
+                var found = UsbHardwareLookup.Find(await ReadAsync(pack).ConfigureAwait(false),ShortForm().Replace(number, @"USB\VID_$1&PID_$2"));
                 return Answer(json ? JsonSerializer.Serialize(found, Json.UsbHardwareResult) : null, found.PackId, found.Revision, found.Detail, ("Maker", found.Vendor), ("Device", found.Product));
             }
-            case ["uefi-vendor", var pack, var list, var number]:
+            case ["uefi-vendor", var pack, { } list, { } number]:
             {
                 UefiVendorRegistry registry = list.ToUpperInvariant() switch { "PNP" => UefiVendorRegistry.Pnp, "ACPI" => UefiVendorRegistry.Acpi, _ => throw new UsageException("Say PNP or ACPI, and then the number.") };
-                var found = UefiVendorLookup.Find(await KnowledgeCatalog.ReadFileAsync(pack, token).ConfigureAwait(false), registry, number);
+                var found = UefiVendorLookup.Find(await ReadAsync(pack).ConfigureAwait(false), registry, number);
                 return Answer(json ? JsonSerializer.Serialize(found, Json.UefiVendorResult) : null, found.PackId, found.Revision, found.Detail, ("Maker", found.Match));
             }
-            case ["bluetooth-company", var pack, var number]:
+            case ["bluetooth-company", var pack, { } number]:
             {
-                var found = BluetoothCompanyLookup.Find(await KnowledgeCatalog.ReadFileAsync(pack, token).ConfigureAwait(false), number);
+                var found = BluetoothCompanyLookup.Find(await ReadAsync(pack).ConfigureAwait(false),number);
                 return Answer(json ? JsonSerializer.Serialize(found, Json.BluetoothCompanyResult) : null, found.PackId, found.Revision, found.Detail, ("Maker", found.Match));
             }
             default: return null;
