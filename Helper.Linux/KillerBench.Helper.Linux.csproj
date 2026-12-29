@@ -10,7 +10,7 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <AssemblyName>killerbench-helper</AssemblyName>
     <RootNamespace>KillerBench.Helper.Linux</RootNamespace>
-    <Version>2.0.1</Version>
+    <Version>2.1.0</Version>
     <Authors>Steve the Killer</Authors>
     <Copyright>Copyright (c) 2026 Steve the Killer</Copyright>
     <IsAotCompatible>true</IsAotCompatible>

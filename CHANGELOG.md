@@ -1,6 +1,8 @@
 # KillerBench Changelog
 
-## [2.0.1] - Unreleased
+## [2.1.0] - Unreleased
+
+2.1.0 names the maker of your devices, gives short answers on the command line, and finishes checks that used to end with nothing to show.
 
 ### Fixed
 
