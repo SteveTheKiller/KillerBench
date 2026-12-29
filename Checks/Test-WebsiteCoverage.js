@@ -9,6 +9,8 @@ function htmlFiles(folder) {
       entry.name.endsWith('.html') ? [path.join(folder, entry.name)] : []);
 }
 const pages = htmlFiles(root);
+// The site has the app's languages. English is in the pages themselves.
+const translations = fs.readdirSync(path.resolve(__dirname, '..', 'Strings')).filter(name => name.endsWith('.xaml')).length - 1;
 const failures = [];
 let translatedBindings = 0;
 for (const file of pages) {
@@ -32,14 +34,22 @@ for (const file of pages) {
   }
   const context = vm.createContext({});
   context.window = context;
-  const scripts = [...html.matchAll(/<script[^>]+src="([^"]+)"/g)].map(match => match[1]);
-  for (const script of scripts.filter(script => /i18n[^/]*\.js(?:\?|$)/.test(script))) {
-    const scriptFile = path.resolve(path.dirname(file), script.split('?')[0]);
+  // The family files read the app's name from their own tag. They change the page too, and there is no page here to change.
+  let tag = '';
+  context.document = {
+    get currentScript() { return {getAttribute:name => (tag.match(new RegExp('\\b' + name + '="([^"]*)"')) || [])[1] ?? null}; },
+    querySelector:selector => selector === '.mcp-download' && html.includes('mcp-download') ? {} : null,
+    querySelectorAll:() => []
+  };
+  for (const match of html.matchAll(/<script[^>]+src="([^"]+)"[^>]*>/g)) {
+    if (!/(?:i18n[^/]*|killersetup)\.js(?:\?|$)/.test(match[1])) continue;
+    tag = match[0];
+    const scriptFile = path.resolve(path.dirname(file), match[1].split('?')[0]);
     if (fs.existsSync(scriptFile)) vm.runInContext(fs.readFileSync(scriptFile, 'utf8'), context, {filename:scriptFile});
   }
   const keys = [...new Set([...html.matchAll(/\bdata-i18n(?:-[a-z-]+)?="([A-Za-z0-9_-]+)"/g)].map(match => match[1]))];
   const locales = Object.keys(context.I18N || {});
-  if (locales.length !== 19) failures.push(relative + ': expected nineteen translated dictionaries, found ' + locales.length);
+  if (locales.length !== translations) failures.push(relative + ': expected ' + translations + ' translated dictionaries, found ' + locales.length);
   for (const locale of locales) {
     for (const key of keys) {
       const value = context.I18N[locale][key];

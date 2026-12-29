@@ -139,9 +139,9 @@ def distribution():
 def language_boundary():
     text = (ROOT / 'bench-landing/technical.html').read_text(encoding='utf-8')
     assert 'Raw evidence keeps its original text and language.' in text, 'Raw evidence language boundary is inaccurate'
-    assert 'UI-owned headings' in text, 'Open-report language promise is too broad'
+    assert 'What a check finds is written in English, and so are the raw output and the command line.' in text, 'Open-report language promise is too broad'
     assert 'unknown result' in text, 'Localized Windows output limitation missing'
-    print('PASS language boundary: interface headings, report prose, original evidence and unknown-result limitation')
+    print('PASS language boundary: English findings, original evidence and unknown-result limitation')
 
 
 if __name__ == '__main__':
