@@ -3,6 +3,7 @@
 .vs/
 *.user
 *.suo
+.wrangler/
 
 # Private working artwork, including source files and exports.
 /brand/
