@@ -13,6 +13,8 @@
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
     <!-- SavedTypes.cs lists every saved type; one that is missing from it throws instead of failing on native builds only. -->
     <JsonSerializerIsReflectionEnabledByDefault>false</JsonSerializerIsReflectionEnabledByDefault>
+    <!-- The results table is drawn row by row, so the kit leaves out Avalonia's table control. Its package warns in native builds. -->
+    <DefineConstants>$(DefineConstants);NO_TABLES</DefineConstants>
     <StripSymbols>true</StripSymbols>
     <PublishAot Condition="'$(KbNative)' == 'true'">true</PublishAot>
     <!-- The one version and the one release date are in KillerBench.csproj. -->
@@ -28,7 +30,6 @@
     <PackageReference Include="Avalonia.X11" Version="12.2.2" />
     <PackageReference Include="Avalonia.Wayland" Version="12.2.2" />
     <PackageReference Include="Avalonia.Themes.Simple" Version="12.2.2" />
-    <PackageReference Include="Avalonia.Controls.DataGrid" Version="12.1.2" />
     <ProjectReference Include="..\Engine.Linux\KillerBench.Engine.Linux.csproj" />
   </ItemGroup>
   <ItemGroup>
