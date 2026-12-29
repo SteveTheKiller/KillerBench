@@ -18,6 +18,7 @@
 ### Changed
 
 - JSON answers of the Windows command line are short: they leave out raw evidence and long lists, say so, and give everything with `--full`. Those that ran to megabytes now take under 50 KB.
+- Right-click cards and menus grow with the app size.
 
 ### Added
 
