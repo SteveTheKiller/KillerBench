@@ -31,8 +31,9 @@ internal static class AppPackageCommands
             if (provisioned)
             {
                 var packages = await ProvisionedPackages.ReadAsync(stop.Token);
-                Console.WriteLine(JsonSerializer.Serialize(new { packages.Packages, packages.Complete, packages.Evidence,
-                    Note = "Provisioned packages in the running Windows image for new users. Existing user registrations, managed ownership and removal eligibility are not evaluated. No packages changed." }, Capture.JsonOptions));
+                Console.WriteLine(ElevationNote.Answer(new { packages.Packages, packages.Complete, packages.Evidence,
+                    Note = "Provisioned packages in the running Windows image for new users. Existing user registrations, managed ownership and removal eligibility are not evaluated. No packages changed." },
+                    packages.Evidence, WindowsState.IsAdministrator()).ToJsonString(Capture.JsonOptions));
                 return packages.Complete ? 0 : 3;
             }
             var inventory = await AppPackageInventory.ReadAsync(args.Length > required ? AppPackageScope.AllUsers : AppPackageScope.CurrentAccount, stop.Token);
@@ -42,8 +43,10 @@ internal static class AppPackageCommands
                 Console.WriteLine(JsonSerializer.Serialize(result, Capture.JsonOptions));
                 return inventory.Complete && result.Selected is not null ? 0 : 3;
             }
-            Console.WriteLine(JsonSerializer.Serialize(new { inventory.Scope, inventory.Complete, inventory.Packages, inventory.Evidence,
-                Note = "Registered package inventory only. CurrentAccount means the running identity. Provisioned packages and Win32 applications are excluded. Package flags do not establish removal eligibility. No applications or user data changed." }, Capture.JsonOptions));
+            // Only the packages of every account need an administrator, so the current account's list counts as one that has the rights.
+            Console.WriteLine(ElevationNote.Answer(new { inventory.Scope, inventory.Complete, inventory.Packages, inventory.Evidence,
+                Note = "Registered package inventory only. CurrentAccount means the running identity. Provisioned packages and Win32 applications are excluded. Package flags do not establish removal eligibility. No applications or user data changed." },
+                inventory.Evidence, inventory.Scope != AppPackageScope.AllUsers || WindowsState.IsAdministrator()).ToJsonString(Capture.JsonOptions));
             return inventory.Complete ? 0 : 3;
         }
         catch (OperationCanceledException) { Console.Error.WriteLine("Package inventory stopped."); return 130; }

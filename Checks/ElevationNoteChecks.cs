@@ -36,6 +36,15 @@ internal static class ElevationNoteChecks
                 "nothing is added when " + why);
         }
 
+        // Commands that print a list of their own instead of results say it too.
+        var denied = new ToolResult(1, "", "Zugriff verweigert", false);
+        var list = ElevationNote.Answer(new { Packages = Array.Empty<string>(), Complete = false, Evidence = denied, Note = "Nothing changed." }, denied, isAdministrator: false);
+        Require((bool?)list["requiresElevation"] == true && (string?)list["note"] == ElevationNote.Sentence + " Nothing changed." && (bool?)list["complete"] == false,
+            "a refused list says that it needs administrator rights");
+        foreach (var (evidence, isAdministrator) in new[] { (denied, true), (new ToolResult(0, "{}", "", false), false) })
+            Require(ElevationNote.Answer(new { Note = "Nothing changed." }, evidence, isAdministrator).ToJsonString() == "{\"note\":\"Nothing changed.\"}",
+                "a list stays as it is when rights aren't what it lacks");
+
         // Through a real check, with only Windows' answer replaced.
         var shadow = await ShadowStorageDiagnostics.CheckAsync((_, _) => Task.FromResult(new ToolResult(1, "", "HRESULT 0x80041014", false)));
         Require(shadow.State == CheckState.Unknown && shadow.RequiresElevation == !WindowsState.IsAdministrator(),

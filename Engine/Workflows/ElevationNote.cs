@@ -1,3 +1,6 @@
+using System.Text.Json;
+using System.Text.Json.Nodes;
+
 namespace KillerBench.Engine.Workflows;
 
 /// <summary>
@@ -16,9 +19,23 @@ public static class ElevationNote
     public static WorkflowCheck WithElevationNote(this WorkflowCheck check, bool isAdministrator)
     {
         ArgumentNullException.ThrowIfNull(check);
-        return !isAdministrator && check.State == CheckState.Unknown && check.Evidence is { ExitCode: > 0, TimedOut: false, Truncated: false } evidence &&
-            evidence.Error?.Contains("ObjectNotFound", StringComparison.Ordinal) != true
+        return check.State == CheckState.Unknown && Refused(check.Evidence, isAdministrator)
             ? check with { RequiresElevation = true, Detail = Sentence + " " + check.Detail }
             : check;
     }
+
+    /// <summary>The JSON of a command that prints a list of its own instead of results. Its note is the text that says what is missing.</summary>
+    public static JsonObject Answer(object list, ToolResult evidence, bool isAdministrator)
+    {
+        var answer = JsonSerializer.SerializeToNode(list, Capture.JsonOptions)?.AsObject() ?? throw new ArgumentNullException(nameof(list));
+        if (Refused(evidence, isAdministrator))
+        {
+            answer["requiresElevation"] = true;
+            answer["note"] = Sentence + " " + (string?)answer["note"];
+        }
+        return answer;
+    }
+
+    private static bool Refused(ToolResult? evidence, bool isAdministrator) => !isAdministrator &&
+        evidence is { ExitCode: > 0, TimedOut: false, Truncated: false } && evidence.Error?.Contains("ObjectNotFound", StringComparison.Ordinal) != true;
 }
