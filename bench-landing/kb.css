@@ -1047,7 +1047,7 @@ html[dir="rtl"] .features2 .feature-stage.last-on, html[dir="rtl"] .kp-tabbed .f
 html[dir="rtl"] .features2 .feature-stage.first-on.last-on, html[dir="rtl"] .kp-tabbed .features2 .feature-stage.first-on.last-on { border-top-right-radius: 0; }
 /* kb.js sets rtl-last-on while the open last tab reaches the stage's left edge. */
 html[dir="rtl"] .features2 .feature-stage.rtl-last-on, html[dir="rtl"] .kp-tabbed .features2 .feature-stage.rtl-last-on { border-top-left-radius: 0; }
-html[dir="rtl"] .hero2, html[dir="rtl"] .hero2 .tagline, html[dir="rtl"] .hero2 .package-commands { text-align: right; }
+html[dir="rtl"] .hero2, html[dir="rtl"] .hero2 .package-commands { text-align: right; }
 html[dir="rtl"] .hero2 .wm-logo { object-position: right center; }
 @media (min-width: 766px) {
   html[dir="rtl"] .kp-tabbed .t-nav { padding-right: 0; padding-left: 14px; border-right: 0; border-left: 1px solid var(--card-line); }
