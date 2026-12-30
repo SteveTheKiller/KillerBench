@@ -67,6 +67,7 @@ internal static class WorkflowReportExportChecks
             Require(full.Contains("[\"" + accent + "\","), "HTML includes report accent: " + accent);
         Require(full.Contains("html.theme-malaise{") && full.Split("html.theme-malaise{")[1].Split('}')[0].Contains("--accent:#ffb199;") &&
             full.Split("html.theme-mourning{")[1].Split('}')[0].Contains("--accent:#ff6f91;"), "Malaise is peach in a report, as in the app, and Mourning is pink");
+        Require(full.Split("border-radius:").Skip(1).All(rest => rest.StartsWith("50%", StringComparison.Ordinal)), "A report's panels and boxes have square corners, and only the round color buttons are round");
         // Saving a report passes the theme and the accent that the window has at that moment.
         foreach (var theme in Enum.GetValues<KillerBench.Services.Theme>())
             Require(WorkflowReportExport.BuildHtml(result, WorkflowReportScope.Diagnostics, theme.ToString()).Contains(" class='theme-", StringComparison.Ordinal), "A report can be saved in the theme " + theme);
