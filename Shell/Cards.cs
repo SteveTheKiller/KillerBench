@@ -92,25 +92,29 @@ public partial class MainWindow
         System.Windows.Automation.AutomationProperties.SetName(button, item.Title);
         System.Windows.Automation.AutomationProperties.SetHelpText(button, (item.About + " " + item.State).Trim());
         button.Click += (_, _) => open();
-        return AreaCard(button, new Thickness(0), CardGap);
+        return AreaCard(button, new Thickness(0), CardGap, grained: false);
     }
 
-    private static Border AreaCard(UIElement content) => AreaCard(content, new Thickness(14), 10);
+    private static Border AreaCard(UIElement content) => AreaCard(content, new Thickness(14), 10, grained: true);
 
-    private static Border AreaCard(UIElement content, Thickness padding, double gap)
+    // Only a card that can't be clicked has film grain, and it lies under the buttons on it.
+    private static Border AreaCard(UIElement content, Thickness padding, double gap, bool grained)
     {
         var grid = new Grid();
+        if (grained)
+        {
+            var grain = new Border();
+            grain.SetResourceReference(StyleProperty, "FlyoutGrain");
+            grid.Children.Add(grain);
+        }
         grid.Children.Add(new Border { Child = content, Padding = padding });
-        var grain = new Border();
-        grain.SetResourceReference(StyleProperty, "FlyoutGrain");
-        grid.Children.Add(grain);
         var card = new Border
         {
             Child = grid, Margin = new Thickness(0, 0, 0, gap), BorderThickness = new Thickness(1)
         };
         card.SetResourceReference(Border.BackgroundProperty, "ReportCardBrush");
         card.SetResourceReference(Border.BorderBrushProperty, "PaneBorderBrush");
-        card.SetResourceReference(Border.CornerRadiusProperty, "ControlCornerRadius");
+        card.SetResourceReference(Border.CornerRadiusProperty, "PanelCornerRadius");
         return card;
     }
 }

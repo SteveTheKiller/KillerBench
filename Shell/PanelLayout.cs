@@ -24,20 +24,8 @@ public partial class MainWindow
         MarkViewButton(ConsoleViewButton, rawView);
     }
 
-    // Family active-view mark: the theme's selection pair, set locally so hover cannot clear it.
-    private static void MarkViewButton(Button button, bool active)
-    {
-        if (active)
-        {
-            button.SetResourceReference(BackgroundProperty, "SelectionBg");
-            button.SetResourceReference(ForegroundProperty, "SelectionFg");
-            button.Tag = "selected";
-            return;
-        }
-        button.ClearValue(BackgroundProperty);
-        button.ClearValue(ForegroundProperty);
-        button.Tag = null;
-    }
+    // The kit's toolbar button shows the one that is on in the theme's selection colors.
+    private static void MarkViewButton(Button button, bool active) => button.Tag = active ? "on" : null;
 
     private bool reportAvailable;
     // Builds the readable report that is shown once more, so a language change can show it in the new language.

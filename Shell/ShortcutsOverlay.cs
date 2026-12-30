@@ -22,7 +22,8 @@ using System.Windows.Shapes;
 // locale.
 //
 // FAMILY KEYS. Some shortcuts mean the same thing in every app that has the feature: the toolbar
-// look (Ctrl+Shift+1-6), hiding the toolbar (Alt+M), the sidebar (F9, and Ctrl+Alt+Shift+arrow to
+// look (Ctrl+Shift+1-6), hiding the toolbar (Alt+M), the size of the rail's icons (Alt+Shift+Plus,
+// Minus and 0), the sidebar (F9, and Ctrl+Alt+Shift+arrow to
 // put it on that side) and Quit (Ctrl+Q). An app names the ones it has in FamilyKeysInApp
 // (Rows.cs); the kit then lists their rows and HandleFamilyKey answers their keys through the
 // optional hooks below, so no app picks its own chord for a shared feature. Ctrl+Q itself is
@@ -91,6 +92,7 @@ namespace KillerBench.Shell
         SidebarToggle = 4,   // F9
         SidebarSides = 8,    // Ctrl+Alt+Shift+arrow, the arrow pointing at the side
         Quit = 16,           // Ctrl+Q, answered by QuitShortcut.Attach
+        RailSize = 32,       // Alt+Shift+Plus, Minus and 0 (Shell/RailSizes.cs)
     }
 
     internal static class KsLayers
@@ -421,6 +423,8 @@ namespace KillerBench.Shell
         partial void ToggleToolbarKey();
         partial void ToggleSidebarKey();
         partial void PlaceSidebarKey(SidebarSide side);
+        // The body is RailSizes.HandleKey(e), which marks the key as handled when it is one of its own.
+        partial void RailSizeKey(KeyEventArgs e);
 
         /// <summary>The rows for the family shortcuts an app has, written the same in every app.</summary>
         private static IEnumerable<KsBinding> FamilyKeyRows(FamilyKeys keys)
@@ -433,6 +437,8 @@ namespace KillerBench.Shell
                 yield return new($"Ctrl+Alt+Shift+{KsBoard.CapLeft} / {KsBoard.CapRight} / {KsBoard.CapUp} / {KsBoard.CapDown}", "Str_KS_SidebarSide",
                     KsCat.Nav, "Left", "Right", "Up", "Down")
                     { CapLabelKeys = ["Str_Sidebar_Left", "Str_Sidebar_Right", "Str_Sidebar_Top", "Str_Sidebar_Bottom"] };
+            if (keys.HasFlag(FamilyKeys.RailSize))
+                yield return new("Alt+Shift+Plus / Minus / 0", "Str_KS_RailSize", KsCat.View, "Equals", "Minus", "D0");
             if (keys.HasFlag(FamilyKeys.ToolbarHide))
                 yield return new("Alt+M", "Str_Toolbar_Hide", KsCat.View, "M");
             if (keys.HasFlag(FamilyKeys.ToolbarLook))
@@ -456,6 +462,11 @@ namespace KillerBench.Shell
             {
                 ApplyToolbarLookKey(key - Key.D0);
                 return e.Handled = true;
+            }
+            if (keys.HasFlag(FamilyKeys.RailSize))
+            {
+                RailSizeKey(e);
+                if (e.Handled) return true;
             }
             if (keys.HasFlag(FamilyKeys.ToolbarHide) && mods == ModifierKeys.Alt && key == Key.M)
             {

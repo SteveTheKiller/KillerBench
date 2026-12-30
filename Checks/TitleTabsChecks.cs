@@ -117,7 +117,14 @@ internal static class TitleTabsChecks
                 int Dark(double x, double y) => Convert.ToInt32(without(x, y)[2..4], 16) - Convert.ToInt32(with(x, y)[2..4], 16);
                 Rect tab = Place(window, Tab(tabs, open)), page = Page(window);
                 double middle = tab.Top + tab.Height / 2;
-                int left = Dark(tab.Left - 3, middle), right = Dark(tab.Right + 2, middle), on = Dark(tab.Left + 5, middle);
+                // A cut tab leans past its box by a few pixels, so the shadow is measured from the edge that is drawn.
+                int Beside(double inside, int way)
+                {
+                    int edge = 0;
+                    while (edge < 14 && Dark(inside + way * edge, middle) == 0) edge++;
+                    return Dark(inside + way * (edge + 2), middle);
+                }
+                int left = Beside(tab.Left + 5, -1), right = Beside(tab.Right - 6, 1), on = Dark(tab.Left + 5, middle);
                 string when = $"{width:0} wide, tab {open + 1} open, which starts {tab.Left - page.Left:0} from the page's left side";
                 Expect(left >= 8 && right >= 8 && Math.Abs(left - right) <= 6 && on == 0, $"{when}: the tab has the same shadow on both sides and none on it. It is {left} on the left, {right} on the right and {on} on it.");
             }
@@ -461,7 +468,7 @@ internal static class TitleTabsChecks
         ["Diagnostics"] = "\uE9D9", ["Windows Update"] = "\uE895", ["Network"] = "\uE968", ["Printing"] = "\uE772", ["BitLocker"] = "\uE72E", ["Privacy"] = "\uED1A",
     };
 
-    /// <summary>A glyph stands before the tab's name, in the name's color.</summary>
+    /// <summary>A glyph stands before the tab's name, in the tab's color. The open tab's name has a color of its own, because it is written on the stroke.</summary>
     private static void Glyph(FrameworkElement tab, string which)
     {
         var parts = Descendants(tab).ToArray();
@@ -469,7 +476,8 @@ internal static class TitleTabsChecks
         var icon = parts.OfType<TextBlock>().Single(part => part.Name == "TabIcon");
         Expect(icon.IsVisible && icon.Text.Length == 1 && icon.ActualWidth > 8, $"{which}{name.Text} has a glyph.");
         if (Glyphs.TryGetValue(name.Text, out var glyph)) Same(which + name.Text + "'s glyph", ((int)glyph[0]).ToString("X4"), ((int)icon.Text[0]).ToString("X4"));
-        Same(which + "the glyph's color", ((SolidColorBrush)name.Foreground).Color.ToString(), ((SolidColorBrush)icon.Foreground).Color.ToString());
+        var own = tab is ListBoxItem { IsSelected: true } open ? open.Foreground : name.Foreground;
+        Same(which + "the glyph's color", ((SolidColorBrush)own).Color.ToString(), ((SolidColorBrush)icon.Foreground).Color.ToString());
         // Privacy's crossed-out eye is drawn, because Windows 10's icon font may not have it.
         var drawn = parts.OfType<KillerFamily.Controls.DrawnIcon>().ToArray();
         Same(which + name.Text + "'s drawn picture", name.Text == "Privacy" ? "1, 14 wide, the glyph is hidden" : "0, 0 wide, the glyph shows",

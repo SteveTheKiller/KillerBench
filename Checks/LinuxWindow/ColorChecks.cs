@@ -78,7 +78,7 @@ internal static class ColorChecks
                     bool polka = one == Theme.TrashPolka && color == Accent.Red;
                     string look = page + " in " + one + " " + color, own = (real.Window.FindResource("PrimaryBrush") as ISolidColorBrush)?.Color.ToString() ?? "nothing";
                     if (polka) real.Shoot("polka-" + page);
-                    Same("", string.Join(" | ", lighter.Except(In(real, polka ? light : own))), look + ", what doesn't have the color for titles. These have it: " + string.Join(" | ", In(real, polka ? light : own)) + ". Missing");
+                    Same("", string.Join(" | ", lighter.Except(In(real, polka ? light : own)).Except(OnStroke(real))), look + ", what doesn't have the color for titles. These have it: " + string.Join(" | ", In(real, polka ? light : own)) + ". Missing");
                     Same(polka ? still : "", string.Join(" | ", In(real, polka ? red : light)), look + ", what has the other red");
                 }
             }
@@ -93,10 +93,21 @@ internal static class ColorChecks
         return [.. real.Window.GetVisualDescendants().OfType<Control>().Where(one => one.IsEffectivelyVisible).Select(one => one switch
         {
             TextBlock { Text: [>= '\uE000' and <= '\uF8FF'] } icon when Is(icon.Foreground) => "icon " + ((int)icon.Text[0]).ToString("X4"),
-            TextBlock { Text.Length: > 0 } text when Is(text.Foreground) => (text.Name == "TabTitle" ? "tab " : "") + text.Text +
-                (text.Name is "CategoryText" or "SidebarHomeText" ? " in the sidebar" : ""),
+            TextBlock { Text.Length: > 0 } text when Is(text.Foreground) => Called(text),
             AreaIllustration glyph when Is(glyph.Stroke) => "glyph " + glyph.Id,
             _ => ""
         }).Where(one => one.Length > 0).Distinct()];
+    }
+
+    private static string Called(TextBlock text) => (text.Name == "TabTitle" ? "tab " : "") + text.Text + (Beside(text) ? " in the sidebar" : "");
+    private static bool Beside(TextBlock text) => text.Name is "CategoryText" or "SidebarHomeText";
+
+    // A heading and the open tab's name stand on a stroke in the accent's color, with letters in the color that reads on it. 98SE draws no stroke.
+    private static string[] OnStroke(RealWindow real)
+    {
+        if (real.Window.FindResource("CutPaper") is not true) return [];
+        string? letters = (real.Window.FindResource("TabMarkerTextBrush") as ISolidColorBrush)?.Color.ToString();
+        return [.. real.Window.GetVisualDescendants().OfType<TextBlock>().Where(text => text.IsEffectivelyVisible && text.Text is { Length: > 0 } &&
+            (text.Foreground as ISolidColorBrush)?.Color.ToString() == letters && (Beside(text) || KillerFamily.Theming.Marker.GetEnabled(text))).Select(Called).Distinct()];
     }
 }

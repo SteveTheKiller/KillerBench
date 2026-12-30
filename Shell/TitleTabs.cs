@@ -96,9 +96,13 @@ public partial class MainWindow
     private void SetRowEnds()
     {
         double ends = TabEnds / 2;
-        Resources["CheckTabRowEnds"] = new Thickness(tabsInTitle || Classic ? ends : 0, 0, ends, RowFoot);
+        // In a row of its own the first tab hangs a little past the page's side, and the row begins that much further left (FitTitleTabs).
+        Resources["CheckTabRowEnds"] = new Thickness(tabsInTitle || Classic ? ends : RowHang, 0, ends, RowFoot);
         CheckTabMore.Margin = new Thickness(0, 0, 0, RowFoot);
     }
+
+    // Room for the first tab's overhang and its line.
+    private const double RowHang = Controls.CutTab.Hang + 1;
 
     // The scrolled row reaches this far below its tabs in 98SE, or it cuts off what the open one covers of the page's lines at uneven app sizes.
     // In whole pixels, so that nothing else moves.
@@ -179,13 +183,13 @@ public partial class MainWindow
         // The buttons end where the bar does, also where whole pixels made it another height than the theme's. 98SE's size is TitleBarSize's.
         if (Classic) { if (CaptionButtons.Resources.Contains("CaptionButtonHeight")) CaptionButtons.Resources.Remove("CaptionButtonHeight"); }
         else if (CaptionButtons.Resources["CaptionButtonHeight"] is not double fills || fills != bar / scale) CaptionButtons.Resources["CaptionButtonHeight"] = bar / scale;
-        double tab = Classic ? ClassicTabHeight : title ? (bar + reach) / scale - Fit.Clear : 32;
+        double tab = Classic ? ClassicTabHeight : title ? (bar + reach) / scale - Fit.Clear : 37;
         if (Resources["CheckTabHeight"] is not double tall || Math.Abs(tall - tab) > 0.001) Resources["CheckTabHeight"] = tab;
         double grown = title ? scale : 1;
         if (CheckTabHost.LayoutTransform is not ScaleTransform now || now.ScaleX != grown) CheckTabHost.LayoutTransform = new ScaleTransform(grown, grown);
         if (Resources["CheckTabRowEnds"] is not Thickness ends || ends.Bottom != RowFoot) SetRowEnds();
-        var margin = title ? new Thickness(0, 0, (beside + search) * scale, -reach - RowFoot * scale) : default;
-        if (Math.Abs(CheckTabHost.Margin.Bottom - margin.Bottom) > 0.1 || Math.Abs(CheckTabHost.Margin.Right - margin.Right) > 0.1) CheckTabHost.Margin = margin;
+        var margin = title ? new Thickness(0, 0, (beside + search) * scale, -reach - RowFoot * scale) : new Thickness(Classic ? 0 : -RowHang, 0, 0, 0);
+        if (Math.Abs(CheckTabHost.Margin.Bottom - margin.Bottom) > 0.1 || Math.Abs(CheckTabHost.Margin.Left - margin.Left) > 0.1 || Math.Abs(CheckTabHost.Margin.Right - margin.Right) > 0.1) CheckTabHost.Margin = margin;
         double width = title ? strip.TabWidth : double.NaN, whole = title ? strip.Width : double.NaN;
         // The row's width and not the host's: Windows scales an element's own size with its LayoutTransform, and Linux only what is inside.
         double row = strip.Shown < count ? whole - more : whole;

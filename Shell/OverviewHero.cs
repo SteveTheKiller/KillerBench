@@ -56,13 +56,11 @@ public partial class MainWindow
         var bar = new Grid { Height = 5 };
         bar.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(fraction, GridUnitType.Star) });
         bar.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1 - fraction, GridUnitType.Star) });
-        var track = new Border { Opacity = .18, CornerRadius = new CornerRadius(2) };
-        track.SetResourceReference(Border.BackgroundProperty, "MutedTextBrush");
+        var track = Bar("MutedTextBrush", "ThinBarCorner");
+        track.Opacity = .18;
         Grid.SetColumnSpan(track, 2);
         bar.Children.Add(track);
-        var fill = new Border { CornerRadius = new CornerRadius(2) };
-        fill.SetResourceReference(Border.BackgroundProperty, column == 1 ? "AccentFillBrush" : "MutedTextBrush");
-        bar.Children.Add(fill);
+        bar.Children.Add(Bar(column == 1 ? "AccentFillBrush" : "MutedTextBrush", "ThinBarCorner"));
         stack.Children.Add(bar);
         Grid.SetColumn(stack, column);
         AreaCoverageChart.Children.Add(stack);
@@ -77,15 +75,22 @@ public partial class MainWindow
         var bar = new Grid { Height = 10 };
         bar.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(fraction, GridUnitType.Star) });
         bar.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1 - fraction, GridUnitType.Star) });
-        var track = new Border { Opacity = .18, CornerRadius = new CornerRadius(3) };
-        track.SetResourceReference(Border.BackgroundProperty, "MutedTextBrush");
+        var track = Bar("MutedTextBrush");
+        track.Opacity = .18;
         Grid.SetColumnSpan(track, 2);
         bar.Children.Add(track);
-        var fill = new Border { CornerRadius = new CornerRadius(3) };
-        fill.SetResourceReference(Border.BackgroundProperty, brush);
-        bar.Children.Add(fill);
+        bar.Children.Add(Bar(brush));
         row.Children.Add(bar);
         return row;
+    }
+
+    // A piece of a bar. The theme says how round its ends are (AppTheme.cs).
+    private static Border Bar(string brush, string corner = "BarCorner")
+    {
+        var bar = new Border();
+        bar.SetResourceReference(Border.BackgroundProperty, brush);
+        bar.SetResourceReference(Border.CornerRadiusProperty, corner);
+        return bar;
     }
 
     // One stacked bar of check states, split from the same score as the gauge and the counts above.
@@ -109,8 +114,8 @@ public partial class MainWindow
         {
             int column = chart.ColumnDefinitions.Count;
             chart.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(count, GridUnitType.Star) });
-            var bar = new Border { Margin = new Thickness(column == 0 ? 0 : 2, 0, 0, 0), CornerRadius = new CornerRadius(3) };
-            bar.SetResourceReference(Border.BackgroundProperty, brush);
+            var bar = Bar(brush);
+            bar.Margin = new Thickness(column == 0 ? 0 : 2, 0, 0, 0);
             Grid.SetColumn(bar, column);
             chart.Children.Add(bar);
             string text = LocalizedText.Format(key, count);

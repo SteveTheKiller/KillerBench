@@ -54,6 +54,15 @@
         <Setter Property="Margin" Value="-7,-3,-8,-3"/><Setter Property="Visibility" Value="Collapsed"/>
         <Style.Triggers><Trigger Property="icons:SideTabFace.IsOpen" Value="True"><Setter Property="Visibility" Value="Visible"/></Trigger></Style.Triggers>
       </Style>
+      <!-- That name reads on the stroke, with the keyboard on its tab too. The icon beside it stands on the page's face and keeps the tab's own color. -->
+      <Style x:Key="SideTabName" TargetType="TextBlock">
+        <Setter Property="VerticalAlignment" Value="Center"/><Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+        <Style.Triggers>
+          <Trigger Property="icons:SideTabFace.IsOpen" Value="True"><Setter Property="Foreground" Value="{DynamicResource TabMarkerTextBrush}"/></Trigger>
+          <MultiDataTrigger><MultiDataTrigger.Conditions><Condition Binding="{Binding Path=(icons:SideTabFace.IsOpen), RelativeSource={RelativeSource Self}}" Value="True"/><Condition Binding="{Binding IsKeyboardFocusWithin, RelativeSource={RelativeSource AncestorType=Control}}" Value="True"/></MultiDataTrigger.Conditions><Setter Property="Foreground" Value="{DynamicResource SideTabFocusTextBrush}"/></MultiDataTrigger>
+          <MultiDataTrigger><MultiDataTrigger.Conditions><Condition Binding="{Binding Path=(icons:SideTabFace.IsOpen), RelativeSource={RelativeSource Self}}" Value="True"/><Condition Binding="{Binding IsKeyboardFocusWithin, RelativeSource={RelativeSource AncestorType=Control}}" Value="True"/><Condition Binding="{Binding Path=(a11y:HighContrastResources.IsActive), RelativeSource={RelativeSource Self}}" Value="True"/></MultiDataTrigger.Conditions><Setter Property="Foreground" Value="{DynamicResource PrimaryBrush}"/></MultiDataTrigger>
+        </Style.Triggers>
+      </Style>
       <!-- Sidebar tab: the same face as an area's, so Home, the areas and History read as one column of tabs. -->
       <Style x:Key="SideNavButton" TargetType="Button">
         <Setter Property="Height" Value="32"/><Setter Property="Padding" Value="11,0"/><Setter Property="FontSize" Value="13"/><Setter Property="Cursor" Value="Hand"/>
@@ -69,17 +78,20 @@
           <ControlTemplate.Triggers>
             <!-- A Windows contrast theme replaces TextBrush and not the quieter title color. -->
             <Trigger Property="a11y:HighContrastResources.IsActive" Value="True"><Setter Property="Foreground" Value="{DynamicResource TextBrush}"/></Trigger>
+            <Trigger Property="IsMouseOver" Value="True"><Setter Property="Foreground" Value="{DynamicResource TextBrush}"/></Trigger>
             <Trigger Property="icons:SideTabFace.IsOpen" Value="True"><Setter Property="Foreground" Value="{DynamicResource TextBrush}"/></Trigger>
             <Trigger Property="IsKeyboardFocused" Value="True"><Setter Property="Foreground" Value="{DynamicResource PageHeadingBrush}"/></Trigger>
             <MultiTrigger><MultiTrigger.Conditions><Condition Property="IsKeyboardFocused" Value="True"/><Condition Property="a11y:HighContrastResources.IsActive" Value="True"/></MultiTrigger.Conditions><Setter Property="Foreground" Value="{DynamicResource PrimaryBrush}"/></MultiTrigger>
           </ControlTemplate.Triggers>
         </ControlTemplate></Setter.Value></Setter>
       </Style>
-      <Style x:Key="AreaChoiceButton" TargetType="Button" BasedOn="{StaticResource ViewToolbarButton}">
-        <Setter Property="VerticalContentAlignment" Value="Center"/>
-        <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button"><Border Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}" CornerRadius="{DynamicResource ControlCornerRadius}"><ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/></Border></ControlTemplate></Setter.Value></Setter>
+      <Style x:Key="AreaChoiceButton" TargetType="Button" BasedOn="{StaticResource ToolbarButton}">
+        <Setter Property="VerticalContentAlignment" Value="Center"/><Setter Property="FontSize" Value="13"/>
+        <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+          <Border Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}"><ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/></Border>
+        </ControlTemplate></Setter.Value></Setter>
       </Style>
-      <!-- A check tab's close mark: a small square glyph button, flat until hovered. -->
+      <!-- A check tab's close mark. Only the glyph turns red, as on the family's other close marks. 98SE lights a square behind it instead. -->
       <Style x:Key="CheckTabCloseButton" TargetType="Button">
         <Setter Property="Width" Value="20"/><Setter Property="Height" Value="20"/><Setter Property="Cursor" Value="Hand"/>
         <Setter Property="Foreground" Value="{DynamicResource MutedTextBrush}"/><Setter Property="Content" Value="&#xE711;"/>
@@ -88,11 +100,14 @@
             <TextBlock Text="{TemplateBinding Content}" FontFamily="Segoe MDL2 Assets" FontSize="9" Foreground="{TemplateBinding Foreground}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
           </Border>
           <ControlTemplate.Triggers>
-            <Trigger Property="IsMouseOver" Value="True">
-              <Setter TargetName="CloseFace" Property="Background" Value="{DynamicResource RowHoverBrush}"/>
-              <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+            <Trigger Property="IsKeyboardFocused" Value="True">
+              <Setter TargetName="CloseFace" Property="Background" Value="{DynamicResource TabCloseFaceBrush}"/>
+              <Setter Property="Foreground" Value="{DynamicResource TabCloseFocusBrush}"/>
             </Trigger>
-            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="CloseFace" Property="Background" Value="{DynamicResource RowHoverBrush}"/></Trigger>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="CloseFace" Property="Background" Value="{DynamicResource TabCloseFaceBrush}"/>
+              <Setter Property="Foreground" Value="{DynamicResource TabCloseHoverBrush}"/>
+            </Trigger>
           </ControlTemplate.Triggers>
         </ControlTemplate></Setter.Value></Setter>
       </Style>
@@ -153,7 +168,7 @@
                   <Grid IsHitTestVisible="False" Visibility="{DynamicResource CheckTabFaceVisibility}">
                     <Grid Margin="{Binding FaceBleed, ElementName=TabFace}">
                       <Border x:Name="TabInk" Visibility="Collapsed" icons:ThemeMotif.Part="Window" icons:ThemeMotif.BaseBrush="ContentPaneBrush"/>
-                      <Border x:Name="TabGrain" Visibility="Collapsed" CornerRadius="{Binding CornerRadius, ElementName=TabFace}" Background="{DynamicResource GrainTileBrush}" Opacity="{DynamicResource GrainOpacity}"/>
+                      <Border x:Name="TabGrain" Visibility="Collapsed" Background="{DynamicResource GrainTileBrush}" Opacity="{DynamicResource GrainOpacity}"/>
                     </Grid>
                     <Border x:Name="TabLine" Visibility="Collapsed" Height="2" VerticalAlignment="Bottom" Margin="8,0,8,1" Background="{DynamicResource TabHoverLineBrush}">
                       <Border.OpacityMask><LinearGradientBrush StartPoint="0,0" EndPoint="1,0"><GradientStop Color="#00000000" Offset="0"/><GradientStop Color="#FF000000" Offset="0.3"/><GradientStop Color="#FF000000" Offset="0.7"/><GradientStop Color="#00000000" Offset="1"/></LinearGradientBrush></Border.OpacityMask>
@@ -164,8 +179,9 @@
                   <Button x:Name="CheckTabClose" DockPanel.Dock="Right" Style="{StaticResource CheckTabCloseButton}" Click="OnCheckTabClose"
                           ToolTip="{DynamicResource Str_Content_Close}" AutomationProperties.Name="{Binding CloseName}"/>
                   <!-- Over the open tab's marker stroke, which begins a little before the name. -->
-                  <Grid Panel.ZIndex="1" DockPanel.Dock="Left" Margin="{DynamicResource TabIconMargin}" VerticalAlignment="Center" IsHitTestVisible="False" TextElement.Foreground="{Binding Foreground, ElementName=TabTitle}">
-                    <a11y:Glyph x:Name="TabIcon" Text="{Binding Icon}" Opacity="{Binding Icon, Converter={x:Static icons:AreaPicture.Instance}}" FontFamily="Segoe MDL2 Assets" FontSize="14" Foreground="{Binding Foreground, ElementName=TabTitle}" VerticalAlignment="Center"/>
+                  <!-- The icon stands on the tab's face and not on the stroke, so it keeps the tab's own color. -->
+                  <Grid x:Name="TabPicture" Panel.ZIndex="1" DockPanel.Dock="Left" Margin="{DynamicResource TabIconMargin}" VerticalAlignment="Center" IsHitTestVisible="False" TextElement.Foreground="{TemplateBinding Foreground}">
+                    <a11y:Glyph x:Name="TabIcon" Text="{Binding Icon}" Opacity="{Binding Icon, Converter={x:Static icons:AreaPicture.Instance}}" FontFamily="Segoe MDL2 Assets" FontSize="14" Foreground="{TemplateBinding Foreground}" VerticalAlignment="Center"/>
                     <ContentPresenter Content="{Binding Icon, Converter={x:Static icons:AreaPicture.Instance}, ConverterParameter=14}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                   </Grid>
                   <Grid>
@@ -183,8 +199,6 @@
                 <DataTrigger Binding="{Binding IsArea}" Value="True">
                   <Setter TargetName="CheckTabClose" Property="Visibility" Value="Collapsed"/>
                 </DataTrigger>
-                <DataTrigger Binding="{Binding IsRunning}" Value="True"><Setter TargetName="TabTitle" Property="Foreground" Value="{DynamicResource PageHeadingBrush}"/></DataTrigger>
-                <MultiDataTrigger><MultiDataTrigger.Conditions><Condition Binding="{Binding IsRunning}" Value="True"/><Condition Binding="{Binding Path=(a11y:HighContrastResources.IsActive), RelativeSource={RelativeSource Self}}" Value="True"/></MultiDataTrigger.Conditions><Setter TargetName="TabTitle" Property="Foreground" Value="{DynamicResource PrimaryBrush}"/></MultiDataTrigger>
                 <Trigger Property="IsMouseOver" Value="True">
                   <Setter TargetName="TabLine" Property="Visibility" Value="Visible"/>
                   <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
@@ -203,7 +217,20 @@
                   <Setter TargetName="TabFace" Property="BorderBrush" Value="{DynamicResource PaneBorderBrush}"/>
                   <Setter TargetName="TabGrain" Property="Visibility" Value="Visible"/>
                   <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+                  <Setter TargetName="TabTitle" Property="Foreground" Value="{DynamicResource TabMarkerTextBrush}"/>
                 </Trigger>
+                <!-- A running check's name and icon have a color of their own, so its name has no stroke. -->
+                <DataTrigger Binding="{Binding IsRunning}" Value="True">
+                  <Setter TargetName="TabMark" Property="Visibility" Value="Collapsed"/>
+                  <Setter TargetName="TabTitle" Property="Foreground" Value="{DynamicResource PageHeadingBrush}"/>
+                  <Setter TargetName="TabIcon" Property="Foreground" Value="{DynamicResource PageHeadingBrush}"/>
+                  <Setter TargetName="TabPicture" Property="TextElement.Foreground" Value="{DynamicResource PageHeadingBrush}"/>
+                </DataTrigger>
+                <MultiDataTrigger><MultiDataTrigger.Conditions><Condition Binding="{Binding IsRunning}" Value="True"/><Condition Binding="{Binding Path=(a11y:HighContrastResources.IsActive), RelativeSource={RelativeSource Self}}" Value="True"/></MultiDataTrigger.Conditions>
+                  <Setter TargetName="TabTitle" Property="Foreground" Value="{DynamicResource PrimaryBrush}"/>
+                  <Setter TargetName="TabIcon" Property="Foreground" Value="{DynamicResource PrimaryBrush}"/>
+                  <Setter TargetName="TabPicture" Property="TextElement.Foreground" Value="{DynamicResource PrimaryBrush}"/>
+                </MultiDataTrigger>
               </ControlTemplate.Triggers>
             </ControlTemplate></Setter.Value></Setter>
           </Style></ListBox.ItemContainerStyle>
@@ -226,9 +253,9 @@
         <ListBox.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate></ListBox.ItemsPanel>
         <ListBox.ContextMenu><ContextMenu x:Name="ToolbarMenu" Style="{StaticResource CardMenu}"/></ListBox.ContextMenu>
         <ListBox.ItemContainerStyle><Style TargetType="ListBoxItem"><Setter Property="Margin" Value="0,0,4,0"/><Setter Property="IsTabStop" Value="False"/><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBoxItem"><ContentPresenter/></ControlTemplate></Setter.Value></Setter></Style></ListBox.ItemContainerStyle>
-        <ListBoxItem Tag="Overview"><Button x:Name="OverviewButton" Content="{DynamicResource Str_Workspace_Overview}" Style="{StaticResource ViewToolbarButton}" Click="OnWorkspaceToolbarClick" AutomationProperties.Name="{DynamicResource Str_Workspace_Overview}"/></ListBoxItem>
-        <ListBoxItem Tag="Tools"><Button x:Name="ToolsButton" Content="{DynamicResource Str_Workspace_Tools}" Style="{StaticResource ViewToolbarButton}" Click="OnWorkspaceToolbarClick" AutomationProperties.Name="{DynamicResource Str_Workspace_Tools}"/></ListBoxItem>
-        <ListBoxItem Tag="History"><Button x:Name="HistoryButton" Content="{DynamicResource Str_Workspace_History}" Style="{StaticResource ViewToolbarButton}" Click="OnWorkspaceToolbarClick" AutomationProperties.Name="{DynamicResource Str_Workspace_History}"/></ListBoxItem>
+        <ListBoxItem Tag="Overview"><Button x:Name="OverviewButton" Content="{DynamicResource Str_Workspace_Overview}" Style="{StaticResource ToolbarButton}" FontSize="13" Click="OnWorkspaceToolbarClick" AutomationProperties.Name="{DynamicResource Str_Workspace_Overview}"/></ListBoxItem>
+        <ListBoxItem Tag="Tools"><Button x:Name="ToolsButton" Content="{DynamicResource Str_Workspace_Tools}" Style="{StaticResource ToolbarButton}" FontSize="13" Click="OnWorkspaceToolbarClick" AutomationProperties.Name="{DynamicResource Str_Workspace_Tools}"/></ListBoxItem>
+        <ListBoxItem Tag="History"><Button x:Name="HistoryButton" Content="{DynamicResource Str_Workspace_History}" Style="{StaticResource ToolbarButton}" FontSize="13" Click="OnWorkspaceToolbarClick" AutomationProperties.Name="{DynamicResource Str_Workspace_History}"/></ListBoxItem>
       </ListBox>
       <Grid x:Name="TitleSearchHost" Grid.Column="3" Width="210" Margin="8,0,8,0" VerticalAlignment="Center">
         <TextBox x:Name="TitleSearchBox" Padding="{DynamicResource TitleSearchPadding}" AutomationProperties.Name="{DynamicResource Str_Search_All}" TextChanged="OnTitleSearchChanged" GotKeyboardFocus="OnTitleSearchFocus" PreviewKeyDown="OnTitleSearchKey"/>
@@ -237,6 +264,8 @@
         <Popup x:Name="TitleSearchPopup" PlacementTarget="{Binding ElementName=TitleSearchHost}" Placement="Bottom" HorizontalOffset="-22" VerticalOffset="-18" AllowsTransparency="True" StaysOpen="False">
           <Border x:Name="TitleSearchCard" Style="{StaticResource FlyoutCard}" Width="464">
             <Grid>
+              <!-- Under the results, which can be clicked and have no grain. -->
+              <Border Style="{StaticResource FlyoutGrain}"/>
               <DockPanel Margin="10">
                 <TextBlock x:Name="TitleSearchStatus" DockPanel.Dock="Bottom" TextWrapping="Wrap" Foreground="{DynamicResource MutedTextBrush}" Margin="6"/>
                 <ListBox x:Name="TitleSearchResults" MaxHeight="360" Background="Transparent" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled" PreviewKeyDown="OnTitleSearchResultKey" PreviewMouseLeftButtonUp="OnTitleSearchResultClick" AutomationProperties.Name="{DynamicResource Str_Search_All}">
@@ -251,7 +280,6 @@
                   </DataTemplate></ListBox.ItemTemplate>
                 </ListBox>
               </DockPanel>
-              <Border Style="{StaticResource FlyoutGrain}"/>
             </Grid>
           </Border>
         </Popup>
@@ -281,11 +309,11 @@
           <DockPanel>
             <Border DockPanel.Dock="Bottom" Height="34"/>
             <bench:SidebarTabButton x:Name="SidebarHistory" DockPanel.Dock="Bottom" Style="{StaticResource SideNavButton}" Click="OnSidebarHistory" AutomationProperties.Name="{DynamicResource Str_Workspace_History}" ToolTip="{DynamicResource Str_Workspace_History}" Margin="0,0,0,4">
-              <DockPanel><a11y:Glyph Text="&#xE81C;" FontFamily="Segoe MDL2 Assets" FontSize="16" Width="18" Margin="{DynamicResource SidebarIconGap}" VerticalAlignment="Center" TextAlignment="Center" IsHitTestVisible="False"/><Grid HorizontalAlignment="Left" VerticalAlignment="Center"><theme:MarkerBack Style="{StaticResource SideTabMark}" Words="{DynamicResource Str_Workspace_History}"/><TextBlock x:Name="SidebarHistoryText" Text="{DynamicResource Str_Workspace_History}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/></Grid></DockPanel>
+              <DockPanel><a11y:Glyph Text="&#xE81C;" FontFamily="Segoe MDL2 Assets" FontSize="16" Width="18" Margin="{DynamicResource SidebarIconGap}" VerticalAlignment="Center" TextAlignment="Center" IsHitTestVisible="False"/><Grid HorizontalAlignment="Left" VerticalAlignment="Center"><theme:MarkerBack Style="{StaticResource SideTabMark}" Words="{DynamicResource Str_Workspace_History}"/><TextBlock x:Name="SidebarHistoryText" Text="{DynamicResource Str_Workspace_History}" Style="{StaticResource SideTabName}"/></Grid></DockPanel>
             </bench:SidebarTabButton>
             <Border DockPanel.Dock="Bottom" Height="9"/>
             <bench:SidebarTabButton x:Name="SidebarHome" DockPanel.Dock="Top" Style="{StaticResource SideNavButton}" Click="OnSidebarHome" AutomationProperties.Name="{DynamicResource Str_Workspace_Home}" ToolTip="{DynamicResource Str_Workspace_Home}">
-              <DockPanel><a11y:Glyph Text="&#xE80F;" FontFamily="Segoe MDL2 Assets" FontSize="16" Width="18" Margin="{DynamicResource SidebarIconGap}" VerticalAlignment="Center" TextAlignment="Center" IsHitTestVisible="False"/><Grid HorizontalAlignment="Left" VerticalAlignment="Center"><theme:MarkerBack Style="{StaticResource SideTabMark}" Words="{DynamicResource Str_Workspace_Home}"/><TextBlock x:Name="SidebarHomeText" Text="{DynamicResource Str_Workspace_Home}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/></Grid></DockPanel>
+              <DockPanel><a11y:Glyph Text="&#xE80F;" FontFamily="Segoe MDL2 Assets" FontSize="16" Width="18" Margin="{DynamicResource SidebarIconGap}" VerticalAlignment="Center" TextAlignment="Center" IsHitTestVisible="False"/><Grid HorizontalAlignment="Left" VerticalAlignment="Center"><theme:MarkerBack Style="{StaticResource SideTabMark}" Words="{DynamicResource Str_Workspace_Home}"/><TextBlock x:Name="SidebarHomeText" Text="{DynamicResource Str_Workspace_Home}" Style="{StaticResource SideTabName}"/></Grid></DockPanel>
             </bench:SidebarTabButton>
             <!-- Room for the first area's upper curve, clear of the page's rounded corner. -->
             <Border DockPanel.Dock="Top" Height="9"/>
@@ -303,7 +331,7 @@
                     </Grid>
                     <Grid Margin="0,0,14,0" HorizontalAlignment="Left" VerticalAlignment="Center" Visibility="{DynamicResource SidebarLabelVisibility}">
                       <theme:MarkerBack Style="{StaticResource SideTabMark}" Words="{Binding Title}"/>
-                      <TextBlock x:Name="CategoryText" Text="{Binding Title}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                      <TextBlock x:Name="CategoryText" Text="{Binding Title}" Style="{StaticResource SideTabName}"/>
                     </Grid>
                   </DockPanel>
                   <Ellipse x:Name="CategoryDot" Width="7" Height="7" HorizontalAlignment="Right" VerticalAlignment="{DynamicResource SidebarDotAlignment}" Visibility="Collapsed" IsHitTestVisible="False"/>
@@ -330,6 +358,7 @@
                   </Grid>
                   <ControlTemplate.Triggers>
                     <Trigger Property="a11y:HighContrastResources.IsActive" Value="True"><Setter Property="Foreground" Value="{DynamicResource TextBrush}"/></Trigger>
+                    <Trigger Property="IsMouseOver" Value="True"><Setter Property="Foreground" Value="{DynamicResource TextBrush}"/></Trigger>
                     <Trigger Property="icons:SideTabFace.IsOpen" Value="True"><Setter Property="Foreground" Value="{DynamicResource TextBrush}"/></Trigger>
                     <Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter Property="Foreground" Value="{DynamicResource PageHeadingBrush}"/></Trigger>
                     <MultiTrigger><MultiTrigger.Conditions><Condition Property="IsKeyboardFocusWithin" Value="True"/><Condition Property="a11y:HighContrastResources.IsActive" Value="True"/></MultiTrigger.Conditions><Setter Property="Foreground" Value="{DynamicResource PrimaryBrush}"/></MultiTrigger>
@@ -360,16 +389,16 @@
                     <Grid Width="96" Height="96">
                       <icons:CoverageGauge x:Name="OverviewGauge" TrackBrush="{DynamicResource PaneBorderBrush}" CoverageBrush="{DynamicResource PrimaryBrush}" ToneBrush="{DynamicResource PaneBorderBrush}" IsHitTestVisible="False"/>
                       <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
-                        <TextBlock x:Name="OverviewPercent" Text="0%" FontFamily="{DynamicResource HeadingFont}" FontSize="24" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+                        <TextBlock x:Name="OverviewPercent" Text="0%" FontFamily="{DynamicResource HeadingFont}" FontSize="{DynamicResource HomeHeadingSize}" FontWeight="SemiBold" HorizontalAlignment="Center"/>
                         <TextBlock Text="{DynamicResource Str_Overview_Checked}" FontSize="12" Foreground="{DynamicResource MutedTextBrush}" HorizontalAlignment="Center"/>
                       </StackPanel>
                     </Grid>
                   </Viewbox>
                   <StackPanel Grid.Column="1" VerticalAlignment="Center">
                     <!-- Home asks what's wrong; the machine below is the answer. Each problem part runs its check when clicked. -->
-                    <TextBlock x:Name="SymptomQuestion" Text="{DynamicResource Str_Guided_Title}" FontFamily="{DynamicResource HeadingFont}" FontSize="24" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                    <TextBlock x:Name="SymptomQuestion" Text="{DynamicResource Str_Guided_Title}" FontFamily="{DynamicResource HeadingFont}" FontSize="{DynamicResource HomeHeadingSize}" FontWeight="SemiBold" TextWrapping="Wrap"/>
                     <TextBlock x:Name="SymptomHint" Text="{DynamicResource Str_Workspace_MapHint}" FontSize="14" TextWrapping="Wrap" Margin="0,2,0,8"/>
-                    <TextBlock x:Name="OverviewHeadline" theme:Marker.Enabled="True" Visibility="Collapsed" Text="{DynamicResource Str_Workspace_SystemMap}" FontSize="18" FontWeight="SemiBold" Style="{StaticResource PageHeading}" TextWrapping="Wrap"/>
+                    <TextBlock x:Name="OverviewHeadline" Margin="{DynamicResource HomeStrokeRoom}" theme:Marker.Enabled="True" Visibility="Collapsed" Text="{DynamicResource Str_Workspace_SystemMap}" FontSize="18" FontWeight="SemiBold" Style="{StaticResource PageHeading}" TextWrapping="Wrap"/>
                     <TextBlock x:Name="OverviewDetail" Visibility="Collapsed" Text="{DynamicResource Str_Workspace_MapHint}" FontSize="12" Foreground="{DynamicResource MutedTextBrush}" TextWrapping="Wrap" Margin="0,2,0,6"/>
                     <WrapPanel x:Name="OverviewChips" Visibility="Collapsed"/>
                     <!-- The problem list stays for the search and shortcut paths; on Home the machine parts are the buttons. -->
@@ -395,12 +424,12 @@
                 <ListBox.ItemContainerStyle><Style TargetType="ListBoxItem" BasedOn="{StaticResource SourceItem}">
                   <Setter Property="Padding" Value="10,6"/><Setter Property="Margin" Value="0"/><Setter Property="HorizontalContentAlignment" Value="Stretch"/><Setter Property="Cursor" Value="Hand"/><Setter Property="AutomationProperties.Name" Value="{Binding Title}"/><Setter Property="ToolTip" Value="{Binding Title}"/><Setter Property="icons:MachineMapPanel.Part" Value="{Binding Id}"/>
                   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBoxItem"><Grid>
-                    <Border x:Name="PartGlow" Margin="-6" CornerRadius="8" Background="Transparent" Opacity="0.35" IsHitTestVisible="False"><Border.Effect><BlurEffect Radius="10"/></Border.Effect></Border>
+                    <Border x:Name="PartGlow" Margin="-6" CornerRadius="{DynamicResource PartGlowCorner}" Background="Transparent" Opacity="0.35" IsHitTestVisible="False"><Border.Effect><BlurEffect Radius="10"/></Border.Effect></Border>
                     <Border x:Name="NodeFace" Background="Transparent" BorderBrush="Transparent" BorderThickness="2" CornerRadius="{DynamicResource ControlCornerRadius}"><ContentPresenter x:Name="ListContent" Margin="{TemplateBinding Padding}" VerticalAlignment="Center"/></Border>
                     <Border x:Name="PartBadge" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-9,-9,0" MinWidth="18" Padding="5,0" CornerRadius="9" Background="{DynamicResource MutedTextBrush}" Visibility="Collapsed" IsHitTestVisible="False">
                       <TextBlock Text="{Binding Badge}" FontSize="11" FontWeight="SemiBold" HorizontalAlignment="Center" Foreground="{DynamicResource MapBadgeTextBrush}"/>
                     </Border>
-                    <Border x:Name="PartDemo" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="0,0,0,-8" Padding="4,0" CornerRadius="3" Background="{DynamicResource BackgroundBrush}" BorderBrush="{DynamicResource PrimaryBrush}" BorderThickness="1" Visibility="Collapsed" IsHitTestVisible="False">
+                    <Border x:Name="PartDemo" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="0,0,0,-8" Padding="4,0" CornerRadius="{DynamicResource BarCorner}" Background="{DynamicResource BackgroundBrush}" BorderBrush="{DynamicResource PrimaryBrush}" BorderThickness="1" Visibility="Collapsed" IsHitTestVisible="False">
                       <TextBlock Text="{Binding EvidenceState}" FontSize="9" Foreground="{DynamicResource PrimaryBrush}" TextTrimming="CharacterEllipsis" MaxWidth="140"/>
                     </Border>
                   </Grid><ControlTemplate.Triggers>
@@ -449,7 +478,8 @@
         </Border>
         <Border x:Name="HistoryPage" Grid.Column="2" Grid.Row="1" Style="{StaticResource Panel}" Effect="{x:Null}" Background="{DynamicResource ContentPaneBrush}" Visibility="Collapsed" icons:ThemeMotif.Part="Window" icons:ThemeMotif.BaseBrush="ContentPaneBrush">
           <Grid><Border IsHitTestVisible="False" CornerRadius="{DynamicResource PanelCornerRadius}" Background="{DynamicResource GrainTileBrush}" Opacity="{DynamicResource GrainOpacity}"/><Border>
-          <ScrollViewer x:Name="HistoryScroll" Style="{StaticResource ShadowScrollViewer}" Padding="18" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"><StackPanel>
+          <!-- The viewer cuts off what is outside its padding, so the page keeps part of its own for the heading strokes and the cut edges. The other pages do the same. -->
+          <ScrollViewer x:Name="HistoryScroll" Style="{StaticResource ShadowScrollViewer}" Padding="10,18" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"><StackPanel Margin="8,0">
             <StackPanel>
               <!-- Same page header as the area pages: icon, title, one muted line, actions on the right. -->
               <Grid x:Name="HistoryHeader" Margin="0,0,0,12" MinHeight="48">
@@ -478,7 +508,7 @@
                 <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
                 <Setter Property="AutomationProperties.Name" Value="{Binding Label}"/>
                 <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBoxItem">
-                  <Border x:Name="RowFace" Background="{DynamicResource PaneBrush}" BorderBrush="{DynamicResource PaneBorderBrush}" BorderThickness="1" CornerRadius="{DynamicResource ControlCornerRadius}">
+                  <icons:CutFace x:Name="RowFace" InRows="True" Background="{DynamicResource PaneBrush}" BorderBrush="{DynamicResource PaneBorderBrush}" BorderThickness="1" CornerRadius="{DynamicResource ControlCornerRadius}">
                     <Grid>
                       <StackPanel>
                         <DockPanel MinHeight="38" Margin="12,0">
@@ -503,9 +533,8 @@
                           </WrapPanel>
                         </StackPanel>
                       </StackPanel>
-                      <Border Style="{StaticResource FlyoutGrain}"/>
                     </Grid>
-                  </Border>
+                  </icons:CutFace>
                   <ControlTemplate.Triggers>
                     <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="RowFace" Property="Background" Value="{DynamicResource RowHoverBrush}"/></Trigger>
                     <Trigger Property="IsSelected" Value="True">
@@ -569,20 +598,17 @@
                    opens a tab of its own. -->
               <ScrollViewer x:Name="AreaCheckScroll" Style="{StaticResource OverlayScrollViewer}" Margin="-14,0,-14,-14" BorderThickness="0,1,0,0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Visibility="Collapsed"
                             AutomationProperties.Name="{Binding Text, ElementName=CategoryTitle}">
-                <ScrollViewer.Resources><CornerRadius x:Key="ScrollCueCorners">0,0,5,5</CornerRadius></ScrollViewer.Resources>
                 <StackPanel Margin="14,0,14,14"><StackPanel x:Name="AreaMore"/></StackPanel>
               </ScrollViewer>
               <!-- The tab of a page that isn't a check: a problem or a repair. The code fills it (Shell/ProblemView.cs, Shell/RepairPageView.cs). -->
-              <ScrollViewer x:Name="PageScroll" Style="{StaticResource OverlayScrollViewer}" Margin="-14,0,-14,-14" Padding="14,0,24,0" BorderThickness="0,1,0,0" Visibility="Collapsed"
+              <ScrollViewer x:Name="PageScroll" Style="{StaticResource OverlayScrollViewer}" Margin="-14,0,-14,-14" Padding="6,0,24,0" BorderThickness="0,1,0,0" Visibility="Collapsed"
                             VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="{Binding SelectedItem.Title, ElementName=CheckTabs}">
-                <ScrollViewer.Resources><CornerRadius x:Key="ScrollCueCorners">0,0,5,5</CornerRadius></ScrollViewer.Resources>
-                <StackPanel Margin="0,0,0,14"><StackPanel x:Name="PageBody"/><StackPanel x:Name="PageMore"/></StackPanel>
+                <StackPanel Margin="8,0,0,14"><StackPanel x:Name="PageBody"/><StackPanel x:Name="PageMore"/></StackPanel>
               </ScrollViewer>
               <!-- A check's tab: its options, consent and the area's extra tools. Start check runs this check. -->
-              <ScrollViewer x:Name="ToolScroll" Style="{StaticResource OverlayScrollViewer}" Margin="-14,0,-14,-14" Padding="14,0,24,0" BorderThickness="0,1,0,0"
+              <ScrollViewer x:Name="ToolScroll" Style="{StaticResource OverlayScrollViewer}" Margin="-14,0,-14,-14" Padding="6,0,24,0" BorderThickness="0,1,0,0"
                             VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="{Binding SelectedItem.Title, ElementName=CheckTabs}">
-              <ScrollViewer.Resources><CornerRadius x:Key="ScrollCueCorners">0,0,5,5</CornerRadius></ScrollViewer.Resources>
-              <StackPanel x:Name="CheckDetailBody" Margin="0,0,0,14">
+              <StackPanel x:Name="CheckDetailBody" Margin="8,0,0,14">
               <TextBlock x:Name="CheckAbout" TextWrapping="Wrap" FontSize="13" Margin="0,0,0,14"/>
             <StackPanel x:Name="CheckDetail">
             <StackPanel x:Name="ServicingMonitorSettings" Visibility="Collapsed" Margin="0,0,0,8">
@@ -871,7 +897,7 @@
                 <CheckBox x:Name="UpdateThirdParty" Content="{DynamicResource Str_Update_ThirdParty}"/>
               </WrapPanel>
               <TextBlock Text="{DynamicResource Str_Update_Boundary}" Foreground="{DynamicResource MutedTextBrush}" TextWrapping="Wrap" Margin="0,4,0,0"/>
-              <Border x:Name="UpdateStoreRecoveryPanel" Visibility="Collapsed" BorderBrush="{DynamicResource PaneBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="7" Margin="0,7,0,2">
+              <Border x:Name="UpdateStoreRecoveryPanel" Visibility="Collapsed" BorderBrush="{DynamicResource PaneBorderBrush}" BorderThickness="1" CornerRadius="{DynamicResource NoteBoxCorner}" Padding="7" Margin="0,7,0,2">
                 <StackPanel>
                   <TextBlock Text="{DynamicResource Str_Update_DatabaseRecovery}" Style="{StaticResource PageHeading}" FontFamily="{DynamicResource UiFont}" FontSize="10"/>
                   <TextBlock x:Name="UpdateStoreRecoveryStatus" TextWrapping="Wrap" Margin="0,3,0,4"/>
@@ -1292,7 +1318,7 @@
       <Grid x:Name="SidebarRail" Grid.Column="0" Grid.RowSpan="3" Panel.ZIndex="4" VerticalAlignment="Bottom" HorizontalAlignment="Left" Margin="10,0,-1,10">
         <StackPanel Orientation="Horizontal">
           <Button x:Name="ActivityButton" Style="{StaticResource RailButton}" Content="&#xE756;" Click="OnToggleActivity" ToolTip="{DynamicResource Str_ToolTip_Toggle_activity_log_F3}" Margin="0,0,16,0"/>
-          <Button x:Name="ShortcutButton" Style="{StaticResource RailButton}" Content="?" Click="OnShortcuts" ToolTip="{DynamicResource Str_ToolTip_Keyboard_shortcuts_F1}" Margin="0,0,16,0"><Button.Template><ControlTemplate TargetType="Button"><Border Background="Transparent"><TextBlock Text="?" FontFamily="Segoe UI" FontWeight="SemiBold" FontSize="20" Foreground="{DynamicResource TextBrush}" TextOptions.TextFormattingMode="Display" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border></ControlTemplate></Button.Template></Button>
+          <Button x:Name="ShortcutButton" Style="{StaticResource RailButton}" Content="?" Click="OnShortcuts" ToolTip="{DynamicResource Str_ToolTip_Keyboard_shortcuts_F1}" Margin="0,0,16,0" FontFamily="Segoe UI" FontWeight="SemiBold" FontSize="20"><Button.RenderTransform><TranslateTransform Y="{DynamicResource ShortcutGlyphDrop}"/></Button.RenderTransform></Button>
           <Button x:Name="LangButton" Style="{StaticResource RailButton}" Content="&#xF2B7;" Click="OnLanguages" ToolTip="{DynamicResource Str_ToolTip_Language}" Margin="0,0,16,0"/>
 <Button x:Name="ThemeButton" Style="{StaticResource RailButton}" Content="&#xE790;" Click="OnThemes" ToolTip="{DynamicResource Str_ToolTip_Choose_app_theme}" Margin="0,0,16,0"><Button.ContextMenu><ContextMenu x:Name="ThemeFlyout">
 
@@ -1301,8 +1327,8 @@
                                         <Grid>
                                             <Border Style="{StaticResource FlyoutCard}">
                                                 <Grid>
-                                                    <ItemsPresenter/>
                                                     <Border Style="{StaticResource FlyoutGrain}"/>
+                                                    <ItemsPresenter/>
                                                 </Grid>
                                             </Border>
                                             <Border IsHitTestVisible="False" Margin="22,18,22,26"
@@ -1467,17 +1493,17 @@
 <Grid ClipToBounds="True"><Border IsHitTestVisible="False" CornerRadius="{DynamicResource PanelCornerRadius}" Background="{DynamicResource GrainTileBrush}" Opacity="{DynamicResource GrainOpacity}"/>
 <!-- The room on the right and at the foot is the workspace's own, because this scroll area cuts off what leaves it, and the report's scrollbar runs through that room to the edge. -->
 <Border x:Name="OutputContent" Padding="14,14,0,0">
-          <ScrollViewer x:Name="OutputScroll" Style="{StaticResource OverlayScrollViewer}" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Disabled">
-          <Grid x:Name="OutputWorkspace" Margin="0,0,14,14">
+          <ScrollViewer x:Name="OutputScroll" Margin="{DynamicResource OutputReach}" Style="{StaticResource OverlayScrollViewer}" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Disabled">
+          <Grid x:Name="OutputWorkspace" Margin="{DynamicResource OutputRoom}">
             <Grid.Resources><DataTemplate x:Key="OutputViewLabel"><TextBlock Text="{Binding}" TextWrapping="Wrap"/></DataTemplate></Grid.Resources>
             <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
             <!-- Page header, the same height as every other page: back, title, then the view toggle and export on the right. -->
             <DockPanel x:Name="EvidenceHeader" Margin="0,0,0,10" MinHeight="48" SizeChanged="OnEvidenceHeaderSized">
-              <Button x:Name="OutputBackButton" DockPanel.Dock="Left" Style="{StaticResource SmallGlyphButton}" icons:SideArrow.Glyph="&#xE72B;" Click="OnOutputBack" Margin="0,0,8,0" VerticalAlignment="Center" ToolTip="{DynamicResource Str_Output_Back}" AutomationProperties.Name="{DynamicResource Str_Output_Back}"/>
+              <Button x:Name="OutputBackButton" DockPanel.Dock="Left" Style="{StaticResource SmallGlyphButton}" icons:SideArrow.Glyph="&#xE72B;" Click="OnOutputBack" Margin="{DynamicResource OutputBackMargin}" VerticalAlignment="Center" ToolTip="{DynamicResource Str_Output_Back}" AutomationProperties.Name="{DynamicResource Str_Output_Back}"/>
               <Button x:Name="ExportReportButton" DockPanel.Dock="Right" Style="{StaticResource SmallGlyphButton}" Content="&#xEDE1;" Click="OnExportReport" Margin="8,0,0,0" VerticalAlignment="Center" ToolTip="{DynamicResource Str_ExportContents}" AutomationProperties.Name="{DynamicResource Str_ExportReport}"/>
               <WrapPanel x:Name="OutputViewButtons" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="12,0,0,0">
-                <Button x:Name="ReportViewButton" Style="{StaticResource ViewToolbarButton}" Content="{DynamicResource Str_Session_ReadableReport}" ContentTemplate="{StaticResource OutputViewLabel}" Click="OnReportView" Padding="9,4" Margin="0,2,4,2" ToolTip="{DynamicResource Str_Session_ReadableReportTip}" AutomationProperties.Name="{DynamicResource Str_Session_ReadableReport}"/>
-                <Button x:Name="ConsoleViewButton" Style="{StaticResource ViewToolbarButton}" Content="{DynamicResource Str_Session_RawOutput}" ContentTemplate="{StaticResource OutputViewLabel}" Click="OnConsoleView" Padding="9,4" Margin="0,2,0,2" ToolTip="{DynamicResource Str_Session_RawOutputTip}" AutomationProperties.Name="{DynamicResource Str_Session_RawOutput}"/>
+                <Button x:Name="ReportViewButton" Style="{StaticResource ToolbarButton}" FontSize="13" Content="{DynamicResource Str_Session_ReadableReport}" ContentTemplate="{StaticResource OutputViewLabel}" Click="OnReportView" Padding="9,4" Margin="0,2,4,2" ToolTip="{DynamicResource Str_Session_ReadableReportTip}" AutomationProperties.Name="{DynamicResource Str_Session_ReadableReport}"/>
+                <Button x:Name="ConsoleViewButton" Style="{StaticResource ToolbarButton}" FontSize="13" Content="{DynamicResource Str_Session_RawOutput}" ContentTemplate="{StaticResource OutputViewLabel}" Click="OnConsoleView" Padding="9,4" Margin="0,2,0,2" ToolTip="{DynamicResource Str_Session_RawOutputTip}" AutomationProperties.Name="{DynamicResource Str_Session_RawOutput}"/>
               </WrapPanel>
               <!-- An area summary uses the page header shape: art, title and state, with All tools on the right. -->
               <Button x:Name="ReviewAreaButton" DockPanel.Dock="Right" Content="{DynamicResource Str_Area_AllTools}" Style="{StaticResource OutlineButton}" Click="OnReviewArea" MinWidth="110" Margin="8,0,0,0" VerticalAlignment="Center" Visibility="Collapsed"/>
@@ -1493,7 +1519,7 @@
               <Button DockPanel.Dock="Right" Content="{DynamicResource Str_Content_FIND}" Click="OnFind" ToolTip="{DynamicResource Str_ToolTip_Filter_evidence_lines_Enter_in_search}" Margin="4,0,0,0"/>
               <TextBox x:Name="SearchBox" AutomationProperties.Name="{DynamicResource Str_AutomationProperties_Name_Filter_evidence}" ToolTip="{DynamicResource Str_ToolTip_Filter_loaded_lines_Clear_to_show_all_lines}" VerticalContentAlignment="Center" KeyDown="OnSearchKey"/>
             </DockPanel>
-            <Border x:Name="ConsolePane" Grid.Row="3" Visibility="Collapsed" Background="{DynamicResource ConsoleSurfaceBrush}" BorderBrush="{DynamicResource ConsoleBorderBrush}" BorderThickness="1" CornerRadius="{DynamicResource ControlCornerRadius}" Padding="5" Effect="{DynamicResource ConsoleShadowEffect}">
+            <Border x:Name="ConsolePane" Grid.Row="3" Visibility="Collapsed" Background="{DynamicResource ConsoleSurfaceBrush}" BorderBrush="{DynamicResource ConsoleBorderBrush}" BorderThickness="1" CornerRadius="{DynamicResource PanelCornerRadius}" Padding="5" Effect="{DynamicResource ConsoleShadowEffect}">
               <TextBox x:Name="EvidenceBox" IsReadOnly="True" AcceptsReturn="True" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource ConsoleTextBrush}" FontFamily="Consolas" FontSize="14" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" AutomationProperties.Name="{DynamicResource Str_AutomationProperties_Name_Evidence_with_original_line_numbers}"/>
             </Border>
             <TextBlock x:Name="StartGuide" Grid.Row="3" Visibility="Collapsed" TextWrapping="Wrap" Foreground="{DynamicResource TextBrush}" LineHeight="18" Margin="0,4,0,0"/>
@@ -1562,8 +1588,8 @@
       <StackPanel x:Name="ScanProgress" Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,24,0" Visibility="Collapsed" Cursor="Hand" Background="Transparent" Focusable="True" MouseLeftButtonUp="ScanProgress_Click" KeyDown="ScanProgress_KeyDown">
         <TextBlock x:Name="ScanProgressLabel" FontFamily="{DynamicResource FooterFont}" FontSize="16" TextOptions.TextFormattingMode="Ideal" Foreground="{DynamicResource TextFooter}" VerticalAlignment="Center" Margin="0,0,10,0"/>
         <Grid Width="160" Height="6" VerticalAlignment="Center" ClipToBounds="True">
-          <Border CornerRadius="3" Background="{DynamicResource DimTextBrush}" Opacity="0.35"/>
-          <Border x:Name="ScanProgressFill" Width="48" HorizontalAlignment="Left" CornerRadius="3" Background="{DynamicResource AccentFillBrush}">
+          <Border CornerRadius="{DynamicResource BarCorner}" Background="{DynamicResource DimTextBrush}" Opacity="0.35"/>
+          <Border x:Name="ScanProgressFill" Width="48" HorizontalAlignment="Left" CornerRadius="{DynamicResource BarCorner}" Background="{DynamicResource AccentFillBrush}">
             <Border.RenderTransform><TranslateTransform x:Name="ScanProgressSlide"/></Border.RenderTransform>
           </Border>
         </Grid>
@@ -1608,11 +1634,11 @@
                 <Border Panel.ZIndex="20" IsHitTestVisible="False" BorderBrush="{DynamicResource PaneBevelLightBrush}" BorderThickness="{DynamicResource PaneBevelDarkThickness}"/>
                 <Border Panel.ZIndex="20" IsHitTestVisible="False" Margin="{DynamicResource PaneBevelInnerMargin}" BorderBrush="{DynamicResource PaneBevelDark2Brush}" BorderThickness="{DynamicResource PaneBevel2LightThickness}"/>
                 <Border Panel.ZIndex="20" IsHitTestVisible="False" Margin="{DynamicResource PaneBevelInnerMargin}" BorderBrush="{DynamicResource PaneBevelLight2Brush}" BorderThickness="{DynamicResource PaneBevel2DarkThickness}"/>
-                <Border Background="{DynamicResource PaneBrush}" CornerRadius="{DynamicResource ControlCornerRadius}" IsHitTestVisible="False">
+                <Border Background="{DynamicResource PaneBrush}" CornerRadius="{DynamicResource PanelCornerRadius}" IsHitTestVisible="False">
                   <Border.Effect><DropShadowEffect Color="Black" BlurRadius="14" ShadowDepth="2" Direction="270" Opacity="{DynamicResource FlyoutShadowOpacity}"/></Border.Effect>
                 </Border>
-                <Border IsHitTestVisible="False" CornerRadius="{DynamicResource ControlCornerRadius}" Background="{DynamicResource GrainTileBrush}" Opacity="{DynamicResource GrainOpacity}"/>
-                <Border Background="Transparent" BorderBrush="{DynamicResource PaneBorderBrush}" BorderThickness="1" CornerRadius="{DynamicResource ControlCornerRadius}" Padding="14,12,14,4">
+                <Border IsHitTestVisible="False" CornerRadius="{DynamicResource PanelCornerRadius}" Background="{DynamicResource GrainTileBrush}" Opacity="{DynamicResource GrainOpacity}"/>
+                <Border Background="Transparent" BorderBrush="{DynamicResource PaneBorderBrush}" BorderThickness="1" CornerRadius="{DynamicResource PanelCornerRadius}" Padding="14,12,14,4">
                   <StackPanel>
                     <StackPanel Margin="0,0,0,10"><TextBlock Text="{DynamicResource Str_About_Version}" Foreground="{DynamicResource DimTextBrush}" FontFamily="{DynamicResource UiFont}" FontSize="10"/><Grid Margin="0,1,0,0"><TextBlock x:Name="AboutVersionBlock" Foreground="{DynamicResource PrimaryBrush}" FontFamily="{DynamicResource UiFont}" FontSize="13" HorizontalAlignment="Left" VerticalAlignment="Bottom" Cursor="Hand" MouseLeftButtonUp="AboutVersion_Click"/><TextBlock x:Name="AboutReleaseDateBlock" Foreground="{DynamicResource MutedTextBrush}" FontFamily="{DynamicResource UiFont}" FontSize="11" FontStyle="Italic" HorizontalAlignment="Right" VerticalAlignment="Bottom"/></Grid></StackPanel>
                     <StackPanel Margin="0,0,0,10"><TextBlock Text="{DynamicResource Str_About_Publisher}" Foreground="{DynamicResource DimTextBrush}" FontFamily="{DynamicResource UiFont}" FontSize="10"/><TextBlock x:Name="AboutPublisherBlock" FontSize="12" TextWrapping="Wrap"/><TextBlock x:Name="AboutAkaBlock" Visibility="Collapsed" Foreground="{DynamicResource MutedTextBrush}" FontSize="11" Margin="0,3,0,0"><Run Text="{DynamicResource Str_About_Aka}"/><Run Text=" "/><Hyperlink NavigateUri="https://thekiller.net" RequestNavigate="AboutLink_Navigate" Foreground="{DynamicResource PrimaryBrush}" TextDecorations="{DynamicResource LinkLine}"><Run x:Name="AboutAkaRun"/></Hyperlink></TextBlock></StackPanel>
@@ -1656,7 +1682,6 @@
               </Grid>
               <ScrollViewer x:Name="KsListHostScroll" Grid.Row="1" MaxHeight="528" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
                             Style="{StaticResource OverlayScrollViewer}" BorderThickness="0,1,0,0" Margin="-8,0,-8,-8" Padding="8,0,8,0">
-                <ScrollViewer.Resources><CornerRadius x:Key="ScrollCueCorners">0,0,5,5</CornerRadius></ScrollViewer.Resources>
                 <StackPanel x:Name="KsListHost" Margin="0,0,0,8"/>
               </ScrollViewer>
               <StackPanel x:Name="KsMapHost" Grid.Row="1" Visibility="Collapsed">
@@ -1720,11 +1745,11 @@
               <Border Panel.ZIndex="20" IsHitTestVisible="False" BorderBrush="{DynamicResource PaneBevelLightBrush}" BorderThickness="{DynamicResource PaneBevelDarkThickness}"/>
               <Border Panel.ZIndex="20" IsHitTestVisible="False" Margin="{DynamicResource PaneBevelInnerMargin}" BorderBrush="{DynamicResource PaneBevelDark2Brush}" BorderThickness="{DynamicResource PaneBevel2LightThickness}"/>
               <Border Panel.ZIndex="20" IsHitTestVisible="False" Margin="{DynamicResource PaneBevelInnerMargin}" BorderBrush="{DynamicResource PaneBevelLight2Brush}" BorderThickness="{DynamicResource PaneBevel2DarkThickness}"/>
-              <Border Background="{DynamicResource PaneBrush}" CornerRadius="{DynamicResource ControlCornerRadius}" IsHitTestVisible="False">
+              <Border Background="{DynamicResource PaneBrush}" CornerRadius="{DynamicResource PanelCornerRadius}" IsHitTestVisible="False">
                 <Border.Effect><DropShadowEffect Color="Black" BlurRadius="14" ShadowDepth="2" Direction="270" Opacity="{DynamicResource FlyoutShadowOpacity}"/></Border.Effect>
               </Border>
-              <Border IsHitTestVisible="False" CornerRadius="{DynamicResource ControlCornerRadius}" Background="{DynamicResource GrainTileBrush}" Opacity="{DynamicResource GrainOpacity}"/>
-              <Border Background="Transparent" BorderBrush="{DynamicResource PaneBorderBrush}" BorderThickness="1" CornerRadius="{DynamicResource ControlCornerRadius}">
+              <Border IsHitTestVisible="False" CornerRadius="{DynamicResource PanelCornerRadius}" Background="{DynamicResource GrainTileBrush}" Opacity="{DynamicResource GrainOpacity}"/>
+              <Border Background="Transparent" BorderBrush="{DynamicResource PaneBorderBrush}" BorderThickness="1" CornerRadius="{DynamicResource PanelCornerRadius}">
                 <!-- Clipped to the pane's rounded inner edge (About.Extras.cs), so notes scrolling past the top and bottom stay inside the corners. -->
                 <Grid x:Name="WhatsNewNotesClip" SizeChanged="WhatsNewNotesClip_SizeChanged">
                   <ScrollViewer x:Name="WhatsNewScroller" Style="{StaticResource ShadowScrollViewer}" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" PanningMode="VerticalOnly" MaxHeight="520" Focusable="False">

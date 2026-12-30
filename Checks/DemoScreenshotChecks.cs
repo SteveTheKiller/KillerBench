@@ -26,6 +26,7 @@ internal static class DemoScreenshotChecks
         application.Resources.MergedDictionaries.Add(new ResourceDictionary
         { Source = new Uri("/KillerBench;component/Strings/en-US.xaml", UriKind.Relative) });
         KillerFamily.Theming.AccentShadow.Initialize();   // as App.OnStartup does: Light Orange draws a rim around its accent text
+        KillerBench.Controls.SharpEdges.Install();
         KillerBench.Services.ThemeManager.Initialize();
         KillerBench.Services.ThemeManager.Apply(KillerBench.Services.Theme.Dark);
         KillerBench.Services.ThemeManager.ApplyAccent(KillerBench.Services.Theme.Dark, KillerBench.Services.Accent.Yellow);

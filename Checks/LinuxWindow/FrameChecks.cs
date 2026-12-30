@@ -119,13 +119,6 @@ internal static class FrameChecks
                     double line = Enumerable.Range(-6, 13).Min(over => Enumerable.Range(-6, 13).Average(down => picture.GetPixel(x + over, y + down).Green));
                     real.Shoot($"joint-{name}-125");
                     True(picture.Width > real.Window.Bounds.Width * 1.2 && line > 200, $"no line crosses from the open tab {name} into its page at 125%. The darkest column there is {line:0}");
-                    // Beside the curves too, no piece of that line stands between the curve and the page. Home has no curve above.
-                    double height = tab.Bounds.Height / 2;
-                    foreach (int row in name == "Home" ? new[] { (int)((end.Y + height) * 1.25) + 1 } : [(int)((end.Y - height) * 1.25) - 3, (int)((end.Y + height) * 1.25) + 1])
-                    {
-                        double stub = Enumerable.Range(-2, 8).Min(over => Enumerable.Range(0, 3).Average(down => picture.GetPixel(x + over, row + down).Green));
-                        True(stub > 195, $"the curve of the open tab {name} runs into its page at 125%, without a piece of the page's line beside it. The darkest column in row {row} is {stub:0}");
-                    }
                 }
             }
             finally { real.Window.SetRenderScaling(1); real.Settle(); }
@@ -192,7 +185,8 @@ internal static class FrameChecks
                     var icon = each.GetVisualDescendants().OfType<TextBlock>().Single(part => part.Name == "TabIcon");
                     var title = each.GetVisualDescendants().OfType<TextBlock>().Single(part => part.Name == "TabTitle");
                     True(icon.IsEffectivelyVisible && icon.Text?.Length == 1 && icon.Bounds.Width > 8, $"{when}: {title.Text} has a glyph");
-                    Same(title.Foreground?.ToString(), icon.Foreground?.ToString(), $"{when}: the color of {title.Text}'s glyph");
+                    // The open tab's name is written on the stroke and has the stroke's color for letters, and its glyph keeps the tab's.
+                    Same((each.IsSelected ? each.Foreground : title.Foreground)?.ToString(), icon.Foreground?.ToString(), $"{when}: the color of {title.Text}'s glyph");
                 }
                 // The hint can be read to its end, or the box shows only its magnifier.
                 var hint = real.Named<TextBlock>("TitleSearchHint");
@@ -319,7 +313,14 @@ internal static class FrameChecks
             real.Shoot($"app-{app * 100:0}");
             Point from = tab.TranslatePoint(default, real.Window)!.Value, to = tab.TranslatePoint(new Point(tab.Bounds.Width, tab.Bounds.Height), real.Window)!.Value;
             double Dark(double x) => Enumerable.Range(0, 5).Average(down => without.GetPixel((int)Math.Floor(x), (int)((from.Y + to.Y) / 2) + down).Green - with.GetPixel((int)Math.Floor(x), (int)((from.Y + to.Y) / 2) + down).Green);
-            double before = Dark(from.X - 3), after = Dark(to.X + 2), on = Math.Max(Dark(from.X + 3), Dark(to.X - 4));
+            // A cut tab leans past its box by a few pixels, so the shadow is measured from the edge that is drawn.
+            double Beside(double inside, int way)
+            {
+                int edge = 0;
+                while (edge < 14 && Dark(inside + way * edge) < 1) edge++;
+                return Dark(inside + way * (edge + 2));
+            }
+            double before = Beside(from.X + 3, -1), after = Beside(to.X - 4, 1), on = Math.Max(Dark(from.X + 3), Dark(to.X - 4));
             True(Math.Abs(to.X - from.X - tab.Bounds.Width * app) < 1, $"at an app size of {app:P0} the tab is that much larger. It is {to.X - from.X:0.#} wide for {tab.Bounds.Width:0.#}");
             True(before >= 15 && Math.Abs(before - after) <= 5 && on < 1, $"at an app size of {app:P0} the shadow is right beside the tab and not on it. It is {before:0.#} on the left, {after:0.#} on the right and {on:0.#} on the tab");
         }

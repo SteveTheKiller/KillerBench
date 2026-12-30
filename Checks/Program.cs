@@ -2572,7 +2572,7 @@ internal static class Program
             Require(!((TextBox)window.FindName("SearchBox")).IsEnabled, "Search cannot replace live output");
             Require(window.FindName("ConsolePane") is Border { Visibility: Visibility.Visible } &&
                 window.FindName("ReportPane") is Border { Visibility: Visibility.Collapsed } &&
-                Equals(((Button)window.FindName("ConsoleViewButton")).Tag, "selected"),
+                Equals(((Button)window.FindName("ConsoleViewButton")).Tag, "on"),
                 "A running workflow shows Raw output in the output pane even when an earlier report exists");
             Capture(window, Path.Combine(scratch, "live-workflow.png"));
             var completedWorkflow = new WorkflowResult(WorkflowKind.Services, "fixture", DateTimeOffset.UtcNow, "Needs attention",

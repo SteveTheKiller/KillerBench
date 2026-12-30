@@ -84,13 +84,17 @@ public partial class MainWindow
         foreach (var tab in checkTabs) tab.Refresh();
     }
 
-    /// <summary>A tab's top corners follow the theme's panel corner, at least 8px as KillerScan's are, and square on a
-    /// flat theme. The bottom corners stay square, since that is where the tab opens into the page.</summary>
+    /// <summary>A round top tells the family's tab (TabSurfaceBorder) that it is an open one, which it then cuts from paper. Only a Windows
+    /// contrast theme shows the corners. The bottom ones stay square, since that is where the tab opens into the page.</summary>
     private void ApplyCheckTabCorners()
     {
-        double panel = TryFindResource("PanelCornerRadius") is CornerRadius corner ? corner.TopLeft : 6;
-        double top = panel > 0 ? Math.Max(panel, 8) : 0;
+        double panel = TryFindResource("PanelCornerRadius") is CornerRadius corner ? corner.TopLeft : 0;
+        double top = Classic ? 0 : 8;
         Resources["CheckTabCornerRadius"] = new CornerRadius(top, top, 0, 0);
+        // The shadow at the foot of a scrolling page stays inside the page's corners.
+        double inside = Classic ? 5 : Math.Max(0, panel - 1);
+        foreach (var viewer in new[] { AreaCheckScroll, PageScroll, ToolScroll, KsListHostScroll })
+            viewer.Resources["ScrollCueCorners"] = new CornerRadius(0, 0, inside, inside);
         SizeTitleTabs();
         FitPageCorner();
     }
@@ -100,7 +104,7 @@ public partial class MainWindow
     private void FitPageCorner()
     {
         if (ToolCard is null || TerminalPanel is null || OverviewPage is null || CheckTabs is null) return;
-        double panel = TryFindResource("PanelCornerRadius") is CornerRadius corner ? corner.TopLeft : 6;
+        double panel = TryFindResource("PanelCornerRadius") is CornerRadius corner ? corner.TopLeft : 0;
         bool scrolled = CheckTabs.Template?.FindName("CheckTabScroll", CheckTabs) is ScrollViewer { HorizontalOffset: > 0.5 };
         bool joined = CheckTabs.Visibility == Visibility.Visible ? CheckTabs.SelectedIndex == 0 && !scrolled && tabsOverPageCorner
             : Controls.SideTabFace.GetIsOpen(SidebarHome);

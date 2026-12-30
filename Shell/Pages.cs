@@ -60,7 +60,7 @@ public partial class MainWindow
         double paneWidth = OverviewScroll.ViewportWidth, paneHeight = OverviewScroll.ViewportHeight - 2;
         if (paneWidth <= 0) return;
         const double gap = 12;
-        var fitKey = (Math.Round(paneWidth), Math.Round(paneHeight), SymptomHint.Visibility, OverviewHeadline.Text, OverviewDetail.Text, OverviewChips.Children.Count, SymptomQuestion.Text);
+        var fitKey = (Math.Round(paneWidth), Math.Round(paneHeight), SymptomHint.Visibility, OverviewHeadline.Text, OverviewDetail.Text, OverviewChips.Children.Count, SymptomQuestion.Text, SymptomQuestion.FontSize);
         // Only refit when the pane or the header's content changed; re-fitting every pass would loop the layout.
         if (Equals(fitKey, heroFitKey)) return;
         heroFitKey = fitKey;
@@ -115,7 +115,7 @@ public partial class MainWindow
         var dot = new System.Windows.Shapes.Ellipse { Width = 8, Height = 8, Margin = new Thickness(0, 0, 6, 0), VerticalAlignment = VerticalAlignment.Center };
         dot.SetResourceReference(System.Windows.Shapes.Shape.FillProperty, brush);
         var label = new TextBlock { Text = Controls.LocalizedText.Format(key, count), FontSize = 12, VerticalAlignment = VerticalAlignment.Center };
-        var chip = new Border
+        var chip = new Controls.CutFace
         {
             BorderThickness = new Thickness(1), Padding = new Thickness(8, 3, 10, 3), Margin = new Thickness(0, 0, 8, 6),
             Child = new StackPanel { Orientation = Orientation.Horizontal, Children = { dot, label } }

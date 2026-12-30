@@ -27,13 +27,13 @@ internal static class InterfaceFontChecks
         })
         {
             LocaleManager.Apply(locale);
-            // Menus, buttons and dialogs keep the characters at full size; titles and headings draw them at 90%.
+            // Menus, buttons, dialogs and headings keep the characters at full size; titles draw them at 90%.
             Faces(locale + " interface", (FontFamily)app.Resources["UiFont"], text, "Killer Sans UI", face, 100, failures);
             Faces(locale + " title", ThemeManager.KillerSansTitleStack, text, "Killer Sans", face, 90, failures);
-            Faces(locale + " heading", (FontFamily)app.Resources["HeadingFont"], text, "Lacquer", face, 90, failures);
+            Faces(locale + " heading", (FontFamily)app.Resources["HeadingFont"], text, "Killer Sans UI", face, 100, failures);
             if (!Equals(app.Resources["ToolbarCaptionUnderMargin"], new Thickness(0, 2, 0, 0)))
                 failures.Add(locale + ": a caption under its toolbar icon sits 2 pixels below it, as in every other language");
-            // 98SE heads its pages in Killer Sans instead of Lacquer, at the same size beside the Latin letters.
+            // 98SE heads its pages in Killer Sans itself and not in its interface version, with the characters at 90%.
             ThemeManager.Apply(Theme.SE98);
             Faces(locale + " 98SE heading", (FontFamily)app.Resources["HeadingFont"], text, "Killer Sans", face, 90, failures);
             ThemeManager.Apply(Theme.Dark);
@@ -51,7 +51,7 @@ internal static class InterfaceFontChecks
 
         foreach (string failure in failures) Console.WriteLine("FAIL: " + failure);
         if (failures.Count > 0) return 1;
-        Console.WriteLine("PASS: Japanese, Chinese and Korean draw in their own faces beside the Killer fonts, at 90% in titles and headings, and every main window brush exists in every theme.");
+        Console.WriteLine("PASS: Japanese, Chinese and Korean draw in their own faces beside the Killer fonts, at 90% in titles, and every main window brush exists in every theme.");
         return 0;
     }
 

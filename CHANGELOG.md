@@ -26,7 +26,7 @@
 - JSON answers of the Windows command line are short: they leave out raw evidence and long lists, say so, and give everything with `--full`. Those that ran to megabytes now take under 50 KB.
 - The icons at the foot of the sidebar are larger, sharper and easier to press.
 - Right-click cards and menus grow with the app size.
-- In Trash Polka, headings stand on a highlighter stroke in a bold color, which makes them easy to read over the artwork.
+- In every theme but 98SE, tabs, buttons and fields look cut from paper by hand, and the open tab and the headings stand on a highlighter stroke. In Trash Polka that makes them easy to read over the artwork.
 
 ### Added
 

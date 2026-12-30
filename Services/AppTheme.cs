@@ -66,6 +66,8 @@ namespace KillerBench.Services
             if (!d.Contains("ToolbarCaptionUnderMargin")) d["ToolbarCaptionUnderMargin"] = new Thickness(0, 2, 0, 0);
             // 98SE heads its pages in Killer Sans, with the Chinese, Japanese and Korean faces every other theme has.
             if (theme == Theme.SE98) d["HeadingFont"] = ThemeManager.KillerSansTitleStack;
+            // The marker stroke behind the open tab's name begins 7 before the word, and a tab's icon here is wider than most.
+            if (theme != Theme.SE98) d["TabIconMargin"] = new Thickness(1, -1, 8, -1);
             // The title bar centers its icon. The family TitleIconMargin pins a dialog's icon 2 down, and only a
             // theme that sets that margin itself, as 98SE does, means it for both.
             if (!d.Contains("MainTitleIconMargin"))
@@ -89,6 +91,26 @@ namespace KillerBench.Services
             d["CheckTabFaceVisibility"] = theme == Theme.SE98 ? Visibility.Collapsed : Visibility.Visible;
             // Every other theme shows the title bar behind a closed tab.
             d["CheckTabClosedBrush"] = theme == Theme.SE98 ? d["TabInactiveBrush"] : Brushes.Transparent;
+            // The open side tab's name with the keyboard on it. It stays readable on the marker stroke, and 98SE has none.
+            ThemeManager.Mirror(d, "SideTabFocusTextBrush", theme == Theme.SE98 ? "PrimaryBrush" : "TabMarkerTextBrush");
+            // The X on a tab: its square, its color under the pointer and with the keyboard on it.
+            d["TabCloseFaceBrush"] = theme == Theme.SE98 ? d["RowHoverBrush"] : Brushes.Transparent;
+            ThemeManager.Mirror(d, "TabCloseHoverBrush", theme == Theme.SE98 ? "TextBrush" : "DangerRed");
+            ThemeManager.Mirror(d, "TabCloseFocusBrush", theme == Theme.SE98 ? "MutedTextBrush" : "DangerRed");
+            // Room for the stroke between the arrow and a report's title. The "?" is level with the icons beside it, and 98SE keeps it where it was.
+            d["OutputReach"] = new Thickness(theme == Theme.SE98 ? 0 : -8, 0, 0, 0);
+            d["OutputRoom"] = new Thickness(theme == Theme.SE98 ? 0 : 8, 0, 14, 14);
+            d["OutputBackMargin"] = new Thickness(0, 0, theme == Theme.SE98 ? 8 : 14, 0);
+            d["ShortcutGlyphDrop"] = theme == Theme.SE98 ? 2.0 : 0.0;
+            // Home's question and its percent. Killer Sans is wider and taller than the letters they had.
+            d["HomeHeadingSize"] = theme == Theme.SE98 ? 24.0 : 21.0;
+            // Room for the stroke between Home's question and the line below. 98SE draws none.
+            d["HomeStrokeRoom"] = theme == Theme.SE98 ? new Thickness(0) : new Thickness(0, 7, 0, 3);
+            // Bars have square ends and boxes on a page have the page's corner. 98SE keeps what it had.
+            d["ThinBarCorner"] = new CornerRadius(theme == Theme.SE98 ? 2 : 0);
+            d["BarCorner"] = new CornerRadius(theme == Theme.SE98 ? 3 : 0);
+            d["PartGlowCorner"] = new CornerRadius(theme == Theme.SE98 ? 8 : 0);
+            d["NoteBoxCorner"] = theme == Theme.SE98 ? new CornerRadius(6) : d["PanelCornerRadius"];
             // 98SE's sunken cells part the footer's status from the version. Everywhere else the thin line does.
             d["FooterVersionDividerVisibility"] = theme == Theme.SE98 ? Visibility.Collapsed : Visibility.Visible;
             // A page's title, the glyph beside it, its headings, and words on the pane that mark something. Trash Polka's own red is hard to read

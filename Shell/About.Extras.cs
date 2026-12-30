@@ -70,7 +70,7 @@ namespace KillerBench.Shell
         {
             double width = WhatsNewNotesClip.ActualWidth, height = WhatsNewNotesClip.ActualHeight;
             if (width <= 0 || height <= 0) return;
-            double corner = TryFindResource("ControlCornerRadius") is CornerRadius r ? r.TopLeft : 0;
+            double corner = TryFindResource("PanelCornerRadius") is CornerRadius r ? r.TopLeft : 0;
             double radius = System.Math.Max(0, corner - 1);
             WhatsNewNotesClip.Clip = new RectangleGeometry(new Rect(0, 0, width, height), radius, radius);
         }

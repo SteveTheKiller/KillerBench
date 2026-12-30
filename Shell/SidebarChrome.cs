@@ -5,7 +5,8 @@ using System.Windows.Media;
 
 namespace KillerBench.Shell
 {
-    /// <summary>Shared geometry and behavior for the permanent 32px rail and sidebar chrome.</summary>
+    /// <summary>Shared geometry and behavior for the sidebar chrome. The rail's own sizes are in RailSizes.cs, and the two here
+    /// are Medium's.</summary>
     internal static class SidebarChrome
     {
         internal const double RailWidth = 32;

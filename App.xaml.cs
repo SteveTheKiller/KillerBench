@@ -39,6 +39,7 @@ public partial class App : Application
         }
         KillerFamily.Accessibility.AccessibleControls.Initialize();
         KillerFamily.Theming.AccentShadow.Initialize();
+        Controls.SharpEdges.Install();
         Controls.AltDrag.Register();   // Alt+drag moves any window (Controls/AltDrag.cs)
         KillerFamily.Controls.WheelScroll.Register();   // Controls/WheelScroll.cs - the family wheel step
         Services.AppTheme.Configure();

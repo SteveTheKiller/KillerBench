@@ -60,6 +60,9 @@ def page(e):
         if x.tagName in('MultiTrigger','MultiDataTrigger') and any('HighContrastResources.IsActive' in c.getAttribute('Binding')+c.getAttribute('Property') for c in x.getElementsByTagName('Condition')): drop(x)
         # The window tells the drawing which part each row is, because a style can only set a property whose type it knows.
         if x.tagName=='Setter' and x.getAttribute('Property')=='icons:MachineMapPanel.Part': drop(x)
+    # The open side tab's name with the keyboard on its tab. A style here can ask for that itself (KEYED below).
+    for x in list(e.getElementsByTagName('MultiDataTrigger')):
+        if 'icons:SideTabFace.IsOpen' in x.toxml() and 'IsKeyboardFocusWithin' in x.toxml(): drop(x)
     # Windows can open a saved workflow in History. Here it has this session's results.
     for x in e.getElementsByTagName('TextBlock'):
         if x.getAttribute('Text')=='{DynamicResource Str_Workspace_HistoryHint}': x.setAttribute('Text','{DynamicResource Str_Workspace_SessionHint}')
@@ -75,9 +78,18 @@ def page(e):
 FACE={'{TemplateBinding IsMouseOver}':'{Binding IsPointerOver, RelativeSource={RelativeSource TemplatedParent}}'}
 # A style can only ask for a property whose type it knows. StateClasses.cs turns these two into classes.
 CLASSES={'[icons:SideTabFace.IsOpen=True]':'.tab-open','[icons:MachineMapPanel.IsDrawn=True]':'.drawn','[icons:MachineMapPanel.IsDrawn=False]':':not(.drawn)'}
+KEYED='''  <Window.Styles>
+    <Style Selector="bench|SidebarTabButton:focus-within TextBlock.tab-open, ListBox#CategoryList > ListBoxItem:focus-within TextBlock#CategoryText.tab-open">
+      <Setter Property="Foreground" Value="{DynamicResource SideTabFocusTextBrush}"/>
+    </Style>
+  </Window.Styles>
+'''
 WRITE=w.write
 def write(p,s):
     for old,new in CLASSES.items(): s=s.replace(old,new)
+    if p.replace('\\','/').endswith('Shell/MainWindow.axaml'):
+        if s.count('  </Window.Resources>\n')!=1: raise SystemExit('translate: the window has no place for the style of the open side tab')
+        s=s.replace('  </Window.Resources>\n','  </Window.Resources>\n'+KEYED)
     WRITE(p,s)
 w.write=write
 # KillerMCP drives the Windows app only, so its repair options and their heading go.
