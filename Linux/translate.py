@@ -9,7 +9,7 @@ w.configure(namespaces='xmlns:bench="using:KillerBench.Shell" xmlns:list="using:
   'SessionHistory':'bench:SessionReport','{Binding Checks}':'bench:SessionCheck'})
 CONTROLS={'WordmarkFont','WordmarkAccentFont','BrandSansFont','PrimaryButton','OutlineButton','BareButton','DarkTextBox','TextBox','DialogPickerTextBox','ComboBox','ComboBoxItem','DarkComboItem','DarkComboBox','Button',
  'PickerPlaceRow','PickerRow','PickerName','PickerMeta','PickerViewBtn','PickerColBtn','RowTemplate','IconTemplate','DetailsTemplate','PanelStack','PanelListCols','PanelIconGrid',
- 'RailButton','ChromeButton','ChromeCloseButton','SurfaceButton','MenuGlyph','MenuIcon','CardMenu','CardSlot','CardLabel','CardCaptionWidth','CardQuickButton','CardSwatch','CardSegment','CardToggle','OverlayCloseButton',
+ 'RailButton','SmallGlyphButton','ChromeButton','ChromeCloseButton','SurfaceButton','MenuGlyph','MenuIcon','CardMenu','CardSlot','CardLabel','CardCaptionWidth','CardQuickButton','CardSwatch','CardSegment','CardToggle','OverlayCloseButton',
  'FlyoutCard','FlyoutGrain','KsToggle','ToolbarButton','CheckBox','RadioButton','ThemeRadio','ThemeCheck','AccentDot','PanelMenuItem','DialogCard','Card','DangerRed','WarningAmber','InfoBlue','Expander','ListBoxItem','ProgressBar',
  'ScrollCueBase','ScrollTopCue','ScrollBottomCueBrush','ScrollBottomCue','ScrollLeftCueBrush','ScrollLeftCue','ScrollRightCue'}
 # The page shows its text, its area's checks and its report. Every option below belongs to a Windows tool, and so do the old findings list,

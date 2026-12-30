@@ -5,11 +5,11 @@ using System.Windows.Media;
 
 namespace KillerBench.Shell
 {
-    /// <summary>Shared geometry and behavior for the permanent 24px rail and sidebar chrome.</summary>
+    /// <summary>Shared geometry and behavior for the permanent 32px rail and sidebar chrome.</summary>
     internal static class SidebarChrome
     {
-        internal const double RailWidth = 24;
-        internal const double RailButtonSize = 20;
+        internal const double RailWidth = 32;
+        internal const double RailButtonSize = 28;
         internal const double ResizeGripWidth = 5;
 
         /// <summary>
