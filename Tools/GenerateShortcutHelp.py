@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 KEY = '{http://schemas.microsoft.com/winfx/2006/xaml}Key'
 REQUIRED = {'Ctrl+Shift+O', 'Ctrl+S', 'Ctrl+E', 'Ctrl+Shift+E', 'Ctrl+F'}
 # These languages have a file of their own on the site. The others stand in kb-i18n.js.
-OWN_FILE = {'ar': 'ar', 'he-IL': 'he', 'fa-IR': 'fa', 'ur-PK': 'ur', 'hi-IN': 'hi', 'id-ID': 'id'}
+OWN_FILE = {'ar': 'ar', 'he-IL': 'he', 'fa-IR': 'fa', 'ur-PK': 'ur', 'hi-IN': 'hi', 'id-ID': 'id', 'nl-NL': 'nl', 'th-TH': 'th'}
 
 
 def bindings():
@@ -41,7 +41,8 @@ def validate(items):
 
 
 def expected(items):
-    locales = {file.stem: {node.attrib[KEY]: node.text or '' for node in ET.parse(file).getroot() if KEY in node.attrib} for file in (ROOT / 'Strings').glob('*.xaml')}
+    # Thai has marks between its words for the window. A browser knows where the words end.
+    locales = {file.stem: {node.attrib[KEY]: (node.text or '').replace('\u200b', '') for node in ET.parse(file).getroot() if KEY in node.attrib} for file in (ROOT / 'Strings').glob('*.xaml')}
     english = locales['en-US']
     rows = ''.join('<tr><td>' + html.escape(keys) + '</td><td data-i18n="shortcut_' + label + '">' + html.escape(english[label]) + '</td></tr>' for keys, label, *_ in items)
     page = ROOT / 'bench-landing/help.html'
