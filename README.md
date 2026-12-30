@@ -37,7 +37,7 @@ KillerBench is a free, open-source workbench that finds out what's wrong with a 
 - Save reports as a web page or text, with the raw evidence
 - Run every check and report on your own computer
 - Use it from the command line, PowerShell, RMM, or KillerMCP, with JSON output
-- 14 themes and 28 languages, including right-to-left ones
+- 14 themes and 30 languages, including right-to-left ones
 
 ## Install
 

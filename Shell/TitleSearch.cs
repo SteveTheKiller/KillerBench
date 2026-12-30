@@ -82,7 +82,7 @@ public partial class MainWindow
         using var cancellation = new CancellationTokenSource();
         titleSearchCancellation = cancellation;
         const int limit = 12;
-        bool Matches(string value) => value.Contains(query, StringComparison.CurrentCultureIgnoreCase);
+        bool Matches(string value) => ReportLanguage.Plain(value).Contains(query,StringComparison.CurrentCultureIgnoreCase);
         // What the engine calls something is found by its English name too.
         bool Named(string english) => Matches(english) || Matches(LocalizedText.Of(english));
         var results = ToolCategories.Where(area => Matches(area.Title) || Matches(area.Description))

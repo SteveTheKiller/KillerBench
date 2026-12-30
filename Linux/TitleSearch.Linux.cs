@@ -84,7 +84,7 @@ public partial class MainWindow
     {
         string words = TitleSearchBox.Text?.Trim() ?? "";
         if (!CanSearchWorkspace || words.Length == 0) return;
-        bool Matches(string text) => text.Contains(words, StringComparison.CurrentCultureIgnoreCase);
+        bool Matches(string text) => ReportLanguage.Plain(text).Contains(words,StringComparison.CurrentCultureIgnoreCase);
         // What the engine calls something is found by its English name too.
         bool Named(string english) => Matches(english) || Matches(LocalizedText.Of(english));
         var rows = new List<SearchDestination>();

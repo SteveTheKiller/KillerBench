@@ -63,7 +63,7 @@ public sealed record SymptomCatalog(int SchemaVersion, string Id, int Revision, 
         if (string.IsNullOrWhiteSpace(query)) return [];
         string needle = query.Trim();
         return [.. Symptoms
-            .Select(symptom => (symptom, score: say is null ? Score(symptom, needle) : Math.Max(Score(symptom, needle), Score(In(symptom, say), needle))))
+            .Select(symptom => (symptom, score: say is null ? Score(symptom, needle) : Math.Max(Score(symptom, needle), Score(In(symptom, english => Checks.ReportLanguage.Plain(say(english))), needle))))
             .Where(pair => pair.score > 0)
             .OrderByDescending(pair => pair.score).ThenBy(pair => pair.symptom.Id, StringComparer.Ordinal)
             .Take(Math.Max(1, limit)).Select(pair => pair.symptom)];

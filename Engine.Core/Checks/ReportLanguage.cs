@@ -12,6 +12,8 @@ public sealed record ReportLanguage(string Tag, Func<string, string> Say)
 {
     // PhraseBook puts these around names and commands among words that read from right to left. Nobody sees them, but in a copied command they would break it.
     private const char LeftToRight = '\u200E', RightToLeft = '\u200F';
+    // A Thai translation has this between its words. Thai is written without spaces, and a window wouldn't know where a line may break.
+    private const char WordEnd = '\u200B';
 
     public static ReportLanguage English { get; } = new("en", english => english);
 
@@ -35,8 +37,9 @@ public sealed record ReportLanguage(string Tag, Func<string, string> Say)
     public string Page(string english) => Encode(Say(english));
     public string Plainly(string english) => Plain(Say(english));
 
-    /// <summary>What was said already, for plain text.</summary>
-    public static string Plain(string said) => string.Concat((said ?? "").Where(letter => letter is not (LeftToRight or RightToLeft)));
+    /// <summary>What was said already, for plain text and for finding what somebody typed.</summary>
+    public static string Plain(string said) => said is null ? "" : said.AsSpan().IndexOfAny(LeftToRight, RightToLeft, WordEnd) < 0 ? said
+        : string.Concat(said.Where(letter => letter is not (LeftToRight or RightToLeft or WordEnd)));
 
     /// <summary>What was said already, for a page. A name or a command gets a tag that keeps its direction, instead of the marks.</summary>
     public static string Encode(string? said)

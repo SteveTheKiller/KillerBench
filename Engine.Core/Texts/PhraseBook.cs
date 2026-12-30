@@ -92,7 +92,7 @@ public static class PluralForm
     /// <summary>The forms a translation has to have, in this order.</summary>
     public static IReadOnlyList<string> All(string language) => Tongue(language) switch
     {
-        "ja" or "ko" or "vi" or "zh" or "id" => [Other],
+        "ja" or "ko" or "vi" or "zh" or "id" or "th" => [Other],
         "cs" => [One, Few, Other],
         "pl" or "ru" or "uk" => [One, Few, Many],
         "sl" => [One, Two, Few, Other],
@@ -106,7 +106,7 @@ public static class PluralForm
         long count = Math.Abs(number), ten = count % 10, hundred = count % 100;
         return Tongue(language) switch
         {
-            "ja" or "ko" or "vi" or "zh" or "id" => Other,
+            "ja" or "ko" or "vi" or "zh" or "id" or "th" => Other,
             "fr" or "pt" or "hi" or "bn" or "fa" => count <= 1 ? One : Other,
             "cs" => count == 1 ? One : count is >= 2 and <= 4 ? Few : Other,
             "pl" => count == 1 ? One : ten is >= 2 and <= 4 && hundred is not (>= 12 and <= 14) ? Few : Many,

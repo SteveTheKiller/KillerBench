@@ -41,7 +41,7 @@ internal static class LocalizationDesktopChecks
             var languages = OpenLanguageMenu(languageButton);
             var localeNames = LanguageChoices(languages).Select(item => item.Tag.ToString() ?? "").ToArray();
             languages.IsOpen = false;
-            Require(localeNames.Length == 28 && localeNames.Distinct().Count() == 28, "The language menu offers twenty-eight distinct locales");
+            Require(localeNames.Length == 30 && localeNames.Distinct().Count() == 30, "The language menu offers thirty distinct locales");
 
             // Arabic turns the window around; the welcome text in the evidence console reads with it.
             var evidenceBox = (TextBox)window.FindName("EvidenceBox");
@@ -121,23 +121,23 @@ internal static class LocalizationDesktopChecks
                 ((TextBox)window.FindName("KnowledgeCode")).Text = "not-a-code";
                 ((Button)window.FindName("KnowledgeRunButton")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
                 string status = Seen((TextBlock)window.FindName("StatusLabel"));
-                Require(status == (string)window.FindResource("Str_Tkp_EnterWindowsCode"), "Windows code validation follows " + locale);
+                Require(status == Plain("Str_Tkp_EnterWindowsCode"),"Windows code validation follows " + locale);
                 Require(locale == "EnUS" || status != englishInvalidCode, "Non-English validation does not silently fall back in " + locale);
                 categories.SelectedIndex = 3;
                 ((TextBox)window.FindName("KnowledgeCode")).Text = "-1";
                 ((Button)window.FindName("KnowledgeRunButton")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-                Require(Seen((TextBlock)window.FindName("StatusLabel")) == (string)window.FindResource("Str_Tkp_EnterDeviceCode"), "Device code validation follows " + locale);
+                Require(Seen((TextBlock)window.FindName("StatusLabel")) == Plain("Str_Tkp_EnterDeviceCode"),"Device code validation follows " + locale);
                 var report = new WorkflowResult(WorkflowKind.Privacy, "LANGUAGE-FIXTURE", DateTimeOffset.UtcNow,
                     "No issues detected in checked scopes", [new("Fixture", CheckState.Clear, "Read-only fixture")], [], "read-only");
                 var render = typeof(KillerBench.Shell.MainWindow).GetMethod("RenderNamedWorkflowReport", BindingFlags.Instance | BindingFlags.NonPublic) ?? throw new MissingMethodException("RenderNamedWorkflowReport");
                 render.Invoke(window, [report, null]);
                 window.UpdateLayout();
-                Require(Descendants((FrameworkElement)window.FindName("ReportContent")).OfType<TextBlock>().Any(block => Seen(block) == (string)window.FindResource("Str_Guidance_Privacy")),
+                Require(Descendants((FrameworkElement)window.FindName("ReportContent")).OfType<TextBlock>().Any(block => Seen(block) == Plain("Str_Guidance_Privacy")),
                     "Engine next-step guidance is localized in the real report in " + locale);
                 Require(Descendants(window).OfType<Button>().Where(button => button.IsVisible).All(button => button.Content is not string text || !text.StartsWith("Str_", StringComparison.Ordinal)), "Visible buttons resolve keys in " + locale);
                 checkedLocales++;
             }
-            Require(checkedLocales == 28, "All twenty-eight application locales were exercised");
+            Require(checkedLocales == 30, "All thirty application locales were exercised");
 
             // A language change made on the Tools page retitles the area's check buttons and every tab, also between two
             // left-to-right languages.
@@ -179,13 +179,15 @@ internal static class LocalizationDesktopChecks
                 checkTabs.SelectedIndex = 1;
                 window.UpdateLayout();
             }
-            Console.WriteLine("PASS: twenty-eight locales through the language menu, window direction and the evidence console's direction, localized workspace tabs, Home area evidence and symptom chips, session history and Tools validation. No provider or repair ran.");
+            Console.WriteLine("PASS: thirty locales through the language menu, window direction and the evidence console's direction, localized workspace tabs, Home area evidence and symptom chips, session history and Tools validation. No provider or repair ran.");
             return 0;
         }
         finally { window.Close(); application.Shutdown(); }
     }
 
-    // Without the marks that keep a name or a period in its place among words that read from right to left. Nobody sees them.
+    private static string Plain(string key) => KillerBench.Engine.Core.Checks.ReportLanguage.Plain((string)Application.Current.FindResource(key));
+
+    // Without the marks that keep a name or a period in its place among words that read from right to left, and those between Thai words. Nobody sees them.
     private static string Seen(TextBlock block) => KillerBench.Engine.Core.Checks.ReportLanguage.Plain(block.Text);
 
     private static ContextMenu OpenLanguageMenu(Button button)

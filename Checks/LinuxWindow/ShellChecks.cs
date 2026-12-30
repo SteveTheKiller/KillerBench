@@ -202,16 +202,16 @@ internal static class ShellChecks
         await RestAsync(real, real.Named<Button>("LangButton"));
         real.Click(real.Named<Button>("LangButton"));
         await real.Until(() => Items<RadioButton>().Length > 0, "the languages");
-        Same(28, Items<RadioButton>().Length, "languages");
+        Same(30, Items<RadioButton>().Length, "languages");
         real.Shoot("s9-languages", Items<RadioButton>()[0]);
         RadioButton Language(Locale locale) => Items<RadioButton>().Single(item => item.Tag is Locale tag && tag == locale);
         string english = Home();
         real.Click(Language(Locale.De));
         True(Home() != english, "Home in German: " + Home());
-        True(Items<RadioButton>().Length == 28, "the languages stay open");
+        True(Items<RadioButton>().Length == 30, "the languages stay open");
         real.Click(Language(Locale.Ar));
         Same(Avalonia.Media.FlowDirection.RightToLeft, real.Named<Control>("ContentPane").FlowDirection, "the window's direction in Arabic");
-        await real.Until(() => Items<RadioButton>().Length == 28, "the languages after the window turned");
+        await real.Until(() => Items<RadioButton>().Length == 30, "the languages after the window turned");
         // Words that still stand in the search box don't bring its list back.
         await Task.Delay(500);
         real.Settle();

@@ -81,7 +81,7 @@ if ($AssemblyPath) {
                 if ($get.Invoke($null, @($key)) -cne $tables[$locale][$key]) { throw "Embedded value mismatch: $locale/$key" }
             }
         }
-        $variants = @{ 'en-GB'='en-US'; 'de-AT'='de-DE'; 'fr-CA'='fr-FR'; 'es-MX'='es'; 'bn-BD'='bn'; 'zh-HK'='zh-TW'; 'zh-Hant'='zh-TW'; 'zh-SG'='zh-CN'; 'zh-Hans'='zh-CN'; 'pt-PT'='pt-BR'; 'ar-SA'='ar'; 'ar-EG'='ar'; 'he'='he-IL'; 'fa'='fa-IR'; 'ur-IN'='ur-PK'; 'hi'='hi-IN'; 'id'='id-ID' }
+        $variants = @{ 'en-GB'='en-US'; 'de-AT'='de-DE'; 'fr-CA'='fr-FR'; 'es-MX'='es'; 'bn-BD'='bn'; 'zh-HK'='zh-TW'; 'zh-Hant'='zh-TW'; 'zh-SG'='zh-CN'; 'zh-Hans'='zh-CN'; 'pt-PT'='pt-BR'; 'ar-SA'='ar'; 'ar-EG'='ar'; 'he'='he-IL'; 'fa'='fa-IR'; 'ur-IN'='ur-PK'; 'hi'='hi-IN'; 'id'='id-ID'; 'nl-BE'='nl-NL'; 'th'='th-TH' }
         foreach ($culture in $variants.Keys) {
             if ($resolve.Invoke($null, @([Globalization.CultureInfo]::GetCultureInfo($culture))) -cne $variants[$culture]) { throw "Culture fallback mismatch: $culture" }
         }

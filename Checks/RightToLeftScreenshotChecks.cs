@@ -91,8 +91,8 @@ internal static class RightToLeftScreenshotChecks
             }
             menu.IsOpen = false;
 
-            // Hindi and Indonesian read left to right; Hindi is drawn for a look at Devanagari's vowel marks.
-            foreach (var (locale, code) in new[] { (Locale.HiIN, "hi-IN"), (Locale.IdID, "id-ID") })
+            // These read left to right; Hindi and Thai are drawn for a look at their vowel and tone marks, and Dutch for its long words.
+            foreach (var (locale, code) in new[] { (Locale.HiIN, "hi-IN"), (Locale.IdID, "id-ID"), (Locale.NlNL, "nl-NL"), (Locale.ThTH, "th-TH") })
             {
                 languageButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
                 menu = languageButton.ContextMenu;
@@ -109,10 +109,76 @@ internal static class RightToLeftScreenshotChecks
                 Capture(window, Path.Combine(output, code + "-tools.png"));
                 CheckArrows(window, mirrored: false);
             }
-            Console.WriteLine("PASS: Arabic overview, tools and language menu rendered right to left; Hindi and Indonesian left to right: " + output);
+            foreach (var (locale, code) in new[] { (Locale.NlNL, "nl-NL"), (Locale.ThTH, "th-TH") })
+            {
+                languageButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                menu = languageButton.ContextMenu;
+                menu.Items.OfType<StackPanel>().Single().Children.OfType<StackPanel>().SelectMany(column => column.Children.OfType<RadioButton>())
+                    .Single(item => Equals(item.Tag, locale)).IsChecked = true;
+                menu.IsOpen = false;
+                Settle(window);
+                CapturePages(window, navigation, destinations, Path.Combine(output, code));
+            }
+            Console.WriteLine("PASS: Arabic overview, tools and language menu rendered right to left; Hindi, Indonesian, Dutch and Thai left to right: " + output);
             return 0;
         }
         finally { window.Close(); application.Shutdown(); }
+    }
+
+    /// <summary>Every page and area, the language menu, About and App Settings at 100 and 125 percent, to look for cut texts.</summary>
+    private static void CapturePages(KillerBench.Shell.MainWindow window, ListBox navigation, Dictionary<string, ListBoxItem> destinations, string start)
+    {
+        var zoom = typeof(KillerBench.Shell.MainWindow).GetMethod("ApplyAppScale", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!;
+        foreach (double scale in new[] { 1, 1.25 })
+        {
+            zoom.Invoke(window, [scale]);
+            string name = $"{start}-{scale * 100:0}-";
+            foreach (string page in new[] { "Overview", "History" })
+            {
+                navigation.SelectedItem = destinations[page];
+                Settle(window);
+                Capture(window, name + page + ".png");
+            }
+            // The sample's full report.
+            Descendants<Button>(window).First(item => item.IsVisible && Equals(item.Content, LocaleManager.Loc("Str_Area_FullReport"))).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Settle(window);
+            Capture(window, name + "report.png");
+            navigation.SelectedItem = destinations["Tools"];
+            var areas = (ListBox)window.FindName("CategoryList");
+            for (int i = 0; i < areas.Items.Count; i++)
+            {
+                areas.SelectedIndex = i;
+                Settle(window);
+                Capture(window, $"{name}area{i:00}.png");
+            }
+            var button = (Button)window.FindName("LangButton");
+            button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Settle(window);
+            CaptureElement((FrameworkElement)button.ContextMenu.Items[0], name + "language-menu.png");
+            button.ContextMenu.IsOpen = false;
+
+            var look = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(700) };
+            look.Tick += (_, _) =>
+            {
+                if (window.OwnedWindows.Count == 0) return;
+                look.Stop();
+                Capture(window.OwnedWindows[0], name + "settings.png");
+                window.OwnedWindows[0].Close();
+            };
+            look.Start();
+            window.ShowAppSettings();
+            Settle(window);
+
+            var about = (FrameworkElement)window.FindName("AboutOverlay");
+            typeof(KillerBench.Shell.MainWindow).GetMethod("ShowAboutOverlay", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.Invoke(window, null);
+            about.BeginAnimation(UIElement.OpacityProperty, null);
+            about.Opacity = 1;
+            Settle(window);
+            Capture(window, name + "about.png");
+            about.Visibility = Visibility.Collapsed;
+        }
+        zoom.Invoke(window, [1d]);
+        Settle(window);
     }
 
     // The arrow on a button that opens a check sits at the reading end of its button and points out of it, Back points
@@ -127,6 +193,9 @@ internal static class RightToLeftScreenshotChecks
         foreach (string list in new[] { "AreaMore", "AreaSummaryMore" })
         {
             var arrows = Descendants<TextBlock>((DependencyObject)window.FindName(list)).Where(text => text.Text is "" or "").ToArray();
+            // The summary's page isn't open here. After a change to a language with a font of its own, as Japanese or Thai, WPF
+            // draws its cards again only when it opens, so until then there is no arrow to look at.
+            if (arrows.Length == 0 && !((FrameworkElement)window.FindName(list)).IsVisible) continue;
             Require(arrows.Length > 0, list + " shows no check arrows");
             Require(arrows.All(arrow => arrow.Text == onward), $"{list}: a check's arrow points back at its name ({language})");
         }

@@ -2,7 +2,7 @@
 
 ## [2.1.0] - Unreleased
 
-2.1.0 names the maker of your devices, gives short answers on the command line, and finishes checks that used to end with nothing to show.
+2.1.0 speaks Dutch and Thai, has larger icons at the foot of the sidebar, names the maker of your devices, and finishes checks that used to end with nothing to show.
 
 ### Fixed
 
@@ -20,12 +20,14 @@
 ### Changed
 
 - JSON answers of the Windows command line are short: they leave out raw evidence and long lists, say so, and give everything with `--full`. Those that ran to megabytes now take under 50 KB.
+- The icons at the foot of the sidebar are larger, sharper and easier to press.
 - Right-click cards and menus grow with the app size.
 
 ### Added
 
 - The command line on Windows and Linux names the maker of a network adapter, a PCI card, a USB or Bluetooth device, a screen or a board from lists that come with KillerBench. A data file of your own still works.
 - On Windows, the code box on the pages under Devices does the same for a hardware ID or a MAC address.
+- KillerBench is in Dutch and Thai too, which makes 30 languages.
 
 ## [2.0.0] - 2026-12-28
 

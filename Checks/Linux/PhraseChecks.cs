@@ -107,7 +107,7 @@ internal static class PhraseChecks
         Phrase files = Plural(1, $"One of {40} files of {Exact("vim")} is damaged.", $"{1} of {40} files of {Exact("vim")} are damaged.");
         Same(files, "One of 40 files of vim is damaged.");
         Same(Book("de-DE", ("{0} of {1} files of {2} are damaged.", """{"one":"Eine von {1} Dateien von {2} ist beschädigt.","other":"{0} von {1} Dateien von {2} sind beschädigt."}""")).Say(files), "Eine von 40 Dateien von vim ist beschädigt.");
-        foreach (var (language, expected) in new[] { ("de-DE", "other one other other other"), ("fr-FR", "one one other other other"), ("cs-CZ", "other one few other other"), ("ru-RU", "many one few many one"), ("sl-SI", "other one two other one"), ("he-IL", "other one two other other"), ("ko-KR", "other other other other other") })
+        foreach (var (language, expected) in new[] { ("de-DE", "other one other other other"), ("fr-FR", "one one other other other"), ("cs-CZ", "other one few other other"), ("ru-RU", "many one few many one"), ("sl-SI", "other one two other one"), ("he-IL", "other one two other other"), ("ko-KR", "other other other other other"), ("nl-NL", "other one other other other"), ("th-TH", "other other other other other") })
             Same(string.Join(' ', new long[] { 0, 1, 2, 5, 101 }.Select(number => PluralForm.Of(language, number))), expected);
     }
 

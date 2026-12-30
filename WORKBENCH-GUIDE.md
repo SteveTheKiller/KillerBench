@@ -240,7 +240,7 @@ In Updates, open **Windows Update logs**, paste a text-log path and click **Open
 
 The default is the Dark theme with the Yellow accent. The theme button at the foot of the sidebar opens the theme picker with 14 themes and a vertical accent strip. Dark, Light, Black, 98SE, and Trash Polka support accents. The smoked-glass console follows the active theme, while reports provide a readable summary and specific next action after a workflow completes. App theme, accents and interface scale persist locally. Existing saved theme choices are preserved.
 
-The language button beside the theme button offers 28 languages. The choice persists and applies immediately, including section names, workflow names, the welcome text and the readable report. Any missing resource falls back to English. Engine findings and Raw output stay in English, the same as a log.
+The language button beside the theme button offers 30 languages. The choice persists and applies immediately, including section names, workflow names, the welcome text and the readable report. Any missing resource falls back to English. Engine findings and Raw output stay in English, the same as a log.
 
 Home, the twelve areas and History are tabs in the sidebar. **Session sources**, at the foot of the report page, keeps up to 12 evidence sources for the current session. F2 shows or hides the output, which opens in place of the tool's options. F3 shows or hides the activity log, which opens under the page beside the app buttons. F1 opens the persistent List or Keyboard shortcut view, and F12 opens About. Scroll over the title wordmark to scale the interface.
 

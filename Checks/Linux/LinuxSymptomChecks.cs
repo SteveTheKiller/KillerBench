@@ -51,6 +51,13 @@ internal static class LinuxSymptomChecks
         foreach (string typed in new[] { "langsam", "ruckelt", "Lahm", "slow" })
             LinuxSample.Require(catalog.Search(typed, say: german.Say) is [{ Id: "computer.slow", Title: "The computer is slow" }, ..], "'" + typed + "' finds the slow computer in German.");
         LinuxSample.Require(catalog.Search("ruckelt").Count == 0, "In English nobody types that.");
+        // Thai texts have marks between their words, where a line may break. Nobody types those, and nothing that is saved or copied keeps them.
+        const string Mark = "\u200B", Slow = "คอมพิวเตอร์" + Mark + "ทำงาน" + Mark + "ช้า";
+        var thai = PhraseChecks.Book("th-TH", (slow.Title, "\"" + Slow + "\""), (SymptomCatalog.SearchWords(slow), "\"เครื่อง" + Mark + "หน่วง, ค้าง\""));
+        foreach (string typed in new[] { "ทำงานช้า", "เครื่องหน่วง", "ค้าง", "slow" })
+            LinuxSample.Require(catalog.Search(typed, say: thai.Say) is [{ Id: "computer.slow" }, ..], "'" + typed + "' finds the slow computer in Thai.");
+        LinuxSample.Require(KillerBench.Engine.Core.Checks.ReportLanguage.Plain(Slow) == "คอมพิวเตอร์ทำงานช้า", "Saved Thai has no marks in it.");
+        LinuxSample.Require(KillerBench.Engine.Core.Checks.ReportLanguage.Encode(Slow) == "คอมพิวเตอร์ทำงานช้า", "A page has no marks in it either. A browser knows where Thai words end.");
     }
 
     private static async Task RunsAsync()
