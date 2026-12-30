@@ -13,7 +13,7 @@
     "يعرض KillerBench صفحة واحدة في كل مرة: اختر قسمًا من الشريط الجانبي، واضبط خيارات الأداة، واقرأ مخرجاتها في المكان نفسه.",
     "تُفتح المخرجات مكان خيارات الأداة. اضغط F2 لإظهارها أو إخفائها. ولها عرضان.",
     "يُفتح سجل النشاط أسفل الصفحة بجانب أزرار التطبيق، ويسجّل ما فعله KillerBench في هذه الجلسة. اضغط F3 لإظهاره أو إخفائه.",
-    "تفتح الأزرار الموجودة أسفل الشريط الجانبي سجل النشاط واختصارات لوحة المفاتيح ومنتقي اللغة ومنتقي السمة وإعدادات التطبيق. ويضم KillerBench 14 سمة و28 لغة.",
+    "تفتح الأزرار الموجودة أسفل الشريط الجانبي سجل النشاط واختصارات لوحة المفاتيح ومنتقي اللغة ومنتقي السمة وإعدادات التطبيق. ويضم KillerBench 14 سمة و30 لغة.",
     "يبدأ التقرير بعدد المشكلات التي عُثر عليها، ثم جدول فيه صف لكل فحص: حالته واسمه وما وجده. ويفتح زر <strong>التفاصيل التقنية</strong> البقية:"
   ],
   "bn": [
@@ -21,7 +21,7 @@
     "KillerBench একবারে একটি পাতা দেখায়: সাইডবার থেকে একটি বিভাগ বেছে নিন, টুলের বিকল্প সেট করুন এবং একই জায়গায় তার আউটপুট পড়ুন।",
     "আউটপুট টুলের বিকল্পগুলোর জায়গায় খোলে। F2 দিয়ে এটি দেখান বা লুকান। এর দুটি ভিউ আছে।",
     "কার্যক্রম লগ পাতার নিচে, অ্যাপের বোতামগুলোর পাশে খোলে এবং এই সেশনে KillerBench কী করেছে তা রেকর্ড করে। F3 দিয়ে এটি দেখান বা লুকান।",
-    "সাইডবারের নিচের বোতামগুলো কার্যক্রম লগ, কীবোর্ড শর্টকাট, ভাষা নির্বাচক, থিম নির্বাচক এবং অ্যাপ সেটিংস খোলে। KillerBench-এ ১৪টি থিম ও ২৮টি ভাষা আছে।",
+    "সাইডবারের নিচের বোতামগুলো কার্যক্রম লগ, কীবোর্ড শর্টকাট, ভাষা নির্বাচক, থিম নির্বাচক এবং অ্যাপ সেটিংস খোলে। KillerBench-এ ১৪টি থিম ও ৩০টি ভাষা আছে।",
     "প্রতিবেদন শুরু হয় পাওয়া সমস্যার সংখ্যা দিয়ে, তারপর একটি টেবিল, যাতে প্রতিটি পরীক্ষার জন্য একটি সারি থাকে: তার অবস্থা, নাম এবং কী পাওয়া গেছে। <strong>প্রযুক্তিগত বিবরণ</strong> বাকিটুকু খোলে:"
   ],
   "cs": [
@@ -29,7 +29,7 @@
     "KillerBench zobrazuje vždy jednu stránku: na postranním panelu vyberte sekci, nastavte možnosti nástroje a na stejném místě si přečtěte jeho výstup.",
     "Výstup se otevře místo možností nástroje. Klávesou F2 jej zobrazíte nebo skryjete. Má dvě zobrazení.",
     "Protokol činnosti se otevírá pod stránkou, vedle tlačítek aplikace, a zaznamenává, co KillerBench v této relaci udělal. Klávesou F3 jej zobrazíte nebo skryjete.",
-    "Tlačítka v dolní části postranního panelu otevírají protokol činnosti, klávesové zkratky, výběr jazyka, výběr motivu a Nastavení aplikace. KillerBench má 14 motivů a 28 jazyků.",
+    "Tlačítka v dolní části postranního panelu otevírají protokol činnosti, klávesové zkratky, výběr jazyka, výběr motivu a Nastavení aplikace. KillerBench má 14 motivů a 30 jazyků.",
     "Zpráva začíná počtem nalezených problémů, po něm následuje tabulka s jedním řádkem pro každou kontrolu: její stav, název a co zjistila. Tlačítko <strong>Technické podrobnosti</strong> otevře zbytek:"
   ],
   "de": [
@@ -37,7 +37,7 @@
     "KillerBench zeigt immer eine Seite: Wählen Sie in der Seitenleiste einen Bereich, legen Sie die Optionen des Werkzeugs fest und lesen Sie die Ausgabe an derselben Stelle.",
     "Die Ausgabe öffnet sich anstelle der Werkzeugoptionen. F2 blendet sie ein oder aus. Sie hat zwei Ansichten.",
     "Das Aktivitätsprotokoll öffnet sich unter der Seite, neben den App-Schaltflächen, und hält fest, was KillerBench in dieser Sitzung getan hat. F3 blendet es ein oder aus.",
-    "Die Schaltflächen am Fuß der Seitenleiste öffnen das Aktivitätsprotokoll, die Tastenkürzel, die Sprachauswahl, die Designauswahl und die App-Einstellungen. KillerBench bietet 14 Designs und 28 Sprachen.",
+    "Die Schaltflächen am Fuß der Seitenleiste öffnen das Aktivitätsprotokoll, die Tastenkürzel, die Sprachauswahl, die Designauswahl und die App-Einstellungen. KillerBench bietet 14 Designs und 30 Sprachen.",
     "Der Bericht beginnt mit der Zahl der gefundenen Probleme. Darauf folgt eine Tabelle mit einer Zeile für jede Prüfung: Status, Name und Ergebnis. <strong>Technische Details</strong> öffnet den Rest:"
   ],
   "es": [
@@ -45,7 +45,7 @@
     "KillerBench muestra una página cada vez: elige una sección en la barra lateral, configura las opciones de la herramienta y lee su salida en el mismo lugar.",
     "La salida se abre en lugar de las opciones de la herramienta. Pulsa F2 para mostrarla u ocultarla. Tiene dos vistas.",
     "El registro de actividad se abre debajo de la página, junto a los botones de la aplicación, y anota lo que KillerBench hizo en esta sesión. Pulsa F3 para mostrarlo u ocultarlo.",
-    "Los botones al pie de la barra lateral abren el registro de actividad, los atajos de teclado, el selector de idioma, el selector de tema y la Configuración de la aplicación. KillerBench tiene 14 temas y 28 idiomas.",
+    "Los botones al pie de la barra lateral abren el registro de actividad, los atajos de teclado, el selector de idioma, el selector de tema y la Configuración de la aplicación. KillerBench tiene 14 temas y 30 idiomas.",
     "El informe empieza con el número de problemas encontrados, seguido de una tabla con una fila para cada comprobación: su estado, su nombre y lo que encontró. <strong>Detalles técnicos</strong> abre el resto:"
   ],
   "fa": [
@@ -53,7 +53,7 @@
     "KillerBench هر بار یک صفحه را نشان می‌دهد: یک بخش را در نوار کناری انتخاب کنید، گزینه‌های ابزار را تنظیم کنید و خروجی آن را در همان جا بخوانید.",
     "خروجی به جای گزینه‌های ابزار باز می‌شود. F2 را بزنید تا نمایش یا پنهان شود. خروجی دو نما دارد.",
     "گزارش فعالیت زیر صفحه و کنار دکمه‌های برنامه باز می‌شود و آنچه KillerBench در این نشست انجام داده را ثبت می‌کند. F3 را بزنید تا نمایش یا پنهان شود.",
-    "دکمه‌های پایین نوار کناری، گزارش فعالیت، میان‌برهای صفحه‌کلید، انتخاب‌گر زبان، انتخاب‌گر زمینه و تنظیمات برنامه را باز می‌کنند. KillerBench 14 زمینه و 28 زبان دارد.",
+    "دکمه‌های پایین نوار کناری، گزارش فعالیت، میان‌برهای صفحه‌کلید، انتخاب‌گر زبان، انتخاب‌گر زمینه و تنظیمات برنامه را باز می‌کنند. KillerBench 14 زمینه و 30 زبان دارد.",
     "گزارش با تعداد مشکلات پیداشده شروع می‌شود و سپس جدولی می‌آید که برای هر بررسی یک ردیف دارد: وضعیت، نام و آنچه پیدا کرده است. <strong>جزئیات فنی</strong> بقیه را باز می‌کند:"
   ],
   "fr": [
@@ -61,7 +61,7 @@
     "KillerBench affiche une page à la fois : choisissez une section dans la barre latérale, réglez les options de l'outil et lisez sa sortie au même endroit.",
     "La sortie s'ouvre à la place des options de l'outil. F2 permet de l'afficher ou de la masquer. Elle a deux vues.",
     "Le journal d'activité s'ouvre sous la page, à côté des boutons de l'application, et consigne ce que KillerBench a fait pendant cette session. F3 permet de l'afficher ou de le masquer.",
-    "Les boutons au bas de la barre latérale ouvrent le journal d'activité, les raccourcis clavier, le sélecteur de langue, le sélecteur de thème et les Paramètres de l'application. KillerBench propose 14 thèmes et 28 langues.",
+    "Les boutons au bas de la barre latérale ouvrent le journal d'activité, les raccourcis clavier, le sélecteur de langue, le sélecteur de thème et les Paramètres de l'application. KillerBench propose 14 thèmes et 30 langues.",
     "Le rapport commence par le nombre de problèmes trouvés, suivi d'un tableau avec une ligne par vérification : son état, son nom et ce qu'elle a trouvé. <strong>Détails techniques</strong> ouvre le reste :"
   ],
   "he": [
@@ -69,7 +69,7 @@
     "KillerBench מציג עמוד אחד בכל פעם: בוחרים קטע בסרגל הצד, מגדירים את אפשרויות הכלי וקוראים את הפלט שלו באותו מקום.",
     "הפלט נפתח במקום אפשרויות הכלי. מקש F2 מציג או מסתיר אותו. יש לו שתי תצוגות.",
     "יומן הפעילות נפתח מתחת לעמוד, ליד כפתורי היישום, ומתעד מה KillerBench עשה בהפעלה הזו. מקש F3 מציג או מסתיר אותו.",
-    "הכפתורים בתחתית סרגל הצד פותחים את יומן הפעילות, את קיצורי המקלדת, את בורר השפות, את בורר ערכות הנושא ואת הגדרות היישום. ל-KillerBench יש 14 ערכות נושא ו-28 שפות.",
+    "הכפתורים בתחתית סרגל הצד פותחים את יומן הפעילות, את קיצורי המקלדת, את בורר השפות, את בורר ערכות הנושא ואת הגדרות היישום. ל-KillerBench יש 14 ערכות נושא ו-30 שפות.",
     "הדוח מתחיל במספר הבעיות שנמצאו, ואחריו טבלה עם שורה לכל בדיקה: המצב שלה, השם שלה ומה שהיא מצאה. הכפתור <strong>פרטים טכניים</strong> פותח את השאר:"
   ],
   "hi": [
@@ -77,7 +77,7 @@
     "KillerBench एक बार में एक पृष्ठ दिखाता है: साइडबार में अनुभाग चुनें, टूल के विकल्प सेट करें, और उसका आउटपुट उसी जगह पढ़ें।",
     "आउटपुट टूल के विकल्पों की जगह खुलता है। उसे दिखाने या छिपाने के लिए F2 दबाएँ। उसके दो दृश्य हैं।",
     "गतिविधि लॉग पृष्ठ के नीचे, ऐप बटनों के बगल में खुलता है और दर्ज करता है कि इस सत्र में KillerBench ने क्या किया। उसे दिखाने या छिपाने के लिए F3 दबाएँ।",
-    "साइडबार के नीचे के बटन गतिविधि लॉग, कीबोर्ड शॉर्टकट, भाषा चयनकर्ता, थीम चयनकर्ता और ऐप सेटिंग खोलते हैं। KillerBench में 14 थीम और 28 भाषाएँ हैं।",
+    "साइडबार के नीचे के बटन गतिविधि लॉग, कीबोर्ड शॉर्टकट, भाषा चयनकर्ता, थीम चयनकर्ता और ऐप सेटिंग खोलते हैं। KillerBench में 14 थीम और 30 भाषाएँ हैं।",
     "रिपोर्ट मिली हुई समस्याओं की संख्या से शुरू होती है, फिर एक तालिका आती है जिसमें हर जाँच की एक पंक्ति होती है: उसकी स्थिति, उसका नाम और उसे क्या मिला। <strong>तकनीकी विवरण</strong> बाकी हिस्सा खोलता है:"
   ],
   "hu": [
@@ -85,7 +85,7 @@
     "A KillerBench egyszerre egy oldalt mutat: válasszon egy szakaszt az oldalsávon, adja meg az eszköz beállításait, és olvassa el a kimenetét ugyanott.",
     "A kimenet az eszköz beállításainak helyén nyílik meg. Az F2 megjeleníti vagy elrejti. Két nézete van.",
     "A tevékenységnapló az oldal alatt, az alkalmazás gombjai mellett nyílik meg, és rögzíti, mit végzett a KillerBench ebben a munkamenetben. Az F3 megjeleníti vagy elrejti.",
-    "Az oldalsáv alján lévő gombok a tevékenységnaplót, a gyorsbillentyűket, a nyelvválasztót, a témaválasztót és az Alkalmazásbeállításokat nyitják meg. A KillerBench 14 témát és 28 nyelvet kínál.",
+    "Az oldalsáv alján lévő gombok a tevékenységnaplót, a gyorsbillentyűket, a nyelvválasztót, a témaválasztót és az Alkalmazásbeállításokat nyitják meg. A KillerBench 14 témát és 30 nyelvet kínál.",
     "A jelentés a talált problémák számával kezdődik, majd egy táblázat következik, amelyben minden ellenőrzésnek egy sora van: az állapota, a neve és az, hogy mit talált. A <strong>Technikai részletek</strong> gomb megnyitja a többit:"
   ],
   "id": [
@@ -93,7 +93,7 @@
     "KillerBench menampilkan satu halaman setiap kali: pilih bagian di bilah samping, atur opsi alat, dan baca keluarannya di tempat yang sama.",
     "Keluaran terbuka menggantikan opsi alat. Tekan F2 untuk menampilkan atau menyembunyikannya. Keluaran memiliki dua tampilan.",
     "Log aktivitas terbuka di bawah halaman, di samping tombol aplikasi, dan mencatat apa yang dilakukan KillerBench dalam sesi ini. Tekan F3 untuk menampilkan atau menyembunyikannya.",
-    "Tombol di bagian bawah bilah samping membuka log aktivitas, pintasan keyboard, pemilih bahasa, pemilih tema, dan Pengaturan Aplikasi. KillerBench memiliki 14 tema dan 28 bahasa.",
+    "Tombol di bagian bawah bilah samping membuka log aktivitas, pintasan keyboard, pemilih bahasa, pemilih tema, dan Pengaturan Aplikasi. KillerBench memiliki 14 tema dan 30 bahasa.",
     "Laporan dimulai dengan jumlah masalah yang ditemukan, lalu tabel dengan satu baris untuk setiap pemeriksaan: status, nama, dan temuannya. <strong>Detail teknis</strong> membuka sisanya:"
   ],
   "it": [
@@ -101,7 +101,7 @@
     "KillerBench mostra una pagina alla volta: scegli una sezione nella barra laterale, imposta le opzioni dello strumento e leggi il suo output nello stesso punto.",
     "L'output si apre al posto delle opzioni dello strumento. Premi F2 per mostrarlo o nasconderlo. Ha due viste.",
     "Il registro attività si apre sotto la pagina, accanto ai pulsanti dell'app, e annota ciò che KillerBench ha fatto in questa sessione. Premi F3 per mostrarlo o nasconderlo.",
-    "I pulsanti in fondo alla barra laterale aprono il registro attività, le scorciatoie da tastiera, il selettore della lingua, il selettore del tema e le Impostazioni app. KillerBench offre 14 temi e 28 lingue.",
+    "I pulsanti in fondo alla barra laterale aprono il registro attività, le scorciatoie da tastiera, il selettore della lingua, il selettore del tema e le Impostazioni app. KillerBench offre 14 temi e 30 lingue.",
     "Il rapporto inizia con il numero di problemi trovati, seguito da una tabella con una riga per ogni controllo: il suo stato, il suo nome e cosa ha trovato. <strong>Dettagli tecnici</strong> apre il resto:"
   ],
   "ja": [
@@ -109,7 +109,7 @@
     "KillerBench は一度に 1 つのページを表示します。サイドバーでセクションを選び、ツールのオプションを設定し、同じ場所で出力を読みます。",
     "出力はツールのオプションの代わりに開きます。F2 で表示と非表示を切り替えます。表示は 2 種類あります。",
     "アクティビティ ログはページの下、アプリのボタンの横に開き、このセッションで KillerBench が行ったことが記録されます。F3 で表示と非表示を切り替えます。",
-    "サイドバー下部のボタンから、アクティビティ ログ、キーボード ショートカット、言語の選択、テーマの選択、アプリの設定を開けます。KillerBench には 14 のテーマと 28 の言語があります。",
+    "サイドバー下部のボタンから、アクティビティ ログ、キーボード ショートカット、言語の選択、テーマの選択、アプリの設定を開けます。KillerBench には 14 のテーマと 30 の言語があります。",
     "レポートの最初に見つかった問題の数が示され、続く表にはチェックごとに 1 行ずつ、状態、名前、見つかった内容が並びます。<strong>技術的な詳細</strong> を押すと残りが開きます。"
   ],
   "kk": [
@@ -117,7 +117,7 @@
     "KillerBench бір уақытта бір бетті көрсетеді: бүйірлік панельден бөлімді таңдаңыз, құрал параметрлерін орнатыңыз және оның шығысын сол жерде оқыңыз.",
     "Шығыс құрал параметрлерінің орнына ашылады. Оны F2 арқылы көрсетіңіз немесе жасырыңыз. Оның екі көрінісі бар.",
     "Әрекет журналы беттің астында, қолданба батырмаларының жанында ашылады және KillerBench осы сеанста не істегенін жазады. Оны F3 арқылы көрсетіңіз немесе жасырыңыз.",
-    "Бүйірлік панельдің төменгі жағындағы батырмалар әрекет журналын, пернелер тіркесімдерін, тіл таңдағышын, тақырып таңдағышын және Қолданба параметрлерін ашады. KillerBench-те 14 тақырып пен 28 тіл бар.",
+    "Бүйірлік панельдің төменгі жағындағы батырмалар әрекет журналын, пернелер тіркесімдерін, тіл таңдағышын, тақырып таңдағышын және Қолданба параметрлерін ашады. KillerBench-те 14 тақырып пен 30 тіл бар.",
     "Есеп табылған мәселелер санынан басталады, одан кейін әр тексеруге бір жолдан берілген кесте келеді: күйі, атауы және не тапқаны. <strong>Техникалық мәліметтер</strong> қалғанын ашады:"
   ],
   "ko": [
@@ -125,7 +125,7 @@
     "KillerBench는 한 번에 한 페이지를 표시합니다. 사이드바에서 섹션을 선택하고, 도구 옵션을 설정하고, 같은 자리에서 출력을 읽습니다.",
     "출력은 도구 옵션이 있던 자리에 열립니다. F2를 누르면 표시하거나 숨깁니다. 두 가지 보기가 있습니다.",
     "활동 로그는 페이지 아래, 앱 버튼 옆에 열리며 이 세션에서 KillerBench가 수행한 작업을 기록합니다. F3을 누르면 표시하거나 숨깁니다.",
-    "사이드바 하단의 버튼으로 활동 로그, 바로 가기 키, 언어 선택기, 테마 선택기, 앱 설정을 엽니다. KillerBench에는 14개의 테마와 28개의 언어가 있습니다.",
+    "사이드바 하단의 버튼으로 활동 로그, 바로 가기 키, 언어 선택기, 테마 선택기, 앱 설정을 엽니다. KillerBench에는 14개의 테마와 30개의 언어가 있습니다.",
     "보고서는 발견된 문제의 수로 시작하고, 이어지는 표에는 검사마다 한 행씩 상태, 이름, 발견한 내용이 표시됩니다. <strong>기술 세부 정보</strong>를 누르면 나머지가 열립니다."
   ],
   "nb": [
@@ -133,7 +133,7 @@
     "KillerBench viser én side om gangen: Velg en seksjon i sidefeltet, angi verktøyets alternativer og les utdataene på samme sted.",
     "Utdataene åpnes i stedet for verktøyalternativene. F2 viser eller skjuler dem. De har to visninger.",
     "Aktivitetsloggen åpnes under siden, ved siden av appknappene, og registrerer hva KillerBench har gjort i denne økten. F3 viser eller skjuler den.",
-    "Knappene nederst i sidefeltet åpner aktivitetsloggen, hurtigtastene, språkvelgeren, temavelgeren og Appinnstillinger. KillerBench har 14 temaer og 28 språk.",
+    "Knappene nederst i sidefeltet åpner aktivitetsloggen, hurtigtastene, språkvelgeren, temavelgeren og Appinnstillinger. KillerBench har 14 temaer og 30 språk.",
     "Rapporten begynner med antallet problemer som ble funnet, og deretter en tabell med én rad for hver kontroll: statusen, navnet og hva den fant. <strong>Tekniske detaljer</strong> åpner resten:"
   ],
   "pl": [
@@ -141,7 +141,7 @@
     "KillerBench pokazuje jedną stronę naraz: wybierz sekcję na pasku bocznym, ustaw opcje narzędzia i przeczytaj jego wyniki w tym samym miejscu.",
     "Wyniki otwierają się w miejscu opcji narzędzia. F2 je pokazuje lub ukrywa. Mają dwa widoki.",
     "Dziennik aktywności otwiera się pod stroną, obok przycisków aplikacji, i rejestruje, co KillerBench zrobił w tej sesji. F3 go pokazuje lub ukrywa.",
-    "Przyciski u dołu paska bocznego otwierają dziennik aktywności, skróty klawiszowe, wybór języka, wybór motywu i Ustawienia aplikacji. KillerBench ma 14 motywów i 28 języków.",
+    "Przyciski u dołu paska bocznego otwierają dziennik aktywności, skróty klawiszowe, wybór języka, wybór motywu i Ustawienia aplikacji. KillerBench ma 14 motywów i 30 języków.",
     "Raport zaczyna się od liczby znalezionych problemów, a po niej następuje tabela z jednym wierszem dla każdej kontroli: jej stan, nazwa i to, co wykryła. <strong>Szczegóły techniczne</strong> otwierają resztę:"
   ],
   "pt": [
@@ -149,7 +149,7 @@
     "O KillerBench mostra uma página por vez: escolha uma seção na barra lateral, defina as opções da ferramenta e leia a saída no mesmo lugar.",
     "A saída abre no lugar das opções da ferramenta. Pressione F2 para mostrar ou ocultar. Ela tem duas exibições.",
     "O log de atividades abre abaixo da página, ao lado dos botões do aplicativo, e registra o que o KillerBench fez nesta sessão. Pressione F3 para mostrar ou ocultar.",
-    "Os botões no rodapé da barra lateral abrem o log de atividades, os atalhos de teclado, o seletor de idioma, o seletor de tema e as Configurações do aplicativo. O KillerBench tem 14 temas e 28 idiomas.",
+    "Os botões no rodapé da barra lateral abrem o log de atividades, os atalhos de teclado, o seletor de idioma, o seletor de tema e as Configurações do aplicativo. O KillerBench tem 14 temas e 30 idiomas.",
     "O relatório começa com o número de problemas encontrados, seguido de uma tabela com uma linha para cada verificação: o status, o nome e o que ela encontrou. <strong>Detalhes técnicos</strong> abre o restante:"
   ],
   "ru": [
@@ -157,7 +157,7 @@
     "KillerBench показывает одну страницу за раз: выберите раздел на боковой панели, задайте параметры инструмента и читайте его вывод на том же месте.",
     "Вывод открывается вместо параметров инструмента. F2 показывает или скрывает его. У него два представления.",
     "Журнал активности открывается под страницей, рядом с кнопками приложения, и фиксирует, что KillerBench сделал в этой сессии. F3 показывает или скрывает его.",
-    "Кнопки внизу боковой панели открывают журнал активности, сочетания клавиш, выбор языка, выбор темы и параметры приложения. В KillerBench 14 тем и 28 языков.",
+    "Кнопки внизу боковой панели открывают журнал активности, сочетания клавиш, выбор языка, выбор темы и параметры приложения. В KillerBench 14 тем и 30 языков.",
     "Отчёт начинается с числа найденных проблем, затем идёт таблица, где каждой проверке отведена одна строка: её состояние, название и что она обнаружила. Кнопка <strong>Технические подробности</strong> открывает остальное:"
   ],
   "sl": [
@@ -165,7 +165,7 @@
     "KillerBench prikazuje eno stran naenkrat: v stranski vrstici izberite razdelek, nastavite možnosti orodja in na istem mestu preberite njegov izpis.",
     "Izpis se odpre namesto možnosti orodja. F2 ga pokaže ali skrije. Ima dva pogleda.",
     "Dnevnik dejavnosti se odpre pod stranjo, ob gumbih aplikacije, in beleži, kaj je KillerBench naredil v tej seji. F3 ga pokaže ali skrije.",
-    "Gumbi na dnu stranske vrstice odprejo dnevnik dejavnosti, bližnjice na tipkovnici, izbirnik jezika, izbirnik teme in Nastavitve aplikacije. KillerBench ima 14 tem in 28 jezikov.",
+    "Gumbi na dnu stranske vrstice odprejo dnevnik dejavnosti, bližnjice na tipkovnici, izbirnik jezika, izbirnik teme in Nastavitve aplikacije. KillerBench ima 14 tem in 30 jezikov.",
     "Poročilo se začne s številom najdenih težav, sledi pa preglednica z eno vrstico za vsako preverjanje: njegovo stanje, ime in kaj je našlo. <strong>Tehnične podrobnosti</strong> odprejo preostanek:"
   ],
   "sv": [
@@ -173,7 +173,7 @@
     "KillerBench visar en sida i taget: välj ett avsnitt i sidofältet, ställ in verktygets alternativ och läs dess utdata på samma plats.",
     "Utdata öppnas i stället för verktygets alternativ. Tryck på F2 för att visa eller dölja dem. De har två vyer.",
     "Aktivitetsloggen öppnas under sidan, bredvid appknapparna, och registrerar vad KillerBench har gjort under den här sessionen. Tryck på F3 för att visa eller dölja den.",
-    "Knapparna längst ned i sidofältet öppnar aktivitetsloggen, kortkommandona, språkväljaren, temaväljaren och Appinställningar. KillerBench har 14 teman och 28 språk.",
+    "Knapparna längst ned i sidofältet öppnar aktivitetsloggen, kortkommandona, språkväljaren, temaväljaren och Appinställningar. KillerBench har 14 teman och 30 språk.",
     "Rapporten börjar med antalet problem som hittades, följt av en tabell med en rad för varje kontroll: dess status, namn och vad den hittade. <strong>Tekniska detaljer</strong> öppnar resten:"
   ],
   "tr": [
@@ -181,7 +181,7 @@
     "KillerBench her seferinde tek bir sayfa gösterir: Kenar çubuğundan bir bölüm seçin, aracın seçeneklerini ayarlayın ve çıktısını aynı yerde okuyun.",
     "Çıktı, araç seçeneklerinin yerinde açılır. F2 ile gösterin veya gizleyin. İki görünümü vardır.",
     "Etkinlik günlüğü sayfanın altında, uygulama düğmelerinin yanında açılır ve KillerBench'in bu oturumda yaptıklarını kaydeder. F3 ile gösterin veya gizleyin.",
-    "Kenar çubuğunun altındaki düğmeler etkinlik günlüğünü, klavye kısayollarını, dil seçiciyi, tema seçiciyi ve Uygulama Ayarları'nı açar. KillerBench'te 14 tema ve 28 dil vardır.",
+    "Kenar çubuğunun altındaki düğmeler etkinlik günlüğünü, klavye kısayollarını, dil seçiciyi, tema seçiciyi ve Uygulama Ayarları'nı açar. KillerBench'te 14 tema ve 30 dil vardır.",
     "Rapor, bulunan sorunların sayısıyla başlar; ardından her denetim için bir satır içeren tablo gelir: denetimin durumu, adı ve ne bulduğu. <strong>Teknik ayrıntılar</strong> geri kalanını açar:"
   ],
   "uk": [
@@ -189,7 +189,7 @@
     "KillerBench показує одну сторінку за раз: виберіть розділ на бічній панелі, задайте параметри інструмента й читайте його вивід на тому самому місці.",
     "Вивід відкривається замість параметрів інструмента. F2 показує або приховує його. Він має два подання.",
     "Журнал дій відкривається під сторінкою, поруч із кнопками застосунку, і фіксує, що KillerBench зробив у цьому сеансі. F3 показує або приховує його.",
-    "Кнопки внизу бічної панелі відкривають журнал дій, сполучення клавіш, вибір мови, вибір теми та параметри застосунку. У KillerBench 14 тем і 28 мов.",
+    "Кнопки внизу бічної панелі відкривають журнал дій, сполучення клавіш, вибір мови, вибір теми та параметри застосунку. У KillerBench 14 тем і 30 мов.",
     "Звіт починається з кількості знайдених проблем, далі йде таблиця, де кожній перевірці відведено один рядок: її стан, назва і що вона виявила. Кнопка <strong>Технічні подробиці</strong> відкриває решту:"
   ],
   "ur": [
@@ -197,7 +197,7 @@
     "KillerBench ایک وقت میں ایک صفحہ دکھاتا ہے: سائیڈ بار میں سیکشن چنیں، ٹول کے اختیارات ترتیب دیں، اور اس کا آؤٹ پٹ اسی جگہ پڑھیں۔",
     "آؤٹ پٹ ٹول کے اختیارات کی جگہ کھلتا ہے۔ اسے دکھانے یا چھپانے کے لیے F2 دبائیں۔ اس کے دو منظر ہیں۔",
     "سرگرمی لاگ صفحے کے نیچے، ایپ کے بٹنوں کے ساتھ کھلتا ہے اور ریکارڈ کرتا ہے کہ KillerBench نے اس سیشن میں کیا کیا۔ اسے دکھانے یا چھپانے کے لیے F3 دبائیں۔",
-    "سائیڈ بار کے نچلے حصے کے بٹن سرگرمی لاگ، کی بورڈ شارٹ کٹس، زبان کا انتخاب کنندہ، تھیم کا انتخاب کنندہ اور ایپ کی ترتیبات کھولتے ہیں۔ KillerBench میں 14 تھیمز اور 28 زبانیں ہیں۔",
+    "سائیڈ بار کے نچلے حصے کے بٹن سرگرمی لاگ، کی بورڈ شارٹ کٹس، زبان کا انتخاب کنندہ، تھیم کا انتخاب کنندہ اور ایپ کی ترتیبات کھولتے ہیں۔ KillerBench میں 14 تھیمز اور 30 زبانیں ہیں۔",
     "رپورٹ ملنے والے مسائل کی تعداد سے شروع ہوتی ہے، پھر ایک جدول آتا ہے جس میں ہر جانچ کی ایک قطار ہوتی ہے: اس کی حالت، اس کا نام اور اسے کیا ملا۔ <strong>تکنیکی تفصیلات</strong> باقی حصہ کھولتا ہے:"
   ],
   "vi": [
@@ -205,7 +205,7 @@
     "KillerBench hiển thị mỗi lần một trang: chọn một mục trên thanh bên, đặt tùy chọn của công cụ và đọc đầu ra ở cùng chỗ đó.",
     "Đầu ra mở ra thay cho các tùy chọn của công cụ. Nhấn F2 để hiện hoặc ẩn. Đầu ra có hai chế độ xem.",
     "Nhật ký hoạt động mở bên dưới trang, cạnh các nút của ứng dụng, và ghi lại những gì KillerBench đã làm trong phiên này. Nhấn F3 để hiện hoặc ẩn.",
-    "Các nút ở cuối thanh bên mở nhật ký hoạt động, phím tắt, bộ chọn ngôn ngữ, bộ chọn giao diện và Cài đặt ứng dụng. KillerBench có 14 giao diện và 28 ngôn ngữ.",
+    "Các nút ở cuối thanh bên mở nhật ký hoạt động, phím tắt, bộ chọn ngôn ngữ, bộ chọn giao diện và Cài đặt ứng dụng. KillerBench có 14 giao diện và 30 ngôn ngữ.",
     "Báo cáo bắt đầu bằng số vấn đề tìm thấy, tiếp theo là bảng có một hàng cho mỗi bước kiểm tra: trạng thái, tên và những gì tìm thấy. <strong>Chi tiết kỹ thuật</strong> mở phần còn lại:"
   ],
   "zh-cn": [
@@ -213,7 +213,7 @@
     "KillerBench 每次显示一个页面：在侧边栏选择分区，设置工具选项，然后在同一位置阅读它的输出。",
     "输出会在工具选项的位置打开。按 F2 显示或隐藏。它有两种视图。",
     "活动日志在页面下方、应用按钮旁边打开，记录 KillerBench 在本次会话中执行的操作。按 F3 显示或隐藏。",
-    "侧边栏底部的按钮可打开活动日志、键盘快捷键、语言选择器、主题选择器和应用设置。KillerBench 提供 14 种主题和 28 种语言。",
+    "侧边栏底部的按钮可打开活动日志、键盘快捷键、语言选择器、主题选择器和应用设置。KillerBench 提供 14 种主题和 30 种语言。",
     "报告开头显示发现的问题数量，接着是一张表格，每项检查占一行：状态、名称和发现的内容。<strong>技术细节</strong> 会打开其余部分："
   ],
   "zh": [
@@ -221,7 +221,7 @@
     "KillerBench 每次顯示一個頁面：在側邊欄選擇區段，設定工具選項，然後在同一位置閱讀它的輸出。",
     "輸出會在工具選項的位置開啟。按 F2 顯示或隱藏。它有兩種檢視。",
     "活動記錄在頁面下方、應用程式按鈕旁邊開啟，記下 KillerBench 在本次工作階段中執行的操作。按 F3 顯示或隱藏。",
-    "側邊欄底部的按鈕可開啟活動記錄、鍵盤快捷鍵、語言選擇器、主題選擇器和應用程式設定。KillerBench 提供 14 種主題和 28 種語言。",
+    "側邊欄底部的按鈕可開啟活動記錄、鍵盤快捷鍵、語言選擇器、主題選擇器和應用程式設定。KillerBench 提供 14 種主題和 30 種語言。",
     "報告開頭顯示發現的問題數量，接著是一張表格，每項檢查佔一列：狀態、名稱和發現的內容。<strong>技術細節</strong> 會開啟其餘部分："
   ]
   });
@@ -395,33 +395,33 @@
   });
 
   add(["win_languages", "win_english"], {
-  "ar": ["يأتي KillerBench بـ 28 لغة، ويُطبَّق اختيار لغة جديدة فورًا.", "تتبع الأسماء والشروح والتقرير المحفوظ اللغة التي تختارها. أما ما تجده الفحوصات فمكتوب بالإنجليزية، وكذلك المخرجات الخام وسطر الأوامر."],
-  "bn": ["KillerBench ২৮টি ভাষায় আছে, আর নতুন ভাষা বাছলে তা সঙ্গে সঙ্গে চালু হয়।", "নাম, ব্যাখ্যা ও সংরক্ষিত রিপোর্ট আপনার বেছে নেওয়া ভাষায় থাকে। পরীক্ষায় যা পাওয়া যায় তা ইংরেজিতে লেখা, কাঁচা আউটপুট ও কমান্ড লাইনও তাই।"],
-  "cs": ["KillerBench má 28 jazyků a nová volba platí okamžitě.", "Názvy, vysvětlení i uložený přehled jsou ve zvoleném jazyce. Co kontroly zjistí, je napsané anglicky, stejně jako surový výstup a příkazový řádek."],
-  "de": ["KillerBench hat 28 Sprachen, und ein Wechsel gilt sofort.", "Namen, Erklärungen und ein gespeicherter Bericht folgen der gewählten Sprache. Was eine Prüfung findet, ist auf Englisch, ebenso die Rohausgabe und die Befehlszeile."],
-  "es": ["KillerBench tiene 28 idiomas y el cambio se aplica al instante.", "Los nombres, las explicaciones y el informe guardado siguen el idioma que elijas. Lo que encuentra una comprobación está escrito en inglés, igual que la salida sin procesar y la línea de comandos."],
-  "fa": ["KillerBench به 28 زبان است و زبان تازه بلافاصله اعمال می‌شود.", "نام‌ها، توضیح‌ها و گزارش ذخیره‌شده به زبانی هستند که انتخاب می‌کنید. آنچه هر بررسی پیدا می‌کند به انگلیسی نوشته شده است، خروجی خام و خط فرمان هم همین‌طور."],
-  "fr": ["KillerBench est disponible en 28 langues, et un changement s’applique aussitôt.", "Les noms, les explications et un rapport enregistré suivent la langue choisie. Les résultats des vérifications sont rédigés en anglais, tout comme la sortie brute et la ligne de commande."],
-  "he": ["ל-KillerBench יש 28 שפות, ובחירה חדשה חלה מיד.", "השמות, ההסברים והדוח השמור הם בשפה שנבחרה. מה שבדיקה מוצאת כתוב באנגלית, וכך גם הפלט הגולמי ושורת הפקודה."],
-  "hi": ["KillerBench 28 भाषाओं में है, और नई भाषा चुनते ही लागू हो जाती है।", "नाम, व्याख्याएँ और सहेजी गई रिपोर्ट आपकी चुनी हुई भाषा में होती हैं। जाँच को जो मिलता है, वह अंग्रेज़ी में लिखा होता है, और कच्चा आउटपुट तथा कमांड लाइन भी अंग्रेज़ी में हैं।"],
-  "hu": ["A KillerBench 28 nyelven érhető el, és a váltás azonnal érvényes.", "A nevek, a magyarázatok és a mentett jelentés a választott nyelven jelennek meg. Az ellenőrzések eredménye angol, ahogy a nyers kimenet és a parancssor is."],
-  "id": ["KillerBench tersedia dalam 28 bahasa, dan pilihan baru langsung berlaku.", "Nama, penjelasan, dan laporan yang disimpan mengikuti bahasa yang Anda pilih. Temuan pemeriksaan ditulis dalam bahasa Inggris, begitu juga keluaran mentah dan baris perintah."],
-  "it": ["KillerBench è disponibile in 28 lingue e il cambio ha effetto subito.", "I nomi, le spiegazioni e un rapporto salvato seguono la lingua scelta. Ciò che un controllo trova è scritto in inglese, come pure l'output grezzo e la riga di comando."],
-  "ja": ["KillerBenchは28言語に対応していて、選んだ言語はすぐに反映されます。", "名前、説明、保存したレポートは、選んだ言語で表示されます。チェックで見つかった内容、生の出力、コマンドラインは英語です。"],
-  "kk": ["KillerBench 28 тілде жұмыс істейді, жаңа тіл бірден қолданылады.", "Атаулар, түсіндірмелер және сақталған есеп сіз таңдаған тілде болады. Тексеру тапқан нәрсе ағылшын тілінде жазылған, шикі шығыс пен пәрмен жолы да солай."],
-  "ko": ["KillerBench는 28개 언어를 지원하며, 새로 고른 언어는 바로 적용됩니다.", "이름, 설명, 저장한 보고서는 선택한 언어로 표시됩니다. 검사에서 발견한 내용은 영어로 되어 있고, 원시 출력과 명령줄도 영어입니다."],
-  "nb": ["KillerBench har 28 språk, og et nytt valg gjelder med en gang.", "Navn, forklaringer og en lagret rapport følger språket du velger. Det en kontroll finner, står på engelsk, og det gjør også rå utdata og kommandolinjen."],
-  "pl": ["KillerBench ma 28 języków, a nowy wybór działa od razu.", "Nazwy, wyjaśnienia i zapisany raport są w wybranym języku. To, co znajdzie kontrola, jest napisane po angielsku, podobnie jak surowe wyjście i wiersz polecenia."],
-  "pt": ["O KillerBench tem 28 idiomas, e a nova escolha vale na hora.", "Os nomes, as explicações e um relatório salvo seguem o idioma escolhido. O que uma verificação encontra está escrito em inglês, assim como a saída bruta e a linha de comando."],
-  "ru": ["В KillerBench 28 языков, и новый выбор действует сразу.", "Названия, пояснения и сохранённый отчёт выводятся на выбранном языке. То, что находит проверка, написано на английском, как и необработанный вывод и командная строка."],
-  "sl": ["KillerBench ima 28 jezikov, nova izbira pa velja takoj.", "Imena, razlage in shranjeno poročilo so v izbranem jeziku. Kar preverjanje ugotovi, je zapisano v angleščini, prav tako neobdelani izpis in ukazna vrstica."],
-  "sv": ["KillerBench finns på 28 språk, och ett nytt val gäller direkt.", "Namn, förklaringar och en sparad rapport följer det språk du väljer. Det en kontroll hittar är skrivet på engelska, och det är också rå utdata och kommandoraden."],
-  "tr": ["KillerBench 28 dilde kullanılabilir ve yeni seçim hemen geçerli olur.", "Adlar, açıklamalar ve kaydedilen rapor seçtiğiniz dilde olur. Bir denetimin bulduğu şeyler İngilizce yazılır; ham çıktı ve komut satırı da İngilizcedir."],
-  "uk": ["KillerBench має 28 мов, і новий вибір діє одразу.", "Назви, пояснення та збережений звіт подаються вибраною мовою. Те, що знаходить перевірка, написано англійською, як і вихідні дані та командний рядок."],
-  "ur": ["KillerBench میں 28 زبانیں ہیں، اور نئی زبان فوراً لاگو ہو جاتی ہے۔", "نام، وضاحتیں اور محفوظ کی گئی رپورٹ آپ کی منتخب کردہ زبان میں ہوتی ہیں۔ جانچ کو جو ملتا ہے وہ انگریزی میں لکھا ہوتا ہے، اور خام آؤٹ پٹ اور کمانڈ لائن بھی انگریزی میں ہیں۔"],
-  "vi": ["KillerBench có 28 ngôn ngữ, và ngôn ngữ mới được áp dụng ngay.", "Tên gọi, phần giải thích và báo cáo đã lưu theo ngôn ngữ bạn chọn. Những gì một mục kiểm tra tìm thấy được viết bằng tiếng Anh, đầu ra thô và dòng lệnh cũng vậy."],
-  "zh-cn": ["KillerBench 有 28 种语言，选择新语言后立即生效。", "名称、说明和保存的报告都使用您选择的语言。检查的发现以英文显示，原始输出和命令行也是英文。"],
-  "zh": ["KillerBench 有 28 種語言，選擇新語言後立即生效。", "名稱、說明和儲存的報告都使用您選擇的語言。檢查找到的內容是以英文寫成的，原始輸出和命令列也是英文。"]
+  "ar": ["يأتي KillerBench بـ 30 لغة، ويُطبَّق اختيار لغة جديدة فورًا.", "تتبع الأسماء والشروح والتقرير المحفوظ اللغة التي تختارها. أما ما تجده الفحوصات فمكتوب بالإنجليزية، وكذلك المخرجات الخام وسطر الأوامر."],
+  "bn": ["KillerBench ৩০টি ভাষায় আছে, আর নতুন ভাষা বাছলে তা সঙ্গে সঙ্গে চালু হয়।", "নাম, ব্যাখ্যা ও সংরক্ষিত রিপোর্ট আপনার বেছে নেওয়া ভাষায় থাকে। পরীক্ষায় যা পাওয়া যায় তা ইংরেজিতে লেখা, কাঁচা আউটপুট ও কমান্ড লাইনও তাই।"],
+  "cs": ["KillerBench má 30 jazyků a nová volba platí okamžitě.", "Názvy, vysvětlení i uložený přehled jsou ve zvoleném jazyce. Co kontroly zjistí, je napsané anglicky, stejně jako surový výstup a příkazový řádek."],
+  "de": ["KillerBench hat 30 Sprachen, und ein Wechsel gilt sofort.", "Namen, Erklärungen und ein gespeicherter Bericht folgen der gewählten Sprache. Was eine Prüfung findet, ist auf Englisch, ebenso die Rohausgabe und die Befehlszeile."],
+  "es": ["KillerBench tiene 30 idiomas y el cambio se aplica al instante.", "Los nombres, las explicaciones y el informe guardado siguen el idioma que elijas. Lo que encuentra una comprobación está escrito en inglés, igual que la salida sin procesar y la línea de comandos."],
+  "fa": ["KillerBench به 30 زبان است و زبان تازه بلافاصله اعمال می‌شود.", "نام‌ها، توضیح‌ها و گزارش ذخیره‌شده به زبانی هستند که انتخاب می‌کنید. آنچه هر بررسی پیدا می‌کند به انگلیسی نوشته شده است، خروجی خام و خط فرمان هم همین‌طور."],
+  "fr": ["KillerBench est disponible en 30 langues, et un changement s’applique aussitôt.", "Les noms, les explications et un rapport enregistré suivent la langue choisie. Les résultats des vérifications sont rédigés en anglais, tout comme la sortie brute et la ligne de commande."],
+  "he": ["ל-KillerBench יש 30 שפות, ובחירה חדשה חלה מיד.", "השמות, ההסברים והדוח השמור הם בשפה שנבחרה. מה שבדיקה מוצאת כתוב באנגלית, וכך גם הפלט הגולמי ושורת הפקודה."],
+  "hi": ["KillerBench 30 भाषाओं में है, और नई भाषा चुनते ही लागू हो जाती है।", "नाम, व्याख्याएँ और सहेजी गई रिपोर्ट आपकी चुनी हुई भाषा में होती हैं। जाँच को जो मिलता है, वह अंग्रेज़ी में लिखा होता है, और कच्चा आउटपुट तथा कमांड लाइन भी अंग्रेज़ी में हैं।"],
+  "hu": ["A KillerBench 30 nyelven érhető el, és a váltás azonnal érvényes.", "A nevek, a magyarázatok és a mentett jelentés a választott nyelven jelennek meg. Az ellenőrzések eredménye angol, ahogy a nyers kimenet és a parancssor is."],
+  "id": ["KillerBench tersedia dalam 30 bahasa, dan pilihan baru langsung berlaku.", "Nama, penjelasan, dan laporan yang disimpan mengikuti bahasa yang Anda pilih. Temuan pemeriksaan ditulis dalam bahasa Inggris, begitu juga keluaran mentah dan baris perintah."],
+  "it": ["KillerBench è disponibile in 30 lingue e il cambio ha effetto subito.", "I nomi, le spiegazioni e un rapporto salvato seguono la lingua scelta. Ciò che un controllo trova è scritto in inglese, come pure l'output grezzo e la riga di comando."],
+  "ja": ["KillerBenchは30言語に対応していて、選んだ言語はすぐに反映されます。", "名前、説明、保存したレポートは、選んだ言語で表示されます。チェックで見つかった内容、生の出力、コマンドラインは英語です。"],
+  "kk": ["KillerBench 30 тілде жұмыс істейді, жаңа тіл бірден қолданылады.", "Атаулар, түсіндірмелер және сақталған есеп сіз таңдаған тілде болады. Тексеру тапқан нәрсе ағылшын тілінде жазылған, шикі шығыс пен пәрмен жолы да солай."],
+  "ko": ["KillerBench는 30개 언어를 지원하며, 새로 고른 언어는 바로 적용됩니다.", "이름, 설명, 저장한 보고서는 선택한 언어로 표시됩니다. 검사에서 발견한 내용은 영어로 되어 있고, 원시 출력과 명령줄도 영어입니다."],
+  "nb": ["KillerBench har 30 språk, og et nytt valg gjelder med en gang.", "Navn, forklaringer og en lagret rapport følger språket du velger. Det en kontroll finner, står på engelsk, og det gjør også rå utdata og kommandolinjen."],
+  "pl": ["KillerBench ma 30 języków, a nowy wybór działa od razu.", "Nazwy, wyjaśnienia i zapisany raport są w wybranym języku. To, co znajdzie kontrola, jest napisane po angielsku, podobnie jak surowe wyjście i wiersz polecenia."],
+  "pt": ["O KillerBench tem 30 idiomas, e a nova escolha vale na hora.", "Os nomes, as explicações e um relatório salvo seguem o idioma escolhido. O que uma verificação encontra está escrito em inglês, assim como a saída bruta e a linha de comando."],
+  "ru": ["В KillerBench 30 языков, и новый выбор действует сразу.", "Названия, пояснения и сохранённый отчёт выводятся на выбранном языке. То, что находит проверка, написано на английском, как и необработанный вывод и командная строка."],
+  "sl": ["KillerBench ima 30 jezikov, nova izbira pa velja takoj.", "Imena, razlage in shranjeno poročilo so v izbranem jeziku. Kar preverjanje ugotovi, je zapisano v angleščini, prav tako neobdelani izpis in ukazna vrstica."],
+  "sv": ["KillerBench finns på 30 språk, och ett nytt val gäller direkt.", "Namn, förklaringar och en sparad rapport följer det språk du väljer. Det en kontroll hittar är skrivet på engelska, och det är också rå utdata och kommandoraden."],
+  "tr": ["KillerBench 30 dilde kullanılabilir ve yeni seçim hemen geçerli olur.", "Adlar, açıklamalar ve kaydedilen rapor seçtiğiniz dilde olur. Bir denetimin bulduğu şeyler İngilizce yazılır; ham çıktı ve komut satırı da İngilizcedir."],
+  "uk": ["KillerBench має 30 мов, і новий вибір діє одразу.", "Назви, пояснення та збережений звіт подаються вибраною мовою. Те, що знаходить перевірка, написано англійською, як і вихідні дані та командний рядок."],
+  "ur": ["KillerBench میں 30 زبانیں ہیں، اور نئی زبان فوراً لاگو ہو جاتی ہے۔", "نام، وضاحتیں اور محفوظ کی گئی رپورٹ آپ کی منتخب کردہ زبان میں ہوتی ہیں۔ جانچ کو جو ملتا ہے وہ انگریزی میں لکھا ہوتا ہے، اور خام آؤٹ پٹ اور کمانڈ لائن بھی انگریزی میں ہیں۔"],
+  "vi": ["KillerBench có 30 ngôn ngữ, và ngôn ngữ mới được áp dụng ngay.", "Tên gọi, phần giải thích và báo cáo đã lưu theo ngôn ngữ bạn chọn. Những gì một mục kiểm tra tìm thấy được viết bằng tiếng Anh, đầu ra thô và dòng lệnh cũng vậy."],
+  "zh-cn": ["KillerBench 有 30 种语言，选择新语言后立即生效。", "名称、说明和保存的报告都使用您选择的语言。检查的发现以英文显示，原始输出和命令行也是英文。"],
+  "zh": ["KillerBench 有 30 種語言，選擇新語言後立即生效。", "名稱、說明和儲存的報告都使用您選擇的語言。檢查找到的內容是以英文寫成的，原始輸出和命令列也是英文。"]
   });
 
   add(["win_undo"], {

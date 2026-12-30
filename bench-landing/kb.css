@@ -985,7 +985,7 @@ html[data-theme="trashpolka"][data-theme] .accent-bar .pill {
   background-attachment: local, local;
 }
 
-/* Arabic script, Hebrew and Devanagari. The accent and wordmark fonts are Latin only, so their
+/* Arabic script, Hebrew, Devanagari and Thai. The accent and wordmark fonts are Latin only, so their
    fallback is a real text face for these scripts instead of Courier New. CSP allows no web
    fonts, so these are system faces: Windows first, then the Noto faces phones carry. */
 html:lang(ar), html:lang(fa) {
@@ -1000,18 +1000,21 @@ html:lang(he) {
 html:lang(hi) {
   --kt-script: 'Nirmala UI', 'Noto Sans Devanagari', Mangal, sans-serif;
 }
-html:lang(ar), html:lang(fa), html:lang(ur), html:lang(he), html:lang(hi) {
+html:lang(th) {
+  --kt-script: 'Segoe UI', 'Leelawadee UI', 'Noto Sans Thai', Thonburi, sans-serif;
+}
+html:lang(ar), html:lang(fa), html:lang(ur), html:lang(he), html:lang(hi), html:lang(th) {
   --kt-font-killer: 'KtKiller', var(--kt-script);
   --kt-font-wordmark: 'KtPunk', 'KtKiller', var(--kt-script);
   --kt-font-accent: 'KtAccent', 'KtKiller', var(--kt-script);
 }
-html:lang(ar) body, html:lang(fa) body, html:lang(ur) body, html:lang(he) body, html:lang(hi) body {
+html:lang(ar) body, html:lang(fa) body, html:lang(ur) body, html:lang(he) body, html:lang(hi) body, html:lang(th) body {
   font-family: -apple-system, BlinkMacSystemFont, var(--kt-script);
 }
-/* Consolas has no Arabic, Hebrew or Devanagari, and the generic monospace fallback draws Arabic as
+/* Consolas has no Arabic, Hebrew, Devanagari or Thai, and the generic monospace fallback draws Arabic as
    separate fixed-width letters. Translated words in these monospace spots take the script font;
    Latin letters and digits stay in Consolas. */
-:is(html:lang(ar), html:lang(fa), html:lang(ur), html:lang(he), html:lang(hi)) :is(.b-facts, .statusbar, .sb-tabs, .tlabel, .tb-sub, .acc-pop .acc-pop-label, .contact-grid .sub, .accent-bar .pill .lbl) {
+:is(html:lang(ar), html:lang(fa), html:lang(ur), html:lang(he), html:lang(hi), html:lang(th)) :is(.b-facts, .statusbar, .sb-tabs, .tlabel, .tb-sub, .acc-pop .acc-pop-label, .contact-grid .sub, .accent-bar .pill .lbl) {
   font-family: Consolas, var(--kt-script);
 }
 /* Commands, paths and code read left to right in every language. */

@@ -10,7 +10,7 @@
 <link rel="icon" type="image/x-icon" href="brand/kb-icon.ico">
 <script defer src="https://koya.thekiller.net/script.js" data-website-id="6ad2af59-e807-4cfd-82b9-e108920096cf"></script>
 <script>/* landing-tabs.js turns the page into tabs at the end of body; hold the paint until then (or 2.5 s). */(function(){var d=document.documentElement;d.classList.add('kp-tabs-pending');setTimeout(function(){d.classList.remove('kp-tabs-pending');},2500);})();</script>
-<link rel="stylesheet" href="kb.css?v=12">
+<link rel="stylesheet" href="kb.css?v=13">
 <link rel="stylesheet" href="landing-scale.css?v=2">
 <link rel="stylesheet" href="landing-bar.css?v=1">
 <link rel="stylesheet" href="landing-phone.css?v=1">
@@ -79,7 +79,7 @@ html[data-theme="light"] .content-inner > .about-card:hover { box-shadow:0 18px 
 <button class="lang-item" data-lang="es">Espa&#241;ol</button>
 <button class="lang-item" data-lang="fr">Fran&#231;ais</button>
 <button class="lang-item" data-lang="ja">&#26085;&#26412;&#35486;</button>
-<button class="lang-item" data-lang="ko">&#54620;&#44397;&#50612;</button><button class="lang-item" data-lang="ar">العربية</button><button class="lang-item" data-lang="he">עברית</button><button class="lang-item" data-lang="fa">فارسی</button><button class="lang-item" data-lang="ur">اردو</button><button class="lang-item" data-lang="hi">हिन्दी</button><button class="lang-item" data-lang="id">Bahasa Indonesia</button>
+<button class="lang-item" data-lang="ko">&#54620;&#44397;&#50612;</button><button class="lang-item" data-lang="ar">العربية</button><button class="lang-item" data-lang="he">עברית</button><button class="lang-item" data-lang="fa">فارسی</button><button class="lang-item" data-lang="ur">اردو</button><button class="lang-item" data-lang="hi">हिन्दी</button><button class="lang-item" data-lang="id">Bahasa Indonesia</button><button class="lang-item" data-lang="nl">Nederlands</button><button class="lang-item" data-lang="th">ไทย</button>
 <button class="lang-item" data-lang="kk">&#1178;&#1072;&#1079;&#1072;&#1179;&#1096;&#1072;</button>
 <button class="lang-item" data-lang="nb">Norsk bokm&#229;l</button><button class="lang-item" data-lang="pl">Polski</button>
 <button class="lang-item" data-lang="hu">Magyar</button>
@@ -109,19 +109,21 @@ html[data-theme="light"] .content-inner > .about-card:hover { box-shadow:0 18px 
 </footer>
 <div class="egg-toast" id="eggToast"></div>
 <script src="landing-tabs.js?v=8"></script><script src="landing-tab-pick.js?v=1"></script><script src="mcp-tabs.js?v=1"></script>
-<script src="kb-i18n.js?v=14"></script>
-<script src="kb-i18n-ar.js?v=3"></script>
-<script src="kb-i18n-he.js?v=3"></script>
-<script src="kb-i18n-fa.js?v=3"></script>
-<script src="kb-i18n-ur.js?v=3"></script>
-<script src="kb-i18n-hi.js?v=3"></script>
-<script src="kb-i18n-id.js?v=3"></script>
+<script src="kb-i18n.js?v=17"></script>
+<script src="kb-i18n-ar.js?v=5"></script>
+<script src="kb-i18n-he.js?v=5"></script>
+<script src="kb-i18n-fa.js?v=5"></script>
+<script src="kb-i18n-ur.js?v=5"></script>
+<script src="kb-i18n-hi.js?v=5"></script>
+<script src="kb-i18n-id.js?v=5"></script>
 <script src="kb-i18n-linux.js?v=1"></script>
 <script src="kb-i18n-mcp.js?v=2"></script>
+<script src="kb-i18n-nl.js?v=1"></script>
+<script src="kb-i18n-th.js?v=1"></script>
 <script src="mcp-i18n.js?v=2" data-app="KillerBench"></script>
 <script src="killersetup.js?v=2" data-app="KillerBench"></script>
 <script src="trash-polka.js?v=2"></script>
-<script src="kb.js?v=10"></script>
+<script src="kb.js?v=11"></script>
 <script>(function(){var api="https://api.github.com/repos/SteveTheKiller/KillerMCP/releases/latest?cache="+Date.now();fetch(api,{cache:"no-store",headers:{Accept:"application/vnd.github+json"}}).then(function(response){if(!response.ok)throw new Error();return response.json();}).then(function(release){var asset=(release.assets||[]).find(function(item){return item.name==="KillerMCP-Setup.exe";});if(!asset)return;var version=String(release.tag_name||"").replace(/^v/,"");var meta=document.querySelector(".installer-meta");if(meta){var values=meta.querySelectorAll("span");if(values[0])values[0].textContent="Version "+version;if(values[1])values[1].textContent=(asset.size/1048576).toFixed(1)+" MiB";var link=meta.querySelector("a");if(link)link.href=release.html_url;}var state=document.querySelector(".install-state");if(state)state.textContent="Windows installer v"+version+" available";document.documentElement.dataset.mcpRelease=version;}).catch(function(){});})();</script>
 <script>(function(){try{var lang=localStorage.getItem("kb-lang")||"en",button=document.querySelector('.lang-item[data-lang="'+lang+'"]');if(button)button.click();}catch(e){}})();</script>
 <script>(function(){var source=document.querySelector("#limits .mcp-limit-source"),list=document.querySelector("#limits .mcp-limit-list");if(!source||!list)return;function sentences(text){if(window.Intl&&Intl.Segmenter){return Array.from(new Intl.Segmenter(document.documentElement.lang||"en",{granularity:"sentence"}).segment(text),function(part){return part.segment.trim();}).filter(Boolean);}return text.match(/[^.!?。！？]+[.!?。！？]+|[^.!?。！？]+$/g)||[text];}function render(){var items=sentences(source.textContent.trim());list.replaceChildren.apply(list,items.map(function(text){var item=document.createElement("li");item.textContent=text;return item;}));source.hidden=true;}new MutationObserver(render).observe(source,{childList:true,characterData:true,subtree:true});render();document.addEventListener("kb-languagechange",function(){setTimeout(render,0);});})();</script>
