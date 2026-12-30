@@ -1086,3 +1086,24 @@ html[dir="rtl"] .blurb-list li::before { left: auto; right: 3px; content: "\2039
 html[dir="rtl"] .about-quote { border-left: 0; border-right: 3px solid var(--accent); padding: 4px 16px 4px 0; }
 html[dir="rtl"] body.compact-sidebar .outline a.sub { padding-left: 0; padding-right: 14px; }
 html[dir="rtl"] .cli-feature { border-left: 0; border-right: 2px solid var(--accent); }
+
+/* A picture beside the text it shows, as on KillerPDF's Linux tab: every picture is the same width, and a text
+   shorter than its picture sits at its middle. One row per picture. On a narrow page the picture comes first. */
+.shot-row { display: grid; grid-template-columns: minmax(0, 54fr) minmax(0, 46fr); align-items: center; gap: 20px 30px; }
+html .shot-row > .fx-shot { float: none; width: auto; margin: 0; }
+/* KillerSetup's window is nearly square, so it is narrower and no taller than the others. */
+.shot-row.tall { grid-template-columns: minmax(0, 40fr) minmax(0, 60fr); }
+/* A long text, or cards under the row: a smaller picture, so the tab still fits a 1366 x 900 window in every language. */
+.shot-row.less { grid-template-columns: minmax(0, 46fr) minmax(0, 54fr); }
+.shot-row > div > ul:not([class]) { padding-inline-start: 22px; }
+.kp-tabbed #contact .shot-row .contact-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.shot-row .contact-grid a:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.mcp-page .shot-row .mcp-facts { grid-template-columns: minmax(0, 1fr); }
+.shot-row + .mcp-facts { margin-top: 16px; }
+.shot-row + .mcp-note { margin-top: 28px; }
+.shot-row > div > div + div[id] { margin-top: 18px; }
+@container page (max-width: 900px) {
+  .shot-row, .shot-row.tall, .shot-row.less { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .shot-row + .mcp-facts { margin-top: 12px; }
+  .kp-tabbed #contact .shot-row .contact-grid { grid-template-columns: minmax(0, 1fr); }
+}
