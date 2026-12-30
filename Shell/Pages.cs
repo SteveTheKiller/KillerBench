@@ -82,6 +82,8 @@ public partial class MainWindow
             grow = step;
         }
         OverviewHero.Width = machineWidth / grow;
+        // WPF would measure it again at the last width tried above, and the header would then be scaled past the page's edge.
+        OverviewHeroScale.InvalidateMeasure();
         OverviewHeroSpot.Height = headerHeight;
         SetMargin(SystemAreas, new Thickness(0, gap, 0, 0));
         SystemAreas.Height = machineHeight;

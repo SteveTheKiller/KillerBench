@@ -161,7 +161,7 @@ internal static class DemoScreenshotChecks
             Settle(window);
             Require(evidence.IsVisible && !((FrameworkElement)window.FindName("OverviewPage")).IsVisible,
                 "Choosing an area swaps its details in over the map instead of beside it.");
-            // Overview map parts are transparent hotspots over the drawn machine, not cards, so only review cards carry grain.
+            // What can be clicked has no film grain. These cards open something, so the switch changes nothing on them.
             var areaCard = ((StackPanel)window.FindName("AreaSummaryMore")).Children.OfType<KillerBench.Controls.ColumnsPanel>().First().Children.OfType<Border>().First();
             foreach (FrameworkElement card in new FrameworkElement[] { areaCard })
             {
@@ -173,8 +173,7 @@ internal static class DemoScreenshotChecks
                 grain.RaiseEvent(new RoutedEventArgs(CheckBox.ClickEvent));
                 Settle(window);
                 byte[] off = CardPaddingPixels(card);
-                Require(ChangedPixels(on, off) > 8, "The card texture covers its padding without an inset grain rectangle.");
-                Require(ChangedPixels(off, CardPaddingPixels(card)) == 0, "Unchanged grain-off card padding is the absent-texture control.");
+                Require(ChangedPixels(on, off) == 0, "A card that opens something is clean, with film grain on or off.");
             }
             grain.IsChecked = true;
             grain.RaiseEvent(new RoutedEventArgs(CheckBox.ClickEvent));
@@ -477,6 +476,17 @@ internal static class DemoScreenshotChecks
             }
             Thread.Sleep(180);
             Settle(window);
+            if (shot.Raw)
+            {
+                // A running check keeps its log at the end. The picture shows it from the first line.
+                raw.ScrollToHome();
+                Settle(window);
+            }
+            if (overviewShot && window.FindName("OverviewMapActions") is FrameworkElement { IsVisible: true } actions && window.FindName("OverviewScroll") is ScrollViewer page)
+            {
+                double end = actions.TransformToAncestor(page).TransformBounds(new Rect(actions.RenderSize)).Right;
+                Require(end <= page.Padding.Left + page.ViewportWidth + 1, $"{shot.File}: Home's buttons are inside the page. They end at {end:0} of {page.Padding.Left + page.ViewportWidth:0}.");
+            }
             Require(Math.Abs(window.ActualWidth - shot.Width) < 0.5 && Math.Abs(window.ActualHeight - shot.Height) < 0.5,
                 "Screenshot window matches its requested size, was " + window.ActualWidth + "x" + window.ActualHeight);
             var categories = (FrameworkElement)window.FindName("LeftPanel");
