@@ -25,7 +25,7 @@ public partial class MainWindow
         if (ReferenceEquals(shownReport, report) && rebuildReport is null && reportAvailable) return;
         shownReport = report;
         FindingCards.Children.Clear();
-        FindingsSummary.Text = report.Format + "\n" +
+        FindingsSummary.Text = Controls.LocalizedText.Of(report.Format) + "\n" +
             Controls.LocalizedText.Format("Str_Ui_EvidenceCounts", report.ParsedLines, report.LinesAnalyzed) + "\n" +
             (report.Partial ? Controls.LocalizedText.Get("Str_Ui_PartialEvidence") + "\n" : "") +
             (report.Findings.Count == 0 ? Controls.LocalizedText.Get("Str_Ui_NoRuleMatch")
@@ -41,7 +41,7 @@ public partial class MainWindow
             // A log file belongs to no check, so nothing here goes with it.
             ShowMore(ReportMore, ReportScroll);
             ReportContent.Children.Add(Heading(Controls.LocalizedText.Get("Str_Ui_ImportedReport"), 15));
-            ReportContent.Children.Add(Body(FindingsSummary.Text + "\n" + report.Limitation, 12, new Thickness(0, 0, 0, 12)));
+            ReportContent.Children.Add(Body(FindingsSummary.Text + "\n" + Controls.LocalizedText.Of(report.Limitation), 12, new Thickness(0, 0, 0, 12)));
         }
         foreach (var finding in report.Findings)
         {

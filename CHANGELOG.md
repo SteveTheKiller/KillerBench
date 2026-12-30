@@ -18,6 +18,7 @@
 - Looking up an error code shows the answer right away, instead of a report that nothing matched.
 - On Linux, About says so when KillerBench was updated while its window was open, and how to get to the new version.
 - A file name typed with a dot at its end is saved with one dot before its type instead of two.
+- The report on an opened log file explains what its findings can tell in your language, instead of always in English.
 
 ### Changed
 

@@ -135,6 +135,8 @@ internal static partial class TextListChecks
                 }
             }
             yield return ("Windows volume", "A choice in a list of drives: the drive that Windows is on. The others are called C:, D: and so on");
+            yield return (Investigation.UnknownFormat, "The kind of an opened log file when KillerBench doesn't know it");
+            yield return (Investigation.Limitation, "Under what was found in an opened log file. \"Findings\" are the entries that KillerBench points out");
             var desk = RecipeDesk.ForThisComputer();
             foreach (var problem in desk.Problems.Symptoms)
             {

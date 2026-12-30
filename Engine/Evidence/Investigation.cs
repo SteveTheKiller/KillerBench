@@ -18,6 +18,7 @@ public sealed record InvestigationReport(string SchemaVersion, string Source, st
 public static partial class Investigation
 {
     public const int MaximumEntries = 10_000;
+    public const string UnknownFormat = "Unrecognized text";
     public const string Limitation = "Findings describe recorded events, not current machine health or a proven root cause. Timestamps have no known time zone. No repairs were executed.";
     private const string CbsReference = "https://learn.microsoft.com/en-us/troubleshoot/windows-server/installing-updates-features-roles/fix-windows-update-errors";
     private const string SetupReference = "https://learn.microsoft.com/en-us/windows/deployment/upgrade/log-files";
@@ -139,7 +140,7 @@ public static partial class Investigation
                 .Select(line => new EvidenceReference(evidence.Source, line,
                     evidence.Lines[line - 1][..Math.Min(evidence.Lines[line - 1].Length, 640)]))]));
         }
-        return new("1", evidence.Source, msi ? (cbs || setup ? "Mixed Windows Installer / servicing" : "Windows Installer") : cbs && setup ? "Mixed CBS / Windows Setup" : cbs ? "CBS / CSI" : setup ? "Windows Setup" : "Unrecognized text",
+        return new("1", evidence.Source, msi ? (cbs || setup ? "Mixed Windows Installer / servicing" : "Windows Installer") : cbs && setup ? "Mixed CBS / Windows Setup" : cbs ? "CBS / CSI" : setup ? "Windows Setup" : UnknownFormat,
             codes.LinesAnalyzed, entries.Count, partial, entries.AsReadOnly(), findings.AsReadOnly(), codes, Limitation);
 
         void Add(string key, ParsedLogEntry entry)

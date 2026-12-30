@@ -275,6 +275,8 @@
   "2f0b9806": "Looks at the service that defragments hard disks and trims SSDs.",
   "65db29e0": "Gives a letter to a drive that has none, so that File Explorer shows it.",
   "8407c287": "Windows volume",
+  "599eff19": "Unrecognized text",
+  "2ff26740": "Findings describe recorded events, not current machine health or a proven root cause. Timestamps have no known time zone. No repairs were executed.",
   "b1c8e67c": "Nothing prints",
   "802a9b6c": "Nothing comes out of the printer, or documents stay in the list of waiting documents.",
   "3ada09e4": "KillerBench only checks the print service here. If it runs, open the printer's list of waiting documents and make sure the printer isn't paused or offline. Then print a test page from its properties, and look at the printer's own display and its network connection.",
