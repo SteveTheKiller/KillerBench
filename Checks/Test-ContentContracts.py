@@ -71,13 +71,14 @@ def links():
 
 
 def resources():
-    return {file.stem: {node.attrib[KEY]: node.text or '' for node in ET.parse(file).getroot() if KEY in node.attrib} for file in (ROOT / 'Strings').glob('*.xaml')}
+    # Thai has marks between its words for the window. The Store and the site do without them.
+    return {file.stem: {node.attrib[KEY]: (node.text or '').replace('\u200b', '') for node in ET.parse(file).getroot() if KEY in node.attrib} for file in (ROOT / 'Strings').glob('*.xaml')}
 
 
 def store():
     with (ROOT / 'store/KillerBench-Store-listing.csv').open(encoding='utf-8-sig', newline='') as stream:
         rows = list(csv.reader(stream))
-    locales = ['en-US', 'bn', 'cs-CZ', 'de-DE', 'es', 'fr-FR', 'hu-HU', 'it-IT', 'ja-JP', 'kk-KZ', 'nb-NO', 'pl-PL', 'pt-BR', 'ru-RU', 'tr-TR', 'uk-UA', 'vi-VN', 'zh-CN', 'zh-TW', 'sl-SI', 'sv-SE', 'ko-KR', 'ar', 'he-IL', 'fa-IR', 'ur-PK', 'hi-IN', 'id-ID']
+    locales = ['en-US', 'nl-NL', 'th-TH', 'bn', 'cs-CZ', 'de-DE', 'es', 'fr-FR', 'hu-HU', 'it-IT', 'ja-JP', 'kk-KZ', 'nb-NO', 'pl-PL', 'pt-BR', 'ru-RU', 'tr-TR', 'uk-UA', 'vi-VN', 'zh-CN', 'zh-TW', 'sl-SI', 'sv-SE', 'ko-KR', 'ar', 'he-IL', 'fa-IR', 'ur-PK', 'hi-IN', 'id-ID']
     strings = resources()
     assert sorted(locales) == sorted(strings), 'Store listing languages differ from the app languages'
     assert all(len(row) == len(locales) + 2 for row in rows), 'CSV field count'
