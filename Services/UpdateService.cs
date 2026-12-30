@@ -21,7 +21,7 @@ namespace KillerBench.Services
     /// </summary>
     internal static partial class UpdateService
     {
-#if WINDOWS
+#if NET48 || WINDOWS
         // The exe swap, the installers and the publisher's signature are Windows'. Linux keeps the check, the
         // download and the checksum below, and adds its own ways in its kit (Linux/Kit/LinuxUpdate.cs).
 
@@ -48,8 +48,11 @@ namespace KillerBench.Services
             /// under a handle that keeps the file from changing until it has started. The installer
             /// closes this process itself (KillerPDF).</summary>
             internal bool DirectInstaller { get; set; }
+            /// <summary>Opt-in for the exe swap: the new version puts itself in place (<see cref="FinishUpdate"/>), without
+            /// PowerShell. The app has to answer those switches first thing at startup.</summary>
+            internal bool FinishesItself { get; set; }
             /// <summary>Opt-in for a portable copy installing the version it runs: the package must carry
-            /// exactly that version, where an update must carry a newer one.</summary>
+            /// exactly that version, where an update must carry a newer one (KillerBench).</summary>
             internal bool SameVersion { get; set; }
 
             internal bool IsPackage => InstallerArguments is not null || Replace is not null;
@@ -87,15 +90,34 @@ namespace KillerBench.Services
 #if NETFRAMEWORK
             ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
 #endif
-            var http = Handler is null ? new HttpClient(new HttpClientHandler { AllowAutoRedirect = followRedirects }) : new HttpClient(Handler, disposeHandler: false);
+            HttpClient http;
+            if (Handler is not null) http = new HttpClient(Handler, disposeHandler: false);
+            else
+            {
+                HttpClientHandler? network = null;
+                try
+                {
+                    network = new HttpClientHandler { AllowAutoRedirect = followRedirects };
+                    http = new HttpClient(network, disposeHandler: true);
+                    network = null;   // the client's now, and closed with it
+                }
+                finally { network?.Dispose(); }
+            }
             http.Timeout = TimeSpan.FromSeconds(timeoutSeconds);
             http.DefaultRequestHeaders.UserAgent.ParseAdd($"{AppInfo.DisplayName}-UpdateCheck");
             return http;
         }
 
         /// <summary>Asks GitHub for the latest release tag and returns it only when it is newer than
-        /// <paramref name="current"/>, as its tag reads ("v1.2.3" or "1.2.3"). Null when there is nothing newer. Throws when
-        /// GitHub gave no answer, so that the caller can say so. Times out fast.</summary>
+        /// <paramref name="current"/>, as its tag reads ("v1.2.3" or "1.2.3"). Null when there is nothing newer, or on any
+        /// failure: with no internet this has to stay quiet. Times out fast.</summary>
+        internal static async Task<string?> CheckAsync(Version? current)
+        {
+            try { return await LatestAsync(current).ConfigureAwait(false); }
+            catch { return null; }
+        }
+
+        /// <summary>The same check for a caller that tells the user when it fails: throws when GitHub gave no answer.</summary>
         internal static async Task<string?> LatestAsync(Version? current)
         {
             if (current is null) return null;
@@ -266,15 +288,20 @@ namespace KillerBench.Services
             return i > start && Regex.IsMatch(json.Substring(start, i - start), "^(true|false|null|-?(0|[1-9][0-9]*)(\\.[0-9]+)?([eE][+-]?[0-9]+)?)\\z");
         }
 
-#if WINDOWS
+#if NET48 || WINDOWS
         /// <summary>Downloads the released exe for <paramref name="tag"/>, checks it against the
         /// published SHA256SUMS.txt and writes it to a temp file, whose path is returned. Throws if
         /// the download fails, the checksum entry is missing, or the hash does not match: an update
         /// that cannot be verified must not be installed.</summary>
-        internal static async Task<string> DownloadAsync(string tag)
+        internal static async Task<string> DownloadAsync(string tag, Platform? platform = null)
         {
             var target = Target();
             if (target.Unsupported) throw new InvalidOperationException("This copy is neither installed nor portable.");
+            // Only the all-users copy can ask for permission, so any other in a folder it can't write to has to be updated by
+            // hand. The caller opens the release page for that, as it does for every download that fails.
+            string own = UpdateComputer.OwnPath();
+            if (target.FinishesItself && RegistryHiveFor(own) != "HKLM" && !(platform ?? new Platform()).CanWrite(Path.GetDirectoryName(own)!))
+                throw new IOException("This copy can't write to its own folder.");
             using var http = NewClient(90);
 
             var exeUrl = $"https://github.com/{AppInfo.GitHubRepo}/releases/download/{tag}/{target.Asset}";
@@ -294,7 +321,7 @@ namespace KillerBench.Services
         /// the response headers, so a slow link has this long to finish the body.</summary>
         internal static readonly TimeSpan DownloadDeadline = TimeSpan.FromMinutes(10);
 
-#if WINDOWS
+#if NET48 || WINDOWS
         /// <summary>Fetches the checksum list, streams the release into a new file under
         /// <paramref name="directory"/> and verifies it. The file exists only when every check passed;
         /// a refused download (<see cref="UpdateVerificationException"/>) is told apart from a
@@ -385,7 +412,7 @@ namespace KillerBench.Services
             return true;
         }
 
-#if WINDOWS
+#if NET48 || WINDOWS
         /// <summary>Starts a helper that waits for this process to exit, swaps
         /// <paramref name="newExe"/> over the running exe and relaunches it. Throws if the helper
         /// cannot be started, including when the user declines the UAC prompt (Win32 1223) - the
@@ -418,6 +445,12 @@ namespace KillerBench.Services
                 return;
             }
             string hive = RegistryHiveFor(curExe);
+            if (target.FinishesItself)
+            {
+                SelfUpdate.Start(newExe, newVersion, curExe,
+                    hive == "HKLM" ? UpdateKind.Machine : hive == "HKCU" ? UpdateKind.User : UpdateKind.Portable, platform);
+                return;
+            }
 
             // The machine install always goes through the trusted helper, elevated or not. A per-user
             // or portable copy run as administrator can still write its own folder, and the trusted
@@ -463,15 +496,24 @@ namespace KillerBench.Services
         /// elevated, with its whole script in the consented command line.</summary>
         private static void StartPackage(string download, string curExe, Process self, UpdateTarget target, Platform platform)
         {
-            string replaced = target.Replace ?? curExe;
-            bool elevate = target.Machine || !platform.CanWrite(Path.GetDirectoryName(replaced)!);
-            string script = PackageHelperScript(download, replaced, target, elevate, self.Id, self.StartTime.ToUniversalTime().Ticks);
-            var start = HelperStart(script);
-            // ShellExecute hands an elevated child this environment, so it must carry nothing that
-            // loads code into the runtime.
-            if (elevate) { ElevatedStart.RefuseInjectedEnvironment(); start.Verb = "runas"; }
+            var start = PackageStart(download, curExe, self.Id, self.StartTime.ToUniversalTime().Ticks, target, platform);
             if (platform.Start(start) is null)
                 throw new IOException("The update helper did not start. Download retained at: " + download);
+        }
+
+        /// <summary>The installer and launcher helper's start info. A helper that "runas" elevates, and the
+        /// helper of a copy already running as administrator (which inherits those rights), both take the
+        /// elevated settings: no report window, and the app reopens through the de-elevated path. Only
+        /// the helper that needs the prompt gets the "runas" verb.</summary>
+        internal static ProcessStartInfo PackageStart(string download, string curExe, int processId, long processStartTicks,
+            UpdateTarget target, Platform platform)
+        {
+            string replaced = target.Replace ?? curExe;
+            bool elevate = target.Machine || !platform.CanWrite(Path.GetDirectoryName(replaced)!);
+            string script = PackageHelperScript(download, replaced, target, elevate || platform.IsElevated(), processId, processStartTicks);
+            var start = HelperStart(script);
+            if (elevate) { TrustedUpdate.BeforePermissionPrompt(); start.Verb = "runas"; }
+            return start;
         }
 
         /// <summary>The installer and launcher helper's script. An unelevated helper that times out
@@ -521,7 +563,7 @@ namespace KillerBench.Services
                 UseShellExecute = true,
                 WorkingDirectory = Path.GetTempPath()
             };
-            if (elevate) { ElevatedStart.RefuseInjectedEnvironment(); start.Verb = "runas"; }
+            if (elevate) { TrustedUpdate.BeforePermissionPrompt(); start.Verb = "runas"; }
             if (platform.Start(start) is null)
                 throw new IOException("The update installer did not start. Download retained at: " + download);
         }
@@ -600,7 +642,7 @@ namespace KillerBench.Services
             try { if (path is not null && File.Exists(path)) File.Delete(path); } catch { }
         }
 
-#if WINDOWS
+#if NET48 || WINDOWS
         /// <summary>True if this process can create a file in <paramref name="dir"/>. Decides whether
         /// the swap needs elevating: Program Files installs are not writable by a normal user,
         /// per-user installs under LOCALAPPDATA always are.</summary>

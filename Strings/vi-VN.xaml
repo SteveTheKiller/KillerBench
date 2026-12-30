@@ -647,6 +647,7 @@
   <sys:String x:Key="Str_About_NotNow">Để sau</sys:String>
   <sys:String x:Key="Str_About_AlwaysCheckOnStartup">Luôn kiểm tra khi khởi động</sys:String>
   <sys:String x:Key="Str_About_CheckFailed">Không thể kiểm tra bản cập nhật</sys:String>
+  <sys:String x:Key="Str_About_AlreadyUpdated">{0} đã được cập nhật trong khi cửa sổ này đang mở. Hãy đóng cửa sổ này, và nếu {0} vẫn còn trong vùng thông báo, hãy nhấp chuột phải vào biểu tượng của ứng dụng rồi chọn {1}. Sau đó mở lại {0}.</sys:String>
   <sys:String x:Key="Str_About_UpdateAvailable">Có bản cập nhật: {0}</sys:String>
   <sys:String x:Key="Str_About_Downloading">Đang tải xuống...</sys:String>
   <sys:String x:Key="Str_About_Computing">đang tính...</sys:String>

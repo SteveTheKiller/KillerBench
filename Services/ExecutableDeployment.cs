@@ -22,12 +22,18 @@ namespace KillerBench.Services
             => Install(source, destination, new FileOperations());
 
         internal static void Install(string source, string destination, FileOperations files)
+            => Install(source, destination, files, verifyStaged: null);
+
+        /// <summary>Copies <paramref name="source"/> to a staged file beside <paramref name="destination"/> and publishes it
+        /// only when <paramref name="verifyStaged"/> returns. That check runs on the copy that will be published, in the
+        /// destination's own folder, so a source swapped after an earlier check on its path can't be published in its place.</summary>
+        internal static void Install(string source, string destination, FileOperations files, Action<string>? verifyStaged)
         {
             source = Path.GetFullPath(source);
             destination = Path.GetFullPath(destination);
             if (string.Equals(source, destination, StringComparison.OrdinalIgnoreCase)) return;
             using var input = new FileStream(source, FileMode.Open, FileAccess.Read, FileShare.Read);
-            Install(input, destination, files);
+            Install(input, destination, files, verifyStaged);
         }
 
         /// <summary>Publishes the bytes of <paramref name="input"/>, a stream the caller holds open
@@ -78,12 +84,16 @@ namespace KillerBench.Services
         /// actually mapped (<see cref="OpenRunningImage"/>), never whatever file now sits at the
         /// path it started from, and publishes the copy only when its bytes hash to the held image.
         /// With <paramref name="requireSignature"/> the copy must also carry a valid signature from
-        /// the release publisher, so somebody else's signed program can never land under the app's
+        /// the release publisher, so another signed program can never land under the app's
         /// registration. Pass false only for an unsigned development build.
         /// </summary>
         internal static void InstallRunningImage(string destination, bool requireSignature)
         {
             using var image = OpenRunningImage();
+            // Started from the installed location: the held image is the destination, and the
+            // handle that denies deletion would make the replace fail.
+            string? existing = FinalNtPath(Path.GetFullPath(destination));
+            if (existing != null && string.Equals(existing, FinalNtPath(image.SafeFileHandle), StringComparison.OrdinalIgnoreCase)) return;
             Install(image, destination, new FileOperations(), staged =>
             {
                 if (!requireSignature) return;
@@ -96,8 +106,8 @@ namespace KillerBench.Services
         /// <summary>
         /// Opens the exe this process was started from, read-only, denying writers, renames and
         /// deletion while the stream is held. The file is found through the mapped image's own
-        /// section (GetMappedFileName follows a rename), and after the open the held file must still
-        /// have the mapped image's file ID, so a file swapped in at the start path is never
+        /// section (GetMappedFileName follows a rename), and after the open the held handle's final
+        /// path must still be the mapped image's, so a file swapped in at the start path is never
         /// read in its place.
         /// </summary>
         internal static FileStream OpenRunningImage()
@@ -105,19 +115,45 @@ namespace KillerBench.Services
             IntPtr module = GetModuleHandleW(IntPtr.Zero);
             if (module == IntPtr.Zero) throw new Win32Exception(Marshal.GetLastWin32Error());
             string mapped = MappedName(module);
-            var handle = CreateFileW(@"\\?\GLOBALROOT" + mapped, 0x80000000 /* GENERIC_READ */, 1 /* FILE_SHARE_READ */,
+            // The handle is closed on every path except the one that hands it to the stream.
+            SafeFileHandle? handle = CreateFileW(@"\\?\GLOBALROOT" + mapped, 0x80000000 /* GENERIC_READ */, 1 /* FILE_SHARE_READ */,
                 IntPtr.Zero, 3 /* OPEN_EXISTING */, 0, IntPtr.Zero);
-            if (handle.IsInvalid) { int code = Marshal.GetLastWin32Error(); handle.Dispose(); throw new Win32Exception(code); }
             try
             {
-                // The mapped name can retain an 8.3 alias. Compare the files, not their path text.
+                if (handle.IsInvalid) throw new Win32Exception(Marshal.GetLastWin32Error());
+                // Compare file identities, never path strings. The mapped name keeps the form the exe
+                // was started through, 8.3 short names included (winget runs installers from a short
+                // TEMP such as C:\Users\ADMINI~1\...), while a final path is always the long one.
                 if (!SameFile(handle, @"\\?\GLOBALROOT" + MappedName(module)))
                     throw new SecurityException("The running image changed while it was being opened.");
-                return new FileStream(handle, FileAccess.Read);
+                var stream = new FileStream(handle, FileAccess.Read);
+                handle = null;
+                return stream;
             }
-            catch { handle.Dispose(); throw; }
+            finally { handle?.Dispose(); }
         }
 
+        private static string FinalNtPath(SafeFileHandle handle)
+        {
+            var final = new char[32768];
+            uint length = GetFinalPathNameByHandleW(handle, final, (uint)final.Length, 2 /* VOLUME_NAME_NT */);
+            if (length == 0 || length >= final.Length) throw new Win32Exception(Marshal.GetLastWin32Error());
+            return new string(final, 0, (int)length);
+        }
+
+        /// <summary>The NT path of the file at <paramref name="path"/> after links are followed, or
+        /// null when nothing is there. Opened for attributes only, so it never conflicts with a
+        /// handle that denies writers or deletion.</summary>
+        private static string? FinalNtPath(string path)
+        {
+            using var handle = CreateFileW(path, 0x80 /* FILE_READ_ATTRIBUTES */, 7 /* share read, write, delete */,
+                IntPtr.Zero, 3 /* OPEN_EXISTING */, 0, IntPtr.Zero);
+            return handle.IsInvalid ? null : FinalNtPath(handle);
+        }
+
+        /// <summary>True when <paramref name="path"/> names the file <paramref name="held"/> has open,
+        /// matched by volume serial and file id, so short names, case and links never matter. The
+        /// path is opened for attributes only, which never conflicts with the held handle.</summary>
         private static bool SameFile(SafeFileHandle held, string path)
         {
             using var other = CreateFileW(path, 0x80 /* FILE_READ_ATTRIBUTES */, 7 /* share read, write, delete */,
@@ -130,16 +166,11 @@ namespace KillerBench.Services
 
         private static byte[] FileId(SafeFileHandle handle)
         {
-            var info = new byte[24]; // FILE_ID_INFO: 8-byte volume serial followed by the 16-byte file ID.
+            var info = new byte[24]; // FILE_ID_INFO: 8-byte volume serial number, then the 16-byte file id
             if (!GetFileInformationByHandleEx(handle, 18 /* FileIdInfo */, info, (uint)info.Length))
                 throw new Win32Exception(Marshal.GetLastWin32Error());
             return info;
         }
-
-        [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
-        [DllImport("kernel32.dll", SetLastError = true)]
-        [return: MarshalAs(UnmanagedType.Bool)]
-        private static extern bool GetFileInformationByHandleEx(SafeFileHandle file, int infoClass, [Out] byte[] info, uint size);
 
         private static string MappedName(IntPtr module)
         {
@@ -165,6 +196,15 @@ namespace KillerBench.Services
         [DllImport("kernel32.dll", SetLastError = true, CharSet = CharSet.Unicode)]
         private static extern SafeFileHandle CreateFileW(string name, uint access, uint share, IntPtr security,
             uint disposition, uint flags, IntPtr template);
+
+        [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+        [DllImport("kernel32.dll", SetLastError = true, CharSet = CharSet.Unicode)]
+        private static extern uint GetFinalPathNameByHandleW(SafeFileHandle file, [Out] char[] path, uint size, uint flags);
+
+        [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+        [DllImport("kernel32.dll", SetLastError = true)]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        private static extern bool GetFileInformationByHandleEx(SafeFileHandle file, int infoClass, [Out] byte[] info, uint size);
 
         /// <summary>
         /// Deletes the backups earlier publications left beside <paramref name="destination"/>. Replacing
@@ -243,9 +283,11 @@ namespace KillerBench.Services
                 if (name.Length == exe.Length + marker.Length + 32 && name.StartsWith(exe + marker, StringComparison.OrdinalIgnoreCase)
                     && Guid.TryParseExact(name.Substring(exe.Length + marker.Length), "N", out _))
                     return true;
-            string staged = name.EndsWith(".recovery.txt", StringComparison.OrdinalIgnoreCase) ? name.Substring(0, name.Length - ".recovery.txt".Length) : name;
-            return staged.Length == ".update-".Length + 32 + ".exe".Length && staged.StartsWith(".update-", StringComparison.OrdinalIgnoreCase)
-                && staged.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) && Guid.TryParseExact(staged.Substring(8, 32), "N", out _);
+            // An update's staged exe with its report, or with the status and report of one that finishes itself (UpdateFiles).
+            const int idEnd = 8 + 32; // ".update-" and the id
+            return name.Length > idEnd && name.StartsWith(".update-", StringComparison.OrdinalIgnoreCase)
+                && Guid.TryParseExact(name.Substring(8, 32), "N", out _)
+                && name.Substring(idEnd).ToLowerInvariant() is ".exe" or ".exe.recovery.txt" or ".status" or ".txt";
         }
 
         private static bool IsRetiredBackup(string name, string exe)

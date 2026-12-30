@@ -655,6 +655,7 @@
   <sys:String x:Key="Str_About_NotNow">Inte nu</sys:String>
   <sys:String x:Key="Str_About_AlwaysCheckOnStartup">Sök alltid vid start</sys:String>
   <sys:String x:Key="Str_About_CheckFailed">Det gick inte att söka efter uppdateringar</sys:String>
+  <sys:String x:Key="Str_About_AlreadyUpdated">{0} uppdaterades medan det här fönstret var öppet. Stäng fönstret, och om {0} ligger kvar i meddelandefältet högerklickar du på ikonen och väljer {1}. Öppna sedan {0} igen.</sys:String>
   <sys:String x:Key="Str_About_UpdateAvailable">Uppdatering tillgänglig: {0}</sys:String>
   <sys:String x:Key="Str_About_Downloading">Laddar ned...</sys:String>
   <sys:String x:Key="Str_About_Computing">beräknar...</sys:String>

@@ -655,6 +655,7 @@
   <sys:String x:Key="Str_About_NotNow">Niet nu</sys:String>
   <sys:String x:Key="Str_About_AlwaysCheckOnStartup">Altijd controleren bij opstarten</sys:String>
   <sys:String x:Key="Str_About_CheckFailed">Controleren op updates is mislukt</sys:String>
+  <sys:String x:Key="Str_About_AlreadyUpdated">{0} is bijgewerkt terwijl dit venster open was. Sluit dit venster. Blijft {0} in het systeemvak staan, klik dan met de rechtermuisknop op het pictogram en kies {1}. Open daarna {0} opnieuw.</sys:String>
   <sys:String x:Key="Str_About_UpdateAvailable">Update beschikbaar: {0}</sys:String>
   <sys:String x:Key="Str_About_Downloading">Downloaden...</sys:String>
   <sys:String x:Key="Str_About_Computing">berekenen...</sys:String>

@@ -16,6 +16,8 @@
 - The check of how services start recognizes the services Windows runs for each signed-in account, instead of never finishing its review. A delayed start mark on a manual service, which Windows ignores, is only mentioned.
 - The check for unquoted service paths finishes without administrator rights, instead of missing the few services whose path Windows doesn't list.
 - Looking up an error code shows the answer right away, instead of a report that nothing matched.
+- On Linux, About says so when KillerBench was updated while its window was open, and how to get to the new version.
+- A file name typed with a dot at its end is saved with one dot before its type instead of two.
 
 ### Changed
 

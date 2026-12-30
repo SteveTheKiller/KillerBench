@@ -14,7 +14,7 @@ using KillerBench.Services;
 internal static class UpdateTrustRegressionChecks
 {
     private const string ReleasePublisher = "Open Source Developer Stephen Riley";
-    private static readonly Assembly App = typeof(SelfUpdate).Assembly;
+    private static readonly Assembly App = typeof(ReleasePackages).Assembly;
     private const BindingFlags Statics = BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
 
     public static void Run()
@@ -26,6 +26,7 @@ internal static class UpdateTrustRegressionChecks
         OnlyAnOfflineRevocationServerEarnsTheCacheOnlyRetry();
         EveryInstallLeaseIsScopedToItsFolder();
         PerUserHelperRecordsTheInstalledCopyBeforeCheckingTheDownload();
+        EveryAdministratorStepIsGuarded();
         Console.WriteLine("PASS: the update trust checks hold the full publisher name and the install leases are per folder.");
     }
 
@@ -206,6 +207,48 @@ internal static class UpdateTrustRegressionChecks
             Require(capture < downloadCheck, "The installed copy's identity is captured before the download is opened");
         }
         finally { if (File.Exists(path + ".recovery.txt")) File.Delete(path + ".recovery.txt"); }
+    }
+
+    /// <summary>The shared updater leaves KillerBench's guard to three hooks (Services/TrustedUpdate.Extras.cs). An empty hook does
+    /// nothing and says nothing, so this fails when one isn't filled.</summary>
+    private static void EveryAdministratorStepIsGuarded()
+    {
+        const string injected = "COR_ENABLE_PROFILING", own = "KILLERBENCH_HOOK_CHECK";
+        string folder = Scratch("hooks");
+        Directory.CreateDirectory(folder);
+        TextWriter errors = Console.Error;
+        try
+        {
+            Environment.SetEnvironmentVariable(injected, "1");
+            // Its Start is never reached: a refused update throws first.
+            object platform = Activator.CreateInstance(AppType("UpdateService").GetNestedType("Platform", BindingFlags.NonPublic | BindingFlags.Public)!, true)!;
+            string refusal = "";
+            try { Call("TrustedUpdate", "Start", "missing.exe", "99.0.0", platform); }
+            catch (SecurityException error) { refusal = error.Message; }
+            Require(refusal.Contains(injected), "An update for everybody is refused before the permission prompt: " + refusal);
+
+            using var said = new StringWriter();
+            Console.SetError(said);
+            int code = (int)Call("TrustedUpdate", "Apply", (object)Array.Empty<string>())!;
+            Console.SetError(errors);
+            Require(code != 0 && said.ToString().Contains(injected), "The administrator's copy stops before it reads the request: " + said);
+            Environment.SetEnvironmentVariable(injected, null);
+
+            Environment.SetEnvironmentVariable(own, "1");
+            string staged = Path.Combine(folder, "staged.exe");
+            Call("UpdateImagePublication", "RememberVerified", staged, new string('A', 64), new string('B', 40));
+            var start = (System.Diagnostics.ProcessStartInfo)Call("TrustedUpdate", "Publication", staged,
+                Path.Combine(folder, "KillerBench.exe"), "99.0.0", new string('C', 64), 1, 0L, 2, 0L, new string('D', 40))!;
+            Require(!start.Environment.ContainsKey(own) && start.Environment["PSModulePath"] == Path.Combine(Environment.SystemDirectory, @"WindowsPowerShell\v1.0\Modules"),
+                "The administrator's PowerShell gets none of the user's variables");
+        }
+        finally
+        {
+            Console.SetError(errors);
+            Environment.SetEnvironmentVariable(injected, null);
+            Environment.SetEnvironmentVariable(own, null);
+            Directory.Delete(folder, true);
+        }
     }
 
     // Reverses ImmutablePowerShell.Arguments: the script travels gzip-compressed inside Base64.

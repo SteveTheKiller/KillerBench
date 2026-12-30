@@ -655,6 +655,7 @@
   <sys:String x:Key="Str_About_NotNow">अभी नहीं</sys:String>
   <sys:String x:Key="Str_About_AlwaysCheckOnStartup">स्टार्टअप पर हमेशा जाँचें</sys:String>
   <sys:String x:Key="Str_About_CheckFailed">अपडेट की जाँच नहीं हो सकी</sys:String>
+  <sys:String x:Key="Str_About_AlreadyUpdated">इस विंडो के खुले रहने के दौरान {0} को अपडेट किया गया। इस विंडो को बंद करें, और अगर {0} सूचना क्षेत्र में बना रहे, तो उसके आइकन पर राइट-क्लिक करके “{1}” चुनें। फिर {0} को दोबारा खोलें।</sys:String>
   <sys:String x:Key="Str_About_UpdateAvailable">अपडेट उपलब्ध है: {0}</sys:String>
   <sys:String x:Key="Str_About_Downloading">डाउनलोड हो रहा है...</sys:String>
   <sys:String x:Key="Str_About_Computing">गणना हो रही है...</sys:String>

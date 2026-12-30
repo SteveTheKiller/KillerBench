@@ -68,7 +68,7 @@ namespace KillerBench.Services
         /// app's assembly) has a valid signature whose subject names the publisher, from the same
         /// publisher as the running copy when that copy is signed (any certificate of it),
         /// and whose file version is the offered <paramref name="version"/>, newer than the running copy,
-        /// or with <paramref name="sameVersion"/> (the portable copy's install) exactly the running one.</summary>
+        /// or with <paramref name="sameVersion"/> (a portable copy's install) exactly the running one.</summary>
         /// <returns>The thumbprint of the certificate that signed it.</returns>
         internal static string VerifyPackage(string package, string version, bool sameVersion = false)
         {

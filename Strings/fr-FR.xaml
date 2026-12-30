@@ -204,6 +204,7 @@
   <sys:String x:Key="Str_About_NotNow">Pas maintenant</sys:String>
   <sys:String x:Key="Str_About_AlwaysCheckOnStartup">Toujours rechercher les mises à jour au démarrage</sys:String>
   <sys:String x:Key="Str_About_CheckFailed">Impossible de vérifier les mises à jour</sys:String>
+  <sys:String x:Key="Str_About_AlreadyUpdated">{0} a été mis à jour pendant que cette fenêtre était ouverte. Fermez cette fenêtre et, si {0} reste dans la zone de notification, faites un clic droit sur son icône et choisissez {1}. Rouvrez ensuite {0}.</sys:String>
   <sys:String x:Key="Str_About_UpdateAvailable">Mise à jour disponible : {0}</sys:String>
   <sys:String x:Key="Str_About_Downloading">Téléchargement...</sys:String>
   <sys:String x:Key="Str_About_Computing">calcul en cours...</sys:String>

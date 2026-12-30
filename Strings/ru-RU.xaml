@@ -650,6 +650,7 @@
   <sys:String x:Key="Str_About_NotNow">Не сейчас</sys:String>
   <sys:String x:Key="Str_About_AlwaysCheckOnStartup">Всегда проверять обновления при запуске</sys:String>
   <sys:String x:Key="Str_About_CheckFailed">Не удалось проверить обновления</sys:String>
+  <sys:String x:Key="Str_About_AlreadyUpdated">Программа {0} была обновлена, пока это окно было открыто. Закройте это окно, а если {0} останется в области уведомлений, щёлкните её значок правой кнопкой и выберите «{1}». Затем снова откройте {0}.</sys:String>
   <sys:String x:Key="Str_About_UpdateAvailable">Доступно обновление: {0}</sys:String>
   <sys:String x:Key="Str_About_Downloading">Загрузка...</sys:String>
   <sys:String x:Key="Str_About_Computing">вычисление...</sys:String>

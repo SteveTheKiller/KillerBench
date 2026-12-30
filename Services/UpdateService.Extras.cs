@@ -21,7 +21,7 @@ namespace KillerBench.Services
             if (PortableUpdateTarget.IsTrustedLauncher(launcher, launcherPidText, AppContext.BaseDirectory, Environment.ProcessPath))
             {
                 _ = int.TryParse(launcherPidText, out int launcherPid);
-                target.Asset = SelfUpdate.PortableAsset;
+                target.Asset = ReleasePackages.PortableAsset;
                 target.Replace = launcher;
                 target.WaitForProcess = launcherPid;
                 return;
@@ -42,7 +42,7 @@ namespace KillerBench.Services
         {
             bool bundledRuntime = File.Exists(Path.Combine(directory, "coreclr.dll"))
                 && File.Exists(Path.Combine(directory, "System.Private.CoreLib.dll"));
-            target.Asset = bundledRuntime ? SelfUpdate.StoreAsset : SelfUpdate.InstallerAsset;
+            target.Asset = bundledRuntime ? ReleasePackages.StoreAsset : ReleasePackages.InstallerAsset;
             target.Machine = machine;
             target.DirectInstaller = true;
             target.InstallerArguments = (machine ? "/silent" : "/install-user")
@@ -63,7 +63,7 @@ namespace KillerBench.Services
         /// setup wizard asks where to install, for whom, and about the desktop shortcut, and checks for the
         /// .NET 10 Desktop Runtime the installed copy needs.</summary>
         internal static UpdateTarget SetupTarget() =>
-            new() { Asset = SelfUpdate.InstallerAsset, InstallerArguments = "", DirectInstaller = true, SameVersion = true };
+            new() { Asset = ReleasePackages.InstallerAsset, InstallerArguments = "", DirectInstaller = true, SameVersion = true };
 
         /// <summary>Downloads the installer for <paramref name="version"/> and verifies it against the
         /// release's SHA256SUMS.txt and publisher signature, as the update does.</summary>

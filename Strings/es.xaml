@@ -650,6 +650,7 @@
   <sys:String x:Key="Str_About_NotNow">Ahora no</sys:String>
   <sys:String x:Key="Str_About_AlwaysCheckOnStartup">Buscar siempre actualizaciones al iniciar</sys:String>
   <sys:String x:Key="Str_About_CheckFailed">No se pudieron buscar actualizaciones</sys:String>
+  <sys:String x:Key="Str_About_AlreadyUpdated">{0} se actualizó mientras esta ventana estaba abierta. Cierre esta ventana y, si {0} sigue en el área de notificación, haga clic derecho en su icono y elija {1}. Después, vuelva a abrir {0}.</sys:String>
   <sys:String x:Key="Str_About_UpdateAvailable">Actualización disponible: {0}</sys:String>
   <sys:String x:Key="Str_About_Downloading">Descargando...</sys:String>
   <sys:String x:Key="Str_About_Computing">calculando...</sys:String>

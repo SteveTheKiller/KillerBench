@@ -647,6 +647,7 @@
   <sys:String x:Key="Str_About_NotNow">Ne zdaj</sys:String>
   <sys:String x:Key="Str_About_AlwaysCheckOnStartup">Vedno preveri ob zagonu</sys:String>
   <sys:String x:Key="Str_About_CheckFailed">Posodobitev ni bilo mogoče preveriti</sys:String>
+  <sys:String x:Key="Str_About_AlreadyUpdated">Program {0} je bil posodobljen, ko je bilo to okno odprto. Zaprite to okno, in če {0} ostane v območju za obvestila, z desno tipko miške kliknite njegovo ikono in izberite {1}. Nato znova odprite {0}.</sys:String>
   <sys:String x:Key="Str_About_UpdateAvailable">Na voljo je posodobitev: {0}</sys:String>
   <sys:String x:Key="Str_About_Downloading">Prenašanje...</sys:String>
   <sys:String x:Key="Str_About_Computing">računanje...</sys:String>

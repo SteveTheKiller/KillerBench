@@ -650,6 +650,7 @@
   <sys:String x:Key="Str_About_NotNow">এখন নয়</sys:String>
   <sys:String x:Key="Str_About_AlwaysCheckOnStartup">অ্যাপ চালু হলে সর্বদা আপডেট পরীক্ষা করুন</sys:String>
   <sys:String x:Key="Str_About_CheckFailed">আপডেট আছে কি না দেখা যায়নি</sys:String>
+  <sys:String x:Key="Str_About_AlreadyUpdated">এই উইন্ডোটি খোলা থাকা অবস্থায় {0} আপডেট করা হয়েছে। এই উইন্ডোটি বন্ধ করুন, আর {0} নোটিফিকেশন এরিয়াতে থেকে গেলে এর আইকনে ডান-ক্লিক করে {1} বেছে নিন। তারপর {0} আবার খুলুন।</sys:String>
   <sys:String x:Key="Str_About_UpdateAvailable">আপডেট পাওয়া গেছে: {0}</sys:String>
   <sys:String x:Key="Str_About_Downloading">ডাউনলোড হচ্ছে...</sys:String>
   <sys:String x:Key="Str_About_Computing">গণনা করা হচ্ছে...</sys:String>

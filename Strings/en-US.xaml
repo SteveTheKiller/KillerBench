@@ -657,6 +657,7 @@
   <sys:String x:Key="Str_About_NotNow">Not now</sys:String>
   <sys:String x:Key="Str_About_AlwaysCheckOnStartup">Always check on startup</sys:String>
   <sys:String x:Key="Str_About_CheckFailed">Couldn't check for updates</sys:String>
+  <sys:String x:Key="Str_About_AlreadyUpdated">{0} was updated while this window was open. Close this window, and if {0} stays in the notification area, right-click its icon and choose {1}. Then open {0} again.</sys:String>
   <sys:String x:Key="Str_About_UpdateAvailable">Update available: {0}</sys:String>
   <sys:String x:Key="Str_About_Downloading">Downloading...</sys:String>
   <sys:String x:Key="Str_About_Computing">computing...</sys:String>

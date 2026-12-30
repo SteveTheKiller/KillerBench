@@ -647,6 +647,7 @@
   <sys:String x:Key="Str_About_NotNow">Agora não</sys:String>
   <sys:String x:Key="Str_About_AlwaysCheckOnStartup">Sempre verificar ao iniciar</sys:String>
   <sys:String x:Key="Str_About_CheckFailed">Não foi possível verificar atualizações</sys:String>
+  <sys:String x:Key="Str_About_AlreadyUpdated">O {0} foi atualizado enquanto esta janela estava aberta. Feche esta janela e, se o {0} continuar na área de notificação, clique com o botão direito no ícone dele e escolha {1}. Depois, abra o {0} novamente.</sys:String>
   <sys:String x:Key="Str_About_UpdateAvailable">Atualização disponível: {0}</sys:String>
   <sys:String x:Key="Str_About_Downloading">Baixando...</sys:String>
   <sys:String x:Key="Str_About_Computing">calculando...</sys:String>

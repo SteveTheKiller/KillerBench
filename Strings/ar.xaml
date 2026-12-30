@@ -655,6 +655,7 @@
   <sys:String x:Key="Str_About_NotNow">ليس الآن</sys:String>
   <sys:String x:Key="Str_About_AlwaysCheckOnStartup">التحقق دائمًا عند بدء التشغيل</sys:String>
   <sys:String x:Key="Str_About_CheckFailed">تعذر البحث عن تحديثات</sys:String>
+  <sys:String x:Key="Str_About_AlreadyUpdated">تم تحديث {0} أثناء فتح هذه النافذة. أغلق هذه النافذة، وإذا بقي {0} في منطقة الإشعارات، فانقر بزر الفأرة الأيمن على رمزه واختر {1}. ثم افتح {0} مرة أخرى.</sys:String>
   <sys:String x:Key="Str_About_UpdateAvailable">يتوفر تحديث: {0}</sys:String>
   <sys:String x:Key="Str_About_Downloading">جارٍ التنزيل...</sys:String>
   <sys:String x:Key="Str_About_Computing">جارٍ الحساب...</sys:String>

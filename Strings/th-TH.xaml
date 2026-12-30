@@ -655,6 +655,7 @@
   <sys:String x:Key="Str_About_NotNow">ไว้ก่อน</sys:String>
   <sys:String x:Key="Str_About_AlwaysCheckOnStartup">ตรวจ​เมื่อ​เริ่ม​แอป​เสมอ</sys:String>
   <sys:String x:Key="Str_About_CheckFailed">ตรวจ​หา​อัปเดต​ไม่ได้</sys:String>
+  <sys:String x:Key="Str_About_AlreadyUpdated">{0} ได้​รับ​การ​อัปเดต​ใน​ระหว่าง​ที่​หน้าต่าง​นี้​เปิด​อยู่ ให้​ปิด​หน้าต่าง​นี้ และหาก {0} ยัง​อยู่​ใน​พื้นที่​แจ้ง​เตือน ให้​คลิก​ขวา​ที่​ไอคอน​แล้ว​เลือก {1} จาก​นั้น​เปิด {0} อีก​ครั้ง</sys:String>
   <sys:String x:Key="Str_About_UpdateAvailable">มีอัปเดต: {0}</sys:String>
   <sys:String x:Key="Str_About_Downloading">กำลัง​ดาวน์โหลด...</sys:String>
   <sys:String x:Key="Str_About_Computing">กำลังคำนวณ...</sys:String>

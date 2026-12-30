@@ -30,6 +30,14 @@ namespace KillerBench.Features.About
         /// <summary>App hook: skip the startup update prompt (KillerScan skips it under --demo).</summary>
         partial void SkipStartupCheck(ref bool skip);
 
+        /// <summary>App hook: skip the card's own update check, for a copy something else updates (KillerShot's
+        /// Microsoft Store build).</summary>
+        partial void SkipCardCheck(ref bool skip);
+
+        /// <summary>App hook: the question before an update, right before it shows, so the app can add a line about what
+        /// closing it would end (KillerShell names the programs in its terminals).</summary>
+        partial void UpdateQuestion(ConfirmDialog question);
+
         /// <summary>App hook: hold the update back, checked before the download starts and again
         /// once it is verified (KillerBench holds it while a repair is running). A held download
         /// is discarded and the update button comes back.</summary>
@@ -89,7 +97,7 @@ namespace KillerBench.Features.About
 
         internal static bool StartupCheckEnabled => ThemeManager.GetSetting(StartupCheckSetting) != "0";
 
-        /// <summary>Saves the startup check choice from either the About checkbox or the prompt.</summary>
+        /// <summary>Saves the startup check choice from either the settings checkbox or the prompt.</summary>
         internal void SetStartupCheck(bool enabled)
         {
             ThemeManager.SetSetting(StartupCheckSetting, enabled ? "1" : "0");
@@ -118,7 +126,7 @@ namespace KillerBench.Features.About
 
         /// <summary>Once per run, after the main window is showing: when a newer release exists, offers
         /// it in the same dialog as the About card's update, with an "Always check on startup" box so the
-        /// check can be turned off right there. The checkbox in App Settings turns it back on.</summary>
+        /// check can be turned off right there. The checkbox in the app's settings turns it back on.</summary>
         internal async void CheckOnStartup()
         {
             bool skip = false;
@@ -141,6 +149,7 @@ namespace KillerBench.Features.About
                 _host.Loc("Str_About_StartupUpdateDetail"),
                 _host.Loc("Str_About_UpdateNow"), _host.Loc("Str_About_NotNow"),
                 _host.Loc("Str_About_AlwaysCheckOnStartup"), StartupCheckEnabled) { Owner = _host.Window };
+            UpdateQuestion(dlg);
             dlg.ShowDialog();
             SetStartupCheck(dlg.Check1Checked);
             if (dlg.Confirmed) await InstallAsync(tag);
@@ -156,8 +165,7 @@ namespace KillerBench.Features.About
             // Only the quoted alias goes here; the prefix and the surrounding hyperlink live in the
             // XAML. 0x201C / 0x201D are the curly quotes, built from codepoints so this line adds no
             // non-ASCII bytes to the source. Marked, so a right-to-left window keeps a quote at each end.
-            string alias       = (char)0x201C + AppInfo.AkaName + (char)0x201D;
-            _host.Alias        = BidiText.LeftToRight(alias) ?? alias;
+            _host.Alias        = BidiText.LeftToRight((char)0x201C + AppInfo.AkaName + (char)0x201D)!;
             _host.AliasVisible = false;
             _host.Publisher    = _host.Loc("Str_About_Computing");
             _host.Thumbprint   = _host.Loc("Str_About_Computing");
@@ -196,27 +204,29 @@ namespace KillerBench.Features.About
                 }));
             });
 
-            CheckForUpdate();
+            bool skip = false;
+            SkipCardCheck(ref skip);
+            if (!skip) CheckForUpdate();
         }
 
         private void ShowSignature(bool sigValid, string subject, string thumb)
         {
+            AdjustSignature(ref sigValid, ref subject, ref thumb);
 #if !NET48 && !WINDOWS
             // A Linux program carries no signature to read the publisher from, so the card names them itself.
             _host.Publisher = AppInfo.SignerName;
             _host.AliasVisible = true;
 #else
-            AdjustSignature(ref sigValid, ref subject, ref thumb);
             _host.Publisher = sigValid ? subject : _host.Loc("Str_About_Unsigned");
 
             // Shown only when the exe is signed by the expected publisher AND the signature actually
             // verifies: reading a certificate out of a file does not prove the file is untampered.
             _host.AliasVisible = sigValid &&
                 subject.IndexOf(AppInfo.SignerName, StringComparison.OrdinalIgnoreCase) >= 0;
+#endif
             string shownThumb = thumb;
             ShownValue(ref shownThumb);
             _host.Thumbprint = shownThumb;
-#endif
         }
 
         /// <summary>Opens the release page for the running version.</summary>
@@ -247,7 +257,7 @@ namespace KillerBench.Features.About
             _updateTag          = tag;
             _updating           = false;
             _host.UpdateEnabled = true;
-            _host.UpdateText   = string.Format(_host.Loc("Str_About_UpdateAvailable"), tag);
+            _host.UpdateText    = string.Format(_host.Loc("Str_About_UpdateAvailable"), tag);
             _host.UpdateVisible = true;
         }
 
@@ -259,7 +269,7 @@ namespace KillerBench.Features.About
             var tag = _updateTag;
             if (string.IsNullOrEmpty(tag) || _updating) return;
 #if !NET48 && !WINDOWS
-            if (OtherWay(tag, startup: false)) return;   // Linux/Kit/LinuxUpdate.cs
+            if (TellAlreadyUpdated() || OtherWay(tag!, startup: false)) return;   // Linux/Kit/LinuxUpdate.cs
 #endif
 
             var dlg = new ConfirmDialog(
@@ -267,14 +277,15 @@ namespace KillerBench.Features.About
                 _host.Loc("Str_About_UpdateDetail"),
                 _host.Loc("Str_About_UpdateNow"),
                 _host.Loc("Str_Btn_Cancel")) { Owner = _host.Window };
+            UpdateQuestion(dlg);
             dlg.ShowDialog();
             if (!dlg.Confirmed) return;
-            await InstallAsync(tag);
+            await InstallAsync(tag!);
         }
 
         private async Task InstallAsync(string tag)
         {
-            if (_updating) return;
+            if (_updating || TellAlreadyUpdated()) return;
             bool hold = false;
             HoldUpdate(ref hold);
             if (hold) return;
@@ -285,22 +296,18 @@ namespace KillerBench.Features.About
             string? newExe;
             try
             {
-                newExe = await _updates.DownloadAsync(tag);
+                newExe = await _updates.DownloadAsync(tag!);
             }
             catch (UpdateVerificationException ex)
             {
                 // The download arrived but was refused, so the releases page is no remedy: say so.
-                _updating           = false;
-                _host.UpdateEnabled = true;
-                _host.UpdateText    = string.Format(_host.Loc("Str_About_UpdateAvailable"), tag);
+                Offer(tag);
                 UpdateNotVerified(ex);
                 return;
             }
             catch
             {
-                _updating           = false;
-                _host.UpdateEnabled = true;
-                _host.UpdateText    = string.Format(_host.Loc("Str_About_UpdateAvailable"), tag);
+                Offer(tag);
                 WebLink.Open(UpdateService.ReleasesUrl);
                 return;
             }
@@ -316,9 +323,7 @@ namespace KillerBench.Features.About
             if (held || !proceed || !handoff)
             {
                 UpdateService.DiscardDownload(newExe);
-                _updating           = false;
-                _host.UpdateEnabled = true;
-                _host.UpdateText    = string.Format(_host.Loc("Str_About_UpdateAvailable"), tag);
+                Offer(tag);
                 return;
             }
 
@@ -326,17 +331,16 @@ namespace KillerBench.Features.About
             // running - otherwise the app would close without updating.
             // Off the UI thread: the machine path waits while the elevated helper hashes, stages and
             // verifies the release, which takes seconds.
-            string version = tag.TrimStart('v', 'V');
+            string version = tag!.TrimStart('v', 'V');
             try { await System.Threading.Tasks.Task.Run(() => _updates.StartSwap(newExe, version)); }
             catch (Exception ex)
             {
                 AfterUpdateHandoff(false);
                 UpdateShutdownCanceled();
                 // A failed helper launch retains the verified download for recovery.
-                _updating           = false;
-                _host.UpdateEnabled = true;
-                _host.UpdateText    = string.Format(_host.Loc("Str_About_UpdateAvailable"), tag);
-                UpdateHandoffFailed(ex);
+                Offer(tag);
+                // Another window may have finished its update while this one was downloading.
+                if (!TellAlreadyUpdated()) UpdateHandoffFailed(ex);
                 return;
             }
             // From here the helper is waiting for this process to exit and will replace its exe,
@@ -350,6 +354,30 @@ namespace KillerBench.Features.About
                 if (!handled) System.Windows.Application.Current.Shutdown();
             }
             catch { /* The helper finishes once the app does close. */ }
+#if NET48 || WINDOWS
+            // An update that finishes itself says when it is over. Getting there means the app stayed open, by the user's
+            // choice or because closing took too long, so the update can be offered again.
+            if (SelfUpdate.Pending is { } waiting)
+            {
+                await System.Threading.Tasks.Task.Run(waiting.WaitForEnd);
+                UpdateShutdownCanceled();
+                Offer(tag);
+            }
+#endif
+        }
+
+        /// <summary>When another window or an install already updated the app, this window runs from the old exe and can't update
+        /// anything. It says so and what to do, and gives true. Closing a window that goes to the tray doesn't end the old copy, so
+        /// the notice names the tray menu's Exit too.</summary>
+        private bool TellAlreadyUpdated()
+        {
+#if NET48 || WINDOWS
+            if (!SelfUpdate.IsReplaced()) return false;
+#else
+            if (!LinuxUpdate.IsReplaced()) return false;
+#endif
+            ConfirmDialog.ShowNotice(string.Format(_host.Loc("Str_About_AlreadyUpdated"), AppInfo.DisplayName, _host.Loc("Str_Tray_Exit")), _host.Window);
+            return true;
         }
 
         /// <summary>Tells the user a downloaded update was refused by its checksum or signature. Each app
