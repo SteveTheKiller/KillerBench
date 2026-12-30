@@ -24,7 +24,7 @@ public static class WorkflowReportExport
         new("cyanotic", "Cyanotic", "#001a28", "#00263a", "#003a5a", "#3aa0d8", "#fffde8", "#e0d49a", "#2c5a86"),
         new("ectoplasm", "Ectoplasm", "linear-gradient(90deg,#5e1764,#25232b)", "#314548", "#293c3f", "#ead900", "#f4f4f0", "#d7d7cf", "#096366"),
         new("decay", "Decay", "linear-gradient(90deg,#3b3f46,#50564b)", "#514e48", "#403f3b", "#8fa88d", "#f2f4f3", "#d8cfb5", "#5c554c"),
-        new("malaise", "Malaise", "linear-gradient(90deg,#563343,#365b58)", "#3f4947", "#343b3d", "#ff6f91", "#f2f4f3", "#d8cfb5", "#394742"),
+        new("malaise", "Malaise", "linear-gradient(90deg,#563343,#365b58)", "#3f4947", "#343b3d", "#ffb199", "#f2f4f3", "#d8cfb5", "#394742"),
         new("sepulchre", "Sepulchre", "linear-gradient(90deg,#25282b,#2c5458)", "#454039", "#3a352f", "#4faaa8", "#f4f4f0", "#d7d7cf", "#4d3d2b"),
         new("delirium", "Delirium", "linear-gradient(90deg,#641d25,#2f2853)", "#3e3c50", "#343344", "#dd8500", "#f4f4f0", "#d7d7cf", "#5c527d"),
         new("mourning", "Mourning", "#3b3642", "#34373e", "#554c5d", "#ff6f91", "#f4f4f0", "#d7d7cf", "#756b79"),
