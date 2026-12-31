@@ -84,8 +84,21 @@ internal static class CategoryNavigationChecks
             VerifyKeyboard(window, list, scroll, viewport, expectOverflow: false);
 
             var first = Item(list, 0);
+            // The open tab's name stands on the marker stroke, in the stroke's ink. 98SE has no stroke, so there the keyboard gives it the accent.
+            Require(first.IsKeyboardFocusWithin && first.Foreground == window.FindResource("TabMarkerTextBrush"),
+                $"With the keyboard on it, the open tab's name keeps the marker stroke's ink. It has {first.Foreground}");
+            ThemeManager.Apply(Theme.SE98);
+            Settle(window);
+            first = Item(list, 0);
+            first.Focus();
+            Settle(window);
             Require(first.IsKeyboardFocusWithin && first.Foreground == window.FindResource("PrimaryBrush"),
-                "Keyboard focus gives the tab the family accent");
+                $"In 98SE the keyboard gives the open tab the accent. It has {first.Foreground}");
+            ThemeManager.Apply(Theme.Dark);
+            Settle(window);
+            first = Item(list, 0);
+            first.Focus();
+            Settle(window);
             Require(Enumerable.Range(0, list.Items.Count).Count(index => SideTabFace.GetIsOpen(Item(list, index))) == 1 && SideTabFace.GetIsOpen(first),
                 "The current area's tab is the only open one");
             var hover = Item(list, 1);
