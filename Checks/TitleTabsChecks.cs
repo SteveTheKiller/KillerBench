@@ -41,6 +41,7 @@ internal static class TitleTabsChecks
             foreach (var kind in new[] { WorkflowKind.WindowsUpdate, WorkflowKind.Network, WorkflowKind.Printing }) { Invoke(window, "OpenCheck", kind); Pump(150); }
             Stands(window, "Four tabs");
             Expect(Place(window, Tab(tabs, 3)).Right <= Place(window, search).Left, "Four tabs fit beside the search box.");
+            UpdateIsWhole(window, tabs);
             ThemeManager.Apply(Theme.SE98);
             foreach (int open in new[] { 0, 1, 3 }) { tabs.SelectedIndex = open; Pump(300); Stands(window, $"98SE with tab {open + 1} open"); Classic(window, tabs, open); }
             // 98SE has its film grain on white only, so the gray open tab and its gray page stay clean.
@@ -162,6 +163,7 @@ internal static class TitleTabsChecks
                 Expect(tab.ActualWidth <= Math.Max(165, Math.Min(240, need)) + 0.5, $"{locale}: no tab is wider than its name needs. {name.Text} needs {need:0} and has {tab.ActualWidth:0}.");
                 Expect(name.ActualWidth <= clip.ActualWidth + 0.5 == (clip.OpacityMask is null), $"{locale}: only a name that is cut off fades. {name.Text} {(clip.OpacityMask is null ? "doesn't" : "does")}.");
             }
+            Shares(tabs, locale.ToString());
             var ranked = sizes.OrderBy(size => size.Need).ToList();
             Expect(ranked.Zip(ranked.Skip(1), (shorter, longer) => longer.Has >= shorter.Has - 0.5).All(right => right), $"{locale}: a longer name has the wider tab. {string.Join(", ", ranked.Select(size => $"{size.Need:0} has {size.Has:0}"))}.");
             Expect(sizes.Max(size => size.Has) > 165.5, $"{locale}: a long name gets more than the family's 165. The widest tab has {sizes.Max(size => size.Has):0}.");
@@ -180,6 +182,7 @@ internal static class TitleTabsChecks
             // Whole pixels can make the four one or two wider than the row.
             Expect(tabs.Template.FindName("CheckTabScroll", tabs) is ScrollViewer { ScrollableWidth: < 2.5 } && !Named<FrameworkElement>(window, "CheckTabMore").IsVisible,
                 $"{width} wide: all four tabs show. They have {string.Join(", ", Enumerable.Range(0, tabs.Items.Count).Select(index => $"{Tab(tabs, index).ActualWidth:0}"))}.");
+            Shares(tabs, $"{width} wide");
             Expect(Place(window, Tab(tabs, 0)).Left - Place(window, Named<FrameworkElement>(window, "LogoBar")).Right >= 119, $"{width} wide: 120 of the title bar stay empty to move the window by.");
         }
         window.Width = usual;
@@ -187,6 +190,35 @@ internal static class TitleTabsChecks
 
         double Width(string text) { var block = new TextBlock { Text = text, FontSize = 12.5 }; block.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity)); return block.DesiredSize.Width; }
     }
+
+    // Diagnostics, Windows Update, Network and Printing in a window 1100 wide: the short names give Windows Update what it lacks.
+    internal static void UpdateIsWhole(MainWindow window, ListBox tabs)
+    {
+        double usual = window.Width;
+        window.Width = 1100;
+        Pump(300);
+        Shares(tabs, "Four tabs, 1100 wide");
+        var (name, need, has) = Sizes(tabs).Single(size => size.Name == "Windows Update");
+        Expect(has >= need - 0.5, $"1100 wide: {name} is whole. It needs {need:0.#} and has {has:0.#}. All: {string.Join(", ", Sizes(tabs).Select(size => $"{size.Name} {size.Has:0.#}"))}.");
+        window.Width = usual;
+        Pump(300);
+    }
+
+    // No name is cut off while another tab has more than 120 and more than its own name needs. Whole pixels can make a tab one wider.
+    private static void Shares(ListBox tabs, string when)
+    {
+        var sizes = Sizes(tabs);
+        var cut = sizes.Where(size => size.Has < Math.Min(240, size.Need) - 1).ToArray();
+        var spare = sizes.Where(size => size.Has > Math.Max(120, size.Need) + 1).ToArray();
+        Expect(cut.Length == 0 || spare.Length == 0, $"{when}: a tab with room to spare gives it to a name that is cut off. {string.Join(", ", sizes.Select(size => $"{size.Name} needs {size.Need:0.#} and has {size.Has:0.#}"))}.");
+    }
+
+    private static (string Name, double Need, double Has)[] Sizes(ListBox tabs) => [.. Enumerable.Range(0, tabs.Items.Count).Select(index =>
+    {
+        var tab = Tab(tabs, index);
+        var name = Descendants(tab).OfType<TextBlock>().Single(part => part.Name == "TabTitle");
+        return (name.Text, tab.ActualWidth - Descendants(tab).OfType<Border>().Single(part => part.Name == "TabTitleClip").ActualWidth + name.ActualWidth, tab.ActualWidth);
+    })];
 
     // Windows 98's numbers. A closed tab is raised and gray, with a light left edge, two dark lines on the right and the page's light top line
     // under it. The open one is two lines taller, two wider on each side, over its neighbors, and nothing crosses between it and its page.
