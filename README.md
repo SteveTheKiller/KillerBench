@@ -19,6 +19,7 @@ KillerBench is a free, open-source workbench that finds out what's wrong with a 
 - Fix network, Wi-Fi, DHCP, and DNS problems
 - Fix printers and stuck print jobs
 - Check sound, cameras, Bluetooth, and other devices
+- Find out who made a device from its ID or MAC address
 - Check drives, volumes, and Storage Spaces
 - Track down crashes, blue screens, and hardware errors
 - Check and repair Windows services

@@ -2,39 +2,33 @@
 
 ## [2.1.0] - Unreleased
 
-2.1.0 speaks Dutch and Thai, has larger icons at the foot of the sidebar, names the maker of your devices, and finishes checks that used to end with nothing to show.
+2.1.0 has a new look, adds Dutch and Thai, names who made a device, and repairs checks that never finished.
 
 ### Fixed
 
-- On Windows, when the graphics driver hangs as KillerBench starts, KillerBench starts again without the graphics card instead of staying invisible and keeping the processor busy.
-- The audio check no longer stops with an error when Windows has no default speakers or microphone. It names what is missing and shows the rest.
-- The Windows Update history is shown in time zones behind UTC, such as those of the Americas, instead of being thrown away as unreadable after a recent update. In all other time zones, its times are no longer off by some hours.
-- A check that Windows only answers for administrators, such as those for shadow copies, reserved storage or SMB connections, says so instead of only saying that it couldn't be read.
-- Reliability history shows the crashes and installs of the last 14 days, instead of never being readable.
-- Recent application errors shows the newest records on a PC that has very many and says which older ones it left out, instead of showing none.
-- The check of the packages Windows Installer keeps for repairs and removals names the programs that have lost theirs, instead of always ending in an error.
-- The service trigger check knows every kind of trigger Windows has, instead of leaving dozens of services unread on Windows 11.
-- The check of how services start recognizes the services Windows runs for each signed-in account, instead of never finishing its review. A delayed start mark on a manual service, which Windows ignores, is only mentioned.
-- The check for unquoted service paths finishes without administrator rights, instead of missing the few services whose path Windows doesn't list.
-- Looking up an error code shows the answer right away, instead of a report that nothing matched.
-- On Linux, About says so when KillerBench was updated while its window was open, and how to get to the new version.
-- A file name typed with a dot at its end is saved with one dot before its type instead of two.
-- The report on an opened log file explains what its findings can tell in your language, instead of always in English.
-- On Windows, Chinese, Japanese, Korean, Arabic, Hebrew, Persian, Hindi, Bengali and Thai no longer look oversized in the toolbar and the footer, in every theme but 98SE.
+- On Windows, KillerBench opens even when the graphics driver hangs as it starts.
+- Reliability history and the check of Windows Installer's cached packages work, and the checks of service triggers and of how services start finish.
+- The audio check works without default speakers or a default microphone, and says which one is missing.
+- The Windows Update history can be read in the Americas and other time zones behind UTC, and its times are right everywhere.
+- Recent application errors shows the newest records on a PC that has very many, and says which older ones it left out.
+- A check that needs administrator rights says so, and the one for unquoted service paths finishes without them.
+- Looking up an error code shows the answer right away.
+- The report on an opened log file explains its findings in your language.
+- On Linux, About says when KillerBench was updated while it was open, and how to get to the new version.
+- A file name typed with a dot at its end is saved with one dot instead of two.
+- On Windows, the toolbar and the footer are the right size in languages such as Chinese, Arabic and Hindi.
 
 ### Changed
 
-- JSON answers of the Windows command line are short: they leave out raw evidence and long lists, say so, and give everything with `--full`. Those that ran to megabytes now take under 50 KB.
-- In every theme but 98SE, the icons are new: dark shapes with a white outline that stand out on any background.
-- The buttons at the foot of the sidebar are larger and easier to press. A right click on them, or Alt+Shift+Plus, Minus and 0, makes them small, medium or large.
-- Right-click cards and menus grow with the app size.
-- In every theme but 98SE, tabs, buttons, fields and the keys of the shortcut list look cut from paper by hand, windows and pages have square corners, pages stand out with light and dark edges, and the open tab and the headings stand on a highlighter stroke. In Trash Polka that makes them easy to read over the artwork. The installer looks the same way.
+- JSON answers of the Windows command line are short and say what they leave out. Add `--full` to get everything.
+- Every theme but 98SE has new icons and a new look: tabs, buttons and fields cut from paper, square corners, and highlighter strokes behind headings and the open tab. The installer matches.
+- The buttons at the foot of the sidebar are larger. A right click on them, or Alt+Shift+Plus, Minus and 0, changes their size.
+- Right-click menus grow with the app size, and a tab's tooltip shows its whole name.
 
 ### Added
 
-- The command line on Windows and Linux names the maker of a network adapter, a PCI card, a USB or Bluetooth device, a screen or a board from lists that come with KillerBench. A data file of your own still works.
-- On Windows, the code box on the pages under Devices does the same for a hardware ID or a MAC address.
-- KillerBench is in Dutch and Thai too, which makes 30 languages.
+- KillerBench names who made a device from lists it brings along. On Windows, type a hardware ID or a MAC address into the code box under Devices. The command line does it on Windows and Linux, for screens and boards too.
+- Dutch and Thai, which makes 30 languages.
 
 ## [2.0.0] - 2026-12-28
 

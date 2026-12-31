@@ -24,6 +24,10 @@ def bindings():
     captures = (ROOT / 'Shell/CaptureView.cs').read_text(encoding='utf-8').split('KsBinding[] KsCaptureRows =>', 1)[1].split('];', 1)[0]
     blocks = [app.split('KsBinding[] KsAppRows() =>', 1)[1].split('];', 1)[0].replace('.. KsCaptureRows,', captures),
               family.split('KsBinding[] KsFamilyRows =', 1)[1].split('];', 1)[0]]
+    # The family rows only some apps have, such as the size of the sidebar's icons. The app names its own in FamilyKeysInApp.
+    own = re.search(r'FamilyKeysInApp\(\) =>([^;]*);', app)[1]
+    rows = family.split('IEnumerable<KsBinding> FamilyKeyRows(', 1)[1]
+    blocks.append('\n'.join(row for flag, row in re.findall(r'HasFlag\(FamilyKeys\.(\w+)\)\)\s*yield return (new\([^\n]*)', rows) if re.search(r'\b' + flag + r'\b', own)))
     result = []
     for block in blocks:
         for keys, label, category, caps in re.findall(r'new\("([^"]+)",\s*"([^"]+)",\s*KsCat\.(\w+)([^\n]*)\)', block):

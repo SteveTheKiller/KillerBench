@@ -24,6 +24,7 @@ Object.assign(I18N["id"] || (I18N["id"] = {}), {
   "shortcut_Str_KS_ThisList": "Pintasan keyboard",
   "shortcut_Str_KS_About": "Tentang KillerBench",
   "shortcut_Str_KS_Close": "Tutup hamparan atau berhenti membaca",
+  "shortcut_Str_KS_RailSize": "Ukuran ikon bilah sisi",
   "workspace_preview": "Di KillerBench, satu bilah sisi di kiri mencantumkan Beranda, dua belas area, dan Riwayat. Beranda memadukan kartu skor dengan peta sistem bergambar, dan masing-masing dari enam chip gejala di bawahnya membuka areanya dan menjalankan pemeriksaan yang sesuai. Halaman area mencantumkan pemeriksaannya sebagai baris: baris yang dipilih terbuka di tempat dengan opsinya, dan Jalankan ada di header halaman. Baris Riwayat juga terbuka di tempat, dengan tombol Laporan lengkap dan Keluaran mentah. Ctrl+K mencari alat, area diagnostik, dan bukti yang dimuat dalam grup terpisah, dan Ctrl+1 sampai Ctrl+3 membuka Beranda, area saat ini, dan Riwayat.",
   "workspace_lookup": "Cari kode kesalahan Windows di Diagnostik dan kode Device Manager di Perangkat. Kontrol log Windows Update hanya muncul di Pembaruan.",
   "page_engine_api_title": "KillerBench Engine | Panduan API",
