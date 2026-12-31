@@ -99,15 +99,16 @@ internal static class ColorChecks
         }).Where(one => one.Length > 0).Distinct()];
     }
 
-    private static string Called(TextBlock text) => (text.Name == "TabTitle" ? "tab " : "") + text.Text + (Beside(text) ? " in the sidebar" : "");
+    private static string Called(TextBlock text) => text.Text is [>= '\uE000' and <= '\uF8FF'] ? "icon " + ((int)text.Text[0]).ToString("X4")
+        : (text.Name == "TabTitle" ? "tab " : "") + text.Text + (Beside(text) ? " in the sidebar" : "");
     private static bool Beside(TextBlock text) => text.Name is "CategoryText" or "SidebarHomeText";
 
-    // A heading and the open tab's name stand on a stroke in the accent's color, with letters in the color that reads on it. 98SE draws no stroke.
+    // A heading, and the open tab's icon and name, stand on a stroke in the accent's color, with letters in the color that reads on it. 98SE draws no stroke.
     private static string[] OnStroke(RealWindow real)
     {
         if (real.Window.FindResource("CutPaper") is not true) return [];
         string? letters = (real.Window.FindResource("TabMarkerTextBrush") as ISolidColorBrush)?.Color.ToString();
         return [.. real.Window.GetVisualDescendants().OfType<TextBlock>().Where(text => text.IsEffectivelyVisible && text.Text is { Length: > 0 } &&
-            (text.Foreground as ISolidColorBrush)?.Color.ToString() == letters && (Beside(text) || KillerFamily.Theming.Marker.GetEnabled(text))).Select(Called).Distinct()];
+            (text.Foreground as ISolidColorBrush)?.Color.ToString() == letters && (SideTabFace.GetIsOpen(text) || KillerFamily.Theming.Marker.GetEnabled(text))).Select(Called).Distinct()];
     }
 }

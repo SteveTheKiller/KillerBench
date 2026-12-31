@@ -22,17 +22,15 @@ public partial class MainWindow
         // The row ends at the title bar's right, so it moves when a tab comes or goes. It has its new width in the same go, or the tabs would glide from the wrong place.
         checkTabs.CollectionChanged += (_, _) => FitTitleTabs();
         CheckTabs.SelectedItem = areaTab;
-        ApplyCheckTabCorners();
+        FitTabsToTheme();
         // Every run turns Stop on and off itself, so the area tab follows the button rather than each run.
         CancelButton.IsEnabledChanged += (_, _) => RefreshCheckActions();
-        // The row's offset changes at the next layout, so the page's corner is fitted once it has.
-        CheckTabs.AddHandler(ScrollViewer.ScrollChangedEvent, new ScrollChangedEventHandler((_, _) => FitPageCorner()));
         ThemeManager.ThemeChanged += OnCheckTabThemeChanged;
         Closed += (_, _) => ThemeManager.ThemeChanged -= OnCheckTabThemeChanged;
     }
 
     private void OnCheckTabThemeChanged() =>
-        Dispatcher.BeginInvoke(new Action(ApplyCheckTabCorners), System.Windows.Threading.DispatcherPriority.Loaded);
+        Dispatcher.BeginInvoke(new Action(FitTabsToTheme), System.Windows.Threading.DispatcherPriority.Loaded);
 
     private bool OnToolsPage => WorkspaceNavigation.SelectedItem is ListBoxItem { Tag: "Tools" };
 
@@ -84,45 +82,12 @@ public partial class MainWindow
         foreach (var tab in checkTabs) tab.Refresh();
     }
 
-    /// <summary>A round top tells the family's tab (TabSurfaceBorder) that it is an open one, which it then cuts from paper. Only a Windows
-    /// contrast theme shows the corners. The bottom ones stay square, since that is where the tab opens into the page.</summary>
-    private void ApplyCheckTabCorners()
+    private void FitTabsToTheme()
     {
-        double panel = TryFindResource("PanelCornerRadius") is CornerRadius corner ? corner.TopLeft : 0;
-        double top = Classic ? 0 : 8;
-        Resources["CheckTabCornerRadius"] = new CornerRadius(top, top, 0, 0);
-        // The shadow at the foot of a scrolling page stays inside the page's corners.
-        double inside = Classic ? 5 : Math.Max(0, panel - 1);
+        // The shadow at the foot of a scrolling page. A page's corners are square, and 98SE keeps the shadow it had.
+        double corner = Classic ? 5 : 0;
         foreach (var viewer in new[] { AreaCheckScroll, PageScroll, ToolScroll, KsListHostScroll })
-            viewer.Resources["ScrollCueCorners"] = new CornerRadius(0, 0, inside, inside);
+            viewer.Resources["ScrollCueCorners"] = new CornerRadius(0, 0, corner, corner);
         SizeTitleTabs();
-        FitPageCorner();
-    }
-
-    /// <summary>The page squares its top-left corner while a tab runs straight into it there: the first check tab
-    /// above it, when it starts at the page's left edge, or the sidebar's Home tab beside it.</summary>
-    private void FitPageCorner()
-    {
-        if (ToolCard is null || TerminalPanel is null || OverviewPage is null || CheckTabs is null) return;
-        double panel = TryFindResource("PanelCornerRadius") is CornerRadius corner ? corner.TopLeft : 0;
-        bool scrolled = CheckTabs.Template?.FindName("CheckTabScroll", CheckTabs) is ScrollViewer { HorizontalOffset: > 0.5 };
-        bool joined = CheckTabs.Visibility == Visibility.Visible ? CheckTabs.SelectedIndex == 0 && !scrolled && tabsOverPageCorner
-            : Controls.SideTabFace.GetIsOpen(SidebarHome);
-        PageShade.Corners = new CornerRadius(joined ? 0 : panel, panel, panel, panel);
-        foreach (var page in new[] { ToolCard, TerminalPanel, OverviewPage })
-        {
-            if (joined)
-            {
-                var square = new CornerRadius(0, panel, panel, panel);
-                page.CornerRadius = square;
-                if (page.Child is Grid { Children.Count: > 0 } layers && layers.Children[0] is Border grain) grain.CornerRadius = square;
-            }
-            else
-            {
-                page.ClearValue(Border.CornerRadiusProperty);
-                if (page.Child is Grid { Children.Count: > 0 } layers && layers.Children[0] is Border grain)
-                    grain.SetResourceReference(Border.CornerRadiusProperty, "PanelCornerRadius");
-            }
-        }
     }
 }

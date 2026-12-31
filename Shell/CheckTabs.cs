@@ -145,7 +145,6 @@ public partial class MainWindow
         finally { switchingCheckTab = false; }
         ShowPageHeading();
         RefreshCheckResultsButton();
-        FitPageCorner();
         ShowOpenTab();
     }
 

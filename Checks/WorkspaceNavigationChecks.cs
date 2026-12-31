@@ -151,8 +151,7 @@ internal static class WorkspaceNavigationChecks
             Require(navigation.SelectedItem == destinations[0] && overview.IsVisible && categories.IsVisible &&
                     !evidence.IsVisible && !options.IsVisible && SideTabFace.GetIsOpen(homeRow) && categoryItems.Tag is null,
                 "Startup opens Home beside the sidebar, with Home the only open tab.");
-            Require(((Border)overview).CornerRadius.TopLeft == 0,
-                "Home's tab stands level with the page's top, so the page squares the corner it runs into.");
+            Require(((Border)overview).CornerRadius == default, "A page has square corners.");
 
             var secondCategory = (FrameworkElement)categoryItems.ItemContainerGenerator.ContainerFromIndex(1);
             categoryItems.SelectedIndex = 1;
@@ -211,8 +210,6 @@ internal static class WorkspaceNavigationChecks
             Settle(window);
             Require(navigation.SelectedItem == destinations[2] && SideTabFace.GetIsOpen(historyRow) && !SideTabFace.GetIsOpen(homeRow),
                 "History in the sidebar opens History and only that tab.");
-            Require(((Border)overview).CornerRadius.TopLeft == ((CornerRadius)window.FindResource("PanelCornerRadius")).TopLeft,
-                "The page's top left corner is round again once no tab runs into it.");
             var clock = Find<AreaIllustration>(window, "HistoryArt");
             Require(clock.Id == "History" && System.Windows.Media.VisualTreeHelper.GetDrawing(clock) is { Bounds.IsEmpty: false },
                 "History has a clock beside its heading, like its tab in the sidebar.");

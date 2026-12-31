@@ -29,9 +29,9 @@ public partial class MainWindow
 
     // Last (maximized, snapped, fills screen) applied, so the per-pixel moves of a drag cost a compare.
     private (bool, bool, bool)? windowEdgeState;
-    // Square and edged by the family rule (kit DwmChrome.ShowsClientEdge): rounded with Windows'
-    // own outline while floating, square with the 1px edge on a half or quarter snap, where Windows
-    // draws no outline, and no edge when the window fills the screen. A snap leaves WindowState at
+    // Edged by the family rule (kit DwmChrome.ShowsClientEdge): Windows' own outline while floating,
+    // the window's 1px edge on a half or quarter snap, where Windows draws no outline, and no edge
+    // when the window fills the screen. The corners are always square. A snap leaves WindowState at
     // Normal, so this also runs on every move and resize.
     private void RefreshWindowEdge(bool force = false)
     {

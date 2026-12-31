@@ -49,18 +49,22 @@
           <Trigger Property="a11y:HighContrastResources.IsActive" Value="True"><Setter Property="Stroke" Value="{DynamicResource PrimaryBrush}"/></Trigger>
         </Style.Triggers>
       </Style>
-      <!-- The open tab's name stands on a marker stroke where the theme has ink. -->
+      <!-- A marker stroke fills the open tab where the theme has ink. The tab's icon and name both stand on it. -->
       <Style x:Key="SideTabMark" TargetType="theme:MarkerBack">
-        <Setter Property="Margin" Value="-7,-3,-8,-3"/><Setter Property="Visibility" Value="Collapsed"/>
+        <Setter Property="Visibility" Value="Collapsed"/>
         <Style.Triggers><Trigger Property="icons:SideTabFace.IsOpen" Value="True"><Setter Property="Visibility" Value="Visible"/></Trigger></Style.Triggers>
       </Style>
-      <!-- That name reads on the stroke, with the keyboard on its tab too. The icon beside it stands on the page's face and keeps the tab's own color. -->
       <Style x:Key="SideTabName" TargetType="TextBlock">
         <Setter Property="VerticalAlignment" Value="Center"/><Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+      </Style>
+      <!-- An area's status dot. On the open tab's stroke it has an edge in the color of the letters, or an amber dot is lost on a yellow stroke. -->
+      <Style x:Key="SideTabDot" TargetType="Ellipse">
+        <Setter Property="Width" Value="7"/><Setter Property="Height" Value="7"/>
         <Style.Triggers>
-          <Trigger Property="icons:SideTabFace.IsOpen" Value="True"><Setter Property="Foreground" Value="{DynamicResource TabMarkerTextBrush}"/></Trigger>
-          <MultiDataTrigger><MultiDataTrigger.Conditions><Condition Binding="{Binding Path=(icons:SideTabFace.IsOpen), RelativeSource={RelativeSource Self}}" Value="True"/><Condition Binding="{Binding IsKeyboardFocusWithin, RelativeSource={RelativeSource AncestorType=Control}}" Value="True"/></MultiDataTrigger.Conditions><Setter Property="Foreground" Value="{DynamicResource SideTabFocusTextBrush}"/></MultiDataTrigger>
-          <MultiDataTrigger><MultiDataTrigger.Conditions><Condition Binding="{Binding Path=(icons:SideTabFace.IsOpen), RelativeSource={RelativeSource Self}}" Value="True"/><Condition Binding="{Binding IsKeyboardFocusWithin, RelativeSource={RelativeSource AncestorType=Control}}" Value="True"/><Condition Binding="{Binding Path=(a11y:HighContrastResources.IsActive), RelativeSource={RelativeSource Self}}" Value="True"/></MultiDataTrigger.Conditions><Setter Property="Foreground" Value="{DynamicResource PrimaryBrush}"/></MultiDataTrigger>
+          <Trigger Property="icons:SideTabFace.IsOpen" Value="True">
+            <Setter Property="Width" Value="{DynamicResource OpenDotSize}"/><Setter Property="Height" Value="{DynamicResource OpenDotSize}"/>
+            <Setter Property="Margin" Value="{DynamicResource OpenDotMargin}"/><Setter Property="Stroke" Value="{DynamicResource OpenDotEdgeBrush}"/>
+          </Trigger>
         </Style.Triggers>
       </Style>
       <!-- Sidebar tab: the same face as an area's, so Home, the areas and History read as one column of tabs. -->
@@ -71,6 +75,7 @@
         <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
           <Grid Background="Transparent">
             <icons:SideTabFace IsHot="{TemplateBinding IsMouseOver}"/>
+            <theme:MarkerBack Style="{StaticResource SideTabMark}" Fills="True" Words="{TemplateBinding AutomationProperties.Name}"/>
             <Border BorderThickness="1" Padding="{TemplateBinding Padding}">
               <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center"/>
             </Border>
@@ -79,8 +84,9 @@
             <!-- A Windows contrast theme replaces TextBrush and not the quieter title color. -->
             <Trigger Property="a11y:HighContrastResources.IsActive" Value="True"><Setter Property="Foreground" Value="{DynamicResource TextBrush}"/></Trigger>
             <Trigger Property="IsMouseOver" Value="True"><Setter Property="Foreground" Value="{DynamicResource TextBrush}"/></Trigger>
-            <Trigger Property="icons:SideTabFace.IsOpen" Value="True"><Setter Property="Foreground" Value="{DynamicResource TextBrush}"/></Trigger>
+            <Trigger Property="icons:SideTabFace.IsOpen" Value="True"><Setter Property="Foreground" Value="{DynamicResource TabMarkerTextBrush}"/></Trigger>
             <Trigger Property="IsKeyboardFocused" Value="True"><Setter Property="Foreground" Value="{DynamicResource PageHeadingBrush}"/></Trigger>
+            <MultiTrigger><MultiTrigger.Conditions><Condition Property="IsKeyboardFocused" Value="True"/><Condition Property="icons:SideTabFace.IsOpen" Value="True"/></MultiTrigger.Conditions><Setter Property="Foreground" Value="{DynamicResource SideTabFocusTextBrush}"/></MultiTrigger>
             <MultiTrigger><MultiTrigger.Conditions><Condition Property="IsKeyboardFocused" Value="True"/><Condition Property="a11y:HighContrastResources.IsActive" Value="True"/></MultiTrigger.Conditions><Setter Property="Foreground" Value="{DynamicResource PrimaryBrush}"/></MultiTrigger>
           </ControlTemplate.Triggers>
         </ControlTemplate></Setter.Value></Setter>
@@ -91,22 +97,35 @@
           <Border Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}"><ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/></Border>
         </ControlTemplate></Setter.Value></Setter>
       </Style>
-      <!-- A check tab's close mark. Only the glyph turns red, as on the family's other close marks. 98SE lights a square behind it instead. -->
+      <!-- A check tab's X looks like the family's (TabCloseButton), white on a red cut piece under the pointer. The kit has no square behind it
+           for 98SE, which lights one, so this is the app's own. CloseFace shows only there and under a contrast theme. -->
       <Style x:Key="CheckTabCloseButton" TargetType="Button">
         <Setter Property="Width" Value="20"/><Setter Property="Height" Value="20"/><Setter Property="Cursor" Value="Hand"/>
-        <Setter Property="Foreground" Value="{DynamicResource MutedTextBrush}"/><Setter Property="Content" Value="&#xE711;"/>
+        <Setter Property="Foreground" Value="{DynamicResource CloseMarkBrush}"/><Setter Property="Content" Value="&#xE711;"/>
         <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
-          <Border x:Name="CloseFace" Background="Transparent" CornerRadius="{DynamicResource ControlCornerRadius}">
-            <TextBlock Text="{TemplateBinding Content}" FontFamily="Segoe MDL2 Assets" FontSize="9" Foreground="{TemplateBinding Foreground}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-          </Border>
+          <Grid Background="Transparent">
+            <icons:CutFace x:Name="CloseCut" MaxWidth="17" MaxHeight="17" Cross="{TemplateBinding Foreground}"/>
+            <Border x:Name="CloseFace" Background="Transparent" Visibility="{DynamicResource UncutVisibility}">
+              <TextBlock x:Name="CloseGlyph" Text="{TemplateBinding Content}" FontFamily="Segoe MDL2 Assets" FontSize="9" Foreground="{DynamicResource MutedTextBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+          </Grid>
           <ControlTemplate.Triggers>
             <Trigger Property="IsKeyboardFocused" Value="True">
+              <Setter Property="Foreground" Value="{DynamicResource DangerRed}"/>
               <Setter TargetName="CloseFace" Property="Background" Value="{DynamicResource TabCloseFaceBrush}"/>
-              <Setter Property="Foreground" Value="{DynamicResource TabCloseFocusBrush}"/>
+              <Setter TargetName="CloseGlyph" Property="Foreground" Value="{DynamicResource TabCloseFocusBrush}"/>
             </Trigger>
             <Trigger Property="IsMouseOver" Value="True">
               <Setter TargetName="CloseFace" Property="Background" Value="{DynamicResource TabCloseFaceBrush}"/>
-              <Setter Property="Foreground" Value="{DynamicResource TabCloseHoverBrush}"/>
+              <Setter TargetName="CloseGlyph" Property="Foreground" Value="{DynamicResource TabCloseHoverBrush}"/>
+              <Setter TargetName="CloseCut" Property="CutFill" Value="{DynamicResource CloseRedBrush}"/>
+              <Setter TargetName="CloseCut" Property="Cross" Value="{DynamicResource CaptionCloseHoverFgBrush}"/>
+              <Setter TargetName="CloseCut" Property="Lifted" Value="True"/>
+            </Trigger>
+            <Trigger Property="IsPressed" Value="True">
+              <Setter TargetName="CloseCut" Property="CutFill" Value="{DynamicResource CloseRedPressedBrush}"/>
+              <Setter TargetName="CloseCut" Property="Cross" Value="{DynamicResource CaptionCloseHoverFgBrush}"/>
+              <Setter TargetName="CloseCut" Property="Lifted" Value="False"/>
             </Trigger>
           </ControlTemplate.Triggers>
         </ControlTemplate></Setter.Value></Setter>
@@ -170,6 +189,8 @@
                       <Border x:Name="TabInk" Visibility="Collapsed" icons:ThemeMotif.Part="Window" icons:ThemeMotif.BaseBrush="ContentPaneBrush"/>
                       <Border x:Name="TabGrain" Visibility="Collapsed" Background="{DynamicResource GrainTileBrush}" Opacity="{DynamicResource GrainOpacity}"/>
                     </Grid>
+                    <!-- The marker stroke fills the open tab. Its icon, name and X stand on it. -->
+                    <theme:MarkerBack x:Name="TabMark" Fills="True" Words="{Binding Title}" Visibility="Collapsed"/>
                     <Border x:Name="TabLine" Visibility="Collapsed" Height="2" VerticalAlignment="Bottom" Margin="8,0,8,1" Background="{DynamicResource TabHoverLineBrush}">
                       <Border.OpacityMask><LinearGradientBrush StartPoint="0,0" EndPoint="1,0"><GradientStop Color="#00000000" Offset="0"/><GradientStop Color="#FF000000" Offset="0.3"/><GradientStop Color="#FF000000" Offset="0.7"/><GradientStop Color="#00000000" Offset="1"/></LinearGradientBrush></Border.OpacityMask>
                     </Border>
@@ -178,21 +199,16 @@
                 <DockPanel Margin="10,0,6,1" VerticalAlignment="Center">
                   <Button x:Name="CheckTabClose" DockPanel.Dock="Right" Style="{StaticResource CheckTabCloseButton}" Click="OnCheckTabClose"
                           ToolTip="{DynamicResource Str_Content_Close}" AutomationProperties.Name="{Binding CloseName}"/>
-                  <!-- Over the open tab's marker stroke, which begins a little before the name. -->
-                  <!-- The icon stands on the tab's face and not on the stroke, so it keeps the tab's own color. -->
-                  <Grid x:Name="TabPicture" Panel.ZIndex="1" DockPanel.Dock="Left" Margin="{DynamicResource TabIconMargin}" VerticalAlignment="Center" IsHitTestVisible="False" TextElement.Foreground="{TemplateBinding Foreground}">
+                  <Grid x:Name="TabPicture" DockPanel.Dock="Left" Margin="{DynamicResource TabIconMargin}" VerticalAlignment="Center" IsHitTestVisible="False" TextElement.Foreground="{TemplateBinding Foreground}">
                     <a11y:Glyph x:Name="TabIcon" Text="{Binding Icon}" Opacity="{Binding Icon, Converter={x:Static icons:AreaPicture.Instance}}" FontFamily="Segoe MDL2 Assets" FontSize="14" Foreground="{TemplateBinding Foreground}" VerticalAlignment="Center"/>
                     <ContentPresenter Content="{Binding Icon, Converter={x:Static icons:AreaPicture.Instance}, ConverterParameter=14}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                   </Grid>
-                  <Grid>
-                    <theme:MarkerBack x:Name="TabMark" Words="{Binding Title}" Margin="-7,-3,-2,-3" Visibility="Collapsed"/>
-                    <!-- A title too long for its tab fades out, and scrolls to its end under the pointer. -->
-                    <Border x:Name="TabTitleClip" ClipToBounds="True" VerticalAlignment="Center" Margin="0,0,6,0" icons:TabTitleScroll.HoverSource="{Binding ElementName=TabSpot}">
-                      <StackPanel Orientation="Horizontal">
-                        <TextBlock x:Name="TabTitle" Text="{Binding Title}" FontSize="12.5" Foreground="{TemplateBinding Foreground}" TextWrapping="NoWrap"><TextBlock.RenderTransform><TranslateTransform/></TextBlock.RenderTransform></TextBlock>
-                      </StackPanel>
-                    </Border>
-                  </Grid>
+                  <!-- A title too long for its tab fades out, and scrolls to its end under the pointer. -->
+                  <Border x:Name="TabTitleClip" ClipToBounds="True" VerticalAlignment="Center" Margin="0,0,6,0" icons:TabTitleScroll.HoverSource="{Binding ElementName=TabSpot}">
+                    <StackPanel Orientation="Horizontal">
+                      <TextBlock x:Name="TabTitle" Text="{Binding Title}" FontSize="12.5" Foreground="{TemplateBinding Foreground}" TextWrapping="NoWrap"><TextBlock.RenderTransform><TranslateTransform/></TextBlock.RenderTransform></TextBlock>
+                    </StackPanel>
+                  </Border>
                 </DockPanel>
               </Grid>
               <ControlTemplate.Triggers>
@@ -211,17 +227,18 @@
                   <Setter TargetName="TabInk" Property="Visibility" Value="Visible"/>
                   <Setter TargetName="TabLine" Property="Visibility" Value="Visible"/>
                   <Setter TargetName="TabLine" Property="Background" Value="{DynamicResource TabFootLineBrush}"/>
-                  <Setter TargetName="TabFace" Property="CornerRadius" Value="{DynamicResource CheckTabCornerRadius}"/>
+                  <Setter TargetName="TabFace" Property="CornerRadius" Value="{DynamicResource TabCornerRadius}"/>
                   <Setter TargetName="TabFace" Property="BorderThickness" Value="1,1,1,0"/>
                   <Setter TargetName="TabFace" Property="BlendProgress" Value="1"/>
                   <Setter TargetName="TabFace" Property="BorderBrush" Value="{DynamicResource PaneBorderBrush}"/>
                   <Setter TargetName="TabGrain" Property="Visibility" Value="Visible"/>
-                  <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
-                  <Setter TargetName="TabTitle" Property="Foreground" Value="{DynamicResource TabMarkerTextBrush}"/>
+                  <Setter Property="Foreground" Value="{DynamicResource TabMarkerTextBrush}"/>
+                  <Setter TargetName="CheckTabClose" Property="Foreground" Value="{DynamicResource TabMarkerTextBrush}"/>
                 </Trigger>
-                <!-- A running check's name and icon have a color of their own, so its name has no stroke. -->
+                <!-- A running check's name and icon have a color of their own, so its tab has no stroke. -->
                 <DataTrigger Binding="{Binding IsRunning}" Value="True">
                   <Setter TargetName="TabMark" Property="Visibility" Value="Collapsed"/>
+                  <Setter TargetName="CheckTabClose" Property="Foreground" Value="{DynamicResource CloseMarkBrush}"/>
                   <Setter TargetName="TabTitle" Property="Foreground" Value="{DynamicResource PageHeadingBrush}"/>
                   <Setter TargetName="TabIcon" Property="Foreground" Value="{DynamicResource PageHeadingBrush}"/>
                   <Setter TargetName="TabPicture" Property="TextElement.Foreground" Value="{DynamicResource PageHeadingBrush}"/>
@@ -309,13 +326,13 @@
           <DockPanel>
             <Border DockPanel.Dock="Bottom" Height="34"/>
             <bench:SidebarTabButton x:Name="SidebarHistory" DockPanel.Dock="Bottom" Style="{StaticResource SideNavButton}" Click="OnSidebarHistory" AutomationProperties.Name="{DynamicResource Str_Workspace_History}" ToolTip="{DynamicResource Str_Workspace_History}" Margin="0,0,0,4">
-              <DockPanel><a11y:Glyph Text="&#xE81C;" FontFamily="Segoe MDL2 Assets" FontSize="16" Width="18" Margin="{DynamicResource SidebarIconGap}" VerticalAlignment="Center" TextAlignment="Center" IsHitTestVisible="False"/><Grid HorizontalAlignment="Left" VerticalAlignment="Center"><theme:MarkerBack Style="{StaticResource SideTabMark}" Words="{DynamicResource Str_Workspace_History}"/><TextBlock x:Name="SidebarHistoryText" Text="{DynamicResource Str_Workspace_History}" Style="{StaticResource SideTabName}"/></Grid></DockPanel>
+              <DockPanel><a11y:Glyph Text="&#xE81C;" FontFamily="Segoe MDL2 Assets" FontSize="16" Width="18" Margin="{DynamicResource SidebarIconGap}" VerticalAlignment="Center" TextAlignment="Center" IsHitTestVisible="False"/><TextBlock x:Name="SidebarHistoryText" Text="{DynamicResource Str_Workspace_History}" Style="{StaticResource SideTabName}"/></DockPanel>
             </bench:SidebarTabButton>
             <Border DockPanel.Dock="Bottom" Height="9"/>
             <bench:SidebarTabButton x:Name="SidebarHome" DockPanel.Dock="Top" Style="{StaticResource SideNavButton}" Click="OnSidebarHome" AutomationProperties.Name="{DynamicResource Str_Workspace_Home}" ToolTip="{DynamicResource Str_Workspace_Home}">
-              <DockPanel><a11y:Glyph Text="&#xE80F;" FontFamily="Segoe MDL2 Assets" FontSize="16" Width="18" Margin="{DynamicResource SidebarIconGap}" VerticalAlignment="Center" TextAlignment="Center" IsHitTestVisible="False"/><Grid HorizontalAlignment="Left" VerticalAlignment="Center"><theme:MarkerBack Style="{StaticResource SideTabMark}" Words="{DynamicResource Str_Workspace_Home}"/><TextBlock x:Name="SidebarHomeText" Text="{DynamicResource Str_Workspace_Home}" Style="{StaticResource SideTabName}"/></Grid></DockPanel>
+              <DockPanel><a11y:Glyph Text="&#xE80F;" FontFamily="Segoe MDL2 Assets" FontSize="16" Width="18" Margin="{DynamicResource SidebarIconGap}" VerticalAlignment="Center" TextAlignment="Center" IsHitTestVisible="False"/><TextBlock x:Name="SidebarHomeText" Text="{DynamicResource Str_Workspace_Home}" Style="{StaticResource SideTabName}"/></DockPanel>
             </bench:SidebarTabButton>
-            <!-- Room for the first area's upper curve, clear of the page's rounded corner. -->
+            <!-- Room for the first area's tab, which is cut a little higher than its row. -->
             <Border DockPanel.Dock="Top" Height="9"/>
             <!-- The list reaches 5px further left than its tabs, or its scroll area cuts the open tab's shadow off there, and 1px
                  further right, where the open tab covers the page's line at sizes such as 125%. In 98SE it is 2px, for its two lines at 150%. -->
@@ -329,12 +346,9 @@
                       <a11y:Glyph x:Name="CategoryIcon" Text="{Binding Icon}" Opacity="{Binding Icon, Converter={x:Static icons:AreaPicture.Instance}}" FontFamily="Segoe MDL2 Assets" FontSize="16" Width="18" VerticalAlignment="Center" TextAlignment="Center"/>
                       <ContentPresenter Content="{Binding Icon, Converter={x:Static icons:AreaPicture.Instance}, ConverterParameter=16}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Grid>
-                    <Grid Margin="0,0,14,0" HorizontalAlignment="Left" VerticalAlignment="Center" Visibility="{DynamicResource SidebarLabelVisibility}">
-                      <theme:MarkerBack Style="{StaticResource SideTabMark}" Words="{Binding Title}"/>
-                      <TextBlock x:Name="CategoryText" Text="{Binding Title}" Style="{StaticResource SideTabName}"/>
-                    </Grid>
+                    <TextBlock x:Name="CategoryText" Text="{Binding Title}" Style="{StaticResource SideTabName}" Margin="0,0,14,0" Visibility="{DynamicResource SidebarLabelVisibility}"/>
                   </DockPanel>
-                  <Ellipse x:Name="CategoryDot" Width="7" Height="7" HorizontalAlignment="Right" VerticalAlignment="{DynamicResource SidebarDotAlignment}" Visibility="Collapsed" IsHitTestVisible="False"/>
+                  <Ellipse x:Name="CategoryDot" Style="{StaticResource SideTabDot}" HorizontalAlignment="Right" VerticalAlignment="{DynamicResource SidebarDotAlignment}" Visibility="Collapsed" IsHitTestVisible="False"/>
                 </Grid>
                 <DataTemplate.Triggers>
                   <DataTrigger Binding="{Binding Tone}" Value="Clear"><Setter TargetName="CategoryDot" Property="Fill" Value="{DynamicResource OkBrush}"/><Setter TargetName="CategoryDot" Property="Visibility" Value="Visible"/></DataTrigger>
@@ -352,6 +366,7 @@
                 <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBoxItem">
                   <Grid Background="Transparent">
                     <icons:SideTabFace IsHot="{TemplateBinding IsMouseOver}"/>
+                    <theme:MarkerBack Style="{StaticResource SideTabMark}" Fills="True" Words="{TemplateBinding AutomationProperties.Name}"/>
                     <Border BorderThickness="1" Padding="{TemplateBinding Padding}">
                       <ContentPresenter VerticalAlignment="Center"/>
                     </Border>
@@ -359,8 +374,9 @@
                   <ControlTemplate.Triggers>
                     <Trigger Property="a11y:HighContrastResources.IsActive" Value="True"><Setter Property="Foreground" Value="{DynamicResource TextBrush}"/></Trigger>
                     <Trigger Property="IsMouseOver" Value="True"><Setter Property="Foreground" Value="{DynamicResource TextBrush}"/></Trigger>
-                    <Trigger Property="icons:SideTabFace.IsOpen" Value="True"><Setter Property="Foreground" Value="{DynamicResource TextBrush}"/></Trigger>
+                    <Trigger Property="icons:SideTabFace.IsOpen" Value="True"><Setter Property="Foreground" Value="{DynamicResource TabMarkerTextBrush}"/></Trigger>
                     <Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter Property="Foreground" Value="{DynamicResource PageHeadingBrush}"/></Trigger>
+                    <MultiTrigger><MultiTrigger.Conditions><Condition Property="IsKeyboardFocusWithin" Value="True"/><Condition Property="icons:SideTabFace.IsOpen" Value="True"/></MultiTrigger.Conditions><Setter Property="Foreground" Value="{DynamicResource SideTabFocusTextBrush}"/></MultiTrigger>
                     <MultiTrigger><MultiTrigger.Conditions><Condition Property="IsKeyboardFocusWithin" Value="True"/><Condition Property="a11y:HighContrastResources.IsActive" Value="True"/></MultiTrigger.Conditions><Setter Property="Foreground" Value="{DynamicResource PrimaryBrush}"/></MultiTrigger>
                   </ControlTemplate.Triggers>
                 </ControlTemplate></Setter.Value></Setter>

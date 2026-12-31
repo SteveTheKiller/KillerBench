@@ -271,7 +271,6 @@ public partial class MainWindow
         if (e.AddedItems.Count > 0) { AreaCheckScroll.ScrollToTop(); PageScroll.ScrollToTop(); }
         if (idle && !(tab.ShowingReport && OpenTabReport(tab))) SetOutputOpen(false);
         RefreshCheckResultsButton();
-        FitPageCorner();
         ShowOpenTab();
     }
 

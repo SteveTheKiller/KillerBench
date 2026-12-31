@@ -185,19 +185,19 @@ internal static class FrameChecks
                     var icon = each.GetVisualDescendants().OfType<TextBlock>().Single(part => part.Name == "TabIcon");
                     var title = each.GetVisualDescendants().OfType<TextBlock>().Single(part => part.Name == "TabTitle");
                     True(icon.IsEffectivelyVisible && icon.Text?.Length == 1 && icon.Bounds.Width > 8, $"{when}: {title.Text} has a glyph");
-                    // The open tab's name is written on the stroke and has the stroke's color for letters, and its glyph keeps the tab's.
-                    Same((each.IsSelected ? each.Foreground : title.Foreground)?.ToString(), icon.Foreground?.ToString(), $"{when}: the color of {title.Text}'s glyph");
+                    // In the open tab both are written on the stroke.
+                    Same(title.Foreground?.ToString(), icon.Foreground?.ToString(), $"{when}: the color of {title.Text}'s glyph");
                 }
                 // The hint can be read to its end, or the box shows only its magnifier.
                 var hint = real.Named<TextBlock>("TitleSearchHint");
                 var whole = new TextBlock { Text = hint.Text, FontFamily = hint.FontFamily, FontSize = hint.FontSize, FontWeight = hint.FontWeight };
                 whole.Measure(Size.Infinity);
                 if (hint.Opacity > 0 && hint.IsEffectivelyVisible) True(hint.Bounds.Width >= whole.DesiredSize.Width - 0.5, $"{when}: the search box shows its whole hint. It has {hint.Bounds.Width:0} for {whole.DesiredSize.Width:0}");
-                // Straight down from the open tab into its page nothing crosses, least of all the page's own line.
+                // Straight down from the open tab's foot, below its stroke, into its page nothing crosses, least of all the page's own line.
                 var tab = tabs.ContainerFromIndex(tabs.SelectedIndex) ?? throw new Exception("The open tab isn't there.");
                 var foot = tab.TranslatePoint(new Point(6, tab.Bounds.Height), real.Window) ?? throw new Exception("The open tab has no place.");
                 using var picture = Picture(real);
-                double[] rows = [.. Enumerable.Range(-5, 11).Select(down => Enumerable.Range(0, 5).Average(x => picture.GetPixel((int)(foot.X * scaling) + x, (int)(page.Top * scaling) + down).Green))];
+                double[] rows = [.. Enumerable.Range(-2, 8).Select(down => Enumerable.Range(0, 5).Average(x => picture.GetPixel((int)(foot.X * scaling) + x, (int)(page.Top * scaling) + down).Green))];
                 // The grain alone makes a difference of up to 18, a line one of 40 or more.
                 True(rows.Max() - rows.Min() < 22,$"{when}: the open tab and its page are one sheet. The rows there: {string.Join(" ", rows.Select(row => row.ToString("0")))}");
                 if (theme == Theme.SE98)

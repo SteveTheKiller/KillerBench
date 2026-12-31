@@ -91,9 +91,13 @@ namespace KillerBench.Services
             d["CheckTabFaceVisibility"] = theme == Theme.SE98 ? Visibility.Collapsed : Visibility.Visible;
             // Every other theme shows the title bar behind a closed tab.
             d["CheckTabClosedBrush"] = theme == Theme.SE98 ? d["TabInactiveBrush"] : Brushes.Transparent;
-            // The open side tab's name with the keyboard on it. It stays readable on the marker stroke, and 98SE has none.
+            // The open side tab's icon and name with the keyboard on it. They stay readable on the marker stroke, and 98SE has none.
             ThemeManager.Mirror(d, "SideTabFocusTextBrush", theme == Theme.SE98 ? "PrimaryBrush" : "TabMarkerTextBrush");
-            // The X on a tab: its square, its color under the pointer and with the keyboard on it.
+            // The status dot on that stroke, one larger all round for its edge.
+            d["OpenDotSize"] = theme == Theme.SE98 ? 7.0 : 9.0;
+            d["OpenDotMargin"] = new Thickness(theme == Theme.SE98 ? 0 : -1);
+            if (theme == Theme.SE98) d["OpenDotEdgeBrush"] = Brushes.Transparent; else ThemeManager.Mirror(d, "OpenDotEdgeBrush", "TabMarkerTextBrush");
+            // The X on a tab where nothing is cut: its square, its color under the pointer and with the keyboard on it.
             d["TabCloseFaceBrush"] = theme == Theme.SE98 ? d["RowHoverBrush"] : Brushes.Transparent;
             ThemeManager.Mirror(d, "TabCloseHoverBrush", theme == Theme.SE98 ? "TextBrush" : "DangerRed");
             ThemeManager.Mirror(d, "TabCloseFocusBrush", theme == Theme.SE98 ? "MutedTextBrush" : "DangerRed");

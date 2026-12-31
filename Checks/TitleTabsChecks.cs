@@ -468,7 +468,7 @@ internal static class TitleTabsChecks
         ["Diagnostics"] = "\uE9D9", ["Windows Update"] = "\uE895", ["Network"] = "\uE968", ["Printing"] = "\uE772", ["BitLocker"] = "\uE72E", ["Privacy"] = "\uED1A",
     };
 
-    /// <summary>A glyph stands before the tab's name, in the tab's color. The open tab's name has a color of its own, because it is written on the stroke.</summary>
+    /// <summary>A glyph stands before the tab's name, in the same color. In the open tab both are written on the stroke.</summary>
     private static void Glyph(FrameworkElement tab, string which)
     {
         var parts = Descendants(tab).ToArray();
@@ -476,14 +476,12 @@ internal static class TitleTabsChecks
         var icon = parts.OfType<TextBlock>().Single(part => part.Name == "TabIcon");
         Expect(icon.IsVisible && icon.Text.Length == 1 && icon.ActualWidth > 8, $"{which}{name.Text} has a glyph.");
         if (Glyphs.TryGetValue(name.Text, out var glyph)) Same(which + name.Text + "'s glyph", ((int)glyph[0]).ToString("X4"), ((int)icon.Text[0]).ToString("X4"));
-        var own = tab is ListBoxItem { IsSelected: true } open ? open.Foreground : name.Foreground;
-        Same(which + "the glyph's color", ((SolidColorBrush)own).Color.ToString(), ((SolidColorBrush)icon.Foreground).Color.ToString());
+        Same(which + "the glyph's color", ((SolidColorBrush)name.Foreground).Color.ToString(), ((SolidColorBrush)icon.Foreground).Color.ToString());
         // Privacy's crossed-out eye is drawn, because Windows 10's icon font may not have it.
         var drawn = parts.OfType<KillerFamily.Controls.DrawnIcon>().ToArray();
         Same(which + name.Text + "'s drawn picture", name.Text == "Privacy" ? "1, 14 wide, the glyph is hidden" : "0, 0 wide, the glyph shows",
             $"{drawn.Length}, {drawn.Sum(picture => picture.ActualWidth):0} wide, the glyph {(icon.Opacity == 0 ? "is hidden" : "shows")}");
         foreach (var picture in drawn) Same(which + "the picture's color", ((SolidColorBrush)name.Foreground).Color.ToString(), ((SolidColorBrush)picture.BorderBrush).Color.ToString());
-        Expect(Panel.GetZIndex((UIElement)icon.Parent) > 0, which + "the glyph stands over Light's marker stroke, which reaches out before the name.");
         double end = icon.TranslatePoint(new Point(icon.ActualWidth, 0), tab).X, start = name.TranslatePoint(new Point(0, 0), tab).X;
         Expect(end <= start + 0.5, $"{which}the glyph stands before the name. It ends at {end:0.#}, the name starts at {start:0.#}.");
     }

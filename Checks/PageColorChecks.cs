@@ -210,13 +210,14 @@ internal static class PageColorChecks
         }).Where(one => one.Length > 0).Distinct()];
     }
 
-    private static string Called(TextBlock text) => (text.Name == "TabTitle" ? "tab " : "") + text.Text + (Beside(text) ? " in the sidebar" : "");
+    private static string Called(TextBlock text) => text is Glyph ? "icon " + ((int)text.Text[0]).ToString("X4")
+        : (text.Name == "TabTitle" ? "tab " : "") + text.Text + (Beside(text) ? " in the sidebar" : "");
     private static bool Beside(TextBlock text) => text.Name is "CategoryText" or "SidebarHomeText" or "SidebarHistoryText";
 
-    // A heading and the open tab's name stand on a stroke in the accent's color, with letters in the color that reads on it. 98SE draws no stroke,
+    // A heading, and the open tab's icon and name, stand on a stroke in the accent's color, with letters in the color that reads on it. 98SE draws no stroke,
     // and there the words have the color themselves. Under a contrast theme a heading loses its stroke when Windows says that contrast is on, which
     // it doesn't say here, so here the heading still has one.
     private static string[] OnStroke(MainWindow window) =>
         [.. Find<TextBlock>(window).Where(text => text.IsVisible && text.Text.Length > 0 && ReferenceEquals(text.Foreground, window.FindResource("TabMarkerTextBrush")) &&
-            (Beside(text) ? window.TryFindResource("CutPaper") is true : text.Background is DrawingBrush)).Select(Called).Distinct()];
+            (SideTabFace.GetIsOpen(text) ? window.TryFindResource("CutPaper") is true : text.Background is DrawingBrush)).Select(Called).Distinct()];
 }

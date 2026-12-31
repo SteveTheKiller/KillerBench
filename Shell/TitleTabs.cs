@@ -19,7 +19,6 @@ public partial class MainWindow
 
     private double searchWidth = 210;   // what the box's hint needs, from ReflowCaption
     private bool tabsInTitle = true;
-    private bool tabsOverPageCorner;
     private (object? Open, int At, int Count, double Row, double Tab) tabsShown;
 
     private static bool Classic => ThemeManager.Current == Services.Theme.SE98;
@@ -72,7 +71,6 @@ public partial class MainWindow
         SetRowEnds();
         // The page starts one line above the row's foot, and in 98SE two.
         CheckTabRow.Margin = new Thickness(0, 0, 0, Classic ? -2 : -1);
-        if (tabsOverPageCorner == tabsInTitle) { tabsOverPageCorner = !tabsInTitle; FitPageCorner(); }
         tabsShown = default;
     }
 

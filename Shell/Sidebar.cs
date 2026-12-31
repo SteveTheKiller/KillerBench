@@ -117,7 +117,6 @@ public partial class MainWindow
         SideTabFace.Mark(areas, open, atTop: false);
         SidebarHome.ReportOpen();
         SidebarHistory.ReportOpen();
-        FitPageCorner();
     }
 
     private void RefreshSidebarWidth()
