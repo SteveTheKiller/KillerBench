@@ -285,7 +285,6 @@ namespace KillerBench.Shell
             {
                 Height = 3,
                 VerticalAlignment = VerticalAlignment.Bottom,
-                RadiusX = 1.5, RadiusY = 1.5,
                 Margin = new Thickness(3, 0, 3, 0),
                 Visibility = Visibility.Collapsed,
             };
@@ -299,7 +298,6 @@ namespace KillerBench.Shell
             {
                 Width = Unit * w - 4,
                 Height = CapHeight,
-                CornerRadius = new CornerRadius(4),
                 BorderThickness = new Thickness(1),
                 Margin = new Thickness(0, 0, 4, 0),
                 Child = inner,
