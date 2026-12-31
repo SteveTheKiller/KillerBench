@@ -9,6 +9,7 @@ using KillerBench;
 using KillerBench.Engine.Core.Checks;
 using KillerBench.Engine.Core.Symptoms;
 using KillerBench.Engine.Linux;
+using KillerBench.Services;
 using KillerBench.Shell;
 using static ScanChecks;
 
@@ -97,8 +98,16 @@ internal static class SearchChecks
             True(!real.Named<TextBox>("TitleSearchBox").IsEnabled && Tab(real).IsRunning, "the search waits, and the tab says that it runs");
             var tabs = real.Named<ListBox>("CheckTabs");
             var icon = (tabs.ContainerFromIndex(tabs.SelectedIndex) ?? throw new Exception("The open tab isn't drawn.")).GetVisualDescendants().OfType<KillerFamily.Controls.CutIcon>().Single(one => one.Name == "TabPicture");
-            True(ReferenceEquals(icon.Body, real.Window.FindResource("PageHeadingBrush")), "the icon of a tab whose check runs has the color of the tab's name");
-            real.Shoot("25-tab-runs");
+            var themeBefore = ThemeManager.Current;
+            foreach (var look in new[] { Theme.Light, Theme.Dark })
+            {
+                ThemeManager.Apply(look);
+                real.Settle();
+                True(ReferenceEquals(icon.Body, real.Window.FindResource("PageHeadingBrush")), $"the icon of a tab whose check runs has the color of the tab's name in {look}");
+                real.Shoot("25-tab-runs-" + look);
+            }
+            ThemeManager.Apply(themeBefore);
+            real.Settle();
             real.Press(Key.Escape);
             await Report(real);
             True(icon.Body is null, "the icon has its own color again after the check");
