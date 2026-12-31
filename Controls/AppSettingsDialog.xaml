@@ -26,6 +26,7 @@
              sets Foreground itself so the label keeps the text color when ticked. -->
         <Style x:Key="SettingsCheck" TargetType="CheckBox" BasedOn="{StaticResource ThemeCheck}">
             <Setter Property="Margin" Value="4,0,0,0"/>
+            <Setter Property="VerticalContentAlignment" Value="Top"/>   <!-- the box stays at the first line of a label that wraps -->
         </Style>
     </Window.Resources>
     <!-- The confirm dialog's frame (Controls/ConfirmDialog.xaml): halo, shadow, grain, the 98SE

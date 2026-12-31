@@ -35,6 +35,17 @@ internal static class SettingsTitleChecks
         bool below = body.GetVisualDescendants().OfType<TextBlock>().Any(text => text.IsEffectivelyVisible && text.Text == words);
         var title = dialog.GetVisualDescendants().OfType<TextBlock>().LastOrDefault(text => text.IsEffectivelyVisible && !body.IsVisualAncestorOf(text) && text.Inlines?.OfType<Run>().Any(run => run.Text?.Contains(words) == true) == true);
         var close = dialog.GetVisualDescendants().OfType<Button>().FirstOrDefault(button => button.IsEffectivelyVisible && !body.IsVisualAncestorOf(button));
+        // A box stands at its label's first line: two lines have it where one line does.
+        var boxes = body.GetVisualDescendants().OfType<CheckBox>().Where(box => box.IsEffectivelyVisible).Select(box =>
+        {
+            var label = box.GetVisualDescendants().OfType<TextBlock>().Last(text => text.IsEffectivelyVisible && text.Text?.Length > 1);
+            var ring = box.GetVisualDescendants().OfType<Grid>().First(grid => grid.Width is 15 or 16);
+            var lines = label.TextLayout.TextLines;
+            double Y(Visual part, double y) => part.TranslatePoint(new Point(0, y), dialog)!.Value.Y;
+            return (label.Text, Off: Y(ring, ring.Bounds.Height / 2) - Y(label, lines[0].Height / 2), Wraps: lines.Count > 1);
+        }).ToArray();
+        foreach (var box in boxes.Where(box => box.Wraps))
+            True(Math.Abs(box.Off - boxes.Where(one => !one.Wraps).Select(one => one.Off).DefaultIfEmpty(0).Average()) <= 1.01, $"{name}: the box stands at the first line of \"{box.Text}\", not {box.Off:0.#} below it");
         dialog.Close();
         if (theme == Theme.SE98) { True(below, name + ": 98SE keeps the line above its settings"); return; }
         True(!below, name + ": the window's name isn't a line above the settings");

@@ -57,6 +57,17 @@ internal static class SettingsTitleChecks
                 Expect(room >= 4, $"{name}: the window's name ends before the X. The room between them is {room:0.#}.");
             }
         }
+        // A box stands at its label's first line: two lines have it where one line does.
+        var boxes = Find<CheckBox>(body).Where(box => box.IsVisible).Select(box =>
+        {
+            var label = Find<TextBlock>(box).Last(text => text.IsVisible && text.Text.Length > 1);
+            var ring = Find<Grid>(box).First(grid => grid.Width is 15 or 16);
+            var line = label.ContentStart.GetCharacterRect(LogicalDirection.Forward);
+            double Y(Visual part, double y) => part.TransformToAncestor(dialog).Transform(new Point(0, y)).Y;
+            return (label.Text, Off: Y(ring, ring.ActualHeight / 2) - Y(label, line.Top + line.Height / 2), Wraps: label.ActualHeight > line.Height * 1.5);
+        }).ToArray();
+        foreach (var box in boxes.Where(box => box.Wraps))
+            Expect(Math.Abs(box.Off - boxes.Where(one => !one.Wraps).Select(one => one.Off).DefaultIfEmpty(0).Average()) <= 1.01, $"{name}: the box stands at the first line of \"{box.Text}\", not {box.Off:0.#} below it.");
         dialog.Close();
         Pump(10);
     }
