@@ -92,6 +92,10 @@
   <sys:String x:Key="Str_Shortcuts_ToggleActivity">Alternar registro de actividad</sys:String>
   <sys:String x:Key="Str_Shortcuts_OpenEvidence">Abrir archivos de registro</sys:String>
   <sys:String x:Key="Str_KS_About">Acerca de KillerBench</sys:String>
+  <sys:String x:Key="Str_KS_RailSize">Tamaño de los iconos de la barra lateral</sys:String>
+  <sys:String x:Key="Str_Rail_Small">Pequeño</sys:String>
+  <sys:String x:Key="Str_Rail_Medium">Mediano</sys:String>
+  <sys:String x:Key="Str_Rail_Large">Grande</sys:String>
   <sys:String x:Key="Str_Shortcuts_AppZoom">Zoom de toda la aplicación (accesibilidad)</sys:String>
   <sys:String x:Key="Str_Shortcuts_MoveWindow">Mover la ventana</sys:String>
   <sys:String x:Key="Str_Shortcuts_ResizeWindow">Cambiar el tamaño de la ventana desde el borde o la esquina más cercanos</sys:String>

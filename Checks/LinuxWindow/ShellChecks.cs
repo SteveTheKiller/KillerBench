@@ -283,6 +283,24 @@ internal static class ShellChecks
         Same("None", Preferences.Get("ToolbarLabels"), "the sidebar's look after its tile");
         if (RealWindow.Shown<ContextMenu>().Any()) await Away();
         real.Press(Key.D4, RawInputModifiers.Control | RawInputModifiers.Shift);
+
+        // One on an app button without a picker of its own has the three sizes of those buttons.
+        var button = real.Named<Button>("SettingsButton");
+        foreach (var (size, wide) in new[] { ("Small", 20.0), ("Large", 36.0), ("Small", 20.0), ("Medium", 28.0) })
+        {
+            var spot = button.TranslatePoint(new Point(button.Bounds.Width / 2, button.Bounds.Height / 2), real.Window) ?? default;
+            real.Window.MouseDown(spot, MouseButton.Right); real.Window.MouseUp(spot, MouseButton.Right); real.Settle();
+            await real.Until(() => Items<Button>().Length == 3, "the sizes of the app buttons");
+            real.Shoot("s13-rail-card-" + size, Items<Button>()[0]);
+            real.Click(Items<Button>().First(tile => AutomationProperties.GetName(tile)?.StartsWith(LocalizedText.Get("Str_Rail_" + size), StringComparison.Ordinal) == true));
+            Same(size, Preferences.Get("RailSize"), "the size after its tile");
+            Same(wide, button.Bounds.Width, "an app button's width at " + size);
+            if (RealWindow.Shown<ContextMenu>().Any()) await Away();
+            // All of it can be pressed, up to its corners. A scroller that kept the last size cut the last button off.
+            foreach (var corner in new[] { new Point(1, 1), new Point(wide - 1, wide - 1) })
+                True(real.Window.InputHitTest(button.TranslatePoint(corner, real.Window) ?? default) is Visual hit && (hit == button || button.IsVisualAncestorOf(hit)), $"the last app button is whole at {size}, also at {corner}");
+            real.Shoot("s13-rail-" + size);
+        }
     }
 
     // ---- Keys ----
@@ -317,6 +335,12 @@ internal static class ShellChecks
                 real.Press(Key.OemPlus, Ctrl | Shift); Same("1.05", Preferences.Get("AppScale"), "the size after Plus");
                 real.Press(Key.OemMinus, Ctrl | Shift); real.Press(Key.Subtract, Ctrl | Shift); Same("0.95", Preferences.Get("AppScale"), "the size after Minus twice");
                 real.Press(Key.D0, Ctrl | Shift); Same("1", Preferences.Get("AppScale"), "the size after 0");
+                return Task.CompletedTask;
+            },
+            ["Alt+Shift+Plus / Minus / 0"] = () =>
+            {
+                void Rail(Key key, string size) { real.Press(key, Alt | Shift); Same(size, RailSizes.Current.ToString(), "the size of the app buttons after " + key); }
+                Rail(Key.OemPlus, "Large"); Rail(Key.OemPlus, "Large"); Rail(Key.OemMinus, "Medium"); Rail(Key.Subtract, "Small"); Rail(Key.D0, "Medium");
                 return Task.CompletedTask;
             },
             ["Alt+drag"] = () => { Drag(real, MouseButton.Left, out bool moved, out _); True(moved, "Alt and the left button move the window"); return Task.CompletedTask; },

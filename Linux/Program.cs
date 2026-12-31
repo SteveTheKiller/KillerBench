@@ -29,6 +29,7 @@ public partial class App : Application
         Preferences.Load();
         AppTheme.Configure();
         ThemeManager.Initialize();
+        Shell.RailSizes.Init();
         Controls.AnimationSwitch.Start();
         KillerFamily.Layout.ShortcutHints.Initialize(Preferences.Get, Preferences.Set);
         KillerFamily.Compat.TreeExtensions.TrackInput();

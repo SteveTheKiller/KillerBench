@@ -304,6 +304,10 @@
   <sys:String x:Key="Str_Shortcuts_ToggleActivity">Afficher ou masquer le journal d&apos;activité</sys:String>
   <sys:String x:Key="Str_Shortcuts_OpenEvidence">Ouvrir des fichiers journaux</sys:String>
   <sys:String x:Key="Str_KS_About">À propos de KillerBench</sys:String>
+  <sys:String x:Key="Str_KS_RailSize">Taille des icônes du panneau latéral</sys:String>
+  <sys:String x:Key="Str_Rail_Small">Petite</sys:String>
+  <sys:String x:Key="Str_Rail_Medium">Moyenne</sys:String>
+  <sys:String x:Key="Str_Rail_Large">Grande</sys:String>
   <sys:String x:Key="Str_Shortcuts_AppZoom">Zoomer toute l'application (accessibilité)</sys:String>
   <sys:String x:Key="Str_Shortcuts_MoveWindow">Déplacer la fenêtre</sys:String>
   <sys:String x:Key="Str_Shortcuts_ResizeWindow">Redimensionner la fenêtre depuis le bord ou le coin le plus proche</sys:String>

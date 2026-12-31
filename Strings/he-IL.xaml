@@ -66,6 +66,10 @@
   <sys:String x:Key="Str_Shortcuts_OpenEvidence">פתיחת קובצי יומן</sys:String>
   <sys:String x:Key="Str_KS_ThisList">קיצורי מקלדת</sys:String>
   <sys:String x:Key="Str_KS_About">על אודות KillerBench</sys:String>
+  <sys:String x:Key="Str_KS_RailSize">גודל הסמלים בסרגל הצד</sys:String>
+  <sys:String x:Key="Str_Rail_Small">קטן</sys:String>
+  <sys:String x:Key="Str_Rail_Medium">בינוני</sys:String>
+  <sys:String x:Key="Str_Rail_Large">גדול</sys:String>
   <sys:String x:Key="Str_Shortcuts_AppZoom">הגדלת כל היישום (נגישות)</sys:String>
   <sys:String x:Key="Str_Shortcuts_MoveWindow">הזזת החלון</sys:String>
   <sys:String x:Key="Str_Shortcuts_ResizeWindow">שינוי גודל החלון מהקצה או מהפינה הקרובים ביותר</sys:String>

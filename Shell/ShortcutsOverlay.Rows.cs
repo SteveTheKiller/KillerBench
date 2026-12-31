@@ -35,8 +35,8 @@ public partial class MainWindow
     ];
 
     // KillerBench's toolbar has four of the six looks, so it keeps its own Ctrl+Shift rows above
-    // rather than the family 1-6 row, and it has no F9 sidebar toggle or Quit chord.
-    private static partial FamilyKeys FamilyKeysInApp() => FamilyKeys.None;
+    // rather than the family 1-6 row, and it has no F9 sidebar toggle or Quit chord. Shell/Rail.cs answers the rail's sizes.
+    private static partial FamilyKeys FamilyKeysInApp() => FamilyKeys.RailSize;
 
     private static string ShortcutKeys(string labelKey) =>
         KsAll.FirstOrDefault(binding => binding.LabelKey == labelKey).Keys ?? "";

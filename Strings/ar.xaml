@@ -66,6 +66,10 @@
   <sys:String x:Key="Str_Shortcuts_OpenEvidence">فتح ملفات السجل</sys:String>
   <sys:String x:Key="Str_KS_ThisList">اختصارات لوحة المفاتيح</sys:String>
   <sys:String x:Key="Str_KS_About">حول KillerBench</sys:String>
+  <sys:String x:Key="Str_KS_RailSize">حجم أيقونات الشريط الجانبي</sys:String>
+  <sys:String x:Key="Str_Rail_Small">صغير</sys:String>
+  <sys:String x:Key="Str_Rail_Medium">متوسط</sys:String>
+  <sys:String x:Key="Str_Rail_Large">كبير</sys:String>
   <sys:String x:Key="Str_Shortcuts_AppZoom">تكبير التطبيق بالكامل (إمكانية الوصول)</sys:String>
   <sys:String x:Key="Str_Shortcuts_MoveWindow">نقل النافذة</sys:String>
   <sys:String x:Key="Str_Shortcuts_ResizeWindow">تغيير حجم النافذة من أقرب حافة أو زاوية</sys:String>

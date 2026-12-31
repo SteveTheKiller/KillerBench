@@ -110,6 +110,7 @@ public partial class MainWindow
         RefreshWorkspaceToolbarSelection();
         ReflowCaption();
         RefreshSidebarWidth();
+        FillRailMenu();
     }
 
     private static class Settings

@@ -89,6 +89,10 @@
   <sys:String x:Key="Str_Shortcuts_ToggleActivity">切換活動記錄</sys:String>
   <sys:String x:Key="Str_Shortcuts_OpenEvidence">開啟記錄檔</sys:String>
   <sys:String x:Key="Str_KS_About">關於 KillerBench</sys:String>
+  <sys:String x:Key="Str_KS_RailSize">側邊欄圖示大小</sys:String>
+  <sys:String x:Key="Str_Rail_Small">小</sys:String>
+  <sys:String x:Key="Str_Rail_Medium">中</sys:String>
+  <sys:String x:Key="Str_Rail_Large">大</sys:String>
   <sys:String x:Key="Str_Shortcuts_AppZoom">縮放整個應用程式（無障礙）</sys:String>
   <sys:String x:Key="Str_Shortcuts_MoveWindow">移動視窗</sys:String>
   <sys:String x:Key="Str_Shortcuts_ResizeWindow">從最近的邊緣或角落調整視窗大小</sys:String>

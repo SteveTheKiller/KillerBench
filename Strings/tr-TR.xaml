@@ -90,6 +90,10 @@
   <sys:String x:Key="Str_Shortcuts_ToggleActivity">Etkinlik günlüğünü aç/kapat</sys:String>
   <sys:String x:Key="Str_Shortcuts_OpenEvidence">Günlük dosyalarını aç</sys:String>
   <sys:String x:Key="Str_KS_About">KillerBench hakkında</sys:String>
+  <sys:String x:Key="Str_KS_RailSize">Kenar çubuğu simgelerinin boyutu</sys:String>
+  <sys:String x:Key="Str_Rail_Small">Küçük</sys:String>
+  <sys:String x:Key="Str_Rail_Medium">Orta</sys:String>
+  <sys:String x:Key="Str_Rail_Large">Büyük</sys:String>
   <sys:String x:Key="Str_Shortcuts_AppZoom">Tüm uygulamayı yakınlaştır (erişilebilirlik)</sys:String>
   <sys:String x:Key="Str_Shortcuts_MoveWindow">Pencereyi taşı</sys:String>
   <sys:String x:Key="Str_Shortcuts_ResizeWindow">Pencereyi en yakın kenardan veya köşeden yeniden boyutlandır</sys:String>

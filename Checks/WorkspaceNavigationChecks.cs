@@ -333,6 +333,7 @@ internal static class WorkspaceNavigationChecks
 
             VerifyGroupedSearch(window);
             VerifyRecordedAreaSummary(window);
+            VerifyRail(window);
 
             Console.WriteLine("PASS: workspace navigation and system-area review preserve explicit unchecked evidence and repair consent.");
             return 0;
@@ -342,6 +343,67 @@ internal static class WorkspaceNavigationChecks
             window.Close();
             application.Shutdown();
         }
+    }
+
+    // The app buttons at the foot of the sidebar have three sizes. They stay whole and apart in each, and a stack without room scrolls.
+    private static void VerifyRail(MainWindow window)
+    {
+        var sidebar = Find<FrameworkElement>(window, "LeftPanel");
+        var scroll = Find<ScrollViewer>(window, "RailScroll");
+        var areas = Find<ListBox>(window, "CategoryList");
+        var buttons = Find<StackPanel>(window, "RailButtons").Children.OfType<Button>().ToList();
+        Rect Box(FrameworkElement part) => part.TransformToAncestor(window).TransformBounds(new Rect(part.RenderSize));
+        void Pick(string size)
+        {
+            KillerBench.Shell.MainWindow.FindCardTile(window.FindName("SidebarRail") is FrameworkElement { ContextMenu: { } card } ? card : throw new Exception("The app buttons have no card."), "Str_Rail_" + size)
+                .RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Settle(window);
+            Require(RailSizes.Current.ToString() == size, $"The tile {size} picks that size, not {RailSizes.Current}.");
+        }
+        void Sizes(string where, double tall, Action<string, double> also)
+        {
+            window.MinHeight = Math.Min(window.MinHeight, tall);
+            window.Height = tall;
+            foreach (var (size, wide) in new[] { ("Small", 20.0), ("Large", 36.0), ("Medium", 28.0) })
+            {
+                Pick(size);
+                string now = $"{size}, {where}";
+                Require(buttons.All(button => button.ActualWidth == wide && button.ActualHeight == wide), $"{now}: every app button is {wide} wide and high.");
+                bool stacked = sidebar.ActualWidth < 100;
+                for (int index = 1; index < buttons.Count; index++)
+                {
+                    Rect one = Box(buttons[index - 1]), next = Box(buttons[index]);
+                    Require((stacked ? next.Top - one.Bottom : next.Left - one.Right) >= 3.9, $"{now}: the app buttons don't stand closer than 4. {one} and {next}");
+                }
+                double page = Box(sidebar).Right - 9;
+                Require(buttons.All(button => Box(button).Left >= 0 && Box(button).Right <= page + 1.1), $"{now}: the app buttons end before the page. They end at {buttons.Max(button => Box(button).Right)}, the sidebar's room at {page}.");
+                Require(Box(Find<FrameworkElement>(window, "SidebarHistory")).Bottom <= Box(scroll).Top + 4, $"{now}: the app buttons stand under History's tab.");
+                also(now, wide);
+            }
+        }
+        double width = window.Width, height = window.Height, least = window.MinHeight;
+        window.Width = 940;
+        Sizes("in a row", 660, (now, _) => Require(scroll.ScrollableWidth < 0.5 && scroll.ScrollableHeight < 0.5 && scroll.OpacityMask is null, now + ": a row shows every button."));
+        Require(sidebar.ActualWidth == 175, $"Medium leaves the sidebar as wide as it was: {sidebar.ActualWidth}");
+        window.Width = 820;
+        Sizes("in a stack", 700, (now, _) => Require(scroll.ScrollableHeight < 0.5 && scroll.OpacityMask is null, now + ": a stack with room shows every button."));
+        Sizes("in a stack without room", 390, (now, wide) =>
+        {
+            Require(areas.ActualHeight >= 4 * 32 - 1, $"{now}: four areas stay in sight. They have {areas.ActualHeight}.");
+            if (wide != 36) return;
+            Require(scroll.ScrollableHeight > 10 && scroll.OpacityMask is System.Windows.Media.LinearGradientBrush { GradientStops: [{ Color.A: 255 }, _, _, { Color.A: 0 }] },
+                $"{now}: the stack scrolls and fades at its foot only. It goes on for {scroll.ScrollableHeight}.");
+            scroll.ScrollToEnd();
+            Settle(window);
+            Require(scroll.OpacityMask is System.Windows.Media.LinearGradientBrush { GradientStops: [{ Color.A: 0 }, _, _, { Color.A: 255 }] } &&
+                    Box(buttons[^1]).Bottom <= Box(scroll).Bottom - 3,
+                now + ": at its end it fades at its head only, and App Settings is whole.");
+            scroll.ScrollToHome();
+        });
+        Require(Preferences.Get("RailSize") == "Medium", "The size is kept in the settings: " + Preferences.Get("RailSize"));
+        window.MinHeight = least;
+        (window.Width, window.Height) = (width, height);
+        Settle(window);
     }
 
     // The appearance menu now styles the sidebar: "No text" is icons only, the other modes keep names beside icons.

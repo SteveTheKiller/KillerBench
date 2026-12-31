@@ -66,6 +66,10 @@
   <sys:String x:Key="Str_Shortcuts_OpenEvidence">Öppna loggfiler</sys:String>
   <sys:String x:Key="Str_KS_ThisList">Kortkommandon</sys:String>
   <sys:String x:Key="Str_KS_About">Om KillerBench</sys:String>
+  <sys:String x:Key="Str_KS_RailSize">Storlek på ikonerna i sidofältet</sys:String>
+  <sys:String x:Key="Str_Rail_Small">Små</sys:String>
+  <sys:String x:Key="Str_Rail_Medium">Medelstora</sys:String>
+  <sys:String x:Key="Str_Rail_Large">Stora</sys:String>
   <sys:String x:Key="Str_Shortcuts_AppZoom">Zooma hela appen (tillgänglighet)</sys:String>
   <sys:String x:Key="Str_Shortcuts_MoveWindow">Flytta fönstret</sys:String>
   <sys:String x:Key="Str_Shortcuts_ResizeWindow">Ändra storlek på fönstret från närmaste kant eller hörn</sys:String>

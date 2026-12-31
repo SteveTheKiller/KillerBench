@@ -57,6 +57,7 @@ public partial class App : Application
         Services.Preferences.Load();
         KillerFamily.Layout.ShortcutHints.Initialize(Services.Preferences.Get, Services.Preferences.Set);
         Services.ThemeManager.Initialize();
+        Shell.RailSizes.Init();
         Controls.AnimationSwitch.Start();
         Services.FilmGrain.Initialize();
         // The family LocaleManager reads and writes "Locale" through the theme settings hooks.

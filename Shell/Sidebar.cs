@@ -35,6 +35,7 @@ public partial class MainWindow
         CategoryList.Loaded += (_, _) => PlaceAreaScrollBar();
         ThemeManager.ThemeChanged += PlaceAreaScrollBar;
         Closed += (_, _) => ThemeManager.ThemeChanged -= PlaceAreaScrollBar;
+        InitializeRail();
         RefreshSidebarWidth();
         RefreshSidebarSelection();
     }
@@ -126,7 +127,8 @@ public partial class MainWindow
         // "No text" in the appearance menu keeps it icons only at any width.
         bool compact = _labelMode == LabelMode.None || ActualWidth > 0 && ActualWidth / appScale < 900;
         sidebarCompact = compact;
-        LeftPanel.Width = compact ? SidebarIconWidth : SidebarFullWidth;
+        // Large app buttons in a row need more than the tabs do.
+        LeftPanel.Width = compact ? SidebarIconWidth : Math.Max(SidebarFullWidth, RailRowWidth);
         var labels = compact ? Visibility.Collapsed : Visibility.Visible;
         SidebarHomeText.Visibility = labels;
         SidebarHistoryText.Visibility = labels;
@@ -138,23 +140,7 @@ public partial class MainWindow
         // A 16px scrollbar would eat the narrow column, so it hides there; the wheel and arrow keys still scroll.
         ScrollViewer.SetVerticalScrollBarVisibility(CategoryList, compact ? ScrollBarVisibility.Hidden : ScrollBarVisibility.Auto);
         SidebarHome.Padding = SidebarHistory.Padding = compact ? new Thickness(17, 0, 16, 0) : new Thickness(10, 0, 16, 0);
-        SidebarRail.Visibility = Visibility.Visible;
-        // Icons only: the five app buttons stack in one column so they fit the narrow column. Full
-        // width: five 28px buttons with 4px between them fill 10 + 140 + 16 = 166, the column up to
-        // the gap beside the page. The last button carries no trailing gap.
-        if (SidebarRail.Children.OfType<StackPanel>().FirstOrDefault() is { } rail)
-            rail.Orientation = compact ? Orientation.Vertical : Orientation.Horizontal;
-        var railButtons = SidebarRail.Children.OfType<StackPanel>().SelectMany(panel => panel.Children.OfType<Button>()).ToList();
-        // Stacked, they move together where the areas would have to scroll: 86 for Home and History with the room around them, 32 for each area.
-        double missing = 86 + CategoryList.Items.Count * 32 + 16 + railButtons.Count * 38 - (ActualHeight - barHeight - RootGrid.RowDefinitions[2].Height.Value - 8) / appScale;
-        double gap = ActualHeight > 0 ? Math.Floor(Math.Clamp(10 - missing / railButtons.Count, 0, 10)) : 10;
-        foreach (var button in railButtons)
-            button.Margin = button == railButtons[^1] ? new Thickness(0)
-                : compact ? new Thickness(0, 0, 0, gap) : new Thickness(0, 0, 4, 0);
-        // One less on the right, or the buttons hold the column wider than 98SE's side tabs, which reach two lines into the page.
-        SidebarRail.Margin = compact ? new Thickness(13, 0, -1, 4) : new Thickness(10, 0, -1, 10);
-        railRoom = compact ? railButtons.Count * (28 + gap) : 42;
-        FitRailSpacer();
+        ArrangeRail(compact);
     }
 
     private double railRoom;

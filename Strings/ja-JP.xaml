@@ -92,6 +92,10 @@
   <sys:String x:Key="Str_Shortcuts_OpenEvidence">ログ ファイルを開く</sys:String>
   <sys:String x:Key="Str_KS_ThisList">キーボードショートカット</sys:String>
   <sys:String x:Key="Str_KS_About">KillerBenchについて</sys:String>
+  <sys:String x:Key="Str_KS_RailSize">サイドバーのアイコンのサイズ</sys:String>
+  <sys:String x:Key="Str_Rail_Small">小</sys:String>
+  <sys:String x:Key="Str_Rail_Medium">中</sys:String>
+  <sys:String x:Key="Str_Rail_Large">大</sys:String>
   <sys:String x:Key="Str_Shortcuts_AppZoom">アプリ全体をズーム (アクセシビリティ)</sys:String>
   <sys:String x:Key="Str_Shortcuts_MoveWindow">ウィンドウを移動</sys:String>
   <sys:String x:Key="Str_Shortcuts_ResizeWindow">最も近い端または角からウィンドウのサイズを変更</sys:String>

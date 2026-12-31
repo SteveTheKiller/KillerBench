@@ -1331,10 +1331,12 @@
       <GridSplitter x:Name="OutputDivider" Grid.Column="3" Grid.Row="1" Grid.RowSpan="2" Width="8" HorizontalAlignment="Center" VerticalAlignment="Stretch" Background="Transparent" ResizeDirection="Columns" ResizeBehavior="PreviousAndNext" KeyboardIncrement="10" Cursor="SizeWE" Visibility="Collapsed">
         <GridSplitter.Template><ControlTemplate TargetType="GridSplitter"><Border Background="{TemplateBinding Background}"/></ControlTemplate></GridSplitter.Template>
       </GridSplitter>
-      <Grid x:Name="SidebarRail" Grid.Column="0" Grid.RowSpan="3" Panel.ZIndex="4" VerticalAlignment="Bottom" HorizontalAlignment="Left" Margin="10,0,-1,10">
-        <StackPanel Orientation="Horizontal">
+      <Grid x:Name="SidebarRail" Grid.Column="0" Grid.RowSpan="3" Panel.ZIndex="4" VerticalAlignment="Bottom" HorizontalAlignment="Left" Margin="10,0,-1,10" Background="Transparent">
+        <!-- Shell/Rail.cs places the buttons and scrolls them where a stack has no room. The margins keep a raised button whole. -->
+        <ScrollViewer x:Name="RailScroll" Style="{StaticResource BareScrollViewer}" Margin="-4" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Hidden">
+        <StackPanel x:Name="RailButtons" Orientation="Horizontal" Margin="4">
           <Button x:Name="ActivityButton" Style="{StaticResource RailButton}" Content="&#xE756;" Click="OnToggleActivity" ToolTip="{DynamicResource Str_ToolTip_Toggle_activity_log_F3}" Margin="0,0,16,0"/>
-          <Button x:Name="ShortcutButton" Style="{StaticResource RailButton}" Content="?" Click="OnShortcuts" ToolTip="{DynamicResource Str_ToolTip_Keyboard_shortcuts_F1}" Margin="0,0,16,0" FontFamily="Segoe UI" FontWeight="SemiBold" FontSize="20"><Button.RenderTransform><TranslateTransform Y="{DynamicResource ShortcutGlyphDrop}"/></Button.RenderTransform></Button>
+          <Button x:Name="ShortcutButton" Style="{StaticResource RailButton}" Content="?" Click="OnShortcuts" ToolTip="{DynamicResource Str_ToolTip_Keyboard_shortcuts_F1}" Margin="0,0,16,0" FontFamily="Segoe UI" FontWeight="SemiBold"><Button.RenderTransform><TranslateTransform Y="{DynamicResource ShortcutGlyphDrop}"/></Button.RenderTransform></Button>
           <Button x:Name="LangButton" Style="{StaticResource RailButton}" Content="&#xF2B7;" Click="OnLanguages" ToolTip="{DynamicResource Str_ToolTip_Language}" Margin="0,0,16,0"/>
 <Button x:Name="ThemeButton" Style="{StaticResource RailButton}" Content="&#xE790;" Click="OnThemes" ToolTip="{DynamicResource Str_ToolTip_Choose_app_theme}" Margin="0,0,16,0"><Button.ContextMenu><ContextMenu x:Name="ThemeFlyout">
 
@@ -1497,6 +1499,7 @@
           <!-- App Settings, the last rail button. Its tooltip carries the Ctrl+, hint (Shell/ShortcutsOverlay.Rows.cs). -->
           <Button x:Name="SettingsButton" Style="{StaticResource RailButton}" Content="&#xE713;" Click="SettingsButton_Click" ToolTip="{DynamicResource Str_Settings_Title}" Margin="0"/>
         </StackPanel>
+        </ScrollViewer>
       </Grid>
       <Thumb x:Name="SidebarGrip" Grid.Column="3" Grid.Row="1" Visibility="Collapsed" IsHitTestVisible="False"/>
         <!-- The page's outside, whichever page is open: the tabs above measure their feet from it. In 98SE it is the raised frame of a Windows 98
