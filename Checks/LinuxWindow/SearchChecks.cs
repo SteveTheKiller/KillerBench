@@ -95,8 +95,13 @@ internal static class SearchChecks
             real.Click(real.Named<StackPanel>("ReportContent").GetVisualDescendants().OfType<Button>().First(button => button.Content is "Check again"));
             await real.Until(() => held.Waiting, "the second check of the problem");
             True(!real.Named<TextBox>("TitleSearchBox").IsEnabled && Tab(real).IsRunning, "the search waits, and the tab says that it runs");
+            var tabs = real.Named<ListBox>("CheckTabs");
+            var icon = (tabs.ContainerFromIndex(tabs.SelectedIndex) ?? throw new Exception("The open tab isn't drawn.")).GetVisualDescendants().OfType<KillerFamily.Controls.CutIcon>().Single(one => one.Name == "TabPicture");
+            True(ReferenceEquals(icon.Body, real.Window.FindResource("PageHeadingBrush")), "the icon of a tab whose check runs has the color of the tab's name");
+            real.Shoot("25-tab-runs");
             real.Press(Key.Escape);
             await Report(real);
+            True(icon.Body is null, "the icon has its own color again after the check");
             True(!Texts(real).Contains("No cause found", StringComparison.Ordinal), "a stopped look doesn't say that there is no cause: " + Texts(real));
             Contains(Texts(real), "Clock", "what was read before the stop");
             real.Shoot("25-stopped-look");

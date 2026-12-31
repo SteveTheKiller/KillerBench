@@ -252,6 +252,7 @@
                   <Setter TargetName="TabTitle" Property="Foreground" Value="{DynamicResource PageHeadingBrush}"/>
                   <Setter TargetName="TabIcon" Property="Foreground" Value="{DynamicResource PageHeadingBrush}"/>
                   <Setter TargetName="TabPicture" Property="TextElement.Foreground" Value="{DynamicResource PageHeadingBrush}"/>
+                  <Setter TargetName="TabPicture" Property="Body" Value="{DynamicResource PageHeadingBrush}"/>
                 </DataTrigger>
                 <MultiDataTrigger><MultiDataTrigger.Conditions><Condition Binding="{Binding IsRunning}" Value="True"/><Condition Binding="{Binding Path=(a11y:HighContrastResources.IsActive), RelativeSource={RelativeSource Self}}" Value="True"/></MultiDataTrigger.Conditions>
                   <Setter TargetName="TabTitle" Property="Foreground" Value="{DynamicResource PrimaryBrush}"/>

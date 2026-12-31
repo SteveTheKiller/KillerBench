@@ -39,7 +39,9 @@ internal static class PageColorChecks
             var tab = Tab(window) ?? throw new InvalidOperationException("The check has no tab.");
             tab.IsRunning = true;
             Look(window, "a check that runs", "", "tab Full system scan", "Full system scan", "glyph Diagnostics");
+            RunningIcon(window, true);
             tab.IsRunning = false;
+            RunningIcon(window, false);
             Named<Expander>(window, "RecipeSelectionPanel").IsExpanded = true;
             Named<CheckBox>(window, "CustomizeRecipes").IsChecked = true;
             Look(window, "the list to choose checks from", "", "Full system scan", "Windows Update", "Network", "Storage");
@@ -89,6 +91,36 @@ internal static class PageColorChecks
             }
             finally { mode.SetValue(null, false); }
         }, "Trash Polka's titles, headings and marks on the pane are the lighter red, and every other theme, accent and contrast theme keeps its own color for them.");
+    }
+
+    /// <summary>The icon on the open tab is drawn in the color of the tab's name while its check runs, and not otherwise.</summary>
+    private static void RunningIcon(MainWindow window, bool runs)
+    {
+        var before = ThemeManager.Current;
+        foreach (var theme in new[] { Theme.Dark, Theme.Blood, Theme.Light })
+        {
+            if (!runs && theme == Theme.Light) continue;   // The name is as dark there as an icon at rest.
+            ThemeManager.Apply(theme);
+            Pump(200);
+            var tabs = Named<ListBox>(window, "CheckTabs");
+            var icon = Find<KillerFamily.Controls.CutIcon>((ListBoxItem)tabs.ItemContainerGenerator.ContainerFromItem(tabs.SelectedItem)).Single(one => one.Name == "TabPicture");
+            Expect(icon.Drawn is not null, $"The tab has a Killer icon in {theme}.");
+            var wanted = ((SolidColorBrush)window.FindResource("PageHeadingBrush")).Color;
+            int wide = (int)Math.Ceiling(icon.ActualWidth), high = (int)Math.Ceiling(icon.ActualHeight);
+            var drawing = new DrawingVisual();
+            using (var dc = drawing.RenderOpen()) dc.DrawRectangle(new VisualBrush(icon) { Stretch = Stretch.None }, null, new Rect(0, 0, wide, high));
+            var picture = new System.Windows.Media.Imaging.RenderTargetBitmap(wide, high, 96, 96, PixelFormats.Pbgra32);
+            picture.Render(drawing);
+            var pixels = new byte[wide * high * 4];
+            picture.CopyPixels(pixels, wide * 4, 0);
+            int inked = 0;
+            for (int at = 0; at < pixels.Length; at += 4)
+                if (pixels[at + 3] > 200 && Math.Abs(pixels[at] - wanted.B) + Math.Abs(pixels[at + 1] - wanted.G) + Math.Abs(pixels[at + 2] - wanted.R) < 40) inked++;
+            Same($"{theme}: whether the icon of a tab whose check {(runs ? "runs" : "has stopped")} has the name's color", runs.ToString(), (inked > 20).ToString());
+            if (Environment.GetEnvironmentVariable("TITLE_TABS_OUT") is { Length: > 0 } folder) TitleTabsChecks.Save(window, Path.Combine(folder, $"tab-{(runs ? "runs" : "rests")}-{theme}.png"));
+        }
+        ThemeManager.Apply(before);
+        Pump(50);
     }
 
     private static void Summary(MainWindow window)
