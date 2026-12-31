@@ -92,6 +92,13 @@
   <sys:String x:Key="Str_Shortcuts_ToggleActivity">Alternar registro de actividad</sys:String>
   <sys:String x:Key="Str_Shortcuts_OpenEvidence">Abrir archivos de registro</sys:String>
   <sys:String x:Key="Str_KS_About">Acerca de KillerBench</sys:String>
+  <sys:String x:Key="Str_KS_NextTab">Pestaña siguiente</sys:String>
+  <sys:String x:Key="Str_KS_PrevTab">Pestaña anterior</sys:String>
+  <sys:String x:Key="Str_KS_CloseTab">Cerrar pestaña</sys:String>
+  <sys:String x:Key="Str_KS_ReleaseNotes">Notas de la versión</sys:String>
+  <sys:String x:Key="Str_TT_Theme">Tema</sys:String>
+  <sys:String x:Key="Str_TT_Language">Idioma</sys:String>
+  <sys:String x:Key="Str_Btn_Quit">Salir</sys:String>
   <sys:String x:Key="Str_KS_RailSize">Tamaño de los iconos de la barra lateral</sys:String>
   <sys:String x:Key="Str_Rail_Small">Pequeño</sys:String>
   <sys:String x:Key="Str_Rail_Medium">Mediano</sys:String>

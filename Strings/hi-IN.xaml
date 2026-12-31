@@ -66,6 +66,13 @@
   <sys:String x:Key="Str_Shortcuts_OpenEvidence">लॉग फ़ाइलें खोलें</sys:String>
   <sys:String x:Key="Str_KS_ThisList">कीबोर्ड शॉर्टकट</sys:String>
   <sys:String x:Key="Str_KS_About">KillerBench के बारे में</sys:String>
+  <sys:String x:Key="Str_KS_NextTab">अगला टैब</sys:String>
+  <sys:String x:Key="Str_KS_PrevTab">पिछला टैब</sys:String>
+  <sys:String x:Key="Str_KS_CloseTab">टैब बंद करें</sys:String>
+  <sys:String x:Key="Str_KS_ReleaseNotes">रिलीज़ नोट</sys:String>
+  <sys:String x:Key="Str_TT_Theme">थीम</sys:String>
+  <sys:String x:Key="Str_TT_Language">भाषा</sys:String>
+  <sys:String x:Key="Str_Btn_Quit">बाहर निकलें</sys:String>
   <sys:String x:Key="Str_KS_RailSize">साइडबार के आइकन का आकार</sys:String>
   <sys:String x:Key="Str_Rail_Small">छोटा</sys:String>
   <sys:String x:Key="Str_Rail_Medium">मध्यम</sys:String>

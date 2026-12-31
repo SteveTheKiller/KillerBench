@@ -66,6 +66,13 @@
   <sys:String x:Key="Str_Shortcuts_OpenEvidence">Abrir arquivos de log</sys:String>
   <sys:String x:Key="Str_KS_ThisList">Atalhos de teclado</sys:String>
   <sys:String x:Key="Str_KS_About">Sobre o KillerBench</sys:String>
+  <sys:String x:Key="Str_KS_NextTab">Próxima guia</sys:String>
+  <sys:String x:Key="Str_KS_PrevTab">Guia anterior</sys:String>
+  <sys:String x:Key="Str_KS_CloseTab">Fechar guia</sys:String>
+  <sys:String x:Key="Str_KS_ReleaseNotes">Notas da versão</sys:String>
+  <sys:String x:Key="Str_TT_Theme">Tema</sys:String>
+  <sys:String x:Key="Str_TT_Language">Idioma</sys:String>
+  <sys:String x:Key="Str_Btn_Quit">Sair</sys:String>
   <sys:String x:Key="Str_KS_RailSize">Tamanho dos ícones da barra lateral</sys:String>
   <sys:String x:Key="Str_Rail_Small">Pequeno</sys:String>
   <sys:String x:Key="Str_Rail_Medium">Médio</sys:String>

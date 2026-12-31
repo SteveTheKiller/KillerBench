@@ -304,6 +304,13 @@
   <sys:String x:Key="Str_Shortcuts_ToggleActivity">Afficher ou masquer le journal d&apos;activité</sys:String>
   <sys:String x:Key="Str_Shortcuts_OpenEvidence">Ouvrir des fichiers journaux</sys:String>
   <sys:String x:Key="Str_KS_About">À propos de KillerBench</sys:String>
+  <sys:String x:Key="Str_KS_NextTab">Onglet suivant</sys:String>
+  <sys:String x:Key="Str_KS_PrevTab">Onglet précédent</sys:String>
+  <sys:String x:Key="Str_KS_CloseTab">Fermer l'onglet</sys:String>
+  <sys:String x:Key="Str_KS_ReleaseNotes">Notes de version</sys:String>
+  <sys:String x:Key="Str_TT_Theme">Thème</sys:String>
+  <sys:String x:Key="Str_TT_Language">Langue</sys:String>
+  <sys:String x:Key="Str_Btn_Quit">Quitter</sys:String>
   <sys:String x:Key="Str_KS_RailSize">Taille des icônes du panneau latéral</sys:String>
   <sys:String x:Key="Str_Rail_Small">Petite</sys:String>
   <sys:String x:Key="Str_Rail_Medium">Moyenne</sys:String>

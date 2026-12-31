@@ -38,6 +38,7 @@ internal sealed class CheckTab : INotifyPropertyChanged
     public string Title => title();
     public string Icon => icon();
     public string CloseName => LocalizedText.Get("Str_Content_Close") + ": " + Title;
+    public string CloseHint => MainWindow.TabCloseHint;
 
     private bool isRunning;
     public bool IsRunning
@@ -54,6 +55,7 @@ internal sealed class CheckTab : INotifyPropertyChanged
         Raise(nameof(Title));
         Raise(nameof(Icon));
         Raise(nameof(CloseName));
+        Raise(nameof(CloseHint));
     }
 
     private void Raise(string name) => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));

@@ -90,6 +90,13 @@
   <sys:String x:Key="Str_Shortcuts_ToggleActivity">Etkinlik günlüğünü aç/kapat</sys:String>
   <sys:String x:Key="Str_Shortcuts_OpenEvidence">Günlük dosyalarını aç</sys:String>
   <sys:String x:Key="Str_KS_About">KillerBench hakkında</sys:String>
+  <sys:String x:Key="Str_KS_NextTab">Sonraki sekme</sys:String>
+  <sys:String x:Key="Str_KS_PrevTab">Önceki sekme</sys:String>
+  <sys:String x:Key="Str_KS_CloseTab">Sekmeyi kapat</sys:String>
+  <sys:String x:Key="Str_KS_ReleaseNotes">Sürüm notları</sys:String>
+  <sys:String x:Key="Str_TT_Theme">Tema</sys:String>
+  <sys:String x:Key="Str_TT_Language">Dil</sys:String>
+  <sys:String x:Key="Str_Btn_Quit">Çık</sys:String>
   <sys:String x:Key="Str_KS_RailSize">Kenar çubuğu simgelerinin boyutu</sys:String>
   <sys:String x:Key="Str_Rail_Small">Küçük</sys:String>
   <sys:String x:Key="Str_Rail_Medium">Orta</sys:String>

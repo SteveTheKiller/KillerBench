@@ -90,6 +90,13 @@
   <sys:String x:Key="Str_Shortcuts_ToggleActivity">Přepnout protokol činnosti</sys:String>
   <sys:String x:Key="Str_Shortcuts_OpenEvidence">Otevřít soubory protokolů</sys:String>
   <sys:String x:Key="Str_KS_About">O KillerBench</sys:String>
+  <sys:String x:Key="Str_KS_NextTab">Další karta</sys:String>
+  <sys:String x:Key="Str_KS_PrevTab">Předchozí karta</sys:String>
+  <sys:String x:Key="Str_KS_CloseTab">Zavřít kartu</sys:String>
+  <sys:String x:Key="Str_KS_ReleaseNotes">Poznámky k vydání</sys:String>
+  <sys:String x:Key="Str_TT_Theme">Vzhled</sys:String>
+  <sys:String x:Key="Str_TT_Language">Jazyk</sys:String>
+  <sys:String x:Key="Str_Btn_Quit">Ukončit</sys:String>
   <sys:String x:Key="Str_KS_RailSize">Velikost ikon postranního panelu</sys:String>
   <sys:String x:Key="Str_Rail_Small">Malé</sys:String>
   <sys:String x:Key="Str_Rail_Medium">Střední</sys:String>

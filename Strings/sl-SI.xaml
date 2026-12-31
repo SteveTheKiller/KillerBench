@@ -66,6 +66,13 @@
   <sys:String x:Key="Str_Shortcuts_OpenEvidence">Odpri dnevniške datoteke</sys:String>
   <sys:String x:Key="Str_KS_ThisList">Bližnjice na tipkovnici</sys:String>
   <sys:String x:Key="Str_KS_About">O aplikaciji KillerBench</sys:String>
+  <sys:String x:Key="Str_KS_NextTab">Naslednji zavihek</sys:String>
+  <sys:String x:Key="Str_KS_PrevTab">Prejšnji zavihek</sys:String>
+  <sys:String x:Key="Str_KS_CloseTab">Zapri zavihek</sys:String>
+  <sys:String x:Key="Str_KS_ReleaseNotes">Opombe ob izdaji</sys:String>
+  <sys:String x:Key="Str_TT_Theme">Tema</sys:String>
+  <sys:String x:Key="Str_TT_Language">Jezik</sys:String>
+  <sys:String x:Key="Str_Btn_Quit">Izhod</sys:String>
   <sys:String x:Key="Str_KS_RailSize">Velikost ikon v stranski vrstici</sys:String>
   <sys:String x:Key="Str_Rail_Small">Majhne</sys:String>
   <sys:String x:Key="Str_Rail_Medium">Srednje</sys:String>

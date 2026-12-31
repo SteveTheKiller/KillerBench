@@ -92,6 +92,13 @@
   <sys:String x:Key="Str_Shortcuts_OpenEvidence">ログ ファイルを開く</sys:String>
   <sys:String x:Key="Str_KS_ThisList">キーボードショートカット</sys:String>
   <sys:String x:Key="Str_KS_About">KillerBenchについて</sys:String>
+  <sys:String x:Key="Str_KS_NextTab">次のタブ</sys:String>
+  <sys:String x:Key="Str_KS_PrevTab">前のタブ</sys:String>
+  <sys:String x:Key="Str_KS_CloseTab">タブを閉じる</sys:String>
+  <sys:String x:Key="Str_KS_ReleaseNotes">リリースノート</sys:String>
+  <sys:String x:Key="Str_TT_Theme">テーマ</sys:String>
+  <sys:String x:Key="Str_TT_Language">言語</sys:String>
+  <sys:String x:Key="Str_Btn_Quit">終了</sys:String>
   <sys:String x:Key="Str_KS_RailSize">サイドバーのアイコンのサイズ</sys:String>
   <sys:String x:Key="Str_Rail_Small">小</sys:String>
   <sys:String x:Key="Str_Rail_Medium">中</sys:String>

@@ -15,6 +15,10 @@ public partial class MainWindow
         new("Ctrl+1", "Str_Workspace_Overview", KsCat.Nav, "D1"),
         new("Ctrl+2", "Str_Workspace_Tools", KsCat.Nav, "D2"),
         new("Ctrl+3", "Str_Workspace_History", KsCat.Nav, "D3"),
+        // Shell/CheckTabRow.cs answers the three for the tabs.
+        new("Ctrl+Tab", "Str_KS_NextTab", KsCat.Nav, "Tab"),
+        new("Ctrl+Shift+Tab", "Str_KS_PrevTab", KsCat.Nav, "Tab"),
+        new("Ctrl+W", "Str_KS_CloseTab", KsCat.Nav, "W"),
         new("Ctrl+Shift+1", "Str_Toolbar_SmallIcons", KsCat.View, "D1"),
         new("Ctrl+Shift+3", "Str_Toolbar_TextNone", KsCat.View, "D3"),
         new("Ctrl+Shift+4", "Str_Toolbar_TextBeside", KsCat.View, "D4"),
@@ -35,15 +39,26 @@ public partial class MainWindow
     ];
 
     // KillerBench's toolbar has four of the six looks, so it keeps its own Ctrl+Shift rows above
-    // rather than the family 1-6 row, and it has no F9 sidebar toggle or Quit chord. Shell/Rail.cs answers the rail's sizes.
-    private static partial FamilyKeys FamilyKeysInApp() => FamilyKeys.RailSize;
+    // rather than the family 1-6 row, and its sidebar has one place and no F9. Shell/Rail.cs answers the rail's sizes.
+    private static partial FamilyKeys FamilyKeysInApp() =>
+        FamilyKeys.RailSize | FamilyKeys.ThemeMenu | FamilyKeys.LanguageMenu | FamilyKeys.ReleaseNotes | FamilyKeys.Quit;
+
+    partial void ThemeMenuKey() => OnThemes(ThemeButton, new RoutedEventArgs());
+    partial void LanguageMenuKey() => OnLanguages(LangButton, new RoutedEventArgs());
+    partial void ReleaseNotesKey() => OpenReleaseNotes(this);
+
+    /// <summary>Opens this version's page in the browser. A check puts something else here.</summary>
+    internal static Action<MainWindow> OpenReleaseNotes { get; set; } = window => window._about.OpenReleaseNotes();
 
     private static string ShortcutKeys(string labelKey) =>
         KsAll.FirstOrDefault(binding => binding.LabelKey == labelKey).Keys ?? "";
 
-    // These two have no command of their own that writes their hint, so it is written again when the language changes.
+    // These have no command of their own that writes their hint, so it is written again when the language changes.
     private void LabelRailButtons()
     {
+        ThemeButton.ToolTip = KillerFamily.Layout.ShortcutHints.WithHint(Resource("Str_ToolTip_Choose_app_theme"), ShortcutKeys("Str_TT_Theme"));
+        LangButton.ToolTip = KillerFamily.Layout.ShortcutHints.WithHint(Resource("Str_ToolTip_Language"), ShortcutKeys("Str_TT_Language"));
+        AboutVersionBlock.ToolTip = KillerFamily.Layout.ShortcutHints.WithHint(Resource("Str_KS_ReleaseNotes"), ShortcutKeys("Str_KS_ReleaseNotes"));
         ShortcutButton.ToolTip = KillerFamily.Layout.ShortcutHints.WithHint(Resource("Str_KS_ThisList"), "F1");
         SettingsButton.ToolTip = KillerFamily.Layout.ShortcutHints.WithHint(Resource("Str_Settings_Title"), "Ctrl+,");
     }
@@ -51,6 +66,8 @@ public partial class MainWindow
     private void InitializeShortcuts()
     {
         LabelRailButtons();
+        // Like the X in the title bar: a repair that runs is finished first.
+        KillerFamily.Shell.QuitShortcut.Attach(this, Close);
         RoutedUICommand[] destinations = [WorkbenchCommands.Overview, WorkbenchCommands.Tools, WorkbenchCommands.History];
         for (int index = 0; index < destinations.Length; index++)
         {

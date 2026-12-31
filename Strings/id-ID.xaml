@@ -66,6 +66,13 @@
   <sys:String x:Key="Str_Shortcuts_OpenEvidence">Buka berkas log</sys:String>
   <sys:String x:Key="Str_KS_ThisList">Pintasan keyboard</sys:String>
   <sys:String x:Key="Str_KS_About">Tentang KillerBench</sys:String>
+  <sys:String x:Key="Str_KS_NextTab">Tab berikutnya</sys:String>
+  <sys:String x:Key="Str_KS_PrevTab">Tab sebelumnya</sys:String>
+  <sys:String x:Key="Str_KS_CloseTab">Tutup tab</sys:String>
+  <sys:String x:Key="Str_KS_ReleaseNotes">Catatan rilis</sys:String>
+  <sys:String x:Key="Str_TT_Theme">Tema</sys:String>
+  <sys:String x:Key="Str_TT_Language">Bahasa</sys:String>
+  <sys:String x:Key="Str_Btn_Quit">Keluar</sys:String>
   <sys:String x:Key="Str_KS_RailSize">Ukuran ikon bilah sisi</sys:String>
   <sys:String x:Key="Str_Rail_Small">Kecil</sys:String>
   <sys:String x:Key="Str_Rail_Medium">Sedang</sys:String>

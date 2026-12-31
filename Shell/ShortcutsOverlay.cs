@@ -23,8 +23,8 @@ using System.Windows.Shapes;
 //
 // FAMILY KEYS. Some shortcuts mean the same thing in every app that has the feature: the toolbar
 // look (Ctrl+Shift+1-6), hiding the toolbar (Alt+M), the size of the rail's icons (Alt+Shift+Plus,
-// Minus and 0), the sidebar (F9, and Ctrl+Alt+Shift+arrow to
-// put it on that side) and Quit (Ctrl+Q). An app names the ones it has in FamilyKeysInApp
+// Minus and 0), the sidebar (F9, and Alt+Shift+Left or Right to put it on that side), the theme menu
+// (Alt+Shift+K), the language menu (Alt+Shift+J), the release notes (Shift+F12) and Quit (Ctrl+Q). An app names the ones it has in FamilyKeysInApp
 // (Rows.cs); the kit then lists their rows and HandleFamilyKey answers their keys through the
 // optional hooks below, so no app picks its own chord for a shared feature. Ctrl+Q itself is
 // answered by QuitShortcut.Attach; the flag only lists it.
@@ -90,9 +90,13 @@ namespace KillerBench.Shell
         ToolbarLook = 1,     // Ctrl+Shift+1-6: icon size and text placement (Shell/ToolbarStyle.cs)
         ToolbarHide = 2,     // Alt+M
         SidebarToggle = 4,   // F9
-        SidebarSides = 8,    // Ctrl+Alt+Shift+arrow, the arrow pointing at the side
+        SidebarSides = 8,    // Alt+Shift+Left and Right
         Quit = 16,           // Ctrl+Q, answered by QuitShortcut.Attach
         RailSize = 32,       // Alt+Shift+Plus, Minus and 0 (Shell/RailSizes.cs)
+        ThemeMenu = 64,      // Alt+Shift+K
+        LanguageMenu = 128,  // Alt+Shift+J
+        ReleaseNotes = 256,  // Shift+F12, beside About's F12
+        SidebarAllSides = 512,   // Ctrl+Alt+Shift+arrow as well, for a sidebar that also goes to the top and the bottom
     }
 
     internal static class KsLayers
@@ -424,6 +428,9 @@ namespace KillerBench.Shell
         partial void PlaceSidebarKey(SidebarSide side);
         // The body is RailSizes.HandleKey(e), which marks the key as handled when it is one of its own.
         partial void RailSizeKey(KeyEventArgs e);
+        partial void ThemeMenuKey();      // opens what the theme button opens
+        partial void LanguageMenuKey();   // opens what the language button opens
+        partial void ReleaseNotesKey();   // _about.OpenReleaseNotes(), which needs no open About card
 
         /// <summary>The rows for the family shortcuts an app has, written the same in every app.</summary>
         private static IEnumerable<KsBinding> FamilyKeyRows(FamilyKeys keys)
@@ -433,11 +440,19 @@ namespace KillerBench.Shell
             if (keys.HasFlag(FamilyKeys.SidebarToggle))
                 yield return new("F9", "Str_KS_ToggleSidebar", KsCat.Nav, "F9");
             if (keys.HasFlag(FamilyKeys.SidebarSides))
-                yield return new($"Ctrl+Alt+Shift+{KsBoard.CapLeft} / {KsBoard.CapRight} / {KsBoard.CapUp} / {KsBoard.CapDown}", "Str_KS_SidebarSide",
+                yield return new($"Alt+Shift+{KsBoard.CapLeft} / {KsBoard.CapRight}", "Str_KS_SidebarSide", KsCat.Nav, "Left", "Right") { CapLabelKeys = ["Str_Sidebar_Left", "Str_Sidebar_Right"] };
+            if (keys.HasFlag(FamilyKeys.SidebarAllSides))
+                yield return new($"Ctrl+Alt+Shift+{KsBoard.CapLeft} / {KsBoard.CapRight} / {KsBoard.CapUp} / {KsBoard.CapDown}", "Str_KS_SidebarAllSides",
                     KsCat.Nav, "Left", "Right", "Up", "Down")
                     { CapLabelKeys = ["Str_Sidebar_Left", "Str_Sidebar_Right", "Str_Sidebar_Top", "Str_Sidebar_Bottom"] };
             if (keys.HasFlag(FamilyKeys.RailSize))
                 yield return new("Alt+Shift+Plus / Minus / 0", "Str_KS_RailSize", KsCat.View, "Equals", "Minus", "D0");
+            if (keys.HasFlag(FamilyKeys.ThemeMenu))
+                yield return new("Alt+Shift+K", "Str_TT_Theme", KsCat.View, "K");
+            if (keys.HasFlag(FamilyKeys.LanguageMenu))
+                yield return new("Alt+Shift+J", "Str_TT_Language", KsCat.View, "J");
+            if (keys.HasFlag(FamilyKeys.ReleaseNotes))
+                yield return new("Shift+F12", "Str_KS_ReleaseNotes", KsCat.Help, "F12");
             if (keys.HasFlag(FamilyKeys.ToolbarHide))
                 yield return new("Alt+M", "Str_Toolbar_Hide", KsCat.View, "M");
             if (keys.HasFlag(FamilyKeys.ToolbarLook))
@@ -477,7 +492,23 @@ namespace KillerBench.Shell
                 ToggleSidebarKey();
                 return e.Handled = true;
             }
-            if (keys.HasFlag(FamilyKeys.SidebarSides) && mods == (ModifierKeys.Control | ModifierKeys.Alt | ModifierKeys.Shift)
+            if (keys.HasFlag(FamilyKeys.ThemeMenu) && mods == (ModifierKeys.Alt | ModifierKeys.Shift) && key == Key.K)
+            {
+                if (!e.IsRepeat) ThemeMenuKey();
+                return e.Handled = true;
+            }
+            if (keys.HasFlag(FamilyKeys.LanguageMenu) && mods == (ModifierKeys.Alt | ModifierKeys.Shift) && key == Key.J)
+            {
+                if (!e.IsRepeat) LanguageMenuKey();
+                return e.Handled = true;
+            }
+            if (keys.HasFlag(FamilyKeys.ReleaseNotes) && mods == ModifierKeys.Shift && key == Key.F12)
+            {
+                if (!e.IsRepeat) ReleaseNotesKey();
+                return e.Handled = true;
+            }
+            if (keys.HasFlag(FamilyKeys.SidebarSides) && mods == (ModifierKeys.Alt | ModifierKeys.Shift) && key is Key.Left or Key.Right
+                || keys.HasFlag(FamilyKeys.SidebarAllSides) && mods == (ModifierKeys.Control | ModifierKeys.Alt | ModifierKeys.Shift)
                 && key is Key.Left or Key.Right or Key.Up or Key.Down)
             {
                 if (!e.IsRepeat)

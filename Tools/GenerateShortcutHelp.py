@@ -31,7 +31,7 @@ def bindings():
     result = []
     for block in blocks:
         for keys, label, category, caps in re.findall(r'new\("([^"]+)",\s*"([^"]+)",\s*KsCat\.(\w+)([^\n]*)\)', block):
-            layer = 'ctrlshift' if keys.startswith('Ctrl+Shift+') else 'altshift' if keys.startswith('Alt+Shift+') else 'ctrl' if keys.startswith('Ctrl+') else 'base'
+            layer = 'ctrlshift' if keys.startswith('Ctrl+Shift+') else 'altshift' if keys.startswith('Alt+Shift+') else 'ctrl' if keys.startswith('Ctrl+') else 'shift' if keys.startswith('Shift+') else 'base'
             # The overlay names WPF keys; the Help board names the = key's cap Plus.
             caps = ['Plus' if cap == 'Equals' else cap for cap in re.findall(r'"([^"]+)"', caps)]
             result.append((keys, label, category.lower(), layer, caps))

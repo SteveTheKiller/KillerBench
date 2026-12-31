@@ -89,6 +89,13 @@
   <sys:String x:Key="Str_Shortcuts_ToggleActivity">切換活動記錄</sys:String>
   <sys:String x:Key="Str_Shortcuts_OpenEvidence">開啟記錄檔</sys:String>
   <sys:String x:Key="Str_KS_About">關於 KillerBench</sys:String>
+  <sys:String x:Key="Str_KS_NextTab">下一個分頁</sys:String>
+  <sys:String x:Key="Str_KS_PrevTab">上一個分頁</sys:String>
+  <sys:String x:Key="Str_KS_CloseTab">關閉分頁</sys:String>
+  <sys:String x:Key="Str_KS_ReleaseNotes">版本資訊</sys:String>
+  <sys:String x:Key="Str_TT_Theme">主題</sys:String>
+  <sys:String x:Key="Str_TT_Language">語言</sys:String>
+  <sys:String x:Key="Str_Btn_Quit">結束</sys:String>
   <sys:String x:Key="Str_KS_RailSize">側邊欄圖示大小</sys:String>
   <sys:String x:Key="Str_Rail_Small">小</sys:String>
   <sys:String x:Key="Str_Rail_Medium">中</sys:String>

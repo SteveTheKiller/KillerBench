@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using KillerBench.Services;
 
 namespace KillerBench.Shell;
@@ -52,8 +53,26 @@ public partial class MainWindow
     private void OnCheckTabClose(object sender, RoutedEventArgs e)
     {
         e.Handled = true;
-        if (sender is not FrameworkElement { DataContext: CheckTab { IsArea: false } tab }) return;
-        Controls.TabGlide.Close(CheckTabs, tab, () => RemoveCheckTab(tab));
+        if (sender is FrameworkElement { DataContext: CheckTab { IsArea: false } tab }) CloseCheckTab(tab);
+    }
+
+    /// <summary>What the X on a tab says.</summary>
+    internal static string TabCloseHint => KillerFamily.Layout.ShortcutHints.WithHint(Controls.LocalizedText.Get("Str_KS_CloseTab"), ShortcutKeys("Str_KS_CloseTab"));
+
+    private void CloseCheckTab(CheckTab tab) => Controls.TabGlide.Close(CheckTabs, tab, () => RemoveCheckTab(tab));
+
+    /// <summary>Ctrl+Tab and Ctrl+Shift+Tab open the next and the previous tab, around the ends of the row, and Ctrl+W closes the open one, all as in
+    /// the family's other apps. They are taken where they can't do anything too, so that none of them moves the focus or types into a box.</summary>
+    private bool HandleTabKey(Key key, ModifierKeys held)
+    {
+        bool close = key == Key.W && held == ModifierKeys.Control, back = held == (ModifierKeys.Control | ModifierKeys.Shift);
+        if (!close && !(key == Key.Tab && (back || held == ModifierKeys.Control))) return false;
+        bool covered = ShortcutsOverlay.Visibility == Visibility.Visible || AboutOverlay.Visibility == Visibility.Visible;
+        // A run locks the tabs, and they are only to be seen on their own page.
+        if (covered || !OnToolsPage || !CheckTabs.IsEnabled || CheckTabs.SelectedItem is not CheckTab open) return true;
+        if (!close) CheckTabs.SelectedItem = checkTabs[(checkTabs.IndexOf(open) + (back ? checkTabs.Count - 1 : 1)) % checkTabs.Count];
+        else if (!open.IsArea) CloseCheckTab(open);
+        return true;
     }
 
     // The tab has faded out by now, and meanwhile others may have opened or closed. A check that started meanwhile locks the tabs, so this one stays and comes back.

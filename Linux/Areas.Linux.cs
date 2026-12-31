@@ -81,6 +81,7 @@ public sealed class CheckTab : INotifyPropertyChanged
     internal string EnglishTitle => title();
     public string Icon => icon();
     public string CloseName => LocalizedText.Get("Str_Content_Close") + ": " + Title;
+    public string CloseHint => MainWindow.TabCloseHint;
     /// <summary>The tab was showing its report when it was left, so coming back shows the report again.</summary>
     internal bool ShowingReport { get; set; }
 
@@ -95,6 +96,7 @@ public sealed class CheckTab : INotifyPropertyChanged
         Raise(nameof(Title));
         Raise(nameof(Icon));
         Raise(nameof(CloseName));
+        Raise(nameof(CloseHint));
     }
 
     private void Raise(string name) => PropertyChanged?.Invoke(this, new(name));

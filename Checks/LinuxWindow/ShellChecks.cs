@@ -321,6 +321,29 @@ internal static class ShellChecks
 
         void Page(Key key, int page) { pages.SelectedIndex = (page + 1) % 3; real.Settle(); real.Press(key, Ctrl); Same(page, pages.SelectedIndex, "the page after Ctrl+" + (page + 1)); }
         void Label(Key key, string kind) { real.Press(key, Ctrl | Shift); Same(kind, Preferences.Get("ToolbarLabels"), "the sidebar's look after " + key); }
+        // The area's tab and two checks, with this one open.
+        var tabs = real.Named<ListBox>("CheckTabs");
+        void Tabs(int open)
+        {
+            System.Reflection.MethodInfo Own(string name) => typeof(KillerBench.Shell.MainWindow).GetMethod(name, System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic) ?? throw new Exception("The window has no " + name + ".");
+            var check = Own("OpenCheck");
+            // Earlier checks leave tabs open.
+            foreach (var tab in tabs.Items.OfType<object>().Skip(1).ToArray()) { Own("RemoveCheckTab").Invoke(window, [tab]); real.Settle(); }
+            foreach (var tool in real.Named<ListBox>("CategoryList").Items.OfType<ToolCategory>().SelectMany(area => area.Tools).Take(2)) { check.Invoke(window, [tool]); real.Settle(); }
+            Same(3, tabs.ItemCount, "the open tabs");
+            pages.SelectedIndex = 1; real.Settle();
+            tabs.SelectedIndex = open; real.Settle();
+            True(tabs.IsVisible, "the tabs are to be seen");
+        }
+        async Task Menu(Key key, int rows, string what)
+        {
+            int Rows() => RealWindow.Shown<RadioButton>().Count(row => row.FindAncestorOfType<ContextMenu>() is not null);
+            real.Press(key, Alt | Shift);
+            await real.Until(() => Rows() > 0, "the menu with the " + what);
+            Same(rows, Rows(), what);
+            Press(RealWindow.Shown<ContextMenu>().Select(menu => TopLevel.GetTopLevel(menu)).First() ?? window, Key.Escape);
+            await real.Until(() => !RealWindow.Shown<ContextMenu>().Any(), "the menu to go away");
+        }
         Dictionary<string, Func<Task>> keys = new()
         {
             ["F1"] = async () => { real.Press(Key.F1); await real.Until(() => !Named(real, "ShortcutsOverlay").IsVisible, "F1 to put the list away"); real.Press(Key.F1); await real.Until(() => Named(real, "ShortcutsOverlay").IsVisible, "F1 to show the list"); },
@@ -330,6 +353,39 @@ internal static class ShellChecks
             ["Ctrl+1"] = () => { Page(Key.D1, 0); return Task.CompletedTask; },
             ["Ctrl+2"] = () => { Page(Key.D2, 1); return Task.CompletedTask; },
             ["Ctrl+3"] = () => { Page(Key.D3, 2); return Task.CompletedTask; },
+            ["Ctrl+Tab"] = () => { Tabs(1); real.Press(Key.Tab, Ctrl); Same(2, tabs.SelectedIndex, "the tab after Ctrl+Tab"); real.Press(Key.Tab, Ctrl); Same(0, tabs.SelectedIndex, "the tab after the last one"); return Task.CompletedTask; },
+            ["Ctrl+Shift+Tab"] = () => { Tabs(1); real.Press(Key.Tab, Ctrl | Shift); Same(0, tabs.SelectedIndex, "the tab after Ctrl+Shift+Tab"); real.Press(Key.Tab, Ctrl | Shift); Same(2, tabs.SelectedIndex, "the tab before the first one"); return Task.CompletedTask; },
+            ["Ctrl+W"] = async () =>
+            {
+                Tabs(2);
+                foreach (int left in new[] { 2, 1 }) { real.Press(Key.W, Ctrl); await real.Until(() => tabs.ItemCount == left, "Ctrl+W to close a tab"); Same(left - 1, tabs.SelectedIndex, "the open tab"); }
+                real.Press(Key.W, Ctrl); await Task.Delay(400); real.Settle();
+                True(tabs.ItemCount == 1 && window.IsVisible, "Ctrl+W leaves the area's own tab and the window");
+            },
+            ["Alt+Shift+K"] = () => Menu(Key.K, 14, "themes"),
+            ["Alt+Shift+J"] = () => Menu(Key.J, 30, "languages"),
+            ["Shift+F12"] = () =>
+            {
+                // A stand-in, because the real one opens the browser.
+                int opened = 0;
+                var real12 = KillerBench.Shell.MainWindow.OpenReleaseNotes;
+                KillerBench.Shell.MainWindow.OpenReleaseNotes = _ => opened++;
+                try { real.Press(Key.F12, Shift); } finally { KillerBench.Shell.MainWindow.OpenReleaseNotes = real12; }
+                Same(1, opened, "the release notes after Shift+F12");
+                True(!Named(real, "AboutOverlay").IsVisible, "Shift+F12 doesn't open About");
+                return Task.CompletedTask;
+            },
+            ["Ctrl+Q"] = () =>
+            {
+                // It asks the window to close, which can say no, as it does while a repair runs.
+                int asked = 0;
+                void Stay(object? sender, WindowClosingEventArgs e) { asked++; e.Cancel = true; }
+                window.Closing += Stay;
+                try { real.Press(Key.Q, Ctrl); } finally { window.Closing -= Stay; }
+                Same(1, asked, "how often Ctrl+Q closes the window");
+                True(window.IsVisible, "the window stays when it says no");
+                return Task.CompletedTask;
+            },
             ["Ctrl+Shift+3"] = () => { Label(Key.D3, "None"); return Task.CompletedTask; },
             ["Ctrl+Shift+6"] = () => { Label(Key.D6, "Only"); return Task.CompletedTask; },
             ["Ctrl+Shift+4"] = () => { Label(Key.D4, "Beside"); return Task.CompletedTask; },

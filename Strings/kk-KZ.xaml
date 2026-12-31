@@ -67,6 +67,15 @@
   <sys:String x:Key="Str_Shortcuts_OpenEvidence">Журнал файлдарын ашу</sys:String>
   <sys:String x:Key="Str_KS_ThisList">Пернетақта тіркесімдері</sys:String>
   <sys:String x:Key="Str_KS_About">KillerBench туралы</sys:String>
+  <sys:String x:Key="Str_KS_NextTab">Келесі қойынды</sys:String>
+  <sys:String x:Key="Str_KS_PrevTab">Алдыңғы қойынды</sys:String>
+  <sys:String x:Key="Str_KS_CloseTab">Қойындыны жабу</sys:String>
+  <sys:String x:Key="Str_KS_CloseTab_Key">Жабу</sys:String>
+  <sys:String x:Key="Str_KS_ReleaseNotes">Шығарылым ескертпелері</sys:String>
+  <sys:String x:Key="Str_KS_ReleaseNotes_Key">Не жаңа</sys:String>
+  <sys:String x:Key="Str_TT_Theme">Тақырып</sys:String>
+  <sys:String x:Key="Str_TT_Language">Тіл</sys:String>
+  <sys:String x:Key="Str_Btn_Quit">Шығу</sys:String>
   <sys:String x:Key="Str_KS_RailSize">Бүйірлік панель белгішелерінің өлшемі</sys:String>
   <sys:String x:Key="Str_Rail_Small">Кіші</sys:String>
   <sys:String x:Key="Str_Rail_Medium">Орташа</sys:String>

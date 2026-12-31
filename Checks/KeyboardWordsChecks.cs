@@ -33,6 +33,11 @@ internal static class KeyboardWordsChecks
                     {
                         Click(Layers(window)[layer]);
                         Pump(50);
+                        if (dpi == 1 && locale is Locale.EnUS or Locale.De && Environment.GetEnvironmentVariable("TITLE_TABS_OUT") is { Length: > 0 } folder)
+                        {
+                            Pump(400);
+                            TitleTabsChecks.Save(window, System.IO.Path.Combine(folder, $"map-{locale}-{layer}-{dpi * 100:0}.png"));
+                        }
                         foreach (var key in Find<PaperKey>(Named<StackPanel>(window, "KsMapRows")).Where(key => key.Focusable))
                         {
                             marked++;

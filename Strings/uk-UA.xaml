@@ -66,6 +66,13 @@
   <sys:String x:Key="Str_Shortcuts_OpenEvidence">Відкрити файли журналів</sys:String>
   <sys:String x:Key="Str_KS_ThisList">Сполучення клавіш</sys:String>
   <sys:String x:Key="Str_KS_About">Про KillerBench</sys:String>
+  <sys:String x:Key="Str_KS_NextTab">Наступна вкладка</sys:String>
+  <sys:String x:Key="Str_KS_PrevTab">Попередня вкладка</sys:String>
+  <sys:String x:Key="Str_KS_CloseTab">Закрити вкладку</sys:String>
+  <sys:String x:Key="Str_KS_ReleaseNotes">Примітки до випуску</sys:String>
+  <sys:String x:Key="Str_TT_Theme">Тема</sys:String>
+  <sys:String x:Key="Str_TT_Language">Мова</sys:String>
+  <sys:String x:Key="Str_Btn_Quit">Вийти</sys:String>
   <sys:String x:Key="Str_KS_RailSize">Розмір піктограм бічної панелі</sys:String>
   <sys:String x:Key="Str_Rail_Small">Малі</sys:String>
   <sys:String x:Key="Str_Rail_Medium">Середні</sys:String>

@@ -66,6 +66,14 @@
   <sys:String x:Key="Str_Shortcuts_OpenEvidence">Logbestanden openen</sys:String>
   <sys:String x:Key="Str_KS_ThisList">Sneltoetsen</sys:String>
   <sys:String x:Key="Str_KS_About">Over KillerBench</sys:String>
+  <sys:String x:Key="Str_KS_NextTab">Volgend tabblad</sys:String>
+  <sys:String x:Key="Str_KS_PrevTab">Vorig tabblad</sys:String>
+  <sys:String x:Key="Str_KS_CloseTab">Tabblad sluiten</sys:String>
+  <sys:String x:Key="Str_KS_ReleaseNotes">Releaseopmerkingen</sys:String>
+  <sys:String x:Key="Str_KS_ReleaseNotes_Key">Wat is er nieuw</sys:String>
+  <sys:String x:Key="Str_TT_Theme">Thema</sys:String>
+  <sys:String x:Key="Str_TT_Language">Taal</sys:String>
+  <sys:String x:Key="Str_Btn_Quit">Afsluiten</sys:String>
   <sys:String x:Key="Str_KS_RailSize">Grootte van de pictogrammen in de zijbalk</sys:String>
   <sys:String x:Key="Str_Rail_Small">Klein</sys:String>
   <sys:String x:Key="Str_Rail_Medium">Middelgroot</sys:String>

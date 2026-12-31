@@ -205,7 +205,7 @@
                 </icons:TabSurfaceBorder>
                 <DockPanel Margin="10,0,6,1" VerticalAlignment="Center">
                   <Button x:Name="CheckTabClose" DockPanel.Dock="Right" Style="{StaticResource CheckTabCloseButton}" Click="OnCheckTabClose"
-                          ToolTip="{DynamicResource Str_Content_Close}" AutomationProperties.Name="{Binding CloseName}"/>
+                          ToolTip="{Binding CloseHint}" AutomationProperties.Name="{Binding CloseName}"/>
                   <!-- The area's Killer icon. What is inside shows in 98SE only. -->
                   <kfc:CutIcon x:Name="TabPicture" DockPanel.Dock="Left" Size="20" Icon="{Binding Icon, Converter={x:Static icons:AreaPicture.Instance}, ConverterParameter=name}" Margin="{DynamicResource TabIconMargin}" VerticalAlignment="Center" IsHitTestVisible="False" TextElement.Foreground="{TemplateBinding Foreground}">
                     <Grid>

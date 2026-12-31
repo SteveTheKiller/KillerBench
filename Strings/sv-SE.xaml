@@ -66,6 +66,14 @@
   <sys:String x:Key="Str_Shortcuts_OpenEvidence">Öppna loggfiler</sys:String>
   <sys:String x:Key="Str_KS_ThisList">Kortkommandon</sys:String>
   <sys:String x:Key="Str_KS_About">Om KillerBench</sys:String>
+  <sys:String x:Key="Str_KS_NextTab">Nästa flik</sys:String>
+  <sys:String x:Key="Str_KS_PrevTab">Föregående flik</sys:String>
+  <sys:String x:Key="Str_KS_CloseTab">Stäng fliken</sys:String>
+  <sys:String x:Key="Str_KS_ReleaseNotes">Versionsinformation</sys:String>
+  <sys:String x:Key="Str_KS_ReleaseNotes_Key">Nyheter</sys:String>
+  <sys:String x:Key="Str_TT_Theme">Tema</sys:String>
+  <sys:String x:Key="Str_TT_Language">Språk</sys:String>
+  <sys:String x:Key="Str_Btn_Quit">Avsluta</sys:String>
   <sys:String x:Key="Str_KS_RailSize">Storlek på ikonerna i sidofältet</sys:String>
   <sys:String x:Key="Str_Rail_Small">Små</sys:String>
   <sys:String x:Key="Str_Rail_Medium">Medelstora</sys:String>
