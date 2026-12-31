@@ -91,10 +91,36 @@ internal static class SystemRestoreCreationChecks
         Require(failed.Outcome == SystemRestoreCreationOutcome.Failed &&
             File.Exists(Path.Combine(failedFolder, "system-restore-create.pending.json")),
             "Failed creation retains the no-repeat guard");
-        int failedCreates = failedHost.Creates;
+        string failedPending = Path.Combine(failedFolder, "system-restore-create.pending.json");
+        failedHost.After = Inventory(false);
+        var unreadable = await SystemRestoreCreation.ReconcileAsync(failedFolder, failedHost);
+        Require(unreadable.Outcome == SystemRestoreCreationOutcome.Uncertain && File.Exists(failedPending),
+            "A failed request stays guarded while the restore points can't all be read");
+        failedHost.After = Inventory(true);
         var failedRecovery = await SystemRestoreCreation.ReconcileAsync(failedFolder, failedHost);
-        Require(failedRecovery.Outcome == SystemRestoreCreationOutcome.Uncertain && failedHost.Creates == failedCreates,
-            "An incomplete pending command is never repeated during reconciliation");
+        Require(failedRecovery.Outcome == SystemRestoreCreationOutcome.Failed && failedHost.Creates == 1 &&
+            !File.Exists(failedPending) && File.Exists(failedRecovery.JournalPath + ".prepared.json"),
+            "A request that Windows ended with an error and that left no restore point is closed without repeating it");
+        var again = await SystemRestoreCreation.RunAsync(request, true, failedFolder, new Host());
+        Require(again.Outcome == SystemRestoreCreationOutcome.Verified, "A restore point can be created after a failed request");
+
+        // The command may still be running in these cases, so only the new restore point itself closes the record.
+        foreach (var (name, open) in new[]
+        {
+            (Name: "timeout", Host: new Host { Command = new(-1, "", "time limit", false) { TimedOut = true }, After = Inventory(true) }),
+            (Name: "truncated", Host: new Host { Command = new(1, "", "provider failure", true), After = Inventory(true) }),
+            (Name: "stopped", Host: new Host { CreateError = new OperationCanceledException("stopped"), After = Inventory(true) })
+        })
+        {
+            string folder = Path.Combine(scratch, "restore-create-" + name), openPending = Path.Combine(folder, "system-restore-create.pending.json");
+            await SystemRestoreCreation.RunAsync(request, true, folder, open);
+            var held = await SystemRestoreCreation.ReconcileAsync(folder, open);
+            Require(held.Outcome == SystemRestoreCreationOutcome.Uncertain && File.Exists(openPending), $"A {name} request stays guarded without its restore point");
+            open.After = Inventory(true, NewPoint(request));
+            var found = await SystemRestoreCreation.ReconcileAsync(folder, open);
+            Require(found.Outcome == SystemRestoreCreationOutcome.Verified && open.Creates == 1 && !File.Exists(openPending),
+                $"A {name} request is closed when its restore point is there");
+        }
 
         string uncertainFolder = Path.Combine(scratch, "restore-create-uncertain");
         var uncertainHost = new Host { After = Inventory(true) };
@@ -164,6 +190,7 @@ internal static class SystemRestoreCreationChecks
             });
         }
         public Task<ToolResult> CreateAsync(SystemRestoreCreationRequest request, IProgress<string>? progress, CancellationToken token)
-        { Creates++; return Task.FromResult(Command); }
+        { Creates++; return CreateError is null ? Task.FromResult(Command) : Task.FromException<ToolResult>(CreateError); }
+        public Exception? CreateError;
     }
 }

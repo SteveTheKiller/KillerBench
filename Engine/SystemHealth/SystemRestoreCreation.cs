@@ -224,15 +224,28 @@ public static class SystemRestoreCreation
                 "The interrupted restore-point record could not be verified for this computer. It was retained and the request was not repeated.",
                 JournalPath: pendingPath);
         }
-        if (pending.Schema != 1 || pending.Command is null || !Complete(pending.Command))
-            return new(pending.Request, SystemRestoreCreationOutcome.Uncertain,
-                "The pending record does not prove that Windows accepted the request. It was not repeated.",
-                pending.Before, pending.Command, JournalPath: pendingPath);
         string journalPath = Path.Combine(root, "system-restore-create-recovered-" + Guid.NewGuid().ToString("N") + ".json");
         var result = await VerifyAsync(pending.Request, pending.StartedUtc, pending.Before, pending.Command,
             journalPath, host, progress, token).ConfigureAwait(false);
+        if (result.Outcome != SystemRestoreCreationOutcome.Verified && (pending.Command is null || !Complete(pending.Command)))
+        {
+            // An error from the command itself means that it isn't running anymore. A stopped or timed-out one may
+            // still be at work in Windows, so its record stays until the restore point is there.
+            if (pending.Command is not { TimedOut: false, Truncated: false } ended || ended.ExitCode == 0 ||
+                result.After is not { Complete: true } after || Matching(pending.Request, pending.StartedUtc, pending.Before, after).Length > 0)
+                return result with
+                {
+                    Detail = "The pending record does not prove that Windows accepted the request. It was not repeated.",
+                    JournalPath = pendingPath
+                };
+            result = result with
+            {
+                Outcome = SystemRestoreCreationOutcome.Failed,
+                Detail = "Windows ended the request with an error, and no restore point came of it. The record was closed without repeating the request, so a new restore point can be requested."
+            };
+        }
         await JournalPersistence.WriteAsync(journalPath, JsonSerializer.Serialize(result, Capture.JsonOptions), token: CancellationToken.None).ConfigureAwait(false);
-        if (result.Outcome == SystemRestoreCreationOutcome.Verified)
+        if (result.Outcome is SystemRestoreCreationOutcome.Verified or SystemRestoreCreationOutcome.Failed)
             File.Move(pendingPath, journalPath + ".prepared.json");
         return result;
     }
@@ -276,7 +289,7 @@ public static class SystemRestoreCreation
     };
 
     private static async Task<SystemRestoreCreationResult> VerifyAsync(SystemRestoreCreationRequest request,
-        DateTimeOffset startedUtc, SystemRestoreInventory before, ToolResult command, string journalPath,
+        DateTimeOffset startedUtc, SystemRestoreInventory before, ToolResult? command, string journalPath,
         ISystemRestoreCreationHost host, IProgress<string>? progress, CancellationToken token)
     {
         Report(progress, "Verifying the new restore point.");
@@ -288,16 +301,21 @@ public static class SystemRestoreCreation
                 "Windows accepted the request, but verification was unavailable: " + error.Message,
                 before, command, JournalPath: journalPath);
         }
-        var previous = before.Points.Select(point => point.Sequence).ToHashSet();
-        var matches = after.Complete ? after.Points.Where(point => !previous.Contains(point.Sequence) &&
-            point.Description == request.Description && point.Type == ReasonCode(request.Reason) &&
-            point.CreatedUtc >= startedUtc.AddMinutes(-2)).ToArray() : [];
-        bool verified = matches.Length == 1;
+        bool verified = Matching(request, startedUtc, before, after).Length == 1;
         return new(request, verified ? SystemRestoreCreationOutcome.Verified : SystemRestoreCreationOutcome.Uncertain,
             verified
                 ? "Windows reported one new restore point with the requested description and reason. This verifies the inventory entry, not that a future restore will succeed."
                 : "Windows accepted the request, but a single new exact restore-point entry was not verified. It was not requested again.",
             before, command, after, journalPath);
+    }
+
+    private static SystemRestorePoint[] Matching(SystemRestoreCreationRequest request, DateTimeOffset startedUtc,
+        SystemRestoreInventory before, SystemRestoreInventory after)
+    {
+        var previous = before.Points.Select(point => point.Sequence).ToHashSet();
+        return after.Complete ? after.Points.Where(point => !previous.Contains(point.Sequence) &&
+            point.Description == request.Description && point.Type == ReasonCode(request.Reason) &&
+            point.CreatedUtc >= startedUtc.AddMinutes(-2)).ToArray() : [];
     }
 
     private static bool Complete(ToolResult result) => result.ExitCode == 0 && !result.TimedOut && !result.Truncated && string.IsNullOrWhiteSpace(result.Error);

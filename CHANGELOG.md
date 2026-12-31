@@ -7,6 +7,7 @@
 ### Fixed
 
 - On Windows, KillerBench opens even when the graphics driver hangs as it starts.
+- On Windows, a restore point that failed no longer blocks every later one, and a computer can be renamed more than once.
 - Reliability history and the check of Windows Installer's cached packages work, and the checks of service triggers and of how services start finish.
 - The audio check works without default speakers or a default microphone, and says which one is missing.
 - The Windows Update history can be read in the Americas and other time zones behind UTC, and its times are right everywhere.
