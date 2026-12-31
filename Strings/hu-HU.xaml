@@ -71,7 +71,8 @@
   <sys:String x:Key="Str_Rail_Small">Kicsi</sys:String>
   <sys:String x:Key="Str_Rail_Medium">Közepes</sys:String>
   <sys:String x:Key="Str_Rail_Large">Nagy</sys:String>
-  <sys:String x:Key="Str_KS_ThisList_Key">Parancsikonok</sys:String>
+  <sys:String x:Key="Str_KS_ThisList_Key">Billentyűk</sys:String>
+  <sys:String x:Key="Str_Theme_FilmGrain_Key">Szemcse</sys:String>
   <sys:String x:Key="Str_KS_About_Key">Névjegy</sys:String>
   <sys:String x:Key="Str_KS_Close_Key">Bezárás</sys:String>
   <sys:String x:Key="Str_KS_RailSize_Key">Ikonok mérete</sys:String>
@@ -80,9 +81,9 @@
   <sys:String x:Key="Str_Search_All_Key">Keresés</sys:String>
   <sys:String x:Key="Str_Settings_Title_Key">Beállítások</sys:String>
   <sys:String x:Key="Str_Shortcuts_ToggleSources_Key">Kimenet</sys:String>
-  <sys:String x:Key="Str_Shortcuts_ToggleActivity_Key">Tevékenység</sys:String>
+  <sys:String x:Key="Str_Shortcuts_ToggleActivity_Key">Napló</sys:String>
   <sys:String x:Key="Str_Shortcuts_OpenEvidence_Key">Naplók megnyitása</sys:String>
-  <sys:String x:Key="Str_ExportActivityHint_Key">Tevékenység exportálása</sys:String>
+  <sys:String x:Key="Str_ExportActivityHint_Key">Napló exportálása</sys:String>
   <sys:String x:Key="Str_Toolbar_TextBeside_Key">Szöveg mellette</sys:String>
   <sys:String x:Key="Str_Toolbar_SmallIcons_Key">Kis ikonok</sys:String>
   <sys:String x:Key="Str_ExportReport_Key">Jelentés exportálása</sys:String>

@@ -77,7 +77,8 @@
   <sys:String x:Key="Str_Shortcuts_AppZoom_Key">Tamanho do app</sys:String>
   <sys:String x:Key="Str_AutomationProperties_Name_Filter_evidence_Key">Filtrar</sys:String>
   <sys:String x:Key="Str_Search_All_Key">Pesquisar</sys:String>
-  <sys:String x:Key="Str_Settings_Title_Key">Configurações</sys:String>
+  <sys:String x:Key="Str_Settings_Title_Key">Ajustes</sys:String>
+  <sys:String x:Key="Str_Workspace_Tools_Key">Utilitários</sys:String>
   <sys:String x:Key="Str_Shortcuts_ToggleSources_Key">Resultados</sys:String>
   <sys:String x:Key="Str_Shortcuts_ToggleActivity_Key">Atividade</sys:String>
   <sys:String x:Key="Str_Shortcuts_OpenEvidence_Key">Abrir logs</sys:String>

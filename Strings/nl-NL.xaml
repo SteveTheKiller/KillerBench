@@ -78,6 +78,8 @@
   <sys:String x:Key="Str_AutomationProperties_Name_Filter_evidence_Key">Filteren</sys:String>
   <sys:String x:Key="Str_Search_All_Key">Zoeken</sys:String>
   <sys:String x:Key="Str_Settings_Title_Key">Instellingen</sys:String>
+  <sys:String x:Key="Str_Workspace_Tools_Key">Tools</sys:String>
+  <sys:String x:Key="Str_Workspace_History_Key">Historie</sys:String>
   <sys:String x:Key="Str_Shortcuts_ToggleSources_Key">Uitvoer</sys:String>
   <sys:String x:Key="Str_Shortcuts_ToggleActivity_Key">Activiteit</sys:String>
   <sys:String x:Key="Str_Shortcuts_OpenEvidence_Key">Logboek openen</sys:String>

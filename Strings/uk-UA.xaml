@@ -78,6 +78,7 @@
   <sys:String x:Key="Str_AutomationProperties_Name_Filter_evidence_Key">Фільтр</sys:String>
   <sys:String x:Key="Str_Search_All_Key">Пошук</sys:String>
   <sys:String x:Key="Str_Settings_Title_Key">Параметри</sys:String>
+  <sys:String x:Key="Str_Workspace_Tools_Key">Утиліти</sys:String>
   <sys:String x:Key="Str_Shortcuts_ToggleSources_Key">Результати</sys:String>
   <sys:String x:Key="Str_Shortcuts_ToggleActivity_Key">Дії</sys:String>
   <sys:String x:Key="Str_Shortcuts_OpenEvidence_Key">Відкрити журнали</sys:String>

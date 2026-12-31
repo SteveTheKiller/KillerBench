@@ -70,11 +70,11 @@
   <sys:String x:Key="Str_Rail_Small">Små</sys:String>
   <sys:String x:Key="Str_Rail_Medium">Middels</sys:String>
   <sys:String x:Key="Str_Rail_Large">Store</sys:String>
-  <sys:String x:Key="Str_KS_ThisList_Key">Hurtigtaster</sys:String>
+  <sys:String x:Key="Str_KS_ThisList_Key">Snarveier</sys:String>
   <sys:String x:Key="Str_KS_About_Key">Om</sys:String>
   <sys:String x:Key="Str_KS_Close_Key">Lukk</sys:String>
-  <sys:String x:Key="Str_KS_RailSize_Key">Ikonstørrelse</sys:String>
-  <sys:String x:Key="Str_Shortcuts_AppZoom_Key">Appstørrelse</sys:String>
+  <sys:String x:Key="Str_KS_RailSize_Key">Zoom ikoner</sys:String>
+  <sys:String x:Key="Str_Shortcuts_AppZoom_Key">Zoom app</sys:String>
   <sys:String x:Key="Str_AutomationProperties_Name_Filter_evidence_Key">Filtrer</sys:String>
   <sys:String x:Key="Str_Search_All_Key">Søk</sys:String>
   <sys:String x:Key="Str_Settings_Title_Key">Innstillinger</sys:String>

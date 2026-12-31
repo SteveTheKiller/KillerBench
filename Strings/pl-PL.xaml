@@ -86,6 +86,8 @@
   <sys:String x:Key="Str_Toolbar_TextBeside_Key">Tekst obok</sys:String>
   <sys:String x:Key="Str_Toolbar_SmallIcons_Key">Małe ikony</sys:String>
   <sys:String x:Key="Str_ExportReport_Key">Eksportuj raport</sys:String>
+  <sys:String x:Key="Str_OpenCapture_Key">Otwórz zrzut</sys:String>
+  <sys:String x:Key="Str_SaveCapture_Key">Zapisz zrzut</sys:String>
   <sys:String x:Key="Str_Shortcuts_AppZoom">Powiększ całą aplikację (dostępność)</sys:String>
   <sys:String x:Key="Str_Shortcuts_MoveWindow">Przenieś okno</sys:String>
   <sys:String x:Key="Str_Shortcuts_ResizeWindow">Zmień rozmiar okna od najbliższej krawędzi lub narożnika</sys:String>

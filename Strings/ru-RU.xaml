@@ -102,6 +102,8 @@
   <sys:String x:Key="Str_AutomationProperties_Name_Filter_evidence_Key">Фильтр</sys:String>
   <sys:String x:Key="Str_Search_All_Key">Поиск</sys:String>
   <sys:String x:Key="Str_Settings_Title_Key">Параметры</sys:String>
+  <sys:String x:Key="Str_Theme_FilmGrain_Key">Зерно плёнки</sys:String>
+  <sys:String x:Key="Str_Workspace_Tools_Key">Утилиты</sys:String>
   <sys:String x:Key="Str_Shortcuts_ToggleSources_Key">Результаты</sys:String>
   <sys:String x:Key="Str_Shortcuts_ToggleActivity_Key">Активность</sys:String>
   <sys:String x:Key="Str_Shortcuts_OpenEvidence_Key">Открыть журналы</sys:String>
