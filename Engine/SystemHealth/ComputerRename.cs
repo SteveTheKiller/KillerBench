@@ -27,6 +27,8 @@ public sealed record ComputerRenameResult(string TargetName, ComputerRenameOutco
 public interface IComputerRenameHost
 {
     bool IsAdministrator { get; }
+    /// <summary>The name this computer has right now. After a rename and its restart that is the new one.</summary>
+    string MachineName => Environment.MachineName;
     Task<ComputerNameContext> ReadContextAsync(CancellationToken token);
     Task<WorkflowCheck> ReadRestartAsync(CancellationToken token);
     Task<ToolResult> RenameAsync(string targetName, CancellationToken token);
@@ -128,7 +130,7 @@ public static class ComputerRename
         string journalPath = Path.Combine(root, "computer-rename-" + operationId + ".jsonl");
         await JournalPersistence.WriteAsync(pendingPath, JsonSerializer.Serialize(new ComputerRenamePendingRecord(1,
             before.CurrentName!, target, DateTimeOffset.UtcNow, journalPath, before)
-        { Machine = Environment.MachineName }, Capture.JsonOptions), token: token).ConfigureAwait(false);
+        { Machine = host.MachineName }, Capture.JsonOptions), token: token).ConfigureAwait(false);
         await AppendRecordAsync(journalPath, new { Stage = "Prepared", Target = target, Before = before, Restart = restart }, token).ConfigureAwait(false);
 
         ToolResult? command = null;
@@ -170,8 +172,8 @@ public static class ComputerRename
             }
             Report(progress, "Verifying the configured computer name.");
             var after = await Required(host.ReadContextAsync, "Configured computer identity", token).ConfigureAwait(false);
-            bool configured = string.Equals(after.ConfiguredName, target, StringComparison.OrdinalIgnoreCase);
-            bool active = string.Equals(after.CurrentName, target, StringComparison.OrdinalIgnoreCase);
+            bool configured = IsTarget(after.ConfiguredName, target, before.CurrentName!);
+            bool active = IsTarget(after.CurrentName, target, before.CurrentName!);
             var result = active && configured
                 ? new ComputerRenameResult(target, ComputerRenameOutcome.Verified, "The active and configured computer names match the exact target. Application dependencies and network name propagation remain unverified.", journalPath, before, command, after, restart)
                 : configured && after.RestartPending == true
@@ -220,7 +222,7 @@ public static class ComputerRename
         ComputerRenamePendingRecord pending;
         try
         {
-            pending = await ReadPendingAsync(pendingPath, token).ConfigureAwait(false);
+            pending = await ReadPendingAsync(pendingPath, host.MachineName, token).ConfigureAwait(false);
         }
         catch (OperationCanceledException) { throw; }
         catch (Exception error) when (Unavailable(error))
@@ -245,8 +247,8 @@ public static class ComputerRename
                 "Current identity or restart evidence could not be established. The record was retained and the rename was not repeated.",
                 pendingPath, pending.Before);
         }
-        bool activeTarget = string.Equals(context.CurrentName, pending.TargetName, StringComparison.OrdinalIgnoreCase);
-        bool configuredTarget = string.Equals(context.ConfiguredName, pending.TargetName, StringComparison.OrdinalIgnoreCase);
+        bool activeTarget = IsTarget(context.CurrentName, pending.TargetName, pending.OriginalName);
+        bool configuredTarget = IsTarget(context.ConfiguredName, pending.TargetName, pending.OriginalName);
         bool original = string.Equals(context.CurrentName, pending.OriginalName, StringComparison.OrdinalIgnoreCase) &&
             string.Equals(context.ConfiguredName, pending.OriginalName, StringComparison.OrdinalIgnoreCase);
         ComputerRenameOutcome outcome;
@@ -269,7 +271,19 @@ public static class ComputerRename
         return new(pending.TargetName, outcome, detail, record, pending.Before, After: context, Restart: restart);
     }
 
-    public static async Task<ComputerRenamePendingRecord> ReadPendingAsync(string path, CancellationToken token = default)
+    /// <summary>
+    /// Windows keeps only the first 15 characters of a longer name where the active and the configured name are read.
+    /// That short form counts unless the computer had it before, because then it doesn't show that anything changed.
+    /// </summary>
+    private static bool IsTarget(string? name, string target, string original)
+    {
+        if (string.Equals(name, target, StringComparison.OrdinalIgnoreCase)) return true;
+        const int kept = 15;
+        return target.Length > kept && string.Equals(name, target[..kept], StringComparison.OrdinalIgnoreCase) &&
+            !string.Equals(name, original, StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static async Task<ComputerRenamePendingRecord> ReadPendingAsync(string path, string machineName, CancellationToken token)
     {
         string fullPath = Path.GetFullPath(path);
         long length = new FileInfo(fullPath).Length;
@@ -283,11 +297,14 @@ public static class ComputerRename
                 throw new InvalidDataException("Computer rename record contains conflicting fields.");
             var record = JsonSerializer.Deserialize<ComputerRenamePendingRecord>(bytes, PendingRecordOptions);
             if (record is null || record.Schema != 1 || record.StartedUtc == default ||
-                !record.Machine.Equals(Environment.MachineName, StringComparison.OrdinalIgnoreCase) || string.IsNullOrWhiteSpace(record.JournalPath) ||
+                string.IsNullOrWhiteSpace(record.JournalPath) ||
                 !DriverReference.ValidText(record.OriginalName, 63) || record.OriginalName != record.OriginalName.Trim() ||
                 !string.Equals(record.Before.CurrentName, record.OriginalName, StringComparison.OrdinalIgnoreCase) || record.Before.DomainRole is not (0 or 2))
                 throw new InvalidDataException("Computer rename record is invalid.");
             string target = ComputerNameReview.Review(record.TargetName, new(null, null, null)).ProposedName;
+            // The record has the name from before. After the restart this computer has the new one.
+            if (!record.Machine.Equals(machineName, StringComparison.OrdinalIgnoreCase) && !IsTarget(machineName, target, record.OriginalName))
+                throw new InvalidDataException("Computer rename record belongs to another computer.");
             return record with { TargetName = target };
         }
         catch (JsonException error) { throw new InvalidDataException("Computer rename record is not valid JSON.", error); }

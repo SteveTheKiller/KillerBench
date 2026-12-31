@@ -45,6 +45,14 @@ internal static class Program
             ActivityExportChecks.Run();
             return 0;
         }
+        if (args is ["--only", "computer-rename" or "restore-point-creation"])
+        {
+            string recordScratch = Path.Combine(Path.GetTempPath(), "KillerBench-record-checks-" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(recordScratch);
+            try { (args[1] == "computer-rename" ? ComputerRenameChecks.RunAsync(recordScratch) : SystemRestoreCreationChecks.RunAsync(recordScratch)).GetAwaiter().GetResult(); }
+            finally { Directory.Delete(recordScratch, true); }
+            return 0;
+        }
         if (args is ["--only", "storage-dispatch"])
         {
             StorageDispatchChecks.RunAsync().GetAwaiter().GetResult();

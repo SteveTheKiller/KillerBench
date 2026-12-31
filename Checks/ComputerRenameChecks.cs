@@ -97,6 +97,39 @@ internal static class ComputerRenameChecks
             !File.Exists(Path.Combine(restartFolder, "computer-rename.pending.json")),
             "Post-restart exact active and configured target clears the guard without repeating rename");
 
+        // After the restart the computer has its new name, and the record still has the old one.
+        string renamedFolder = Folder(scratch, "renamed");
+        string renamedPending = Path.Combine(renamedFolder, "computer-rename.pending.json");
+        await ComputerRename.RunAsync("NEW-PC", true, renamedFolder, new Host { MachineName = "OLD-PC" });
+        File.WriteAllText(renamedPending, File.ReadAllText(renamedPending).Replace(Environment.MachineName, "OLD-PC"));
+        var renamedHost = new Host { MachineName = "NEW-PC", Before = Context("NEW-PC", "NEW-PC", 0, false) };
+        var renamed = await ComputerRename.ReconcileAsync(renamedFolder, renamedHost);
+        Require(renamed.Outcome == ComputerRenameOutcome.Verified && renamedHost.Renames == 0 && !File.Exists(renamedPending),
+            "A rename is confirmed on the computer that has its new name");
+        var secondHost = new Host
+        {
+            MachineName = "NEW-PC", Before = Context("NEW-PC", "NEW-PC", 0, false),
+            Immediate = Context("NEW-PC", "NEW-PC", 0, false), After = Context("NEW-PC", "OTHER-PC", 0, true)
+        };
+        Require((await ComputerRename.RunAsync("OTHER-PC", true, renamedFolder, secondHost)).Outcome == ComputerRenameOutcome.RestartRequired &&
+            secondHost.Renames == 1, "A computer can be renamed a second time");
+
+        // Windows keeps the first 15 characters of a longer name in the places that are read here.
+        string longFolder = Folder(scratch, "long-name");
+        var longRequest = await ComputerRename.RunAsync("WORKSHOP-COMPUTER", true, longFolder,
+            new Host { MachineName = "OLD-PC", After = Context("OLD-PC", "WORKSHOP-COMPUT", 0, true) });
+        var longResult = await ComputerRename.ReconcileAsync(longFolder,
+            new Host { MachineName = "WORKSHOP-COMPUT", Before = Context("WORKSHOP-COMPUT", "WORKSHOP-COMPUT", 0, false) });
+        Require(longRequest.Outcome == ComputerRenameOutcome.RestartRequired && longResult.Outcome == ComputerRenameOutcome.Verified &&
+            !File.Exists(Path.Combine(longFolder, "computer-rename.pending.json")), "A name with more than 15 characters is confirmed too");
+        string sameFolder = Folder(scratch, "same-short-name");
+        var same = Context("WORKSHOP-COMPUT", "WORKSHOP-COMPUT", 0, false);
+        var sameRequest = await ComputerRename.RunAsync("WORKSHOP-COMPUTER", true, sameFolder,
+            new Host { MachineName = "WORKSHOP-COMPUT", Before = same, Immediate = same, After = same });
+        var sameResult = await ComputerRename.ReconcileAsync(sameFolder, new Host { MachineName = "WORKSHOP-COMPUT", Before = same });
+        Require(sameRequest.Outcome == ComputerRenameOutcome.Uncertain && sameResult.Outcome == ComputerRenameOutcome.NotChanged,
+            "A short name that was there before doesn't prove a longer one");
+
         string failedFolder = Folder(scratch, "failed");
         var failed = await ComputerRename.RunAsync("NEW-PC", true, failedFolder, new Host { Command = new(5, "", "denied", false) });
         Require(failed.Outcome == ComputerRenameOutcome.Uncertain && File.Exists(Path.Combine(failedFolder, "computer-rename.pending.json")),
@@ -147,6 +180,7 @@ internal static class ComputerRenameChecks
     private sealed class Host : IComputerRenameHost
     {
         public bool IsAdministrator { get; set; } = true;
+        public string MachineName { get; set; } = Environment.MachineName;
         public ComputerNameContext Before { get; set; } = Context("OLD-PC", "OLD-PC", 0, false);
         public ComputerNameContext Immediate { get; set; } = Context("OLD-PC", "OLD-PC", 0, false);
         public ComputerNameContext After { get; set; } = Context("OLD-PC", "NEW-PC", 0, true);
@@ -173,7 +207,7 @@ internal static class ComputerRenameChecks
         }
         public Task<ToolResult> RenameAsync(string targetName, CancellationToken token)
         {
-            if (targetName != "NEW-PC" && targetName != "OTHER-PC") throw new Exception("Wrong rename target.");
+            if (targetName is not ("NEW-PC" or "OTHER-PC" or "WORKSHOP-COMPUTER")) throw new Exception("Wrong rename target.");
             Renames++;
             return RenameTask ?? Task.FromResult(Command);
         }
