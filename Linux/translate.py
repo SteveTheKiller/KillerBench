@@ -104,4 +104,5 @@ w.run('Controls.xaml (used part)',lambda:w.dictionary('Controls/Controls.xaml',C
 # App.xaml only names the files the app loads, and Program.cs loads them.
 w.run('MainWindow.xaml',lambda:w.window('Shell/MainWindow'))
 w.run('dialogs',lambda:[w.dialog('Controls/'+d) for d in('ConfirmDialog','AppSettingsDialog','FileDialog')])
+w.run('parts',lambda:(w.write('Controls/DialogTitleBar.axaml',w.control(w.begin('Controls/DialogTitleBar'))),w.hooks('Controls/DialogTitleBar','KillerBench.Controls','DialogTitleBar',True)))
 w.report()

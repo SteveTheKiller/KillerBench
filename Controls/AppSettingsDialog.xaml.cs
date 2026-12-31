@@ -12,10 +12,13 @@ namespace KillerBench.Controls
         {
             InitializeComponent();
             TaskbarIdentity.Track(this);
-            if (!DialogChrome.SetTitleIcon(TitleIcon))
-                TitleIcon.Visibility = Visibility.Collapsed;
             // "KillerBench - App Settings", a hyphen as in every family window title.
             Title = Services.AppInfo.DisplayName + " - " + (TryFindResource("Str_Settings_Title") as string ?? "App Settings");
+            // One column needs little room, and a long name needs more: "Paramètres de l'application" beside the app's name and the X.
+            TitleBar.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+            if (TitleBar.TitleIcon.Parent is FrameworkElement { Parent: FrameworkElement bar } names)
+                Width = System.Math.Max(Width, System.Math.Ceiling(names.DesiredSize.Width + TitleBar.CloseButton.DesiredSize.Width + 8
+                    + Across(bar.Margin) + Across(RootBorder.Margin) + Across(RootBorder.BorderThickness)));
             AnimationsBox.IsChecked = AnimationSwitch.On;
             AnimationsBox.Click += (_, _) => AnimationSwitch.On = AnimationsBox.IsChecked == true;
             Loaded += (_, _) => Anim.FadeIn(RootBorder);
@@ -38,10 +41,6 @@ namespace KillerBench.Controls
 
         private void Close_Click(object sender, RoutedEventArgs e) => Close();
 
-        private void TitleBar_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
-        {
-            try { DragMove(); }
-            catch (System.InvalidOperationException) { }   // the button was already up
-        }
+        private static double Across(Thickness edge) => edge.Left + edge.Right;
     }
 }

@@ -52,47 +52,14 @@
 
             <Grid Margin="{DynamicResource DialogContentMargin}">
                 <Grid.RowDefinitions><RowDefinition Height="{DynamicResource DialogTitleBarRowHeight}"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-                <Border Background="{DynamicResource DialogTitleBarBrush}" MouseLeftButtonDown="TitleBar_MouseLeftButtonDown" Panel.ZIndex="1">
-                    <Grid>
-                    <Grid Margin="{DynamicResource DialogTitleBarPadding}">
-                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center">
-                        <local:AppIcon x:Name="TitleIcon" VerticalAlignment="Center"
-                               Width="{DynamicResource TitleIconSize}" Height="{DynamicResource TitleIconSize}"
-                               Margin="{DynamicResource TitleIconMargin}"
-                               RenderOptions.BitmapScalingMode="NearestNeighbor"/>
-                        <Grid VerticalAlignment="Center" Margin="0,-18,0,-22">
-                            <Grid.RenderTransform><TranslateTransform Y="-5"/></Grid.RenderTransform>
-                            <StackPanel Orientation="Horizontal" Margin="1,2,0,0"
-                                        Visibility="{DynamicResource DialogWordmarkVisibility}"
-                                        Opacity="{DynamicResource WordmarkShadowOpacity}">
-                                <StackPanel.Effect><BlurEffect Radius="3"/></StackPanel.Effect>
-                                <TextBlock FontFamily="{DynamicResource WordmarkFont}" FontSize="{DynamicResource TitleWordmarkSize}"><Run Text="Killer" Foreground="#D8000000"/><Run FontFamily="{DynamicResource WordmarkAccentFont}" Text="Bench" FontSize="{DynamicResource TitleWordmarkBoldSize}" Foreground="#D8000000"/></TextBlock>
-                            </StackPanel>
-                            <TextBlock FontFamily="{DynamicResource WordmarkFont}" FontSize="{DynamicResource TitleWordmarkSize}"
-                                       Visibility="{DynamicResource DialogWordmarkVisibility}" Margin="1,2,0,0" IsHitTestVisible="False" Opacity="{DynamicResource WordmarkAccentShadowOpacity}"><TextBlock.Effect><BlurEffect Radius="3"/></TextBlock.Effect><Run Text="Killer" Foreground="Transparent"/><Run FontFamily="{DynamicResource WordmarkAccentFont}" Text="Bench" FontSize="{DynamicResource TitleWordmarkBoldSize}" Foreground="#D8000000"/></TextBlock>
-                            <TextBlock theme:Bevel.Enabled="True" FontFamily="{DynamicResource WordmarkFont}" FontSize="{DynamicResource TitleWordmarkSize}"
-                                       Visibility="{DynamicResource DialogWordmarkVisibility}"><Run Text="Killer" Foreground="{DynamicResource TextBrush}"/><Run FontFamily="{DynamicResource WordmarkAccentFont}" Text="Bench" FontSize="{DynamicResource TitleWordmarkBoldSize}" Foreground="{DynamicResource AccentLogo}"/></TextBlock>
-                        </Grid>
-                            <!-- 98SE's plain caption reads the window's full title, "KillerBench - App Settings". -->
-                            <TextBlock Text="{Binding Title, RelativeSource={RelativeSource AncestorType=Window}}" FontFamily="{DynamicResource ChromeFontFamily}" VerticalAlignment="Center"
-                                       FontSize="11" FontWeight="Bold" Foreground="{DynamicResource ChromeTextBrush}"
-                                       Visibility="{DynamicResource DialogPlainTitleVisibility}"/>
-                        </StackPanel>
-                        <Button Content="{DynamicResource AboutCloseGlyph}" Click="Close_Click"
-                                ToolTip="{DynamicResource Str_Sys_Close}"
-                                AutomationProperties.Name="{DynamicResource Str_Sys_Close}"
-                                HorizontalAlignment="Right" VerticalAlignment="Center"
-                                Width="{DynamicResource DialogCloseWidth}" Height="{DynamicResource DialogCloseHeight}"
-                                Style="{StaticResource OverlayCloseButton}"/>
-                    </Grid>
-                    </Grid>
-                </Border>
+                <!-- The window's name stands beside the app's, as in the other Killer apps. The code behind
+                     makes the window wide enough for it. -->
+                <local:DialogTitleBar x:Name="TitleBar" Subtitle="{DynamicResource Str_Settings_Title}" CloseRequested="Close_Click"/>
 
                 <StackPanel x:Name="SettingsBody" Grid.Row="1" Margin="8,8,8,8">
-                    <!-- -6 on top takes back the 15px line box's leading above the capitals, so the
-                         heading's capitals sit 8px under the caption row, the same as the body's sides. -->
+                    <!-- 98SE has the name above the settings too, as it always had. -->
                     <TextBlock Text="{DynamicResource Str_Settings_Title}" Foreground="{DynamicResource TextBrush}" FontSize="15"
-                               TextWrapping="Wrap" Margin="0,-6,0,8"/>
+                               TextWrapping="Wrap" Margin="0,-6,0,8" Visibility="{DynamicResource DialogPlainTitleVisibility}"/>
 
                     <!-- Few options, so one narrow column: Behavior, Startup, then KillerMCP. -->
                     <TextBlock Text="{DynamicResource Str_Settings_Behavior}" Style="{StaticResource SettingsHeading}"/>
