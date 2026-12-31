@@ -21,6 +21,37 @@ public partial class MainWindow
         Controls.FlyoutPlacement.CloseOnSecondClick(ThemeFlyout, ThemeButton);
         LangButton.ContextMenuOpening += RailMenu_Opening;
         ThemeButton.ContextMenuOpening += RailMenu_Opening;
+        // In a low window they scroll. They open at the top, or further down where the row in use would be out of sight.
+        foreach (var menu in new[] { ThemeFlyout, languageMenu })
+        {
+            menu.Opened += (_, _) =>
+            {
+                Below<ScrollViewer>(menu).FirstOrDefault()?.ScrollToTop();
+                Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Loaded, () => Below<RadioButton>(menu).FirstOrDefault(row => row.IsChecked == true)?.BringIntoView());
+            };
+            // The room under the last row is 7 px, with 98SE's thicker edges a little more. No bar for that alone.
+            menu.AddHandler(ScrollViewer.ScrollChangedEvent, new ScrollChangedEventHandler((_, _) =>
+            {
+                if (Below<ScrollViewer>(menu).FirstOrDefault() is { } area)
+                    area.VerticalScrollBarVisibility = area.ExtentHeight - area.ViewportHeight > 10 ? ScrollBarVisibility.Auto : ScrollBarVisibility.Hidden;
+            }));
+#if !WINDOWS
+            // WPF scrolls to a row the arrow keys reach. Not for a click, which would lose the row under the mouse.
+            menu.AddHandler(Avalonia.Input.InputElement.GotFocusEvent, (_, e) =>
+            {
+                if (e.NavigationMethod != Avalonia.Input.NavigationMethod.Pointer && e.Source is FrameworkElement row and not MenuItem) row.BringIntoView();
+            }, handledEventsToo: true);
+#endif
+        }
+    }
+    private static IEnumerable<T> Below<T>(DependencyObject root) where T : DependencyObject
+    {
+        for (int i = 0; i < VisualTreeHelper.GetChildrenCount(root); i++)
+        {
+            var child = VisualTreeHelper.GetChild(root, i);
+            if (child is T found) yield return found;
+            foreach (var deeper in Below<T>(child)) yield return deeper;
+        }
     }
     private void RailMenu_Opening(object sender, ContextMenuEventArgs e)
     {

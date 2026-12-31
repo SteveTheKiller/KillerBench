@@ -1354,14 +1354,15 @@
           <Button x:Name="ShortcutButton" Style="{StaticResource RailButton}" kfc:CutIcon.Named="help" Content="?" Click="OnShortcuts" ToolTip="{DynamicResource Str_ToolTip_Keyboard_shortcuts_F1}" Margin="0,0,16,0" FontFamily="Segoe UI" FontWeight="SemiBold"><Button.RenderTransform><TranslateTransform Y="{DynamicResource ShortcutGlyphDrop}"/></Button.RenderTransform></Button>
           <Button x:Name="LangButton" Style="{StaticResource RailButton}" Content="&#xF2B7;" Click="OnLanguages" ToolTip="{DynamicResource Str_ToolTip_Language}" Margin="0,0,16,0"/>
 <Button x:Name="ThemeButton" Style="{StaticResource RailButton}" Content="&#xE790;" Click="OnThemes" ToolTip="{DynamicResource Str_ToolTip_Choose_app_theme}" Margin="0,0,16,0"><Button.ContextMenu><ContextMenu x:Name="ThemeFlyout">
-
+                                <!-- The language menu has this template too (Shell/FamilyMenus.cs). In a window too low for the
+                                     menu its height is capped (FlyoutPlacement.FitWindow), and the rest scrolls. -->
                                 <ContextMenu.Template>
                                     <ControlTemplate TargetType="ContextMenu">
                                         <Grid>
                                             <Border Style="{StaticResource FlyoutCard}">
                                                 <Grid>
                                                     <Border Style="{StaticResource FlyoutGrain}"/>
-                                                    <ItemsPresenter/>
+                                                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" CanContentScroll="False"><ItemsPresenter/></ScrollViewer>
                                                 </Grid>
                                             </Border>
                                             <Border IsHitTestVisible="False" Margin="22,18,22,26"

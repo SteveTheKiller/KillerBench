@@ -18,6 +18,7 @@ using System.Diagnostics;
     ("place", PlaceChecks.RunAsync),
     ("dialog-size", DialogSizeChecks.RunAsync),
     ("settings-title", SettingsTitleChecks.RunAsync),
+    ("low-menu", LowMenuChecks.RunAsync),
     ("update", UpdateChecks.RunAsync),
     ("menu-entry", MenuEntryChecks.RunAsync),
 ];
