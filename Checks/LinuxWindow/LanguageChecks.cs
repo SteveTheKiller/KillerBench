@@ -406,7 +406,8 @@ internal static partial class LanguageChecks
         }
         foreach (var control in RealWindow.Shown<Control>())
         {
-            Ask(ToolTip.GetTip(control) as string, " (tooltip)");
+            // Without the keys behind the marker: "Ctrl+W" is the same in every language.
+            Ask((ToolTip.GetTip(control) as string)?.Split(KillerFamily.Layout.ShortcutHints.HintMarker)[0], " (tooltip)");
             Ask(AutomationProperties.GetName(control), " (screen reader)");
             Ask(AutomationProperties.GetHelpText(control), " (screen reader)");
         }
