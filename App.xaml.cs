@@ -51,6 +51,10 @@ public partial class App : Application
             return;
         }
         if (TryRunInstallerCommand(e)) return;
+        // The first drawing. A start that a hung graphics driver keeps from it ends and is tried once more without the graphics
+        // card, by a portable copy through its launcher (Shell/DrawingGuard.cs). Only the switches named here open the window.
+        KillerFamily.Shell.DrawingGuard.Watch(e.Args, "KILLERBENCH_LAUNCHER",
+            ["--demo", "/demo", "--demo-screenshot", "/demo-screenshot", "--lang-file", Services.FinishUpdate.FailedArgument]);
         ScreenshotMode = e.Args.Any(IsScreenshotArgument);
         DemoMode = ScreenshotMode || e.Args.Any(IsDemoArgument);
         WindowsEngine.Register();

@@ -6,6 +6,7 @@
 
 ### Fixed
 
+- On Windows, when the graphics driver hangs as KillerBench starts, KillerBench starts again without the graphics card instead of staying invisible and keeping the processor busy.
 - The audio check no longer stops with an error when Windows has no default speakers or microphone. It names what is missing and shows the rest.
 - The Windows Update history is shown in time zones behind UTC, such as those of the Americas, instead of being thrown away as unreadable after a recent update. In all other time zones, its times are no longer off by some hours.
 - A check that Windows only answers for administrators, such as those for shadow copies, reserved storage or SMB connections, says so instead of only saying that it couldn't be read.
