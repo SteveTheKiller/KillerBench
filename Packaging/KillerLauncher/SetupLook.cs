@@ -136,7 +136,7 @@ namespace KillerFamily.Setup
             InvalidateVisual();
             Move();
             if (Root is not { } root) return;
-            if (!IsEnabled && !Contrast) root.Opacity = Faded;
+            if (!IsEnabled) root.Opacity = Faded;
             else root.ClearValue(OpacityProperty);
         }
         internal const double Faded = 0.5;

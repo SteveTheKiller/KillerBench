@@ -16,6 +16,7 @@ internal static class KeyboardWordsChecks
         {
             ThemeManager.Apply(Theme.Dark);
             Pump(300);
+            KeysStandAtTheStart(window);
             Invoke(window, "OnShortcuts", window, new RoutedEventArgs());
             Click(Named<Button>(window, "KsViewKeyboard"));
             var bare = new List<string>();
@@ -43,6 +44,37 @@ internal static class KeyboardWordsChecks
             }
             Expect(bare.Count == 0, "Keys without a word:\n" + string.Join("\n", bare));
         }, "every key of the keyboard map says what it does in every language, at 100% and 125%.");
+    }
+
+    /// <summary>The list's keys start where their column does, on the left in English and on the right in Arabic.</summary>
+    private static void KeysStandAtTheStart(KillerBench.Shell.MainWindow window)
+    {
+        LayoutDirection.Install();
+        foreach (var locale in new[] { Locale.EnUS, Locale.Ar })
+        {
+            LocaleManager.Apply(locale);
+            Invoke(window, "RefreshLanguage");
+            Pump(300);
+            // The list is made when it opens, in the language and direction of that moment.
+            Invoke(window, "OnShortcuts", window, new RoutedEventArgs());
+            Pump(500);
+            Expect(Named<StackPanel>(window, "KsListHost").FlowDirection == LayoutDirection.For(LocaleManager.CultureFor(locale)), $"The list reads the way {locale} does.");
+            var keys =Find<PaperKey>(Named<StackPanel>(window, "KsListHost")).Where(key => key.FlowDirection == FlowDirection.LeftToRight && key.Child is Panel).ToArray();
+            Expect(keys.Length > 10, $"The list shows {keys.Length} shortcuts in {locale}.");
+            foreach (var key in keys)
+            {
+                var row = (FrameworkElement)key.Parent;
+                // The keys themselves, because the frame around them can be as wide as the column.
+                double start = ((Panel)key.Child).Children.OfType<FrameworkElement>().Min(way => way.TransformToAncestor(row).TransformBounds(new Rect(way.RenderSize)).Left);
+                Expect(Math.Abs(start - key.Margin.Left) < 1, $"A shortcut's keys stand {start:0.#} from the start of their column in {locale}.");
+            }
+            if (Environment.GetEnvironmentVariable("TITLE_TABS_OUT") is { Length: > 0 } folder) TitleTabsChecks.Save(window, System.IO.Path.Combine(folder, $"shortcuts-{locale}.png"));
+            Invoke(window, "OnShortcuts", window, new RoutedEventArgs());
+            Pump(500);
+        }
+        LocaleManager.Apply(Locale.EnUS);
+        Invoke(window, "RefreshLanguage");
+        Pump(100);
     }
 
     private static Button[] Layers(KillerBench.Shell.MainWindow window) => [.. Named<StackPanel>(window, "KsLayerTabs").Children.OfType<Button>()];
