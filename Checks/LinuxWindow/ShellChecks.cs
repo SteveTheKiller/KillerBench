@@ -241,10 +241,12 @@ internal static class ShellChecks
             real.Click(Items<RadioButton>().Single(item => item.Tag as string == theme.ToString()));
             Same(theme, ThemeManager.Current, "the theme after its row was clicked");
         }
-        var accent = Items<Border>().Single(dot => dot.Name == "AccentStripDot5");
+        var accent = Items<CutFace>().Single(dot => dot.Name == "AccentStripDot5");
         real.Click(accent);
         Same(accent.Tag, ThemeManager.AccentChoiceFor(Theme.Dark), "the accent after its color was clicked");
-        real.Click(Items<Border>().Single(dot => dot.Name == "AccentStripDot2"));
+        True(accent.Stands, "an accent to pick has raised edges");
+        real.Shoot("s11-accents", accent);
+        real.Click(Items<CutFace>().Single(dot => dot.Name == "AccentStripDot2"));
         Same(Accent.Yellow, ThemeManager.AccentChoiceFor(Theme.Dark), "yellow again");
 
         // The last switch changes the picker's icons at once. A picture that is missing from the app would show as the desktop's, without an error.

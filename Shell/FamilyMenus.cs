@@ -119,7 +119,7 @@ public partial class MainWindow
         string family = ThemeLabel(ThemeManager.Current);
         var palette = new ResourceDictionary { Source = new Uri($"pack://application:,,,/KillerBench;component/Themes/{family}.xaml") };
         Accent[] order = [Accent.Red, Accent.Orange, Accent.Yellow, Accent.Green, Accent.Teal, Accent.Blue, Accent.Purple, Accent.Magenta];
-        Border[] dots = [AccentStripDot0, AccentStripDot1, AccentStripDot2, AccentStripDot3, AccentStripDot4, AccentStripDot5, AccentStripDot6, AccentStripDot7];
+        Controls.CutFace[] dots = [AccentStripDot0, AccentStripDot1, AccentStripDot2, AccentStripDot3, AccentStripDot4, AccentStripDot5, AccentStripDot6, AccentStripDot7];
         for (int i = 0; i < dots.Length; i++)
         {
             var accent = order[i];
@@ -150,12 +150,12 @@ public partial class MainWindow
     }
 
     // The ring marks the chosen accent and follows the mouse, and the pill under the mouse grows
-    // a little (KillerNotes). No shadow under a swatch: it is a button face. 98SE stays flat.
+    // a little (KillerNotes). Its edges are raised like every other piece's, inside the ring (AccentStripPiece). 98SE stays flat.
     private void RingAccentStrip()
     {
         var ring = (Brush)FindResource("TextBrush");
         var chosen = ThemeManager.AccentChoiceFor(ThemeManager.Current);
-        Border[] dots = [AccentStripDot0, AccentStripDot1, AccentStripDot2, AccentStripDot3, AccentStripDot4, AccentStripDot5, AccentStripDot6, AccentStripDot7];
+        Controls.CutFace[] dots = [AccentStripDot0, AccentStripDot1, AccentStripDot2, AccentStripDot3, AccentStripDot4, AccentStripDot5, AccentStripDot6, AccentStripDot7];
         foreach (var dot in dots)
         {
             dot.BorderBrush = dot.IsMouseOver || (dot.Tag is Accent accent && accent == chosen) ? ring : Brushes.Transparent;
@@ -171,12 +171,12 @@ public partial class MainWindow
     }
     private void OnAccentKey(object? sender, KeyEventArgs e)
     {
-        if ((e.Key is Key.Enter or Key.Space) && sender is Border { Tag: Accent accent })
+        if ((e.Key is Key.Enter or Key.Space) && sender is Controls.CutFace { Tag: Accent accent })
         { CrossFade(() => ThemeManager.ApplyAccent(ThemeManager.Current, accent)); UpdateAccentStrip(false); e.Handled = true; }
     }
     private void OnAccentSelected(object sender, MouseButtonEventArgs e)
     {
-        if (sender is Border { Tag: Accent accent })
+        if (sender is Controls.CutFace { Tag: Accent accent })
         { CrossFade(() => ThemeManager.ApplyAccent(ThemeManager.Current, accent)); UpdateAccentStrip(false); e.Handled = true; }
     }
     // Theme and language are the big rail menus, so they open in the page's corner beside the

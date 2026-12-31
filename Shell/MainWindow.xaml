@@ -91,6 +91,13 @@
           </ControlTemplate.Triggers>
         </ControlTemplate></Setter.Value></Setter>
       </Style>
+      <!-- An accent to pick beside the themes: a cut piece with the raised edges of every other piece, and a ring on the picked one, as in
+           the kit's Controls/ThemePicker.cs. 98SE and a contrast theme draw it flat. -->
+      <Style x:Key="AccentStripPiece" TargetType="icons:CutFace">
+        <Setter Property="Width" Value="26"/><Setter Property="VerticalAlignment" Value="Stretch"/><Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="CornerRadius" Value="{DynamicResource AccentSwatchCornerRadius}"/>
+        <Setter Property="BorderThickness" Value="2"/><Setter Property="BorderBrush" Value="Transparent"/><Setter Property="Stands" Value="True"/>
+      </Style>
       <Style x:Key="AreaChoiceButton" TargetType="Button" BasedOn="{StaticResource ToolbarButton}">
         <Setter Property="VerticalContentAlignment" Value="Center"/><Setter Property="FontSize" Value="13"/>
         <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
@@ -1469,14 +1476,14 @@
                                                 <RowDefinition Height="*"/><RowDefinition Height="*"/>
                                                 <RowDefinition Height="*"/><RowDefinition Height="*"/>
                                             </Grid.RowDefinitions>
-                                            <Border x:Name="AccentStripDot0" Grid.Row="0" Style="{StaticResource AccentDot}" Width="26" Height="Auto" VerticalAlignment="Stretch" Margin="0,0,0,8" MouseLeftButtonUp="OnAccentSelected"/>
-                                            <Border x:Name="AccentStripDot1" Grid.Row="1" Style="{StaticResource AccentDot}" Width="26" Height="Auto" VerticalAlignment="Stretch" Margin="0,0,0,8" MouseLeftButtonUp="OnAccentSelected"/>
-                                            <Border x:Name="AccentStripDot2" Grid.Row="2" Style="{StaticResource AccentDot}" Width="26" Height="Auto" VerticalAlignment="Stretch" Margin="0,0,0,8" MouseLeftButtonUp="OnAccentSelected"/>
-                                            <Border x:Name="AccentStripDot3" Grid.Row="3" Style="{StaticResource AccentDot}" Width="26" Height="Auto" VerticalAlignment="Stretch" Margin="0,0,0,8" MouseLeftButtonUp="OnAccentSelected"/>
-                                            <Border x:Name="AccentStripDot4" Grid.Row="4" Style="{StaticResource AccentDot}" Width="26" Height="Auto" VerticalAlignment="Stretch" Margin="0,0,0,8" MouseLeftButtonUp="OnAccentSelected"/>
-                                            <Border x:Name="AccentStripDot5" Grid.Row="5" Style="{StaticResource AccentDot}" Width="26" Height="Auto" VerticalAlignment="Stretch" Margin="0,0,0,8" MouseLeftButtonUp="OnAccentSelected"/>
-                                            <Border x:Name="AccentStripDot6" Grid.Row="6" Style="{StaticResource AccentDot}" Width="26" Height="Auto" VerticalAlignment="Stretch" Margin="0,0,0,8" MouseLeftButtonUp="OnAccentSelected"/>
-                                            <Border x:Name="AccentStripDot7" Grid.Row="7" Style="{StaticResource AccentDot}" Width="26" Height="Auto" VerticalAlignment="Stretch" Margin="0" MouseLeftButtonUp="OnAccentSelected"/>
+                                            <icons:CutFace x:Name="AccentStripDot0" Grid.Row="0" Style="{StaticResource AccentStripPiece}" icons:CutTab.Place="0" Margin="0,0,0,8" MouseLeftButtonUp="OnAccentSelected"/>
+                                            <icons:CutFace x:Name="AccentStripDot1" Grid.Row="1" Style="{StaticResource AccentStripPiece}" icons:CutTab.Place="1" Margin="0,0,0,8" MouseLeftButtonUp="OnAccentSelected"/>
+                                            <icons:CutFace x:Name="AccentStripDot2" Grid.Row="2" Style="{StaticResource AccentStripPiece}" icons:CutTab.Place="2" Margin="0,0,0,8" MouseLeftButtonUp="OnAccentSelected"/>
+                                            <icons:CutFace x:Name="AccentStripDot3" Grid.Row="3" Style="{StaticResource AccentStripPiece}" icons:CutTab.Place="3" Margin="0,0,0,8" MouseLeftButtonUp="OnAccentSelected"/>
+                                            <icons:CutFace x:Name="AccentStripDot4" Grid.Row="4" Style="{StaticResource AccentStripPiece}" icons:CutTab.Place="4" Margin="0,0,0,8" MouseLeftButtonUp="OnAccentSelected"/>
+                                            <icons:CutFace x:Name="AccentStripDot5" Grid.Row="5" Style="{StaticResource AccentStripPiece}" icons:CutTab.Place="5" Margin="0,0,0,8" MouseLeftButtonUp="OnAccentSelected"/>
+                                            <icons:CutFace x:Name="AccentStripDot6" Grid.Row="6" Style="{StaticResource AccentStripPiece}" icons:CutTab.Place="6" Margin="0,0,0,8" MouseLeftButtonUp="OnAccentSelected"/>
+                                            <icons:CutFace x:Name="AccentStripDot7" Grid.Row="7" Style="{StaticResource AccentStripPiece}" icons:CutTab.Place="7" Margin="0" MouseLeftButtonUp="OnAccentSelected"/>
                                         </Grid>
                                     </Grid>
                                     <!-- Film Grain: one switch for the grain texture on every surface
