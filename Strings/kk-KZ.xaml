@@ -54,8 +54,8 @@
   <sys:String x:Key="Str_AutomationProperties_Name_Session_activity_log">Сеанс әрекеті журналы</sys:String>
   <sys:String x:Key="Str_Text_Ready">Дайын</sys:String>
   <sys:String x:Key="Str_Text_Keyboard_shortcuts">Пернетақта тіркесімдері</sys:String>
-  <sys:String x:Key="Str_Shortcuts_List">ТІЗІМ</sys:String>
-  <sys:String x:Key="Str_Shortcuts_Keyboard">ПЕРНЕТАҚТА</sys:String>
+  <sys:String x:Key="Str_KS_ViewList">ТІЗІМ</sys:String>
+  <sys:String x:Key="Str_KS_ViewMap">ПЕРНЕТАҚТА</sys:String>
   <sys:String x:Key="Str_Shortcuts_Base">НЕГІЗГІ</sys:String>
   <sys:String x:Key="Str_Shortcuts_Ctrl">CTRL</sys:String>
   <sys:String x:Key="Str_KS_GrpView">КӨРІНІС</sys:String>

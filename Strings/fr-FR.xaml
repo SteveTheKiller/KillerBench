@@ -9,8 +9,8 @@
   <sys:String x:Key="Str_Text_TEXT_SIZE">TAILLE DU TEXTE</sys:String>
   <sys:String x:Key="Str_Text_Ready">Prêt</sys:String>
   <sys:String x:Key="Str_Text_Keyboard_shortcuts">Raccourcis clavier</sys:String>
-  <sys:String x:Key="Str_Shortcuts_List">LISTE</sys:String>
-  <sys:String x:Key="Str_Shortcuts_Keyboard">CLAVIER</sys:String>
+  <sys:String x:Key="Str_KS_ViewList">LISTE</sys:String>
+  <sys:String x:Key="Str_KS_ViewMap">CLAVIER</sys:String>
   <sys:String x:Key="Str_Shortcuts_Base">BASE</sys:String>
   <sys:String x:Key="Str_Shortcuts_Ctrl">CTRL</sys:String>
   <sys:String x:Key="Str_KS_GrpView">AFFICHAGE</sys:String>

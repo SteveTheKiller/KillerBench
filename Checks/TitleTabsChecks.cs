@@ -164,8 +164,9 @@ internal static class TitleTabsChecks
             var ranked = sizes.OrderBy(size => size.Need).ToList();
             Expect(ranked.Zip(ranked.Skip(1), (shorter, longer) => longer.Has >= shorter.Has - 0.5).All(right => right), $"{locale}: a longer name has the wider tab. {string.Join(", ", ranked.Select(size => $"{size.Need:0} has {size.Has:0}"))}.");
             Expect(sizes.Max(size => size.Has) > 165.5, $"{locale}: a long name gets more than the family's 165. The widest tab has {sizes.Max(size => size.Has):0}.");
-            // Four tabs need 400 at the least, and the title bar has more.
-            Expect(tabs.Template.FindName("CheckTabScroll", tabs) is ScrollViewer { ScrollableWidth: < 0.5 } && !Named<FrameworkElement>(window, "CheckTabMore").IsVisible, $"{locale}: all four tabs show.");
+            // Four tabs need 400 at the least, and the title bar has more. Whole pixels can make them one or two wider than the row.
+            Expect(tabs.Template.FindName("CheckTabScroll", tabs) is ScrollViewer { ScrollableWidth: < 2.5 } && !Named<FrameworkElement>(window, "CheckTabMore").IsVisible,
+                $"{locale}: all four tabs show. The row goes on for {(tabs.Template.FindName("CheckTabScroll", tabs) as ScrollViewer)?.ScrollableWidth:0.##}, the tabs have {string.Join(", ", sizes.Select(size => $"{size.Has:0.##}"))}.");
             Rect last = Place(window, Tab(tabs, tabs.SelectedIndex)), row = Place(window, tabs);
             Expect(last.Left >= row.Left - 0.5 && last.Right <= row.Right + 0.5, $"{locale}: the open tab shows whole. It goes from {last.Left:0} to {last.Right:0}, the row from {row.Left:0} to {row.Right:0}.");
         }
@@ -468,19 +469,34 @@ internal static class TitleTabsChecks
         ["Diagnostics"] = "\uE9D9", ["Windows Update"] = "\uE895", ["Network"] = "\uE968", ["Printing"] = "\uE772", ["BitLocker"] = "\uE72E", ["Privacy"] = "\uED1A",
     };
 
+    private static readonly Dictionary<string, string> Pictures = new()
+    {
+        ["Diagnostics"] = "diagnose", ["Windows Update"] = "sync", ["Network"] = "network-server", ["Printing"] = "devices-print", ["BitLocker"] = "lock", ["Privacy"] = "eye-off",
+    };
+
     /// <summary>A glyph stands before the tab's name, in the same color. In the open tab both are written on the stroke.</summary>
     private static void Glyph(FrameworkElement tab, string which)
     {
         var parts = Descendants(tab).ToArray();
         var name = parts.OfType<TextBlock>().Single(part => part.Name == "TabTitle");
         var icon = parts.OfType<TextBlock>().Single(part => part.Name == "TabIcon");
+        // In every theme but 98SE the Killer icon stands there instead, in its own colors.
+        var cut = parts.OfType<KillerFamily.Controls.CutIcon>().Single();
+        if (ThemeManager.Current != Theme.SE98)
+        {
+            Expect(cut.IsVisible && cut.ActualWidth == 20 && cut.ActualHeight == 20, $"{which}{name.Text} has an icon of 20. It is {cut.ActualWidth} by {cut.ActualHeight}.");
+            if (Pictures.TryGetValue(name.Text, out var picked)) Same(which + name.Text + "'s icon", picked, cut.Drawn ?? "none"); else Expect(cut.Drawn is not null, $"{which}{name.Text} has a Killer icon.");
+            Expect(cut.TranslatePoint(new Point(20, 0), tab).X <= name.TranslatePoint(new Point(0, 0), tab).X - 4 || tab.FlowDirection == FlowDirection.RightToLeft, $"{which}the icon stands before the name.");
+            return;
+        }
+        Expect(cut.Drawn is null, which + "98SE keeps its own glyphs.");
         Expect(icon.IsVisible && icon.Text.Length == 1 && icon.ActualWidth > 8, $"{which}{name.Text} has a glyph.");
         if (Glyphs.TryGetValue(name.Text, out var glyph)) Same(which + name.Text + "'s glyph", ((int)glyph[0]).ToString("X4"), ((int)icon.Text[0]).ToString("X4"));
         Same(which + "the glyph's color", ((SolidColorBrush)name.Foreground).Color.ToString(), ((SolidColorBrush)icon.Foreground).Color.ToString());
         // Privacy's crossed-out eye is drawn, because Windows 10's icon font may not have it.
         var drawn = parts.OfType<KillerFamily.Controls.DrawnIcon>().ToArray();
         Same(which + name.Text + "'s drawn picture", name.Text == "Privacy" ? "1, 14 wide, the glyph is hidden" : "0, 0 wide, the glyph shows",
-            $"{drawn.Length}, {drawn.Sum(picture => picture.ActualWidth):0} wide, the glyph {(icon.Opacity == 0 ? "is hidden" : "shows")}");
+            $"{drawn.Length}, {drawn.Sum(picture => picture.ActualWidth):0} wide, the glyph {(((UIElement)VisualTreeHelper.GetParent(icon)).Opacity == 0 ? "is hidden" : "shows")}");
         foreach (var picture in drawn) Same(which + "the picture's color", ((SolidColorBrush)name.Foreground).Color.ToString(), ((SolidColorBrush)picture.BorderBrush).Color.ToString());
         double end = icon.TranslatePoint(new Point(icon.ActualWidth, 0), tab).X, start = name.TranslatePoint(new Point(0, 0), tab).X;
         Expect(end <= start + 0.5, $"{which}the glyph stands before the name. It ends at {end:0.#}, the name starts at {start:0.#}.");

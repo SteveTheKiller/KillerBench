@@ -360,11 +360,16 @@ internal static class WorkspaceNavigationChecks
             Settle(window);
             Require(RailSizes.Current.ToString() == size, $"The tile {size} picks that size, not {RailSizes.Current}.");
         }
+        // Small is 24 around the Killer icons, whose smallest size is 20. In 98SE it is 20 (RailSizes).
+        double small = ThemeManager.Current == Theme.SE98 ? 20 : 24;
+        string?[] icons = ThemeManager.Current == Theme.SE98 ? [null, null, null, null, null] : ["terminal", "help", "language", "palette", "settings"];
+        var drawn = buttons.Select(button => BenchWindow.Find<KillerFamily.Controls.CutIcon>(button).Single().Drawn).ToList();
+        Require(drawn.SequenceEqual(icons), "The app buttons show their icons: " + string.Join(", ", drawn.Select(name => name ?? "a glyph")));
         void Sizes(string where, double tall, Action<string, double> also)
         {
             window.MinHeight = Math.Min(window.MinHeight, tall);
             window.Height = tall;
-            foreach (var (size, wide) in new[] { ("Small", 20.0), ("Large", 36.0), ("Medium", 28.0) })
+            foreach (var (size, wide) in new[] { ("Small", small), ("Large", 36.0), ("Medium", 28.0) })
             {
                 Pick(size);
                 string now = $"{size}, {where}";
@@ -387,6 +392,11 @@ internal static class WorkspaceNavigationChecks
         Require(sidebar.ActualWidth == 175, $"Medium leaves the sidebar as wide as it was: {sidebar.ActualWidth}");
         window.Width = 820;
         Sizes("in a stack", 700, (now, _) => Require(scroll.ScrollableHeight < 0.5 && scroll.OpacityMask is null, now + ": a stack with room shows every button."));
+        // At 125% the gaps are rounded to whole pixels, and together they can be a little longer than the stack was given.
+        System.Windows.Media.VisualTreeHelper.SetRootDpi(window, new DpiScale(1.25, 1.25));
+        foreach (double tall in new[] { 690.0, 700, 710 })
+            Sizes($"in a stack at 125%, {tall} high", tall, (now, _) => Require(scroll.OpacityMask is null, $"{now}: a stack with room doesn't fade. It goes on for {scroll.ScrollableHeight}."));
+        System.Windows.Media.VisualTreeHelper.SetRootDpi(window, new DpiScale(1, 1));
         Sizes("in a stack without room", 390, (now, wide) =>
         {
             Require(areas.ActualHeight >= 4 * 32 - 1, $"{now}: four areas stay in sight. They have {areas.ActualHeight}.");

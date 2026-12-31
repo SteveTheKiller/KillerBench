@@ -153,6 +153,9 @@ internal static class CategoryNavigationChecks
             $"The sidebar runs down the left of the tool pane, at least as tall as it. Sidebar {stripBounds}, page {toolBounds}");
     }
 
+    // The areas' Killer icons, in the sidebar's order.
+    private static readonly string[] Pictures = ["diagnose", "tools", "sync", "devices-print", "network-server", "app-list", "broom", "person-add", "shield", "lock", "eye-off", "drive"];
+
     // The sidebar lists one area per row; below 900 effective pixels it shows icons only, with the name kept for tooltips and accessibility.
     private static void VerifyLayout(ListBox list, ScrollContentPresenter viewport, bool compact)
     {
@@ -175,9 +178,13 @@ internal static class CategoryNavigationChecks
             var label = Descendants<DockPanel>(item).Single(panel => panel.Name == "CategoryLabel");
             var icon = Descendants<TextBlock>(label).Single(block => block.Name == "CategoryIcon");
             var text = Descendants<TextBlock>(label).Single(block => block.Name == "CategoryText");
-            Rect iconBounds = BoundsIn(icon, item);
-            Require(DockPanel.GetDock(icon) == Dock.Left && icon.FontSize == 16 && iconBounds.Right <= item.ActualWidth,
-                $"The normal-size category glyph sits at the row's left. Dock {DockPanel.GetDock(icon)}, size {icon.FontSize}, icon {iconBounds}, row width {item.ActualWidth}");
+            // The Killer icon stands over the glyph, which only 98SE shows. Both have the same place, so the names never move.
+            var picture = Descendants<KillerFamily.Controls.CutIcon>(label).Single();
+            string? shown = ThemeManager.Current == Theme.SE98 ? null : Pictures[index];
+            Require(picture.Drawn == shown, $"Category {index} shows {shown ?? "its glyph"}, not {picture.Drawn ?? "its glyph"}");
+            Rect iconBounds = BoundsIn(picture, item);
+            Require(DockPanel.GetDock(picture) == Dock.Left && icon.FontSize == 16 && iconBounds.Width == 18 && iconBounds.Right <= item.ActualWidth,
+                $"The normal-size category icon sits at the row's left. Dock {DockPanel.GetDock(picture)}, size {icon.FontSize}, icon {iconBounds}, row width {item.ActualWidth}");
             Require(icon.FontFamily.Source == "Segoe MDL2 Assets" && glyphs.Add(icon.Text), "Each category has a distinct family glyph");
             Require(new Typeface(icon.FontFamily, FontStyles.Normal, FontWeights.Normal, FontStretches.Normal).TryGetGlyphTypeface(out var font)
                 && font.CharacterToGlyphMap.TryGetValue(icon.Text[0], out ushort glyph) && glyph != 0, "Category glyph exists in the installed font");

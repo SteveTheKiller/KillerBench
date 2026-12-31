@@ -7,8 +7,8 @@
   <sys:String x:Key="Str_Text_TEXT_SIZE">TEXTGRÖSSE</sys:String>
   <sys:String x:Key="Str_Text_Ready">Bereit</sys:String>
   <sys:String x:Key="Str_Text_Keyboard_shortcuts">Tastenkürzel</sys:String>
-  <sys:String x:Key="Str_Shortcuts_List">LISTE</sys:String>
-  <sys:String x:Key="Str_Shortcuts_Keyboard">TASTATUR</sys:String>
+  <sys:String x:Key="Str_KS_ViewList">LISTE</sys:String>
+  <sys:String x:Key="Str_KS_ViewMap">TASTATUR</sys:String>
   <sys:String x:Key="Str_Shortcuts_Base">BASIS</sys:String>
   <sys:String x:Key="Str_Shortcuts_Ctrl">STRG</sys:String>
   <sys:String x:Key="Str_KS_GrpView">ANSICHT</sys:String>

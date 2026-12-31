@@ -53,8 +53,8 @@
   <sys:String x:Key="Str_AutomationProperties_Name_Session_activity_log">Sessionens aktivitetslogg</sys:String>
   <sys:String x:Key="Str_Text_Ready">Klar</sys:String>
   <sys:String x:Key="Str_Text_Keyboard_shortcuts">Kortkommandon</sys:String>
-  <sys:String x:Key="Str_Shortcuts_List">LISTA</sys:String>
-  <sys:String x:Key="Str_Shortcuts_Keyboard">TANGENTBORD</sys:String>
+  <sys:String x:Key="Str_KS_ViewList">LISTA</sys:String>
+  <sys:String x:Key="Str_KS_ViewMap">TANGENTBORD</sys:String>
   <sys:String x:Key="Str_Shortcuts_Base">BAS</sys:String>
   <sys:String x:Key="Str_Shortcuts_Ctrl">CTRL</sys:String>
   <sys:String x:Key="Str_KS_GrpView">VISNING</sys:String>

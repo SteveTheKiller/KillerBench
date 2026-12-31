@@ -53,8 +53,8 @@
   <sys:String x:Key="Str_AutomationProperties_Name_Session_activity_log">Session activity log</sys:String>
   <sys:String x:Key="Str_Text_Ready">Ready</sys:String>
   <sys:String x:Key="Str_Text_Keyboard_shortcuts">Keyboard shortcuts</sys:String>
-  <sys:String x:Key="Str_Shortcuts_List">LIST</sys:String>
-  <sys:String x:Key="Str_Shortcuts_Keyboard">KEYBOARD</sys:String>
+  <sys:String x:Key="Str_KS_ViewList">LIST</sys:String>
+  <sys:String x:Key="Str_KS_ViewMap">KEYBOARD</sys:String>
   <sys:String x:Key="Str_Shortcuts_Base">BASE</sys:String>
   <sys:String x:Key="Str_Shortcuts_Ctrl">CTRL</sys:String>
   <sys:String x:Key="Str_KS_GrpView">VIEW</sys:String>

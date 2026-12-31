@@ -113,7 +113,7 @@ public partial class MainWindow
             Child = grid, Margin = new Thickness(0, 0, 0, gap), BorderThickness = new Thickness(1)
         };
         card.SetResourceReference(Border.BackgroundProperty, "ReportCardBrush");
-        card.SetResourceReference(Border.BorderBrushProperty, "PaneBorderBrush");
+        card.SetResourceReference(Controls.PaneEdge.LineProperty, "PaneBorderBrush");
         card.SetResourceReference(Border.CornerRadiusProperty, "PanelCornerRadius");
         return card;
     }

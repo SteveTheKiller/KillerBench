@@ -6,8 +6,8 @@
   <sys:String x:Key="Str_Content_Stop">停止</sys:String>
   <sys:String x:Key="Str_Text_TEXT_SIZE">文字大小</sys:String>
   <sys:String x:Key="Str_Text_Ready">就绪</sys:String>
-  <sys:String x:Key="Str_Shortcuts_List">列表</sys:String>
-  <sys:String x:Key="Str_Shortcuts_Keyboard">键盘</sys:String>
+  <sys:String x:Key="Str_KS_ViewList">列表</sys:String>
+  <sys:String x:Key="Str_KS_ViewMap">键盘</sys:String>
   <sys:String x:Key="Str_Shortcuts_Base">基本</sys:String>
   <sys:String x:Key="Str_Shortcuts_Ctrl">Ctrl</sys:String>
   <sys:String x:Key="Str_KS_GrpView">视图</sys:String>

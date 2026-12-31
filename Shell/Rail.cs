@@ -79,7 +79,8 @@ public partial class MainWindow
     private void FadeRail()
     {
         double height = RailScroll.ViewportHeight, more = RailScroll.ScrollableHeight - RailScroll.VerticalOffset;
-        bool above = RailScroll.VerticalOffset > 0.5, below = more > 0.5;
+        // Gaps rounded to whole pixels can make a stack up to 2 longer than its room. The scroller reaches 4 past it, so nothing is hidden then.
+        bool above = RailScroll.VerticalOffset > 2, below = more > 2;
         if (height <= 0 || !above && !below || TryFindResource("EdgeFadeOpacity") is double strength && strength <= 0)
         {
             RailScroll.OpacityMask = null;

@@ -53,8 +53,8 @@
   <sys:String x:Key="Str_AutomationProperties_Name_Session_activity_log">세션 활동 로그</sys:String>
   <sys:String x:Key="Str_Text_Ready">준비</sys:String>
   <sys:String x:Key="Str_Text_Keyboard_shortcuts">바로 가기 키</sys:String>
-  <sys:String x:Key="Str_Shortcuts_List">목록</sys:String>
-  <sys:String x:Key="Str_Shortcuts_Keyboard">키보드</sys:String>
+  <sys:String x:Key="Str_KS_ViewList">목록</sys:String>
+  <sys:String x:Key="Str_KS_ViewMap">키보드</sys:String>
   <sys:String x:Key="Str_Shortcuts_Base">기본</sys:String>
   <sys:String x:Key="Str_Shortcuts_Ctrl">CTRL</sys:String>
   <sys:String x:Key="Str_KS_GrpView">보기</sys:String>

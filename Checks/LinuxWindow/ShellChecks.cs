@@ -286,7 +286,9 @@ internal static class ShellChecks
 
         // One on an app button without a picker of its own has the three sizes of those buttons.
         var button = real.Named<Button>("SettingsButton");
-        foreach (var (size, wide) in new[] { ("Small", 20.0), ("Large", 36.0), ("Small", 20.0), ("Medium", 28.0) })
+        Same("terminal, help, language, palette, settings", string.Join(", ", real.Named<StackPanel>("RailButtons").GetVisualDescendants().OfType<KillerFamily.Controls.CutIcon>().Select(icon => icon.Drawn ?? "a glyph")), "the app buttons' icons");
+        // Small is 24 around the Killer icons, whose smallest size is 20.
+        foreach (var (size, wide) in new[] { ("Small", 24.0), ("Large", 36.0), ("Small", 24.0), ("Medium", 28.0) })
         {
             var spot = button.TranslatePoint(new Point(button.Bounds.Width / 2, button.Bounds.Height / 2), real.Window) ?? default;
             real.Window.MouseDown(spot, MouseButton.Right); real.Window.MouseUp(spot, MouseButton.Right); real.Settle();
@@ -358,12 +360,16 @@ internal static class ShellChecks
         real.Press(Key.F1);
         await real.Until(() => Named(real, "ShortcutsOverlay").IsVisible, "the list of keys");
         real.Shoot("s3-keys");
+        // The keys are pieces of paper, which a screen reader reads as they are written.
         string[] listed = [.. real.Named<StackPanel>("KsListHost").GetVisualDescendants().OfType<Grid>()
-            .Where(row => row.Children is [TextBlock, TextBlock]).Select(row => ((TextBlock)row.Children[0]).Text ?? "")];
+            .Where(row => row.Children is [KillerBench.Controls.PaperKey, TextBlock]).Select(row => Avalonia.Automation.Peers.ControlAutomationPeer.CreatePeerForElement(row.Children[0]).GetName())];
+        // The sliding switch between the list and the keyboard.
+        RadioButton View(int which) => Named(real, "ShortcutsOverlay").GetVisualDescendants().OfType<KillerBench.Controls.SlideSwitch>().Single().GetVisualDescendants().OfType<RadioButton>().ElementAt(which);
         True(listed.Length > 10, "the list has rows: " + listed.Length);
         Same("", string.Join("; ", listed.Except(keys.Keys)), "keys that are listed and not checked");
         Same("", string.Join("; ", keys.Keys.Except(listed)), "keys that are checked and not listed");
-        real.Click(real.Named<Button>("KsViewKeyboard"));
+        Same("LIST, KEYBOARD", View(0).Content + ", " + View(1).Content, "the words on the switch");
+        real.Click(View(1));
         real.Shoot("s4-keyboard");
         // Tab goes to every marked key, which says what it does and has a name for a screen reader.
         var marked = real.Named<StackPanel>("KsMapRows").GetVisualDescendants().OfType<Border>().Where(key => key.Focusable).ToList();
@@ -378,7 +384,7 @@ internal static class ShellChecks
         }
         Same(marked.Count, reached.Count, "marked keys that Tab reaches");
         True(marked.Count > 3, "the map marks keys: " + marked.Count);
-        real.Click(real.Named<Button>("KsViewList"));
+        real.Click(View(0));
         var wrong = new List<string>();
         foreach (var (key, check) in keys)
         {

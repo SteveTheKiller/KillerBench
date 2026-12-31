@@ -53,8 +53,8 @@
   <sys:String x:Key="Str_AutomationProperties_Name_Session_activity_log">سجل نشاط الجلسة</sys:String>
   <sys:String x:Key="Str_Text_Ready">جاهز</sys:String>
   <sys:String x:Key="Str_Text_Keyboard_shortcuts">اختصارات لوحة المفاتيح</sys:String>
-  <sys:String x:Key="Str_Shortcuts_List">القائمة</sys:String>
-  <sys:String x:Key="Str_Shortcuts_Keyboard">لوحة المفاتيح</sys:String>
+  <sys:String x:Key="Str_KS_ViewList">القائمة</sys:String>
+  <sys:String x:Key="Str_KS_ViewMap">لوحة المفاتيح</sys:String>
   <sys:String x:Key="Str_Shortcuts_Base">الأساسية</sys:String>
   <sys:String x:Key="Str_Shortcuts_Ctrl">Ctrl</sys:String>
   <sys:String x:Key="Str_KS_GrpView">العرض</sys:String>

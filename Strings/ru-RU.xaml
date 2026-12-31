@@ -5,8 +5,8 @@
   <sys:String x:Key="Str_Text_TEXT_SIZE">РАЗМЕР ТЕКСТА</sys:String>
   <sys:String x:Key="Str_Text_Ready">Готово</sys:String>
   <sys:String x:Key="Str_Text_Keyboard_shortcuts">Сочетания клавиш</sys:String>
-  <sys:String x:Key="Str_Shortcuts_List">СПИСОК</sys:String>
-  <sys:String x:Key="Str_Shortcuts_Keyboard">КЛАВИАТУРА</sys:String>
+  <sys:String x:Key="Str_KS_ViewList">СПИСОК</sys:String>
+  <sys:String x:Key="Str_KS_ViewMap">КЛАВИАТУРА</sys:String>
   <sys:String x:Key="Str_Shortcuts_Base">ОСНОВНЫЕ</sys:String>
   <sys:String x:Key="Str_Shortcuts_Ctrl">CTRL</sys:String>
   <sys:String x:Key="Str_KS_GrpView">ВИД</sys:String>

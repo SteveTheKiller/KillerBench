@@ -1782,6 +1782,8 @@ internal static class Program
             Pump();
             ((Button)window.FindName("KsViewList")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             Pump();
+            var views = ((Panel)((Button)window.FindName("KsViewList")).Parent).Children.OfType<KillerBench.Controls.SlideSwitch>().Single();
+            Require(((Panel)views.Child).Children.OfType<RadioButton>().Select(view => view.Content?.ToString()).SequenceEqual(["LIST", "KEYBOARD"]), "The sliding switch says list and keyboard");
             var listColumns = ((StackPanel)window.FindName("KsListHost")).Children.OfType<Grid>().Single();
             Require(shortcuts.Visibility == Visibility.Visible &&
                 listColumns.Children.OfType<StackPanel>().Sum(column => column.Children.OfType<Grid>().Count()) == 25 &&
@@ -2523,7 +2525,9 @@ internal static class Program
             Require(window.TryFindResource("PaneShadowEffect") is System.Windows.Media.Effects.DropShadowEffect { BlurRadius: 16, ShadowDepth: 5 }, "Family pane shadow geometry");
             var panel = new Border { Style = (Style)window.FindResource("Panel") };
             window.UpdateLayout();
-            Require(ReferenceEquals(panel.BorderBrush, window.FindResource("PaneBorderBrush")), "Pane uses family border resource");
+            Require(ReferenceEquals(KillerBench.Controls.PaneEdge.GetLine(panel), window.FindResource("PaneBorderBrush")), "Pane uses family border resource");
+            foreach (string page in new[] { "ToolCard", "TerminalPanel", "OverviewPage", "ActivityPanel" })
+                Require(ReferenceEquals(KillerBench.Controls.PaneEdge.GetLine((Border)window.FindName(page)), window.FindResource("PaneBorderBrush")), page + " has the raised edges of a pane");
             window.OnRepairs(window, new RoutedEventArgs(Button.ClickEvent));
             Pump();
             Require(!((Button)window.FindName("RepairRun")).IsEnabled, "Repair requires explicit consent");

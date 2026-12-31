@@ -54,8 +54,8 @@
   <sys:String x:Key="Str_AutomationProperties_Name_Session_activity_log">Munkamenet tevékenységnaplója</sys:String>
   <sys:String x:Key="Str_Text_Ready">Kész</sys:String>
   <sys:String x:Key="Str_Text_Keyboard_shortcuts">Billentyűparancsok</sys:String>
-  <sys:String x:Key="Str_Shortcuts_List">LISTA</sys:String>
-  <sys:String x:Key="Str_Shortcuts_Keyboard">BILLENTYŰZET</sys:String>
+  <sys:String x:Key="Str_KS_ViewList">LISTA</sys:String>
+  <sys:String x:Key="Str_KS_ViewMap">BILLENTYŰZET</sys:String>
   <sys:String x:Key="Str_Shortcuts_Base">ALAP</sys:String>
   <sys:String x:Key="Str_Shortcuts_Ctrl">CTRL</sys:String>
   <sys:String x:Key="Str_KS_GrpView">NÉZET</sys:String>

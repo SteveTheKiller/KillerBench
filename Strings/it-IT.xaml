@@ -4,8 +4,8 @@
   <sys:String x:Key="Str_ToolTip_Language">Lingua</sys:String>
   <sys:String x:Key="Str_Text_TEXT_SIZE">DIMENSIONE TESTO</sys:String>
   <sys:String x:Key="Str_Text_Ready">Pronto</sys:String>
-  <sys:String x:Key="Str_Shortcuts_List">ELENCO</sys:String>
-  <sys:String x:Key="Str_Shortcuts_Keyboard">TASTIERA</sys:String>
+  <sys:String x:Key="Str_KS_ViewList">ELENCO</sys:String>
+  <sys:String x:Key="Str_KS_ViewMap">TASTIERA</sys:String>
   <sys:String x:Key="Str_Shortcuts_Base">BASE</sys:String>
   <sys:String x:Key="Str_Shortcuts_Ctrl">CTRL</sys:String>
   <sys:String x:Key="Str_KS_GrpNav">NAVIGAZIONE</sys:String>

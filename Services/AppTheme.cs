@@ -122,8 +122,8 @@ namespace KillerBench.Services
             if (theme == Theme.TrashPolka && accent == Accent.Red) d["PageHeadingBrush"] = Frozen(Color.FromRgb(0xFF, 0x5A, 0x63));
             ThemeManager.Mirror(d, "PageHeadingBrush", "PrimaryBrush");
             // The room for the search box's icon. A text box counts its padding twice, except on 98SE, which takes only what one side has over the other.
-            d["TitleSearchPadding"] = theme == Theme.SE98 ? new Thickness(24, 0, 8, 0) : new Thickness(12, 0, 4, 0);
-            d["TitleSearchHintMargin"] = new Thickness(26, 0, 8, theme == Theme.SE98 ? 3 : 0);
+            d["TitleSearchPadding"] = theme == Theme.SE98 ? new Thickness(24, 0, 8, 0) : new Thickness(14, 0, 4, 0);
+            d["TitleSearchHintMargin"] = theme == Theme.SE98 ? new Thickness(26, 0, 8, 3) : new Thickness(30, 0, 8, 0);
             d["TitleSearchGlyphSize"] = theme == Theme.SE98 ? 11.0 : 14.0;
             // How far the side tabs reach into the page, over the gap of 8 and the page's edge, which is two lines wide in 98SE.
             d["SidebarReach"] = new Thickness(0, 0, theme == Theme.SE98 ? -10 : -9, 0);

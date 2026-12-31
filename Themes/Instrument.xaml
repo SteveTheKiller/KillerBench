@@ -3,7 +3,8 @@
   <Style TargetType="TextBox" BasedOn="{StaticResource DarkTextBox}"><Setter Property="Padding" Value="5,3"/><Setter Property="MinHeight" Value="26"/></Style>
   <Style x:Key="Panel" TargetType="Border">
     <Setter Property="Background" Value="{DynamicResource PaneBrush}"/>
-    <Setter Property="BorderBrush" Value="{DynamicResource PaneBorderBrush}"/>
+    <!-- The raised edges of a pane (CutTab.cs), which set the border's brush. 98SE and a contrast theme keep the line. -->
+    <Setter Property="kui:PaneEdge.Line" Value="{DynamicResource PaneBorderBrush}"/>
     <Setter Property="BorderThickness" Value="1"/>
     <Setter Property="CornerRadius" Value="{DynamicResource PanelCornerRadius}"/>
     <Setter Property="Effect" Value="{DynamicResource PaneShadowEffect}"/>

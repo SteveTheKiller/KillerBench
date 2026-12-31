@@ -5,8 +5,8 @@
   <sys:String x:Key="Str_Text_TEXT_SIZE">পাঠ্যের আকার</sys:String>
   <sys:String x:Key="Str_Text_Ready">প্রস্তুত</sys:String>
   <sys:String x:Key="Str_Text_Keyboard_shortcuts">কীবোর্ড শর্টকাট</sys:String>
-  <sys:String x:Key="Str_Shortcuts_List">তালিকা</sys:String>
-  <sys:String x:Key="Str_Shortcuts_Keyboard">কীবোর্ড</sys:String>
+  <sys:String x:Key="Str_KS_ViewList">তালিকা</sys:String>
+  <sys:String x:Key="Str_KS_ViewMap">কীবোর্ড</sys:String>
   <sys:String x:Key="Str_Shortcuts_Base">মূল</sys:String>
   <sys:String x:Key="Str_Shortcuts_Ctrl">Ctrl</sys:String>
   <sys:String x:Key="Str_KS_GrpNav">নেভিগেশন</sys:String>

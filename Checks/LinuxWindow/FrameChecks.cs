@@ -184,7 +184,9 @@ internal static class FrameChecks
                 {
                     var icon = each.GetVisualDescendants().OfType<TextBlock>().Single(part => part.Name == "TabIcon");
                     var title = each.GetVisualDescendants().OfType<TextBlock>().Single(part => part.Name == "TabTitle");
-                    True(icon.IsEffectivelyVisible && icon.Text?.Length == 1 && icon.Bounds.Width > 8, $"{when}: {title.Text} has a glyph");
+                    var cut = each.GetVisualDescendants().OfType<KillerFamily.Controls.CutIcon>().Single();
+                    True(cut.Drawn is null == (theme == Theme.SE98), $"{when}: {title.Text} has a Killer icon in every theme but 98SE. It shows {cut.Drawn ?? "a glyph"}");
+                    True(icon.IsEffectivelyVisible && icon.Text?.Length == 1 && (cut.Drawn is null ? icon.Bounds.Width > 8 : cut.Bounds.Width == 20), $"{when}: {title.Text} has a glyph");
                     // In the open tab both are written on the stroke.
                     Same(title.Foreground?.ToString(), icon.Foreground?.ToString(), $"{when}: the color of {title.Text}'s glyph");
                 }
@@ -232,7 +234,8 @@ internal static class FrameChecks
                 double Beside(double x) => Enumerable.Range(0, 3 * 8).Average(i => picture.GetPixel((int)x + i % 3, (int)foot.Y - 18 + i / 3).Green);
                 double end = foot.X - 6 + tab.Bounds.Width;
                 True(Beside(end) < Beside(end + 14) * 0.96, $"{when}: the open tab casts a shadow to its right. It is {Beside(end):0} there and {Beside(end + 14):0} further out");
-                if (count == 1) True(Beside(foot.X - 9) < Beside(foot.X - 23) * 0.96, $"{when}: the open tab casts a shadow to its left. It is {Beside(foot.X - 9):0} there and {Beside(foot.X - 23):0} further out");
+                // Its light edge begins 8 before the foot.
+                if (count == 1) True(Beside(foot.X - 12) < Beside(foot.X - 26) * 0.96, $"{when}: the open tab casts a shadow to its left. It is {Beside(foot.X - 12):0} there and {Beside(foot.X - 26):0} further out");
             }
             real.Window.SetRenderScaling(1);
             ThemeManager.Apply(Theme.Light);

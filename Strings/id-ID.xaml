@@ -53,8 +53,8 @@
   <sys:String x:Key="Str_AutomationProperties_Name_Session_activity_log">Log aktivitas sesi</sys:String>
   <sys:String x:Key="Str_Text_Ready">Siap</sys:String>
   <sys:String x:Key="Str_Text_Keyboard_shortcuts">Pintasan keyboard</sys:String>
-  <sys:String x:Key="Str_Shortcuts_List">DAFTAR</sys:String>
-  <sys:String x:Key="Str_Shortcuts_Keyboard">KEYBOARD</sys:String>
+  <sys:String x:Key="Str_KS_ViewList">DAFTAR</sys:String>
+  <sys:String x:Key="Str_KS_ViewMap">KEYBOARD</sys:String>
   <sys:String x:Key="Str_Shortcuts_Base">Dasar</sys:String>
   <sys:String x:Key="Str_Shortcuts_Ctrl">Ctrl</sys:String>
   <sys:String x:Key="Str_KS_GrpView">TAMPILAN</sys:String>
