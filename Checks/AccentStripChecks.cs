@@ -62,6 +62,14 @@ internal static class AccentStripChecks
         Same(name + ": accents with the ring", "1", rings.ToString());
         Invoke(window, "OnThemes", window, new RoutedEventArgs());
         Pump(300);
+        // The flags beside the languages have the same edges (the kit's PickFace), so they are in the pictures too.
+        if (Environment.GetEnvironmentVariable("ACCENT_STRIP_OUT") is not { Length: > 0 } pictures) return;
+        Invoke(window, "OnLanguages", window, new RoutedEventArgs());
+        Pump(500);
+        using (var stream = File.Create(Path.Combine(pictures, name + "-languages.png")))
+            new PngBitmapEncoder { Frames = { BitmapFrame.Create(Draw(Named<Button>(window, "LangButton").ContextMenu, 2)) } }.Save(stream);
+        Invoke(window, "OnLanguages", window, new RoutedEventArgs());
+        Pump(300);
     }
 
     /// <summary>How much lighter the first pixels in the middle column are than the fill a little below them, and how much darker the last ones.</summary>
