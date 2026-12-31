@@ -48,6 +48,7 @@ internal static class FrameChecks
                 var bar = Place(real, "CaptionBar");
                 Same((inside, inside, inside), (bar.Left, bar.Top, real.Window.Bounds.Width - bar.Right), theme + ": how far the title bar stands from the window's edges");
             }
+            Line(real);
 
             // Avalonia cuts a shadow off at the edge of anything that clips, so the page with the results is looked at too. F2 opens and closes it.
             foreach (var (theme, results) in new[] { (Theme.Dark, false), (Theme.Light, false), (Theme.Light, true), (Theme.Dark, true) })
@@ -150,6 +151,42 @@ internal static class FrameChecks
             real.Settle();
         }
         return Task.CompletedTask;
+    }
+
+    /// <summary>A thin line in the theme's own color goes all around the window, on its outermost pixels, in every theme but 98SE, and a maximized
+    /// window has none. Checks/WindowLineChecks.cs asks the same of the Windows window.</summary>
+    private static void Line(RealWindow real)
+    {
+        try
+        {
+            foreach (double scaling in new[] { 1.0, 1.25, 1.5 })
+            {
+                real.Window.SetRenderScaling(scaling);
+                foreach (var theme in Enum.GetValues<Theme>().Where(theme => theme != Theme.SE98))
+                {
+                    ThemeManager.Apply(theme);
+                    real.Settle();
+                    using var picture = Picture(real);
+                    real.Shoot($"line-{theme}-{scaling * 100:0}");
+                    Same(0, Wrong(picture, theme), $"{theme} at {scaling:P0}: pixels of the window's line that don't have its color");
+                }
+            }
+            real.Window.SetRenderScaling(1);
+            real.Window.WindowState = WindowState.Maximized;
+            real.Settle();
+            using var full = Picture(real);
+            True(Wrong(full, ThemeManager.Current) > full.Width, "a maximized window has no line");
+        }
+        finally { real.Window.SetRenderScaling(1); real.Window.WindowState = WindowState.Normal; real.Settle(); }
+
+        int Wrong(SKBitmap picture, Theme theme)
+        {
+            var wanted = (real.Window.FindResource("AppBorderBrush") as Avalonia.Media.ISolidColorBrush)?.Color ?? throw new Exception($"{theme} has no color for the window's line.");
+            int right = picture.Width - 1, bottom = picture.Height - 1;
+            // The soft shadow of the page and its tab ends on the line and takes a trace of its lightness.
+            bool Is(int x, int y) { var at = picture.GetPixel(x, y); return Math.Abs(at.Red - wanted.R) <= 12 && Math.Abs(at.Green - wanted.G) <= 12 && Math.Abs(at.Blue - wanted.B) <= 12; }
+            return Enumerable.Range(0, picture.Width).Sum(x => (Is(x, 0) ? 0 : 1) + (Is(x, bottom) ? 0 : 1)) + Enumerable.Range(0, picture.Height).Sum(y => (Is(0, y) ? 0 : 1) + (Is(right, y) ? 0 : 1));
+        }
     }
 
     /// <summary>The tabs stand in the title bar beside the name, the open one runs into its page without a line between them, and the search box

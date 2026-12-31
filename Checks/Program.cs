@@ -397,6 +397,8 @@ internal static class Program
             if (args is ["--only", "dialog-size"]) return IsolatedDesktop.Run("--isolated-dialog-size");
             if (args is ["--isolated-classic-frame"]) return ClassicFrameChecks.Run();
             if (args is ["--only", "classic-frame"]) return IsolatedDesktop.Run("--isolated-classic-frame");
+            if (args is ["--isolated-window-line"]) return WindowLineChecks.Run();
+            if (args is ["--only", "window-line"]) return IsolatedDesktop.Run("--isolated-window-line");
             if (args is ["--isolated-session-card"]) return SessionSourcesCardChecks.Run();
             if (args is ["--only", "session-card"]) return IsolatedDesktop.Run("--isolated-session-card");
             if (args is ["--isolated-repair-pages"]) return RepairPageChecks.Run();

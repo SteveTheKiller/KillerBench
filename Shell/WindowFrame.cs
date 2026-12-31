@@ -4,6 +4,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using KillerBench.Controls;
 using KillerBench.Services;
+using KillerFamily.Accessibility;
 using KillerFamily.Windowing;
 
 namespace KillerBench.Shell;
@@ -29,10 +30,11 @@ public partial class MainWindow
 
     // Last (maximized, snapped, fills screen) applied, so the per-pixel moves of a drag cost a compare.
     private (bool, bool, bool)? windowEdgeState;
-    // Edged by the family rule (kit DwmChrome.ShowsClientEdge): Windows' own outline while floating,
-    // the window's 1px edge on a half or quarter snap, where Windows draws no outline, and no edge
-    // when the window fills the screen. The corners are always square. A snap leaves WindowState at
-    // Normal, so this also runs on every move and resize.
+    // Edged by the family rule (kit DwmChrome.ShowsClientEdge), as in KillerScan and KillerShell: the
+    // window's 1px edge while it floats and on a half or quarter snap, and none when it fills the
+    // screen. Under a Windows contrast theme a floating window has a line of its own and Windows 11's
+    // outline, and needs no third. The corners are always square. A snap leaves WindowState at Normal,
+    // so this also runs on every move and resize.
     private void RefreshWindowEdge(bool force = false)
     {
         bool maximized = WindowState == WindowState.Maximized;
@@ -41,9 +43,16 @@ public partial class MainWindow
         windowEdgeState = (maximized, snapped, fillsScreen);
         bool nativeCorners = DwmChrome.SetRoundedCorners(this,
             !maximized && !snapped && ThemeManager.Current != Theme.SE98);
-        if (DwmChrome.ShowsClientEdge(maximized, snapped, fillsScreen, floatingEdge: !nativeCorners))
+        if (DwmChrome.ShowsClientEdge(maximized, snapped, fillsScreen, floatingEdge: !nativeCorners || !HighContrastResources.GetIsActive(this)))
             WindowEdgeBorder.SetResourceReference(Border.BorderBrushProperty, "AppBorderBrush");
         else WindowEdgeBorder.BorderBrush = Brushes.Transparent;
+    }
+
+    // A contrast theme that Windows turns on or off while the window is open.
+    protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
+    {
+        base.OnPropertyChanged(e);
+        if (e.Property == HighContrastResources.IsActiveProperty && windowEdgeState is not null) RefreshWindowEdge(force: true);
     }
 
     private bool zeroKeyDown;
