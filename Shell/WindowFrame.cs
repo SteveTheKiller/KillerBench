@@ -32,9 +32,10 @@ public partial class MainWindow
     private (bool, bool, bool)? windowEdgeState;
     // Edged by the family rule (kit DwmChrome.ShowsClientEdge), as in KillerScan and KillerShell: the
     // window's 1px edge while it floats and on a half or quarter snap, and none when it fills the
-    // screen. Under a Windows contrast theme a floating window has a line of its own and Windows 11's
-    // outline, and needs no third. The corners are always square. A snap leaves WindowState at Normal,
-    // so this also runs on every move and resize.
+    // screen. Windows 11 draws no outline of its own around this window (seen on a real screen), so
+    // this is the only line. Under a Windows contrast theme a floating window has another one,
+    // WindowFrameThickness, and stays without this. The corners are always square. A snap leaves
+    // WindowState at Normal, so this also runs on every move and resize.
     private void RefreshWindowEdge(bool force = false)
     {
         bool maximized = WindowState == WindowState.Maximized;
