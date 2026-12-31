@@ -157,6 +157,7 @@ internal static class TitleTabsChecks
                 var clip = Descendants(tab).OfType<Border>().Single(part => part.Name == "TabTitleClip");
                 double need = tab.ActualWidth - clip.ActualWidth + name.ActualWidth;
                 sizes.Add((need, tab.ActualWidth));
+                Same($"{locale}: the tab's tooltip has its whole name", name.Text, tab.ToolTip as string ?? "none");
                 Expect(name.ActualWidth <= clip.ActualWidth + 0.5 || Math.Abs(tab.ActualWidth - 240) < 0.5 || free < 14, $"{locale}: {name.Text} needs a tab of {need:0} and has {tab.ActualWidth:0}, with {free:0} free.");
                 Expect(tab.ActualWidth <= Math.Max(165, Math.Min(240, need)) + 0.5, $"{locale}: no tab is wider than its name needs. {name.Text} needs {need:0} and has {tab.ActualWidth:0}.");
                 Expect(name.ActualWidth <= clip.ActualWidth + 0.5 == (clip.OpacityMask is null), $"{locale}: only a name that is cut off fades. {name.Text} {(clip.OpacityMask is null ? "doesn't" : "does")}.");

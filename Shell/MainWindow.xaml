@@ -176,7 +176,7 @@
             <Setter Property="Cursor" Value="Hand"/><Setter Property="FocusVisualStyle" Value="{x:Null}"/>
             <Setter Property="Width" Value="{DynamicResource CheckTabWidth}"/>
             <Setter Property="Foreground" Value="{DynamicResource CheckTabTextBrush}"/>
-            <Setter Property="AutomationProperties.Name" Value="{Binding Title}"/>
+            <Setter Property="AutomationProperties.Name" Value="{Binding Title}"/><Setter Property="ToolTip" Value="{Binding Title}"/>
             <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBoxItem">
               <Grid x:Name="TabSpot" Background="Transparent" MinHeight="{DynamicResource CheckTabHeight}">
                 <!-- The family's tab (KillerUI). The open one wears the page's face, ink and grain, casts the page's shadow, and its foot curves out

@@ -193,12 +193,12 @@ public partial class MainWindow
         double row = strip.Shown < count ? whole - more : whole;
         if (!Near(CheckTabs.Width, row)) CheckTabs.Width = row;
         if (Resources["CheckTabWidth"] is not double was || !Near(was, width)) Resources["CheckTabWidth"] = width;
-        // A tab with a long name has a width of its own.
+        // A tab with a long name has a width of its own, and so does one that gave it some of its own.
         for (int index = 0; several && index < count; index++)
         {
             if (CheckTabs.ItemContainerGenerator.ContainerFromIndex(index) is not ListBoxItem named) continue;
-            bool wider = title && widths[index] > width + 0.01;
-            if (!wider) { if (named.ReadLocalValue(WidthProperty) != DependencyProperty.UnsetValue) named.ClearValue(WidthProperty); }
+            bool own = title && !Near(widths[index], width);
+            if (!own) { if (named.ReadLocalValue(WidthProperty) != DependencyProperty.UnsetValue) named.ClearValue(WidthProperty); }
             else if (!Near(named.Width, widths[index])) named.Width = widths[index];
         }
         var menu = title && strip.Shown < count ? Visibility.Visible : Visibility.Collapsed;
