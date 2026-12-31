@@ -45,12 +45,6 @@
 /*90*/@media(min-width:766px){.engine-doc pre{margin:13px 0 18px;padding:14px 16px;border-radius:5px;box-shadow:inset 0 0 18px #0007;font:11.5px/1.5652 Consolas,monospace}}/*09*/
 .engine-doc pre code{padding:0;border:0;background:transparent;color:inherit}
 .engine-doc li code,.engine-doc p code,.engine-doc td code{overflow-wrap:anywhere;word-break:break-word}
-.engine-doc table{width:100%;margin:14px 0 22px;border-collapse:collapse;font-size:13px}
-/*90*/@media(min-width:766px){.engine-doc table{margin:13px 0 20px;font-size:11.5px}}/*09*/
-.engine-doc th,.engine-doc td{padding:9px 11px;border:1px solid var(--pane-border);text-align:left;vertical-align:top}
-/*90*/@media(min-width:766px){.engine-doc th,.engine-doc td{padding:8px 10px}}/*09*/
-.engine-doc th{background:color-mix(in srgb,var(--accent) 12%,var(--panel));color:var(--text)}
-.engine-doc tbody tr:nth-child(even){background:color-mix(in srgb,var(--panel) 72%,transparent)}
 .doc-pager{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
 /*90*/@media(min-width:766px){.doc-pager{gap:11px;margin-top:14px}}/*09*/
 .doc-pager a{display:flex;flex-direction:column;gap:3px;padding:12px 14px;background:var(--modal) var(--grain-img) repeat;border:1px solid var(--pane-border);border-radius:6px}
