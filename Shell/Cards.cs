@@ -113,6 +113,7 @@ public partial class MainWindow
             Child = grid, Margin = new Thickness(0, 0, 0, gap), BorderThickness = new Thickness(1)
         };
         card.SetResourceReference(Border.BackgroundProperty, "ReportCardBrush");
+        Controls.PaneEdge.SetIsBar(card, true);   // Its light edge is as strong as a button's. Only a pane's is softer.
         card.SetResourceReference(Controls.PaneEdge.LineProperty, "PaneBorderBrush");
         card.SetResourceReference(Border.CornerRadiusProperty, "PanelCornerRadius");
         return card;
