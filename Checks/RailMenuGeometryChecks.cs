@@ -75,6 +75,8 @@ internal static class RailMenuGeometryChecks
                 {
                     window.Left = screenEdge ? SystemParameters.VirtualScreenLeft + SystemParameters.VirtualScreenWidth - window.ActualWidth - 8
                         : SystemParameters.VirtualScreenLeft + 8;
+                    // A desktop of several monitors isn't a rectangle, so the last one at this height can end before the desktop does.
+                    if (screenEdge) window.Left = WorkArea(new WindowInteropHelper(window).Handle).Right / VisualTreeHelper.GetDpi(window).DpiScaleX - window.ActualWidth - 8;
                     foreach (var (output, log, view) in new[] { (false, false, "the page"), (true, false, "the output"), (false, true, "the page over the log"), (true, true, "the output over the log") })
                     {
                         Show(window, output, log);
@@ -107,10 +109,7 @@ internal static class RailMenuGeometryChecks
         Rect visible = OnScreen(card), side = OnScreen((FrameworkElement)window.FindName("LeftPanel"));
         // The place is worked out from what is on screen beside the sidebar, never from the element the app hands to FlyoutPlacement.
         Rect page = Beside(window);
-        var info = new MonitorInformation { Size = Marshal.SizeOf<MonitorInformation>() };
-        var handle = ((HwndSource)PresentationSource.FromVisual(menu)).Handle;
-        if (!GetMonitorInfo(MonitorFromWindow(handle, 2), ref info)) throw new Exception("Cannot measure the flyout work area.");
-        var work = new Rect(info.Work.Left, info.Work.Top, info.Work.Right - info.Work.Left, info.Work.Bottom - info.Work.Top);
+        Rect work = WorkArea(((HwndSource)PresentationSource.FromVisual(menu)).Handle);
         double menuScale = visible.Width / card.ActualWidth;
         // Windows keeps the popup, its shadow's room included, on the monitor. The room is wider on neither side.
         double lowest = work.Left + card.Margin.Left * menuScale, highest = work.Right - visible.Width - card.Margin.Right * menuScale;
@@ -238,6 +237,14 @@ internal static class RailMenuGeometryChecks
             window.Dispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
             window.UpdateLayout();
         }
+    }
+
+    // Of the monitor a window is on, or the nearest one, in pixels.
+    private static Rect WorkArea(nint window)
+    {
+        var info = new MonitorInformation { Size = Marshal.SizeOf<MonitorInformation>() };
+        if (!GetMonitorInfo(MonitorFromWindow(window, 2), ref info)) throw new Exception("Cannot measure the flyout work area.");
+        return new Rect(info.Work.Left, info.Work.Top, info.Work.Right - info.Work.Left, info.Work.Bottom - info.Work.Top);
     }
 
     [StructLayout(LayoutKind.Sequential)] private struct NativeRect { public int Left, Top, Right, Bottom; }
