@@ -74,7 +74,7 @@
   <sys:String x:Key="Str_KS_ReleaseNotes_Key">Nowości</sys:String>
   <sys:String x:Key="Str_TT_Theme">Motyw</sys:String>
   <sys:String x:Key="Str_TT_Language">Język</sys:String>
-  <sys:String x:Key="Str_Btn_Quit">Wyjdź</sys:String>
+  <sys:String x:Key="Str_Btn_Quit">Zakończ</sys:String>
   <sys:String x:Key="Str_KS_RailSize">Rozmiar ikon na pasku bocznym</sys:String>
   <sys:String x:Key="Str_Rail_Small">Małe</sys:String>
   <sys:String x:Key="Str_Rail_Medium">Średnie</sys:String>

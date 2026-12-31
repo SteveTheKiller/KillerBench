@@ -27,7 +27,7 @@ Object.assign(I18N["ar"] || (I18N["ar"] = {}), {
   "shortcut_Str_KS_ThisList": "اختصارات لوحة المفاتيح",
   "shortcut_Str_KS_About": "حول KillerBench",
   "shortcut_Str_KS_Close": "إغلاق الطبقة العلوية أو إيقاف القراءة",
-  "shortcut_Str_Btn_Quit": "خروج",
+  "shortcut_Str_Btn_Quit": "إنهاء",
   "shortcut_Str_KS_RailSize": "حجم أيقونات الشريط الجانبي",
   "shortcut_Str_TT_Theme": "السمة",
   "shortcut_Str_TT_Language": "اللغة",

@@ -29,7 +29,7 @@
 ### Added
 
 - KillerBench names who made a device from lists it brings along. On Windows, type a hardware ID or a MAC address into the code box under Devices. The command line does it on Windows and Linux, for screens and boards too.
-- Shortcuts that are the same in every Killer app: Ctrl+Tab, Ctrl+Shift+Tab and Ctrl+W for the tabs, Alt+Shift+K for the theme, Alt+Shift+J for the language, Shift+F12 for the release notes and Ctrl+Q to quit.
+- Shortcuts that are the same in every Killer app: Ctrl+Tab, Ctrl+Shift+Tab and Ctrl+W for the tabs, Alt+Shift+K for the theme, Alt+Shift+J for the language, Shift+F12 for the release notes and Ctrl+Q to exit.
 - Dutch and Thai, which makes 30 languages.
 
 ## [2.0.0] - 2026-12-28

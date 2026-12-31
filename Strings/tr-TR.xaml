@@ -96,7 +96,7 @@
   <sys:String x:Key="Str_KS_ReleaseNotes">Sürüm notları</sys:String>
   <sys:String x:Key="Str_TT_Theme">Tema</sys:String>
   <sys:String x:Key="Str_TT_Language">Dil</sys:String>
-  <sys:String x:Key="Str_Btn_Quit">Çık</sys:String>
+  <sys:String x:Key="Str_Btn_Quit">Çıkış</sys:String>
   <sys:String x:Key="Str_KS_RailSize">Kenar çubuğu simgelerinin boyutu</sys:String>
   <sys:String x:Key="Str_Rail_Small">Küçük</sys:String>
   <sys:String x:Key="Str_Rail_Medium">Orta</sys:String>

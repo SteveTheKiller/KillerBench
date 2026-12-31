@@ -94,7 +94,7 @@
   <sys:String x:Key="Str_KS_ReleaseNotes">রিলিজ নোট</sys:String>
   <sys:String x:Key="Str_TT_Theme">থিম</sys:String>
   <sys:String x:Key="Str_TT_Language">ভাষা</sys:String>
-  <sys:String x:Key="Str_Btn_Quit">বেরোন</sys:String>
+  <sys:String x:Key="Str_Btn_Quit">প্রস্থান</sys:String>
   <sys:String x:Key="Str_KS_RailSize">সাইডবারের আইকনের আকার</sys:String>
   <sys:String x:Key="Str_Rail_Small">ছোট</sys:String>
   <sys:String x:Key="Str_Rail_Medium">মাঝারি</sys:String>
