@@ -29,6 +29,7 @@ namespace KillerFamily.Setup
     ///   &lt;/Grid&gt;
     /// &lt;/ControlTemplate&gt;
     ///
+    /// Main button: the same with Main="True".
     /// Field:     &lt;look:SetupPiece Lifts="False" Background="#292929" BorderBrush="#505050" BorderThickness="1" LineOver="#707070" Focus="#ead900"/&gt;
     /// Check box: &lt;look:SetupPiece Lifts="False" Width="13" Height="13" Background="#292929" BorderBrush="#777777" BorderThickness="1" Checked="#ead900"/&gt;
     /// </code>
@@ -83,10 +84,11 @@ namespace KillerFamily.Setup
         public static readonly DependencyProperty FocusProperty = Paint(nameof(Focus));
         public new Brush? Focus { get => (Brush?)GetValue(FocusProperty); set => SetValue(FocusProperty, value); }
 
-        /// <summary>The paper's edge below a piece that is up. A window with a light face has a darker one.</summary>
-        public static readonly DependencyProperty EdgeProperty = DependencyProperty.Register(nameof(Edge), typeof(Brush), typeof(SetupPiece),
-            new FrameworkPropertyMetadata(Frozen(Color.FromArgb(0x66, 255, 255, 255)), FrameworkPropertyMetadataOptions.AffectsRender));
-        public Brush? Edge { get => (Brush?)GetValue(EdgeProperty); set => SetValue(EdgeProperty, value); }
+        /// <summary>The main button of its page, in the window's own color: it has its raised edges at rest too. Every other piece has them
+        /// while it is up.</summary>
+        public static readonly DependencyProperty MainProperty = DependencyProperty.Register(
+            nameof(Main), typeof(bool), typeof(SetupPiece), new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.AffectsRender));
+        public bool Main { get => (bool)GetValue(MainProperty); set => SetValue(MainProperty, value); }
 
         /// <summary>The window's film grain and its strength, for a piece that can't be used.</summary>
         public static readonly DependencyProperty GrainProperty = Paint(nameof(Grain));
@@ -250,7 +252,6 @@ namespace KillerFamily.Setup
             if (Background is not null) dc.DrawRectangle(Brushes.Transparent, null, new Rect(0, up, w, h));
             Point[] corners = Corners(CutNow(), w, h);
             Geometry piece = Shape(corners);
-            if (up > 0) Foot(dc, corners, up, fill);
             if (Shows(fill)) dc.DrawGeometry(fill, null, piece);
             if (Shows(fill) && !IsEnabled && Grain is { } grain)
             {
@@ -258,21 +259,37 @@ namespace KillerFamily.Setup
                 dc.DrawGeometry(grain, null, piece);
                 dc.Pop();
             }
-            if (!Shows(line)) return;
-            double thick = hair * Math.Max(1, BorderThickness.Top);
-            dc.DrawGeometry(null, new Pen(line, thick) { LineJoin = PenLineJoin.Miter }, Shape(Inside(corners, thick / 2)));
+            if (Shows(line))
+            {
+                double thick = hair * Math.Max(1, BorderThickness.Top);
+                dc.DrawGeometry(null, new Pen(line, thick) { LineJoin = PenLineJoin.Miter }, Shape(Inside(corners, thick / 2)));
+                if (!ReferenceEquals(line, fill)) corners = Inside(corners, thick);
+            }
+            if (Shows(fill) && IsEnabled && !Is(PressedProperty)) Edges(dc, corners, hair, fill, Main ? 1 : (double)GetValue(UpProperty));
         }
 
-        // The paper's own edge, seen below a piece that is up: the strip between where its foot is and where it was.
-        private void Foot(DrawingContext dc, Point[] corners, double up, Brush? fill)
+        // The raised edges (CutTab.DrawEdges): light at the top and the left as it is seen, dark at the bottom and the right.
+        private void Edges(DrawingContext dc, Point[] corners, double deep, Brush? fill, double strength)
         {
-            const double under = 0.5;   // a little of it lies under the piece, so nothing shows between the two
-            Geometry strip = Shape(new Point(corners[3].X, corners[3].Y - under), new Point(corners[2].X, corners[2].Y - under),
-                new Point(corners[2].X, corners[2].Y + up), new Point(corners[3].X, corners[3].Y + up));
-            Brush? foot = fill is GradientBrush gradient && gradient.GradientStops.Count > 0
-                ? new SolidColorBrush(gradient.GradientStops.OrderBy(stop => stop.Offset).Last().Color) : fill;
-            if (foot is SolidColorBrush && Shows(foot)) dc.DrawGeometry(foot, null, strip);
-            if (Edge is { } edge) dc.DrawGeometry(edge, null, strip);
+            if (strength <= 0) return;
+            Point[] inner = Inside(corners, deep);
+            bool mirrored = FlowDirection == FlowDirection.RightToLeft, pale = Lightness(fill) > 60;
+            Point[] Band(params int[] along) => along.Select(i => corners[i]).Concat(along.Reverse().Select(i => inner[i])).ToArray();
+            void Draw(Point[] band, Color color, double part) =>
+                dc.DrawGeometry(Frozen(Color.FromArgb((byte)Math.Round(255 * part * Math.Min(1, strength)), color.R, color.G, color.B)), null, Shape(band));
+            Draw(mirrored ? Band(0, 1, 2) : Band(3, 0, 1), Colors.White, pale ? 0.70 : 0.38);
+            Draw(mirrored ? Band(2, 3, 0) : Band(1, 2, 3), Colors.Black, pale ? 0.40 : 0.55);
+        }
+
+        // How light a fill is, from 0 to 100 (ColorContrast.Lightness), halfway down a gradient.
+        private static double Lightness(Brush? fill)
+        {
+            Color a, b;
+            if (fill is GradientBrush { GradientStops: { Count: > 0 } stops }) (a, b) = (stops[0].Color, stops[stops.Count - 1].Color);
+            else a = b = (fill as SolidColorBrush)?.Color ?? Colors.Black;
+            static double Part(double one, double other) { double v = Math.Round((one + other) / 2) / 255; return v <= 0.04045 ? v / 12.92 : Math.Pow((v + 0.055) / 1.055, 2.4); }
+            double y = 0.2126 * Part(a.R, b.R) + 0.7152 * Part(a.G, b.G) + 0.0722 * Part(a.B, b.B);
+            return y > 216.0 / 24389 ? 116 * Math.Pow(y, 1.0 / 3) - 16 : y * 24389 / 27;
         }
 
         /// <summary>Past the box there is only paper, so a click there is for whatever lies beside the button.</summary>

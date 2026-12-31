@@ -45,6 +45,7 @@ namespace KillerLauncher
                 DesktopShortcut.IsChecked = _existing.DesktopShortcut;
             }
             ImageBrush grain = CreateGrain();
+            Resources["Grain"] = grain;   // a button that can't be used has it too
             GrainLayer.Background = grain;
             SidebarGrain.Background = grain;
             FrameGrain.Background = grain;
