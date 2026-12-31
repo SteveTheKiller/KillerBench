@@ -16,6 +16,9 @@ internal static class ActivityExportChecks
             "HTML renders untrusted messages as text without active markup");
         foreach (var format in Enum.GetValues<SessionActivityFormat>())
             Require(SessionActivityExport.Format([], format).Length > 0, "Empty session has a valid export");
+        // Thai lines have invisible marks between words, so that the window can wrap them. In a file they would hide the words from a search.
+        foreach (var format in Enum.GetValues<SessionActivityFormat>())
+            Require(SessionActivityExport.Format([new(time, "บันทึก\u200Bรายงาน")], format).Contains("บันทึกรายงาน"), $"{format} has a Thai line without the marks for wrapping");
         Console.WriteLine("PASS: activity TXT/CSV/HTML formatting, Unicode, multiline escaping, HTML encoding and formula handling.");
     }
     private static void Require(bool condition, string message) { if (!condition) throw new Exception(message); }

@@ -40,6 +40,11 @@ internal static class Program
             UpdateHistoryChecks.Run();
             return 0;
         }
+        if (args is ["--only", "activity-export"])
+        {
+            ActivityExportChecks.Run();
+            return 0;
+        }
         if (args is ["--only", "storage-dispatch"])
         {
             StorageDispatchChecks.RunAsync().GetAwaiter().GetResult();

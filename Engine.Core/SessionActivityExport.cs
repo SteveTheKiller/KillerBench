@@ -11,7 +11,8 @@ public static class SessionActivityExport
     public static string Format(IEnumerable<SessionActivityEntry> entries, SessionActivityFormat format)
     {
         ArgumentNullException.ThrowIfNull(entries);
-        var rows = entries.ToArray();
+        // A file gets no invisible marks: the window needs them for wrapping and direction, and a search would miss words because of them.
+        var rows = entries.Select(entry => entry with { Message = Checks.ReportLanguage.Plain(entry.Message) }).ToArray();
         const string title = "KillerBench session activity";
         const string coverage = "Retained activity only (up to 150 entries). Earlier entries may have been discarded.";
         return format switch
