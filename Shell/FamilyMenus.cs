@@ -138,6 +138,13 @@ public partial class MainWindow
         if (Content is FrameworkElement page) Controls.ThemeTransition.CrossFade(page, Change);
         else Change();
     }
+    // Delirium selects in a second color too, and its windows go from one color to another. A pill shows both.
+    private static LinearGradientBrush TopToBottom(GradientBrush ground)
+    {
+        var both = new LinearGradientBrush { StartPoint = GradientPoint.At(0, 0), EndPoint = GradientPoint.At(0, 1) };
+        foreach (var stop in ground.GradientStops) both.GradientStops.Add(new GradientStop(stop.Color, stop.Offset));
+        return both;
+    }
     private void UpdateAccentStrip(bool animate)
     {
         if (AccentStripHost is null) return;
@@ -172,6 +179,7 @@ public partial class MainWindow
                 ? (accent == Accent.Yellow
                     ? new SolidColorBrush((Color)ColorConverter.ConvertFromString("#EAD900"))
                     : colors["PrimaryBrush"] as Brush)
+                : ThemeManager.Current == Services.Theme.Delirium && colors["BackgroundBrush"] is GradientBrush ground ? TopToBottom(ground)
                 : colors["SelectionBg"] as Brush;
             if (dots[i].RenderTransform is not ScaleTransform)
             {

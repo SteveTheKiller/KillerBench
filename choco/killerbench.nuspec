@@ -29,7 +29,7 @@
 - Name a new computer, see which common apps are missing, and install Windows and app updates
 - Export reports as a web page or as text
 - Script checks and repairs with killerbench-cli, a separate download
-- Thirteen themes, most of them in eight colors, and thirty languages. What the checks find on Windows is written in English
+- Eleven themes, most of them in eight colors, and thirty languages. What the checks find on Windows is written in English
 - Also runs on Linux, with its own checks and repairs for Linux systems
 - Installs on 64-bit (x64) Windows with the .NET 10 Desktop Runtime. Uninstalling keeps your reports, settings, and any files of your own in its folder
 - Licensed under the GPLv3. The only time KillerBench goes online without being asked is an update check when it starts, which can be turned off</description>

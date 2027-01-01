@@ -659,7 +659,14 @@ internal static class Program
             KillerBench.Services.ThemeManager.ApplyAccent(KillerBench.Services.Theme.Bruised, accent);
             CheckMenuSeparators(KillerBench.Services.Theme.Bruised);
         }
-        Console.WriteLine("PASS: Menu separator brushes and unchanged general separators across all 13 themes.");
+        // So do Delirium's teal and purple, which were two themes.
+        foreach (var accent in new[] { KillerBench.Services.Accent.Teal, KillerBench.Services.Accent.Purple, KillerBench.Services.Accent.Red })
+        {
+            KillerBench.Services.ThemeManager.Apply(KillerBench.Services.Theme.Delirium);
+            KillerBench.Services.ThemeManager.ApplyAccent(KillerBench.Services.Theme.Delirium, accent);
+            CheckMenuSeparators(KillerBench.Services.Theme.Delirium);
+        }
+        Console.WriteLine("PASS: Menu separator brushes and unchanged general separators across all 11 themes.");
         return 0;
     }
 
@@ -679,11 +686,14 @@ internal static class Program
                 KillerBench.Services.Accent.Blue => Color.FromRgb(0x18, 0x34, 0x50),
                 _ => Color.FromRgb(0x40, 0x1D, 0x1D)
             },
-            KillerBench.Services.Theme.Ectoplasm => Color.FromRgb(0x0B, 0x5C, 0x5F),
             KillerBench.Services.Theme.Decay => Color.FromRgb(0x6B, 0x70, 0x5C),
-            KillerBench.Services.Theme.Malaise => Color.FromRgb(0x4A, 0x51, 0x54),
             KillerBench.Services.Theme.Sepulchre => Color.FromRgb(0x83, 0x5A, 0x30),
-            KillerBench.Services.Theme.Delirium => Color.FromRgb(0x66, 0x66, 0x66),
+            KillerBench.Services.Theme.Delirium => KillerBench.Services.ThemeManager.AccentChoiceFor(theme) switch
+            {
+                KillerBench.Services.Accent.Teal => Color.FromRgb(0x4A, 0x51, 0x54),
+                KillerBench.Services.Accent.Purple => Color.FromRgb(0x0B, 0x5C, 0x5F),
+                _ => Color.FromRgb(0x66, 0x66, 0x66)
+            },
             KillerBench.Services.Theme.Mourning => Color.FromArgb(0x66, 0xFF, 0xB1, 0x99),
             KillerBench.Services.Theme.TrashPolka => Color.FromRgb(0x2E, 0x2E, 0x2E),
             KillerBench.Services.Theme.Exposure => Color.FromRgb(0x42, 0x29, 0x1F),
@@ -778,7 +788,7 @@ internal static class Program
             ((Button)choice.FindName("CancelButton")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             Require(!choice.Confirmed && !choice.Check1Checked && !choice.IsVisible,
                 "Not now keeps a cleared checkbox and never starts the update");
-            Console.WriteLine("PASS: KillerUI confirmation card and safe actions across all 13 themes. Captures: " + captures);
+            Console.WriteLine("PASS: KillerUI confirmation card and safe actions across all 11 themes. Captures: " + captures);
             return 0;
         }
         finally
@@ -2847,7 +2857,7 @@ internal static class Program
                 "WMI repository, which has a repair, shows an enabled auto-repair box");
             Capture(window, Path.Combine(scratch, "workflow-outcome.png"));
             window.Close();
-            Console.WriteLine("PASS: UI construction, sample labeling, console and report output, all 13 themes, panels, and theme menu.");
+            Console.WriteLine("PASS: UI construction, sample labeling, console and report output, all 11 themes, panels, and theme menu.");
             Console.WriteLine("Preview: " + preview);
             return 0;
         }

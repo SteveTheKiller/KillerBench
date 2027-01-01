@@ -1436,32 +1436,21 @@
                                                  GroupName="ThemeGroup"
                                                  Style="{StaticResource ThemeRadio}"
                                                  Tag="Mourning" Checked="OnThemeSelected"/>
-                                    <RadioButton x:Name="ThemeSepulchreRadio"
-                                                 Content="{DynamicResource Str_Theme_Sepulchre}"
-                                                 GroupName="ThemeGroup"
-                                                 Style="{StaticResource ThemeRadio}"
-                                                 Tag="Sepulchre" Checked="OnThemeSelected"/>
-                                    <RadioButton x:Name="ThemeEctoplasmRadio"
-                                                 Content="{DynamicResource Str_Theme_Ectoplasm}"
-                                                 GroupName="ThemeGroup"
-                                                 Style="{StaticResource ThemeRadio}"
-                                                 Tag="Ectoplasm" Checked="OnThemeSelected"/>
-                                    <RadioButton x:Name="ThemeDecayRadio"
-                                                 Content="{DynamicResource Str_Theme_Decay}"
-                                                 GroupName="ThemeGroup"
-                                                 Style="{StaticResource ThemeRadio}"
-                                                 Tag="Decay" Checked="OnThemeSelected"/>
-
-                                    <RadioButton x:Name="ThemeMalaiseRadio"
-                                                 Content="{DynamicResource Str_Theme_Malaise}"
-                                                 GroupName="ThemeGroup"
-                                                 Style="{StaticResource ThemeRadio}"
-                                                 Tag="Malaise" Checked="OnThemeSelected"/>
                                     <RadioButton x:Name="ThemeDeliriumRadio"
                                                  Content="{DynamicResource Str_Theme_Delirium}"
                                                  GroupName="ThemeGroup"
                                                  Style="{StaticResource ThemeRadio}"
                                                  Tag="Delirium" Checked="OnThemeSelected"/>
+                                    <RadioButton x:Name="ThemeSepulchreRadio"
+                                                 Content="{DynamicResource Str_Theme_Sepulchre}"
+                                                 GroupName="ThemeGroup"
+                                                 Style="{StaticResource ThemeRadio}"
+                                                 Tag="Sepulchre" Checked="OnThemeSelected"/>
+                                    <RadioButton x:Name="ThemeDecayRadio"
+                                                 Content="{DynamicResource Str_Theme_Decay}"
+                                                 GroupName="ThemeGroup"
+                                                 Style="{StaticResource ThemeRadio}"
+                                                 Tag="Decay" Checked="OnThemeSelected"/>
 
 
 

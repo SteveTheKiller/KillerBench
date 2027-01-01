@@ -5,7 +5,7 @@ using Avalonia.VisualTree;
 using KillerBench.Services;
 using static ScanChecks;
 
-/// <summary>Saved settings of the three themes that became Bruised, and its eight colors in the theme menu. Checks/BruisedThemeChecks.cs asks the
+/// <summary>Saved settings of the themes that became Bruised and Delirium, and the eight colors of both in the theme menu. Checks/BruisedThemeChecks.cs asks the
 /// same of the Windows window.</summary>
 internal static class BruisedThemeChecks
 {
@@ -29,6 +29,20 @@ internal static class BruisedThemeChecks
             .OfType<KillerBench.Controls.CutFace>().Single(dot => dot.Name == "AccentStripDot" + i).Background!).GradientStops[0].Color)));
         True(colors == "CC1A2B E3701D EDD22E 138A42 1A8888 1A7DB0 991FE8 C63288", "The eight colors are " + colors);
         real.Shoot("bruised-menu", menu);
+        menu.GetVisualDescendants().OfType<RadioButton>().Single(one => one.Tag as string == "Delirium").IsChecked = true;
+        await Task.Delay(3000);
+        real.Settle();
+        string both = string.Join(" ", Enumerable.Range(0, 8).Select(i => ((IGradientBrush)menu.GetVisualDescendants()
+            .OfType<KillerBench.Controls.CutFace>().Single(dot => dot.Name == "AccentStripDot" + i).Background!).GradientStops).Select(stops => Hex(stops[0].Color) + "-" + Hex(stops[^1].Color)));
+        True(both == SavedThemeSteps.DeliriumSwatches, "Delirium's eight colors are " + both);
+        real.Shoot("delirium-menu", menu);
+        foreach (var color in new[] { Accent.Teal, Accent.Purple, Accent.Blue })
+        {
+            ThemeManager.ApplyAccent(Theme.Delirium, color);
+            await Task.Delay(1000);
+            real.Shoot("delirium-" + color);
+        }
+        ThemeManager.Apply(Theme.Bruised);
         menu.Close();
         await Task.Delay(1000);
         real.Shoot("bruised-home");

@@ -238,7 +238,7 @@ dotnet run --project KillerBench.csproj
 
 In Updates, open **Windows Update logs**, paste a text-log path and click **Open log**, or drop a file onto the window. Find filters lines while retaining original line numbers. Ctrl+O opens the supplied path; Esc cancels a read. Source reads are limited to 1,000,000 characters and displayed results to 2,000 matching lines. Oversized sources are explicitly marked as truncated. Text decoding supports UTF-8 and BOM-detected encodings.
 
-The default is the Dark theme with the Yellow accent. The theme button at the foot of the sidebar opens the theme picker with 13 themes and a vertical accent strip. Dark, Light, Black, 98SE, Trash Polka, Exposure, Bruised, Mourning, and Sepulchre each come in eight colors. The smoked-glass console follows the active theme, while reports provide a readable summary and specific next action after a workflow completes. App theme, accents and interface scale persist locally. Existing saved theme choices are preserved.
+The default is the Dark theme with the Yellow accent. The theme button at the foot of the sidebar opens the theme picker with 11 themes and a vertical accent strip. Dark, Light, Black, 98SE, Trash Polka, Exposure, Bruised, Mourning, Delirium, and Sepulchre each come in eight colors. The smoked-glass console follows the active theme, while reports provide a readable summary and specific next action after a workflow completes. App theme, accents and interface scale persist locally. Existing saved theme choices are preserved.
 
 The language button beside the theme button offers 30 languages. The choice persists and applies immediately, including section names, workflow names, the welcome text and the readable report. Any missing resource falls back to English. Engine findings and Raw output stay in English, the same as a log.
 
@@ -246,7 +246,7 @@ Home, the twelve areas and History are tabs in the sidebar. **Session sources**,
 
 ## Current scope
 
-Implemented: WPF workbench, app-owned family controls and 13 themes, custom window chrome, Punktype and Lacquer wordmark with Killer Sans headings, sidebar tabs, session sources, activity log, synthetic sample evidence, a Run demo mode and a read-only screenshot preset, bounded text, EVTX and event-XML import, search, cancellation, input bounds, theme-aware smoked-glass console output, themed diagnostic and repair reports, PEEK live servicing observation, guarded workflow recipes, CLI access, and local knowledge-pack generation and updates. The diagnostic Engine has no WPF dependency. There are no third-party package references.
+Implemented: WPF workbench, app-owned family controls and 11 themes, custom window chrome, Punktype and Lacquer wordmark with Killer Sans headings, sidebar tabs, session sources, activity log, synthetic sample evidence, a Run demo mode and a read-only screenshot preset, bounded text, EVTX and event-XML import, search, cancellation, input bounds, theme-aware smoked-glass console output, themed diagnostic and repair reports, PEEK live servicing observation, guarded workflow recipes, CLI access, and local knowledge-pack generation and updates. The diagnostic Engine has no WPF dependency. There are no third-party package references.
 
 Still unfinished: comprehensive CBS or Panther parsing and translated text for every per-workflow option panel. EVTX files can be imported through the evidence picker, and the About card can inspect and update configured knowledge databases. KillerBench does not assess overall machine health.
 

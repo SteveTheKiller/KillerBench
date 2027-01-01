@@ -116,9 +116,7 @@
   <sys:String x:Key="Str_Shortcuts_MoveWindow">Sposta la finestra</sys:String>
   <sys:String x:Key="Str_Shortcuts_ResizeWindow">Ridimensiona la finestra dal bordo o dall'angolo più vicino</sys:String>
   <sys:String x:Key="Str_KS_Close">Chiudi overlay o arresta lettura</sys:String>
-  <sys:String x:Key="Str_Theme_Ectoplasm">Ectoplasma</sys:String>
   <sys:String x:Key="Str_Theme_Decay">Decadenza</sys:String>
-  <sys:String x:Key="Str_Theme_Malaise">Malessere</sys:String>
   <sys:String x:Key="Str_Theme_Sepulchre">Sepolcro</sys:String>
   <sys:String x:Key="Str_Theme_Delirium">Delirio</sys:String>
   <sys:String x:Key="Str_Theme_Mourning">Lutto</sys:String>

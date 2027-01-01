@@ -120,9 +120,7 @@
   <sys:String x:Key="Str_Shortcuts_MoveWindow">Přesunout okno</sys:String>
   <sys:String x:Key="Str_Shortcuts_ResizeWindow">Změnit velikost okna od nejbližšího okraje nebo rohu</sys:String>
   <sys:String x:Key="Str_KS_Close">Zavřít překryv nebo ukončit čtení</sys:String>
-  <sys:String x:Key="Str_Theme_Ectoplasm">Ektoplazma</sys:String>
   <sys:String x:Key="Str_Theme_Decay">Rozklad</sys:String>
-  <sys:String x:Key="Str_Theme_Malaise">Malátnost</sys:String>
   <sys:String x:Key="Str_Theme_Sepulchre">Hrobka</sys:String>
   <sys:String x:Key="Str_Theme_Mourning">Smutek</sys:String>
   <sys:String x:Key="Str_Theme_TrashPolka">Odpadková polka</sys:String>

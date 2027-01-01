@@ -120,9 +120,7 @@
   <sys:String x:Key="Str_Shortcuts_ResizeWindow">從最近的邊緣或角落調整視窗大小</sys:String>
   <sys:String x:Key="Str_KS_Close">關閉覆蓋或停止閱讀</sys:String>
   <sys:String x:Key="Str_Theme_Bruised">瘀青</sys:String>
-  <sys:String x:Key="Str_Theme_Ectoplasm">靈質</sys:String>
   <sys:String x:Key="Str_Theme_Decay">腐朽</sys:String>
-  <sys:String x:Key="Str_Theme_Malaise">倦怠</sys:String>
   <sys:String x:Key="Str_Theme_Sepulchre">陵墓</sys:String>
   <sys:String x:Key="Str_Theme_Delirium">譫妄</sys:String>
   <sys:String x:Key="Str_Theme_Mourning">哀悼</sys:String>

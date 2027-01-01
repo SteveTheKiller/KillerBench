@@ -2,17 +2,18 @@ using System.Globalization;
 using System.IO;
 using System.Text.RegularExpressions;
 
-/// <summary>Bruised is one theme in eight colors in an exported report too, and the names of the three themes it replaces still give their color.</summary>
+/// <summary>Bruised and Delirium are each one theme in eight colors in an exported report too, and the names of the themes they replace still give
+/// their color.</summary>
 internal static class BruisedReportChecks
 {
     private static readonly string[] Colors = ["red", "orange", "yellow", "green", "teal", "blue", "purple", "magenta"];
 
     internal static void Run(Func<string, string?, string> report)
     {
-        foreach (var (old, color) in new[] { ("Blood", "red"), ("Greed", "green"), ("Cyanotic", "blue") })
+        foreach (var (old, now, color) in new[] { ("Blood", "bruised", "red"), ("Greed", "bruised", "green"), ("Cyanotic", "bruised", "blue"), ("Malaise", "delirium", "teal"), ("Ectoplasm", "delirium", "purple") })
         {
-            Require(Look(report(old, null)) == "theme-bruised bruised-" + color, $"A report asked for in {old} is Bruised in {color}");
-            Require(Look(report(old, "Purple")) == "theme-bruised bruised-" + color, $"The name {old} says its color by itself");
+            Require(Look(report(old, null)) == $"theme-{now} {now}-{color}", $"A report asked for in {old} is {now} in {color}");
+            Require(Look(report(old, "Magenta")) == $"theme-{now} {now}-{color}", $"The name {old} says its color by itself");
             Require(!report("Dark", null).Contains(old, StringComparison.Ordinal), $"{old} can't be picked in a report anymore");
         }
         Require(Look(report("Bruised", null)) == "theme-bruised bruised-red", "Bruised is red when nobody says a color");
@@ -44,9 +45,28 @@ internal static class BruisedReportChecks
         }
         Require(page.Contains("mourning:1", StringComparison.Ordinal), "A report offers Mourning's colors");
 
+        // Delirium is red, as it was, when nobody says a color. Teal is what Malaise was, and purple what Ectoplasm was but for the end of its window.
+        Require(Look(report("Delirium", null)) == "theme-delirium delirium-red", "Delirium is red when nobody says a color");
+        Require(Look(report("Delirium", "Yellow")) == "theme-delirium delirium-yellow", "A report in Delirium has the color the window has");
+        foreach (var (color, from, to, rest) in new[]
+        {
+            ("red", "#641d25", "#2f2853", "--surface:#3e3c50;--pane:#343344;--accent:#dd8500;--text:#f4f4f0;--muted:#d7d7cf;--border:#5c527d"),
+            ("orange", "#6e3a0c", "#182c52", "--surface:#343e50;--pane:#2b3546;--accent:#35d3c6;--text:#f4f4f0;--muted:#d7d7cf;--border:#4a5b78"),
+            ("yellow", "#73510a", "#47234f", "--surface:#443b4a;--pane:#3b3241;--accent:#8ccdff;--text:#f4f4f0;--muted:#d7d7cf;--border:#715777"),
+            ("green", "#0e4b31", "#522d16", "--surface:#35433d;--pane:#2c3a34;--accent:#ff8269;--text:#f4f4f0;--muted:#d7d7cf;--border:#7c5f4e"),
+            ("teal", "#563343", "#365b58", "--surface:#3f4947;--pane:#343b3d;--accent:#ffb199;--text:#f2f4f3;--muted:#d8cfb5;--border:#394742"),
+            ("blue", "#17326f", "#561430", "--surface:#41384f;--pane:#382f45;--accent:#ff93c4;--text:#f4f4f0;--muted:#d7d7cf;--border:#7f4d5e"),
+            ("purple", "#5e1764", "#004a4c", "--surface:#314548;--pane:#293c3f;--accent:#ead900;--text:#f4f4f0;--muted:#d7d7cf;--border:#096366"),
+            ("magenta", "#6e144c", "#40430f", "--surface:#404335;--pane:#373a2c;--accent:#c6f135;--text:#f4f4f0;--muted:#d7d7cf;--border:#6e7250")
+        })
+        {
+            Require(Style(page, color, "delirium") == $"--bg:linear-gradient(90deg,{from},{to});{rest}", $"Delirium in {color} has the app's own colors, and not {Style(page, color, "delirium")}");
+        }
+        Require(page.Contains("delirium:1", StringComparison.Ordinal), "A report offers Delirium's colors");
+
         string list = Regex.Match(page, @"var T=(\[.*?\]);var A=").Groups[1].Value;
         string order = string.Join(" ", Regex.Matches(list, @"\[['""]([a-z0-9]+)['""],").Select(one => one.Groups[1].Value));
-        Require(order == "dark light black se98 trashpolka exposure bruised mourning sepulchre ectoplasm decay malaise delirium", "A report lists the themes in the order of the theme menu, and not as " + order);
+        Require(order == "dark light black se98 trashpolka exposure bruised mourning delirium sepulchre decay", "A report lists the themes in the order of the theme menu, and not as " + order);
     }
 
     private static string Look(string html) => Regex.Match(html, "<html[^>]* class='([^']*)'").Groups[1].Value;

@@ -36,11 +36,9 @@ public static class WorkflowReportExport
         new("exposure", "Exposure", "#150d0a", "#261812", "#1d120e", "#f26727", "#f6ead8", "#c9b698", "#42291f"),
         new("bruised", "Bruised", "#240c0d", "#2c1012", "#4c2328", "#e8485a", "#fffde8", "#f8c99e", "#723838"),
         new("mourning", "Mourning", "#69607c", "#46444c", "#5f5c66", "#ffddd2", "#ffffff", "#f3f0f8", "#7e7494"),
+        new("delirium", "Delirium", "linear-gradient(90deg,#641d25,#2f2853)", "#3e3c50", "#343344", "#dd8500", "#f4f4f0", "#d7d7cf", "#5c527d"),
         new("sepulchre", "Sepulchre", "linear-gradient(90deg,#25282b,#2c5458)", "#454039", "#3a352f", "#4faaa8", "#f4f4f0", "#d7d7cf", "#4d3d2b"),
-        new("ectoplasm", "Ectoplasm", "linear-gradient(90deg,#5e1764,#25232b)", "#314548", "#293c3f", "#ead900", "#f4f4f0", "#d7d7cf", "#096366"),
-        new("decay", "Decay", "linear-gradient(90deg,#3b3f46,#50564b)", "#514e48", "#403f3b", "#8fa88d", "#f2f4f3", "#d8cfb5", "#5c554c"),
-        new("malaise", "Malaise", "linear-gradient(90deg,#563343,#365b58)", "#3f4947", "#343b3d", "#ffb199", "#f2f4f3", "#d8cfb5", "#394742"),
-        new("delirium", "Delirium", "linear-gradient(90deg,#641d25,#2f2853)", "#3e3c50", "#343344", "#dd8500", "#f4f4f0", "#d7d7cf", "#5c527d")
+        new("decay", "Decay", "linear-gradient(90deg,#3b3f46,#50564b)", "#514e48", "#403f3b", "#8fa88d", "#f2f4f3", "#d8cfb5", "#5c554c")
     ];
 
     /// <summary>A theme in which a color is more than the accent: the page has it too. <paramref name="First"/> is the color it opens in.</summary>
@@ -71,6 +69,17 @@ public static class WorkflowReportExport
             ("purple", Own("mourning")),
             Mourning("magenta", "#c89ec3", "#443d43", "#5c545b", "#aef5c6", "#f6eff5", "#836780", "#261925", "#332531", "#004424")
         ]),
+        new("delirium", "red",
+        [
+            ("red", Own("delirium")),
+            Delirium("orange", "#6e3a0c", "#182c52", "#343e50", "#2b3546", "#35d3c6", "#4a5b78"),
+            Delirium("yellow", "#73510a", "#47234f", "#443b4a", "#3b3241", "#8ccdff", "#715777"),
+            Delirium("green", "#0e4b31", "#522d16", "#35433d", "#2c3a34", "#ff8269", "#7c5f4e"),
+            ("teal", new("delirium", "Delirium", "linear-gradient(90deg,#563343,#365b58)", "#3f4947", "#343b3d", "#ffb199", "#f2f4f3", "#d8cfb5", "#394742")),
+            Delirium("blue", "#17326f", "#561430", "#41384f", "#382f45", "#ff93c4", "#7f4d5e"),
+            Delirium("purple", "#5e1764", "#004a4c", "#314548", "#293c3f", "#ead900", "#096366"),
+            Delirium("magenta", "#6e144c", "#40430f", "#404335", "#373a2c", "#c6f135", "#6e7250")
+        ]),
         new("sepulchre", "teal",
         [
             Sepulchre("red", "#713a39", "#ec7c7a"), Sepulchre("orange", "#783900", "#f57b00"), Sepulchre("yellow", "#5f4900", "#e2c200"), Sepulchre("green", "#355538", "#62ad6c"),
@@ -80,6 +89,8 @@ public static class WorkflowReportExport
     private static Palette Own(string theme) => Palettes.Single(one => one.Key == theme);
     private static (string, Palette) Mourning(string color, string page, string surface, string pane, string accent, string muted, string line, string onText, string onMuted, string onAccent) =>
         (color, new("mourning", "Mourning", page, surface, pane, accent, "#ffffff", muted, line) { OnPage = (onText, onMuted, onAccent) });
+    private static (string, Palette) Delirium(string color, string from, string to, string surface, string pane, string accent, string line) =>
+        (color, Own("delirium") with { Background = "linear-gradient(90deg," + from + "," + to + ")", Surface = surface, Pane = pane, Accent = accent, Border = line });
     private static (string, Palette) Sepulchre(string color, string window, string accent) =>
         (color, Own("sepulchre") with { Background = "linear-gradient(90deg,#25282b," + window + ")", Accent = accent });
 
@@ -94,12 +105,15 @@ public static class WorkflowReportExport
         internal string FirstAccent => Colors is null ? Accent : "orange";
     }
 
-    /// <summary>The theme and the accent somebody named. Blood, Greed and Cyanotic were themes of their own and are colors of Bruised now,
-    /// so those names say both.</summary>
+    // Themes of their own once, and now colors of Bruised and Delirium.
+    private static readonly (string Name, string Theme, string Color)[] OldThemes =
+        [("blood", "bruised", "red"), ("greed", "bruised", "green"), ("cyanotic", "bruised", "blue"), ("malaise", "delirium", "teal"), ("ectoplasm", "delirium", "purple")];
+
+    /// <summary>The theme and the accent somebody named. A name in <see cref="OldThemes"/> says both.</summary>
     internal static ReportLook Look(string? theme, string? accent)
     {
-        string? old = theme?.Trim().ToLowerInvariant() switch { "blood" => "red", "greed" => "green", "cyanotic" => "blue", _ => null };
-        string key = old is null ? NormalizeTheme(theme) : "bruised", said = NormalizeAccent(accent);
+        var (_, now, old) = OldThemes.FirstOrDefault(one => one.Name == theme?.Trim().ToLowerInvariant());
+        string key = now ?? NormalizeTheme(theme), said = NormalizeAccent(accent);
         return new(key, old ?? (string.IsNullOrWhiteSpace(accent) && InColors.FirstOrDefault(one => one.Theme == key) is { } own ? own.First : said));
     }
 
@@ -240,14 +254,14 @@ public static class WorkflowReportExport
             sb.Append("<p class='footer'>").Append(Say(Footer).Replace("KillerBench", "<a href='https://killerbench.net/'>KillerBench</a>", StringComparison.Ordinal)).AppendLine("</p></main><script>");
             string themes = JsonSerializer.Serialize(Palettes.Select(p => new[] { p.Key, ReportLanguage.Plain(words.Theme(p.Label)), DotColor(p) }));
             string accents = JsonSerializer.Serialize(Accents.Select(one => new[] { one.Name.ToLowerInvariant(), one.Color, ReportLanguage.Plain(words.Accent(one.Name)) }));
-            sb.Append("var T=").Append(themes).Append(";var A=").Append(accents).Append(";var host=document.getElementById('themes'),ahost=document.getElementById('accents'),custom={dark:1,light:1,black:1,se98:1,trashpolka:1,bruised:1,mourning:1,sepulchre:1},now='',own=").Append(look.FirstColors).Append(",")
-                // The name of an older report's theme says a color of Bruised. It stays saved until something is picked here.
-                .Append("old=null;function read(k){try{return localStorage.getItem(k)}catch(e){return null}}function keep(k,v){if(!old)try{localStorage.setItem(k,v)}catch(e){}}function picked(){var c=old;old=null;if(c){keep('kbReportTheme','bruised');keep('kbReportBruised',c)}}")
-                .Append("function named(k){return A.filter(function(x){return x[0]===k})[0]}function slot(){return 'kbReport'+(own[now]?now.charAt(0).toUpperCase()+now.slice(1):'Accent')}")
-                .Append("function setAccent(k){var colored=own[now],a=named(k)||named(colored||'orange'),root=document.documentElement;if(colored)root.className='theme-'+now+' '+now+'-'+a[0];if(colored||now==='trashpolka'&&a[0]==='red')root.style.removeProperty('--accent');else root.style.setProperty('--accent',a[1]);keep(slot(),a[0]);Array.prototype.forEach.call(ahost.children,function(b){b.className=b.dataset.key===a[0]?'active':''})}")
-                .Append("function setTheme(k){now=k;document.documentElement.className='theme-'+k;document.getElementById('accentrow').style.display=custom[k]?'flex':'none';if(custom[k])setAccent(k==='bruised'&&old||read(slot())||own[k]||'").Append(look.FirstAccent)
+            sb.Append("var T=").Append(themes).Append(";var A=").Append(accents).Append(";var host=document.getElementById('themes'),ahost=document.getElementById('accents'),custom={dark:1,light:1,black:1,se98:1,trashpolka:1,bruised:1,mourning:1,delirium:1,sepulchre:1},now='',own=").Append(look.FirstColors).Append(",")
+                // The name of an older report's theme says a theme and its color. It stays saved until something is picked here.
+                .Append("old=null;function read(k){try{return localStorage.getItem(k)}catch(e){return null}}function keep(k,v){if(!old)try{localStorage.setItem(k,v)}catch(e){}}function picked(){var c=old;old=null;if(c){keep('kbReportTheme',c[0]);keep(slot(c[0]),c[1])}}")
+                .Append("function named(k){return A.filter(function(x){return x[0]===k})[0]}function slot(t){return 'kbReport'+(own[t]?t.charAt(0).toUpperCase()+t.slice(1):'Accent')}")
+                .Append("function setAccent(k){var colored=own[now],a=named(k)||named(colored||'orange'),root=document.documentElement;if(colored)root.className='theme-'+now+' '+now+'-'+a[0];if(colored||now==='trashpolka'&&a[0]==='red')root.style.removeProperty('--accent');else root.style.setProperty('--accent',a[1]);keep(slot(now),a[0]);Array.prototype.forEach.call(ahost.children,function(b){b.className=b.dataset.key===a[0]?'active':''})}")
+                .Append("function setTheme(k){now=k;document.documentElement.className='theme-'+k;document.getElementById('accentrow').style.display=custom[k]?'flex':'none';if(custom[k])setAccent(old&&old[0]===k&&old[1]||read(slot(k))||own[k]||'").Append(look.FirstAccent)
                 .Append("');else document.documentElement.style.removeProperty('--accent');keep('kbReportTheme',k);Array.prototype.forEach.call(host.children,function(b){b.className=b.dataset.key===k?'active':''})}T.forEach(function(t){var b=document.createElement('button');b.title=t[1];b.dataset.key=t[0];b.style.background=t[2];b.onclick=function(){picked();setTheme(t[0])};host.appendChild(b)});A.forEach(function(a){var b=document.createElement('button');b.title=a[2];b.dataset.key=a[0];b.style.background=a[1];b.onclick=function(){picked();setAccent(a[0])};ahost.appendChild(b)});")
-                .Append("var saved=read('kbReportTheme');old={blood:'red',greed:'green',cyanotic:'blue'}[saved]||null;if(old)saved='bruised';setTheme(T.some(function(t){return t[0]===saved})?saved:'").Append(look.Theme).AppendLine("');</script></body></html>");
+                .Append("var saved=read('kbReportTheme');old={").Append(string.Join(',', OldThemes.Select(one => one.Name + ":['" + one.Theme + "','" + one.Color + "']"))).Append("}[saved]||null;if(old)saved=old[0];setTheme(T.some(function(t){return t[0]===saved})?saved:'").Append(look.Theme).AppendLine("');</script></body></html>");
             return sb.ToString();
         }
 

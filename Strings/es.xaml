@@ -121,9 +121,7 @@
   <sys:String x:Key="Str_Shortcuts_MoveWindow">Mover la ventana</sys:String>
   <sys:String x:Key="Str_Shortcuts_ResizeWindow">Cambiar el tamaño de la ventana desde el borde o la esquina más cercanos</sys:String>
   <sys:String x:Key="Str_KS_Close">Cerrar superposición o detener lectura</sys:String>
-  <sys:String x:Key="Str_Theme_Ectoplasm">Ectoplasma</sys:String>
   <sys:String x:Key="Str_Theme_Decay">Descomposición</sys:String>
-  <sys:String x:Key="Str_Theme_Malaise">Malestar</sys:String>
   <sys:String x:Key="Str_Theme_Sepulchre">Sepulcro</sys:String>
   <sys:String x:Key="Str_Theme_Delirium">Delirio</sys:String>
   <sys:String x:Key="Str_Theme_Mourning">Luto</sys:String>
