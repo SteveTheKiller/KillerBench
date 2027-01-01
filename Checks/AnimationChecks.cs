@@ -223,7 +223,7 @@ internal static class AnimationChecks
         int before = Pictures();
         Fades("the Light theme", () => Invoke(window, "OnThemeSelected", new RadioButton { Tag = nameof(Theme.Light) }, new RoutedEventArgs()));
         Expect(ThemeManager.Current == Theme.Light, "The theme is " + ThemeManager.Current);
-        Fades("the blue accent", () => Invoke(window, "OnAccentSelected", new Border { Tag = Accent.Blue },
+        Fades("the blue accent", () => Invoke(window, "OnAccentSelected", new KillerBench.Controls.CutFace { Tag = Accent.Blue },
             new MouseButtonEventArgs(Mouse.PrimaryDevice, 0, MouseButton.Left) { RoutedEvent = UIElement.MouseLeftButtonUpEvent }));
         Expect(ThemeManager.AccentChoiceFor(Theme.Light) == Accent.Blue, "The accent is " + ThemeManager.AccentChoiceFor(Theme.Light));
         Draw(window, "look-new");

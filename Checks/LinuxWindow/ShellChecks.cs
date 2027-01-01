@@ -233,7 +233,7 @@ internal static class ShellChecks
 
         real.Click(real.Named<Button>("ThemeButton"));
         await real.Until(() => Items<RadioButton>().Length > 0, "the themes");
-        Same(14, Items<RadioButton>().Length, "themes");
+        Same(15, Items<RadioButton>().Length, "themes");
         await real.Until(() => RealWindow.Shown<ContextMenu>().First().Opacity >= 1, "the menu to fade in");
         real.Shoot("s11-themes", Items<RadioButton>()[0]);
         foreach (var theme in new[] { Theme.Light, Theme.SE98, Theme.Dark })
@@ -362,7 +362,7 @@ internal static class ShellChecks
                 real.Press(Key.W, Ctrl); await Task.Delay(400); real.Settle();
                 True(tabs.ItemCount == 1 && window.IsVisible, "Ctrl+W leaves the area's own tab and the window");
             },
-            ["Alt+Shift+K"] = () => Menu(Key.K, 14, "themes"),
+            ["Alt+Shift+K"] = () => Menu(Key.K, 15, "themes"),
             ["Alt+Shift+J"] = () => Menu(Key.J, 30, "languages"),
             ["Shift+F12"] = () =>
             {

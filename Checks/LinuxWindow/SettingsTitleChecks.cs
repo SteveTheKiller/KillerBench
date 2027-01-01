@@ -33,7 +33,7 @@ internal static class SettingsTitleChecks
         real.Shoot($"settings-{theme}-{language}", dialog);
         var body = dialog.GetVisualDescendants().OfType<Control>().First(control => control.Name == "SettingsBody");
         bool below = body.GetVisualDescendants().OfType<TextBlock>().Any(text => text.IsEffectivelyVisible && text.Text == words);
-        var title = dialog.GetVisualDescendants().OfType<TextBlock>().LastOrDefault(text => text.IsEffectivelyVisible && !body.IsVisualAncestorOf(text) && text.Inlines?.OfType<Run>().Any(run => run.Text?.Contains(words) == true) == true);
+        var title = dialog.GetVisualDescendants().OfType<TextBlock>().LastOrDefault(text => text.IsEffectivelyVisible && !body.IsVisualAncestorOf(text) && (text.Text == words || text.Inlines?.OfType<Run>().Any(run => run.Text?.Contains(words) == true) == true));
         var close = dialog.GetVisualDescendants().OfType<Button>().FirstOrDefault(button => button.IsEffectivelyVisible && !body.IsVisualAncestorOf(button));
         // A box stands at its label's first line: two lines have it where one line does.
         var boxes = body.GetVisualDescendants().OfType<CheckBox>().Where(box => box.IsEffectivelyVisible).Select(box =>

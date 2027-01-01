@@ -666,7 +666,7 @@ internal static class Program
             KillerBench.Services.Theme.Delirium => Color.FromRgb(0x66, 0x66, 0x66),
             KillerBench.Services.Theme.Mourning => Color.FromRgb(0x75, 0x6B, 0x79),
             KillerBench.Services.Theme.TrashPolka => Color.FromRgb(0x2E, 0x2E, 0x2E),
-            KillerBench.Services.Theme.Exposure => Color.FromRgb(0x37, 0x2D, 0x25),
+            KillerBench.Services.Theme.Exposure => Color.FromRgb(0x42, 0x29, 0x1F),
             _ => throw new ArgumentOutOfRangeException(nameof(theme))
         };
         Require(menuBrush.Color == expected, "Menu separator color matches the KillerUI theme");
@@ -2411,10 +2411,10 @@ internal static class Program
                 double paneOpacity = (double)window.FindResource("PaneShadowOpacity");
                 Require(paneOpacity == 0 ? window.TryFindResource("PaneShadowEffect") is null : window.TryFindResource("PaneShadowEffect") is System.Windows.Media.Effects.DropShadowEffect effect && effect.Opacity == paneOpacity, "Pane shadow follows theme, including flat themes");
                 var caption = (Grid)window.FindName("CaptionBar");
-                // The tabs leave 120 of the bar beside the app's name empty.
+                // The tabs leave no room free for that, so the app's icon and name move the window (TitleTabsChecks.MarkMoves).
                 var logo = (FrameworkElement)window.FindName("TitleMark");
-                var captionPoint = new Point(logo.TranslatePoint(new Point(logo.ActualWidth + 60, 0), window).X, caption.TranslatePoint(new Point(0, caption.ActualHeight / 2), window).Y);
-                Require(ReferenceEquals(window.InputHitTest(captionPoint), caption), "Empty title bar receives drag input in " + theme);
+                var captionPoint = new Point(logo.TranslatePoint(new Point(logo.ActualWidth / 2, 0), window).X, caption.TranslatePoint(new Point(0, caption.ActualHeight / 2), window).Y);
+                Require(window.InputHitTest(captionPoint) is Visual pressed && caption.IsAncestorOf(pressed) && logo.IsAncestorOf(pressed), "The app's name receives drag input in " + theme);
                 Require(text.Text.Contains("SYNTHETIC SAMPLE"), "Theme switch retains explicitly loaded sample evidence");
                 Require(text.Foreground is SolidColorBrush brush && window.TryFindResource("ConsoleTextBrush") is SolidColorBrush consoleText && brush.Color == consoleText.Color,
                     "Console output follows the active theme");
