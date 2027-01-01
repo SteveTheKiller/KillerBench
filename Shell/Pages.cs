@@ -65,7 +65,9 @@ public partial class MainWindow
         if (Equals(fitKey, heroFitKey)) return;
         heroFitKey = fitKey;
         // The Viewbox measures its child at unlimited width, so the header is wrapped to a chosen width before it scales.
+        // A width left over from another window size would count here, and Home would look different after every way to the same size.
         OverviewHero.MaxWidth = double.PositiveInfinity;
+        OverviewHero.ClearValue(WidthProperty);
         OverviewHero.Measure(new Size(paneWidth, double.PositiveInfinity));
         double natural = OverviewHero.DesiredSize.Height;
         // A wider window earns a bigger header: up to 1.5x, reserved before the machine takes the rest.
@@ -101,8 +103,10 @@ public partial class MainWindow
         double width = Math.Max(220, (Width - frame.Left - frame.Right - 40) / appScale - LeftPanel.Width + 1 - OverviewScroll.Padding.Left - OverviewScroll.Padding.Right);
         // Measure the whole scroll content (hero, map hint and map) so nothing on the page is left out of the sum.
         if (OverviewScroll.Content is not FrameworkElement page) return;
-        // A Height left over from a larger window would inflate the sum; FitSystemMap sets it again after layout.
+        // Heights left over from a larger window would inflate the sum; FitSystemMap sets them again after layout.
         SystemAreas.ClearValue(HeightProperty);
+        OverviewHeroSpot.ClearValue(HeightProperty);
+        OverviewHero.ClearValue(WidthProperty);
         // The cleared height must be fitted again, so drop the key FitSystemMap uses to skip unchanged fits.
         heroFitKey = null;
         page.Measure(new Size(width, double.PositiveInfinity));
