@@ -4,7 +4,7 @@ using Avalonia.VisualTree;
 using KillerBench.Services;
 using static ScanChecks;
 
-/// <summary>A pick in the theme menu turns Exposure on, with its film and without accents. Checks/ExposureThemeChecks.cs asks the same of the
+/// <summary>A pick in the theme menu turns Exposure on, with its film and its accents. Checks/ExposureThemeChecks.cs asks the same of the
 /// Windows window.</summary>
 internal static class ExposureThemeChecks
 {
@@ -27,7 +27,16 @@ internal static class ExposureThemeChecks
             True(ThemeManager.Current == Theme.Exposure, "The pick turns Exposure on. The theme is " + ThemeManager.Current);
             True(real.Window.FindResource("ThemeMotif") is true, "Exposure draws its film");
             double strip = menu.GetVisualDescendants().OfType<Grid>().Single(one => one.Name == "AccentStripHost").Bounds.Width;
-            True(strip == 0, "Exposure has no accents to choose. Their room is " + strip);
+            True(strip == 35, "Exposure has accents to choose. Their room is " + strip);
+            string rust = real.Window.FindResource("PrimaryBrush")!.ToString()!;
+            foreach (var accent in Enum.GetValues<Accent>().Where(one => one != Accent.Orange))
+            {
+                ThemeManager.ApplyAccent(Theme.Exposure, accent);
+                True(real.Window.FindResource("PrimaryBrush")!.ToString() != rust, accent + ": the window has another color than in rust");
+            }
+            ThemeManager.ApplyAccent(Theme.Exposure, Accent.Orange);
+            await Task.Delay(3000);
+            real.Settle();
             real.Shoot("exposure-menu", menu);
             menu.Close();
             await Task.Delay(1500);
