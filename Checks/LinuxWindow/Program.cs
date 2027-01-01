@@ -22,6 +22,7 @@ using System.Diagnostics;
     ("language-row", LanguageRowChecks.RunAsync),
     ("exposure", ExposureThemeChecks.RunAsync),
     ("classic-side", ClassicSideChecks.RunAsync),
+    ("site-picture", SitePicture.RunAsync),
     ("update", UpdateChecks.RunAsync),
     ("menu-entry", MenuEntryChecks.RunAsync),
 ];

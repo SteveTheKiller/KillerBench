@@ -37,7 +37,7 @@ internal static class DemoScreenshotChecks
 
         string output = Environment.GetEnvironmentVariable("KILLERBENCH_SCREENSHOT_OUTPUT") ??
             Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "bench-landing", "screenshots"));
-        Directory.CreateDirectory(output);
+        Directory.CreateDirectory(Path.Combine(output, "store"));
         RenderWorkspaceShots(output);
 
         typeof(KillerBench.App).GetProperty("DemoMode")!.SetValue(null, true);
@@ -56,9 +56,9 @@ internal static class DemoScreenshotChecks
             new("04.png", WorkflowKind.Printing, KillerBench.Services.Theme.SE98, null, Scale: 1.25, Width: 1200, Height: 768, PixelScale: 2, Card: "LeftPanel", CardX: 130, CardY: 262),
             new("05.png", WorkflowKind.CoreWindowsServices, dark, A(KillerBench.Services.Accent.Green), Scale: 1.1, Repair: true, Width: 1200, Height: 855, PixelScale: 2),
             new("06.png", WorkflowKind.CommonProblems, black, A(KillerBench.Services.Accent.Teal), Raw: true, Width: 1140, Height: 750, PixelScale: 2, Card: "SearchBox", CardX: 330, CardY: 14),
-            new("07.png", WorkflowKind.Cleanup, black, A(KillerBench.Services.Accent.Purple), OutputHidden: true, Log: true, Width: 1040, Height: 690, PixelScale: 2),
+            new("07.png", WorkflowKind.Cleanup, black, A(KillerBench.Services.Accent.Purple), OutputHidden: true, Log: true, Width: 1040, Height: 740, PixelScale: 2),
             new("08.png", WorkflowKind.Depot, KillerBench.Services.Theme.Delirium, null, Width: 1060, Height: 715, PixelScale: 2),
-            new("09.png", WorkflowKind.Storage, KillerBench.Services.Theme.Ectoplasm, null, Scale: 0.9, Width: 1000, Height: 630, PixelScale: 2),
+            new("09.png", WorkflowKind.Storage, KillerBench.Services.Theme.Exposure, A(KillerBench.Services.Accent.Orange), Scale: 0.9, Width: 1000, Height: 630, PixelScale: 2),
             new("10.png", WorkflowKind.BitLocker, dark, A(KillerBench.Services.Accent.Orange), Width: 1140, Height: 700, PixelScale: 2),
             new("11.png", WorkflowKind.CommonProblems, dark, A(KillerBench.Services.Accent.Blue), Shortcuts: true, Width: 1280),
             new("12.png", WorkflowKind.Certificates, KillerBench.Services.Theme.Greed, null, Scale: 1.2, Width: 1260, Height: 825, PixelScale: 2),
@@ -66,6 +66,19 @@ internal static class DemoScreenshotChecks
             new("14.png", WorkflowKind.InstalledApps, black, A(KillerBench.Services.Accent.Green), Scale: 1.25, Width: 1300, Height: 850, PixelScale: 2),
             new("15.png", WorkflowKind.DeviceProblems, dark, A(KillerBench.Services.Accent.Magenta), Width: 1040, Height: 685, PixelScale: 2),
             new("16.png", WorkflowKind.Privacy, black, A(KillerBench.Services.Accent.Yellow), Scale: 1.1, Width: 1120, Height: 765, PixelScale: 2),
+            // The Store's ten. It takes nothing smaller than 1366 by 768 pixels, and none of these repeats a picture of the site.
+            new("store/01.png", WorkflowKind.CommonProblems, KillerBench.Services.Theme.Exposure, A(KillerBench.Services.Accent.Orange), Width: 1280, Height: 800, PixelScale: 2),
+            new("store/02.png", WorkflowKind.Network, dark, A(KillerBench.Services.Accent.Teal), Width: 1120, Height: 700, PixelScale: 2),
+            new("store/03.png", WorkflowKind.WindowsUpdate, light, A(KillerBench.Services.Accent.Blue), Width: 1100, Height: 690, PixelScale: 2),
+            new("store/04.png", WorkflowKind.Storage, KillerBench.Services.Theme.TrashPolka, null, Width: 1060, Height: 690, PixelScale: 2),
+            new("store/05.png", WorkflowKind.CoreWindowsServices, black, A(KillerBench.Services.Accent.Orange), Repair: true, Width: 1100, Height: 780, PixelScale: 2),
+            new("store/06.png", WorkflowKind.InstalledApps, KillerBench.Services.Theme.SE98, null, Width: 1120, Height: 720, PixelScale: 2),
+            new("store/07.png", WorkflowKind.Printing, KillerBench.Services.Theme.Blood, null, Scale: 1.25, Width: 1260, Height: 800, PixelScale: 2),
+            new("store/08.png", WorkflowKind.BitLocker, KillerBench.Services.Theme.Cyanotic, null, Scale: 1.1, Width: 1180, Height: 740, PixelScale: 2),
+            new("store/09.png", WorkflowKind.DeviceProblems, KillerBench.Services.Theme.Exposure, A(KillerBench.Services.Accent.Teal), Log: true, OutputHidden: true, Width: 1060, Height: 700, PixelScale: 2),
+            new("store/10.png", WorkflowKind.CommonProblems, light, A(KillerBench.Services.Accent.Purple), Shortcuts: true, Width: 1280, PixelScale: 2),
+            // The link preview shows this window's top.
+            new("preview.png", WorkflowKind.CommonProblems, dark, A(KillerBench.Services.Accent.Yellow), Width: 1100, Height: 800, PixelScale: 2),
             new("overview-storage.png", WorkflowKind.Storage, dark, A(KillerBench.Services.Accent.Yellow), Width: 1600, Height: 1000, Area: 11),
             new("matrix-privacy.png", WorkflowKind.Privacy, KillerBench.Services.Theme.Cyanotic, null, Scale: 1.25, OutputHidden: true, Height: 1000),
             new("matrix-maintenance.png", WorkflowKind.Cleanup, KillerBench.Services.Theme.Blood, null, Scale: 1.5, Width: 1600, Height: 1000),
@@ -77,7 +90,7 @@ internal static class DemoScreenshotChecks
         KillerBench.Services.ThemeManager.Apply(dark);
         File.WriteAllText(Path.Combine(output, "capture-manifest.json"), System.Text.Json.JsonSerializer.Serialize(shots,
             new System.Text.Json.JsonSerializerOptions { WriteIndented = true }));
-        Console.WriteLine("PASS: four workspace views, grouped search, three toolbar modes, sixteen gallery images and five size, zoom and tool variants rendered without a cursor: " + output);
+        Console.WriteLine("PASS: four workspace views, grouped search, three toolbar modes, sixteen gallery images, ten for the Store and five size, zoom and tool variants rendered without a cursor: " + output);
         application.Shutdown();
         return 0;
     }
@@ -120,18 +133,13 @@ internal static class DemoScreenshotChecks
             Require(viewer is not null, "Overview uses the shared pane-edge shadow viewer.");
             viewer!.ScrollToTop();
             Settle(window);
-            var shadowRoot = (Grid)VisualTreeHelper.GetChild(viewer, 0);
-            var bottomCue = shadowRoot.Children.OfType<Border>().Single(border =>
-                ReferenceEquals(border.Style, window.FindResource("ScrollBottomCue")));
-            Rect cue = bottomCue.TransformToAncestor(overview).TransformBounds(new Rect(bottomCue.RenderSize));
-            Require(viewer.ScrollableHeight > 0 && bottomCue.IsVisible &&
-                Math.Abs(cue.Left - overview.BorderThickness.Left) < 1 &&
-                Math.Abs(cue.Right - (overview.ActualWidth - overview.BorderThickness.Right)) < 1 &&
-                Math.Abs(cue.Bottom - (overview.ActualHeight - overview.BorderThickness.Bottom)) < 1,
-                "The scrolling shadow reaches the pane edges without a padding gap.");
+            // What scrolls fades out at the edge that has more behind it.
+            var content = (UIElement)viewer.Template.FindName("PART_ScrollContentPresenter", viewer);
+            bool[] Fades() => content.OpacityMask is LinearGradientBrush mask ? [mask.GradientStops[0].Color.A < 255, mask.GradientStops[^1].Color.A < 255] : [false, false];
+            Require(viewer.ScrollableHeight > 0 && Fades() is [false, true], "Home fades out at its foot, where more of it lies, and not at its top.");
             viewer.ScrollToBottom();
             Settle(window);
-            Require(!bottomCue.IsVisible, "The bottom cue disappears when no content remains below it.");
+            Require(Fades() is [true, false], "At its end Home fades out at the top only.");
             viewer.ScrollToTop();
             Settle(window);
             Call(window, "ApplyAppScale", 2.5);
@@ -474,6 +482,8 @@ internal static class DemoScreenshotChecks
                 overlay.Opacity = 1;
                 Require(overlay.Visibility == Visibility.Visible, "The shortcuts shot shows the F1 overlay.");
             }
+            // These two draw their artwork a moment after the window.
+            if (shot.Theme is KillerBench.Services.Theme.Exposure or KillerBench.Services.Theme.TrashPolka) Wait(3000);
             Thread.Sleep(180);
             Settle(window);
             if (shot.Raw)
@@ -537,11 +547,7 @@ internal static class DemoScreenshotChecks
         card.VerticalOffset += at.Y;
         card.IsOpen = true;
         // The card and the popup around it both fade in, so the window runs until they have.
-        var frame = new System.Windows.Threading.DispatcherFrame();
-        var timer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(900) };
-        timer.Tick += (_, _) => { timer.Stop(); frame.Continue = false; };
-        timer.Start();
-        System.Windows.Threading.Dispatcher.PushFrame(frame);
+        Wait(900);
         Settle(window);
         for (DependencyObject? part = (DependencyObject)card.Template.FindName("MenuRoot", card); part is UIElement shown; part = VisualTreeHelper.GetParent(part))
             Require(shown.IsVisible && shown.Opacity == 1, "The card over " + name + " is fully open, not at " + shown.Opacity.ToString("0.##") + ".");
@@ -556,6 +562,15 @@ internal static class DemoScreenshotChecks
         for (int i = 0; i < VisualTreeHelper.GetChildrenCount(element); i++)
             if (HasDemoStatus(VisualTreeHelper.GetChild(element, i))) return true;
         return false;
+    }
+
+    private static void Wait(int milliseconds)
+    {
+        var frame = new System.Windows.Threading.DispatcherFrame();
+        var timer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(milliseconds) };
+        timer.Tick += (_, _) => { timer.Stop(); frame.Continue = false; };
+        timer.Start();
+        System.Windows.Threading.Dispatcher.PushFrame(frame);
     }
 
     private static void Settle(Window window)
