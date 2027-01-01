@@ -235,7 +235,7 @@ public partial class MainWindow
             var flag = KillerBench.Controls.LanguageFlags.Badge(locale);
             flag.Margin = new Thickness(0, 0, 8, 0);
             grid.Children.Add(flag);
-            // The row's own font (UiFont already falls back for other scripts), so the ring centers on the capitals.
+            // The row's own font (UiFont already falls back for other scripts), so the flag centers on the capitals.
             var nameBlock = new TextBlock { Text = name, VerticalAlignment = VerticalAlignment.Center };
             // Each name reads in its own language's direction, so the Brazilian Portuguese name keeps
             // its parentheses in a right-to-left menu and the Arabic name keeps its order in a left-to-right one.
@@ -243,10 +243,15 @@ public partial class MainWindow
             Grid.SetColumn(nameBlock, 1);
             grid.Children.Add(nameBlock);
             var codeBlock = new TextBlock { Text = code, Margin = new Thickness(12,0,0,0), HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Center };
-            codeBlock.SetResourceReference(TextBlock.ForegroundProperty, "MutedTextBrush");
             Grid.SetColumn(codeBlock, 2);
             grid.Children.Add(codeBlock);
-            var radio = new RadioButton { Style = (Style)FindResource("ThemeRadio"), GroupName = "LangGroup", Content = grid, Tag = locale, IsChecked = LocaleManager.Current == locale };
+            var radio = new RadioButton { Style = (Style)FindResource("LanguageRow"), GroupName = "LangGroup", Content = grid, Tag = locale };
+            // The code is quieter than the name, except on the picked row's own color.
+            void Code(object? sender, RoutedEventArgs? e) => codeBlock.SetResourceReference(TextBlock.ForegroundProperty, radio.IsChecked == true ? "LanguagePickedCodeBrush" : "MutedTextBrush");
+            radio.Checked += Code;
+            radio.Unchecked += Code;
+            radio.IsChecked = LocaleManager.Current == locale;
+            Code(null, null);
             radio.Checked += (_, _) =>
             {
                 var before = LayoutDirection.Current;

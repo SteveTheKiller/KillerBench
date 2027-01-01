@@ -399,6 +399,8 @@ internal static class Program
             if (args is ["--only", "settings-title"]) return IsolatedDesktop.Run("--isolated-settings-title");
             if (args is ["--isolated-low-menu"]) return LowMenuChecks.Run();
             if (args is ["--only", "low-menu"]) return IsolatedDesktop.Run("--isolated-low-menu");
+            if (args is ["--isolated-language-row"]) return LanguageRowChecks.Run();
+            if (args is ["--only", "language-row"]) return IsolatedDesktop.Run("--isolated-language-row");
             if (args is ["--isolated-table-look"]) return TableLookChecks.Run();
             if (args is ["--only", "table-look"]) return IsolatedDesktop.Run("--isolated-table-look");
             if (args is ["--isolated-dialog-size"])return DialogSizeChecks.Run();
