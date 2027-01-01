@@ -18,17 +18,27 @@ public partial class MainWindow
             "Historical evidence - current verification required",
             [
                 new WorkflowCheck((Phrase)$"Current health", CheckState.Unknown, OnlyAFile),
-                new WorkflowCheck((Phrase)$"Recorded status", CheckState.Information, (Phrase)$"The saved file says: {Recorded(review.RecordedStatus)}."),
+                new WorkflowCheck((Phrase)$"Recorded status", CheckState.Information, (Phrase)$"The saved file says: {(UnfinishedOnly(review) ? NothingWrong : Recorded(review.RecordedStatus))}."),
                 new WorkflowCheck((Phrase)$"What is in the file", CheckState.Information, (Phrase)$"Checks: {review.CheckCount}. Repairs: {review.RepairCount}."),
                 new WorkflowCheck((Phrase)$"File", CheckState.Information, review.Source)
             ], [], review.Source);
+    }
+
+    private static Phrase NothingWrong => $"Nothing wrong was found in what was checked";
+
+    /// <summary>The same for a saved result. One whose checks can't be read keeps the status it was saved with.</summary>
+    private static bool UnfinishedOnly(WorkflowJournalSnapshot saved)
+    {
+        if (saved.RecordedStatus != WorkflowStatus.NeedsAttention) return false;
+        try { return UnfinishedOnly(saved.ReadWorkflow()); }
+        catch (Exception error) when (error is InvalidDataException or InvalidOperationException or NotSupportedException) { return false; }
     }
 
     // Those that InWords takes from the window's own texts can't stand inside a sentence of the engine.
     private static Phrase Recorded(string status) => Ending(status) ?? status switch
     {
         WorkflowStatus.NeedsAttention => NeedsALook,
-        WorkflowStatus.NoIssues => $"Nothing wrong was found in what was checked",
+        WorkflowStatus.NoIssues => NothingWrong,
         WorkflowStatus.RepairsVerified => Confirmed,
         WorkflowStatus.RestartRequired => NeedsRestart,
         _ => Exact(status)

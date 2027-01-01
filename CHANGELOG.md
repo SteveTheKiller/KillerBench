@@ -31,6 +31,7 @@
 - JSON answers of the Windows command line are short and say what they leave out. Add `--full` to get everything.
 - Every theme but 98SE has new icons and a new look: tabs, buttons and fields cut from paper, square corners, and highlighter strokes behind headings and the open tab. The installer matches.
 - Blood, Greed and Cyanotic are one theme now, Bruised, and Malaise and Ectoplasm are colors of Delirium. If you use one of them, you keep its color. Bruised, Delirium, Sepulchre and Mourning each come in eight colors.
+- On Windows, a check that couldn't finish and found no problem has a yellow dot at the bottom of the window instead of a red one, and says "Nothing wrong found so far" there, in History and in saved reports.
 - The buttons at the foot of the sidebar are larger. A right click on them, or Alt+Shift+Plus, Minus and 0, changes their size.
 - Right-click menus grow with the app size, and a tab's tooltip shows its whole name.
 

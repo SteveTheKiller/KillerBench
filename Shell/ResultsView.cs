@@ -19,9 +19,16 @@ public partial class MainWindow
     // Counts what Fix will actually repair, the same list the confirm step shows.
     private static (string Headline, string Explain, string Tone) CheckVerdict(WorkflowResult result, string title) => VerdictWords(CheckTable(result), RunnableRepairs(result).Length, title);
 
-    /// <summary>The footer's light after a check. Demo mode shows the same one.</summary>
+    /// <summary>True when a check found no problem and couldn't finish. The engine says "Needs attention" for that too. A change that isn't
+    /// confirmed and a repair that is waiting do need it.</summary>
+    private static bool UnfinishedOnly(WorkflowResult result) =>
+        result.Status == WorkflowStatus.NeedsAttention && result.Checks.Count > 0 && result.Repairs.Count == 0 && result.Actions.All(action => action.Verified) &&
+        !result.Recipes.Any(recipe => recipe.ExecutionUncertain || recipe.EffectiveOutcome is RecipeOutcome.RepairAvailable or RecipeOutcome.Repaired or RecipeOutcome.NeedsAttention) &&
+        CheckTable(result).Verdict == ResultsVerdict.Incomplete;
+
+    /// <summary>The footer's light after a check: red for what was found, yellow for what wasn't looked at. Demo mode shows the same one.</summary>
     private static string WorkflowLight(WorkflowResult result) =>
-        result.GetExitCode() == 0 ? "ready" : result.Status == WorkflowStatus.NeedsAttention ? "attention" : "incomplete";
+        result.GetExitCode() == 0 ? "ready" : result.Status == WorkflowStatus.NeedsAttention && !UnfinishedOnly(result) ? "attention" : "incomplete";
 
     private void BuildResultsVerdict(StackPanel host, WorkflowResult result, string reportTitle, bool demo)
     {

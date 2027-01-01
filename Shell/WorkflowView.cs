@@ -1485,9 +1485,9 @@ public partial class MainWindow
                 SetScanLight(msiRepair.Outcome == MsiRepairOutcome.Verified ? "ready" : "attention", Said(came, msiRepair.Detail));
                 return;
             }
-            CaptureInfo.Text = Controls.LocalizedText.Format("Str_Ui_WorkflowCounts", InWords(result.Status), result.Checks.Count, result.Repairs.Count);
-            Report(SaidWithRecord(() => InWords(result.Status), result.JournalPath));
-            SetScanLight(WorkflowLight(result), () => Controls.LocalizedText.Format("Str_Output_CheckedScopes", InWords(result.Status)));
+            CaptureInfo.Text = Controls.LocalizedText.Format("Str_Ui_WorkflowCounts", InWords(result), result.Checks.Count, result.Repairs.Count);
+            Report(SaidWithRecord(() => InWords(result), result.JournalPath));
+            SetScanLight(WorkflowLight(result), () => Controls.LocalizedText.Format("Str_Output_CheckedScopes", InWords(result)));
         }
         catch (Exception error) when (error is IOException or InvalidDataException or UnauthorizedAccessException or InvalidOperationException or
             NotSupportedException or OperationCanceledException or TimeoutException or System.ComponentModel.Win32Exception or System.Security.SecurityException)

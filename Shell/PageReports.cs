@@ -176,7 +176,7 @@ public partial class MainWindow
         var words = new WorkflowReportWords(LocalizedText.ForReport with { Note = EnglishNote(answers, Answer) })
         {
             Title = scope => LocalizedText.Get(scope == WorkflowReportScope.Diagnostics ? "Str_Ui_DiagnosticReport" : "Str_Ui_DiagnosticRepairReport"),
-            Check = LocalizedText.Workflow, Status = InWords, Row = DisplayReportCheckName, Answer = answer => LocalizedText.Of(Answer(answer)), Next = text => Known(LocalizeReportGuidance(text)),
+            Check = LocalizedText.Workflow, Status = status => status == result.Status ? InWords(result) : InWords(status), Row = DisplayReportCheckName, Answer = answer => LocalizedText.Of(Answer(answer)), Next = text => Known(LocalizeReportGuidance(text)),
             State = state => LocalizedText.Choice(state), Outcome = DescribeRecipeOutcome, Repair = RecipeName,
             Theme = name => LocalizedText.Get("Str_Theme_" + (name == "98SE" ? "SE98" : name.Replace(" ", "", StringComparison.Ordinal))), Accent = name => LocalizedText.Get("Str_Accent_" + name)
         };

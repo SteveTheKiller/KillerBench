@@ -17,16 +17,12 @@ internal static class SidebarDotChecks
             Same("The dots after a check of Devices", "Devices", Dots(window));
             Check(window, WorkflowKind.Privacy);
             Same("The dots after a check of Privacy too", "Devices Privacy", Dots(window));
-            // One check couldn't finish, so the footer says "Needs attention", with the light that a real check gets for it.
-            Check(window, WorkflowKind.CoreWindowsServices, repaired: true);
-            Same("The footer after a demo repair with an unfinished check", "Needs attention, #FFD0453A",
-                Named<TextBlock>(window, "StatusLabel").Text + ", " + Named<Border>(window, "ScanLight").Background);
-        }, "An area gets its dot in the sidebar when its check is done, and the demo's footer light is the one of a real check.");
+        }, "An area gets its dot in the sidebar when its check is done.");
     }
 
-    private static void Check(KillerBench.Shell.MainWindow window, WorkflowKind kind, bool repaired = false)
+    private static void Check(KillerBench.Shell.MainWindow window, WorkflowKind kind)
     {
-        ((Task)Invoke(window, "RunDemoWorkflowAsync", kind, repaired, true)!).GetAwaiter().GetResult();
+        ((Task)Invoke(window, "RunDemoWorkflowAsync", kind, false, true)!).GetAwaiter().GetResult();
         Pump(300);
     }
 

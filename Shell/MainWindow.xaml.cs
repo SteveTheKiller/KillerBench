@@ -276,7 +276,8 @@ public partial class MainWindow : Window
         {
             ModeLabel.Text = Controls.LocalizedText.Get("Str_Mode_Historical");
             EvidenceBox.Text = evidence.Excerpt(SearchBox.Text, out int historicalMatches);
-            CoverageLabel.Text = Controls.LocalizedText.Format("Str_Ui_HistoricalCoverage", InWords(historical.RecordedStatus), historicalMatches);
+            CoverageLabel.Text = Controls.LocalizedText.Format("Str_Ui_HistoricalCoverage",
+                UnfinishedOnly(historical) ? Controls.LocalizedText.Get("Str_Results_Incomplete") : InWords(historical.RecordedStatus), historicalMatches);
             SourceInfo.Text = historical.Source + "\n\n" + WorkflowJournalSnapshot.Scope;
             shownReport = null;
             FindingCards.Children.Clear();
@@ -298,7 +299,7 @@ public partial class MainWindow : Window
             (investigation.Partial ? " " + Controls.LocalizedText.Get("Str_Ui_PartialEvidence") : "");
         if (workflowSummaries.TryGetValue(evidence, out var workflow))
         {
-            CoverageLabel.Text = Controls.LocalizedText.Format("Str_Output_WorkflowCoverage", InWords(workflow.Status), workflow.Checks.Count(check => check.Name != NativeCapabilityCheckName),workflow.Repairs.Count, matches.ToString("N0"));
+            CoverageLabel.Text = Controls.LocalizedText.Format("Str_Output_WorkflowCoverage", InWords(workflow), workflow.Checks.Count(check => check.Name != NativeCapabilityCheckName),workflow.Repairs.Count, matches.ToString("N0"));
             SourceInfo.Text = $"{evidence.Source}\n\nWorkflow: {workflow.Kind}\nOutcome: {workflow.Status}\nJournal: {workflow.JournalPath}\n\n" +
                 Controls.LocalizedText.Get("Str_Ui_RecordedWorkflow");
         }

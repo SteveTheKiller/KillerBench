@@ -107,6 +107,9 @@ public partial class MainWindow
         ["Windows Update capture reviewed"] = () => Checked
     };
 
+    /// <summary>How a check came out, in the words of its report's first line where nothing wrong was found and something wasn't looked at.</summary>
+    private static string InWords(WorkflowResult result) => UnfinishedOnly(result) ? LocalizedText.Get("Str_Results_Incomplete") : InWords(result.Status);
+
     /// <summary>How a check, a repair or a change ended, in the window's language.</summary>
     private static string InWords(string status)
     {

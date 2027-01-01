@@ -143,7 +143,7 @@ public partial class MainWindow
         SessionHistory.ItemsSource = sources.Select(source => workflowSummaries.TryGetValue(source, out var result)
             ? new SessionEntry(source, Controls.LocalizedText.Workflow(result.Kind) + " · " + result.StartedUtc.ToLocalTime().ToString("t"))
             {
-                Summary = InWords(result.Status),
+                Summary = InWords(result),
                 Checks = result.Checks.Where(check => check.Name != NativeCapabilityCheckName)
                     .Select(check => HistoryRow(DisplayReportCheckName(check.Name), check.State)).ToArray()
             }

@@ -16,7 +16,7 @@ public partial class MainWindow
     /// <summary>Where finished checks are kept from session to session. Null in the demo and in the checks of the window, which show nobody's old results.</summary>
     internal static string? SavedResults { get; set; }
     private const int MostSavedResults = 12, MostProblems = 24;
-    private sealed record SavedResult(string Path, string Kind, string Status, DateTimeOffset At);
+    private sealed record SavedResult(string Path, string Kind, string Status, bool Unfinished, DateTimeOffset At);
     private IReadOnlyList<SavedResult> savedResults = [];
 
     private ProblemIndex Problems => field ??= WindowsBench.Problems(Desk);
@@ -183,7 +183,7 @@ public partial class MainWindow
 
     private MoreItem SavedItem(SavedResult saved) => new(
         (Enum.TryParse<WorkflowKind>(saved.Kind, out var kind) ? LocalizedText.Workflow(kind) : saved.Kind) + " · " + saved.At.ToLocalTime().ToString("g"),
-        InWords(saved.Status), async () => await OpenSavedWorkflowAsync(saved.Path));
+        saved.Unfinished ? LocalizedText.Get("Str_Results_Incomplete") : InWords(saved.Status), async () => await OpenSavedWorkflowAsync(saved.Path));
 
     /// <summary>Lists the newest results of earlier sessions. A file that can't be read is left out here, and Open workflow says what is wrong with it.</summary>
     private async Task ReadSavedResultsAsync()
@@ -200,7 +200,7 @@ public partial class MainWindow
                     try
                     {
                         var saved = await WorkflowJournalReview.ReadAsync(file.FullName).ConfigureAwait(false);
-                        found.Add(new(file.FullName, saved.Kind, saved.RecordedStatus, saved.StartedUtc));
+                        found.Add(new(file.FullName, saved.Kind, saved.RecordedStatus, UnfinishedOnly(saved), saved.StartedUtc));
                     }
                     catch (Exception error) when (error is IOException or InvalidDataException or UnauthorizedAccessException or OperationCanceledException) { }
                 }

@@ -37,8 +37,8 @@ public partial class MainWindow
             var result = DemoWorkflow.Create(kind, simulateRepair, screenshotPreset: screenshotPreset);
             AppendWorkflowOutput(WorkflowReport.Format(result));
             RegisterWorkflowResult(result, demo: true);
-            CaptureInfo.Text = result.Status + " | " + result.Checks.Count + " checks | " + result.Repairs.Count + " repairs";
-            Report(() => InWords(result.Status));
+            CaptureInfo.Text = InWords(result) + " | " + result.Checks.Count + " checks | " + result.Repairs.Count + " repairs";
+            Report(() => InWords(result));
             SetScanLight(WorkflowLight(result), () => NextAction(result));
         }
         catch (OperationCanceledException)
