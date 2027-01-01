@@ -401,6 +401,8 @@ internal static class Program
             if (args is ["--only", "low-menu"]) return IsolatedDesktop.Run("--isolated-low-menu");
             if (args is ["--isolated-tab-line"]) return TabLineChecks.Run();
             if (args is ["--only", "tab-line"]) return IsolatedDesktop.Run("--isolated-tab-line");
+            if (args is ["--isolated-classic-side"]) return ClassicSideChecks.Run();
+            if (args is ["--only", "classic-side"]) return IsolatedDesktop.Run("--isolated-classic-side");
             if (args is ["--isolated-exposure"]) return ExposureThemeChecks.Run();
             if (args is ["--only", "exposure"]) return IsolatedDesktop.Run("--isolated-exposure");
             if (args is ["--isolated-language-row"]) return LanguageRowChecks.Run();

@@ -21,6 +21,7 @@ using System.Diagnostics;
     ("low-menu", LowMenuChecks.RunAsync),
     ("language-row", LanguageRowChecks.RunAsync),
     ("exposure", ExposureThemeChecks.RunAsync),
+    ("classic-side", ClassicSideChecks.RunAsync),
     ("update", UpdateChecks.RunAsync),
     ("menu-entry", MenuEntryChecks.RunAsync),
 ];

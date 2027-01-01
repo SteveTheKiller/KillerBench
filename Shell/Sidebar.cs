@@ -35,6 +35,8 @@ public partial class MainWindow
         CategoryList.Loaded += (_, _) => PlaceAreaScrollBar();
         ThemeManager.ThemeChanged += PlaceAreaScrollBar;
         Closed += (_, _) => ThemeManager.ThemeChanged -= PlaceAreaScrollBar;
+        // The row of the page's tabs comes, goes and changes its height after the title bar has its own.
+        CheckTabRow.SizeChanged += (_, _) => PlaceSideTabs();
         InitializeRail();
         RefreshSidebarWidth();
         RefreshSidebarSelection();
@@ -101,6 +103,20 @@ public partial class MainWindow
         if (IsLoaded && CategoryList.IsKeyboardFocusWithin && !synchronizingNavigation) ShowToolsWorkspace();
     }
 
+    private bool raisedSideTabs;
+
+    // A Windows 98 side tab belongs to its page's left edge over its whole height. So where the tabs are raised, the first one starts just below the
+    // page's top corner, also when the page's own tabs have a row over it. Elsewhere it stands level with the top of the column.
+    private void PlaceSideTabs()
+    {
+        bool raised = TryFindResource("RetroTabJoinVisibility") is Visibility.Visible;
+        double under = raised ? ContentPane.RowDefinitions[0].ActualHeight + 4 : 0;
+        if (Math.Abs(SidebarHome.Margin.Top - under) > 0.01) SidebarHome.Margin = new Thickness(0, under, 0, 0);
+        if (raisedSideTabs == raised) return;
+        raisedSideTabs = raised;
+        RefreshSidebarSelection();
+    }
+
     // Exactly one sidebar tab is open: Home, the current area, or History.
     private void RefreshSidebarSelection()
     {
@@ -110,7 +126,7 @@ public partial class MainWindow
         bool areaSummary = AreaEvidencePanel?.Visibility == Visibility.Visible && TerminalPanel?.Visibility == Visibility.Visible;
         bool area = page == "Tools" || areaSummary;
         CategoryList.Tag = area ? "active" : null;
-        SideTabFace.Mark([SidebarHome], page == "Overview" && !area ? SidebarHome : null, atTop: true);
+        SideTabFace.Mark([SidebarHome], page == "Overview" && !area ? SidebarHome : null, atTop: !raisedSideTabs);
         SideTabFace.Mark([SidebarHistory], page == "History" && !area ? SidebarHistory : null, atTop: false);
         var areas = Enumerable.Range(0, CategoryList.Items.Count)
             .Select(index => CategoryList.ItemContainerGenerator.ContainerFromIndex(index)).OfType<UIElement>().ToList();
