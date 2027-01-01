@@ -624,7 +624,12 @@ namespace KillerBench.Shell
             {
                 // Its keys and strokes have the colors of the theme they were made in.
                 _ksWatching = true;
-                Services.ThemeManager.ThemeChanged += () => { if (ShortcutsOverlay.Visibility == Visibility.Visible) ApplyShortcutView(_ksMapView); };
+                void Again() { if (ShortcutsOverlay.Visibility == Visibility.Visible) ApplyShortcutView(_ksMapView); }
+                Services.ThemeManager.ThemeChanged += Again;
+#if NET48 || WINDOWS
+                // A contrast theme of Windows that is turned on or off changes no theme of the app.
+                KillerFamily.Accessibility.HighContrastResources.SystemColorsRefreshed += Again;
+#endif
             }
             ApplyShortcutView(read: true);
             FadeOverlayIn(ShortcutsOverlay);
