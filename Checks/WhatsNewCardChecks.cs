@@ -85,6 +85,17 @@ internal static class WhatsNewCardChecks
         if (a.Right > h.Right + 0.5) Failures.Add($"{when}: the buttons run past the header.");
         if (a.IntersectsWith(x)) Failures.Add($"{when}: the choice and Got it run under the close button.");
         Console.WriteLine($"{when}: header {h.Height:0.#}, Got it {g.Width:0.#}x{g.Height:0.#}, box {check.ActualHeight:0.#}, notes start {n.Top - h.Bottom:0.#} under the header, Got it ends {x.Left - g.Right:0.#} before the close button.");
+        var mark = (KillerBench.Controls.AppMark)window.FindName("WhatsNewMark");
+        if (mark.HasPiece)
+        {
+            // The icon and the name in one piece, as large as in the title bar and in the same place.
+            var theirs = (FrameworkElement)window.FindName("TitleMark");
+            Rect m = Bounds(mark, window), o = Bounds(theirs, window), b2 = Bounds((FrameworkElement)window.FindName("CaptionBar"), window);
+            if (!mark.IsVisible || logo.IsVisible) Failures.Add($"{when}: the header shows the letters beside the piece.");
+            if (Math.Abs(m.Width - o.Width) > 0.5 || Math.Abs(m.Left - h.Left - (o.Left - b2.Left)) > 0.5) Failures.Add($"{when}: the card's piece is at {m}, the title bar's at {o}.");
+            if (n.Top < h.Bottom) Failures.Add($"{when}: the notes start over the header's foot.");
+            return;
+        }
         if (!logo.IsVisible) { Failures.Add($"{when}: the header has no logo."); return; }
 
         // The card's icon and wordmark (98SE: its plain name) sit where the title bar's do, measured

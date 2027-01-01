@@ -211,7 +211,7 @@ internal static class FrameChecks
                 real.Window.SetRenderScaling(scaling);
                 real.Settle();
                 string when = $"{theme} at {scaling:P0} with {count} tabs";
-                Rect bar = Place(real, "CaptionBar"), row = Place(real, "CheckTabs"), name = Place(real, "LogoBar"), search = Place(real, "TitleSearchHost"), page = Place(real, "ToolCard");
+                Rect bar = Place(real, "CaptionBar"), row = Place(real, "CheckTabs"), name = Place(real, "TitleMark"), search = Place(real, "TitleSearchHost"), page = Place(real, "ToolCard");
                 var standing = tabs.ContainerFromIndex(tabs.SelectedIndex) ?? throw new Exception(when + ": the open tab isn't there.");
                 double ends = standing.TranslatePoint(new Point(0, standing.Bounds.Height), real.Window)!.Value.Y;
                 True(row.Top >= bar.Top && row.Top < bar.Center.Y && ends >= page.Top && ends < page.Top + 3, $"{when}: the tabs go from the title bar to the page. They stand at {row} and end at {ends:0.#}, the bar at {bar}, the page at {page}");
@@ -334,7 +334,7 @@ internal static class FrameChecks
         ThemeManager.Apply(Theme.Light);
         real.Settle();
         Rect left = Place(real, "CheckTabs");
-        var hit = real.Window.InputHitTest(new Point((Place(real, "LogoBar").Right + left.Left) / 2, 14)) as Visual;
+        var hit = real.Window.InputHitTest(new Point((Place(real, "TitleMark").Right + left.Left) / 2, 14)) as Visual;
         True(hit is not null && hit != tabs && !tabs.IsVisualAncestorOf(hit), "the empty part of the title bar isn't the tabs'");
 
         // The tab in the title bar and the page are scaled apart from each other, and the page's shadow still runs around the tab.

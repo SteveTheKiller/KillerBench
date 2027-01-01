@@ -19,6 +19,8 @@ namespace KillerBench.Services
             Controls.ThemeMotif.EnableForAllWindows();
             // The icon in front of the name in every dialog's title (Controls/DialogChrome.cs).
             Controls.DialogChrome.IconUri = new Uri("pack://application:,,,/Assets/AppIcon.ico");
+            // The icon and the name in one piece, for the title bars and the cards (Controls/AppMark.cs).
+            Controls.AppMark.Art = KillerFamily.Controls.WordmarkArt.Own;
             ThemeManager.GetSetting = Get;
             ThemeManager.SetSetting = Set;
             ThemeManager.SetDefaults(Theme.Dark, dark: Accent.Yellow, light: Accent.Green, black: Accent.Green, se98: Accent.Green);

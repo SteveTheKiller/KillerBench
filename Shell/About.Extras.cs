@@ -55,6 +55,9 @@ namespace KillerBench.Shell
             double inset = TryFindResource("TitleLogoMargin") is Thickness m ? m.Top - m.Bottom : 0;
             double shift = TryFindResource("TitleLogoTransform") is TranslateTransform t ? t.Y : 0;
             double above = (bar - icon) / 2 + inset / 2 + shift;
+            if (WhatsNewMark.HasPiece && Controls.AppMark.Art is { } art)
+                // The icon and the name in one piece center the icon on the bar, and what hangs below it counts too.
+                (above, icon) = (System.Math.Max(0, bar / 2 - art.Middle + art.Whole.Y), art.Whole.Height);
             double top = System.Math.Max(0, System.Math.Round(above + icon + above - bar));
             WhatsNewNotes.Margin = new Thickness(4, top, 4, 4);
             // The choice and Got it center on the whole band down to the notes, not on the bar alone.
@@ -73,6 +76,16 @@ namespace KillerBench.Shell
             double corner = TryFindResource("PanelCornerRadius") is CornerRadius r ? r.TopLeft : 0;
             double radius = System.Math.Max(0, corner - 1);
             WhatsNewNotesClip.Clip = new RectangleGeometry(new Rect(0, 0, width, height), radius, radius);
+        }
+
+        /// <summary>The icon and the name in one piece take the card's whole width, with the description under them.
+        /// 98SE and a contrast theme keep the icon beside both. The piece has another size than the name in letters,
+        /// so this runs whenever one takes the other's place.</summary>
+        private void AboutMark_SizeChanged(object sender, SizeChangedEventArgs e)
+        {
+            bool piece = AboutMark.HasPiece;
+            AboutIcon.Visibility = piece ? Visibility.Collapsed : Visibility.Visible;
+            AboutDescription.Margin = new Thickness(0, piece ? 12 : 0, 0, 0);
         }
 
         private void OnAboutWebsite(object sender, MouseButtonEventArgs e)

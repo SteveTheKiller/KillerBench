@@ -109,6 +109,13 @@ public partial class MainWindow
     // In a small window at a large app size the box covers the app's name while somebody types in it.
     private void CoverName(bool cover)
     {
+        // Only the icon of the piece is left. The piece keeps the room of the whole, or the name would seem to fit again.
+        bool icon = cover && TitleMark.HasPiece;
+        if (icon != (TitleMark.Shows == Controls.AppMarkPart.Icon))
+        {
+            TitleMark.MinWidth = icon ? Controls.AppMark.Art!.Whole.Width : 0;
+            TitleMark.Shows = icon ? Controls.AppMarkPart.Icon : Controls.AppMarkPart.Whole;
+        }
         int column = cover ? 0 : 3;
         if (Grid.GetColumn(TitleSearchHost) == column) return;
         Grid.SetColumn(TitleSearchHost, column);
@@ -130,9 +137,9 @@ public partial class MainWindow
         // Every width in here is in the bar's own units, before it grows.
         double scale = Fit.BarScale(appScale, Classic), pixels = VisualTreeHelper.GetDpi(this).DpiScaleX;
         MeasureClassicLine(scale * pixels);
-        double from = LogoBar.DesiredSize.Width + Fit.Grab;
+        double from = TitleMark.DesiredSize.Width + Fit.Grab;
         // The smallest window at the largest app size has room for the name, the folded box and the window's buttons, and for little between them.
-        double gap = CaptionBar.ActualWidth / scale - LogoBar.DesiredSize.Width - CaptionButtons.DesiredSize.Width < SearchIconWidth + 20 ? 2 : 8;
+        double gap = CaptionBar.ActualWidth / scale - TitleMark.DesiredSize.Width - CaptionButtons.DesiredSize.Width < SearchIconWidth + 20 ? 2 : 8;
         if (TitleSearchHost.Margin.Left != gap) TitleSearchHost.Margin = new Thickness(gap, 0, gap, 0);
         double beside = CaptionButtons.DesiredSize.Width + TitleSearchHost.Margin.Left + TitleSearchHost.Margin.Right, to = CaptionBar.ActualWidth / scale - beside;
         double more = CheckTabMore.Width;
@@ -144,10 +151,10 @@ public partial class MainWindow
         // A click on a tab takes the focus from the box. It changes once the pointer has left the tabs, or a tab would move away under the click.
         bool held = several && tabsInTitle && CheckTabs.IsMouseOver && tabsShown.Count == count;
         // In a small window at a large app size the box gives way before the window's buttons do.
-        double full = Math.Clamp(to - LogoBar.DesiredSize.Width, SearchIconWidth, searchWidth);
+        double full = Math.Clamp(to - TitleMark.DesiredSize.Width, SearchIconWidth, searchWidth);
         if (full < searchWidth && !used) full = SearchIconWidth;
         bool cover = used && full < Math.Min(SearchReadable, searchWidth);
-        if (cover) full = Math.Clamp(to - TitlebarIcon.DesiredSize.Width - LogoBar.Margin.Left, full, searchWidth);
+        if (cover) full = Math.Clamp(to - (TitleMark.HasPiece ? Controls.AppMark.Art!.Icon.Width : TitlebarIcon.DesiredSize.Width) - TitleMark.Margin.Left, full, searchWidth);
         CoverName(cover);
         double search = held ? TitleSearchHost.Width : full;
         bool fits = Fits(search, out var strip, out double[] widths);

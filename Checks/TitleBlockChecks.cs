@@ -26,9 +26,16 @@ internal static class TitleBlockChecks
 
         var window = XDocument.Load(CheckSource.Find("Shell/MainWindow.xaml"));
         var logo = window.Descendants().Single(e => (string?)e.Attribute(X + "Name") == "LogoBar");
-        if ((string?)logo.Attribute("Margin") != "{DynamicResource TitleLogoMargin}"
-            || (string?)logo.Attribute("RenderTransform") != "{DynamicResource TitleLogoTransform}")
-            throw new InvalidDataException("LogoBar does not take TitleLogoMargin and TitleLogoTransform.");
+        // The icon and the name in one piece stand around the row of icon and letters, which 98SE and contrast themes show.
+        foreach (string row in new[] { "LogoBar", "WhatsNewLogo" })
+        {
+            var plain = window.Descendants().Single(e => (string?)e.Attribute(X + "Name") == row);
+            if (plain.Parent is not { Name.LocalName: "AppMark" } mark || !plain.Attributes().Any(a => a.Name.LocalName == "AppMark.Plain" && a.Value == "True"))
+                throw new InvalidDataException(row + " is not the plain row of an AppMark.");
+            if ((string?)mark.Attribute("Margin") != "{DynamicResource TitleLogoMargin}" || plain.Attribute("Margin") is not null
+                || (string?)plain.Attribute("RenderTransform") != "{DynamicResource TitleLogoTransform}")
+                throw new InvalidDataException(row + " does not take TitleLogoMargin on its AppMark and TitleLogoTransform on itself.");
+        }
         var lift = logo.Descendants().First(e => e.Name.LocalName == "TranslateTransform");
         if ((string?)lift.Attribute("Y") != "-5") throw new InvalidDataException("The wordmark lift is not KillerPDF's -5.");
         var bar = window.Descendants().Single(e => (string?)e.Attribute(X + "Name") == "CaptionBar");

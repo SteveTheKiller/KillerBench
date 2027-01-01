@@ -34,7 +34,7 @@ internal static class TitleTabsChecks
             var bar = Place(window, Named<FrameworkElement>(window, "CaptionBar"));
             var search = Named<FrameworkElement>(window, "TitleSearchHost");
             var tabs = Named<ListBox>(window, "CheckTabs");
-            double free = (Place(window, Named<FrameworkElement>(window, "LogoBar")).Right + Place(window, Tab(tabs, 0)).Left) / 2;
+            double free = (Place(window, Named<FrameworkElement>(window, "TitleMark")).Right + Place(window, Tab(tabs, 0)).Left) / 2;
             Expect(window.InputHitTest(new Point(free, bar.Top + bar.Height / 2)) is DependencyObject hit && !Inside(hit, tabs), "The empty part of the title bar isn't the tabs'.");
 
             double full = search.ActualWidth;
@@ -149,7 +149,7 @@ internal static class TitleTabsChecks
             foreach (var kind in workflows.OrderByDescending(kind => Width(KillerBench.Controls.LocalizedText.Workflow(kind))).Take(3).Reverse()) Invoke(window, "OpenCheck", kind);
             while (tabs.Items.Count > 4) Invoke(window, "OnCheckTabClose", new Border { DataContext = tabs.Items[1] }, new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
             Pump(200);
-            double free = Place(window, Tab(tabs, 0)).Left - Place(window, Named<FrameworkElement>(window, "LogoBar")).Right - 120;   // beyond what stays empty to move the window by
+            double free = Place(window, Tab(tabs, 0)).Left - Place(window, Named<FrameworkElement>(window, "TitleMark")).Right - 120;   // beyond what stays empty to move the window by
             var sizes = new List<(double Need, double Has)>();
             for (int index = 0; index < tabs.Items.Count; index++)
             {
@@ -183,7 +183,7 @@ internal static class TitleTabsChecks
             Expect(tabs.Template.FindName("CheckTabScroll", tabs) is ScrollViewer { ScrollableWidth: < 2.5 } && !Named<FrameworkElement>(window, "CheckTabMore").IsVisible,
                 $"{width} wide: all four tabs show. They have {string.Join(", ", Enumerable.Range(0, tabs.Items.Count).Select(index => $"{Tab(tabs, index).ActualWidth:0}"))}.");
             Shares(tabs, $"{width} wide");
-            Expect(Place(window, Tab(tabs, 0)).Left - Place(window, Named<FrameworkElement>(window, "LogoBar")).Right >= 119, $"{width} wide: 120 of the title bar stay empty to move the window by.");
+            Expect(Place(window, Tab(tabs, 0)).Left - Place(window, Named<FrameworkElement>(window, "TitleMark")).Right >= 119, $"{width} wide: 120 of the title bar stay empty to move the window by.");
         }
         window.Width = usual;
         Pump(300);
@@ -268,14 +268,14 @@ internal static class TitleTabsChecks
                 Expect(Math.Abs(bar.Height - (classic ? 27 : 29) * size) < 1.01 && Math.Abs(bar.Height - Math.Round(bar.Height)) < 0.01, $"{when}the title bar is {bar.Height:0.##} high.");
                 // Killendar's, whose bar is as tall. KillerScan's has 35 and 40 at 125 and 150%, because its scan button is rounded first.
                 if (classic && size is 1 or 1.25 or 1.5 or 2 or 2.5) Same(when + "height", size switch { 1 => "27", 1.25 => "34", 1.5 => "41", 2 => "54", _ => "68" }, $"{bar.Height:0.##}");
-                foreach (string name in new[] { "TitlebarIcon", "LogoBar", "TitleSearchBox", "CaptionButtons" })
+                foreach (string name in new[] { "TitlebarIcon", "TitleMark", "TitleSearchBox", "CaptionButtons" })
                 {
                     Size now = Place(window, Named<FrameworkElement>(window, name)).Size;
                     if (!whole.TryGetValue(name, out var first)) { whole[name] = now; continue; }
                     Expect(Math.Abs(now.Height - first.Height * size) <= 2.5, $"{when}{name} is {now.Height:0.#} high and {first.Height:0.#} at 100%.");
                     // The box gives its room to the tabs, and the name and the buttons are whole pixels wide.
                     // 98SE's name is set in whole pixels at 100% and smoothly at the other sizes, which is narrower.
-                    if (name != "TitleSearchBox" && !(classic && name == "LogoBar")) Expect(Math.Abs(now.Width - first.Width * size) <= 6, $"{when}{name} is {now.Width:0.#} wide and {first.Width:0.#} at 100%.");
+                    if (name != "TitleSearchBox" && !(classic && name == "TitleMark")) Expect(Math.Abs(now.Width - first.Width * size) <= 6, $"{when}{name} is {now.Width:0.#} wide and {first.Width:0.#} at 100%.");
                 }
                 Rect close = Place(window, Named<Panel>(window, "CaptionButtons").Children.OfType<Button>().Last()), box = Place(window, Named<FrameworkElement>(window, "TitleSearchBox"));
                 if (classic)
@@ -303,7 +303,7 @@ internal static class TitleTabsChecks
             OnSmallScreen(window, 800, 500);
             Pump(300);
             Rect bar = Place(window, Named<FrameworkElement>(window, "CaptionBar")), buttons = Place(window, Named<FrameworkElement>(window, "CaptionButtons")), box = Place(window, Named<FrameworkElement>(window, "TitleSearchHost"));
-            Expect(buttons.Right <= bar.Right + 0.5 && box.Right <= buttons.Left && box.Left >= Place(window, Named<FrameworkElement>(window, "LogoBar")).Right - 0.5, $"{theme} at 250% in the smallest window: the search box goes from {box.Left:0} to {box.Right:0} and the buttons from {buttons.Left:0} to {buttons.Right:0}, and the title bar ends at {bar.Right:0}.");
+            Expect(buttons.Right <= bar.Right + 0.5 && box.Right <= buttons.Left && box.Left >= Place(window, Named<FrameworkElement>(window, "TitleMark")).Right - 0.5, $"{theme} at 250% in the smallest window: the search box goes from {box.Left:0} to {box.Right:0} and the buttons from {buttons.Left:0} to {buttons.Right:0}, and the title bar ends at {bar.Right:0}.");
             if (Environment.GetEnvironmentVariable("TITLE_TABS_OUT") is { Length: > 0 } folder) Save(window, System.IO.Path.Combine(folder, $"small-{theme}.png"));
             // Somebody who types there can read it, and the name is back afterward.
             var words = Named<TextBox>(window, "TitleSearchBox");
@@ -316,7 +316,7 @@ internal static class TitleTabsChecks
             if (Environment.GetEnvironmentVariable("TITLE_TABS_OUT") is { Length: > 0 } list && Named<System.Windows.Controls.Primitives.Popup>(window, "TitleSearchPopup") is { IsOpen: true, Child: { } card } && PresentationSource.FromVisual(card)?.RootVisual is FrameworkElement whole) Save(whole,System.IO.Path.Combine(list, $"found-{theme}.png"));
             words.Clear();
             Pump(300);
-            Expect(Named<Panel>(window, "LogoBar").Children.Cast<UIElement>().All(part => part.Opacity == 1) && Place(window, Named<FrameworkElement>(window, "TitleSearchHost")).Left >= Place(window, Named<FrameworkElement>(window, "LogoBar")).Right - 0.5, $"{theme}: the name is back after a search.");
+            Expect(Named<Panel>(window, "LogoBar").Children.Cast<UIElement>().All(part => part.Opacity == 1) && Named<KillerBench.Controls.AppMark>(window, "TitleMark").Shows == KillerBench.Controls.AppMarkPart.Whole &&Place(window, Named<FrameworkElement>(window, "TitleSearchHost")).Left >= Place(window, Named<FrameworkElement>(window, "TitleMark")).Right - 0.5, $"{theme}: the name is back after a search.");
         }
         Invoke(window, "SetAppScale", 1.0);
         window.Width = wide;
@@ -476,7 +476,7 @@ internal static class TitleTabsChecks
         var bar = Place(window, Named<FrameworkElement>(window, "CaptionBar"));
         var strip = Named<ListBox>(window, "CheckTabs");
         var tabs = Place(window, strip);
-        Rect logo = Place(window, Named<FrameworkElement>(window, "LogoBar")), search = Place(window, Named<FrameworkElement>(window, "TitleSearchHost")), page = Page(window);
+        Rect logo = Place(window, Named<FrameworkElement>(window, "TitleMark")), search = Place(window, Named<FrameworkElement>(window, "TitleSearchHost")), page = Page(window);
         bool mirrored = window.FlowDirection == FlowDirection.RightToLeft;
         // Below 100% the row is lower than the title bar and stands at its foot.
         Expect(tabs.Top >= bar.Top && tabs.Top < bar.Top + bar.Height / 2, $"{when}: the tabs stand in the title bar. They start at {tabs.Top:0.#}, the title bar goes from {bar.Top:0.#} to {bar.Bottom:0.#}.");

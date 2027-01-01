@@ -227,8 +227,9 @@ internal static class PickerDialogChecks
                 dialog.Owner = owner;
                 dialog.Show();
                 dialog.UpdateLayout();
+                // The icon is part of the piece it makes with the name, or stands alone in 98SE and contrast themes.
                 // App Settings has the kit's title bar, whose parts have names of their own.
-                Require((dialog.FindName("TitleIcon") ?? (dialog.FindName("TitleBar") as FrameworkElement)?.FindName("TitleIcon")) is AppIcon { IsVisible: true, ActualWidth: > 0, Source.Width: > 0 },
+                Require(FindDescendant<AppMark>(dialog) is { HasPiece: true, IsVisible: true, ActualWidth: > 0 } || (dialog.FindName("TitleIcon") ?? (dialog.FindName("TitleBar") as FrameworkElement)?.FindName("TitleIcon")) is AppIcon { IsVisible: true, ActualWidth: > 0, Source.Width: > 0 },
                     "The app's icon leads the title of " + dialog.GetType().Name + " in " + theme);
                 dialog.Close();
             }

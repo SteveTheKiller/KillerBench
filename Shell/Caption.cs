@@ -13,7 +13,7 @@ public partial class MainWindow
     {
         titleSearchReady = true;
         SizeChanged += (_, _) => ReflowCaption();
-        LogoBar.SizeChanged += (_, _) => ReflowCaption();
+        TitleMark.SizeChanged += (_, _) => ReflowCaption();
         CaptionButtons.SizeChanged += (_, _) => ReflowCaption();
         Loaded += (_, _) => ReflowCaption();
         ThemeManager.ThemeChanged += ReflowCaption;
@@ -29,7 +29,7 @@ public partial class MainWindow
         TitleSearchHint.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
         // The bar grows with the app, so its parts share the window's width in units of their own.
         double hint = Math.Ceiling(TitleSearchHint.DesiredSize.Width) + 2, scale = Fit.BarScale(appScale, Classic), wide = ActualWidth / scale,
-            room = (ActualWidth - RootGrid.Margin.Left - RootGrid.Margin.Right) / scale - LogoBar.ActualWidth - CaptionButtons.ActualWidth - 76;
+            room = (ActualWidth - RootGrid.Margin.Left - RootGrid.Margin.Right) / scale - TitleMark.ActualWidth- CaptionButtons.ActualWidth - 76;
         TitleSearchHint.InvalidateMeasure();
         searchWidth = Math.Max(Math.Clamp(wide * .21, 150, 240), Math.Min(hint, room));
         FitTitleTabs();

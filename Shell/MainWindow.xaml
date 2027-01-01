@@ -269,7 +269,9 @@
       <!-- Everything else in the bar grows with the app as one piece (FitTitleTabs, with the kit's TitleBarSize). -->
       <Grid x:Name="TitleBarParts">
       <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-      <StackPanel x:Name="LogoBar" Orientation="Horizontal" Margin="{DynamicResource TitleLogoMargin}" RenderTransform="{DynamicResource TitleLogoTransform}" VerticalAlignment="Center" PreviewMouseWheel="OnAppScale" ToolTip="{DynamicResource Str_ToolTip_Scroll_here_to_resize_the_interface}">
+      <!-- The icon and the name in one piece (Controls/AppMark.cs). LogoBar is what 98SE and a Windows contrast theme show instead. -->
+      <icons:AppMark x:Name="TitleMark" Margin="{DynamicResource TitleLogoMargin}" PreviewMouseWheel="OnAppScale" ToolTip="{DynamicResource Str_ToolTip_Scroll_here_to_resize_the_interface}">
+      <StackPanel x:Name="LogoBar" icons:AppMark.Plain="True" Orientation="Horizontal" RenderTransform="{DynamicResource TitleLogoTransform}" VerticalAlignment="Center">
         <icons:AppIcon x:Name="TitlebarIcon" Width="{DynamicResource TitleIconSize}" Height="{DynamicResource TitleIconSize}" Margin="{DynamicResource MainTitleIconMargin}" RenderOptions.BitmapScalingMode="NearestNeighbor" AutomationProperties.Name="{DynamicResource Str_ToolTip_Scroll_here_to_resize_the_interface}"/>
         <Grid Margin="0,-18,0,-22" VerticalAlignment="Center"><Grid.RenderTransform><TranslateTransform Y="-5"/></Grid.RenderTransform>
           <TextBlock Margin="1,2,0,0" IsHitTestVisible="False" Opacity="{DynamicResource WordmarkShadowOpacity}" FontFamily="{DynamicResource WordmarkFont}" FontSize="{DynamicResource TitleWordmarkSize}" Visibility="{DynamicResource WordmarkVisibility}"><TextBlock.Effect><BlurEffect Radius="3"/></TextBlock.Effect><Run Text="Killer" Foreground="#D8000000"/><Run FontFamily="{DynamicResource WordmarkAccentFont}" Text="Bench" FontSize="{DynamicResource TitleWordmarkBoldSize}" Foreground="#D8000000"/></TextBlock>
@@ -278,6 +280,7 @@
         </Grid>
         <TextBlock Text="KillerBench" FontFamily="{DynamicResource ChromeFontFamily}" Foreground="{DynamicResource ChromeTextBrush}" FontWeight="Bold" Visibility="{DynamicResource PlainTitleVisibility}"/>
       </StackPanel>
+      </icons:AppMark>
       <!-- The page model. The sidebar drives it; the caption no longer shows it. -->
       <ListBox x:Name="WorkspaceNavigation" Grid.Column="1" Margin="12,0,0,0" Visibility="Collapsed" Background="Transparent" BorderThickness="0" SelectionChanged="OnWorkspaceSelected" ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Disabled" AutomationProperties.Name="{DynamicResource Str_Workspace_Overview}">
         <ListBox.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate></ListBox.ItemsPanel>
@@ -1655,15 +1658,18 @@
             <StackPanel Margin="8,10,8,18">
               <Grid Margin="0,4,0,14" Width="{Binding ActualWidth, ElementName=AboutInfoGrid}">
                 <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                <icons:AppIcon Source="pack://application:,,,/Assets/AppIcon.ico" Width="58" Height="58" Margin="0,0,15,0" RenderOptions.BitmapScalingMode="NearestNeighbor">
+                <icons:AppIcon x:Name="AboutIcon" Source="pack://application:,,,/Assets/AppIcon.ico" Width="58" Height="58" Margin="0,0,15,0" RenderOptions.BitmapScalingMode="NearestNeighbor">
                   <icons:AppIcon.Effect><DropShadowEffect Color="Black" BlurRadius="12" ShadowDepth="3" Direction="270" Opacity="{DynamicResource IconShadowOpacity}"/></icons:AppIcon.Effect>
                 </icons:AppIcon>
                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                  <Grid>
+                  <!-- The icon and the name in one piece. AboutMark_SizeChanged puts the separate icon away while it shows. -->
+                  <icons:AppMark x:Name="AboutMark" Scale="2" HorizontalAlignment="Left" Cursor="Hand" MouseLeftButtonUp="OnAboutWebsite" ToolTip="killerbench.net" SizeChanged="AboutMark_SizeChanged">
+                  <Grid icons:AppMark.Plain="True">
                     <TextBlock Margin="1,2,0,0" IsHitTestVisible="False" Opacity="{DynamicResource WordmarkAccentShadowOpacity}" FontFamily="{DynamicResource WordmarkFont}"><TextBlock.Effect><BlurEffect Radius="3"/></TextBlock.Effect><Run Text="Killer" FontSize="17.21" Foreground="Transparent"/><Run FontFamily="{DynamicResource WordmarkAccentFont}" Text="Bench" FontSize="25.85" Foreground="#D8000000"/></TextBlock>
-                    <TextBlock theme:Bevel.Enabled="True" FontFamily="{DynamicResource WordmarkFont}" Cursor="Hand" MouseLeftButtonUp="OnAboutWebsite" ToolTip="killerbench.net"><Run Text="Killer" FontSize="17.21" Foreground="{DynamicResource TextBrush}"/><Run FontFamily="{DynamicResource WordmarkAccentFont}" Text="Bench" FontSize="25.85" Foreground="{DynamicResource AccentLogo}"/></TextBlock>
+                    <TextBlock theme:Bevel.Enabled="True" FontFamily="{DynamicResource WordmarkFont}"><Run Text="Killer" FontSize="17.21" Foreground="{DynamicResource TextBrush}"/><Run FontFamily="{DynamicResource WordmarkAccentFont}" Text="Bench" FontSize="25.85" Foreground="{DynamicResource AccentLogo}"/></TextBlock>
                   </Grid>
-                  <TextBlock FontSize="12" Foreground="{DynamicResource MutedTextBrush}" TextWrapping="Wrap"><Run Text="{DynamicResource Str_About_DescriptionPrefix}"/><Run Text=" "/><Hyperlink NavigateUri="https://killertools.net" RequestNavigate="AboutLink_Navigate" Foreground="{DynamicResource PrimaryBrush}" TextDecorations="{DynamicResource LinkLine}">GPLv3 Killer Tools</Hyperlink><Run Text=" "/><Run Text="{DynamicResource Str_About_DescriptionSuffix}"/></TextBlock>
+                  </icons:AppMark>
+                  <TextBlock x:Name="AboutDescription" FontSize="12" Foreground="{DynamicResource MutedTextBrush}" TextWrapping="Wrap"><Run Text="{DynamicResource Str_About_DescriptionPrefix}"/><Run Text=" "/><Hyperlink NavigateUri="https://killertools.net" RequestNavigate="AboutLink_Navigate" Foreground="{DynamicResource PrimaryBrush}" TextDecorations="{DynamicResource LinkLine}">GPLv3 Killer Tools</Hyperlink><Run Text=" "/><Run Text="{DynamicResource Str_About_DescriptionSuffix}"/></TextBlock>
                 </StackPanel>
               </Grid>
               <Grid x:Name="AboutInfoGrid">
@@ -1759,7 +1765,8 @@
                 <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="Auto"/>
               </Grid.ColumnDefinitions>
-              <StackPanel x:Name="WhatsNewLogo" Grid.Column="0" Orientation="Horizontal" Margin="{DynamicResource TitleLogoMargin}" RenderTransform="{DynamicResource TitleLogoTransform}" VerticalAlignment="Center" IsHitTestVisible="False">
+              <icons:AppMark x:Name="WhatsNewMark" Grid.Column="0" Margin="{DynamicResource TitleLogoMargin}" IsHitTestVisible="False">
+              <StackPanel x:Name="WhatsNewLogo" icons:AppMark.Plain="True" Orientation="Horizontal" RenderTransform="{DynamicResource TitleLogoTransform}" VerticalAlignment="Center">
                 <icons:AppIcon Source="{Binding Source, ElementName=TitlebarIcon}" Width="{DynamicResource TitleIconSize}" Height="{DynamicResource TitleIconSize}" Margin="{DynamicResource MainTitleIconMargin}" RenderOptions.BitmapScalingMode="NearestNeighbor"/>
                 <Grid Margin="0,-18,0,-22" VerticalAlignment="Center"><Grid.RenderTransform><TranslateTransform Y="-5"/></Grid.RenderTransform>
                   <TextBlock Margin="1,2,0,0" IsHitTestVisible="False" Opacity="{DynamicResource WordmarkShadowOpacity}" FontFamily="{DynamicResource WordmarkFont}" FontSize="{DynamicResource TitleWordmarkSize}" Visibility="{DynamicResource WordmarkVisibility}"><TextBlock.Effect><BlurEffect Radius="3"/></TextBlock.Effect><Run Text="Killer" Foreground="#D8000000"/><Run FontFamily="{DynamicResource WordmarkAccentFont}" Text="Bench" FontSize="{DynamicResource TitleWordmarkBoldSize}" Foreground="#D8000000"/></TextBlock>
@@ -1768,6 +1775,7 @@
                 </Grid>
                 <TextBlock Text="KillerBench" FontFamily="{DynamicResource ChromeFontFamily}" Foreground="{DynamicResource TextBrush}" FontWeight="Bold" Visibility="{DynamicResource PlainTitleVisibility}"/>
               </StackPanel>
+              </icons:AppMark>
               <StackPanel x:Name="WhatsNewActions" Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
                 <CheckBox x:Name="WhatsNewShowCheck" VerticalAlignment="Center" Margin="0,0,12,0" Padding="8,0,0,0" Style="{StaticResource ThemeCheck}" FontSize="11" Click="WhatsNewShowCheck_Click"><TextBlock Text="{DynamicResource Str_WhatsNew_ShowAfterUpdates}"/></CheckBox>
                 <Button x:Name="WhatsNewGotIt" Style="{StaticResource PrimaryButton}" Padding="12,3" FontSize="12" VerticalAlignment="Center" Click="WhatsNewClose_Click">

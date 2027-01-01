@@ -2110,9 +2110,12 @@ internal static class Program
             var titleIcon = (Image)window.FindName("TitlebarIcon");
             Require(window.Icon is not null && titleIcon.Source is not null, "Window and titlebar use packaged icon resources");
             var titleDpi = VisualTreeHelper.GetDpi(titleIcon);
+            // In one piece with the name, the icon has the artwork's size and the separate one has no room.
+            var titleMark = (KillerBench.Controls.AppMark)window.FindName("TitleMark");
             Require(titleIcon.Width == 27 && titleIcon.Height == 27 &&
+                (titleMark.HasPiece ? titleMark.ActualWidth > 27 && !titleIcon.IsVisible :
                 WithinPixelRounding(titleIcon.ActualWidth, 27, titleDpi.DpiScaleX) &&
-                WithinPixelRounding(titleIcon.ActualHeight, 27, titleDpi.DpiScaleY) &&
+                WithinPixelRounding(titleIcon.ActualHeight, 27, titleDpi.DpiScaleY)) &&
                 Equals(window.FindResource("TitleIconSize"), 27d),
                 $"Titlebar retains its approved family icon size: {titleIcon.ActualWidth:R} x {titleIcon.ActualHeight:R}, resource {window.FindResource("TitleIconSize")}, DPI {VisualTreeHelper.GetDpi(titleIcon).DpiScaleX:R}.");
             var stableTitleIconSize = new Size(titleIcon.ActualWidth, titleIcon.ActualHeight);
@@ -2370,7 +2373,7 @@ internal static class Program
                 Require(paneOpacity == 0 ? window.TryFindResource("PaneShadowEffect") is null : window.TryFindResource("PaneShadowEffect") is System.Windows.Media.Effects.DropShadowEffect effect && effect.Opacity == paneOpacity, "Pane shadow follows theme, including flat themes");
                 var caption = (Grid)window.FindName("CaptionBar");
                 // The tabs leave 120 of the bar beside the app's name empty.
-                var logo = (FrameworkElement)window.FindName("LogoBar");
+                var logo = (FrameworkElement)window.FindName("TitleMark");
                 var captionPoint = new Point(logo.TranslatePoint(new Point(logo.ActualWidth + 60, 0), window).X, caption.TranslatePoint(new Point(0, caption.ActualHeight / 2), window).Y);
                 Require(ReferenceEquals(window.InputHitTest(captionPoint), caption), "Empty title bar receives drag input in " + theme);
                 Require(text.Text.Contains("SYNTHETIC SAMPLE"), "Theme switch retains explicitly loaded sample evidence");
