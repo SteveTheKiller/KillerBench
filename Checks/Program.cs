@@ -401,6 +401,8 @@ internal static class Program
             if (args is ["--only", "low-menu"]) return IsolatedDesktop.Run("--isolated-low-menu");
             if (args is ["--isolated-tab-line"]) return TabLineChecks.Run();
             if (args is ["--only", "tab-line"]) return IsolatedDesktop.Run("--isolated-tab-line");
+            if (args is ["--isolated-exposure"]) return ExposureThemeChecks.Run();
+            if (args is ["--only", "exposure"]) return IsolatedDesktop.Run("--isolated-exposure");
             if (args is ["--isolated-language-row"]) return LanguageRowChecks.Run();
             if (args is ["--only", "language-row"]) return IsolatedDesktop.Run("--isolated-language-row");
             if (args is ["--isolated-table-look"]) return TableLookChecks.Run();
@@ -634,6 +636,7 @@ internal static class Program
             KillerBench.Services.Theme.Delirium => Color.FromRgb(0x66, 0x66, 0x66),
             KillerBench.Services.Theme.Mourning => Color.FromRgb(0x75, 0x6B, 0x79),
             KillerBench.Services.Theme.TrashPolka => Color.FromRgb(0x2E, 0x2E, 0x2E),
+            KillerBench.Services.Theme.Exposure => Color.FromRgb(0x37, 0x2D, 0x25),
             _ => throw new ArgumentOutOfRangeException(nameof(theme))
         };
         Require(menuBrush.Color == expected, "Menu separator color matches the KillerUI theme");

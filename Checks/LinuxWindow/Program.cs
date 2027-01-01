@@ -20,6 +20,7 @@ using System.Diagnostics;
     ("settings-title", SettingsTitleChecks.RunAsync),
     ("low-menu", LowMenuChecks.RunAsync),
     ("language-row", LanguageRowChecks.RunAsync),
+    ("exposure", ExposureThemeChecks.RunAsync),
     ("update", UpdateChecks.RunAsync),
     ("menu-entry", MenuEntryChecks.RunAsync),
 ];

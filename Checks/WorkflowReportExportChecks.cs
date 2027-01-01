@@ -61,7 +61,7 @@ internal static class WorkflowReportExportChecks
             full.Contains("Steps started: ") && full.Contains("Check afterward") && full.Contains("theme-se98") &&
             full.Contains("Step that wasn&#39;t started") && full.Contains("Windows never got this command"),
             "Full HTML separates actions, results, and verification and accepts the app theme name");
-        foreach (string theme in new[] { "Dark", "Light", "Black", "Blood", "Greed", "Cyanotic", "98SE", "Ectoplasm", "Decay", "Malaise", "Sepulchre", "Delirium", "Mourning", "Trash Polka" })
+        foreach (string theme in new[] { "Dark", "Light", "Black", "Blood", "Greed", "Cyanotic", "98SE", "Ectoplasm", "Decay", "Malaise", "Sepulchre", "Delirium", "Mourning", "Trash Polka", "Exposure" })
             Require(full.Contains(",\"" + theme + "\","), "HTML includes report theme: " + theme);
         foreach (string accent in new[] { "red", "orange", "green", "teal", "blue", "purple", "yellow", "magenta" })
             Require(full.Contains("[\"" + accent + "\","), "HTML includes report accent: " + accent);

@@ -29,6 +29,7 @@ public static class WorkflowReportExport
         new("delirium", "Delirium", "linear-gradient(90deg,#641d25,#2f2853)", "#3e3c50", "#343344", "#dd8500", "#f4f4f0", "#d7d7cf", "#5c527d"),
         new("mourning", "Mourning", "#3b3642", "#34373e", "#554c5d", "#ff6f91", "#f4f4f0", "#d7d7cf", "#756b79"),
         new("trashpolka", "Trash Polka", "#000000", "#333333", "#3a3a3a", "#FF5A63", "#f2f2f2", "#bdbdbd", "#555555"),
+        new("exposure", "Exposure", "#110e0c", "#201a15", "#181411", "#f0641e", "#f6ead8", "#c9b698", "#372d25"),
         new("se98", "98SE", "#c0c0c0", "#c0c0c0", "#ffffff", "#000080", "#000000", "#404040", "#808080")
     ];
 
@@ -318,7 +319,7 @@ public static class WorkflowReportExport
         : !string.IsNullOrWhiteSpace(result.Error) ? (Phrase)$"Exit code {result.ExitCode}: {Exact(result.Error.Trim())}"
         : (Phrase)$"It finished with exit code {result.ExitCode}.";
 
-    // Trash Polka is black as well, so its red tells it from Black.
-    private static string DotColor(Palette palette) => palette.Key == "trashpolka" ? palette.Accent
+    // Trash Polka and Exposure are black as well, so their own color tells them from Black.
+    private static string DotColor(Palette palette) => palette.Key is "trashpolka" or "exposure" ? palette.Accent
         : palette.Background.StartsWith("linear", StringComparison.Ordinal) ? palette.Background.Split('#')[1][..6].Insert(0, "#") : palette.Background;
 }
