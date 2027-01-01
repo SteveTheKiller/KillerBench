@@ -419,6 +419,8 @@ internal static class Program
             if (args is ["--only", "title-tabs"]) return IsolatedDesktop.Run("--isolated-title-tabs");
             if (args is ["--isolated-bruised"]) return BruisedThemeChecks.Run();
             if (args is ["--only", "bruised"]) return IsolatedDesktop.Run("--isolated-bruised");
+            if (args is ["--isolated-sidebar-dots"]) return SidebarDotChecks.Run();
+            if (args is ["--only", "sidebar-dots"]) return IsolatedDesktop.Run("--isolated-sidebar-dots");
             if (args is ["--isolated-title-row"]) return TitleRowChecks.Run();
             if (args is ["--only", "title-row"]) return IsolatedDesktop.Run("--isolated-title-row");
             if (args is ["--isolated-keyboard-words"]) return KeyboardWordsChecks.Run();

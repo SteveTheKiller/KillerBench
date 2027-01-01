@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
 using KillerBench.Controls;
@@ -10,8 +11,12 @@ namespace KillerBench.Shell;
 public partial class MainWindow
 {
     // Id is the fixed English section name; Title and Description come from the active language.
-    private sealed class ToolCategory(BenchArea area)
+    private sealed class ToolCategory(BenchArea area) : INotifyPropertyChanged
     {
+        public event PropertyChangedEventHandler? PropertyChanged;
+        /// <summary>Everything that shows this area reads it again.</summary>
+        internal void Refresh() => PropertyChanged?.Invoke(this, new(""));
+
         public string Id { get; } = area.Id;
         public WorkflowKind[] Tools { get; } = [.. WindowsBench.Workflows(area).Select(tool => tool.Kind)];
         /// <summary>The repairs that none of its checks has. Each has a page of its own.</summary>

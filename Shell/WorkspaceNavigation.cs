@@ -221,6 +221,7 @@ public partial class MainWindow
                 : historicalWorkflows.TryGetValue(source, out _) ? "Str_Mode_Historical"
                 : result?.Machine == DemoWorkflow.MachineName ? "Str_Mode_DemoDiagnosis" : "Str_Session_ReadableReport";
             area.Score = result is null ? null : OverviewScore.From([result]);
+            area.Refresh();
             if (result is not null && !latest.Contains(result)) latest.Add(result);
         }
         SystemAreas.Items.Refresh();

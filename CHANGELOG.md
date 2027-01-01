@@ -21,6 +21,7 @@
 - Recent application errors shows the newest records on a PC that has very many, and says which older ones it left out.
 - A check that needs administrator rights says so, and the one for unquoted service paths finishes without them.
 - Looking up an error code shows the answer right away.
+- On Windows, an area gets its dot in the sidebar as soon as its check is done.
 - The report on an opened log file explains its findings in your language.
 - On Linux, About says when KillerBench was updated while it was open, and how to get to the new version.
 - A file name typed with a dot at its end is saved with one dot instead of two.
