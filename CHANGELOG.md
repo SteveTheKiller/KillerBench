@@ -20,19 +20,17 @@
 - The Windows Update history can be read in the Americas and other time zones behind UTC, and its times are right everywhere.
 - Recent application errors shows the newest records on a PC that has very many, and says which older ones it left out.
 - A check that needs administrator rights says so, and the one for unquoted service paths finishes without them.
-- Looking up an error code shows the answer right away.
-- On Windows, an area gets its dot in the sidebar as soon as its check is done.
+- Looking up an error code shows the answer right away, and on Windows an area gets its dot in the sidebar as soon as its check is done.
 - The report on an opened log file explains its findings in your language.
 - On Linux, About says when KillerBench was updated while it was open, and how to get to the new version.
 - A file name typed with a dot at its end is saved with one dot instead of two.
-- On Windows, the toolbar and the footer are the right size in languages such as Chinese, Arabic and Hindi.
-- In a low window, the theme and language menus scroll instead of cutting off their last rows.
+- In a low window, the theme and language menus scroll instead of cutting off their last rows. On Windows, the toolbar and the footer are the right size in languages such as Chinese, Arabic and Hindi.
 
 ### Changed
 
 - JSON answers of the Windows command line are short and say what they leave out. Add `--full` to get everything.
 - Every theme but 98SE has new icons and a new look: tabs, buttons and fields cut from paper, square corners, and highlighter strokes behind headings and the open tab. The installer matches.
-- Blood, Greed and Cyanotic are one theme now, Bruised, in eight colors. If you use one of them, yours stays as it is. Sepulchre comes in eight colors too.
+- Blood, Greed and Cyanotic are one theme now, Bruised, in eight colors. If you use one of them, yours stays as it is. Sepulchre and Mourning each come in eight colors too.
 - The buttons at the foot of the sidebar are larger. A right click on them, or Alt+Shift+Plus, Minus and 0, changes their size.
 - Right-click menus grow with the app size, and a tab's tooltip shows its whole name.
 
