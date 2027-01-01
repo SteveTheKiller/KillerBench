@@ -158,7 +158,7 @@
     <!-- The title bar's fill lies under the page and its content over it, so the shadow of the page and its tabs falls onto the bar. -->
     <Border Background="{DynamicResource TitleBarBrush}" IsHitTestVisible="False"
             icons:ThemeMotif.Part="Chrome" icons:ThemeMotif.BaseBrush="TitleBarBrush"/>
-    <Border Background="{DynamicResource GrainTileBrush}" Opacity="{DynamicResource GrainOpacity}" IsHitTestVisible="False"/>    <Grid x:Name="CaptionBar" Background="Transparent" Height="{DynamicResource TitleBarHeight}" MouseLeftButtonDown="OnCaptionDrag" Panel.ZIndex="1">
+    <Border Background="{DynamicResource GrainTileBrush}" Opacity="{DynamicResource GrainOpacity}" IsHitTestVisible="False"/>    <Grid x:Name="CaptionBar" icons:ThemeMotif.EdgePrint="True" Background="Transparent" Height="{DynamicResource TitleBarHeight}" MouseLeftButtonDown="OnCaptionDrag" Panel.ZIndex="1">
       <!-- The Tools page's tabs: the area's own tab first, then every check opened from it, from search or from a
            report. The active tab wears the page's fill and edge and runs down over the page's top edge, so the tab
            and the page below it read as one sheet, as KillerShell's tabs in the title bar do. A run's report swaps in
