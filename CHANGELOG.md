@@ -1,6 +1,6 @@
 # KillerBench Changelog
 
-## [2.1.0] - Unreleased
+## [2.1.0] - 2027-01-01
 
 2.1.0 has a new look, names who made a device, and adds Dutch and Thai.
 

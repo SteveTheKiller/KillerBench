@@ -22,7 +22,7 @@
     <Version>$([System.Text.RegularExpressions.Regex]::Match($(AppProject), '(?&lt;=&lt;Version&gt;)[0-9.]+').Value)</Version>
     <ReleaseDate>$([System.Text.RegularExpressions.Regex]::Match($(AppProject), '(?&lt;=&lt;ReleaseDate&gt;)[0-9A-Za-z-]+').Value)</ReleaseDate>
     <Authors>Steve the Killer</Authors>
-    <Copyright>Copyright (c) 2026 Steve the Killer</Copyright>
+    <Copyright>Copyright (c) 2027 Steve the Killer</Copyright>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Avalonia" Version="12.2.2" />

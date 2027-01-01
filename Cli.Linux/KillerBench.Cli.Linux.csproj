@@ -11,7 +11,7 @@
     <RootNamespace>KillerBench.Cli.Linux</RootNamespace>
     <Version>2.1.0</Version>
     <Authors>Steve the Killer</Authors>
-    <Copyright>Copyright (c) 2026 Steve the Killer</Copyright>
+    <Copyright>Copyright (c) 2027 Steve the Killer</Copyright>
     <IsAotCompatible>true</IsAotCompatible>
     <JsonSerializerIsReflectionEnabledByDefault>false</JsonSerializerIsReflectionEnabledByDefault>
     <!-- Everything it prints is English, so it needs no language library on the computer. -->
