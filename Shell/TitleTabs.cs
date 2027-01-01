@@ -12,7 +12,7 @@ namespace KillerBench.Shell;
 // the app as one piece (Controls\TitleBarSize.cs), on every page, so that nothing jumps between Home and an area. The window card's "Tabs in title bar" puts them into a row of their own.
 public partial class MainWindow
 {
-    private const double SearchIconWidth = 30, SearchReadable = 150;
+    private const double SearchIconWidth = 30, SearchIconLeast = 26, SearchReadable = 150;
     // 98SE's tab from the open one's top to its foot on the page, as tall as in KillerScan and Killendar.
     private const double ClassicTabHeight = 27;
     private const string TabsInTitleSetting = "TabsInTitleBar";
@@ -139,7 +139,9 @@ public partial class MainWindow
         MeasureClassicLine(scale * pixels);
         double from = TitleMark.DesiredSize.Width + Fit.Grab;
         // The smallest window at the largest app size has room for the name, the folded box and the window's buttons, and for little between them.
-        double gap = CaptionBar.ActualWidth / scale - TitleMark.DesiredSize.Width - CaptionButtons.DesiredSize.Width < SearchIconWidth + 20 ? 2 : 8;
+        // When even that is too much, the gaps go first and then a little of the box, never the window's buttons.
+        double between = CaptionBar.ActualWidth / scale - TitleMark.DesiredSize.Width - CaptionButtons.DesiredSize.Width;
+        double gap = between < SearchIconWidth + 4 ? 0 : between < SearchIconWidth + 20 ? 2 : 8, folded = Math.Clamp(between, SearchIconLeast, SearchIconWidth);
         if (TitleSearchHost.Margin.Left != gap) TitleSearchHost.Margin = new Thickness(gap, 0, gap, 0);
         double beside = CaptionButtons.DesiredSize.Width + TitleSearchHost.Margin.Left + TitleSearchHost.Margin.Right, to = CaptionBar.ActualWidth / scale - beside;
         double more = CheckTabMore.Width;
@@ -151,15 +153,15 @@ public partial class MainWindow
         // A click on a tab takes the focus from the box. It changes once the pointer has left the tabs, or a tab would move away under the click.
         bool held = several && tabsInTitle && CheckTabs.IsMouseOver && tabsShown.Count == count;
         // In a small window at a large app size the box gives way before the window's buttons do.
-        double full = Math.Clamp(to - TitleMark.DesiredSize.Width, SearchIconWidth, searchWidth);
-        if (full < searchWidth && !used) full = SearchIconWidth;
+        double full = Math.Clamp(to - TitleMark.DesiredSize.Width, folded, searchWidth);
+        if (full < searchWidth && !used) full = folded;
         bool cover = used && full < Math.Min(SearchReadable, searchWidth);
         if (cover) full = Math.Clamp(to - (TitleMark.HasPiece ? Controls.AppMark.Art!.Icon.Width : TitlebarIcon.DesiredSize.Width) - TitleMark.Margin.Left, full, searchWidth);
         CoverName(cover);
         double search = held ? TitleSearchHost.Width : full;
         bool fits = Fits(search, out var strip, out double[] widths);
         if (!held && !used &&!(fits && strip.Shown == count && names.Zip(widths, (needs, has) => has >= needs - 0.5).All(whole => whole)))
-            fits = Fits(search = SearchIconWidth, out strip, out widths);
+            fits = Fits(search = folded, out strip, out widths);
         bool Fits(double box, out KillerFamily.Windowing.TitleTabStrip found, out double[] each) => Fit.Fit(from, to - box, names, TabEnds, 0, more, out found, out each);
 
         bool title = fits && TabsInTitleWanted;

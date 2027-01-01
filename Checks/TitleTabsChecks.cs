@@ -36,6 +36,7 @@ internal static class TitleTabsChecks
             var tabs = Named<ListBox>(window, "CheckTabs");
             double free = (Place(window, Named<FrameworkElement>(window, "TitleMark")).Right + Place(window, Tab(tabs, 0)).Left) / 2;
             Expect(window.InputHitTest(new Point(free, bar.Top + bar.Height / 2)) is DependencyObject hit && !Inside(hit, tabs), "The empty part of the title bar isn't the tabs'.");
+            MarkMoves(window);
 
             double full = search.ActualWidth;
             foreach (var kind in new[] { WorkflowKind.WindowsUpdate, WorkflowKind.Network, WorkflowKind.Printing }) { Invoke(window, "OpenCheck", kind); Pump(150); }
@@ -96,6 +97,29 @@ internal static class TitleTabsChecks
         }, "the tabs stand in the title bar beside the app's name, the open one runs into its page, the search box makes room for them, and the empty part still moves the window.");
     }
 
+    // The tabs keep no room free to move the window by, so the app's icon and its name do that, in 98SE's plain title bar too. A press on either one
+    // has to reach the title bar, whose handler starts the move.
+    internal static void MarkMoves(MainWindow window)
+    {
+        var caption = Named<Grid>(window, "CaptionBar");
+        int presses = 0;
+        System.Windows.Input.MouseButtonEventHandler press = (_, _) => presses++;
+        caption.MouseLeftButtonDown += press;
+        foreach (var theme in new[] { Theme.SE98, Theme.Light, Theme.Dark })
+        {
+            ThemeManager.Apply(theme);
+            Pump(300);
+            Rect mark = Place(window, Named<FrameworkElement>(window, "TitleMark"));
+            foreach (var (part, x) in new[] { ("icon", mark.Left + 12), ("name", mark.Left + mark.Width * 0.6), ("name's end", mark.Right - 10) })
+            {
+                presses = 0;
+                (window.InputHitTest(new Point(x, mark.Top + mark.Height / 2)) as UIElement)?.RaiseEvent(new System.Windows.Input.MouseButtonEventArgs(System.Windows.Input.Mouse.PrimaryDevice, 0, System.Windows.Input.MouseButton.Left) { RoutedEvent = System.Windows.Input.Mouse.MouseDownEvent });
+                Expect(presses == 1, $"{theme}: a press on the app's {part} moves the window.");
+            }
+        }
+        caption.MouseLeftButtonDown -= press;
+    }
+
     // The open tab has its shadow on both sides, with the sidebar's names showing and without them, in a full title bar too.
     private static void Shadow(MainWindow window, ListBox tabs)
     {
@@ -149,7 +173,7 @@ internal static class TitleTabsChecks
             foreach (var kind in workflows.OrderByDescending(kind => Width(KillerBench.Controls.LocalizedText.Workflow(kind))).Take(3).Reverse()) Invoke(window, "OpenCheck", kind);
             while (tabs.Items.Count > 4) Invoke(window, "OnCheckTabClose", new Border { DataContext = tabs.Items[1] }, new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
             Pump(200);
-            double free = Place(window, Tab(tabs, 0)).Left - Place(window, Named<FrameworkElement>(window, "TitleMark")).Right - 120;   // beyond what stays empty to move the window by
+            double free = Place(window, Tab(tabs, 0)).Left - Place(window, Named<FrameworkElement>(window, "TitleMark")).Right - 8;   // beyond the gap after the app's name
             var sizes = new List<(double Need, double Has)>();
             for (int index = 0; index < tabs.Items.Count; index++)
             {
@@ -183,7 +207,7 @@ internal static class TitleTabsChecks
             Expect(tabs.Template.FindName("CheckTabScroll", tabs) is ScrollViewer { ScrollableWidth: < 2.5 } && !Named<FrameworkElement>(window, "CheckTabMore").IsVisible,
                 $"{width} wide: all four tabs show. They have {string.Join(", ", Enumerable.Range(0, tabs.Items.Count).Select(index => $"{Tab(tabs, index).ActualWidth:0}"))}.");
             Shares(tabs, $"{width} wide");
-            Expect(Place(window, Tab(tabs, 0)).Left - Place(window, Named<FrameworkElement>(window, "TitleMark")).Right >= 119, $"{width} wide: 120 of the title bar stay empty to move the window by.");
+            Expect(Place(window, Tab(tabs, 0)).Left - Place(window, Named<FrameworkElement>(window, "TitleMark")).Right >= 7, $"{width} wide: the tabs stay clear of the app's name.");
         }
         window.Width = usual;
         Pump(300);
@@ -247,7 +271,7 @@ internal static class TitleTabsChecks
         }
     }
 
-    // The title bar grows with the app as one piece, as in the other apps: 29 high, and 27 in 98SE, times the app's size. In 98SE its buttons and the
+    // The title bar grows with the app as one piece, as in the other apps: 34 high, and 27 in 98SE, times the app's size. In 98SE its buttons and the
     // search box fill it, with as much over them as under them and right of Close. KillerScan has 25 x 23 at 100%, 37 x 34 at 150 and 50 x 46 at 200.
     private static void Grows(MainWindow window)
     {
@@ -265,7 +289,7 @@ internal static class TitleTabsChecks
                 Pump(300);
                 string when = $"{theme} at {size:P0}: ";
                 Rect bar = Place(window, Named<FrameworkElement>(window, "CaptionBar"));
-                Expect(Math.Abs(bar.Height - (classic ? 27 : 29) * size) < 1.01 && Math.Abs(bar.Height - Math.Round(bar.Height)) < 0.01, $"{when}the title bar is {bar.Height:0.##} high.");
+                Expect(Math.Abs(bar.Height - (classic ? 27 : 34) * size) < 1.01 && Math.Abs(bar.Height - Math.Round(bar.Height)) < 0.01, $"{when}the title bar is {bar.Height:0.##} high.");
                 // Killendar's, whose bar is as tall. KillerScan's has 35 and 40 at 125 and 150%, because its scan button is rounded first.
                 if (classic && size is 1 or 1.25 or 1.5 or 2 or 2.5) Same(when + "height", size switch { 1 => "27", 1.25 => "34", 1.5 => "41", 2 => "54", _ => "68" }, $"{bar.Height:0.##}");
                 foreach (string name in new[] { "TitlebarIcon", "TitleMark", "TitleSearchBox", "CaptionButtons" })
@@ -311,7 +335,7 @@ internal static class TitleTabsChecks
             Pump(500);
             box = Place(window, words);
             double text = (words.ViewportWidth) * 2.5;
-            Expect(text > 150 && box.Right <= Place(window, Named<FrameworkElement>(window, "CaptionButtons")).Left, $"{theme} at 250% in the smallest window: {text:0} px for what is typed, and the box goes from {box.Left:0} to {box.Right:0}.");
+            Expect(text > 150 && box.Right <= Place(window, Named<FrameworkElement>(window, "CaptionButtons")).Left + 0.5, $"{theme} at 250% in the smallest window: {text:0} px for what is typed, and the box goes from {box.Left:0} to {box.Right:0}.");
             if (Environment.GetEnvironmentVariable("TITLE_TABS_OUT") is { Length: > 0 } typed) Save(window, System.IO.Path.Combine(typed, $"typed-{theme}.png"));
             if (Environment.GetEnvironmentVariable("TITLE_TABS_OUT") is { Length: > 0 } list && Named<System.Windows.Controls.Primitives.Popup>(window, "TitleSearchPopup") is { IsOpen: true, Child: { } card } && PresentationSource.FromVisual(card)?.RootVisual is FrameworkElement whole) Save(whole,System.IO.Path.Combine(list, $"found-{theme}.png"));
             words.Clear();

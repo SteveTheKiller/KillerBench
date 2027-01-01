@@ -51,30 +51,30 @@ internal static class DemoScreenshotChecks
             new("01.png", WorkflowKind.CommonProblems, dark, A(KillerBench.Services.Accent.Yellow), Width: 1600, Height: 1000),
             // Dark and Black carry the gallery, each shot with its own accent. Every other theme appears once at most.
             // A window is only as big as what it shows, and two of them have a right-click card open.
-            new("02.png", WorkflowKind.WindowsUpdate, black, A(KillerBench.Services.Accent.Red), Width: 1120, Height: 690, PixelScale: 2),
-            new("03.png", WorkflowKind.Network, light, A(KillerBench.Services.Accent.Orange), Grain: false, Width: 1080, Height: 680, PixelScale: 2),
-            new("04.png", WorkflowKind.Printing, KillerBench.Services.Theme.SE98, null, Scale: 1.25, Width: 1200, Height: 768, PixelScale: 2, Card: "LeftPanel", CardX: 130, CardY: 262),
-            new("05.png", WorkflowKind.CoreWindowsServices, dark, A(KillerBench.Services.Accent.Green), Scale: 1.1, Repair: true, Width: 1200, Height: 855, PixelScale: 2),
+            new("02.png", WorkflowKind.WindowsUpdate, black, A(KillerBench.Services.Accent.Red), Width: 1120, Height: 674, PixelScale: 2),
+            new("03.png", WorkflowKind.Network, light, A(KillerBench.Services.Accent.Orange), Grain: false, Width: 1080, Height: 658, PixelScale: 2),
+            new("04.png", WorkflowKind.Printing, KillerBench.Services.Theme.SE98, null, Scale: 1.25, Width: 1200, Height: 786, PixelScale: 2, Card: "LeftPanel", CardX: 130, CardY: 262),
+            new("05.png", WorkflowKind.CoreWindowsServices, dark, A(KillerBench.Services.Accent.Green), Scale: 1.1, Repair: true, Width: 1200, Height: 832, PixelScale: 2),
             new("06.png", WorkflowKind.CommonProblems, black, A(KillerBench.Services.Accent.Teal), Raw: true, Width: 1140, Height: 750, PixelScale: 2, Card: "SearchBox", CardX: 330, CardY: 14),
-            new("07.png", WorkflowKind.Cleanup, black, A(KillerBench.Services.Accent.Purple), OutputHidden: true, Log: true, Width: 1040, Height: 740, PixelScale: 2),
-            new("08.png", WorkflowKind.Depot, KillerBench.Services.Theme.Delirium, null, Width: 1060, Height: 715, PixelScale: 2),
-            new("09.png", WorkflowKind.Storage, KillerBench.Services.Theme.Exposure, A(KillerBench.Services.Accent.Orange), Scale: 0.9, Width: 1000, Height: 630, PixelScale: 2),
-            new("10.png", WorkflowKind.BitLocker, dark, A(KillerBench.Services.Accent.Orange), Width: 1140, Height: 700, PixelScale: 2),
+            new("07.png", WorkflowKind.Cleanup, black, A(KillerBench.Services.Accent.Purple), OutputHidden: true, Log: true, Width: 1040, Height: 750, PixelScale: 2),
+            new("08.png", WorkflowKind.Depot, KillerBench.Services.Theme.Delirium, null, Width: 1060, Height: 690, PixelScale: 2),
+            new("09.png", WorkflowKind.Storage, KillerBench.Services.Theme.Exposure, A(KillerBench.Services.Accent.Orange), Scale: 0.9, Width: 1000, Height: 604, PixelScale: 2),
+            new("10.png", WorkflowKind.BitLocker, dark, A(KillerBench.Services.Accent.Orange), Width: 1140, Height: 674, PixelScale: 2),
             new("11.png", WorkflowKind.CommonProblems, dark, A(KillerBench.Services.Accent.Blue), Shortcuts: true, Width: 1280),
-            new("12.png", WorkflowKind.Certificates, KillerBench.Services.Theme.Greed, null, Scale: 1.2, Width: 1260, Height: 825, PixelScale: 2),
+            new("12.png", WorkflowKind.Certificates, KillerBench.Services.Theme.Greed, null, Scale: 1.2, Width: 1260, Height: 802, PixelScale: 2),
             new("13.png", WorkflowKind.CommonProblems, KillerBench.Services.Theme.TrashPolka, null, Width: 1600, Height: 1000),
-            new("14.png", WorkflowKind.InstalledApps, black, A(KillerBench.Services.Accent.Green), Scale: 1.25, Width: 1300, Height: 850, PixelScale: 2),
-            new("15.png", WorkflowKind.DeviceProblems, dark, A(KillerBench.Services.Accent.Magenta), Width: 1040, Height: 685, PixelScale: 2),
-            new("16.png", WorkflowKind.Privacy, black, A(KillerBench.Services.Accent.Yellow), Scale: 1.1, Width: 1120, Height: 765, PixelScale: 2),
+            new("14.png", WorkflowKind.InstalledApps, black, A(KillerBench.Services.Accent.Green), Scale: 1.25, Width: 1300, Height: 834, PixelScale: 2),
+            new("15.png", WorkflowKind.DeviceProblems, dark, A(KillerBench.Services.Accent.Magenta), Width: 1040, Height: 658, PixelScale: 2),
+            new("16.png", WorkflowKind.Privacy, black, A(KillerBench.Services.Accent.Yellow), Scale: 1.1, Width: 1120, Height: 734, PixelScale: 2),
             // The Store's ten. It takes nothing smaller than 1366 by 768 pixels, and none of these repeats a picture of the site.
             new("store/01.png", WorkflowKind.CommonProblems, KillerBench.Services.Theme.Exposure, A(KillerBench.Services.Accent.Orange), Width: 1280, Height: 800, PixelScale: 2),
-            new("store/02.png", WorkflowKind.Network, dark, A(KillerBench.Services.Accent.Teal), Width: 1120, Height: 700, PixelScale: 2),
-            new("store/03.png", WorkflowKind.WindowsUpdate, light, A(KillerBench.Services.Accent.Blue), Width: 1100, Height: 690, PixelScale: 2),
-            new("store/04.png", WorkflowKind.Storage, KillerBench.Services.Theme.TrashPolka, null, Width: 1060, Height: 690, PixelScale: 2),
-            new("store/05.png", WorkflowKind.CoreWindowsServices, black, A(KillerBench.Services.Accent.Orange), Repair: true, Width: 1100, Height: 780, PixelScale: 2),
+            new("store/02.png", WorkflowKind.Network, dark, A(KillerBench.Services.Accent.Teal), Width: 1120, Height: 658, PixelScale: 2),
+            new("store/03.png", WorkflowKind.WindowsUpdate, light, A(KillerBench.Services.Accent.Blue), Width: 1100, Height: 674, PixelScale: 2),
+            new("store/04.png", WorkflowKind.Storage, KillerBench.Services.Theme.TrashPolka, null, Width: 1060, Height: 658, PixelScale: 2),
+            new("store/05.png", WorkflowKind.CoreWindowsServices, black, A(KillerBench.Services.Accent.Orange), Repair: true, Width: 1100, Height: 746, PixelScale: 2),
             new("store/06.png", WorkflowKind.InstalledApps, KillerBench.Services.Theme.SE98, null, Width: 1120, Height: 720, PixelScale: 2),
-            new("store/07.png", WorkflowKind.Printing, KillerBench.Services.Theme.Blood, null, Scale: 1.25, Width: 1260, Height: 800, PixelScale: 2),
-            new("store/08.png", WorkflowKind.BitLocker, KillerBench.Services.Theme.Cyanotic, null, Scale: 1.1, Width: 1180, Height: 740, PixelScale: 2),
+            new("store/07.png", WorkflowKind.Printing, KillerBench.Services.Theme.Blood, null, Scale: 1.25, Width: 1260, Height: 798, PixelScale: 2),
+            new("store/08.png", WorkflowKind.BitLocker, KillerBench.Services.Theme.Cyanotic, null, Scale: 1.1, Width: 1180, Height: 752, PixelScale: 2),
             new("store/09.png", WorkflowKind.DeviceProblems, KillerBench.Services.Theme.Exposure, A(KillerBench.Services.Accent.Teal), Log: true, OutputHidden: true, Width: 1060, Height: 700, PixelScale: 2),
             new("store/10.png", WorkflowKind.CommonProblems, light, A(KillerBench.Services.Accent.Purple), Shortcuts: true, Width: 1280, PixelScale: 2),
             // The link preview shows this window's top.
@@ -90,6 +90,7 @@ internal static class DemoScreenshotChecks
         KillerBench.Services.ThemeManager.Apply(dark);
         File.WriteAllText(Path.Combine(output, "capture-manifest.json"), System.Text.Json.JsonSerializer.Serialize(shots,
             new System.Text.Json.JsonSerializerOptions { WriteIndented = true }));
+        Require(cutHeadings.Count == 0, string.Join(Environment.NewLine, cutHeadings));
         Console.WriteLine("PASS: four workspace views, grouped search, three toolbar modes, sixteen gallery images, ten for the Store and five size, zoom and tool variants rendered without a cursor: " + output);
         application.Shutdown();
         return 0;
@@ -348,6 +349,8 @@ internal static class DemoScreenshotChecks
         return pixels;
     }
 
+    private static readonly List<string> cutHeadings = [];
+
     private static void RenderShot(Shot shot, string output)
     {
         if (shot.Accent is { } accent) KillerBench.Services.ThemeManager.ApplyAccent(shot.Theme, accent);
@@ -496,6 +499,17 @@ internal static class DemoScreenshotChecks
             {
                 double end = actions.TransformToAncestor(page).TransformBounds(new Rect(actions.RenderSize)).Right;
                 Require(end <= page.Padding.Left + page.ViewportWidth + 1, $"{shot.File}: Home's buttons are inside the page. They end at {end:0} of {page.Padding.Left + page.ViewportWidth:0}.");
+            }
+            // A heading with its stroke is whole or not there at all, also where the page fades out at its foot.
+            foreach (var heading in FilePickerNameChecks.Descendants(window).OfType<TextBlock>().Where(text => text.IsVisible && KillerFamily.Theming.Marker.GetEnabled(text)))
+            {
+                DependencyObject? above = heading;
+                while (above is not null and not ScrollViewer) above = VisualTreeHelper.GetParent(above);
+                if (above is not ScrollViewer list || shot.Shortcuts || !char.IsDigit(Path.GetFileName(shot.File)[0])) continue;
+                Rect at = heading.TransformToAncestor(window).TransformBounds(new Rect(heading.RenderSize));
+                double foot = list.TransformToAncestor(window).TransformBounds(new Rect(list.RenderSize)).Bottom;
+                if (at.Top - 8 * shot.Scale < foot && at.Bottom + 12 * shot.Scale > foot)
+                    cutHeadings.Add($"{shot.File}: \"{heading.Text}\" is cut off at the foot. The window has to be {foot - at.Top + 8 * shot.Scale:0} lower or {at.Bottom + 12 * shot.Scale - foot:0} higher.");
             }
             Require(Math.Abs(window.ActualWidth - shot.Width) < 0.5 && Math.Abs(window.ActualHeight - shot.Height) < 0.5,
                 "Screenshot window matches its requested size, was " + window.ActualWidth + "x" + window.ActualHeight);

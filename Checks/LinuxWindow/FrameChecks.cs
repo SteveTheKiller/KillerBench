@@ -294,7 +294,7 @@ internal static class FrameChecks
         Same(1, tabs.ItemCount, "the tabs that are left once the others were closed");
         // The whole bar grows with the app, as on Windows (TitleTabsChecks.Grows).
         var resize = typeof(KillerBench.Shell.MainWindow).GetMethod("SetAppScale", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic) ?? throw new Exception("The window has no app size.");
-        foreach (var (theme, zoom, tall) in new[] { (Theme.SE98, 1.25, 34), (Theme.SE98, 1.5, 41), (Theme.SE98, 2.0, 54), (Theme.SE98, 2.5, 68), (Theme.Dark, 1.25, 36), (Theme.Dark, 1.5, 44), (Theme.Dark, 2.0, 58), (Theme.Dark, 2.5, 72), (Theme.SE98, 1.0, 27), (Theme.Dark, 1.0, 29) })
+        foreach (var (theme, zoom, tall) in new[] { (Theme.SE98, 1.25, 34), (Theme.SE98, 1.5, 41), (Theme.SE98, 2.0, 54), (Theme.SE98, 2.5, 68), (Theme.Dark, 1.25, 42), (Theme.Dark, 1.5, 51), (Theme.Dark, 2.0, 68), (Theme.Dark, 2.5, 85), (Theme.SE98, 1.0, 27), (Theme.Dark, 1.0, 34) })
         {
             ThemeManager.Apply(theme);
             resize.Invoke(real.Window, [zoom]);
@@ -336,6 +336,27 @@ internal static class FrameChecks
         Rect left = Place(real, "CheckTabs");
         var hit = real.Window.InputHitTest(new Point((Place(real, "TitleMark").Right + left.Left) / 2, 14)) as Visual;
         True(hit is not null && hit != tabs && !tabs.IsVisualAncestorOf(hit), "the empty part of the title bar isn't the tabs'");
+        // The tabs keep no room free to move the window by, so the app's icon and its name do that.
+        int presses = 0;
+        var caption = real.Named<Control>("CaptionBar");
+        EventHandler<PointerPressedEventArgs> press = (_, _) => presses++;
+        caption.PointerPressed += press;
+        foreach (var theme in new[] { Theme.SE98, Theme.Dark, Theme.Light })
+        {
+            ThemeManager.Apply(theme);
+            real.Settle();
+            Rect mark = Place(real, "TitleMark");
+            foreach (double x in new[] { mark.Left + 12, mark.Left + mark.Width * 0.6, mark.Right - 10 })
+            {
+                presses = 0;
+                real.Window.MouseDown(new Point(x, mark.Center.Y), MouseButton.Left);
+                real.Window.MouseUp(new Point(x, mark.Center.Y), MouseButton.Left);
+                Same(1, presses, $"{theme}: presses on the app's icon or name at {x:0} that move the window");
+                Thread.Sleep(600);   // or the next press is a double click, which fills the screen
+            }
+        }
+        caption.PointerPressed -= press;
+        real.Settle();
 
         // The tab in the title bar and the page are scaled apart from each other, and the page's shadow still runs around the tab.
         var size = typeof(KillerBench.Shell.MainWindow).GetMethod("SetAppScale", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic) ?? throw new Exception("The window has no app size.");
