@@ -69,7 +69,8 @@ namespace KillerBench.Services
             // 98SE heads its pages in Killer Sans, with the Chinese, Japanese and Korean faces every other theme has.
             if (theme == Theme.SE98) d["HeadingFont"] = ThemeManager.KillerSansTitleStack;
             // The marker stroke behind the open tab's name begins 7 before the word, and a tab's icon here is wider than most.
-            if (theme != Theme.SE98) d["TabIconMargin"] = new Thickness(1, -1, 8, -1);
+            // 98SE's symbols fill more or less of their box, and the name starts 6 after the whole of it.
+            d["TabIconMargin"] = theme == Theme.SE98 ? new Thickness(2, 0, 6, 0) : new Thickness(1, -1, 8, -1);
             // The title bar centers its icon. The family TitleIconMargin pins a dialog's icon 2 down, and only a
             // theme that sets that margin itself, as 98SE does, means it for both.
             if (!d.Contains("MainTitleIconMargin"))

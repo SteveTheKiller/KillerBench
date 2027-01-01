@@ -36,6 +36,15 @@ internal static class TabLineChecks
                     Same(name + ": the symbol on a tab", title && theme == Theme.SE98 ? "18" : "14", Find<TextBlock>(content).First(one => one.Name == "TabIcon").FontSize.ToString());
                     if (theme == Theme.SE98)
                     {
+                        // However wide a symbol is drawn, the name starts 6 after its whole box, and the tab has room for all of it.
+                        foreach (var tab in Find<DockPanel>(Named<ListBox>(window, "CheckTabs")).Where(panel => panel.IsVisible && Find<TextBlock>(panel).Any(one => one.Name == "TabTitle")))
+                        {
+                            TextBlock word = Find<TextBlock>(tab).First(one => one.Name == "TabTitle"), symbol = Find<TextBlock>(tab).First(one => one.Name == "TabIcon");
+                            double gap = word.TranslatePoint(new Point(), tab).X - symbol.TranslatePoint(new Point(symbol.FontSize, 0), tab).X;
+                            Expect(Math.Abs(gap - 6) <= 0.5, $"{name}: {word.Text} starts {gap:0.##} after its symbol's box, not 6.");
+                            double clip = Find<Border>(tab).First(one => one.Name == "TabTitleClip").ActualWidth;
+                            Expect(clip >= word.ActualWidth - 0.5, $"{name}: {word.Text} is {word.ActualWidth:0.##} wide and has {clip:0.##}.");
+                        }
                         Same(name + ": the app's name", "14", Find<TextBlock>(Named<StackPanel>(window, "LogoBar")).Single(one => one.Text == "KillerBench").FontSize.ToString());
                         Same(name + ": the app's icon", "23", Named<FrameworkElement>(window, "TitlebarIcon").ActualHeight.ToString());
                     }
