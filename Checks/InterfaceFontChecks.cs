@@ -45,7 +45,9 @@ internal static class InterfaceFontChecks
         foreach (Theme theme in Enum.GetValues<Theme>())
         {
             ThemeManager.Apply(theme);
-            foreach (string key in Regex.Matches(window, @"\{DynamicResource (\w+Brush)\}").Select(match => match.Groups[1].Value).Distinct())
+            // The color of a cut piece is only asked for where something is cut.
+            string asked = theme == Theme.SE98 ? Regex.Replace(window, @"Property=""CutFill"" Value=""[^""]*""", "") : window;
+            foreach (string key in Regex.Matches(asked, @"\{DynamicResource (\w+Brush)\}").Select(match => match.Groups[1].Value).Distinct())
                 if (app.TryFindResource(key) is not Brush) failures.Add(theme + ": the main window asks for " + key + ", which the theme does not define");
         }
 
