@@ -39,7 +39,7 @@ $project = @"
     <Compile Include="$repoXml/Packaging/KillerLauncher/InstallerWizard.xaml.cs;$repoXml/Packaging/KillerLauncher/LauncherStrings.cs;$repoXml/Packaging/KillerLauncher/AppIcon.cs;$repoXml/Packaging/KillerLauncher/InstallerExitCodes.cs;$repoXml/Packaging/KillerLauncher/OverlayFocus.cs;$repoXml/Packaging/KillerLauncher/ModalOverlayPanel.cs" />
     <Compile Include="$repoXml/Services/InstallationOwnership.cs;$repoXml/Services/InstallPayloadOwnership.cs" Condition="Exists('$repoXml/Services/InstallPayloadOwnership.cs')" />
     <Compile Include="$repoXml/Packaging/KillerLauncher/SetupLook.cs" Condition="Exists('$repoXml/Packaging/KillerLauncher/SetupLook.cs')" />
-    <Compile Include="$repoXml/Packaging/KillerLauncher/SetupMark.cs;$repoXml/Controls/AppMark.cs;$repoXml/Resources/WordmarkArt.cs" Condition="Exists('$repoXml/Packaging/KillerLauncher/SetupMark.cs')" />
+    <Compile Include="$repoXml/Packaging/KillerLauncher/SetupMark.cs;$repoXml/Packaging/KillerLauncher/WordmarkArtStacked.cs;$repoXml/Controls/AppMark.cs" Condition="Exists('$repoXml/Packaging/KillerLauncher/SetupMark.cs')" />
     <Compile Include="$repoXml/Packaging/KillerLauncher/SetupVersionText.cs" Condition="Exists('$repoXml/Packaging/KillerLauncher/SetupVersionText.cs')" />
     <Page Include="$repoXml/Packaging/KillerLauncher/InstallerWizard.xaml" Link="InstallerWizard.xaml" />
     $resources

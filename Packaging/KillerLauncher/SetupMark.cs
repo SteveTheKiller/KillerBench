@@ -4,14 +4,14 @@ using KillerBench.Controls;
 
 namespace KillerLauncher
 {
-    /// <summary>Gives a setup window the icon and the name as Branding draws them (Controls/AppMark.cs). A Windows contrast
-    /// theme keeps the icon and the letters.</summary>
+    /// <summary>Gives a setup window the large icon with the name under it on one border (WordmarkArtStacked.cs,drawn by
+    /// Controls/AppMark.cs). A Windows contrast theme keeps the icon and the letters.</summary>
     internal static class SetupMark
     {
         /// <summary>Call it after InitializeComponent, which brings the window's own resources.</summary>
         internal static void Apply(Window window)
         {
-            AppMark.Art = KillerFamily.Controls.WordmarkArt.Own;
+            AppMark.Art = KillerFamily.Controls.WordmarkArtStacked.Own;
             window.Resources["HeadingMarkerBrush"] = window.FindResource("Accent");
             window.Resources["CutPaper"] = !SystemParameters.HighContrast;
             void Changed(object? sender, PropertyChangedEventArgs e)
