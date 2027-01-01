@@ -6,12 +6,16 @@
   document.head.appendChild(document.createElement('script')).src = new URL('landing-ink.js?v=3', document.currentScript.src).href;
   // The names of the top bar's icons, also the same file on every site.
   document.head.appendChild(document.createElement('script')).src = new URL('landing-bar.js?v=2', document.currentScript.src).href;
-  var THEMES = ['dark','light','hc','blood','greed','cyanotic','ectoplasm','decay','malaise','sepulchre','delirium','mourning','trashpolka','exposure'];
-  // Themes that take an accent. Trash Polka and Exposure each keep their own, stored apart from the others.
-  var NEUTRAL = ['dark','light','hc','trashpolka','exposure'];
-  var OWN = { trashpolka: { key: 'kb-tp-accent', first: 'red' }, exposure: { key: 'kb-ex-accent', first: 'orange' } };
+  var THEMES = ['dark','light','hc','bruised','ectoplasm','decay','malaise','sepulchre','delirium','mourning','trashpolka','exposure'];
+  // Themes that take an accent. Trash Polka, Exposure and Bruised each keep their own, stored apart from the others.
+  var NEUTRAL = ['dark','light','hc','trashpolka','exposure','bruised'];
+  var OWN = { trashpolka: { key: 'kb-tp-accent', first: 'red' }, exposure: { key: 'kb-ex-accent', first: 'orange' }, bruised: { key: 'kb-br-accent', first: 'red' } };
+  // Blood, Greed and Cyanotic were themes of their own. A saved name of theirs says a color of Bruised, and it stays saved until the visitor picks something.
+  var OLD = { blood: 'red', greed: 'green', cyanotic: 'blue' }, old = null;
+  function keep(key, value) { if (!old) try { localStorage.setItem(key, value); } catch (e) {} }
+  function picked() { var color = old; old = null; if (color) { keep('kb-br-accent', color); keep('kb-theme', 'bruised'); } }
   function accentKey(t) { return OWN[t] ? OWN[t].key : 'kb-accent'; }
-  var THEMED = ['blood','greed','cyanotic','ectoplasm','decay','malaise','sepulchre','delirium','mourning'];  // fixed-color wordmark art
+  var THEMED = ['ectoplasm','decay','malaise','sepulchre','delirium','mourning'];  // fixed-color wordmark art
   // Per-family palette copied from the app: [ Accent (bright: text/links/logo/outlines), SelectionBg (darker fill: solid buttons, selected tab edges) ].
   var ACCENTS = {
     dark:  { red:['#FF7C77','#5E1C1C'], orange:['#E8962C','#F29A28'], yellow:['#EAD900','#F2E500'], green:['#22BB56','#1C5E38'], teal:['#1FB8A8','#1C5E5C'], blue:['#50AEE8','#1C3B5E'], purple:['#C08FE6','#411C5E'], magenta:['#FF6CD1','#F664CB'] },
@@ -20,7 +24,9 @@
     // Trash Polka: hover and pressed stay on the base color, like the app.
     trashpolka: { red:['#D7263D','#D7263D'], orange:['#EE7B22','#EE7B22'], yellow:['#EED500','#EED500'], green:['#7A9A3A','#7A9A3A'], teal:['#1E9A96','#1E9A96'], blue:['#3A6FD0','#3A6FD0'], purple:['#8A4CC2','#8A4CC2'], magenta:['#E4588E','#E4588E'] },
     // Exposure: the bright tone is for what is thin, and what is filled is dark. Red and magenta are a little lighter than the app's #E64843 and #EB50A2, for small text.
-    exposure: { red:['#F06661','#57070A'], orange:['#F26727','#662108'], yellow:['#F2A218','#5C3605'], green:['#46B855','#0B381A'], teal:['#39BDB8','#053C40'], blue:['#50A2EB','#082852'], purple:['#B770E0','#3C154C'], magenta:['#F068B0','#540A2D'] }
+    exposure: { red:['#F06661','#57070A'], orange:['#F26727','#662108'], yellow:['#F2A218','#5C3605'], green:['#46B855','#0B381A'], teal:['#39BDB8','#053C40'], blue:['#50A2EB','#082852'], purple:['#B770E0','#3C154C'], magenta:['#F068B0','#540A2D'] },
+    // Bruised: only its cream. landing-paper.css has the rest by data-bruised, with the circles to pick from.
+    bruised: { red:['#F8C99E','#F8C99E'], orange:['#F8C99E','#F8C99E'], yellow:['#F0DC78','#F0DC78'], green:['#E0D49A','#E0D49A'], teal:['#E0D49A','#E0D49A'], blue:['#E0D49A','#E0D49A'], purple:['#E0D49A','#E0D49A'], magenta:['#F8C99E','#F8C99E'] }
   };
   // SelectionBg (muted accent) for inactive tab/card edges; brightens to accent on hover. Mirrors KillerTools themes.ts.
   var SEL = {
@@ -124,7 +130,8 @@
   function applyAccent(name) {
     var theme = root.getAttribute('data-theme');
     var fam = famFor(theme);
-    if (!ACCENTS[fam][name]) name = 'green';
+    if (!ACCENTS[fam][name]) name = fam === 'bruised' ? 'red' : 'green';
+    if (fam === 'bruised') root.setAttribute('data-bruised', name);
     NEUTRAL.forEach(function (neutralTheme) {
       if (accentKey(neutralTheme) !== accentKey(fam)) return;
       var preview = ACCENTS[neutralTheme][name];
@@ -136,7 +143,7 @@
     var pair = ACCENTS[fam][name];
     var neutral = NEUTRAL.indexOf(theme) >= 0;
     root.toggleAttribute('data-yellow-outline', neutral && fam === 'light');
-    if (neutral) {
+    if (neutral && fam !== 'bruised') {
       root.style.setProperty('--accent', pair[0]);
       root.style.setProperty('--btn', pair[1]);
       root.style.setProperty('--sel', (SEL[fam] && SEL[fam][name]) || pair[1]);
@@ -156,7 +163,7 @@
       d.setAttribute('aria-pressed', d.dataset.accent === name ? 'true' : 'false');
     });
     if (accToggle) { accToggle.style.background = fillOf(pair[0]); accToggle.title = uiText('ui_accent'); }
-    try { localStorage.setItem(accentKey(fam), name); } catch (e) {}
+    keep(accentKey(fam), name);
     if (window.TrashPolka) { if (fam === 'trashpolka') window.TrashPolka.apply(pair[0]); else window.TrashPolka.clear(); }
     if (window.Exposure) { if (fam === 'exposure') window.Exposure.apply(pair[0]); else window.Exposure.clear(); }
     updateLogos();
@@ -170,8 +177,8 @@
       // PrimaryBrush (make-logo-svgs.py --themes).
       art = theme;
     } else {
-      // Trash Polka has no wordmark art of its own yet, so it uses the Black one in its accent. Exposure's has light letters.
-      var variant = theme === 'light' || theme === 'exposure' ? theme : (theme === 'hc' || theme === 'trashpolka') ? 'black' : 'dark';
+      // Trash Polka has no wordmark art of its own yet, so it uses the Black one in its accent. Exposure's has light letters, and Bruised's its cream.
+      var variant = theme === 'light' || theme === 'exposure' || theme === 'bruised' ? theme : (theme === 'hc' || theme === 'trashpolka') ? 'black' : 'dark';
       var color = (NEUTRAL.indexOf(theme) >= 0) ? curAccent : 'yellow';
       art = variant + '-' + color;
     }
@@ -193,13 +200,13 @@
       curAccent = stored || (OWN[name] ? OWN[name].first : 'yellow');
     }
     root.setAttribute('data-theme', name);
-    try { localStorage.setItem('kb-theme', name); } catch (e) {}
+    keep('kb-theme', name);
     swatches.forEach(function (s) { s.setAttribute('aria-pressed', s.dataset.theme === name ? 'true' : 'false'); });
     if (accentSwitch) accentSwitch.hidden = NEUTRAL.indexOf(name) < 0;
     applyAccent(curAccent);
   }
 
-  swatches.forEach(function (s) { s.addEventListener('click', function () { setTheme(s.dataset.theme); if (NEUTRAL.indexOf(s.dataset.theme) >= 0) showAccentBar(); else hideAccentBar(); }); });
+  swatches.forEach(function (s) { s.addEventListener('click', function () { picked(); setTheme(s.dataset.theme); if (NEUTRAL.indexOf(s.dataset.theme) >= 0) showAccentBar(); else hideAccentBar(); }); });
   // Right-to-left languages mirror the page: the toolbar's buttons and the content scrollbar move to the left.
   function isRtl() { return root.getAttribute('dir') === 'rtl'; }
   // Build a drop-down accent bar under the toolbar (moves the swatches out of the small header popup).
@@ -269,7 +276,7 @@
   }
   function showAccentBar() { if (accentBar && NEUTRAL.indexOf(root.getAttribute('data-theme')) >= 0) { var contentPane = document.querySelector('.content'); if (contentPane) accentBar.style.top = Math.round(contentPane.getBoundingClientRect().top) + 'px'; accentBar.inert = false; accentBar.removeAttribute('aria-hidden'); accentBar.classList.add('show'); if (accToggle) accToggle.setAttribute('aria-expanded', 'true'); } }
   function hideAccentBar() { if (accentBar) { if (accentBar.contains(document.activeElement) && accToggle && !accToggle.hidden) accToggle.focus(); accentBar.inert = true; accentBar.setAttribute('aria-hidden', 'true'); accentBar.classList.remove('show'); if (accToggle) accToggle.setAttribute('aria-expanded', 'false'); } }
-  accDots.forEach(function (d) { d.addEventListener('click', function () { applyAccent(d.dataset.accent); }); });
+  accDots.forEach(function (d) { d.addEventListener('click', function () { picked(); applyAccent(d.dataset.accent); }); });
   if (accToggle) {
     accToggle.addEventListener('click', function (e) { e.stopPropagation(); if (accentBar && accentBar.classList.contains('show')) hideAccentBar(); else showAccentBar(); });
   }
@@ -313,9 +320,7 @@
     "ui_theme_light": "Light",
     "ui_theme_hc": "Black",
     "ui_theme_98se": "98SE",
-    "ui_theme_blood": "Blood",
-    "ui_theme_greed": "Greed",
-    "ui_theme_cyanotic": "Cyanotic",
+    "ui_theme_bruised": "Bruised",
     "ui_theme_ectoplasm": "Ectoplasm",
     "ui_theme_decay": "Decay",
     "ui_theme_malaise": "Malaise",
@@ -556,7 +561,9 @@
     savedLang   = localStorage.getItem('kb-lang')   || savedLang;
   } catch (e) {}
   savedTheme = savedTheme || 'dark';
-  if (OWN[savedTheme] && !localPreviewSetting('accent')) {
+  old = OLD[savedTheme] || null;
+  if (old) { savedTheme = 'bruised'; savedAccent = old; }
+  else if (OWN[savedTheme] &&!localPreviewSetting('accent')) {
     try { savedAccent = localStorage.getItem(accentKey(savedTheme)); } catch (e) { savedAccent = null; }
     savedAccent = savedAccent || OWN[savedTheme].first;
   }

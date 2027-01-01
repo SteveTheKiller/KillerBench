@@ -2,7 +2,7 @@
 <html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<script>/* Apply saved theme + accent before first paint to avoid a reload flash */(function(){try{var d=document.documentElement,t=localStorage.getItem('kb-theme');if(t){d.setAttribute('data-theme',t);if({dark:1,light:1,hc:1,trashpolka:1,exposure:1}[t]){var v=localStorage.getItem('kb-av');if(v){var s=v.split('|');d.style.setProperty('--accent',s[0]);d.style.setProperty('--btn',s[1]);}}}}catch(e){}})();</script>
+<script>/* Apply saved theme + accent before first paint to avoid a reload flash */(function(){try{var d=document.documentElement,t=localStorage.getItem('kb-theme'),o={blood:'red',greed:'green',cyanotic:'blue'}[t];if(o)t='bruised';d.setAttribute('data-bruised',o||localStorage.getItem('kb-br-accent')||'red');if(t){d.setAttribute('data-theme',t);if({dark:1,light:1,hc:1,trashpolka:1,exposure:1}[t]){var v=localStorage.getItem('kb-av');if(v){var s=v.split('|');d.style.setProperty('--accent',s[0]);d.style.setProperty('--btn',s[1]);}}}}catch(e){}})();</script>
 <link rel="preload" href="brand/KillerSans-Regular.ttf" as="font" type="font/ttf" crossorigin><link rel="preload" href="brand/Punktype.ttf" as="font" type="font/ttf" crossorigin><link rel="preload" href="brand/Lacquer-Regular.ttf" as="font" type="font/ttf" crossorigin>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="darkreader-lock">
@@ -93,9 +93,7 @@ html[data-theme="light"] .also-wm.light { display: block; }
 <button class="swatch sw-dark"     data-theme="dark"     title="Dark"></button>
 <button class="swatch sw-light"    data-theme="light"    title="Light"></button>
 <button class="swatch sw-hc"       data-theme="hc"       title="Black"></button>
-<button class="swatch sw-blood"    data-theme="blood"    title="Blood"></button>
-<button class="swatch sw-greed"    data-theme="greed"    title="Greed"></button>
-<button class="swatch sw-cyanotic" data-theme="cyanotic" title="Cyanotic"></button>
+<button class="swatch sw-bruised" data-theme="bruised" title="Bruised"></button>
 <button class="swatch sw-ectoplasm" data-theme="ectoplasm" title="Ectoplasm"></button>
 <button class="swatch sw-decay" data-theme="decay" title="Decay"></button>
 <button class="swatch sw-malaise" data-theme="malaise" title="Malaise"></button>
@@ -170,7 +168,7 @@ html[data-theme="light"] .also-wm.light { display: block; }
 
 <div class="about-card" id="source-and-distribution-notices"><h2 data-i18n="t1312">Source and distribution notices</h2>
 <div class="shot-row">
-<a class="fx-shot" href="screenshots/12.png?v=20270101" target="_blank" title="Certificate expiration, Greed theme - at 120% app zoom" aria-label="Certificate expiration, Greed theme - at 120% app zoom" data-i18n-title="shot_certs" data-i18n-aria-label="shot_certs"><img src="screenshots/12.png?v=20270101" alt="" width="2520" height="1604" loading="lazy"></a>
+<a class="fx-shot" href="screenshots/12.png?v=20270101" target="_blank" title="Certificate expiration, Bruised theme with the green accent - at 120% app zoom" aria-label="Certificate expiration, Bruised theme with the green accent - at 120% app zoom" data-i18n-title="shot_certs" data-i18n-aria-label="shot_certs"><img src="screenshots/12.png?v=20270101" alt="" width="2520" height="1604" loading="lazy"></a>
 <div>
 <p data-i18n="t1319">KillerBench is licensed under <strong>GPLv3</strong>. Its distribution license is the <a href="https://github.com/SteveTheKiller/KillerBench/blob/main/LICENSE.txt">GNU General Public License version 3</a>. The license describes the permissions and conditions for copying, modifying and distributing covered work.</p>
 <p data-i18n="t1320">The public <a href="https://github.com/SteveTheKiller/KillerBench">KillerBench repository</a> contains the implementation and build instructions. Each release provides its corresponding source archive.</p>
