@@ -37,7 +37,7 @@ internal static class ThemeDumpChecks
         var manager = assembly.GetType("KillerBench.Services.ThemeManager", true)!;
         var themeType = assembly.GetType("KillerBench.Services.Theme", true)!;
         var accentType = assembly.GetType("KillerBench.Services.Accent", true)!;
-        var create = manager.GetMethod("CreateDictionary", Any);
+        var create = manager.GetMethod("CreateDictionary", Any, null, [themeType, accentType], null);
         var load = manager.GetMethods(Any).First(m => m.Name == "LoadDict");
         var lines = new List<string>();
         foreach (var theme in Enum.GetValues(themeType))
