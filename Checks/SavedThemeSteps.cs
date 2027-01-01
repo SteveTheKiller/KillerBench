@@ -10,7 +10,7 @@ internal static class SavedThemeSteps
         [("Blood", Accent.Red, "240C0D"), ("Greed", Accent.Green, "002115"), ("Cyanotic", Accent.Blue, "001A28")];
     private const string Teal = "001E1F", Purple = "200F31";
 
-    /// <param name="background">The color of the window's background now, as RRGGBB.</param>
+    /// <param name="background">The color of the window's background now, as RRGGBB, and where it changes across the window its last one.</param>
     /// <param name="same">What is compared, what is expected and what there is.</param>
     internal static void Run(Func<string> background, Action<string, string, string?> same)
     {
@@ -51,6 +51,15 @@ internal static class SavedThemeSteps
             same("A saved purple", "Bruised Purple " + Purple, Now());
             Start("{\"Theme\":\"Bruised\"}");
             same("Bruised without a color", "Bruised Red 240C0D", Now());
+
+            // Sepulchre has colors now. Whoever has it stays on teal, whatever is saved for another theme, until a color is picked.
+            Start("{\"Theme\":\"Sepulchre\",\"DarkAccent\":\"Magenta\",\"BruisedAccent\":\"Purple\"}");
+            same("Sepulchre opens as", "Sepulchre Teal 2C5458", Now());
+            Restart();
+            same("Nothing is saved for Sepulchre by itself", null!, Preferences.Get("SepulchreAccent"));
+            ThemeManager.ApplyAccent(Theme.Sepulchre, Accent.Red);
+            Restart();
+            same("Sepulchre, then red", "Sepulchre Red 713A39", Now());
         }
         finally
         {

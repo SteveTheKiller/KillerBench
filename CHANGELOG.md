@@ -31,7 +31,7 @@
 
 - JSON answers of the Windows command line are short and say what they leave out. Add `--full` to get everything.
 - Every theme but 98SE has new icons and a new look: tabs, buttons and fields cut from paper, square corners, and highlighter strokes behind headings and the open tab. The installer matches.
-- Blood, Greed and Cyanotic are one theme now, Bruised, in eight colors. If you use one of them, yours stays as it is.
+- Blood, Greed and Cyanotic are one theme now, Bruised, in eight colors. If you use one of them, yours stays as it is. Sepulchre comes in eight colors too.
 - The buttons at the foot of the sidebar are larger. A right click on them, or Alt+Shift+Plus, Minus and 0, changes their size.
 - Right-click menus grow with the app size, and a tab's tooltip shows its whole name.
 

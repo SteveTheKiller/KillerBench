@@ -15,7 +15,9 @@ internal static class BruisedThemeChecks
         using var desk = new FakeDesk();
         return BenchWindow.Run(desk, window =>
         {
-            SavedThemeSteps.Run(() => Hex(((SolidColorBrush)window.FindResource("BackgroundBrush")).Color), Same);
+            SavedThemeSteps.Run(() => Hex(window.FindResource("BackgroundBrush") is GradientBrush across ? across.GradientStops[^1].Color : ((SolidColorBrush)window.FindResource("BackgroundBrush")).Color), Same);
+            Same("The order of the theme menu", "Dark Light Black SE98 TrashPolka Exposure Bruised Mourning Sepulchre Ectoplasm Decay Malaise Delirium",
+                string.Join(" ", Named<StackPanel>(window, "ThemeSubmenu").Children.OfType<RadioButton>().Select(row => row.Tag)));
 
             ThemeManager.Apply(Theme.Dark);
             Invoke(window, "ThemeMenuKey");

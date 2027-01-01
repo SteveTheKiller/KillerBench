@@ -11,7 +11,7 @@ internal static class BruisedThemeChecks
 {
     internal static async Task RunAsync(RealWindow real)
     {
-        SavedThemeSteps.Run(() => Hex(((ISolidColorBrush)real.Window.FindResource("BackgroundBrush")!).Color),
+        SavedThemeSteps.Run(() => Hex(real.Window.FindResource("BackgroundBrush") is IGradientBrush across ? across.GradientStops[^1].Color : ((ISolidColorBrush)real.Window.FindResource("BackgroundBrush")!).Color),
             (what, expected, actual) => True(expected == actual, $"{what}: {expected}, and not {actual}"));
 
         ThemeManager.Apply(Theme.Dark);
@@ -32,6 +32,10 @@ internal static class BruisedThemeChecks
         menu.Close();
         await Task.Delay(1000);
         real.Shoot("bruised-home");
+        ThemeManager.Apply(Theme.Sepulchre);
+        ThemeManager.ApplyAccent(Theme.Sepulchre, Accent.Yellow);
+        await Task.Delay(1000);
+        real.Shoot("sepulchre-yellow-home");
     }
 
     private static string Hex(Color color) => $"{color.R:X2}{color.G:X2}{color.B:X2}";
