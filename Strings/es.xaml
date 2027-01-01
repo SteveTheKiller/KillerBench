@@ -22,9 +22,7 @@
   <sys:String x:Key="Str_Theme_Light">Claro</sys:String>
   <sys:String x:Key="Str_Theme_Black">Negro</sys:String>
   <sys:String x:Key="Str_Theme_SE98">98SE</sys:String>
-  <sys:String x:Key="Str_Theme_Blood">Sangre</sys:String>
-  <sys:String x:Key="Str_Theme_Greed">Codicia</sys:String>
-  <sys:String x:Key="Str_Theme_Cyanotic">Cianótico</sys:String>
+  <sys:String x:Key="Str_Theme_Bruised">Amoratado</sys:String>
   <sys:String x:Key="Str_Scope_ThisPc">Este equipo</sys:String>
   <sys:String x:Key="Str_BitLocker_Operation">Operación</sys:String>
   <sys:String x:Key="Str_BitLocker_Browse">Examinar...</sys:String>

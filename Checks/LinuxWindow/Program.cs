@@ -23,6 +23,7 @@ using System.Diagnostics;
     ("low-menu", LowMenuChecks.RunAsync),
     ("language-row", LanguageRowChecks.RunAsync),
     ("exposure", ExposureThemeChecks.RunAsync),
+    ("bruised", BruisedThemeChecks.RunAsync),
     ("classic-side", ClassicSideChecks.RunAsync),
     ("site-picture", SitePicture.RunAsync),
     ("update", UpdateChecks.RunAsync),

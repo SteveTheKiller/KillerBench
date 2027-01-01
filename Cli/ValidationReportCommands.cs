@@ -11,7 +11,7 @@ internal static class ValidationReportCommands
         }
         string output = args[1];
         string theme = "dark";
-        string accent = "orange";
+        string? accent = null;   // orange, or red in Bruised
         bool overwrite = false;
         var inputs = new List<string>();
         for (int index = 2; index < args.Length; index++)

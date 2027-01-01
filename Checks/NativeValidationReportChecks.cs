@@ -18,6 +18,7 @@ internal static class NativeValidationReportChecks
             "Native validation HTML exposes missing scenarios and filtering");
         Require(html.Contains("theme-se98", StringComparison.Ordinal) && html.Contains("theme-mourning", StringComparison.Ordinal),
             "Native validation HTML includes all report theme families");
+        BruisedReportChecks.Run((theme, accent) => NativeValidationReport.BuildHtml(coverage, theme, accent));
         Require(html.Split("html.theme-malaise{")[1].Split('}')[0].Contains("--accent:#ffb199;", StringComparison.Ordinal) &&
             html.Split("html.theme-mourning{")[1].Split('}')[0].Contains("--accent:#ff6f91;", StringComparison.Ordinal),
             "Malaise is peach in the native validation HTML, as in the app, and Mourning is pink");

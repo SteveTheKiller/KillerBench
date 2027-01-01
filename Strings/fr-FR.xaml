@@ -23,7 +23,7 @@
   <sys:String x:Key="Str_Theme_Light">Clair</sys:String>
   <sys:String x:Key="Str_Theme_Black">Noir</sys:String>
   <sys:String x:Key="Str_Theme_SE98">98SE</sys:String>
-  <sys:String x:Key="Str_Theme_Cyanotic">Cyanotique</sys:String>
+  <sys:String x:Key="Str_Theme_Bruised">Meurtri</sys:String>
   <sys:String x:Key="Str_Theme_Malaise">Malaise</sys:String>
   <sys:String x:Key="Str_Scope_ThisPc">Ce PC</sys:String>
   <sys:String x:Key="Str_BitLocker_Operation">Opération</sys:String>
@@ -334,8 +334,6 @@
   <sys:String x:Key="Str_Shortcuts_MoveWindow">Déplacer la fenêtre</sys:String>
   <sys:String x:Key="Str_Shortcuts_ResizeWindow">Redimensionner la fenêtre depuis le bord ou le coin le plus proche</sys:String>
   <sys:String x:Key="Str_KS_Close">Fermer le panneau ou arrêter la lecture</sys:String>
-  <sys:String x:Key="Str_Theme_Blood">Sang</sys:String>
-  <sys:String x:Key="Str_Theme_Greed">Avarice</sys:String>
   <sys:String x:Key="Str_Theme_Ectoplasm">Ectoplasme</sys:String>
   <sys:String x:Key="Str_Theme_Decay">Décomposition</sys:String>
   <sys:String x:Key="Str_Theme_Sepulchre">Sépulcre</sys:String>

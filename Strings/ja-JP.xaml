@@ -19,9 +19,7 @@
   <sys:String x:Key="Str_Theme_Light">ライト</sys:String>
   <sys:String x:Key="Str_Theme_Black">ブラック</sys:String>
   <sys:String x:Key="Str_Theme_SE98">98SE</sys:String>
-  <sys:String x:Key="Str_Theme_Blood">ブラッド</sys:String>
-  <sys:String x:Key="Str_Theme_Greed">グリード</sys:String>
-  <sys:String x:Key="Str_Theme_Cyanotic">シアノティック</sys:String>
+  <sys:String x:Key="Str_Theme_Bruised">ブルーズド</sys:String>
   <sys:String x:Key="Str_Scope_ThisPc">この PC</sys:String>
   <sys:String x:Key="Str_BitLocker_Operation">操作</sys:String>
   <sys:String x:Key="Str_BitLocker_Browse">参照...</sys:String>

@@ -155,13 +155,20 @@ public partial class MainWindow
         {
             var accent = order[i];
             // The accent a family bakes into its base palette has no overlay of its own. Trash Polka's swatches are its
-            // overlays' SelectionBg: Blood, Ember, Ochre, Moss, Teal, Cobalt, Violet and Rose.
+            // overlays' SelectionBg, from a dark red over ochre and moss to rose.
             var colors = accent.ToString() == ThemeAccentRules.BakedAccent(family) ? palette : new ResourceDictionary { Source = new Uri($"pack://application:,,,/KillerBench;component/Themes/Accents/{family}/{accent}.xaml") };
             dots[i].Tag = accent;
             dots[i].SetResourceReference(FrameworkElement.ToolTipProperty, "Str_Accent_" + accent);
             // Each pill shows its accent the way a selection does (KillerNotes): the palette's own
-            // SelectionBg gradient. 98SE keeps its flat Win98 swatches.
-            dots[i].Background = ThemeManager.Current == Services.Theme.SE98
+            // SelectionBg gradient. 98SE keeps its flat Win98 swatches. Bruised selects in a cream that most of its
+            // colors share, so there a pill shows the color itself, shaded as a selection is.
+            dots[i].Background = ThemeManager.Current == Services.Theme.Bruised && colors["SelectionAccent"] is SolidColorBrush { Color: var own }
+                ? new LinearGradientBrush
+                {
+                    StartPoint = GradientPoint.At(0, 0), EndPoint = GradientPoint.At(0, 1),
+                    GradientStops = { new GradientStop(own, 0), new GradientStop(Color.FromRgb((byte)(own.R * 0.84), (byte)(own.G * 0.84), (byte)(own.B * 0.84)), 1) }
+                }
+                : ThemeManager.Current == Services.Theme.SE98
                 ? (accent == Accent.Yellow
                     ? new SolidColorBrush((Color)ColorConverter.ConvertFromString("#EAD900"))
                     : colors["PrimaryBrush"] as Brush)

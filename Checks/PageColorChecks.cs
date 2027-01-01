@@ -99,7 +99,7 @@ internal static class PageColorChecks
     private static void RunningIcon(MainWindow window, bool runs)
     {
         var before = ThemeManager.Current;
-        foreach (var theme in new[] { Theme.Dark, Theme.Blood, Theme.Light })
+        foreach (var theme in new[] { Theme.Dark, Theme.Bruised, Theme.Light })
         {
             if (!runs && theme == Theme.Light) continue;   // The name is as dark there as an icon at rest.
             ThemeManager.Apply(theme);

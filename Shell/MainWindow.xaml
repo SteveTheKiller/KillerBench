@@ -1426,21 +1426,11 @@
                                                  GroupName="ThemeGroup"
                                                  Style="{StaticResource ThemeRadio}"
                                                  Tag="Exposure" Checked="OnThemeSelected"/>
-                                    <RadioButton x:Name="ThemeBloodRadio"
-                                                 Content="{DynamicResource Str_Theme_Blood}"
+                                    <RadioButton x:Name="ThemeBruisedRadio"
+                                                 Content="{DynamicResource Str_Theme_Bruised}"
                                                  GroupName="ThemeGroup"
                                                  Style="{StaticResource ThemeRadio}"
-                                                 Tag="Blood" Checked="OnThemeSelected"/>
-                                    <RadioButton x:Name="ThemeGreedRadio"
-                                                 Content="{DynamicResource Str_Theme_Greed}"
-                                                 GroupName="ThemeGroup"
-                                                 Style="{StaticResource ThemeRadio}"
-                                                 Tag="Greed" Checked="OnThemeSelected"/>
-                                    <RadioButton x:Name="ThemeCyanoticRadio"
-                                                 Content="{DynamicResource Str_Theme_Cyanotic}"
-                                                 GroupName="ThemeGroup"
-                                                 Style="{StaticResource ThemeRadio}"
-                                                 Tag="Cyanotic" Checked="OnThemeSelected"/>
+                                                 Tag="Bruised" Checked="OnThemeSelected"/>
                                     <RadioButton x:Name="ThemeEctoplasmRadio"
                                                  Content="{DynamicResource Str_Theme_Ectoplasm}"
                                                  GroupName="ThemeGroup"

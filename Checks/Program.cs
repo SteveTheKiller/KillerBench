@@ -417,6 +417,8 @@ internal static class Program
             if (args is ["--only", "page-colors"]) return IsolatedDesktop.Run("--isolated-page-colors");
             if (args is ["--isolated-title-tabs"]) return TitleTabsChecks.Run();
             if (args is ["--only", "title-tabs"]) return IsolatedDesktop.Run("--isolated-title-tabs");
+            if (args is ["--isolated-bruised"]) return BruisedThemeChecks.Run();
+            if (args is ["--only", "bruised"]) return IsolatedDesktop.Run("--isolated-bruised");
             if (args is ["--isolated-title-row"]) return TitleRowChecks.Run();
             if (args is ["--only", "title-row"]) return IsolatedDesktop.Run("--isolated-title-row");
             if (args is ["--isolated-keyboard-words"]) return KeyboardWordsChecks.Run();
@@ -644,7 +646,14 @@ internal static class Program
             KillerBench.Services.ThemeManager.Apply(theme);
             CheckMenuSeparators(theme);
         }
-        Console.WriteLine("PASS: Menu separator brushes and unchanged general separators across all 14 themes.");
+        // Bruised was three themes, and its red, green and blue keep the lines those had.
+        foreach (var accent in new[] { KillerBench.Services.Accent.Green, KillerBench.Services.Accent.Blue, KillerBench.Services.Accent.Red })
+        {
+            KillerBench.Services.ThemeManager.Apply(KillerBench.Services.Theme.Bruised);
+            KillerBench.Services.ThemeManager.ApplyAccent(KillerBench.Services.Theme.Bruised, accent);
+            CheckMenuSeparators(KillerBench.Services.Theme.Bruised);
+        }
+        Console.WriteLine("PASS: Menu separator brushes and unchanged general separators across all 13 themes.");
         return 0;
     }
 
@@ -658,9 +667,12 @@ internal static class Program
             KillerBench.Services.Theme.Light => Color.FromRgb(0xC0, 0xC0, 0xC0),
             KillerBench.Services.Theme.Black => Color.FromRgb(0x38, 0x38, 0x38),
             KillerBench.Services.Theme.SE98 => Color.FromRgb(0x80, 0x80, 0x80),
-            KillerBench.Services.Theme.Blood => Color.FromRgb(0x40, 0x1D, 0x1D),
-            KillerBench.Services.Theme.Greed => Color.FromRgb(0x0F, 0x4A, 0x30),
-            KillerBench.Services.Theme.Cyanotic => Color.FromRgb(0x18, 0x34, 0x50),
+            KillerBench.Services.Theme.Bruised => KillerBench.Services.ThemeManager.AccentChoiceFor(theme) switch
+            {
+                KillerBench.Services.Accent.Green => Color.FromRgb(0x0F, 0x4A, 0x30),
+                KillerBench.Services.Accent.Blue => Color.FromRgb(0x18, 0x34, 0x50),
+                _ => Color.FromRgb(0x40, 0x1D, 0x1D)
+            },
             KillerBench.Services.Theme.Ectoplasm => Color.FromRgb(0x0B, 0x5C, 0x5F),
             KillerBench.Services.Theme.Decay => Color.FromRgb(0x6B, 0x70, 0x5C),
             KillerBench.Services.Theme.Malaise => Color.FromRgb(0x4A, 0x51, 0x54),
@@ -760,7 +772,7 @@ internal static class Program
             ((Button)choice.FindName("CancelButton")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             Require(!choice.Confirmed && !choice.Check1Checked && !choice.IsVisible,
                 "Not now keeps a cleared checkbox and never starts the update");
-            Console.WriteLine("PASS: KillerUI confirmation card and safe actions across all 14 themes. Captures: " + captures);
+            Console.WriteLine("PASS: KillerUI confirmation card and safe actions across all 13 themes. Captures: " + captures);
             return 0;
         }
         finally
@@ -2829,7 +2841,7 @@ internal static class Program
                 "WMI repository, which has a repair, shows an enabled auto-repair box");
             Capture(window, Path.Combine(scratch, "workflow-outcome.png"));
             window.Close();
-            Console.WriteLine("PASS: UI construction, sample labeling, console and report output, all 14 themes, panels, and theme menu.");
+            Console.WriteLine("PASS: UI construction, sample labeling, console and report output, all 13 themes, panels, and theme menu.");
             Console.WriteLine("Preview: " + preview);
             return 0;
         }

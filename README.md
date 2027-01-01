@@ -40,7 +40,7 @@ KillerBench is a free, open-source workbench that finds out what's wrong with a 
 - Use it from the command line, PowerShell, RMM, or KillerMCP, with JSON output
 - Use the same keyboard shortcuts as in every Killer app
 - Change the size of the whole app or just the sidebar's icons
-- 15 themes and 30 languages, including right-to-left ones
+- 13 themes and 30 languages, including right-to-left ones
 
 ## Install
 

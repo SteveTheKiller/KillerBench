@@ -18,7 +18,7 @@ internal static class CardEdgeChecks
             Named<ListBox>(window, "WorkspaceNavigation").SelectedIndex = 1;
             Named<ListBox>(window, "CategoryList").SelectedIndex = 3;
             Pump(300);
-            foreach (var theme in new[] { Theme.Dark, Theme.Blood, Theme.TrashPolka, Theme.Light, Theme.SE98 })
+            foreach (var theme in new[] { Theme.Dark, Theme.Bruised, Theme.TrashPolka, Theme.Light, Theme.SE98 })
             {
                 ThemeManager.Apply(theme);
                 Pump(300);

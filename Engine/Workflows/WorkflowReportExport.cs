@@ -11,17 +11,18 @@ public enum WorkflowReportScope { Diagnostics, DiagnosticsAndRepairs }
 
 public static class WorkflowReportExport
 {
-    private sealed record Palette(string Key, string Label, string Background, string Surface, string Pane,
-        string Accent, string Text, string Muted, string Border);
+    internal sealed record Palette(string Key, string Label, string Background, string Surface, string Pane,
+        string Accent, string Text, string Muted, string Border)
+    {
+        internal string Css => "--bg:" + Background + ";--surface:" + Surface + ";--pane:" + Pane + ";--accent:" + Accent + ";--text:" + Text + ";--muted:" + Muted + ";--border:" + Border;
+    }
 
-    private static readonly Palette[] Palettes =
+    internal static readonly Palette[] Palettes =
     [
         new("dark", "Dark", "#1c1c1c", "#333333", "#3a3a3a", "#e8962c", "#e0e0e0", "#a0a0a0", "#2e2e2e"),
         new("light", "Light", "#dcdcdc", "#f0f0f0", "#c8c8c8", "#1b5e20", "#1a1a1a", "#555555", "#b0b0b0"),
         new("black", "Black", "#000000", "#0d0d0d", "#161616", "#00ff66", "#ffffff", "#cccccc", "#2a2a2a"),
-        new("blood", "Blood", "#240c0d", "#2c1012", "#4c2328", "#e8485a", "#fffde8", "#f8c99e", "#723838"),
-        new("greed", "Greed", "#002115", "#002e1c", "#00462d", "#3fbf6f", "#fffde8", "#e0d49a", "#1a6444"),
-        new("cyanotic", "Cyanotic", "#001a28", "#00263a", "#003a5a", "#3aa0d8", "#fffde8", "#e0d49a", "#2c5a86"),
+        new("bruised", "Bruised", "#240c0d", "#2c1012", "#4c2328", "#e8485a", "#fffde8", "#f8c99e", "#723838"),
         new("ectoplasm", "Ectoplasm", "linear-gradient(90deg,#5e1764,#25232b)", "#314548", "#293c3f", "#ead900", "#f4f4f0", "#d7d7cf", "#096366"),
         new("decay", "Decay", "linear-gradient(90deg,#3b3f46,#50564b)", "#514e48", "#403f3b", "#8fa88d", "#f2f4f3", "#d8cfb5", "#5c554c"),
         new("malaise", "Malaise", "linear-gradient(90deg,#563343,#365b58)", "#3f4947", "#343b3d", "#ffb199", "#f2f4f3", "#d8cfb5", "#394742"),
@@ -33,7 +34,42 @@ public static class WorkflowReportExport
         new("se98", "98SE", "#c0c0c0", "#c0c0c0", "#ffffff", "#000080", "#000000", "#404040", "#808080")
     ];
 
-    private static readonly (string Name, string Color)[] Accents =
+    // In Bruised a color is more than the accent: the page, the panes and the lines have it too. These are the app's own.
+    private static readonly (string Color, Palette Look)[] Bruised =
+    [
+        ("red", Palettes.Single(one => one.Key == "bruised")),
+        ("orange", new("bruised", "Bruised", "#310e00", "#421600", "#642500", "#f7873f", "#fffde8", "#f8c99e", "#8c3700")),
+        ("yellow", new("bruised", "Bruised", "#211a00", "#2e2500", "#483a00", "#f3d83f", "#fffde8", "#f0dc78", "#665300")),
+        ("green", new("bruised", "Bruised", "#002115", "#002e1c", "#00462d", "#3fbf6f", "#fffde8", "#e0d49a", "#1a6444")),
+        ("teal", new("bruised", "Bruised", "#001e1f", "#002a2c", "#004143", "#35baba", "#fffde8", "#e0d49a", "#006366")),
+        ("blue", new("bruised", "Bruised", "#001a28", "#00263a", "#003a5a", "#3aa0d8", "#fffde8", "#e0d49a", "#2c5a86")),
+        ("purple", new("bruised", "Bruised", "#200f31", "#2d1744", "#452566", "#b267f5", "#fffde8", "#e0d49a", "#66408f")),
+        ("magenta", new("bruised", "Bruised", "#2d091f", "#3e0f2c", "#5e1844", "#ed58a9", "#fffde8", "#f8c99e", "#863265"))
+    ];
+
+    /// <summary>What a report looks like: its theme, its accent, and the classes the page starts with.</summary>
+    internal sealed record ReportLook(string Theme, string Accent)
+    {
+        internal string Class => Theme == "bruised" ? "theme-bruised bruised-" + Accent : "theme-" + Theme;
+        internal Palette Palette => Theme == "bruised" ? Bruised.Single(one => one.Color == Accent).Look : Palettes.Single(one => one.Key == Theme);
+        /// <summary>The color a page starts Bruised in, and the accent the other themes start with.</summary>
+        internal string FirstBruised => Theme == "bruised" ? Accent : "red";
+        internal string FirstAccent => Theme == "bruised" ? "orange" : Accent;
+    }
+
+    /// <summary>The theme and the accent somebody named. Blood, Greed and Cyanotic were themes of their own and are colors of Bruised now,
+    /// so those names say both.</summary>
+    internal static ReportLook Look(string? theme, string? accent)
+    {
+        string? old = theme?.Trim().ToLowerInvariant() switch { "blood" => "red", "greed" => "green", "cyanotic" => "blue", _ => null };
+        string key = old is null ? NormalizeTheme(theme) : "bruised", said = NormalizeAccent(accent);
+        return new(key, old ?? (key == "bruised" && string.IsNullOrWhiteSpace(accent) ? "red" : said));
+    }
+
+    internal static string ThemeCss => string.Concat(Palettes.Select(one => "html.theme-" + one.Key + "{" + one.Css + "}\n")) +
+        string.Concat(Bruised.Select(one => "html.theme-bruised.bruised-" + one.Color + "{" + one.Look.Css + "}\n"));
+
+    internal static readonly (string Name, string Color)[] Accents =
         [("Red", "#DD504B"), ("Orange", "#E8962C"), ("Green", "#1EA54C"), ("Teal", "#1FB8A8"), ("Blue", "#50AEE8"), ("Purple", "#B982E3"), ("Yellow", "#EAD900"), ("Magenta", "#FF6CD1")];
 
     /// <summary>Publishes a finished report. Without <paramref name="overwrite"/> the final rename fails
@@ -81,13 +117,11 @@ public static class WorkflowReportExport
             !result.Checks.Any(check => check.Detail == r.Detail))
         .OrderBy(recipe => ReviewPriority(recipe.EffectiveOutcome)).ThenBy(recipe => recipe.RecipeId, StringComparer.Ordinal);
 
-    public static string BuildHtml(WorkflowResult result, WorkflowReportScope scope, string themeKey = "dark", string accentKey = "orange",
+    public static string BuildHtml(WorkflowResult result, WorkflowReportScope scope, string themeKey = "dark", string? accentKey = null,
         string? importedFrom = null, WorkflowReportWords? words = null)
     {
         ArgumentNullException.ThrowIfNull(result);
-        string theme = NormalizeTheme(themeKey);
-        string accent = NormalizeAccent(accentKey);
-        return new Page(words ?? WorkflowReportWords.English).Write(result, scope, theme, accent, importedFrom);
+        return new Page(words ?? WorkflowReportWords.English).Write(result, scope, Look(themeKey, accentKey), importedFrom);
     }
 
     private sealed class Page(WorkflowReportWords words)
@@ -107,7 +141,7 @@ public static class WorkflowReportExport
         }
         private void End() => sb.AppendLine("</section>");
 
-        public string Write(WorkflowResult result, WorkflowReportScope scope, string theme, string accent, string? importedFrom)
+        public string Write(WorkflowResult result, WorkflowReportScope scope, ReportLook look, string? importedFrom)
         {
             var summary = result.Summary;
             var verdicts = result.Checks.Where(IsReadinessVerdict).ToArray();
@@ -117,12 +151,9 @@ public static class WorkflowReportExport
                 .OrderBy(check => ReviewPriority(check.EffectiveState)).ThenBy(check => check.Name, StringComparer.Ordinal).ToArray();
             var otherChecks = detailedChecks.Except(problemChecks).ToArray();
             string title = E(words.Title(scope));
-            sb.Append("<!DOCTYPE html><html ").Append(words.Language.Attributes).Append(" class='theme-").Append(theme).AppendLine("'><head><meta charset='utf-8'/><meta name='viewport' content='width=device-width,initial-scale=1'/>");
+            sb.Append("<!DOCTYPE html><html ").Append(words.Language.Attributes).Append(" class='").Append(look.Class).AppendLine("'><head><meta charset='utf-8'/><meta name='viewport' content='width=device-width,initial-scale=1'/>");
             sb.Append("<title>KillerBench: ").Append(title).AppendLine("</title><style>");
-            foreach (var p in Palettes)
-                sb.Append("html.theme-").Append(p.Key).Append("{--bg:").Append(p.Background).Append(";--surface:").Append(p.Surface)
-                    .Append(";--pane:").Append(p.Pane).Append(";--accent:").Append(p.Accent).Append(";--text:").Append(p.Text)
-                    .Append(";--muted:").Append(p.Muted).Append(";--border:").Append(p.Border).AppendLine("}");
+            sb.Append(ThemeCss);
             sb.AppendLine("*{box-sizing:border-box}body{margin:0;padding:24px;background:var(--bg);color:var(--text);font:14px/1.5 'Segoe UI',sans-serif}.wrap{max-width:1120px;margin:auto}.top{display:flex;justify-content:space-between;gap:24px;align-items:flex-start}.brand{font:700 30px Consolas,monospace}.brand b{color:var(--accent)}h1{font:600 23px Consolas,monospace;margin:20px 0 4px}.sub,.muted{color:var(--muted)}.switchers{display:grid;gap:8px}.switchrow{display:flex;align-items:center;justify-content:flex-end;gap:9px}.switchlabel{color:var(--muted);font:10px Consolas,monospace;text-transform:uppercase}.switch{display:flex;flex-wrap:wrap;gap:7px;justify-content:flex-end}.switch button{width:19px;height:19px;border-radius:50%;border:2px solid var(--border);padding:0;cursor:pointer}.switch button.active{outline:2px solid var(--text);outline-offset:2px}.panel{margin-top:16px;padding:17px;border:1px solid var(--border);background-color:var(--pane);background-image:radial-gradient(rgba(255,255,255,.035) .65px,transparent .75px);background-size:3px 3px;box-shadow:0 10px 28px rgba(0,0,0,.35)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px}.metric{padding:12px;background:var(--surface);border:1px solid var(--border)}.metric strong{display:block;font:700 25px Consolas,monospace;color:var(--accent);overflow-wrap:anywhere}h2{font:600 18px Consolas,monospace;color:var(--accent);margin:0 0 12px}.item{background:var(--surface);border:1px solid var(--border);padding:14px;margin:10px 0}.item.verdict{border-color:var(--accent);box-shadow:inset 0 0 24px color-mix(in srgb,var(--accent) 12%,transparent)}.item h3{margin:0 0 7px;font:600 16px Consolas,monospace}.label{font:700 10px Consolas,monospace;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin-top:9px}.text{white-space:pre-wrap;overflow-wrap:anywhere}.badge{display:inline-block;padding:3px 8px;background:var(--accent);color:#111;font:700 11px Consolas,monospace}details{margin:8px 0}summary{cursor:pointer;color:var(--accent)}code{font:12px Consolas,monospace}.notice{border-color:var(--accent)}.footer{margin:18px 0;color:var(--muted);font-size:11px}.footer a{color:var(--accent)}@media(max-width:650px){body{padding:12px}.top{display:block}.switchrow{justify-content:flex-start;margin-top:10px}}@media print{body{padding:0;background:#fff;color:#111}.switchers{display:none}.panel,.item,.metric{box-shadow:none;break-inside:avoid}.panel{background:#fff;border-color:#aaa}.muted,.sub,.label{color:#555}}</style></head><body><main class='wrap'>");
             string themeLabel = Say($"Theme"), accentLabel = Say($"Accent");
             sb.Append("<div class='top'><div><div class='brand'>Killer<b>Bench</b></div><h1>").Append(title).Append("</h1><div class='sub'>").Append(Say($"What was found, what was done, and whether it worked"))
@@ -172,7 +203,13 @@ public static class WorkflowReportExport
             sb.Append("<p class='footer'>").Append(Say(Footer).Replace("KillerBench", "<a href='https://killerbench.net/'>KillerBench</a>", StringComparison.Ordinal)).AppendLine("</p></main><script>");
             string themes = JsonSerializer.Serialize(Palettes.Select(p => new[] { p.Key, ReportLanguage.Plain(words.Theme(p.Label)), DotColor(p) }));
             string accents = JsonSerializer.Serialize(Accents.Select(one => new[] { one.Name.ToLowerInvariant(), one.Color, ReportLanguage.Plain(words.Accent(one.Name)) }));
-            sb.Append("var T=").Append(themes).Append(";var A=").Append(accents).Append(";var host=document.getElementById('themes'),ahost=document.getElementById('accents'),custom={dark:1,light:1,black:1,se98:1,trashpolka:1};function setAccent(k){var a=A.filter(function(x){return x[0]===k})[0]||A[1],root=document.documentElement;if(root.className==='theme-trashpolka'&&a[0]==='red')root.style.removeProperty('--accent');else root.style.setProperty('--accent',a[1]);try{localStorage.setItem('kbReportAccent',a[0])}catch(e){}Array.prototype.forEach.call(ahost.children,function(b){b.className=b.dataset.key===a[0]?'active':''})}function setTheme(k){document.documentElement.className='theme-'+k;document.getElementById('accentrow').style.display=custom[k]?'flex':'none';if(custom[k]){var a=null;try{a=localStorage.getItem('kbReportAccent')}catch(e){}setAccent(a||'").Append(accent).Append("')}else document.documentElement.style.removeProperty('--accent');try{localStorage.setItem('kbReportTheme',k)}catch(e){}Array.prototype.forEach.call(host.children,function(b){b.className=b.dataset.key===k?'active':''})}T.forEach(function(t){var b=document.createElement('button');b.title=t[1];b.dataset.key=t[0];b.style.background=t[2];b.onclick=function(){setTheme(t[0])};host.appendChild(b)});A.forEach(function(a){var b=document.createElement('button');b.title=a[2];b.dataset.key=a[0];b.style.background=a[1];b.onclick=function(){setAccent(a[0])};ahost.appendChild(b)});var saved=null;try{saved=localStorage.getItem('kbReportTheme')}catch(e){};setTheme(T.some(function(t){return t[0]===saved})?saved:'").Append(theme).AppendLine("');</script></body></html>");
+            sb.Append("var T=").Append(themes).Append(";var A=").Append(accents).Append(";var host=document.getElementById('themes'),ahost=document.getElementById('accents'),custom={dark:1,light:1,black:1,se98:1,trashpolka:1,bruised:1},now='',")
+                // The name of an older report's theme says a color of Bruised. It stays saved until something is picked here.
+                .Append("old=null;function read(k){try{return localStorage.getItem(k)}catch(e){return null}}function keep(k,v){if(!old)try{localStorage.setItem(k,v)}catch(e){}}function picked(){var c=old;old=null;if(c){keep('kbReportTheme','bruised');keep('kbReportBruised',c)}}")
+                .Append("function setAccent(k){var bruised=now==='bruised',a=A.filter(function(x){return x[0]===k})[0]||A[bruised?0:1],root=document.documentElement;if(bruised)root.className='theme-bruised bruised-'+a[0];if(bruised||now==='trashpolka'&&a[0]==='red')root.style.removeProperty('--accent');else root.style.setProperty('--accent',a[1]);keep(bruised?'kbReportBruised':'kbReportAccent',a[0]);Array.prototype.forEach.call(ahost.children,function(b){b.className=b.dataset.key===a[0]?'active':''})}")
+                .Append("function setTheme(k){now=k;document.documentElement.className='theme-'+k;document.getElementById('accentrow').style.display=custom[k]?'flex':'none';if(k==='bruised')setAccent(old||read('kbReportBruised')||'").Append(look.FirstBruised).Append("');else if(custom[k])setAccent(read('kbReportAccent')||'").Append(look.FirstAccent)
+                .Append("');else document.documentElement.style.removeProperty('--accent');keep('kbReportTheme',k);Array.prototype.forEach.call(host.children,function(b){b.className=b.dataset.key===k?'active':''})}T.forEach(function(t){var b=document.createElement('button');b.title=t[1];b.dataset.key=t[0];b.style.background=t[2];b.onclick=function(){picked();setTheme(t[0])};host.appendChild(b)});A.forEach(function(a){var b=document.createElement('button');b.title=a[2];b.dataset.key=a[0];b.style.background=a[1];b.onclick=function(){picked();setAccent(a[0])};ahost.appendChild(b)});")
+                .Append("var saved=read('kbReportTheme');old={blood:'red',greed:'green',cyanotic:'blue'}[saved]||null;if(old)saved='bruised';setTheme(T.some(function(t){return t[0]===saved})?saved:'").Append(look.Theme).AppendLine("');</script></body></html>");
             return sb.ToString();
         }
 
@@ -320,6 +357,6 @@ public static class WorkflowReportExport
         : (Phrase)$"It finished with exit code {result.ExitCode}.";
 
     // Trash Polka and Exposure are black as well, so their own color tells them from Black.
-    private static string DotColor(Palette palette) => palette.Key is "trashpolka" or "exposure" ? palette.Accent
+    internal static string DotColor(Palette palette) => palette.Key is "trashpolka" or "exposure" ? palette.Accent
         : palette.Background.StartsWith("linear", StringComparison.Ordinal) ? palette.Background.Split('#')[1][..6].Insert(0, "#") : palette.Background;
 }

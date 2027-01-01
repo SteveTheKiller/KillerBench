@@ -23,7 +23,7 @@ internal static class WorkflowReportCommands
             { Console.Error.WriteLine("Unknown option: " + args[i]); return 2; }
         }
         string theme = themeIndex >= 0 ? args[themeIndex + 1] : "dark";
-        string accent = accentIndex >= 0 ? args[accentIndex + 1] : "orange";
+        string? accent = accentIndex >= 0 ? args[accentIndex + 1] : null;   // orange, or red in Bruised
         string extension = Path.GetExtension(args[2]);
         if (!extension.Equals(".html", StringComparison.OrdinalIgnoreCase) && !extension.Equals(".txt", StringComparison.OrdinalIgnoreCase))
         { Console.Error.WriteLine("Output must use .html or .txt."); return 2; }
