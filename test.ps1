@@ -54,7 +54,8 @@ try {
         if ($localeFile.Name -eq 'en-US.xaml') { continue }
         $localized = Read-StringMap $localeFile.FullName
         $missing = @($englishStrings.Keys | Where-Object { -not $localized.ContainsKey($_) })
-        $extra   = @($localized.Keys | Where-Object { -not $englishStrings.ContainsKey($_) })
+        # A language whose word is too long for a key of the F1 keyboard map has a shorter one in <name>_Key.
+        $extra   = @($localized.Keys | Where-Object { -not $englishStrings.ContainsKey($_) -and -not ($_ -cmatch '_Key$' -and $englishStrings.ContainsKey(($_ -creplace '_Key$'))) })
         $empty   = @($localized.Keys | Where-Object { [string]::IsNullOrWhiteSpace($localized[$_]) })
         $placeholderMismatch = @()
         foreach ($key in $englishStrings.Keys) {
