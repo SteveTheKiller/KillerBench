@@ -31,6 +31,9 @@
   <ItemGroup>
     <Compile Include="..\..\Services\InstallationOwnership.cs" Link="InstallationOwnership.cs" />
     <Compile Include="..\..\Services\InstallPayloadOwnership.cs" Link="InstallPayloadOwnership.cs" />
+    <!-- The icon and the name as the app's own title bar has them (SetupMark.cs). -->
+    <Compile Include="..\..\Controls\AppMark.cs" Link="AppMark.cs" />
+    <Compile Include="..\..\Resources\WordmarkArt.cs" Link="WordmarkArt.cs" />
     <Reference Include="System.IO.Compression" />
     <Reference Include="System.Xml" />
     <EmbeddedResource Include="Strings.xml" LogicalName="KillerLauncher.Strings.xml" />

@@ -15,6 +15,7 @@ namespace KillerLauncher
         private LauncherDialog(string message)
         {
             InitializeComponent();
+            SetupMark.Apply(this);
             FlowDirection = LauncherStrings.Direction(System.Globalization.CultureInfo.CurrentUICulture);
             VersionLabel.Text = System.Diagnostics.FileVersionInfo.GetVersionInfo(System.Reflection.Assembly.GetExecutingAssembly().Location).ProductVersion?.Split('+')[0] ?? "";
             TaskbarIdentity.Track(this);

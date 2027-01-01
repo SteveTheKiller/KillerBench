@@ -22,6 +22,7 @@ namespace KillerLauncher
         private InstallerWizard()
         {
             InitializeComponent();
+            SetupMark.Apply(this);
             // Setup turns around with its language; the install folder and version stay left to right (XAML).
             FlowDirection = LauncherStrings.Direction(System.Globalization.CultureInfo.CurrentUICulture);
             new KillerFamily.Accessibility.OverlayFocus(this).Track(NoticeOverlay);
