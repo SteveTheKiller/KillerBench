@@ -111,6 +111,7 @@
   <sys:String x:Key="Str_Theme_Delirium">เพ้อคลั่ง</sys:String>
   <sys:String x:Key="Str_Theme_Mourning">ไว้ทุกข์</sys:String>
   <sys:String x:Key="Str_Theme_TrashPolka">Trash Polka</sys:String>
+  <sys:String x:Key="Str_Theme_Exposure">การเปิดรับแสง</sys:String>
   <sys:String x:Key="Str_Theme_FilmGrain">เกรนฟิล์ม</sys:String>
   <sys:String x:Key="Str_Theme_KillerIcons">ไอคอน Killer</sys:String>
   <sys:String x:Key="Str_Theme_KillerIconsWindows">แสดงไอคอน Killer สำหรับ​ไฟล์​และ​โฟลเดอร์ ปิด​เพื่อ​ใช้​ไอคอน​ของ Windows เอง</sys:String>

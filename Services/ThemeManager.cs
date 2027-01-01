@@ -14,7 +14,7 @@ namespace KillerBench.Services
     public enum Theme
     {
         Dark, Light, Black, SE98, Blood, Greed, Cyanotic, Ectoplasm, Decay,
-        Mourning, Sepulchre, Delirium, Malaise, TrashPolka
+        Mourning, Sepulchre, Delirium, Malaise, TrashPolka, Exposure
     }
     public enum Accent { Green, Red, Blue, Purple, Orange, Teal, Yellow, Magenta }
 
@@ -347,9 +347,9 @@ namespace KillerBench.Services
             }
 
 
-            // Trash Polka draws its motif behind the window and its chrome panes (Controls/ThemeMotif.cs); every other
+            // Trash Polka and Exposure draw a motif behind the window and its chrome panes (Controls/ThemeMotif.cs); every other
             // theme keeps plain backgrounds. Set before the app's tokens so an app can turn it off.
-            combined["ThemeMotif"] = theme == Theme.TrashPolka;
+            combined["ThemeMotif"] = theme is Theme.TrashPolka or Theme.Exposure;
 
             // The app's own values go in before the family contract, so they win over its defaults.
             AppTokens?.Invoke(combined, theme, accent);
