@@ -25,6 +25,7 @@ using System.Diagnostics;
     ("exposure", ExposureThemeChecks.RunAsync),
     ("bruised", BruisedThemeChecks.RunAsync),
     ("classic-side", ClassicSideChecks.RunAsync),
+    ("leaning-tabs", LeaningTabsChecks.RunAsync),
     ("site-picture", SitePicture.RunAsync),
     ("update", UpdateChecks.RunAsync),
     ("menu-entry", MenuEntryChecks.RunAsync),

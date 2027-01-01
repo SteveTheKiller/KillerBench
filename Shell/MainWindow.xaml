@@ -203,7 +203,7 @@
                     </Border>
                   </Grid>
                 </icons:TabSurfaceBorder>
-                <DockPanel Margin="{DynamicResource CheckTabRoom}" VerticalAlignment="Center">
+                <DockPanel x:Name="TabContent" Margin="{DynamicResource CheckTabRoom}" VerticalAlignment="Center">
                   <Button x:Name="CheckTabClose" DockPanel.Dock="Right" Style="{StaticResource CheckTabCloseButton}" Click="OnCheckTabClose"
                           ToolTip="{Binding CloseHint}" AutomationProperties.Name="{Binding CloseName}"/>
                   <!-- The area's Killer icon. What is inside shows in 98SE only. -->

@@ -19,7 +19,7 @@ public partial class MainWindow
 
     private double searchWidth = 210;   // what the box's hint needs, from ReflowCaption
     private bool tabsInTitle = true;
-    private (object? Open, int At, int Count, double Row, double Tab) tabsShown;
+    private (object? Open, int At, int Count, double Row, double Tab, double Page) tabsShown;
 
     private static bool Classic => ThemeManager.Current == Services.Theme.SE98;
 
@@ -30,6 +30,8 @@ public partial class MainWindow
         TitleSearchBox.GotKeyboardFocus += (_, _) => FitTitleTabs();
         TitleSearchBox.LostKeyboardFocus += (_, _) => FitTitleTabs();
         CheckTabs.MouseLeave += (_, _) => FitTitleTabs();
+        // A scrolled row knows where it is only after the layout pass, and the tabs lean by where they are.
+        CheckTabs.AddHandler(ScrollViewer.ScrollChangedEvent, new ScrollChangedEventHandler((_, _) => FitTitleTabs()));
         CheckTabs.Tag = PageEdge;
         // 98SE's text boxes are at least 22 high, more than its title bar's buttons.
         TitleSearchHost.Resources["CompactInputMinHeight"] = 0.0;
@@ -215,9 +217,11 @@ public partial class MainWindow
         if (!Near(CheckTabs.Width, row)) CheckTabs.Width = row;
         if (Resources["CheckTabWidth"] is not double was || !Near(was, width)) Resources["CheckTabWidth"] = width;
         // A tab with a long name has a width of its own, and so does one that gave it some of its own.
+        var (leans, page) = several ? LeaningTabs(title && !Classic && !contrast, widths, pixels) : ([], double.NaN);
         for (int index = 0; several && index < count; index++)
         {
             if (CheckTabs.ItemContainerGenerator.ContainerFromIndex(index) is not ListBoxItem named) continue;
+            if (Lean(named, index < leans.Length ? leans[index] : null, Whole(widths[index], pixels), room, pixels)) continue;
             bool own = title && !Near(widths[index], width);
             if (!own) { if (named.ReadLocalValue(WidthProperty) != DependencyProperty.UnsetValue) named.ClearValue(WidthProperty); }
             else if (!Near(named.Width, widths[index])) named.Width = widths[index];
@@ -226,9 +230,10 @@ public partial class MainWindow
         if (CheckTabMore.Visibility != menu) CheckTabMore.Visibility = menu;
 
         // Whoever scrolls the row leaves it there. When the row, its tabs or the open one change, the open one comes back whole.
-        // The tab's width is the one it was laid out with: another display scaling rounds it differently, and nine tabs make that five pixels.
-        double laid = title && CheckTabs.ItemContainerGenerator.ContainerFromIndex(CheckTabs.SelectedIndex) is ListBoxItem opened ? Math.Round(opened.ActualWidth, 1) : 0;
-        (object? Open, int At, int Count, double Row, double Tab) shown = (CheckTabs.SelectedItem, CheckTabs.SelectedIndex, count, Math.Round(CheckTabs.ActualWidth), laid);
+        // The tab's width is the one it is laid out with: another display scaling rounds it differently, and nine tabs make that five pixels. It is the width of
+        // its slot, which stays the same while it leans.
+        double laid = title && several && CheckTabs.SelectedIndex is >= 0 and var opened && opened < count ? Math.Round(Whole(widths[opened], pixels), 1) : 0;
+        (object? Open, int At, int Count, double Row, double Tab, double Page) shown = (CheckTabs.SelectedItem, CheckTabs.SelectedIndex, count, Math.Round(CheckTabs.ActualWidth), laid, Math.Round(page));
         if (shown == tabsShown || CheckTabs.ActualWidth <= 0) return;
         tabsShown = shown;
         Dispatcher.BeginInvoke(new Action(ShowOpenTab), System.Windows.Threading.DispatcherPriority.Loaded);
@@ -236,17 +241,85 @@ public partial class MainWindow
         static bool Near(double a, double b) => double.IsNaN(a) ? double.IsNaN(b) : Math.Abs(a - b) < 0.01;
     }
 
-    // What each tab needs to show its whole name, up to the widest a tab gets for its name.
+    // A tab that would stand over the sidebar leans, so that its foot is on the page (KillerUI TitleTabs.LeanInPlace). It goes by where the tab is right now,
+    // so this is asked again on every step of the scrolling. Everything is in the row's own units, and page is where the page begins. The sidebar with
+    // icons only ends before the row does, and what has scrolled out there is cut off anyway.
+    private (KillerFamily.Windowing.LeaningTab?[] Tabs, double Page) LeaningTabs(bool can, double[] widths, double pixels)
+    {
+        if (!can || sidebarCompact || !PageEdge.IsVisible || !CheckTabs.IsVisible || Resources["CheckTabRowEnds"] is not Thickness ends
+            || CheckTabs.Template?.FindName("CheckTabScroll", CheckTabs) is not ScrollViewer row) return ([], double.NaN);
+        Point? edge = PageEdge.TranslatePoint(new Point(0, 0), CheckTabs);
+        if (edge is not { } at) return ([], double.NaN);
+        return (Fit.LeanInPlace(ends.Left - row.HorizontalOffset, [.. widths.Select(width => Whole(width, pixels))], at.X, double.PositiveInfinity, CheckTabs.SelectedIndex), at.X);
+    }
+
+    // As wide as the tab is laid out.
+    private static double Whole(double width, double pixels) => Math.Round(width * pixels) / pixels;
+
+    // Leans a tab or stands it upright again, and says whether it leans. What it is narrower than its slot goes in front of it, so the row stays as
+    // long as it was and the tabs after it stay where they are.
+    private static bool Lean(ListBoxItem tab, KillerFamily.Windowing.LeaningTab? lean, double slot, Thickness room, double pixels)
+    {
+        var was = Controls.CutTab.GetLean(tab);
+        // All of it is hidden inside its slot, because on Linux a hidden tab has no slot.
+        var spot = tab.Template?.FindName("TabSpot", tab) as FrameworkElement;
+        if (lean is null && was is null && spot?.Visibility != Visibility.Hidden && spot?.Visibility != Visibility.Collapsed) return false;
+        var content = tab.Template?.FindName("TabContent", tab) as FrameworkElement;
+        if (lean is null)
+        {
+            Controls.CutTab.SetLean(tab, null);
+            tab.ClearValue(WidthProperty);
+            tab.ClearValue(MarginProperty);
+            spot?.ClearValue(VisibilityProperty);
+            content?.ClearValue(MarginProperty);
+            content?.ClearValue(OpacityProperty);
+            content?.ClearValue(IsHitTestVisibleProperty);
+            return false;
+        }
+        bool gone = lean.Width <= 0;
+        // It begins on a whole pixel, or the layout would round it and its slot would change as it scrolls. Its edges stay where they are.
+        double ahead = gone ? 0 : Whole(slot - lean.Width, pixels), wide = slot - ahead;
+        if (!gone) (lean.Left, lean.Width) = (lean.Left + lean.Width - wide, wide);
+        // A tab that is all the way over the sidebar is hidden and keeps the shape it had. Without a foot its corners are no numbers, and it would never be
+        // drawn right again.
+        if (!gone && (was is null || was.Open != lean.Open || Apart(was.Width, lean.Width) || Apart(was.Left, lean.Left) || Apart(was.Start[0].X, lean.Start[0].X) || Apart(was.Start[^1].X, lean.Start[^1].X)))
+            Controls.CutTab.SetLean(tab, lean);
+        if (Apart(tab.Width, wide)) tab.Width = wide;
+        if (Apart(tab.Margin.Left, ahead)) tab.Margin = new Thickness(ahead, 0, 0, 0);
+        if (spot is not null && spot.Visibility == Visibility.Visible == gone) spot.Visibility = gone ? Visibility.Hidden : Visibility.Visible;
+        if (content is null) return true;
+        // The icon is as far from the slanted edge as from an upright one. Before icon and X get into each other, both are gone.
+        double before = gone ? room.Left : lean.NameFrom - lean.Left - (lean.Open ? Fit.LeanStroke : Fit.LeanClear) + room.Left;
+        double has = wide - before - room.Right, shows = Math.Clamp((has - (tab.DataContext is CheckTab { IsArea: true } ? IconAlone : IconAndX)) / 20, 0, 1);
+        if (Apart(content.Margin.Left, before) || content.Margin.Top != room.Top || content.Margin.Bottom != room.Bottom) content.Margin = new Thickness(before, room.Top, room.Right, room.Bottom);
+        if (Apart(content.Opacity, shows)) content.Opacity = shows;
+        if (content.IsHitTestVisible != shows > 0) content.IsHitTestVisible = shows > 0;
+        return true;
+
+        static bool Apart(double a, double b) => !(Math.Abs(a - b) < 0.001);
+    }
+
+    // The area's own tab has no X.
+    private const double IconAlone = 24, IconAndX = 46;
+
+    // What each tab needs to show its whole name, up to the widest a tab gets for its name. A tab that leans has less room for it and needs the same.
     private double[] NameWidths()
     {
         var needs = new double[checkTabs.Count];
+        var room = Resources["CheckTabRoom"] is Thickness has ? has : default;
         for (int index = 0; index < needs.Length; index++)
-            needs[index] = CheckTabs.ItemContainerGenerator.ContainerFromIndex(index) is ListBoxItem tab && tab.Template?.FindName("TabTitleClip", tab) is Border clip
-                && tab.Template.FindName("TabTitle", tab) is TextBlock name && clip.ActualWidth > 0
-                ? Math.Clamp(tab.ActualWidth - clip.ActualWidth + name.ActualWidth, Fit.Narrowest, Fit.Named)
-                : Fit.Widest;   // not laid out yet
+        {
+            needs[index] = Fit.Widest;   // not laid out yet
+            if (CheckTabs.ItemContainerGenerator.ContainerFromIndex(index) is not ListBoxItem { Template: { } parts } tab || parts.FindName("TabTitleClip", tab) is not Border clip
+                || parts.FindName("TabTitle", tab) is not TextBlock name || parts.FindName("TabContent", tab) is not FrameworkElement content) continue;
+            // Everything in the tab but its name. Once the name has no room at all, it is what it was before.
+            if (clip.ActualWidth > 0) besideName.AddOrUpdate(checkTabs[index], content.ActualWidth - clip.ActualWidth + room.Left + room.Right);
+            if (besideName.TryGetValue(checkTabs[index], out object? beside)) needs[index] = Math.Clamp((double)beside + name.ActualWidth, Fit.Narrowest, Fit.Named);
+        }
         return needs;
     }
+
+    private readonly System.Runtime.CompilerServices.ConditionalWeakTable<CheckTab, object> besideName = [];
 
     /// <summary>Scrolls the row to the open tab and as far beyond it as its shadow or its edges reach, and sets what depends on a tab's neighbors.</summary>
     private void ShowOpenTab()
@@ -263,7 +336,8 @@ public partial class MainWindow
             || CheckTabs.ItemContainerGenerator.ContainerFromItem(open) is not FrameworkElement shown) return;
         Point? place = shown.TranslatePoint(new Point(0, 0), row);
         if (place is not { } at) return;
-        double ends = TabEnds / 2, left = at.X - ends, right = at.X + shown.ActualWidth + ends - row.ViewportWidth;
+        // Its slot counts, also while it leans, and the sidebar covers the start of the row.
+        double ends = TabEnds / 2, left = at.X - shown.Margin.Left - Math.Max(ends, double.IsNaN(tabsShown.Page) ? 0 : tabsShown.Page), right = at.X + shown.ActualWidth + ends - row.ViewportWidth;
         if (left < -0.5) row.ScrollToHorizontalOffset(Math.Max(0, row.HorizontalOffset + left));
         else if (right > 0.5) row.ScrollToHorizontalOffset(Math.Min(row.ScrollableWidth, row.HorizontalOffset + right));
     }
