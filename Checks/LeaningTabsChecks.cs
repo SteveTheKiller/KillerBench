@@ -134,10 +134,15 @@ internal static class LeaningTabsChecks
             Expect(Shows(tab) && Math.Abs(foot - edge) <= line, $"{one} has its foot on the page's edge. It is at {foot:0.0}, the edge at {edge:0.0}.");
             Expect(top <= foot + 0.01, one + " leans out over the sidebar.");
             if (!double.IsNaN(next)) Expect(Math.Abs(left + tab.ActualWidth - next) <= line, $"{one} ends where the next one begins. It ends at {left + tab.ActualWidth:0.0}, and that is at {next:0.0}.");
-            // Its icon and name are clear of the slanted edge, or not to be seen.
-            var content = (FrameworkElement)tab.Template.FindName("TabContent", tab);
-            Expect(content.Opacity == 0 || content.TranslatePoint(new Point(0, 0), Tabs(window)).X >= edge, $"{one} has its icon over the page.");
-            Expect(content.IsHitTestVisible == content.Opacity > 0, one + " takes a click on its X only while it shows.");
+            // The icon shows for as long as all of it fits, clear of the slanted edge. The name and the X go before it.
+            FrameworkElement icon = (FrameworkElement)tab.Template.FindName("TabPicture", tab), close = (FrameworkElement)tab.Template.FindName("CheckTabClose", tab);
+            double right = left + tab.ActualWidth, at = icon.TranslatePoint(new Point(0, 0), Tabs(window)).X, x = close.TranslatePoint(new Point(0, 0), Tabs(window)).X;
+            Expect(icon.Opacity == 0 || Math.Abs(icon.ActualWidth - 20) < 0.01 && at >= edge, $"{one} has its whole icon over the page. It is {icon.ActualWidth:0.0} wide and starts at {at:0.0}.");
+            if (at + 20 <= right - 6) Expect(icon.Opacity == 1, $"{one} shows its icon while it fits. It ends at {at + 20:0.0}, the tab at {right:0.0}, and its opacity is {icon.Opacity:0.00}.");
+            if (at + 20 > right) Expect(icon.Opacity == 0, one + " shows no icon that sticks out of it.");
+            if (close.IsVisible) Expect(close.Opacity == 0 || x >= at + 20 && x + close.ActualWidth <= right, one + " shows its X only beside the icon and inside the tab.");
+            if (close.IsVisible) Expect(close.IsHitTestVisible == close.Opacity > 0, one + " takes a click on its X only while it shows.");
+            if (when.Contains("half a tab") && tab.IsSelected) Expect(icon.Opacity == 1 && close.Opacity == 0, one + " still has its icon, and its X is gone.");
         }
         if (leaning is { } count) Same(when + ": the tabs that lean", count.ToString(), found.ToString());
     }

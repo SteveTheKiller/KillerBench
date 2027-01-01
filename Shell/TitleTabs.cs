@@ -221,7 +221,8 @@ public partial class MainWindow
         for (int index = 0; several && index < count; index++)
         {
             if (CheckTabs.ItemContainerGenerator.ContainerFromIndex(index) is not ListBoxItem named) continue;
-            if (Lean(named, index < leans.Length ? leans[index] : null, Whole(widths[index], pixels), room, pixels)) continue;
+            double noName = besideName.TryGetValue(checkTabs[index], out object? others) ? (double)others - room.Left - room.Right : TabIcon;
+            if (Lean(named, index < leans.Length ? leans[index] : null, Whole(widths[index], pixels), noName, room, pixels)) continue;
             bool own = title && !Near(widths[index], width);
             if (!own) { if (named.ReadLocalValue(WidthProperty) != DependencyProperty.UnsetValue) named.ClearValue(WidthProperty); }
             else if (!Near(named.Width, widths[index])) named.Width = widths[index];
@@ -258,7 +259,7 @@ public partial class MainWindow
 
     // Leans a tab or stands it upright again, and says whether it leans. What it is narrower than its slot goes in front of it, so the row stays as
     // long as it was and the tabs after it stay where they are.
-    private static bool Lean(ListBoxItem tab, KillerFamily.Windowing.LeaningTab? lean, double slot, Thickness room, double pixels)
+    private static bool Lean(ListBoxItem tab, KillerFamily.Windowing.LeaningTab? lean, double slot, double noName, Thickness room, double pixels)
     {
         var was = Controls.CutTab.GetLean(tab);
         // All of it is hidden inside its slot, because on Linux a hidden tab has no slot.
@@ -272,8 +273,10 @@ public partial class MainWindow
             tab.ClearValue(MarginProperty);
             spot?.ClearValue(VisibilityProperty);
             content?.ClearValue(MarginProperty);
-            content?.ClearValue(OpacityProperty);
-            content?.ClearValue(IsHitTestVisibleProperty);
+            (tab.Template?.FindName("TabPicture", tab) as FrameworkElement)?.ClearValue(OpacityProperty);
+            var close = tab.Template?.FindName("CheckTabClose", tab) as FrameworkElement;
+            close?.ClearValue(OpacityProperty);
+            close?.ClearValue(IsHitTestVisibleProperty);
             return false;
         }
         bool gone = lean.Width <= 0;
@@ -288,19 +291,27 @@ public partial class MainWindow
         if (Apart(tab.Margin.Left, ahead)) tab.Margin = new Thickness(ahead, 0, 0, 0);
         if (spot is not null && spot.Visibility == Visibility.Visible == gone) spot.Visibility = gone ? Visibility.Hidden : Visibility.Visible;
         if (content is null) return true;
-        // The icon is as far from the slanted edge as from an upright one. Before icon and X get into each other, both are gone.
+        // The icon is as far from the slanted edge as from an upright one, and stays for as long as all of it fits. The name gives way first and then the X,
+        // which is gone once the name has no room left. From there on it keeps its place beside the icon, unseen, so the icon isn't squeezed.
         double before = gone ? room.Left : lean.NameFrom - lean.Left - (lean.Open ? Fit.LeanStroke : Fit.LeanClear) + room.Left;
-        double has = wide - before - room.Right, shows = Math.Clamp((has - (tab.DataContext is CheckTab { IsArea: true } ? IconAlone : IconAndX)) / 20, 0, 1);
-        if (Apart(content.Margin.Left, before) || content.Margin.Top != room.Top || content.Margin.Bottom != room.Bottom) content.Margin = new Thickness(before, room.Top, room.Right, room.Bottom);
-        if (Apart(content.Opacity, shows)) content.Opacity = shows;
-        if (content.IsHitTestVisible != shows > 0) content.IsHitTestVisible = shows > 0;
+        double has = wide - before - room.Right, after = wide - before - Math.Max(has, noName);
+        if (Apart(content.Margin.Left, before) || Apart(content.Margin.Right, after) || content.Margin.Top != room.Top || content.Margin.Bottom != room.Bottom) content.Margin = new Thickness(before, room.Top, after, room.Bottom);
+        // The last of the icon goes while it crosses the space that an upright tab has at its end.
+        Show("TabPicture", Math.Clamp((has + room.Right - TabIcon) / room.Right, 0, 1));
+        Show("CheckTabClose", Math.Clamp((has - noName) / 20, 0, 1));
         return true;
 
+        void Show(string name, double much)
+        {
+            if (tab.Template?.FindName(name, tab) is not FrameworkElement part) return;
+            if (Apart(part.Opacity, much)) part.Opacity = much;
+            // The icon never takes a click.
+            if (name == "CheckTabClose" && part.IsHitTestVisible != much > 0) part.IsHitTestVisible = much > 0;
+        }
         static bool Apart(double a, double b) => !(Math.Abs(a - b) < 0.001);
     }
 
-    // The area's own tab has no X.
-    private const double IconAlone = 24, IconAndX = 46;
+    private const double TabIcon = 20;
 
     // What each tab needs to show its whole name, up to the widest a tab gets for its name. A tab that leans has less room for it and needs the same.
     private double[] NameWidths()
