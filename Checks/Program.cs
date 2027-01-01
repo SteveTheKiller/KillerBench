@@ -53,6 +53,19 @@ internal static class Program
             ActivityExportChecks.Run();
             return 0;
         }
+        if (args is ["--only", "unfinished-requests"])
+        {
+            string folder = Path.Combine(Path.GetTempPath(), "KillerBench-unfinished-" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(folder);
+            try
+            {
+                FreshStartChecks.Run();
+                foreach (var check in new Func<string, Task>[] { VolumeOptimizationChecks.RunAsync, SystemRestoreCreationChecks.RunAsync, BitLockerEncryptionChecks.RunAsync, BitLockerProtectionResumeChecks.RunAsync, DefenderScanExecutionChecks.RunAsync })
+                    check(folder).GetAwaiter().GetResult();
+            }
+            finally { Directory.Delete(folder, true); }
+            return 0;
+        }
         if (args is ["--only", "computer-rename" or "restore-point-creation"])
         {
             string recordScratch = Path.Combine(Path.GetTempPath(), "KillerBench-record-checks-" + Guid.NewGuid().ToString("N"));

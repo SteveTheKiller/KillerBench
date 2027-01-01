@@ -29,6 +29,8 @@ public interface IBitLockerEncryptionHost
     Task<RecoveryBackupReceipt> BackupAsync(BitLockerOptions options, Guid protector,
         IProgress<string>? progress, CancellationToken token);
     Task<ToolResult> StartAsync(BitLockerOptions options, IProgress<string>? progress, CancellationToken token);
+    /// <summary>The latest start of Windows. Without it an unfinished request stays guarded.</summary>
+    Task<BootStamp?> ReadStartAsync(CancellationToken token) => Task.FromResult<BootStamp?>(null);
 }
 
 public static class BitLockerEncryptionExecution
@@ -42,7 +44,7 @@ public static class BitLockerEncryptionExecution
     private sealed record PendingRecord(int Schema, string Machine, DateTimeOffset StartedUtc,
         string Volume, BitLockerEncryption Encryption, bool UsedSpaceOnly,
         Guid RecoveryProtector, BitLockerEncryptionState Before,
-        RecoveryBackupReceipt Backup, ToolResult? Command);
+        RecoveryBackupReceipt Backup, ToolResult? Command, BootStamp? Start = null);
 
     public static Task<BitLockerEncryptionResult> PreviewAsync(BitLockerOptions options,
         Guid recoveryProtector, CancellationToken token = default)
@@ -138,7 +140,8 @@ public static class BitLockerEncryptionExecution
                 "Volume or protector evidence changed after recovery backup. Encryption was not started.", before, backup, After: prepared);
 
         var pending = new PendingRecord(1, Environment.MachineName, DateTimeOffset.UtcNow,
-            volume, options.Encryption, options.UsedSpaceOnly, recoveryProtector, prepared, backup, null);
+            volume, options.Encryption, options.UsedSpaceOnly, recoveryProtector, prepared, backup, null,
+            await FreshStart.ReadAsync(host.ReadStartAsync, token).ConfigureAwait(false));
         await JournalPersistence.WriteAsync(pendingPath,
             JsonSerializer.Serialize(pending, Capture.JsonOptions), token: token).ConfigureAwait(false);
         string journalPath = Path.Combine(root, "bitlocker-encryption-" + Guid.NewGuid().ToString("N") + ".json");
@@ -195,6 +198,8 @@ public static class BitLockerEncryptionExecution
         return result;
     }
 
+    private static readonly ToolResult NoAnswer = new(-1, "", "The end of the request was not recorded.", false);
+
     public static async Task<BitLockerEncryptionResult> ReconcileAsync(string journalFolder,
         IBitLockerEncryptionHost host, IProgress<string>? progress = null, CancellationToken token = default)
     {
@@ -215,14 +220,21 @@ public static class BitLockerEncryptionExecution
                 "The interrupted encryption record could not be verified for this computer. It was retained and the command was not repeated.",
                 JournalPath: pendingPath);
         }
-        if (pending.Command is null)
-            return new(pending.Volume, BitLockerEncryptionOutcome.Uncertain,
-                "The pending record does not prove that Windows returned from the encryption request. It was not repeated.",
-                pending.Before, pending.Backup, JournalPath: pendingPath);
         string journalPath = Path.Combine(root, "bitlocker-encryption-recovered-" + Guid.NewGuid().ToString("N") + ".json");
         BitLockerOptions pendingOptions = PendingOptions(pending);
         var result = await VerifyAsync(pendingOptions, pending.RecoveryProtector, pending.Before,
-            pending.Backup, pending.Command, journalPath, host, progress, token).ConfigureAwait(false);
+            pending.Backup, pending.Command ?? NoAnswer, journalPath, host, progress, token).ConfigureAwait(false);
+        // Nobody saw the end of this request. The drive itself can show that it worked, and only a new start of Windows shows that it didn't.
+        if (pending.Command is null && result.Outcome != BitLockerEncryptionOutcome.Started)
+        {
+            if (result.Outcome != BitLockerEncryptionOutcome.NotApplied ||
+                !await FreshStart.SinceAsync(pending.Start, pending.StartedUtc, host.ReadStartAsync, token).ConfigureAwait(false))
+                return new(pending.Volume, BitLockerEncryptionOutcome.Uncertain,
+                    "The pending record does not prove that Windows returned from the encryption request. It was not repeated. Restart Windows and check again to close the record.",
+                    pending.Before, pending.Backup, After: result.After, JournalPath: pendingPath);
+            result = result with { Detail = "Windows has started again since the request, and the selected volume is still fully decrypted. The record was closed without repeating the request, so encryption can be requested again." };
+        }
+        if (pending.Command is null) result = result with { Command = null };
         await JournalPersistence.WriteAsync(journalPath,
             JsonSerializer.Serialize(result, Capture.JsonOptions), token: CancellationToken.None).ConfigureAwait(false);
         if (result.Outcome is BitLockerEncryptionOutcome.Started or BitLockerEncryptionOutcome.NotApplied or BitLockerEncryptionOutcome.Failed)
@@ -395,6 +407,7 @@ public static class BitLockerEncryptionExecution
 
 public sealed class WindowsBitLockerEncryptionHost : IBitLockerEncryptionHost
 {
+    public Task<BootStamp?> ReadStartAsync(CancellationToken token) => RepairRecoveryStore.ReadCurrentBootAsync(token);
     public bool IsAdministrator => WindowsState.IsAdministrator();
 
     public Task<RestartSnapshot> ReadRestartAsync(CancellationToken token)

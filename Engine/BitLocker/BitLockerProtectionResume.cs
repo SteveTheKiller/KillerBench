@@ -26,6 +26,8 @@ public interface IBitLockerProtectionResumeHost
     Task<RestartSnapshot> ReadRestartAsync(CancellationToken token);
     Task<BitLockerProtectionState> InspectAsync(string volume, CancellationToken token);
     Task<ToolResult> ResumeAsync(string volume, IProgress<string>? progress, CancellationToken token);
+    /// <summary>The latest start of Windows. Without it an unfinished request stays guarded.</summary>
+    Task<BootStamp?> ReadStartAsync(CancellationToken token) => Task.FromResult<BootStamp?>(null);
 }
 
 public static class BitLockerProtectionResume
@@ -36,7 +38,7 @@ public static class BitLockerProtectionResume
         RespectRequiredConstructorParameters = true
     };
     private sealed record PendingRecord(int Schema, string Machine, DateTimeOffset StartedUtc, string Volume,
-        BitLockerProtectionState Before, ToolResult? Command);
+        BitLockerProtectionState Before, ToolResult? Command, BootStamp? Start = null);
 
     public static string NormalizeVolume(string volume)
     {
@@ -145,7 +147,8 @@ public static class BitLockerProtectionResume
                 "The selected volume identity or protector set changed before resume. Protection was not resumed.", before, After: fresh);
         before = fresh;
 
-        var pending = new PendingRecord(1, Environment.MachineName, DateTimeOffset.UtcNow, volume, before, null);
+        var pending = new PendingRecord(1, Environment.MachineName, DateTimeOffset.UtcNow, volume, before, null,
+            await FreshStart.ReadAsync(host.ReadStartAsync, token).ConfigureAwait(false));
         await JournalPersistence.WriteAsync(pendingPath,
             JsonSerializer.Serialize(pending, Capture.JsonOptions), token: token).ConfigureAwait(false);
         string journalPath = Path.Combine(root, "bitlocker-resume-" + Guid.NewGuid().ToString("N") + ".json");
@@ -213,6 +216,8 @@ public static class BitLockerProtectionResume
         return result;
     }
 
+    private static readonly ToolResult NoAnswer = new(-1, "", "The end of the request was not recorded.", false);
+
     public static async Task<BitLockerProtectionResumeResult> ReconcileAsync(string journalFolder,
         IBitLockerProtectionResumeHost host, IProgress<string>? progress = null, CancellationToken token = default)
     {
@@ -236,13 +241,20 @@ public static class BitLockerProtectionResume
                 "The interrupted BitLocker resume record could not be verified for this computer. It was retained and the command was not repeated.",
                 JournalPath: pendingPath);
         }
-        if (pending.Command is null)
-            return new(pending.Volume, BitLockerProtectionResumeOutcome.Uncertain,
-                "The pending record does not prove that Windows returned from the request. It was not repeated.",
-                pending.Before, pending.Command, JournalPath: pendingPath);
         string journalPath = Path.Combine(root, "bitlocker-resume-recovered-" + Guid.NewGuid().ToString("N") + ".json");
-        var result = await VerifyAsync(pending.Volume, pending.Before, pending.Command, journalPath,
+        var result = await VerifyAsync(pending.Volume, pending.Before, pending.Command ?? NoAnswer, journalPath,
             host, progress, token).ConfigureAwait(false);
+        // Nobody saw the end of this request. The drive itself can show that it worked, and only a new start of Windows shows that it didn't.
+        if (pending.Command is null && result.Outcome != BitLockerProtectionResumeOutcome.Verified)
+        {
+            if (result.Outcome != BitLockerProtectionResumeOutcome.Failed ||
+                !await FreshStart.SinceAsync(pending.Start, pending.StartedUtc, host.ReadStartAsync, token).ConfigureAwait(false))
+                return new(pending.Volume, BitLockerProtectionResumeOutcome.Uncertain,
+                    "The pending record does not prove that Windows returned from the request. It was not repeated. Restart Windows and check again to close the record.",
+                    pending.Before, After: result.After, JournalPath: pendingPath);
+            result = result with { Detail = "Windows has started again since the request, and protection is still off. The record was closed without repeating the request, so protection can be resumed again." };
+        }
+        if (pending.Command is null) result = result with { Command = null };
         await JournalPersistence.WriteAsync(journalPath,
             JsonSerializer.Serialize(result, Capture.JsonOptions), token: CancellationToken.None).ConfigureAwait(false);
         if (result.Outcome is BitLockerProtectionResumeOutcome.Verified or BitLockerProtectionResumeOutcome.NotApplied or BitLockerProtectionResumeOutcome.Failed)
@@ -361,6 +373,7 @@ public static class BitLockerProtectionResume
 
 public sealed class WindowsBitLockerProtectionResumeHost : IBitLockerProtectionResumeHost
 {
+    public Task<BootStamp?> ReadStartAsync(CancellationToken token) => RepairRecoveryStore.ReadCurrentBootAsync(token);
     public bool IsAdministrator => WindowsState.IsAdministrator();
 
     public Task<RestartSnapshot> ReadRestartAsync(CancellationToken token)

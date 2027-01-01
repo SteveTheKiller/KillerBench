@@ -30,13 +30,15 @@ public interface IVolumeOptimizationHost
     Task<VolumeOptimizationState> InspectAsync(string volume, CancellationToken token);
     Task<ToolResult> AnalyzeAsync(string volume, IProgress<string>? progress, CancellationToken token);
     Task<ToolResult> OptimizeAsync(string volume, VolumeOptimizationMode mode, IProgress<string>? progress, CancellationToken token);
+    /// <summary>The latest start of Windows. Without it an unfinished request stays guarded.</summary>
+    Task<BootStamp?> ReadStartAsync(CancellationToken token) => Task.FromResult<BootStamp?>(null);
 }
 
 public static class VolumeOptimization
 {
     private static readonly JsonSerializerOptions StrictJson = new(Capture.JsonOptions) { RespectRequiredConstructorParameters = true };
     private sealed record PendingRecord(int Schema, string Machine, DateTimeOffset StartedUtc, VolumeOptimizationRequest Request,
-        VolumeOptimizationState BeforeState, ToolResult BeforeAnalysis, ToolResult? Command);
+        VolumeOptimizationState BeforeState, ToolResult BeforeAnalysis, ToolResult? Command, BootStamp? Start = null);
 
     public static VolumeOptimizationRequest CreateRequest(string volume, VolumeOptimizationMode mode)
     {
@@ -133,7 +135,8 @@ public static class VolumeOptimization
             return new(request, VolumeOptimizationOutcome.Blocked,
                 "A complete successful pre-operation analysis is required. No optimization was started.", before, analysis);
 
-        var pending = new PendingRecord(1, Environment.MachineName, DateTimeOffset.UtcNow, request, before, analysis, null);
+        var pending = new PendingRecord(1, Environment.MachineName, DateTimeOffset.UtcNow, request, before, analysis, null,
+            await FreshStart.ReadAsync(host.ReadStartAsync, token).ConfigureAwait(false));
         await JournalPersistence.WriteAsync(pendingPath, JsonSerializer.Serialize(pending, Capture.JsonOptions), token: token).ConfigureAwait(false);
         string journalPath = Path.Combine(root, "volume-optimization-" + Guid.NewGuid().ToString("N") + ".json");
         ToolResult? command = null;
@@ -231,14 +234,30 @@ public static class VolumeOptimization
                 "The pending optimization record is unavailable or invalid: " + error.Message +
                 ". It was retained and no volume was inspected or changed.", JournalPath: pendingPath);
         }
-        if (pending.Command is null || !Complete(pending.Command))
-            return new(pending.Request, VolumeOptimizationOutcome.Uncertain,
-                "The pending record does not prove that Windows completed the optimization. It was not repeated.",
+        string journalPath = Path.Combine(root, "volume-optimization-recovered-" + Guid.NewGuid().ToString("N") + ".json");
+        VolumeOptimizationResult result;
+        if (pending.Command is { } command && Complete(command))
+            result = await VerifyAsync(pending.Request, pending.BeforeState, pending.BeforeAnalysis, command, journalPath, host, progress, token).ConfigureAwait(false);
+        // An error from the command itself means that it isn't running anymore.
+        else if (pending.Command is { ExitCode: not 0, TimedOut: false, Truncated: false })
+            result = new(pending.Request, VolumeOptimizationOutcome.Failed,
+                "Windows ended the optimization with an error. The record was closed without repeating it, so a new one can be started.",
+                pending.BeforeState, pending.BeforeAnalysis, pending.Command, JournalPath: journalPath);
+        else
+            result = new(pending.Request, VolumeOptimizationOutcome.Uncertain,
+                "The pending record does not prove that Windows completed the optimization. It was not repeated. Restart Windows and check again to close the record.",
                 pending.BeforeState, pending.BeforeAnalysis, pending.Command, JournalPath: pendingPath);
-        var result = await VerifyAsync(pending.Request, pending.BeforeState, pending.BeforeAnalysis, pending.Command,
-            Path.Combine(root, "volume-optimization-recovered-" + Guid.NewGuid().ToString("N") + ".json"), host, progress, token).ConfigureAwait(false);
+        bool closed = result.Outcome == VolumeOptimizationOutcome.Uncertain &&
+            await FreshStart.SinceAsync(pending.Start, pending.StartedUtc, host.ReadStartAsync, token).ConfigureAwait(false);
+        if (closed)
+            result = result with
+            {
+                Detail = "Windows has started again since the request, so the optimization isn't running anymore. Whether it finished isn't known. The record was closed without repeating it, so a new one can be started.",
+                JournalPath = journalPath
+            };
+        else if (result.JournalPath == pendingPath) return result;
         await JournalPersistence.WriteAsync(result.JournalPath!, JsonSerializer.Serialize(result, Capture.JsonOptions), token: CancellationToken.None).ConfigureAwait(false);
-        if (result.Outcome == VolumeOptimizationOutcome.Verified)
+        if (closed || result.Outcome is VolumeOptimizationOutcome.Verified or VolumeOptimizationOutcome.Failed)
             File.Move(pendingPath, result.JournalPath + ".prepared.json");
         return result;
     }
@@ -343,6 +362,7 @@ public static class VolumeOptimization
 
 public sealed class WindowsVolumeOptimizationHost : IVolumeOptimizationHost
 {
+    public Task<BootStamp?> ReadStartAsync(CancellationToken token) => RepairRecoveryStore.ReadCurrentBootAsync(token);
     public bool IsAdministrator => WindowsState.IsAdministrator();
 
     public async Task<VolumeOptimizationState> InspectAsync(string volume, CancellationToken token)

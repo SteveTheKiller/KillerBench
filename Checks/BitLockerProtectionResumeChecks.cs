@@ -144,6 +144,21 @@ internal static class BitLockerProtectionResumeChecks
             recoverHost.Resumes == resumesBeforeRecovery && !File.Exists(Path.Combine(recoverFolder, "bitlocker-resume.pending.json")),
             "Recovery verifies fresh state without repeating BitLocker resume");
 
+        foreach (bool resumed in new[] { true, false })
+        {
+            string stoppedFolder = Path.Combine(scratch, "bitlocker-resume-stopped-" + resumed), stoppedPending = Path.Combine(stoppedFolder, "bitlocker-resume.pending.json");
+            var stoppedHost = new Host { ResumeError = new OperationCanceledException("stopped"), States = new(), Start = new(100, DateTimeOffset.UtcNow.AddHours(-5)) };
+            await BitLockerProtectionResume.RunAsync("C:", true, stoppedFolder, stoppedHost);
+            var held = await BitLockerProtectionResume.ReconcileAsync(stoppedFolder, stoppedHost);
+            Require(held.Outcome == BitLockerProtectionResumeOutcome.Uncertain && File.Exists(stoppedPending),
+                "A stopped request stays guarded while Windows runs on and protection is off");
+            if (resumed) stoppedHost.States.Enqueue(State(protection: "On"));
+            else stoppedHost.Start = new(250, DateTimeOffset.UtcNow.AddMinutes(5));
+            var closed = await BitLockerProtectionResume.ReconcileAsync(stoppedFolder, stoppedHost);
+            Require(closed.Outcome == (resumed ? BitLockerProtectionResumeOutcome.Verified : BitLockerProtectionResumeOutcome.Failed) && stoppedHost.Resumes == 1 && !File.Exists(stoppedPending),
+                resumed ? "A stopped request is closed when protection is on" : "A stopped request is closed after a new start of Windows when protection is still off");
+        }
+
         string foreignFolder = Path.Combine(scratch, "bitlocker-resume-foreign");
         var foreignHost = new Host { States = new([State(), State(), State(), State(identity: "volume-b", protection: "On")]) };
         var foreignAttempt = await BitLockerProtectionResume.RunAsync("C:", true, foreignFolder, foreignHost);
@@ -202,7 +217,10 @@ internal static class BitLockerProtectionResumeChecks
         }
 
         public Task<ToolResult> ResumeAsync(string volume, IProgress<string>? progress, CancellationToken token)
-        { token.ThrowIfCancellationRequested(); Resumes++; progress?.Report("resume dispatched"); return Task.FromResult(Command); }
+        { token.ThrowIfCancellationRequested(); Resumes++; progress?.Report("resume dispatched"); return ResumeError is null ? Task.FromResult(Command) : Task.FromException<ToolResult>(ResumeError); }
+        public Exception? ResumeError { get; set; }
+        public KillerBench.Engine.Workflows.BootStamp? Start { get; set; }
+        public Task<KillerBench.Engine.Workflows.BootStamp?> ReadStartAsync(CancellationToken token) => Task.FromResult(Start);
     }
 
     private static void Require(bool condition, string message)

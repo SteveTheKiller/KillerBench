@@ -14,6 +14,17 @@ internal static class DefenderScanExecutionChecks
         Require(started.Outcome == DefenderScanOutcome.Started && eligible.Starts == 1 && File.Exists(started.PendingPath),
             "Explicit eligible scan dispatch records pending state before one substituted request.");
 
+        // Start-MpScan waits for the scan, so a longer one runs into the time limit. What Windows says then counts.
+        var late = new ToolResult(-1, "", "time limit", false) { TimedOut = true };
+        var slow = new Host(History(false, before), History(false, before), History(true, before)) { Dispatch = late };
+        var slowResult = await DefenderScanExecution.ExecuteAsync(Path.Combine(root, "slow"), DefenderScanType.Full, true, slow);
+        Require(slowResult.Outcome == DefenderScanOutcome.Started && slow.Starts == 1 && File.Exists(slowResult.PendingPath),
+            "A scan that is still running at the time limit is reported as started and keeps its record.");
+        var unseen = new Host(History(false, before), History(false, before)) { Dispatch = late };
+        var unseenResult = await DefenderScanExecution.ExecuteAsync(Path.Combine(root, "unseen"), DefenderScanType.Quick, true, unseen);
+        Require(unseenResult.Outcome == DefenderScanOutcome.Inconclusive && File.Exists(unseenResult.PendingPath),
+            "A time limit without a scan in progress stays inconclusive.");
+
         var denied = new Host(History(false, before), History(false, before)) { Administrator = false };
         var blocked = await DefenderScanExecution.ExecuteAsync(Path.Combine(root, "blocked"), DefenderScanType.Full, true, denied);
         Require(blocked.Outcome == DefenderScanOutcome.Blocked && denied.Starts == 0, "Missing administrator eligibility blocks before dispatch.");

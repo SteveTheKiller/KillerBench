@@ -73,6 +73,22 @@ internal static class BitLockerEncryptionChecks
             !File.Exists(Path.Combine(interruptedFolder, "bitlocker-encryption.pending.json")),
             "Recovery verifies current conversion without repeating encryption");
 
+        foreach (bool encrypting in new[] { true, false })
+        {
+            string stoppedFolder = Path.Combine(scratch, "bitlocker-encryption-stopped-" + Guid.NewGuid().ToString("N"));
+            string stoppedPending = Path.Combine(stoppedFolder, "bitlocker-encryption.pending.json");
+            var stoppedHost = new Fixture { StopStart = true, Start = new(100, DateTimeOffset.UtcNow.AddHours(-5)) };
+            await BitLockerEncryptionExecution.RunAsync(options, Recovery, true, stoppedFolder, stoppedHost);
+            var held = await BitLockerEncryptionExecution.ReconcileAsync(stoppedFolder, stoppedHost);
+            Require(held.Outcome == BitLockerEncryptionOutcome.Uncertain && File.Exists(stoppedPending),
+                "A stopped request stays guarded while Windows runs on and the volume is unchanged");
+            if (encrypting) stoppedHost.State = StartedState();
+            else stoppedHost.Start = new(250, DateTimeOffset.UtcNow.AddMinutes(5));
+            var closed = await BitLockerEncryptionExecution.ReconcileAsync(stoppedFolder, stoppedHost);
+            Require(closed.Outcome == (encrypting ? BitLockerEncryptionOutcome.Started : BitLockerEncryptionOutcome.NotApplied) && stoppedHost.Starts == 1 && !File.Exists(stoppedPending),
+                encrypting ? "A stopped request is closed when the same volume is encrypting" : "A stopped request is closed after a new start of Windows when the volume is still decrypted");
+        }
+
         Console.WriteLine("PASS: BitLocker operating-system and data-volume encryption requires verified recovery backup, exact final eligibility and no-repeat reconciliation.");
     }
 
@@ -94,6 +110,9 @@ internal static class BitLockerEncryptionChecks
         internal int Starts;
         internal bool RaceAtFinalCheck;
         internal bool InterruptVerification;
+        internal bool StopStart;
+        internal KillerBench.Engine.Workflows.BootStamp? Start;
+        public Task<KillerBench.Engine.Workflows.BootStamp?> ReadStartAsync(CancellationToken token) => Task.FromResult(Start);
         internal BitLockerEncryptionState State = BitLockerEncryptionChecks.State();
         private int inspections;
         public bool IsAdministrator => true;
@@ -114,6 +133,7 @@ internal static class BitLockerEncryptionChecks
         public Task<ToolResult> StartAsync(BitLockerOptions options, IProgress<string>? progress, CancellationToken token)
         {
             Starts++;
+            if (StopStart) throw new OperationCanceledException("stopped");
             State = StartedState();
             return Task.FromResult(new ToolResult(0, "Conversion requested", "", false));
         }

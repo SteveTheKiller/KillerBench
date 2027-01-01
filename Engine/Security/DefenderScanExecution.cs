@@ -73,14 +73,15 @@ public static class DefenderScanExecution
         try
         {
             dispatch = await (host.StartAsync(type, token) ?? throw new InvalidOperationException("Defender scan provider returned no task."))
-                .WaitAsync(TimeSpan.FromSeconds(45), token).ConfigureAwait(false);
+                .WaitAsync(TimeSpan.FromSeconds(60), token).ConfigureAwait(false);   // longer than the command's own limit, which then answers first
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidOperationException or TimeoutException)
         {
             return new(type, DefenderScanOutcome.Inconclusive,
                 "The scan request did not return complete dispatch evidence (" + error.GetType().Name + "). The pending record remains active; do not immediately retry.", pendingPath);
         }
-        if (dispatch.ExitCode != 0 || dispatch.TimedOut || dispatch.Truncated || !string.IsNullOrWhiteSpace(dispatch.Error))
+        // Start-MpScan waits for the scan, so a longer scan runs into the time limit. What Windows says about it then counts.
+        if (!dispatch.TimedOut && (dispatch.ExitCode != 0 || dispatch.Truncated || !string.IsNullOrWhiteSpace(dispatch.Error)))
             return new(type, DefenderScanOutcome.Inconclusive,
                 "Microsoft Defender did not return clean scan-dispatch evidence. The pending record remains active; do not immediately retry.", pendingPath, dispatch);
 

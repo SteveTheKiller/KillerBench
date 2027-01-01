@@ -25,6 +25,8 @@ public interface ISystemRestoreCreationHost
     TimeSpan? MinimumCreationInterval { get; }
     Task<SystemRestoreInventory> InspectAsync(CancellationToken token);
     Task<ToolResult> CreateAsync(SystemRestoreCreationRequest request, IProgress<string>? progress, CancellationToken token);
+    /// <summary>The latest start of Windows. Without it an unfinished request stays guarded.</summary>
+    Task<BootStamp?> ReadStartAsync(CancellationToken token) => Task.FromResult<BootStamp?>(null);
 }
 
 public static class SystemRestoreCreation
@@ -34,7 +36,7 @@ public static class SystemRestoreCreation
         RespectRequiredConstructorParameters = true
     };
     private sealed record PendingRecord(int Schema, string Machine, DateTimeOffset StartedUtc, SystemRestoreCreationRequest Request,
-        SystemRestoreInventory Before, ToolResult? Command);
+        SystemRestoreInventory Before, ToolResult? Command, BootStamp? Start = null);
 
     public static SystemRestoreCreationRequest CreateRequest(string description, SystemRestorePointReason reason)
     {
@@ -137,7 +139,8 @@ public static class SystemRestoreCreation
             return new(request, SystemRestoreCreationOutcome.Blocked,
                 "Administrator access is required. No restore point was requested.", before);
 
-        var pending = new PendingRecord(1, Environment.MachineName, DateTimeOffset.UtcNow, request, before, null);
+        var pending = new PendingRecord(1, Environment.MachineName, DateTimeOffset.UtcNow, request, before, null,
+            await FreshStart.ReadAsync(host.ReadStartAsync, token).ConfigureAwait(false));
         await JournalPersistence.WriteAsync(pendingPath, JsonSerializer.Serialize(pending, Capture.JsonOptions), token: token).ConfigureAwait(false);
         string journalPath = Path.Combine(root, "system-restore-create-" + Guid.NewGuid().ToString("N") + ".json");
         ToolResult? command = null;
@@ -227,7 +230,20 @@ public static class SystemRestoreCreation
         string journalPath = Path.Combine(root, "system-restore-create-recovered-" + Guid.NewGuid().ToString("N") + ".json");
         var result = await VerifyAsync(pending.Request, pending.StartedUtc, pending.Before, pending.Command,
             journalPath, host, progress, token).ConfigureAwait(false);
-        if (result.Outcome != SystemRestoreCreationOutcome.Verified && (pending.Command is null || !Complete(pending.Command)))
+        bool closed = result.Outcome != SystemRestoreCreationOutcome.Verified && result.After is { Complete: true } &&
+            await FreshStart.SinceAsync(pending.Start, pending.StartedUtc, host.ReadStartAsync, token).ConfigureAwait(false);
+        if (closed)
+        {
+            bool none = Matching(pending.Request, pending.StartedUtc, pending.Before, result.After!).Length == 0;
+            result = result with
+            {
+                Outcome = none ? SystemRestoreCreationOutcome.Failed : SystemRestoreCreationOutcome.Uncertain,
+                Detail = "Windows has started again since the request, so it isn't at work on it anymore. " +
+                    (none ? "No restore point came of it." : "There is more than one restore point that fits, so which one came of it isn't known.") +
+                    " The record was closed without repeating the request, so a new restore point can be requested."
+            };
+        }
+        else if (result.Outcome != SystemRestoreCreationOutcome.Verified && (pending.Command is null || !Complete(pending.Command)))
         {
             // An error from the command itself means that it isn't running anymore. A stopped or timed-out one may
             // still be at work in Windows, so its record stays until the restore point is there.
@@ -235,7 +251,7 @@ public static class SystemRestoreCreation
                 result.After is not { Complete: true } after || Matching(pending.Request, pending.StartedUtc, pending.Before, after).Length > 0)
                 return result with
                 {
-                    Detail = "The pending record does not prove that Windows accepted the request. It was not repeated.",
+                    Detail = "The pending record does not prove that Windows accepted the request. It was not repeated. Restart Windows and check again to close the record.",
                     JournalPath = pendingPath
                 };
             result = result with
@@ -245,7 +261,7 @@ public static class SystemRestoreCreation
             };
         }
         await JournalPersistence.WriteAsync(journalPath, JsonSerializer.Serialize(result, Capture.JsonOptions), token: CancellationToken.None).ConfigureAwait(false);
-        if (result.Outcome is SystemRestoreCreationOutcome.Verified or SystemRestoreCreationOutcome.Failed)
+        if (closed || result.Outcome is SystemRestoreCreationOutcome.Verified or SystemRestoreCreationOutcome.Failed)
             File.Move(pendingPath, journalPath + ".prepared.json");
         return result;
     }
@@ -337,6 +353,7 @@ public static class SystemRestoreCreation
 
 public sealed class WindowsSystemRestoreCreationHost : ISystemRestoreCreationHost
 {
+    public Task<BootStamp?> ReadStartAsync(CancellationToken token) => RepairRecoveryStore.ReadCurrentBootAsync(token);
     public bool IsAdministrator => WindowsState.IsAdministrator();
     public bool? IsSupportedClientOperatingSystem
     {

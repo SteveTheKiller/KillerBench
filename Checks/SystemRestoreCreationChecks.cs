@@ -122,6 +122,28 @@ internal static class SystemRestoreCreationChecks
                 $"A {name} request is closed when its restore point is there");
         }
 
+        // After a new start of Windows nothing of it is at work anymore.
+        foreach (var (name, open) in new[]
+        {
+            (Name: "stopped", Host: new Host { CreateError = new OperationCanceledException("stopped"), After = Inventory(true) }),
+            (Name: "unproven", Host: new Host { After = Inventory(true) })
+        })
+        {
+            string folder = Path.Combine(scratch, "restore-restarted-" + name), openPending = Path.Combine(folder, "system-restore-create.pending.json");
+            open.Start = new(100, DateTimeOffset.UtcNow.AddHours(-5));
+            await SystemRestoreCreation.RunAsync(request, true, folder, open);
+            await SystemRestoreCreation.ReconcileAsync(folder, open);
+            Require(File.Exists(openPending), $"A {name} request stays guarded while Windows runs on");
+            open.Start = new(250, DateTimeOffset.UtcNow.AddMinutes(5));
+            open.After = Inventory(false);
+            await SystemRestoreCreation.ReconcileAsync(folder, open);
+            Require(File.Exists(openPending), $"A {name} request stays guarded while the restore points can't all be read");
+            open.After = Inventory(true);
+            var closed = await SystemRestoreCreation.ReconcileAsync(folder, open);
+            Require(closed.Outcome == SystemRestoreCreationOutcome.Failed && open.Creates == 1 && !File.Exists(openPending) && File.Exists(closed.JournalPath + ".prepared.json"),
+                $"A {name} request without its restore point is closed after a new start of Windows");
+        }
+
         string uncertainFolder = Path.Combine(scratch, "restore-create-uncertain");
         var uncertainHost = new Host { After = Inventory(true) };
         var uncertain = await SystemRestoreCreation.RunAsync(request, true, uncertainFolder, uncertainHost);
@@ -192,5 +214,7 @@ internal static class SystemRestoreCreationChecks
         public Task<ToolResult> CreateAsync(SystemRestoreCreationRequest request, IProgress<string>? progress, CancellationToken token)
         { Creates++; return CreateError is null ? Task.FromResult(Command) : Task.FromException<ToolResult>(CreateError); }
         public Exception? CreateError;
+        public KillerBench.Engine.Workflows.BootStamp? Start;
+        public Task<KillerBench.Engine.Workflows.BootStamp?> ReadStartAsync(CancellationToken token) => Task.FromResult(Start);
     }
 }

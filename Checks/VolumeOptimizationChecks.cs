@@ -126,8 +126,28 @@ internal static class VolumeOptimizationChecks
             "Failed command retains the no-repeat guard");
         int beforeRecover = failedHost.Optimizations;
         var failedRecovery = await VolumeOptimization.ReconcileAsync(failedFolder, failedHost);
-        Require(failedRecovery.Outcome == VolumeOptimizationOutcome.Uncertain && failedHost.Optimizations == beforeRecover,
-            "Incomplete pending command is never repeated during reconciliation");
+        Require(failedRecovery.Outcome == VolumeOptimizationOutcome.Failed && failedHost.Optimizations == beforeRecover &&
+            !File.Exists(Path.Combine(failedFolder, "volume-optimization.pending.json")) && File.Exists(failedRecovery.JournalPath + ".prepared.json"),
+            "An optimization that Windows ended with an error is closed without repeating it");
+
+        foreach (var (name, open) in new[]
+        {
+            (Name: "timeout", Host: new Host { Command = new(-1, "", "time limit", false) { TimedOut = true } }),
+            (Name: "stopped", Host: new Host { OptimizeError = new OperationCanceledException("stopped") })
+        })
+        {
+            string folder = Path.Combine(scratch, "optimize-open-" + name), openPending = Path.Combine(folder, "volume-optimization.pending.json");
+            open.Start = new(100, DateTimeOffset.UtcNow.AddHours(-5));
+            await VolumeOptimization.RunAsync(request, true, folder, open);
+            var held = await VolumeOptimization.ReconcileAsync(folder, open);
+            Require(held.Outcome == VolumeOptimizationOutcome.Uncertain && File.Exists(openPending), $"A {name} optimization stays guarded while Windows runs on");
+            open.Start = new(250, DateTimeOffset.UtcNow.AddMinutes(5));
+            var closed = await VolumeOptimization.ReconcileAsync(folder, open);
+            Require(closed.Outcome == VolumeOptimizationOutcome.Uncertain && open.Optimizations == 1 && !File.Exists(openPending) &&
+                File.Exists(closed.JournalPath + ".prepared.json"), $"A {name} optimization is closed as unknown after a new start of Windows");
+            var again = await VolumeOptimization.RunAsync(request, true, folder, new Host());
+            Require(again.Outcome == VolumeOptimizationOutcome.Verified, "The drive can be optimized again afterward");
+        }
 
         string foreignFolder = Path.Combine(scratch, "optimize-foreign-machine");
         var foreignSeed = new Host { Command = new(5, "", "failed", false) };
@@ -192,6 +212,9 @@ internal static class VolumeOptimizationChecks
             return Task.FromResult(Analyses == 1 ? Analysis : Analyses == 2 ? FinalAnalysis ?? Analysis : AfterAnalysis ?? FinalAnalysis ?? Analysis);
         }
         public Task<ToolResult> OptimizeAsync(string volume, VolumeOptimizationMode mode, IProgress<string>? progress, CancellationToken token)
-        { Optimizations++; return Task.FromResult(Command); }
+        { Optimizations++; return OptimizeError is null ? Task.FromResult(Command) : Task.FromException<ToolResult>(OptimizeError); }
+        public Exception? OptimizeError;
+        public KillerBench.Engine.Workflows.BootStamp? Start;
+        public Task<KillerBench.Engine.Workflows.BootStamp?> ReadStartAsync(CancellationToken token) => Task.FromResult(Start);
     }
 }
