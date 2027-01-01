@@ -1,6 +1,6 @@
 ﻿Field,Type,English,Dutch,Thai,Bangla,Czech,German,Spanish,French,Hungarian,Italian,Japanese,Kazakh,Norwegian (Bokmål),Polish,Portuguese (Brazil),Russian,Turkish,Ukrainian,Vietnamese,Chinese (Simplified),Chinese (Traditional),Slovenian,Swedish,Korean,Arabic,Hebrew,Persian,Urdu,Hindi,Indonesian
 ProductName,Text,KillerBench,KillerBench,KillerBench,KillerBench,KillerBench,KillerBench,KillerBench,KillerBench,KillerBench,KillerBench,KillerBench,KillerBench,KillerBench,KillerBench,KillerBench,KillerBench,KillerBench,KillerBench,KillerBench,KillerBench,KillerBench,KillerBench,KillerBench,KillerBench,KillerBench,KillerBench,KillerBench,KillerBench,KillerBench,KillerBench
-Description,Text,"Choose a tool, review its options, and press Start check. Follow the evidence in Raw output or the Readable report. Supported repairs check current prerequisites, record the request, and verify the result.
+Description,Text,"A free workbench that finds out what is wrong with a Windows computer and repairs it. KillerBench checks first, shows what it found, and changes only what you confirm.
 
 Twelve sections, one habit
 Diagnostics, Repair, Updates, Devices, Network, Apps, Maintenance, Onboarding, Security, BitLocker, Privacy and Storage. Every tool reads before it offers anything, and a full system scan ranks what needs attention.
@@ -8,7 +8,7 @@ Diagnostics, Repair, Updates, Devices, Network, Apps, Maintenance, Onboarding, S
 Fix only what is proven
 A repair is offered only when fresh evidence matches the exact problem. It needs your confirmation, rechecks everything right before it runs, and reads the result back before it says Verified.
 
-No black boxes
+Evidence for every finding
 Findings link to the event, log line or setting behind them. Incomplete evidence is never reported as healthy, and history stays history. Export the report straight into a ticket.
 
 Encryption without guesswork
@@ -20,8 +20,8 @@ Review and change privacy settings, app permissions and cloud search, then declu
 Check before retrying
 Journaled repairs record a pending request before dispatch. If a request is interrupted, recovery checks what happened without automatically repeating the change.
 
-No AI required
-Diagnostics and report analysis run locally without an AI service or KillerBench account. Actions you select, such as downloads or recovery-key backup to Entra ID, can contact their destination. The same Engine powers the desktop app and command line.","Kies een hulpmiddel, bekijk de opties en druk op ""Controle starten"". Volg het bewijs in de ruwe uitvoer of in het leesbare rapport. Ondersteunde reparaties controleren eerst de huidige voorwaarden, leggen het verzoek vast en controleren het resultaat.
+Runs on your computer
+Diagnostics and report analysis run on your own computer. KillerBench also names who made a device from its hardware ID or MAC address, without looking it up online. Actions you select, such as downloads or recovery-key backup to Entra ID, can contact their destination. The same Engine powers the desktop app and command line.","Een gratis werkbank die uitzoekt wat er mis is met een Windows-computer en het repareert. KillerBench controleert eerst, laat zien wat het heeft gevonden en wijzigt alleen wat jij bevestigt.
 
 Twaalf onderdelen, één gewoonte
 Diagnose, Reparatie, Updates, Apparaten, Netwerk, Apps, Onderhoud, Pc inrichten, Beveiliging, BitLocker, Privacy en Opslag. Elk hulpmiddel leest eerst voordat het iets aanbiedt, en een volledige systeemscan zet op volgorde wat aandacht nodig heeft.
@@ -29,7 +29,7 @@ Diagnose, Reparatie, Updates, Apparaten, Netwerk, Apps, Onderhoud, Pc inrichten,
 Alleen oplossen wat bewezen is
 Een reparatie wordt alleen aangeboden als vers bewijs precies bij het probleem past. Ze heeft jouw bevestiging nodig, controleert alles nog een keer vlak voordat ze begint, en leest het resultaat terug voordat er Geverifieerd staat.
 
-Geen zwarte dozen
+Bewijs bij elke bevinding
 Bevindingen verwijzen naar de gebeurtenis, de logregel of de instelling erachter. Onvolledig bewijs wordt nooit als gezond gemeld, en geschiedenis blijft geschiedenis. Exporteer het rapport rechtstreeks naar een ticket.
 
 Versleuteling zonder giswerk
@@ -41,8 +41,8 @@ Bekijk en wijzig privacyinstellingen, app-machtigingen en zoeken in de cloud, en
 Eerst controleren, dan opnieuw proberen
 Reparaties met een logboek leggen een openstaand verzoek vast voordat het wordt uitgevoerd. Als een verzoek wordt onderbroken, controleert het herstel wat er is gebeurd zonder de wijziging automatisch te herhalen.
 
-Geen AI nodig
-Diagnose en rapportanalyse draaien lokaal, zonder AI-dienst of KillerBench-account. Acties die je kiest, zoals downloads of een back-up van de herstelsleutel naar Entra ID, kunnen contact maken met hun bestemming. Dezelfde Engine zit in de desktop-app en in de opdrachtregel.","เลือกเครื่องมือ ดูตัวเลือก แล้วกด ""เริ่มตรวจสอบ"" ติดตามหลักฐานในเอาต์พุตดิบหรือรายงานแบบอ่านง่าย การซ่อมแซมที่รองรับจะตรวจสอบเงื่อนไขปัจจุบัน บันทึกคำขอ และตรวจยืนยันผลลัพธ์
+Draait op je computer
+Diagnose en rapportanalyse draaien op je eigen computer. KillerBench noemt ook de fabrikant van een apparaat aan de hand van de hardware-ID of het MAC-adres, zonder online te zoeken. Acties die je kiest, zoals downloads of een back-up van de herstelsleutel naar Entra ID, kunnen contact maken met hun bestemming. Dezelfde Engine zit in de desktop-app en in de opdrachtregel.","โต๊ะช่างฟรีที่ค้นหาว่าคอมพิวเตอร์ Windows มีอะไรผิดปกติและซ่อมให้ KillerBench ตรวจสอบก่อน แสดงสิ่งที่พบ และเปลี่ยนเฉพาะสิ่งที่คุณยืนยัน
 
 สิบสองหมวด วิธีทำงานเดียว
 การวินิจฉัย การซ่อมแซม การอัปเดต อุปกรณ์ เครือข่าย แอป การบำรุงรักษา ตั้งค่าพีซีใหม่ ความปลอดภัย BitLocker ความเป็นส่วนตัว และที่เก็บข้อมูล เครื่องมือทุกตัวจะอ่านข้อมูลก่อนเสนออะไร และการสแกนทั้งระบบจะจัดลำดับสิ่งที่ต้องดูแล
@@ -50,7 +50,7 @@ Diagnose en rapportanalyse draaien lokaal, zonder AI-dienst of KillerBench-accou
 แก้ไขเฉพาะสิ่งที่พิสูจน์แล้ว
 จะเสนอการซ่อมแซมเฉพาะเมื่อหลักฐานล่าสุดตรงกับปัญหานั้นพอดี ต้องได้รับการยืนยันจากคุณ ตรวจสอบทุกอย่างซ้ำก่อนเริ่มทำงาน และอ่านผลลัพธ์กลับมาก่อนจะแจ้งว่าตรวจยืนยันแล้ว
 
-ไม่มีอะไรปิดบัง
+หลักฐานของทุกสิ่งที่พบ
 สิ่งที่พบจะเชื่อมโยงไปยังเหตุการณ์ บรรทัดบันทึก หรือการตั้งค่าที่เป็นที่มา หลักฐานที่ไม่สมบูรณ์จะไม่ถูกรายงานว่าปกติ และประวัติก็ยังคงเป็นประวัติ ส่งออกรายงานไปใส่ในตั๋วงานได้ทันที
 
 เข้ารหัสโดยไม่ต้องเดา
@@ -62,8 +62,8 @@ Diagnose en rapportanalyse draaien lokaal, zonder AI-dienst of KillerBench-accou
 ตรวจสอบก่อนลองใหม่
 การซ่อมแซมที่มีบันทึกจะจดคำขอที่รอดำเนินการไว้ก่อนส่งไปทำงาน หากคำขอถูกขัดจังหวะ การกู้คืนจะตรวจสอบว่าเกิดอะไรขึ้นโดยไม่ทำการเปลี่ยนแปลงซ้ำโดยอัตโนมัติ
 
-ไม่ต้องใช้ AI
-การวินิจฉัยและการวิเคราะห์รายงานทำงานในเครื่อง โดยไม่ใช้บริการ AI หรือบัญชี KillerBench การกระทำที่คุณเลือก เช่น การดาวน์โหลดหรือการสำรองคีย์การกู้คืนไปยัง Entra ID อาจติดต่อกับปลายทาง Engine เดียวกันนี้ใช้ทั้งในแอปเดสก์ท็อปและบรรทัดคำสั่ง","একটি টুল বেছে নিন, তার বিকল্পগুলো পর্যালোচনা করুন এবং ""পরীক্ষা শুরু করুন"" চাপুন। অপরিশোধিত আউটপুট বা পাঠযোগ্য প্রতিবেদনে প্রমাণ অনুসরণ করুন। সমর্থিত মেরামত বর্তমান পূর্বশর্ত যাচাই করে, অনুরোধ নথিভুক্ত করে এবং ফলাফল যাচাই করে।
+ทำงานบนคอมพิวเตอร์ของคุณ
+การวินิจฉัยและการวิเคราะห์รายงานทำงานบนคอมพิวเตอร์ของคุณเอง KillerBench ยังบอกได้ว่าใครเป็นผู้ผลิตอุปกรณ์จากรหัสฮาร์ดแวร์หรือที่อยู่ MAC โดยไม่ต้องค้นหาทางออนไลน์ การกระทำที่คุณเลือก เช่น การดาวน์โหลดหรือการสำรองคีย์การกู้คืนไปยัง Entra ID อาจติดต่อกับปลายทาง Engine เดียวกันนี้ใช้ทั้งในแอปเดสก์ท็อปและบรรทัดคำสั่ง","একটি বিনামূল্যের ওয়ার্কবেঞ্চ, যা Windows কম্পিউটারের সমস্যা খুঁজে বের করে মেরামত করে। KillerBench আগে পরীক্ষা করে, যা পেয়েছে তা দেখায় এবং শুধু আপনি যা নিশ্চিত করেন তা-ই বদলায়।
 
 বারোটি বিভাগ, একটি অভ্যাস
 ডায়াগনস্টিক, মেরামত, আপডেট, ডিভাইস, নেটওয়ার্ক, অ্যাপ, রক্ষণাবেক্ষণ, নতুন কম্পিউটার প্রস্তুত করা, নিরাপত্তা, BitLocker, গোপনীয়তা ও স্টোরেজ। প্রতিটি টুল কিছু প্রস্তাব করার আগে তথ্য পড়ে, আর সম্পূর্ণ সিস্টেম স্ক্যান মনোযোগ প্রয়োজন এমন বিষয়গুলোকে অগ্রাধিকার অনুযায়ী সাজায়।
@@ -71,7 +71,7 @@ Diagnose en rapportanalyse draaien lokaal, zonder AI-dienst of KillerBench-accou
 শুধু প্রমাণিত সমস্যা ঠিক করুন
 শুধু সাম্প্রতিক প্রমাণ নির্দিষ্ট সমস্যার সঙ্গে মিললেই মেরামতের প্রস্তাব দেওয়া হয়। এতে আপনার নিশ্চিতকরণ প্রয়োজন, চালানোর ঠিক আগে সবকিছু আবার যাচাই করা হয় এবং যাচাইকৃত বলার আগে ফলাফল পুনরায় পড়া হয়।
 
-কোনো অস্বচ্ছ প্রক্রিয়া নেই
+প্রতিটি ফলাফলের প্রমাণ
 ফলাফল সংশ্লিষ্ট ঘটনা, লগের লাইন বা সেটিংসের সঙ্গে যুক্ত থাকে। অসম্পূর্ণ প্রমাণকে কখনো সুস্থ অবস্থা হিসেবে দেখানো হয় না, আর অতীতের তথ্য অতীতের তথ্যই থাকে। প্রতিবেদন সরাসরি একটি টিকিটে রপ্তানি করুন।
 
 অনুমান ছাড়াই এনক্রিপশন
@@ -83,8 +83,8 @@ Diagnose en rapportanalyse draaien lokaal, zonder AI-dienst of KillerBench-accou
 আবার চেষ্টা করার আগে যাচাই করুন
 জার্নালভুক্ত মেরামত পাঠানোর আগে অপেক্ষমাণ অনুরোধ নথিভুক্ত করে। কোনো অনুরোধ বাধাপ্রাপ্ত হলে পুনরুদ্ধার ব্যবস্থা কী ঘটেছে তা যাচাই করে, পরিবর্তন স্বয়ংক্রিয়ভাবে পুনরাবৃত্তি করে না।
 
-AI প্রয়োজন নেই
-রোগনির্ণয় এবং প্রতিবেদন বিশ্লেষণ কোনো AI পরিষেবা বা KillerBench অ্যাকাউন্ট ছাড়াই স্থানীয়ভাবে চলে। আপনার নির্বাচিত কাজ, যেমন ডাউনলোড বা Entra ID-তে পুনরুদ্ধার কী ব্যাকআপ, তাদের গন্তব্যের সঙ্গে যোগাযোগ করতে পারে। একই Engine ডেস্কটপ অ্যাপ এবং কমান্ড লাইন চালায়।","Vyberte nástroj, zkontrolujte jeho možnosti a stiskněte „Spustit kontrolu“. Sledujte důkazy v nezpracovaném výstupu nebo v čitelném přehledu. Podporované opravy kontrolují aktuální předpoklady, zaznamenávají požadavek a ověřují výsledek.
+আপনার কম্পিউটারেই চলে
+রোগনির্ণয় এবং প্রতিবেদন বিশ্লেষণ আপনার নিজের কম্পিউটারে চলে। হার্ডওয়্যার ID বা MAC ঠিকানা থেকে KillerBench এটাও জানায় যে ডিভাইসটি কে তৈরি করেছে, অনলাইনে কিছু না খুঁজেই। আপনার নির্বাচিত কাজ, যেমন ডাউনলোড বা Entra ID-তে পুনরুদ্ধার কী ব্যাকআপ, তাদের গন্তব্যের সঙ্গে যোগাযোগ করতে পারে। একই Engine ডেস্কটপ অ্যাপ এবং কমান্ড লাইন চালায়।","Bezplatný nástroj, který zjistí, co je s počítačem s Windows v nepořádku, a opraví to. KillerBench nejdřív zkontroluje, ukáže, co našel, a změní jen to, co potvrdíte.
 
 Dvanáct sekcí, jeden návyk
 Diagnostika, opravy, aktualizace, zařízení, síť, aplikace, údržba, zprovoznění, zabezpečení, BitLocker, soukromí a úložiště. Každý nástroj nejprve čte, než něco nabídne. Úplná kontrola systému seřadí oblasti vyžadující pozornost.
@@ -92,7 +92,7 @@ Diagnostika, opravy, aktualizace, zařízení, síť, aplikace, údržba, zprovo
 Opravujte jen prokázané problémy
 Oprava je nabídnuta jen tehdy, když čerstvé důkazy odpovídají přesnému problému. Vyžaduje vaše potvrzení, vše znovu kontroluje těsně před spuštěním a načte výsledek zpět, než jej označí jako ověřený.
 
-Žádné neprůhledné procesy
+Důkaz ke každému nálezu
 Nálezy odkazují na příslušnou událost, řádek protokolu nebo nastavení. Neúplné důkazy se nikdy neoznačují za zdravý stav a historie zůstává historií. Exportujte přehled přímo do servisního požadavku.
 
 Šifrování bez hádání
@@ -104,8 +104,8 @@ Zkontrolujte a změňte nastavení soukromí, oprávnění aplikací a cloudové
 Před opakováním zkontrolujte stav
 Opravy s deníkem zaznamenávají čekající požadavek před odesláním. Pokud je požadavek přerušen, obnova zkontroluje, co se stalo, bez automatického opakování změny.
 
-AI není potřeba
-Diagnostika a analýza přehledů probíhají místně bez služby AI nebo účtu KillerBench. Vybrané akce, například stahování či zálohování obnovovacího klíče do Entra ID, mohou komunikovat se svým cílem. Stejný Engine pohání desktopovou aplikaci i příkazový řádek.","Wählen Sie ein Werkzeug, prüfen Sie seine Optionen und drücken Sie „Prüfung starten“. Verfolgen Sie die Belege in der Rohausgabe oder im lesbaren Bericht. Unterstützte Reparaturen prüfen aktuelle Voraussetzungen, protokollieren die Anfrage und verifizieren das Ergebnis.
+Běží na vašem počítači
+Diagnostika a analýza přehledů probíhají na vašem vlastním počítači. KillerBench také podle ID hardwaru nebo adresy MAC řekne, kdo zařízení vyrobil, aniž by cokoli hledal online. Vybrané akce, například stahování či zálohování obnovovacího klíče do Entra ID, mohou komunikovat se svým cílem. Stejný Engine pohání desktopovou aplikaci i příkazový řádek.","Eine kostenlose Werkbank, die herausfindet, was einem Windows-Computer fehlt, und ihn repariert. KillerBench prüft zuerst, zeigt, was es gefunden hat, und ändert nur, was Sie bestätigen.
 
 Zwölf Bereiche, eine Gewohnheit
 Diagnose, Reparatur, Updates, Geräte, Netzwerk, Apps, Wartung, Ersteinrichtung, Sicherheit, BitLocker, Datenschutz und Speicher. Jedes Werkzeug liest zuerst, bevor es etwas anbietet. Eine vollständige Systemprüfung priorisiert Bereiche mit Handlungsbedarf.
@@ -113,7 +113,7 @@ Diagnose, Reparatur, Updates, Geräte, Netzwerk, Apps, Wartung, Ersteinrichtung,
 Nur nachgewiesene Probleme beheben
 Eine Reparatur wird nur angeboten, wenn aktuelle Belege genau zum Problem passen. Sie benötigt Ihre Bestätigung, prüft unmittelbar vor der Ausführung erneut alle Voraussetzungen und liest das Ergebnis zurück, bevor sie es als verifiziert bezeichnet.
 
-Keine undurchsichtigen Abläufe
+Belege für jeden Befund
 Befunde verweisen auf das zugrunde liegende Ereignis, die Protokollzeile oder die Einstellung. Unvollständige Belege werden nie als fehlerfrei gemeldet, und historische Daten bleiben historisch. Exportieren Sie den Bericht direkt in ein Ticket.
 
 Verschlüsselung ohne Rätselraten
@@ -125,8 +125,8 @@ Prüfen und ändern Sie Datenschutzeinstellungen, App-Berechtigungen und Cloudsu
 Vor einem erneuten Versuch prüfen
 Reparaturen mit Journal protokollieren eine ausstehende Anfrage vor der Ausführung. Wird eine Anfrage unterbrochen, prüft die Wiederherstellung, was geschehen ist, ohne die Änderung automatisch zu wiederholen.
 
-Keine KI erforderlich
-Diagnose und Berichtsanalyse laufen lokal ohne KI-Dienst oder KillerBench-Konto. Ausgewählte Aktionen, etwa Downloads oder die Sicherung eines Wiederherstellungsschlüssels in Entra ID, können ihr Ziel kontaktieren. Dieselbe Engine betreibt Desktop-App und Befehlszeile.","Elige una herramienta, revisa sus opciones y pulsa «Iniciar comprobación». Sigue las evidencias en la salida sin procesar o en el informe legible. Las reparaciones compatibles comprueban los requisitos actuales, registran la solicitud y verifican el resultado.
+Läuft auf Ihrem Computer
+Diagnose und Berichtsanalyse laufen auf Ihrem eigenen Computer. KillerBench nennt auch den Hersteller eines Geräts anhand seiner Hardware-ID oder MAC-Adresse, ohne online nachzuschlagen. Ausgewählte Aktionen, etwa Downloads oder die Sicherung eines Wiederherstellungsschlüssels in Entra ID, können ihr Ziel kontaktieren. Dieselbe Engine betreibt Desktop-App und Befehlszeile.","Un banco de trabajo gratuito que averigua qué le pasa a un equipo con Windows y lo repara. KillerBench primero comprueba, muestra lo que encontró y cambia solo lo que confirmas.
 
 Doce secciones, un hábito
 Diagnóstico, reparación, actualizaciones, dispositivos, red, aplicaciones, mantenimiento, puesta en marcha, seguridad, BitLocker, privacidad y almacenamiento. Cada herramienta lee antes de ofrecer nada, y el análisis completo del sistema ordena lo que necesita atención.
@@ -134,7 +134,7 @@ Diagnóstico, reparación, actualizaciones, dispositivos, red, aplicaciones, man
 Corrige solo lo demostrado
 Solo se ofrece una reparación cuando las evidencias recientes coinciden con el problema exacto. Requiere tu confirmación, vuelve a comprobar todo justo antes de ejecutarse y lee de nuevo el resultado antes de declararlo verificado.
 
-Sin cajas negras
+Pruebas de cada hallazgo
 Los hallazgos enlazan al evento, la línea de registro o el ajuste que los explica. Las evidencias incompletas nunca se presentan como buen estado, y el historial sigue siendo historial. Exporta el informe directamente a un ticket.
 
 Cifrado sin conjeturas
@@ -146,8 +146,8 @@ Revisa y cambia los ajustes de privacidad, los permisos de aplicaciones y la bú
 Comprobar antes de reintentar
 Las reparaciones con diario registran una solicitud pendiente antes de enviarla. Si una solicitud se interrumpe, la recuperación comprueba qué ocurrió sin repetir automáticamente el cambio.
 
-No requiere IA
-Los diagnósticos y el análisis de informes se ejecutan localmente sin un servicio de IA ni una cuenta de KillerBench. Las acciones que selecciones, como las descargas o la copia de seguridad de claves de recuperación en Entra ID, pueden contactar con su destino. El mismo Engine impulsa la aplicación de escritorio y la línea de comandos.","Choisissez un outil, examinez ses options et appuyez sur « Lancer la vérification ». Suivez les preuves dans la sortie brute ou le rapport lisible. Les réparations prises en charge vérifient les prérequis actuels, enregistrent la demande et vérifient le résultat.
+Funciona en tu equipo
+Los diagnósticos y el análisis de informes se ejecutan en tu propio equipo. KillerBench también dice quién fabricó un dispositivo a partir de su id. de hardware o su dirección MAC, sin buscar nada en línea. Las acciones que selecciones, como las descargas o la copia de seguridad de claves de recuperación en Entra ID, pueden contactar con su destino. El mismo Engine impulsa la aplicación de escritorio y la línea de comandos.","Un atelier gratuit qui trouve ce qui ne va pas sur un ordinateur Windows et le répare. KillerBench vérifie d'abord, montre ce qu'il a trouvé et ne change que ce que vous confirmez.
 
 Douze sections, une habitude
 Diagnostics, réparation, mises à jour, périphériques, réseau, applications, maintenance, mise en service, sécurité, BitLocker, confidentialité et stockage. Chaque outil lit avant de proposer quoi que ce soit, et l'analyse complète du système classe les points à examiner.
@@ -155,7 +155,7 @@ Diagnostics, réparation, mises à jour, périphériques, réseau, applications,
 Ne corriger que les problèmes prouvés
 Une réparation n'est proposée que si des preuves récentes correspondent exactement au problème. Elle exige votre confirmation, revérifie tout juste avant l'exécution et relit le résultat avant de le déclarer vérifié.
 
-Aucune boîte noire
+Une preuve pour chaque constat
 Les constats renvoient à l'événement, à la ligne de journal ou au paramètre qui les explique. Des preuves incomplètes ne sont jamais présentées comme un bon fonctionnement, et l'historique reste historique. Exportez directement le rapport dans un ticket.
 
 Chiffrer sans tâtonner
@@ -167,8 +167,8 @@ Examinez et modifiez les paramètres de confidentialité, les autorisations des 
 Vérifier avant de réessayer
 Les réparations journalisées enregistrent une demande en attente avant son envoi. Si une demande est interrompue, la reprise vérifie ce qui s'est passé sans répéter automatiquement le changement.
 
-Aucune IA requise
-Les diagnostics et l'analyse des rapports s'exécutent localement, sans service d'IA ni compte KillerBench. Les actions sélectionnées, comme les téléchargements ou la sauvegarde de clés de récupération dans Entra ID, peuvent contacter leur destination. La même Engine alimente l'application de bureau et la ligne de commande.","Válasszon eszközt, tekintse át a beállításait, majd nyomja meg az Ellenőrzés indítása gombot. Kövesse a bizonyítékokat a nyers kimenetben vagy az olvasható jelentésben. A támogatott javítások ellenőrzik az aktuális előfeltételeket, rögzítik a kérést és ellenőrzik az eredményt.
+Fonctionne sur votre ordinateur
+Les diagnostics et l'analyse des rapports s'exécutent sur votre propre ordinateur. KillerBench indique aussi qui a fabriqué un appareil à partir de son ID matériel ou de son adresse MAC, sans rien rechercher en ligne. Les actions sélectionnées, comme les téléchargements ou la sauvegarde de clés de récupération dans Entra ID, peuvent contacter leur destination. La même Engine alimente l'application de bureau et la ligne de commande.","Ingyenes munkapad, amely kideríti, mi a baja egy Windowst futtató számítógépnek, és megjavítja. A KillerBench először ellenőriz, megmutatja, mit talált, és csak azt módosítja, amit Ön megerősít.
 
 Tizenkét szakasz, egy szokás
 Diagnosztika, javítás, frissítések, eszközök, hálózat, alkalmazások, karbantartás, üzembe helyezés, biztonság, BitLocker, adatvédelem és tárolás. Minden eszköz előbb olvas, és csak utána ajánl bármit. A teljes rendszerellenőrzés rangsorolja a figyelmet igénylő területeket.
@@ -176,7 +176,7 @@ Diagnosztika, javítás, frissítések, eszközök, hálózat, alkalmazások, ka
 Csak bizonyított hibákat javítson
 Javítás csak akkor érhető el, ha friss bizonyíték igazolja a pontos problémát. Az Ön megerősítését igényli, közvetlenül futtatás előtt mindent újra ellenőriz, majd visszaolvassa az eredményt, mielőtt ellenőrzöttnek jelölné.
 
-Nincsenek átláthatatlan folyamatok
+Bizonyíték minden találathoz
 A megállapítások a mögöttük álló eseményre, naplósorra vagy beállításra hivatkoznak. A hiányos bizonyíték soha nem jelent egészséges állapotot, és a múltbeli adatok múltbeliek maradnak. Exportálja a jelentést közvetlenül egy hibajegybe.
 
 Titkosítás találgatás nélkül
@@ -188,8 +188,8 @@ Tekintse át és módosítsa az adatvédelmi beállításokat, alkalmazásenged�
 Ellenőrizzen újrapróbálás előtt
 A naplózott javítások elküldés előtt rögzítik a függőben lévő kérést. Megszakítás esetén a helyreállítás ellenőrzi, mi történt, és nem ismétli meg automatikusan a változtatást.
 
-Nincs szükség AI-ra
-A diagnosztika és a jelentéselemzés helyben fut, AI-szolgáltatás és KillerBench-fiók nélkül. A kiválasztott műveletek, például a letöltések vagy a helyreállítási kulcs mentése az Entra ID-ba, kapcsolatba léphetnek a céljukkal. Ugyanaz az Engine működteti az asztali alkalmazást és a parancssort.","Scegli uno strumento, controlla le opzioni e premi «Avvia controllo». Segui le evidenze nell'output grezzo o nel rapporto leggibile. Le riparazioni supportate controllano i prerequisiti attuali, registrano la richiesta e verificano il risultato.
+Az Ön számítógépén fut
+A diagnosztika és a jelentéselemzés az Ön saját számítógépén fut. A KillerBench a hardverazonosító vagy a MAC-cím alapján azt is megmondja, ki gyártotta az eszközt, internetes keresés nélkül. A kiválasztott műveletek, például a letöltések vagy a helyreállítási kulcs mentése az Entra ID-ba, kapcsolatba léphetnek a céljukkal. Ugyanaz az Engine működteti az asztali alkalmazást és a parancssort.","Un ambiente di lavoro gratuito che scopre cosa non va in un computer Windows e lo ripara. KillerBench prima controlla, mostra che cosa ha trovato e cambia solo ciò che confermi.
 
 Dodici sezioni, una sola abitudine
 Diagnostica, Riparazione, Aggiornamenti, Dispositivi, Rete, Applicazioni, Manutenzione, Configurazione iniziale, Sicurezza, BitLocker, Privacy e Archiviazione. Ogni strumento legge lo stato prima di proporre azioni e l'analisi completa del sistema ordina gli elementi da controllare.
@@ -197,7 +197,7 @@ Diagnostica, Riparazione, Aggiornamenti, Dispositivi, Rete, Applicazioni, Manute
 Correggi solo ciò che è dimostrato
 Una riparazione viene proposta solo quando evidenze aggiornate corrispondono al problema preciso. Richiede la tua conferma, ricontrolla le condizioni subito prima dell'esecuzione e verifica il risultato prima di indicarlo come verificato.
 
-Nessuna scatola nera
+Prove per ogni risultato
 I risultati rimandano all'evento, alla riga di registro o all'impostazione da cui derivano. Le evidenze incomplete non vengono mai indicate come stato sano e gli eventi storici restano tali. Esporta il rapporto direttamente in un ticket.
 
 Crittografia senza supposizioni
@@ -209,8 +209,8 @@ Controlla e modifica le impostazioni della privacy, le autorizzazioni delle app 
 Controlla prima di riprovare
 Le riparazioni registrate annotano la richiesta in sospeso prima dell'invio. Se una richiesta viene interrotta, il recupero controlla cosa è successo senza ripetere automaticamente la modifica.
 
-Non serve IA
-Diagnostica e analisi dei rapporti vengono eseguite localmente, senza servizi di IA o account KillerBench. Le azioni selezionate, come download o backup della chiave di ripristino su Entra ID, possono contattare la loro destinazione. Lo stesso Engine alimenta l'app desktop e la riga di comando.","ツールを選び、オプションを確認して [チェックを開始] を押します。生の出力や読みやすいレポートで証拠を確認できます。対応する修復は現在の前提条件を確認し、要求を記録して結果を検証します。
+Funziona sul tuo computer
+Diagnostica e analisi dei rapporti vengono eseguite sul tuo computer. KillerBench dice anche chi ha prodotto un dispositivo in base all'ID hardware o all'indirizzo MAC, senza cercare nulla online. Le azioni selezionate, come download o backup della chiave di ripristino su Entra ID, possono contattare la loro destinazione. Lo stesso Engine alimenta l'app desktop e la riga di comando.","Windows コンピューターのどこに問題があるかを突き止め、修復する無料のワークベンチです。KillerBench はまずチェックし、見つけたものを示し、確認されたものだけを変更します。
 
 12のセクション、1つの習慣
 診断、修復、更新、デバイス、ネットワーク、アプリ、メンテナンス、初期設定、セキュリティ、BitLocker、プライバシー、ストレージ。各ツールは提案前に状態を読み取り、システム全体のスキャンは対応が必要な項目を順に示します。
@@ -230,8 +230,8 @@ Diagnostica e analisi dei rapporti vengono eseguite localmente, senza servizi di
 再試行の前に確認
 ジャーナルを使用する修復は、送信前に保留中の要求を記録します。要求が中断された場合、復旧処理は変更を自動で繰り返さず、何が起きたかを確認します。
 
-AIは不要
-診断とレポート分析はAIサービスやKillerBenchアカウントなしでローカルに実行されます。ダウンロードやEntra IDへの回復キーのバックアップなど、選択した操作は宛先に接続することがあります。同じEngineがデスクトップアプリとコマンドラインを動かします。","Құралды таңдап, параметрлерін қарап, «Тексеруді бастау» түймесін басыңыз. Бастапқы шығыс деректеріндегі немесе оқуға ыңғайлы есептегі дәлелдерді қадағалаңыз. Қолдау көрсетілетін жөндеулер ағымдағы алғышарттарды тексереді, сұрауды тіркейді және нәтижені растайды.
+お使いのPCで動作
+診断とレポート分析はお使いのコンピューター上で実行されます。ハードウェア ID や MAC アドレスからデバイスのメーカーもわかり、オンラインで検索することはありません。ダウンロードやEntra IDへの回復キーのバックアップなど、選択した操作は宛先に接続することがあります。同じEngineがデスクトップアプリとコマンドラインを動かします。","Windows компьютерінде не дұрыс емес екенін тауып, оны жөндейтін тегін құрал. KillerBench алдымен тексереді, не тапқанын көрсетеді және сіз растаған нәрсені ғана өзгертеді.
 
 Он екі бөлім, бір дағды
 Диагностика, жөндеу, жаңартулар, құрылғылар, желі, қолданбалар, техникалық қызмет, бастапқы баптау, қауіпсіздік, BitLocker, құпиялық және сақтау. Әр құрал ұсыныс бермес бұрын күйді оқиды, ал жүйені толық сканерлеу назар аударуды қажет ететін мәселелерді реттейді.
@@ -239,7 +239,7 @@ AIは不要
 Расталған мәселелерді ғана түзетіңіз
 Жөндеу жаңа дәлелдер нақты мәселеге сәйкес келгенде ғана ұсынылады. Ол растауыңызды талап етеді, іске қосылар алдында шарттарды қайта тексереді және нәтиже расталды деп хабарламас бұрын күйін қайта оқиды.
 
-Жасырын тетіктер жоқ
+Әр нәтиженің дәлелі бар
 Қорытындылар олардың негізі болған оқиғаға, журнал жолына немесе параметрге сілтеме береді. Толық емес дәлелдер ешқашан сау күй ретінде көрсетілмейді, ал тарихи дерек тарихи дерек болып қалады. Есепті өтінімге тікелей экспорттаңыз.
 
 Болжамға сүйенбей шифрлау
@@ -251,8 +251,8 @@ AIは不要
 Қайталап көруден бұрын тексеріңіз
 Журналға жазылатын жөндеулер жіберілмес бұрын күтілген сұрауды тіркейді. Сұрау үзілсе, қалпына келтіру үдерісі өзгерісті автоматты түрде қайталамай, не болғанын тексереді.
 
-ЖИ қажет емес
-Диагностика мен есеп талдауы ЖИ қызметінсіз немесе KillerBench тіркелгісінсіз жергілікті компьютерде орындалады. Жүктеу немесе қалпына келтіру кілтін Entra ID жүйесіне сақтық көшіру сияқты таңдалған әрекеттер тиісті сыртқы мекенжайға қосылуы мүмкін. Бір Engine жұмыс үстелі қолданбасы мен пәрмен жолын қамтамасыз етеді.","Velg et verktøy, se gjennom alternativene og trykk «Start kontroll». Følg bevisene i råutdata eller den lesbare rapporten. Støttede reparasjoner kontrollerer gjeldende forutsetninger, registrerer forespørselen og verifiserer resultatet.
+Өз компьютеріңізде жұмыс істейді
+Диагностика мен есеп талдауы өз компьютеріңізде орындалады. KillerBench жабдық идентификаторы немесе MAC мекенжайы бойынша құрылғыны кім жасағанын да айтады, интернеттен ештеңе іздемейді. Жүктеу немесе қалпына келтіру кілтін Entra ID жүйесіне сақтық көшіру сияқты таңдалған әрекеттер тиісті сыртқы мекенжайға қосылуы мүмкін. Бір Engine жұмыс үстелі қолданбасы мен пәрмен жолын қамтамасыз етеді.","En gratis arbeidsbenk som finner ut hva som er galt med en Windows-maskin, og reparerer den. KillerBench kontrollerer først, viser hva den fant, og endrer bare det du bekrefter.
 
 Tolv seksjoner, én vane
 Diagnostikk, Reparasjon, Oppdateringer, Enheter, Nettverk, Apper, Vedlikehold, Klargjøring, Sikkerhet, BitLocker, Personvern og Lagring. Hvert verktøy leser tilstanden før det foreslår noe, og en full systemskanning rangerer det som trenger oppmerksomhet.
@@ -260,7 +260,7 @@ Diagnostikk, Reparasjon, Oppdateringer, Enheter, Nettverk, Apper, Vedlikehold, K
 Reparer bare det som er bekreftet
 En reparasjon tilbys bare når oppdaterte bevis samsvarer med det nøyaktige problemet. Den krever bekreftelse, kontrollerer forholdene på nytt rett før kjøring og leser tilbake resultatet før det merkes som verifisert.
 
-Ingen svarte bokser
+Bevis for hvert funn
 Funn lenker til hendelsen, logglinjen eller innstillingen bak dem. Ufullstendige bevis rapporteres aldri som en friskmelding, og historikk forblir historikk. Eksporter rapporten rett til en sak.
 
 Kryptering uten gjetting
@@ -272,8 +272,8 @@ Se gjennom og endre personverninnstillinger, apptillatelser og skysøk, og rydd 
 Kontroller før du prøver igjen
 Journalførte reparasjoner registrerer en ventende forespørsel før utsending. Hvis en forespørsel avbrytes, kontrollerer gjenopprettingen hva som skjedde, uten å gjenta endringen automatisk.
 
-Ingen KI nødvendig
-Diagnostikk og rapportanalyse kjøres lokalt uten en KI-tjeneste eller KillerBench-konto. Valgte handlinger, som nedlastinger eller sikkerhetskopiering av gjenopprettingsnøkler til Entra ID, kan kontakte målet sitt. Den samme Engine driver skrivebordsappen og kommandolinjen.","Wybierz narzędzie, przejrzyj jego opcje i naciśnij „Rozpocznij sprawdzanie”. Sprawdź dowody w surowych danych wyjściowych lub czytelnym raporcie. Obsługiwane naprawy sprawdzają aktualne wymagania, zapisują żądanie i weryfikują wynik.
+Kjører på datamaskinen din
+Diagnostikk og rapportanalyse kjøres på din egen datamaskin. KillerBench forteller også hvem som har laget en enhet ut fra maskinvare-ID-en eller MAC-adressen, uten å slå opp noe på nettet. Valgte handlinger, som nedlastinger eller sikkerhetskopiering av gjenopprettingsnøkler til Entra ID, kan kontakte målet sitt. Den samme Engine driver skrivebordsappen og kommandolinjen.","Darmowy warsztat, który sprawdza, co dolega komputerowi z systemem Windows, i go naprawia. KillerBench najpierw sprawdza, pokazuje, co znalazł, i zmienia tylko to, co potwierdzisz.
 
 Dwanaście sekcji, jeden nawyk
 Diagnostyka, Naprawa, Aktualizacje, Urządzenia, Sieć, Aplikacje, Konserwacja, Przygotowanie, Zabezpieczenia, BitLocker, Prywatność i Pamięć masowa. Każde narzędzie odczytuje stan przed zaproponowaniem działań, a pełne skanowanie systemu porządkuje elementy wymagające uwagi.
@@ -281,7 +281,7 @@ Diagnostyka, Naprawa, Aktualizacje, Urządzenia, Sieć, Aplikacje, Konserwacja, 
 Naprawiaj tylko potwierdzone problemy
 Naprawa jest proponowana tylko wtedy, gdy aktualne dowody odpowiadają dokładnie danemu problemowi. Wymaga potwierdzenia, ponownie sprawdza warunki tuż przed uruchomieniem i odczytuje stan po wykonaniu, zanim zgłosi wynik jako zweryfikowany.
 
-Bez czarnych skrzynek
+Dowód na każde ustalenie
 Ustalenia odsyłają do zdarzenia, wiersza dziennika lub ustawienia będącego ich podstawą. Niepełne dowody nigdy nie są zgłaszane jako prawidłowy stan, a historia pozostaje historią. Wyeksportuj raport bezpośrednio do zgłoszenia.
 
 Szyfrowanie bez zgadywania
@@ -293,8 +293,8 @@ Sprawdzaj i zmieniaj ustawienia prywatności, uprawnienia aplikacji i wyszukiwan
 Sprawdź przed ponowną próbą
 Naprawy z dziennikiem zapisują oczekujące żądanie przed wysłaniem. Jeśli żądanie zostanie przerwane, odzyskiwanie sprawdza, co się wydarzyło, bez automatycznego powtarzania zmiany.
 
-AI nie jest wymagane
-Diagnostyka i analiza raportów działają lokalnie, bez usługi AI ani konta KillerBench. Wybrane działania, takie jak pobieranie lub kopia klucza odzyskiwania w Entra ID, mogą łączyć się ze swoim miejscem docelowym. Ten sam Engine obsługuje aplikację desktopową i wiersz poleceń.","Escolha uma ferramenta, revise as opções e pressione “Iniciar verificação”. Acompanhe as evidências na saída bruta ou no relatório legível. Os reparos compatíveis verificam os pré-requisitos atuais, registram a solicitação e verificam o resultado.
+Działa na Twoim komputerze
+Diagnostyka i analiza raportów działają na Twoim własnym komputerze. KillerBench podaje też producenta urządzenia na podstawie identyfikatora sprzętu lub adresu MAC, bez wyszukiwania w internecie. Wybrane działania, takie jak pobieranie lub kopia klucza odzyskiwania w Entra ID, mogą łączyć się ze swoim miejscem docelowym. Ten sam Engine obsługuje aplikację desktopową i wiersz poleceń.","Uma bancada gratuita que descobre o que há de errado com um computador Windows e o repara. O KillerBench verifica primeiro, mostra o que encontrou e muda apenas o que você confirma.
 
 Doze seções, um hábito
 Diagnósticos, Reparos, Atualizações, Dispositivos, Rede, Aplicativos, Manutenção, Preparação inicial, Segurança, BitLocker, Privacidade e Armazenamento. Cada ferramenta lê o estado antes de oferecer ações, e uma verificação completa do sistema ordena o que precisa de atenção.
@@ -302,7 +302,7 @@ Diagnósticos, Reparos, Atualizações, Dispositivos, Rede, Aplicativos, Manuten
 Corrija apenas o que foi comprovado
 Um reparo só é oferecido quando evidências atuais correspondem ao problema exato. Ele exige sua confirmação, verifica as condições novamente antes da execução e consulta o resultado antes de marcá-lo como verificado.
 
-Sem caixas-pretas
+Evidências para cada resultado
 As constatações levam ao evento, à linha do log ou à configuração que as fundamenta. Evidências incompletas nunca são apresentadas como um estado íntegro, e o histórico continua sendo histórico. Exporte o relatório diretamente para um chamado.
 
 Criptografia sem adivinhação
@@ -314,8 +314,8 @@ Revise e altere as configurações de privacidade, permissões de aplicativos e 
 Verifique antes de tentar novamente
 Reparos com diário registram uma solicitação pendente antes do envio. Se uma solicitação for interrompida, a recuperação verifica o que aconteceu sem repetir automaticamente a alteração.
 
-Não requer IA
-Os diagnósticos e a análise de relatórios são executados localmente, sem serviço de IA nem conta do KillerBench. Ações selecionadas, como downloads ou backup da chave de recuperação no Entra ID, podem contatar seu destino. O mesmo Engine alimenta o aplicativo de desktop e a linha de comando.","Выберите инструмент, проверьте параметры и нажмите «Начать проверку». Изучите данные в представлениях «Необработанный вывод» или «Читаемый отчёт». Поддерживаемые исправления проверяют текущие условия, регистрируют запрос и проверяют результат.
+Roda no seu computador
+Os diagnósticos e a análise de relatórios são executados no seu próprio computador. O KillerBench também informa quem fabricou um dispositivo pelo ID de hardware ou endereço MAC, sem pesquisar nada online. Ações selecionadas, como downloads ou backup da chave de recuperação no Entra ID, podem contatar seu destino. O mesmo Engine alimenta o aplicativo de desktop e a linha de comando.","Бесплатный набор инструментов, который находит неполадки компьютера с Windows и устраняет их. KillerBench сначала проверяет, показывает, что нашёл, и меняет только то, что вы подтвердите.
 
 Двенадцать разделов, одна привычка
 Диагностика, исправление, обновления, устройства, сеть, приложения, обслуживание, подготовка компьютера, безопасность, BitLocker, конфиденциальность и хранилище. Каждый инструмент сначала считывает данные и лишь затем что-либо предлагает. Полное сканирование системы определяет приоритеты проблем.
@@ -323,7 +323,7 @@ Os diagnósticos e a análise de relatórios são executados localmente, sem ser
 Исправляйте только подтвержденные проблемы
 Исправление предлагается только тогда, когда свежие данные подтверждают конкретную проблему. Оно требует вашего подтверждения, повторно проверяет условия непосредственно перед запуском и считывает результат, прежде чем сообщить, что проверка пройдена.
 
-Никаких черных ящиков
+Доказательства каждой находки
 Обнаруженные состояния связаны с соответствующим событием, строкой журнала или настройкой. Неполные данные никогда не означают, что система исправна, а история остается историей. Экспортируйте отчет прямо в заявку.
 
 Шифрование без догадок
@@ -335,8 +335,8 @@ Os diagnósticos e a análise de relatórios são executados localmente, sem ser
 Проверка перед повторной попыткой
 Перед запуском исправления запрос регистрируется в журнале как ожидающий выполнения. Если операция прервана, восстановление проверяет, что произошло, не повторяя изменение автоматически.
 
-ИИ не требуется
-Диагностика и анализ отчетов выполняются локально, без сервиса ИИ и учетной записи KillerBench. Выбранные действия, например загрузка файлов или резервное копирование ключей восстановления в Entra ID, могут обращаться к соответствующим сервисам. Один и тот же Engine используется в настольном приложении и командной строке.","Bir araç seçin, seçeneklerini inceleyin ve Denetimi başlat düğmesine basın. Ham çıktı veya Okunabilir rapor görünümündeki kanıtları izleyin. Desteklenen onarımlar güncel ön koşulları denetler, isteği kaydeder ve sonucu doğrular.
+Работает на вашем компьютере
+Диагностика и анализ отчетов выполняются на вашем собственном компьютере. KillerBench также называет производителя устройства по ИД оборудования или MAC-адресу, ничего не ища в интернете. Выбранные действия, например загрузка файлов или резервное копирование ключей восстановления в Entra ID, могут обращаться к соответствующим сервисам. Один и тот же Engine используется в настольном приложении и командной строке.","Windows yüklü bir bilgisayarda neyin yanlış olduğunu bulan ve onaran ücretsiz bir araç. KillerBench önce denetler, bulduklarını gösterir ve yalnızca onayladıklarınızı değiştirir.
 
 On iki bölüm, tek alışkanlık
 Tanılama, Onarım, Güncellemeler, Aygıtlar, Ağ, Uygulamalar, Bakım, İlk kurulum, Güvenlik, BitLocker, Gizlilik ve Depolama. Her araç bir şey önermeden önce verileri okur; tam sistem taraması ise ilgilenilmesi gerekenleri önceliklendirir.
@@ -344,7 +344,7 @@ Tanılama, Onarım, Güncellemeler, Aygıtlar, Ağ, Uygulamalar, Bakım, İlk ku
 Yalnızca doğrulanmış sorunları düzeltin
 Bir onarım ancak güncel kanıt tam olarak ilgili sorunu doğruladığında sunulur. Onayınızı gerektirir, çalışmadan hemen önce her şeyi yeniden kontrol eder ve Doğrulandı demeden önce sonucu tekrar okur.
 
-Kapalı kutular yok
+Her bulgunun kanıtı var
 Bulgular, dayandıkları olaya, günlük satırına veya ayara bağlanır. Eksik kanıt hiçbir zaman sağlıklı sonuç olarak sunulmaz; geçmiş de geçmiş olarak kalır. Raporu doğrudan bir destek kaydına aktarın.
 
 Tahmine yer bırakmayan şifreleme
@@ -356,8 +356,8 @@ Gizlilik ayarlarını, uygulama izinlerini ve bulut aramasını inceleyip deği�
 Yeniden denemeden önce kontrol
 Günlüğe alınan onarımlar, başlatılmadan önce bekleyen isteği kaydeder. İstek kesintiye uğrarsa kurtarma, değişikliği otomatik olarak tekrarlamadan ne olduğunu kontrol eder.
 
-Yapay zeka gerekmez
-Tanılama ve rapor analizi, bir yapay zeka hizmeti veya KillerBench hesabı olmadan yerel olarak çalışır. İndirme veya kurtarma anahtarını Entra ID'ye yedekleme gibi seçtiğiniz işlemler ilgili hedefle iletişim kurabilir. Aynı Engine, masaüstü uygulamasını ve komut satırını çalıştırır.","Виберіть інструмент, перегляньте його параметри й натисніть «Почати перевірку». Вивчайте дані в поданнях «Вихідні дані» або «Зрозумілий звіт». Підтримувані виправлення перевіряють поточні передумови, реєструють запит і перевіряють результат.
+Bilgisayarınızda çalışır
+Tanılama ve rapor analizi kendi bilgisayarınızda çalışır. KillerBench, donanım kimliğinden veya MAC adresinden aygıtı kimin ürettiğini de söyler ve internette hiçbir şey aramaz. İndirme veya kurtarma anahtarını Entra ID'ye yedekleme gibi seçtiğiniz işlemler ilgili hedefle iletişim kurabilir. Aynı Engine, masaüstü uygulamasını ve komut satırını çalıştırır.","Безкоштовний набір інструментів, який з'ясовує, що не так із комп'ютером з Windows, і виправляє це. KillerBench спочатку перевіряє, показує, що знайшов, і змінює лише те, що ви підтвердите.
 
 Дванадцять розділів, одна звичка
 Діагностика, виправлення, оновлення, пристрої, мережа, застосунки, обслуговування, підготовка комп'ютера, безпека, BitLocker, конфіденційність і сховище. Кожен інструмент спочатку зчитує дані, а вже потім щось пропонує. Повне сканування системи визначає пріоритети проблем.
@@ -365,7 +365,7 @@ Tanılama ve rapor analizi, bir yapay zeka hizmeti veya KillerBench hesabı olma
 Виправляйте лише підтверджені проблеми
 Виправлення пропонується лише тоді, коли свіжі дані підтверджують конкретну проблему. Воно потребує вашого підтвердження, повторно перевіряє все безпосередньо перед запуском і зчитує результат, перш ніж повідомити, що перевірку пройдено.
 
-Жодних чорних скриньок
+Докази для кожної знахідки
 Виявлені стани пов'язані з відповідною подією, рядком журналу чи налаштуванням. Неповні дані ніколи не означають, що система справна, а історія залишається історією. Експортуйте звіт просто до заявки.
 
 Шифрування без здогадок
@@ -377,8 +377,8 @@ Tanılama ve rapor analizi, bir yapay zeka hizmeti veya KillerBench hesabı olma
 Перевірка перед повторною спробою
 Перед запуском виправлення запит реєструється в журналі як такий, що очікує виконання. Якщо операцію перервано, відновлення перевіряє, що сталося, не повторюючи зміну автоматично.
 
-ШІ не потрібен
-Діагностика й аналіз звітів виконуються локально, без служби ШІ чи облікового запису KillerBench. Вибрані дії, наприклад завантаження файлів або резервне копіювання ключів відновлення до Entra ID, можуть звертатися до відповідних служб. Один і той самий Engine використовується в настільному застосунку й командному рядку.","Chọn công cụ, xem lại các tùy chọn và nhấn Bắt đầu kiểm tra. Theo dõi bằng chứng trong Đầu ra thô hoặc Báo cáo có thể đọc được. Các thao tác sửa chữa được hỗ trợ sẽ kiểm tra điều kiện hiện tại, ghi lại yêu cầu và xác minh kết quả.
+Працює на вашому комп'ютері
+Діагностика й аналіз звітів виконуються на вашому власному комп'ютері. KillerBench також називає виробника пристрою за ідентифікатором обладнання або MAC-адресою, нічого не шукаючи в інтернеті. Вибрані дії, наприклад завантаження файлів або резервне копіювання ключів відновлення до Entra ID, можуть звертатися до відповідних служб. Один і той самий Engine використовується в настільному застосунку й командному рядку.","Bộ công cụ miễn phí giúp tìm ra máy tính Windows đang gặp vấn đề gì và sửa chữa. KillerBench kiểm tra trước, cho thấy những gì tìm được và chỉ thay đổi những gì bạn xác nhận.
 
 Mười hai phần, một thói quen
 Chẩn đoán, Sửa chữa, Cập nhật, Thiết bị, Mạng, Ứng dụng, Bảo trì, Thiết lập ban đầu, Bảo mật, BitLocker, Quyền riêng tư và Lưu trữ. Mỗi công cụ đều đọc dữ liệu trước khi đưa ra đề xuất; quét toàn bộ hệ thống sẽ xếp hạng những việc cần chú ý.
@@ -386,7 +386,7 @@ Chẩn đoán, Sửa chữa, Cập nhật, Thiết bị, Mạng, Ứng dụng, B
 Chỉ sửa những gì đã được xác nhận
 Chỉ đề xuất sửa chữa khi bằng chứng mới xác nhận đúng vấn đề. Thao tác cần bạn xác nhận, kiểm tra lại mọi điều kiện ngay trước khi chạy và đọc lại kết quả trước khi báo đã xác minh.
 
-Không có hộp đen
+Bằng chứng cho mọi phát hiện
 Các phát hiện có liên kết đến sự kiện, dòng nhật ký hoặc cài đặt làm cơ sở. Bằng chứng chưa đầy đủ không bao giờ được báo là hệ thống hoạt động tốt; lịch sử vẫn là lịch sử. Xuất báo cáo trực tiếp vào phiếu hỗ trợ.
 
 Mã hóa không cần phỏng đoán
@@ -398,8 +398,8 @@ Xem lại và thay đổi cài đặt quyền riêng tư, quyền ứng dụng v
 Kiểm tra trước khi thử lại
 Thao tác sửa chữa ghi vào nhật ký yêu cầu đang chờ trước khi thực thi. Nếu yêu cầu bị gián đoạn, quy trình khôi phục kiểm tra điều gì đã xảy ra mà không tự động lặp lại thay đổi.
 
-Không cần AI
-Chẩn đoán và phân tích báo cáo chạy cục bộ, không cần dịch vụ AI hay tài khoản KillerBench. Những thao tác bạn chọn như tải xuống hoặc sao lưu khóa khôi phục vào Entra ID có thể kết nối với đích tương ứng. Cùng một Engine vận hành ứng dụng máy tính và dòng lệnh.","选择工具，检查选项，然后按“开始检查”。在“原始输出”或“可读报告”中查看证据。受支持的修复会检查当前前提条件、记录请求并验证结果。
+Chạy trên máy tính của bạn
+Chẩn đoán và phân tích báo cáo chạy trên chính máy tính của bạn. KillerBench còn cho biết ai sản xuất một thiết bị dựa vào ID phần cứng hoặc địa chỉ MAC mà không tra cứu trực tuyến. Những thao tác bạn chọn như tải xuống hoặc sao lưu khóa khôi phục vào Entra ID có thể kết nối với đích tương ứng. Cùng một Engine vận hành ứng dụng máy tính và dòng lệnh.","免费的工具台，找出 Windows 电脑的问题并加以修复。KillerBench 先检查，显示发现的内容，只更改您确认的项目。
 
 十二个分区，同一种习惯
 诊断、修复、更新、设备、网络、应用、维护、初始设置、安全、BitLocker、隐私和存储。每个工具都会先读取数据，再提供建议；全系统扫描则为需要关注的事项排定优先级。
@@ -407,7 +407,7 @@ Chẩn đoán và phân tích báo cáo chạy cục bộ, không cần dịch v
 只修复已确认的问题
 只有新的证据准确对应具体问题时，才会提供修复。修复需要您确认，在运行前立即重新检查所有条件，并重新读取结果后才会报告已验证。
 
-没有黑箱
+每项发现都有证据
 每项发现都链接到相应的事件、日志行或设置。不完整的证据绝不会被报告为系统健康，历史记录仍是历史记录。将报告直接导出到工单。
 
 加密无需猜测
@@ -419,8 +419,8 @@ Chẩn đoán và phân tích báo cáo chạy cục bộ, không cần dịch v
 重试前先检查
 使用日志的修复会在执行前记录待处理请求。如果请求中断，恢复流程会检查发生了什么，而不会自动重复变更。
 
-无需 AI
-诊断与报告分析在本地运行，无需 AI 服务或 KillerBench 账户。您选择的操作，例如下载或将恢复密钥备份到 Entra ID，可能连接到相应目标。同一个 Engine 为桌面应用和命令行提供支持。","選擇工具，檢查選項，然後按「開始檢查」。在「原始輸出」或「可讀報告」中查看證據。支援的修復會檢查目前的必要條件、記錄要求並驗證結果。
+在您的电脑上运行
+诊断与报告分析在您自己的电脑上运行。KillerBench 还能根据硬件 ID 或 MAC 地址告诉您设备的制造商，不会联网查询。您选择的操作，例如下载或将恢复密钥备份到 Entra ID，可能连接到相应目标。同一个 Engine 为桌面应用和命令行提供支持。","免費的工具台，找出 Windows 電腦的問題並加以修復。KillerBench 先檢查，顯示找到的內容，只變更您確認的項目。
 
 十二個區域，同一種習慣
 診斷、修復、更新、裝置、網路、應用程式、維護、初始設定、安全性、BitLocker、隱私和儲存空間。每個工具都會先讀取資料，再提供建議；全系統掃描則為需要關注的事項排定優先順序。
@@ -428,7 +428,7 @@ Chẩn đoán và phân tích báo cáo chạy cục bộ, không cần dịch v
 只修復已確認的問題
 只有新的證據準確對應具體問題時，才會提供修復。修復需要您確認，在執行前立即重新檢查所有條件，並重新讀取結果後才會報告已驗證。
 
-沒有黑箱
+每項發現都有證據
 每項發現都連結至相應的事件、記錄行或設定。不完整的證據絕不會被報告為系統健康，歷史記錄仍是歷史記錄。將報告直接匯出至服務單。
 
 加密無需猜測
@@ -440,8 +440,8 @@ Chẩn đoán và phân tích báo cáo chạy cục bộ, không cần dịch v
 重試前先檢查
 使用日誌的修復會在執行前記錄待處理要求。如果要求中斷，復原流程會檢查發生了什麼，而不會自動重複變更。
 
-無需 AI
-診斷與報告分析在本機執行，無需 AI 服務或 KillerBench 帳戶。您選擇的操作，例如下載或將復原金鑰備份到 Entra ID，可能連線至相應目標。同一個 Engine 為桌面應用程式與命令列提供支援。","Izberite orodje, preglejte možnosti in pritisnite Začni preverjanje. Sledite dokazom v neobdelanem izpisu ali preglednem poročilu. Podprta popravila preverijo trenutne pogoje, zabeležijo zahtevo in preverijo rezultat.
+在您的電腦上執行
+診斷與報告分析在您自己的電腦上執行。KillerBench 還能根據硬體識別碼或 MAC 位址告訴您裝置的製造商，不會上網查詢。您選擇的操作，例如下載或將復原金鑰備份到 Entra ID，可能連線至相應目標。同一個 Engine 為桌面應用程式與命令列提供支援。","Brezplačno delovno okolje, ki ugotovi, kaj je narobe z računalnikom z Windows, in ga popravi. KillerBench najprej preveri, pokaže, kaj je našel, in spremeni samo to, kar potrdite.
 
 Dvanajst razdelkov, ena navada
 Diagnostika, Popravilo, Posodobitve, Naprave, Omrežje, Aplikacije, Vzdrževanje, Začetna priprava, Varnost, BitLocker, Zasebnost in Shramba. Vsako orodje najprej prebere stanje, preden kaj ponudi, celoten pregled sistema pa razvrsti področja, ki zahtevajo pozornost.
@@ -461,8 +461,8 @@ Preglejte in spremenite nastavitve zasebnosti, dovoljenja aplikacij in iskanje v
 Preverite pred ponovnim poskusom
 Popravila z dnevnikom pred izvedbo zabeležijo čakajočo zahtevo. Če je zahteva prekinjena, obnovitev preveri, kaj se je zgodilo, brez samodejnega ponavljanja spremembe.
 
-Umetna inteligenca ni potrebna
-Diagnostika in analiza poročil potekata lokalno brez storitve umetne inteligence ali računa KillerBench. Izbrana dejanja, kot so prenosi ali varnostno kopiranje obnovitvenega ključa v Entra ID, lahko vzpostavijo povezavo s ciljem. Isti pogon poganja namizno aplikacijo in ukazno vrstico.","Välj ett verktyg, granska dess alternativ och tryck på Starta kontroll. Följ bevisen i Rå utdata eller den Läsbara rapporten. Stödda reparationer kontrollerar aktuella förutsättningar, registrerar begäran och verifierar resultatet.
+Deluje v vašem računalniku
+Diagnostika in analiza poročil potekata v vašem računalniku. KillerBench po ID-ju strojne opreme ali naslovu MAC pove tudi, kdo je napravo izdelal, ne da bi kaj iskal v spletu. Izbrana dejanja, kot so prenosi ali varnostno kopiranje obnovitvenega ključa v Entra ID, lahko vzpostavijo povezavo s ciljem. Isti pogon poganja namizno aplikacijo in ukazno vrstico.","En kostnadsfri arbetsbänk som tar reda på vad som är fel på en Windows-dator och reparerar den. KillerBench kontrollerar först, visar vad den hittade och ändrar bara det du bekräftar.
 
 Tolv avdelningar, en vana
 Diagnostik, Reparation, Uppdateringar, Enheter, Nätverk, Appar, Underhåll, Introduktion, Säkerhet, BitLocker, Integritet och Lagring. Varje verktyg läser först innan det erbjuder något, och en fullständig systemgenomsökning rangordnar det som behöver uppmärksamhet.
@@ -470,7 +470,7 @@ Diagnostik, Reparation, Uppdateringar, Enheter, Nätverk, Appar, Underhåll, Int
 Åtgärda bara det som är bevisat
 En reparation erbjuds bara när färska bevis stämmer med exakt det aktuella problemet. Den kräver din bekräftelse, kontrollerar allt på nytt precis innan den körs och läser tillbaka resultatet innan den säger Verifierad.
 
-Inga svarta lådor
+Belägg för varje fynd
 Fynd länkar till händelsen, loggraden eller inställningen bakom dem. Ofullständiga bevis rapporteras aldrig som friska, och historik förblir historik. Exportera rapporten direkt till ett ärende.
 
 Kryptering utan gissningar
@@ -482,8 +482,8 @@ Granska och ändra integritetsinställningar, appbehörigheter och molnsökning,
 Kontrollera före nytt försök
 Journalförda reparationer registrerar en väntande begäran innan den skickas. Om en begäran avbryts kontrollerar återställningen vad som hände utan att automatiskt upprepa ändringen.
 
-Ingen AI krävs
-Diagnostik och rapportanalys körs lokalt utan AI-tjänst eller KillerBench-konto. Åtgärder som du väljer, till exempel nedladdningar eller säkerhetskopiering av återställningsnyckel till Entra ID, kan kontakta sin destination. Samma Engine driver skrivbordsappen och kommandoraden.","도구를 선택하고 옵션을 검토한 다음 검사 시작을 누릅니다. 원시 출력이나 읽기 쉬운 보고서에서 증거를 확인합니다. 지원되는 복구는 현재 필수 조건을 확인하고, 요청을 기록하고, 결과를 검증합니다.
+Körs på din dator
+Diagnostik och rapportanalys körs på din egen dator. KillerBench talar också om vem som har tillverkat en enhet utifrån dess maskinvaru-ID eller MAC-adress, utan att slå upp något på nätet. Åtgärder som du väljer, till exempel nedladdningar eller säkerhetskopiering av återställningsnyckel till Entra ID, kan kontakta sin destination. Samma Engine driver skrivbordsappen och kommandoraden.","Windows 컴퓨터의 문제를 찾아 복구하는 무료 워크벤치입니다. KillerBench는 먼저 검사하고, 찾은 내용을 보여 주며, 확인한 항목만 변경합니다.
 
 12개 섹션, 하나의 습관
 진단, 복구, 업데이트, 장치, 네트워크, 앱, 유지 관리, 초기 설정, 보안, BitLocker, 개인 정보, 저장소. 모든 도구는 무언가를 제안하기 전에 먼저 상태를 읽으며, 전체 시스템 검사는 주의가 필요한 항목의 순위를 매깁니다.
@@ -491,7 +491,7 @@ Diagnostik och rapportanalys körs lokalt utan AI-tjänst eller KillerBench-kont
 확인된 문제만 복구
 복구는 최신 증거가 정확히 해당 문제와 일치할 때만 제안됩니다. 사용자의 확인이 필요하고, 실행 직전에 모든 조건을 다시 확인하며, 결과를 다시 읽은 뒤에야 확인됨으로 표시합니다.
 
-블랙박스 없음
+모든 결과에 근거 제시
 검사 결과는 그 근거가 되는 이벤트, 로그 줄, 설정으로 연결됩니다. 불완전한 증거는 결코 정상으로 보고되지 않으며, 기록은 기록으로 남습니다. 보고서를 바로 티켓으로 내보낼 수 있습니다.
 
 추측 없는 암호화
@@ -503,8 +503,8 @@ Diagnostik och rapportanalys körs lokalt utan AI-tjänst eller KillerBench-kont
 다시 시도하기 전에 확인
 저널링되는 복구는 전달 전에 보류 중인 요청을 기록합니다. 요청이 중단되면 복원 과정에서 변경을 자동으로 반복하지 않고 무슨 일이 있었는지 확인합니다.
 
-AI 불필요
-진단과 보고서 분석은 AI 서비스나 KillerBench 계정 없이 로컬에서 실행됩니다. 다운로드나 Entra ID로의 복구 키 백업처럼 사용자가 선택한 작업은 해당 대상에 접속할 수 있습니다. 같은 Engine이 데스크톱 앱과 명령줄을 구동합니다.","اختر أداة، وراجع خياراتها، ثم اضغط بدء الفحص. تابع الأدلة في المخرجات الخام أو في التقرير المقروء. تتحقق الإصلاحات المدعومة من المتطلبات الحالية، وتسجل الطلب، وتتحقق من النتيجة.
+내 컴퓨터에서 실행
+진단과 보고서 분석은 사용자의 컴퓨터에서 실행됩니다. KillerBench는 하드웨어 ID나 MAC 주소로 장치의 제조사도 알려 주며, 온라인으로 조회하지 않습니다. 다운로드나 Entra ID로의 복구 키 백업처럼 사용자가 선택한 작업은 해당 대상에 접속할 수 있습니다. 같은 Engine이 데스크톱 앱과 명령줄을 구동합니다.","مساحة عمل مجانية تكتشف المشكلة في كمبيوتر يعمل بنظام Windows وتصلحها. يفحص KillerBench أولًا، ثم يعرض ما وجده، ولا يغيّر إلا ما تؤكده.
 
 اثنا عشر قسمًا، وعادة واحدة
 التشخيص والإصلاح والتحديثات والأجهزة والشبكة والتطبيقات والصيانة والتهيئة والأمان وBitLocker والخصوصية والتخزين. كل أداة تقرأ قبل أن تعرض أي شيء، وفحص كامل للنظام يرتب ما يحتاج إلى اهتمام.
@@ -512,7 +512,7 @@ AI 불필요
 أصلح فقط ما ثبت
 لا يُعرض الإصلاح إلا عندما تطابق أدلة جديدة المشكلة بالضبط. يتطلب تأكيدك، ويعيد فحص كل شيء قبل تشغيله مباشرة، ويقرأ النتيجة مرة أخرى قبل أن يقول تم التحقق.
 
-لا صناديق سوداء
+دليل لكل نتيجة
 ترتبط النتائج بالحدث أو سطر السجل أو الإعداد الذي تستند إليه. لا يُبلَّغ عن الأدلة غير المكتملة على أنها سليمة، ويبقى التاريخ تاريخًا. صدّر التقرير مباشرة إلى تذكرة.
 
 تشفير بلا تخمين
@@ -524,8 +524,8 @@ AI 불필요
 افحص قبل إعادة المحاولة
 تسجل الإصلاحات الموثقة طلبًا معلقًا قبل الإرسال. إذا قُطع الطلب، يفحص الاسترداد ما حدث دون تكرار التغيير تلقائيًا.
 
-لا حاجة إلى الذكاء الاصطناعي
-يعمل التشخيص وتحليل التقارير محليًا دون خدمة ذكاء اصطناعي أو حساب KillerBench. أما الإجراءات التي تحددها، مثل التنزيلات أو نسخ مفتاح الاسترداد احتياطيًا إلى Entra ID، فقد تتصل بوجهتها. ويشغّل المحرك نفسه تطبيق سطح المكتب وسطر الأوامر.","יש לבחור כלי, לסקור את האפשרויות שלו וללחוץ על התחלת בדיקה. אפשר לעקוב אחר הראיות בפלט הגולמי או בדוח הקריא. תיקונים נתמכים בודקים את דרישות הקדם העדכניות, רושמים את הבקשה ומאמתים את התוצאה.
+يعمل على جهازك
+يعمل التشخيص وتحليل التقارير على جهازك أنت. ويخبرك KillerBench أيضًا بمن صنع جهازًا ما من معرّفه أو عنوان MAC الخاص به، دون البحث عن شيء عبر الإنترنت. أما الإجراءات التي تحددها، مثل التنزيلات أو نسخ مفتاح الاسترداد احتياطيًا إلى Entra ID، فقد تتصل بوجهتها. ويشغّل المحرك نفسه تطبيق سطح المكتب وسطر الأوامر.","ספסל עבודה חינמי שמגלה מה לא בסדר במחשב Windows ומתקן אותו. KillerBench בודק קודם, מראה מה מצא ומשנה רק את מה שאישרת.
 
 שנים עשר תחומים, הרגל אחד
 אבחון, תיקון, עדכונים, התקנים, רשת, יישומים, תחזוקה, הכנת מחשב חדש, אבטחה, BitLocker, פרטיות ואחסון. כל כלי קורא לפני שהוא מציע משהו, וסריקת מערכת מלאה מדרגת מה דורש תשומת לב.
@@ -533,7 +533,7 @@ AI 불필요
 מתקנים רק מה שהוכח
 תיקון מוצע רק כשראיות עדכניות תואמות את הבעיה המדויקת. הוא דורש את אישורך, בודק הכול שוב מיד לפני ההפעלה וקורא את התוצאה בחזרה לפני שהוא מציין שאומת.
 
-בלי קופסאות שחורות
+ראיות לכל ממצא
 הממצאים מקושרים לאירוע, לשורת היומן או להגדרה שמאחוריהם. ראיות חלקיות לעולם אינן מדווחות כתקינות, והיסטוריה נשארת היסטוריה. אפשר לייצא את הדוח ישירות לכרטיס תמיכה.
 
 הצפנה בלי ניחושים
@@ -545,8 +545,8 @@ AI 불필요
 בודקים לפני ניסיון חוזר
 תיקונים עם יומן רושמים בקשה ממתינה לפני השליחה. אם בקשה הופסקה, השחזור בודק מה קרה בלי לחזור אוטומטית על השינוי.
 
-בלי צורך בבינה מלאכותית
-אבחון וניתוח דוחות פועלים מקומית, בלי שירות בינה מלאכותית או חשבון KillerBench. פעולות שבחרת, כמו הורדות או גיבוי מפתח שחזור ל-Entra ID, עשויות ליצור קשר עם היעד שלהן. אותו מנוע מפעיל את יישום שולחן העבודה ואת שורת הפקודה.","یک ابزار را انتخاب کنید، گزینه‌هایش را مرور کنید و «شروع بررسی» را بزنید. شواهد را در «خروجی خام» یا «گزارش خوانا» دنبال کنید. تعمیرهای پشتیبانی‌شده پیش‌نیازهای فعلی را بررسی می‌کنند، درخواست را ثبت می‌کنند و نتیجه را تأیید می‌کنند.
+רץ במחשב שלך
+אבחון וניתוח דוחות פועלים במחשב שלך. KillerBench גם אומר מי ייצר התקן לפי מזהה החומרה או כתובת ה-MAC שלו, בלי לחפש דבר באינטרנט. פעולות שבחרת, כמו הורדות או גיבוי מפתח שחזור ל-Entra ID, עשויות ליצור קשר עם היעד שלהן. אותו מנוע מפעיל את יישום שולחן העבודה ואת שורת הפקודה.","میز کاری رایگان که می‌فهمد مشکل یک رایانهٔ Windows چیست و آن را تعمیر می‌کند. KillerBench اول بررسی می‌کند، آنچه را یافته نشان می‌دهد و فقط چیزی را تغییر می‌دهد که تأیید کنید.
 
 دوازده بخش، یک عادت
 تشخیص‌ها، تعمیر، به‌روزرسانی‌ها، دستگاه‌ها، شبکه، برنامه‌ها، نگهداری، راه‌اندازی اولیه، امنیت، BitLocker، حریم خصوصی و ذخیره‌سازی. هر ابزار پیش از پیشنهاد هر کاری ابتدا می‌خواند، و یک اسکن کامل سیستم مواردی را که به توجه نیاز دارند رتبه‌بندی می‌کند.
@@ -554,7 +554,7 @@ AI 불필요
 فقط آنچه ثابت شده را رفع کنید
 تعمیر فقط زمانی پیشنهاد می‌شود که شواهد تازه با مشکل دقیق مطابقت داشته باشد. به تأیید شما نیاز دارد، درست پیش از اجرا همه‌چیز را دوباره بررسی می‌کند و پیش از اینکه بگوید «تأییدشده»، نتیجه را بازخوانی می‌کند.
 
-بدون جعبه سیاه
+شواهد برای هر یافته
 یافته‌ها به رویداد، خط لاگ یا تنظیمی که پشت آن‌هاست پیوند می‌خورند. شواهد ناقص هرگز سالم گزارش نمی‌شود و تاریخچه همان تاریخچه می‌ماند. گزارش را مستقیماً در یک تیکت صادر کنید.
 
 رمزگذاری بدون حدس و گمان
@@ -566,8 +566,8 @@ AI 불필요
 پیش از تلاش دوباره بررسی کنید
 تعمیرهای ژورنال‌شده پیش از ارسال، یک درخواست در انتظار را ثبت می‌کنند. اگر درخواستی نیمه‌تمام بماند، بازیابی بررسی می‌کند چه اتفاقی افتاده است، بی‌آنکه تغییر را به‌طور خودکار تکرار کند.
 
-بدون نیاز به هوش مصنوعی
-تشخیص‌ها و تحلیل گزارش‌ها به‌صورت محلی و بدون سرویس هوش مصنوعی یا حساب KillerBench اجرا می‌شوند. کنش‌هایی که خودتان انتخاب می‌کنید، مانند دانلودها یا پشتیبان‌گیری از کلید بازیابی در Entra ID، می‌توانند با مقصد خود تماس بگیرند. همان Engine هم برنامه دسکتاپ و هم خط فرمان را راه می‌اندازد.","کوئی ٹول منتخب کریں، اس کے اختیارات کا جائزہ لیں اور جانچ شروع کریں دبائیں۔ خام آؤٹ پٹ یا قابل مطالعہ رپورٹ میں شواہد کی پیروی کریں۔ معاون مرمتیں موجودہ پیشگی شرائط جانچتی ہیں، درخواست ریکارڈ کرتی ہیں اور نتیجے کی تصدیق کرتی ہیں۔
+روی رایانهٔ شما اجرا می‌شود
+تشخیص‌ها و تحلیل گزارش‌ها روی رایانهٔ خودتان اجرا می‌شوند. KillerBench از روی شناسهٔ سخت‌افزار یا نشانی MAC سازندهٔ دستگاه را هم می‌گوید، بدون اینکه چیزی را در اینترنت جست‌وجو کند. کنش‌هایی که خودتان انتخاب می‌کنید، مانند دانلودها یا پشتیبان‌گیری از کلید بازیابی در Entra ID، می‌توانند با مقصد خود تماس بگیرند. همان Engine هم برنامه دسکتاپ و هم خط فرمان را راه می‌اندازد.","ایک مفت ورک بینچ جو معلوم کرتا ہے کہ Windows کمپیوٹر میں کیا خرابی ہے اور اسے ٹھیک کرتا ہے۔ KillerBench پہلے جانچتا ہے، جو ملا وہ دکھاتا ہے، اور صرف وہی بدلتا ہے جس کی آپ تصدیق کریں۔
 
 بارہ حصے، ایک عادت
 تشخیص، مرمت، اپ ڈیٹس، ڈیوائسز، نیٹ ورک، ایپس، دیکھ بھال، آغازی سیٹ اپ، سکیورٹی، BitLocker، رازداری اور اسٹوریج۔ ہر ٹول کچھ پیش کرنے سے پہلے پڑھتا ہے، اور مکمل سسٹم اسکین ان چیزوں کو ترتیب دیتا ہے جنہیں توجہ چاہیے۔
@@ -575,7 +575,7 @@ AI 불필요
 صرف وہی درست کریں جو ثابت ہو
 مرمت اسی وقت پیش کی جاتی ہے جب نئے شواہد بالکل اسی مسئلے سے میل کھاتے ہوں۔ اس کے لیے آپ کی تصدیق ضروری ہے، چلنے سے ٹھیک پہلے وہ سب کچھ دوبارہ جانچتی ہے، اور تصدیق شدہ کہنے سے پہلے نتیجہ واپس پڑھ کر دیکھتی ہے۔
 
-کوئی بند ڈبے نہیں
+ہر نتیجے کا ثبوت
 نتائج اس ایونٹ، لاگ لائن یا ترتیب سے جڑے ہوتے ہیں جس کی وجہ سے وہ سامنے آئے۔ نامکمل شواہد کو کبھی صحت مند نہیں بتایا جاتا، اور تاریخ تاریخ ہی رہتی ہے۔ رپورٹ کو براہ راست ٹکٹ میں برآمد کریں۔
 
 اندازے کے بغیر انکرپشن
@@ -587,8 +587,8 @@ AI 불필요
 دوبارہ کوشش سے پہلے جانچیں
 جرنل والی مرمتیں روانگی سے پہلے زیر التوا درخواست ریکارڈ کرتی ہیں۔ اگر کوئی درخواست رک جائے تو ریکوری یہ جانچتی ہے کہ کیا ہوا، اور تبدیلی کو خود بخود نہیں دہراتی۔
 
-AI کی ضرورت نہیں
-تشخیص اور رپورٹ کا تجزیہ مقامی طور پر بغیر کسی AI سروس یا KillerBench اکاؤنٹ کے چلتا ہے۔ آپ کے منتخب کردہ ایکشنز، جیسے ڈاؤن لوڈز یا Entra ID میں ریکوری کلید کا بیک اپ، اپنی منزل سے رابطہ کر سکتے ہیں۔ وہی Engine ڈیسک ٹاپ ایپ اور کمانڈ لائن دونوں کو چلاتا ہے۔","कोई टूल चुनें, उसके विकल्पों की समीक्षा करें और जाँच शुरू करें दबाएँ। कच्चे आउटपुट या पठनीय रिपोर्ट में साक्ष्य का अनुसरण करें। समर्थित मरम्मतें वर्तमान पूर्वापेक्षाएँ जाँचती हैं, अनुरोध दर्ज करती हैं और परिणाम सत्यापित करती हैं।
+آپ کے کمپیوٹر پر چلتا ہے
+تشخیص اور رپورٹ کا تجزیہ آپ کے اپنے کمپیوٹر پر چلتا ہے۔ KillerBench ہارڈویئر ID یا MAC پتے سے یہ بھی بتاتا ہے کہ ڈیوائس کس نے بنائی، اور آن لائن کچھ تلاش نہیں کرتا۔ آپ کے منتخب کردہ ایکشنز، جیسے ڈاؤن لوڈز یا Entra ID میں ریکوری کلید کا بیک اپ، اپنی منزل سے رابطہ کر سکتے ہیں۔ وہی Engine ڈیسک ٹاپ ایپ اور کمانڈ لائن دونوں کو چلاتا ہے۔","एक मुफ़्त वर्कबेंच जो पता लगाता है कि Windows कंप्यूटर में क्या गड़बड़ है और उसे ठीक करता है। KillerBench पहले जाँच करता है, जो मिला वह दिखाता है, और सिर्फ़ वही बदलता है जिसकी आप पुष्टि करते हैं।
 
 बारह अनुभाग, एक आदत
 निदान, मरम्मत, अपडेट, डिवाइस, नेटवर्क, ऐप्स, रखरखाव, ऑनबोर्डिंग, सुरक्षा, BitLocker, गोपनीयता और संग्रहण। हर टूल कुछ भी सुझाने से पहले पढ़ता है, और पूर्ण सिस्टम स्कैन उन चीज़ों को क्रम में रखता है जिन पर ध्यान देना है।
@@ -596,7 +596,7 @@ AI کی ضرورت نہیں
 केवल वही ठीक करें जो सिद्ध हो
 मरम्मत तभी प्रस्तुत की जाती है जब नया साक्ष्य ठीक उसी समस्या से मेल खाता हो। इसके लिए आपकी पुष्टि आवश्यक है, चलने से ठीक पहले यह सब कुछ फिर जाँचती है, और सत्यापित कहने से पहले परिणाम को वापस पढ़ती है।
 
-कोई ब्लैक बॉक्स नहीं
+हर निष्कर्ष का साक्ष्य
 निष्कर्ष उस इवेंट, लॉग पंक्ति या सेटिंग से जुड़े होते हैं जिसके पीछे वे हैं। अपूर्ण साक्ष्य को कभी स्वस्थ नहीं बताया जाता, और इतिहास इतिहास ही रहता है। रिपोर्ट को सीधे टिकट में निर्यात करें।
 
 अनुमान के बिना एन्क्रिप्शन
@@ -608,8 +608,8 @@ AI کی ضرورت نہیں
 पुनः प्रयास से पहले जाँचें
 जर्नल की गई मरम्मतें भेजने से पहले एक लंबित अनुरोध दर्ज करती हैं। यदि कोई अनुरोध बाधित हो जाए, तो पुनर्प्राप्ति परिवर्तन को अपने आप दोहराए बिना जाँचती है कि क्या हुआ।
 
-AI की आवश्यकता नहीं
-निदान और रिपोर्ट विश्लेषण AI सेवा या KillerBench खाते के बिना स्थानीय रूप से चलते हैं। आपके द्वारा चुनी गई कार्रवाइयाँ, जैसे डाउनलोड या Entra ID में पुनर्प्राप्ति-कुंजी बैकअप, अपने गंतव्य से संपर्क कर सकती हैं। वही Engine डेस्कटॉप ऐप और कमांड लाइन को शक्ति देता है।","Pilih alat, tinjau opsinya, lalu tekan Mulai pemeriksaan. Ikuti bukti di Keluaran mentah atau Laporan yang mudah dibaca. Perbaikan yang didukung memeriksa prasyarat terkini, mencatat permintaan, dan memverifikasi hasilnya.
+आपके कंप्यूटर पर चलता है
+निदान और रिपोर्ट विश्लेषण आपके अपने कंप्यूटर पर चलते हैं। KillerBench हार्डवेयर ID या MAC पते से यह भी बताता है कि डिवाइस किसने बनाया, और ऑनलाइन कुछ नहीं खोजता। आपके द्वारा चुनी गई कार्रवाइयाँ, जैसे डाउनलोड या Entra ID में पुनर्प्राप्ति-कुंजी बैकअप, अपने गंतव्य से संपर्क कर सकती हैं। वही Engine डेस्कटॉप ऐप और कमांड लाइन को शक्ति देता है।","Workbench gratis yang mencari tahu apa yang salah pada komputer Windows dan memperbaikinya. KillerBench memeriksa dulu, menunjukkan apa yang ditemukan, dan hanya mengubah yang Anda konfirmasi.
 
 Dua belas bagian, satu kebiasaan
 Diagnostik, Perbaikan, Pembaruan, Perangkat, Jaringan, Aplikasi, Pemeliharaan, Onboarding, Keamanan, BitLocker, Privasi, dan Penyimpanan. Setiap alat membaca sebelum menawarkan apa pun, dan pemindaian sistem penuh mengurutkan apa yang perlu perhatian.
@@ -617,7 +617,7 @@ Diagnostik, Perbaikan, Pembaruan, Perangkat, Jaringan, Aplikasi, Pemeliharaan, O
 Perbaiki hanya yang terbukti
 Perbaikan hanya ditawarkan ketika bukti terbaru cocok dengan masalah yang tepat. Perbaikan memerlukan konfirmasi Anda, memeriksa ulang semuanya tepat sebelum dijalankan, dan membaca kembali hasilnya sebelum menyatakan Terverifikasi.
 
-Tanpa kotak hitam
+Bukti untuk setiap temuan
 Temuan terhubung ke peristiwa, baris log, atau pengaturan di baliknya. Bukti yang tidak lengkap tidak pernah dilaporkan sebagai sehat, dan riwayat tetap menjadi riwayat. Ekspor laporan langsung ke tiket.
 
 Enkripsi tanpa menebak-nebak
@@ -629,16 +629,16 @@ Tinjau dan ubah pengaturan privasi, izin aplikasi, dan pencarian cloud, lalu rap
 Periksa sebelum mencoba lagi
 Perbaikan berjurnal mencatat permintaan yang tertunda sebelum dikirim. Jika permintaan terputus, pemulihan memeriksa apa yang terjadi tanpa mengulang perubahan secara otomatis.
 
-Tanpa perlu AI
-Diagnostik dan analisis laporan berjalan secara lokal tanpa layanan AI atau akun KillerBench. Tindakan yang Anda pilih, seperti unduhan atau pencadangan kunci pemulihan ke Entra ID, dapat menghubungi tujuannya. Engine yang sama menjalankan aplikasi desktop dan baris perintah."
+Berjalan di komputer Anda
+Diagnostik dan analisis laporan berjalan di komputer Anda sendiri. KillerBench juga menyebutkan pembuat perangkat dari ID perangkat keras atau alamat MAC, tanpa mencarinya secara online. Tindakan yang Anda pilih, seperti unduhan atau pencadangan kunci pemulihan ke Entra ID, dapat menghubungi tujuannya. Engine yang sama menjalankan aplikasi desktop dan baris perintah."
 WhatsNew,Text,,,,,,,,,,,,,,,,,,,,,,,"","","","","","","",""
 ProductFeatures1,Text,"Twelve sections, one habit","Twaalf onderdelen, één gewoonte",สิบสองหมวด วิธีทำงานเดียว,"বারোটি বিভাগ, একটি অভ্যাস","Dvanáct sekcí, jeden návyk","Zwölf Bereiche, eine Gewohnheit","Doce secciones, un hábito","Douze sections, une habitude","Tizenkét szakasz, egy szokás","Dodici sezioni, una sola abitudine",12のセクション、1つの習慣,"Он екі бөлім, бір дағды","Tolv seksjoner, én vane","Dwanaście sekcji, jeden nawyk","Doze seções, um hábito","Двенадцать разделов, одна привычка","On iki bölüm, tek alışkanlık","Дванадцять розділів, одна звичка","Mười hai phần, một thói quen",十二个分区，同一种习惯,十二個區域，同一種習慣,"Dvanajst razdelkov, ena navada","Tolv avdelningar, en vana","12개 섹션, 하나의 습관",اثنا عشر قسمًا، وعادة واحدة,"שנים עשר תחומים, הרגל אחד",دوازده بخش، یک عادت,بارہ حصے، ایک عادت,"बारह अनुभाग, एक आदत","Dua belas bagian, satu kebiasaan"
 ProductFeatures2,Text,Fix only what is proven,Alleen oplossen wat bewezen is,แก้ไขเฉพาะสิ่งที่พิสูจน์แล้ว,শুধু প্রমাণিত সমস্যা ঠিক করুন,Opravujte jen prokázané problémy,Nur nachgewiesene Probleme beheben,Corrige solo lo demostrado,Ne corriger que les problèmes prouvés,Csak bizonyított hibákat javítson,Correggi solo ciò che è dimostrato,確認できた問題だけを修復,Расталған мәселелерді ғана түзетіңіз,Reparer bare det som er bekreftet,Naprawiaj tylko potwierdzone problemy,Corrija apenas o que foi comprovado,Исправляйте только подтвержденные проблемы,Yalnızca doğrulanmış sorunları düzeltin,Виправляйте лише підтверджені проблеми,Chỉ sửa những gì đã được xác nhận,只修复已确认的问题,只修復已確認的問題,Popravite samo dokazano,Åtgärda bara det som är bevisat,확인된 문제만 복구,أصلح فقط ما ثبت,מתקנים רק מה שהוכח,فقط آنچه ثابت شده را رفع کنید,صرف وہی درست کریں جو ثابت ہو,केवल वही ठीक करें जो सिद्ध हो,Perbaiki hanya yang terbukti
-ProductFeatures3,Text,No black boxes,Geen zwarte dozen,ไม่มีอะไรปิดบัง,কোনো অস্বচ্ছ প্রক্রিয়া নেই,Žádné neprůhledné procesy,Keine undurchsichtigen Abläufe,Sin cajas negras,Aucune boîte noire,Nincsenek átláthatatlan folyamatok,Nessuna scatola nera,中身の見える診断,Жасырын тетіктер жоқ,Ingen svarte bokser,Bez czarnych skrzynek,Sem caixas-pretas,Никаких черных ящиков,Kapalı kutular yok,Жодних чорних скриньок,Không có hộp đen,没有黑箱,沒有黑箱,Pregledno delovanje,Inga svarta lådor,블랙박스 없음,لا صناديق سوداء,בלי קופסאות שחורות,بدون جعبه سیاه,کوئی بند ڈبے نہیں,कोई ब्लैक बॉक्स नहीं,Tanpa kotak hitam
+ProductFeatures3,Text,Evidence for every finding,Bewijs bij elke bevinding,หลักฐานของทุกสิ่งที่พบ,প্রতিটি ফলাফলের প্রমাণ,Důkaz ke každému nálezu,Belege für jeden Befund,Pruebas de cada hallazgo,Une preuve pour chaque constat,Bizonyíték minden találathoz,Prove per ogni risultato,中身の見える診断,Әр нәтиженің дәлелі бар,Bevis for hvert funn,Dowód na każde ustalenie,Evidências para cada resultado,Доказательства каждой находки,Her bulgunun kanıtı var,Докази для кожної знахідки,Bằng chứng cho mọi phát hiện,每项发现都有证据,每項發現都有證據,Pregledno delovanje,Belägg för varje fynd,모든 결과에 근거 제시,دليل لكل نتيجة,ראיות לכל ממצא,شواهد برای هر یافته,ہر نتیجے کا ثبوت,हर निष्कर्ष का साक्ष्य,Bukti untuk setiap temuan
 ProductFeatures4,Text,Encryption without guesswork,Versleuteling zonder giswerk,เข้ารหัสโดยไม่ต้องเดา,অনুমান ছাড়াই এনক্রিপশন,Šifrování bez hádání,Verschlüsselung ohne Rätselraten,Cifrado sin conjeturas,Chiffrer sans tâtonner,Titkosítás találgatás nélkül,Crittografia senza supposizioni,推測に頼らない暗号化,Болжамға сүйенбей шифрлау,Kryptering uten gjetting,Szyfrowanie bez zgadywania,Criptografia sem adivinhação,Шифрование без догадок,Tahmine yer bırakmayan şifreleme,Шифрування без здогадок,Mã hóa không cần phỏng đoán,加密无需猜测,加密無需猜測,Šifriranje brez ugibanja,Kryptering utan gissningar,추측 없는 암호화,تشفير بلا تخمين,הצפנה בלי ניחושים,رمزگذاری بدون حدس و گمان,اندازے کے بغیر انکرپشن,अनुमान के बिना एन्क्रिप्शन,Enkripsi tanpa menebak-nebak
 ProductFeatures5,Text,Make a laptop yours,Maak een laptop van jou,ปรับแล็ปท็อปให้เป็นของคุณ,ল্যাপটপকে নিজের মতো সাজান,Přizpůsobte si notebook,Machen Sie einen Laptop zu Ihrem eigenen,Haz tuyo un portátil,Personnalisez votre portable,Tegye sajátjává a laptopját,Rendi tuo il portatile,ノートPCを自分仕様に,Ноутбукті өзіңізге бейімдеңіз,Gjør den bærbare til din,Dostosuj laptop do siebie,Deixe o notebook do seu jeito,Настройте ноутбук под себя,Dizüstü bilgisayarınızı size göre ayarlayın,Налаштуйте ноутбук під себе,Biến máy tính xách tay thành của riêng bạn,让笔记本电脑更合您心意,讓筆記型電腦更合您心意,Prilagodite si prenosnik,Gör en bärbar dator till din egen,노트북을 내 것으로,اجعل الكمبيوتر المحمول ملكك,הופכים מחשב נייד לשלך,یک لپ‌تاپ را مال خودتان کنید,لیپ ٹاپ کو اپنا بنائیں,लैपटॉप को अपना बनाएँ,Buat laptop menjadi milik Anda
 ProductFeatures6,Text,Check before retrying,"Eerst controleren, dan opnieuw proberen",ตรวจสอบก่อนลองใหม่,আবার চেষ্টা করার আগে যাচাই করুন,Před opakováním zkontrolujte stav,Vor einem erneuten Versuch prüfen,Comprobar antes de reintentar,Vérifier avant de réessayer,Ellenőrizzen újrapróbálás előtt,Controlla prima di riprovare,再試行の前に確認,Қайталап көруден бұрын тексеріңіз,Kontroller før du prøver igjen,Sprawdź przed ponowną próbą,Verifique antes de tentar novamente,Проверка перед повторной попыткой,Yeniden denemeden önce kontrol,Перевірка перед повторною спробою,Kiểm tra trước khi thử lại,重试前先检查,重試前先檢查,Preverite pred ponovnim poskusom,Kontrollera före nytt försök,다시 시도하기 전에 확인,افحص قبل إعادة المحاولة,בודקים לפני ניסיון חוזר,پیش از تلاش دوباره بررسی کنید,دوبارہ کوشش سے پہلے جانچیں,पुनः प्रयास से पहले जाँचें,Periksa sebelum mencoba lagi
-ProductFeatures7,Text,No AI required,Geen AI nodig,ไม่ต้องใช้ AI,AI প্রয়োজন নেই,AI není potřeba,Keine KI erforderlich,No requiere IA,Aucune IA requise,Nincs szükség AI-ra,Non serve IA,AIは不要,ЖИ қажет емес,Ingen KI nødvendig,AI nie jest wymagane,Não requer IA,ИИ не требуется,Yapay zeka gerekmez,ШІ не потрібен,Không cần AI,无需 AI,無需 AI,Umetna inteligenca ni potrebna,Ingen AI krävs,AI 불필요,لا حاجة إلى الذكاء الاصطناعي,בלי צורך בבינה מלאכותית,بدون نیاز به هوش مصنوعی,AI کی ضرورت نہیں,AI की आवश्यकता नहीं,Tanpa perlu AI
+ProductFeatures7,Text,Runs on your computer,Draait op je computer,ทำงานบนคอมพิวเตอร์ของคุณ,আপনার কম্পিউটারেই চলে,Běží na vašem počítači,Läuft auf Ihrem Computer,Funciona en tu equipo,Fonctionne sur votre ordinateur,Az Ön számítógépén fut,Funziona sul tuo computer,お使いのPCで動作,Өз компьютеріңізде жұмыс істейді,Kjører på datamaskinen din,Działa na Twoim komputerze,Roda no seu computador,Работает на вашем компьютере,Bilgisayarınızda çalışır,Працює на вашому комп'ютері,Chạy trên máy tính của bạn,在您的电脑上运行,在您的電腦上執行,Deluje v vašem računalniku,Körs på din dator,내 컴퓨터에서 실행,يعمل على جهازك,רץ במחשב שלך,روی رایانهٔ شما اجرا می‌شود,آپ کے کمپیوٹر پر چلتا ہے,आपके कंप्यूटर पर चलता है,Berjalan di komputer Anda
 ProductFeatures8,Text,,,,,,,,,,,,,,,,,,,,,,,"","","","","","","",""
 ProductFeatures9,Text,,,,,,,,,,,,,,,,,,,,,,,"","","","","","","",""
 ProductFeatures10,Text,,,,,,,,,,,,,,,,,,,,,,,"","","","","","","",""
@@ -652,7 +652,7 @@ ProductFeatures17,Text,,,,,,,,,,,,,,,,,,,,,,,"","","","","","","",""
 ProductFeatures18,Text,,,,,,,,,,,,,,,,,,,,,,,"","","","","","","",""
 ProductFeatures19,Text,,,,,,,,,,,,,,,,,,,,,,,"","","","","","","",""
 ProductFeatures20,Text,,,,,,,,,,,,,,,,,,,,,,,"","","","","","","",""
-ShortDescription,Text,"Choose a tool, review its options, and press Start check. Follow the evidence in Raw output or the Readable report. Supported repairs check current prerequisites, record the request, and verify the result.","Kies een hulpmiddel, bekijk de opties en druk op ""Controle starten"". Volg het bewijs in de ruwe uitvoer of in het leesbare rapport. Ondersteunde reparaties controleren eerst de huidige voorwaarden, leggen het verzoek vast en controleren het resultaat.","เลือกเครื่องมือ ดูตัวเลือก แล้วกด ""เริ่มตรวจสอบ"" ติดตามหลักฐานในเอาต์พุตดิบหรือรายงานแบบอ่านง่าย การซ่อมแซมที่รองรับจะตรวจสอบเงื่อนไขปัจจุบัน บันทึกคำขอ และตรวจยืนยันผลลัพธ์","একটি টুল বেছে নিন, তার বিকল্পগুলো পর্যালোচনা করুন এবং ""পরীক্ষা শুরু করুন"" চাপুন। অপরিশোধিত আউটপুট বা পাঠযোগ্য প্রতিবেদনে প্রমাণ অনুসরণ করুন। সমর্থিত মেরামত বর্তমান পূর্বশর্ত যাচাই করে, অনুরোধ নথিভুক্ত করে এবং ফলাফল যাচাই করে।","Vyberte nástroj, zkontrolujte jeho možnosti a stiskněte „Spustit kontrolu“. Sledujte důkazy v nezpracovaném výstupu nebo v čitelném přehledu. Podporované opravy kontrolují aktuální předpoklady, zaznamenávají požadavek a ověřují výsledek.","Wählen Sie ein Werkzeug, prüfen Sie seine Optionen und drücken Sie „Prüfung starten“. Verfolgen Sie die Belege in der Rohausgabe oder im lesbaren Bericht. Unterstützte Reparaturen prüfen aktuelle Voraussetzungen, protokollieren die Anfrage und verifizieren das Ergebnis.","Elige una herramienta, revisa sus opciones y pulsa «Iniciar comprobación». Sigue las evidencias en la salida sin procesar o en el informe legible. Las reparaciones compatibles comprueban los requisitos actuales, registran la solicitud y verifican el resultado.","Choisissez un outil, examinez ses options et appuyez sur « Lancer la vérification ». Suivez les preuves dans la sortie brute ou le rapport lisible. Les réparations prises en charge vérifient les prérequis actuels, enregistrent la demande et vérifient le résultat.","Válasszon eszközt, tekintse át a beállításait, majd nyomja meg az Ellenőrzés indítása gombot. Kövesse a bizonyítékokat a nyers kimenetben vagy az olvasható jelentésben. A támogatott javítások ellenőrzik az aktuális előfeltételeket, rögzítik a kérést és ellenőrzik az eredményt.","Scegli uno strumento, controlla le opzioni e premi «Avvia controllo». Segui le evidenze nell'output grezzo o nel rapporto leggibile. Le riparazioni supportate controllano i prerequisiti attuali, registrano la richiesta e verificano il risultato.",ツールを選び、オプションを確認して [チェックを開始] を押します。生の出力や読みやすいレポートで証拠を確認できます。対応する修復は現在の前提条件を確認し、要求を記録して結果を検証します。,"Құралды таңдап, параметрлерін қарап, «Тексеруді бастау» түймесін басыңыз. Бастапқы шығыс деректеріндегі немесе оқуға ыңғайлы есептегі дәлелдерді қадағалаңыз. Қолдау көрсетілетін жөндеулер ағымдағы алғышарттарды тексереді, сұрауды тіркейді және нәтижені растайды.","Velg et verktøy, se gjennom alternativene og trykk «Start kontroll». Følg bevisene i råutdata eller den lesbare rapporten. Støttede reparasjoner kontrollerer gjeldende forutsetninger, registrerer forespørselen og verifiserer resultatet.","Wybierz narzędzie, przejrzyj jego opcje i naciśnij „Rozpocznij sprawdzanie”. Sprawdź dowody w surowych danych wyjściowych lub czytelnym raporcie. Obsługiwane naprawy sprawdzają aktualne wymagania, zapisują żądanie i weryfikują wynik.","Escolha uma ferramenta, revise as opções e pressione “Iniciar verificação”. Acompanhe as evidências na saída bruta ou no relatório legível. Os reparos compatíveis verificam os pré-requisitos atuais, registram a solicitação e verificam o resultado.","Выберите инструмент, проверьте параметры и нажмите «Начать проверку». Изучите данные в представлениях «Необработанный вывод» или «Читаемый отчёт». Поддерживаемые исправления проверяют текущие условия, регистрируют запрос и проверяют результат.","Bir araç seçin, seçeneklerini inceleyin ve Denetimi başlat düğmesine basın. Ham çıktı veya Okunabilir rapor görünümündeki kanıtları izleyin. Desteklenen onarımlar güncel ön koşulları denetler, isteği kaydeder ve sonucu doğrular.","Виберіть інструмент, перегляньте його параметри й натисніть «Почати перевірку». Вивчайте дані в поданнях «Вихідні дані» або «Зрозумілий звіт». Підтримувані виправлення перевіряють поточні передумови, реєструють запит і перевіряють результат.","Chọn công cụ, xem lại các tùy chọn và nhấn Bắt đầu kiểm tra. Theo dõi bằng chứng trong Đầu ra thô hoặc Báo cáo có thể đọc được. Các thao tác sửa chữa được hỗ trợ sẽ kiểm tra điều kiện hiện tại, ghi lại yêu cầu và xác minh kết quả.",选择工具，检查选项，然后按“开始检查”。在“原始输出”或“可读报告”中查看证据。受支持的修复会检查当前前提条件、记录请求并验证结果。,選擇工具，檢查選項，然後按「開始檢查」。在「原始輸出」或「可讀報告」中查看證據。支援的修復會檢查目前的必要條件、記錄要求並驗證結果。,"Izberite orodje, preglejte možnosti in pritisnite Začni preverjanje. Sledite dokazom v neobdelanem izpisu ali preglednem poročilu. Podprta popravila preverijo trenutne pogoje, zabeležijo zahtevo in preverijo rezultat.","Välj ett verktyg, granska dess alternativ och tryck på Starta kontroll. Följ bevisen i Rå utdata eller den Läsbara rapporten. Stödda reparationer kontrollerar aktuella förutsättningar, registrerar begäran och verifierar resultatet.","도구를 선택하고 옵션을 검토한 다음 검사 시작을 누릅니다. 원시 출력이나 읽기 쉬운 보고서에서 증거를 확인합니다. 지원되는 복구는 현재 필수 조건을 확인하고, 요청을 기록하고, 결과를 검증합니다.",اختر أداة، وراجع خياراتها، ثم اضغط بدء الفحص. تابع الأدلة في المخرجات الخام أو في التقرير المقروء. تتحقق الإصلاحات المدعومة من المتطلبات الحالية، وتسجل الطلب، وتتحقق من النتيجة.,"יש לבחור כלי, לסקור את האפשרויות שלו וללחוץ על התחלת בדיקה. אפשר לעקוב אחר הראיות בפלט הגולמי או בדוח הקריא. תיקונים נתמכים בודקים את דרישות הקדם העדכניות, רושמים את הבקשה ומאמתים את התוצאה.",یک ابزار را انتخاب کنید، گزینه‌هایش را مرور کنید و «شروع بررسی» را بزنید. شواهد را در «خروجی خام» یا «گزارش خوانا» دنبال کنید. تعمیرهای پشتیبانی‌شده پیش‌نیازهای فعلی را بررسی می‌کنند، درخواست را ثبت می‌کنند و نتیجه را تأیید می‌کنند.,کوئی ٹول منتخب کریں، اس کے اختیارات کا جائزہ لیں اور جانچ شروع کریں دبائیں۔ خام آؤٹ پٹ یا قابل مطالعہ رپورٹ میں شواہد کی پیروی کریں۔ معاون مرمتیں موجودہ پیشگی شرائط جانچتی ہیں، درخواست ریکارڈ کرتی ہیں اور نتیجے کی تصدیق کرتی ہیں۔,"कोई टूल चुनें, उसके विकल्पों की समीक्षा करें और जाँच शुरू करें दबाएँ। कच्चे आउटपुट या पठनीय रिपोर्ट में साक्ष्य का अनुसरण करें। समर्थित मरम्मतें वर्तमान पूर्वापेक्षाएँ जाँचती हैं, अनुरोध दर्ज करती हैं और परिणाम सत्यापित करती हैं।","Pilih alat, tinjau opsinya, lalu tekan Mulai pemeriksaan. Ikuti bukti di Keluaran mentah atau Laporan yang mudah dibaca. Perbaikan yang didukung memeriksa prasyarat terkini, mencatat permintaan, dan memverifikasi hasilnya."
+ShortDescription,Text,"A free workbench that finds out what is wrong with a Windows computer and repairs it. KillerBench checks first, shows what it found, and changes only what you confirm.","Een gratis werkbank die uitzoekt wat er mis is met een Windows-computer en het repareert. KillerBench controleert eerst, laat zien wat het heeft gevonden en wijzigt alleen wat jij bevestigt.","โต๊ะช่างฟรีที่ค้นหาว่าคอมพิวเตอร์ Windows มีอะไรผิดปกติและซ่อมให้ KillerBench ตรวจสอบก่อน แสดงสิ่งที่พบ และเปลี่ยนเฉพาะสิ่งที่คุณยืนยัน","একটি বিনামূল্যের ওয়ার্কবেঞ্চ, যা Windows কম্পিউটারের সমস্যা খুঁজে বের করে মেরামত করে। KillerBench আগে পরীক্ষা করে, যা পেয়েছে তা দেখায় এবং শুধু আপনি যা নিশ্চিত করেন তা-ই বদলায়।","Bezplatný nástroj, který zjistí, co je s počítačem s Windows v nepořádku, a opraví to. KillerBench nejdřív zkontroluje, ukáže, co našel, a změní jen to, co potvrdíte.","Eine kostenlose Werkbank, die herausfindet, was einem Windows-Computer fehlt, und ihn repariert. KillerBench prüft zuerst, zeigt, was es gefunden hat, und ändert nur, was Sie bestätigen.","Un banco de trabajo gratuito que averigua qué le pasa a un equipo con Windows y lo repara. KillerBench primero comprueba, muestra lo que encontró y cambia solo lo que confirmas.","Un atelier gratuit qui trouve ce qui ne va pas sur un ordinateur Windows et le répare. KillerBench vérifie d'abord, montre ce qu'il a trouvé et ne change que ce que vous confirmez.","Ingyenes munkapad, amely kideríti, mi a baja egy Windowst futtató számítógépnek, és megjavítja. A KillerBench először ellenőriz, megmutatja, mit talált, és csak azt módosítja, amit Ön megerősít.","Un ambiente di lavoro gratuito che scopre cosa non va in un computer Windows e lo ripara. KillerBench prima controlla, mostra che cosa ha trovato e cambia solo ciò che confermi.",Windows コンピューターのどこに問題があるかを突き止め、修復する無料のワークベンチです。KillerBench はまずチェックし、見つけたものを示し、確認されたものだけを変更します。,"Windows компьютерінде не дұрыс емес екенін тауып, оны жөндейтін тегін құрал. KillerBench алдымен тексереді, не тапқанын көрсетеді және сіз растаған нәрсені ғана өзгертеді.","En gratis arbeidsbenk som finner ut hva som er galt med en Windows-maskin, og reparerer den. KillerBench kontrollerer først, viser hva den fant, og endrer bare det du bekrefter.","Darmowy warsztat, który sprawdza, co dolega komputerowi z systemem Windows, i go naprawia. KillerBench najpierw sprawdza, pokazuje, co znalazł, i zmienia tylko to, co potwierdzisz.","Uma bancada gratuita que descobre o que há de errado com um computador Windows e o repara. O KillerBench verifica primeiro, mostra o que encontrou e muda apenas o que você confirma.","Бесплатный набор инструментов, который находит неполадки компьютера с Windows и устраняет их. KillerBench сначала проверяет, показывает, что нашёл, и меняет только то, что вы подтвердите.","Windows yüklü bir bilgisayarda neyin yanlış olduğunu bulan ve onaran ücretsiz bir araç. KillerBench önce denetler, bulduklarını gösterir ve yalnızca onayladıklarınızı değiştirir.","Безкоштовний набір інструментів, який з'ясовує, що не так із комп'ютером з Windows, і виправляє це. KillerBench спочатку перевіряє, показує, що знайшов, і змінює лише те, що ви підтвердите.","Bộ công cụ miễn phí giúp tìm ra máy tính Windows đang gặp vấn đề gì và sửa chữa. KillerBench kiểm tra trước, cho thấy những gì tìm được và chỉ thay đổi những gì bạn xác nhận.",免费的工具台，找出 Windows 电脑的问题并加以修复。KillerBench 先检查，显示发现的内容，只更改您确认的项目。,免費的工具台，找出 Windows 電腦的問題並加以修復。KillerBench 先檢查，顯示找到的內容，只變更您確認的項目。,"Brezplačno delovno okolje, ki ugotovi, kaj je narobe z računalnikom z Windows, in ga popravi. KillerBench najprej preveri, pokaže, kaj je našel, in spremeni samo to, kar potrdite.","En kostnadsfri arbetsbänk som tar reda på vad som är fel på en Windows-dator och reparerar den. KillerBench kontrollerar först, visar vad den hittade och ändrar bara det du bekräftar.","Windows 컴퓨터의 문제를 찾아 복구하는 무료 워크벤치입니다. KillerBench는 먼저 검사하고, 찾은 내용을 보여 주며, 확인한 항목만 변경합니다.",مساحة عمل مجانية تكتشف المشكلة في كمبيوتر يعمل بنظام Windows وتصلحها. يفحص KillerBench أولًا، ثم يعرض ما وجده، ولا يغيّر إلا ما تؤكده.,"ספסל עבודה חינמי שמגלה מה לא בסדר במחשב Windows ומתקן אותו. KillerBench בודק קודם, מראה מה מצא ומשנה רק את מה שאישרת.",میز کاری رایگان که می‌فهمد مشکل یک رایانهٔ Windows چیست و آن را تعمیر می‌کند. KillerBench اول بررسی می‌کند، آنچه را یافته نشان می‌دهد و فقط چیزی را تغییر می‌دهد که تأیید کنید.,ایک مفت ورک بینچ جو معلوم کرتا ہے کہ Windows کمپیوٹر میں کیا خرابی ہے اور اسے ٹھیک کرتا ہے۔ KillerBench پہلے جانچتا ہے، جو ملا وہ دکھاتا ہے، اور صرف وہی بدلتا ہے جس کی آپ تصدیق کریں۔,"एक मुफ़्त वर्कबेंच जो पता लगाता है कि Windows कंप्यूटर में क्या गड़बड़ है और उसे ठीक करता है। KillerBench पहले जाँच करता है, जो मिला वह दिखाता है, और सिर्फ़ वही बदलता है जिसकी आप पुष्टि करते हैं।","Workbench gratis yang mencari tahu apa yang salah pada komputer Windows dan memperbaikinya. KillerBench memeriksa dulu, menunjukkan apa yang ditemukan, dan hanya mengubah yang Anda konfirmasi."
 SearchTerms1,Text,Windows diagnostics,Windows-diagnose,วินิจฉัย Windows,Windows ডায়াগনস্টিকস,diagnostika Windows,Windows-Diagnose,diagnóstico de Windows,diagnostic Windows,Windows-diagnosztika,diagnostica Windows,Windows診断,Windows диагностикасы,Windows-diagnostikk,diagnostyka Windows,diagnóstico do Windows,диагностика Windows,Windows tanılama,діагностика Windows,chẩn đoán Windows,Windows诊断,Windows診斷,diagnostika Windows,Windows-diagnostik,Windows 진단,تشخيص Windows,אבחון Windows,تشخیص Windows,Windows تشخیص,Windows निदान,diagnostik Windows
 SearchTerms2,Text,Windows repair,Windows repareren,ซ่อม Windows,Windows মেরামত,oprava Windows,Windows-Reparatur,reparación de Windows,réparation Windows,Windows-javítás,riparazione Windows,Windows修復,Windows жөндеу,Windows-reparasjon,naprawa Windows,reparo do Windows,восстановление Windows,Windows onarımı,відновлення Windows,sửa Windows,Windows修复,Windows修復,popravilo Windows,Windows-reparation,Windows 복구,إصلاح Windows,תיקון Windows,تعمیر Windows,Windows مرمت,Windows मरम्मत,perbaikan Windows
 SearchTerms3,Text,disk encryption,schijfversleuteling,เข้ารหัสดิสก์,ডিস্ক এনক্রিপশন,šifrování disku,Festplattenverschlüsselung,cifrado de disco,chiffrement du disque,lemeztitkosítás,crittografia disco,ディスク暗号化,дискіні шифрлау,diskkryptering,szyfrowanie dysku,criptografia de disco,шифрование диска,disk şifreleme,шифрування диска,mã hóa đĩa,磁盘加密,磁碟加密,šifriranje diska,diskkryptering,디스크 암호화,تشفير القرص,הצפנת דיסק,رمزگذاری دیسک,ڈسک انکرپشن,डिस्क एन्क्रिप्शन,enkripsi disk

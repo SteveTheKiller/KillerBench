@@ -2,7 +2,7 @@
 
 ## [2.1.0] - Unreleased
 
-2.1.0 has a new look, adds Dutch and Thai, names who made a device, and repairs checks that never finished.
+2.1.0 has a new look, names who made a device, and adds Dutch and Thai.
 
 ### Fixed
 
@@ -30,8 +30,8 @@
 ### Added
 
 - KillerBench names who made a device from lists it brings along. On Windows, type a hardware ID or a MAC address into the code box under Devices. The command line does it on Windows and Linux, for screens and boards too.
-- Shortcuts that are the same in every Killer app: Ctrl+Tab, Ctrl+Shift+Tab and Ctrl+W for the tabs, Alt+Shift+K for the theme, Alt+Shift+J for the language, Shift+F12 for the release notes and Ctrl+Q to exit.
 - Dutch and Thai, which makes 30 languages.
+- Shortcuts that are the same in every Killer app: Ctrl+Tab, Ctrl+Shift+Tab and Ctrl+W for the tabs, Alt+Shift+K for the theme, Alt+Shift+J for the language, Shift+F12 for the release notes and Ctrl+Q to exit.
 - Exposure, a theme that looks like a damaged strip of film, in eight colors.
 
 ## [2.0.0] - 2026-12-28
