@@ -196,6 +196,9 @@ public partial class MainWindow
         // because half a pixel rounds another way in a tab without an X, and its name would stand beside the others' line.
         var room = new Thickness(10, 0, 6, title && !Classic && !contrast ? 3 : 1);
         if (Resources["CheckTabRoom"] is not Thickness has || has != room) Resources["CheckTabRoom"] = room;
+        // 98SE's symbols are larger in the title bar, and a tab in a row of its own keeps its size.
+        double symbol = title && TryFindResource("CaptionSymbolSize") is double inBar ? inBar : 14;
+        if (Resources["CheckTabSymbolSize"] is not double drawn || drawn != symbol) Resources["CheckTabSymbolSize"] = symbol;
         double grown = title ? scale : 1;
         if (CheckTabHost.LayoutTransform is not ScaleTransform now || now.ScaleX != grown) CheckTabHost.LayoutTransform = new ScaleTransform(grown, grown);
         if (Resources["CheckTabRowEnds"] is not Thickness ends || ends.Bottom != RowFoot) SetRowEnds();

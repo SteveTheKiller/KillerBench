@@ -20,7 +20,7 @@ internal static class TabLineChecks
             var setting = ThemeManager.GetSetting;
             try
             {
-                foreach (var (theme, title) in new[] { (Theme.Dark, true), (Theme.Light, true), (Theme.SE98, true), (Theme.Dark, false) })
+                foreach (var (theme, title) in new[] { (Theme.Dark, true), (Theme.Light, true), (Theme.SE98, true), (Theme.SE98, false), (Theme.Dark, false) })
                 {
                     ThemeManager.Apply(theme);
                     ThemeManager.GetSetting = key => key == "TabsInTitleBar" ? title ? "1" : "0" : setting(key);
@@ -32,6 +32,13 @@ internal static class TabLineChecks
                     Expect(names.Count() == 1, $"{name}: the names of all tabs stand on one line. They stand on {string.Join(" and ", names)}.");
                     bool room = title && theme != Theme.SE98;
                     Same(name + ": the room under what is in a tab", room ? "3" : "1", content.Margin.Bottom.ToString());
+                    // 98SE: larger symbols in the bar, the name to match, and the icon fills the 27 with 2 over and under it.
+                    Same(name + ": the symbol on a tab", title && theme == Theme.SE98 ? "18" : "14", Find<TextBlock>(content).First(one => one.Name == "TabIcon").FontSize.ToString());
+                    if (theme == Theme.SE98)
+                    {
+                        Same(name + ": the app's name", "14", Find<TextBlock>(Named<StackPanel>(window, "LogoBar")).Single(one => one.Text == "KillerBench").FontSize.ToString());
+                        Same(name + ": the app's icon", "23", Named<FrameworkElement>(window, "TitlebarIcon").ActualHeight.ToString());
+                    }
                     if (room)
                     {
                         var text = Find<TextBlock>(content).First(one => one.Name == "TabTitle");

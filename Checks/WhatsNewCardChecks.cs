@@ -92,7 +92,8 @@ internal static class WhatsNewCardChecks
             var theirs = (FrameworkElement)window.FindName("TitleMark");
             Rect m = Bounds(mark, window), o = Bounds(theirs, window), b2 = Bounds((FrameworkElement)window.FindName("CaptionBar"), window);
             if (!mark.IsVisible || logo.IsVisible) Failures.Add($"{when}: the header shows the letters beside the piece.");
-            if (Math.Abs(m.Width - o.Width) > 0.5 || Math.Abs(m.Left - h.Left - (o.Left - b2.Left)) > 0.5) Failures.Add($"{when}: the card's piece is at {m}, the title bar's at {o}.");
+            // 98SE's title bar has a plain icon and name instead, and the piece shows outside it.
+            if (flat ? Math.Abs(mark.ActualWidth - KillerBench.Controls.AppMark.Art!.Whole.Width) > 1 : Math.Abs(m.Width - o.Width) > 0.5 || Math.Abs(m.Left - h.Left - (o.Left - b2.Left)) > 0.5) Failures.Add($"{when}: the card's piece is at {m}, the title bar's at {o}.");
             if (n.Top < h.Bottom) Failures.Add($"{when}: the notes start over the header's foot.");
             return;
         }

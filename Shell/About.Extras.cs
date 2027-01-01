@@ -46,8 +46,8 @@ namespace KillerBench.Shell
 
         /// <summary>KillerPDF's header: it copies the title bar, whose 27px icon sits 4px down and hangs
         /// past the 29px bar into the toolbar. The card has no toolbar, so the notes pane drops to leave
-        /// the same gap under the icon as over it. The card has no 98SE caption band, so 98SE keeps the
-        /// title bar's 16px icon and plain name, and its logo margin's 2px top counts in the gap.</summary>
+        /// the same gap under the icon as over it. The card has no 98SE caption band, so 98SE shows
+        /// the icon and the name in one piece here, as in About.</summary>
         private void SpaceWhatsNewNotes()
         {
             double bar = TryFindResource("TitleBarHeight") is double b ? b : 29;
