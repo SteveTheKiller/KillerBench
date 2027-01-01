@@ -405,7 +405,7 @@ internal static class PageFillChecks
             .Where(problem => WindowsBench.AreaOf(problem) != area && !tools.Any(tool => index.ToolsOf(problem).Contains(tool.Id)) && !alike.Contains(problem.Title)).Select(problem => problem.Title)));
     }
 
-    // The shadow that says that there is more lies along the pane's own edge, not somewhere inside it, and a page has one scrollbar.
+    // A page with more below fades out at the pane's own edge, not somewhere inside it, and it has one scrollbar.
     private static void Edges(MainWindow window)
     {
         Size(window, (940, 500));
@@ -433,17 +433,17 @@ internal static class PageFillChecks
                 string at = name + " in " + theme + ": ";
                 var pane = Named<Border>(window, "ToolCard");
                 Rect inside = new(pane.BorderThickness.Left, 0, pane.ActualWidth - pane.BorderThickness.Left - pane.BorderThickness.Right, pane.ActualHeight - pane.BorderThickness.Bottom);
-                var cue = Find<Border>(scroll).SingleOrDefault(part => part.IsVisible && part.VerticalAlignment == VerticalAlignment.Bottom && part.Height == 28 && !part.IsHitTestVisible);
-                Expect(cue is not null, at + "a page with more below has a shadow at its foot.");
-                if (cue is null) continue;
-                Rect shadow = cue.TransformToAncestor(pane).TransformBounds(new Rect(cue.RenderSize));
-                Expect(Math.Abs(shadow.Left - inside.Left) < 1.1 && Math.Abs(shadow.Right - inside.Right) < 1.1 && Math.Abs(shadow.Bottom - inside.Bottom) < 1.1,
-                    at + "the shadow is " + shadow + " and the pane is " + inside + ".");
+                var shown = Find<ScrollContentPresenter>(scroll).First(part => ReferenceEquals(part.TemplatedParent, scroll));
+                // How much is left of the page at the very foot.
+                int Left() => shown.OpacityMask is System.Windows.Media.LinearGradientBrush fade ? fade.GradientStops[^1].Color.A : 255;
+                Expect(Left() == (theme == Theme.SE98 ? 255 : 0), at + "a page with more below fades out at its foot, and not in 98SE. Left of it is " + Left() + ".");
+                Rect faded = shown.TransformToAncestor(pane).TransformBounds(new Rect(shown.RenderSize));
+                Expect(Math.Abs(faded.Bottom - inside.Bottom) < 1.1, at + "the fade is " + faded + " and the pane is " + inside + ".");
                 var bars = Find<System.Windows.Controls.Primitives.ScrollBar>(scroll).Where(bar => bar.IsVisible && bar.Orientation == Orientation.Vertical).ToArray();
                 Expect(bars.Length == 1, at + "the page has " + bars.Length + " scrollbars.");
                 scroll.ScrollToBottom();
                 Pump(100);
-                Expect(!cue.IsVisible, at + "at the end there is no shadow at the foot.");
+                Expect(Left() == 255, at + "at the end nothing fades at the foot.");
                 double foot = ((UIElement)scroll.Content).TransformToAncestor(pane).TransformBounds(new Rect(((UIElement)scroll.Content).RenderSize)).Bottom;
                 Expect(inside.Bottom - foot is > 13 and < 16, at + "the page ends " + (inside.Bottom - foot).ToString("0.#") + " above the pane's edge.");
             }

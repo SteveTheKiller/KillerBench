@@ -38,7 +38,7 @@ internal static class RightToLeftScreenshotChecks
             var languageButton = (Button)window.FindName("LangButton");
             languageButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             var menu = languageButton.ContextMenu;
-            menu.Items.OfType<StackPanel>().Single().Children.OfType<StackPanel>().SelectMany(column => column.Children.OfType<RadioButton>())
+            menu.Items.OfType<Panel>().Single().Children.OfType<RadioButton>()
                 .Single(item => Equals(item.Tag, Locale.Ar)).IsChecked = true;
             menu.IsOpen = false;
             Settle(window);
@@ -78,7 +78,7 @@ internal static class RightToLeftScreenshotChecks
             foreach (var (locale, code, direction) in new[]
                 { (Locale.FaIR, "fa-IR", FlowDirection.RightToLeft), (Locale.Fr, "fr-FR", FlowDirection.LeftToRight), (Locale.Ar, "ar", FlowDirection.RightToLeft) })
             {
-                languageButton.ContextMenu.Items.OfType<StackPanel>().Single().Children.OfType<StackPanel>().SelectMany(column => column.Children.OfType<RadioButton>())
+                languageButton.ContextMenu.Items.OfType<Panel>().Single().Children.OfType<RadioButton>()
                     .Single(item => Equals(item.Tag, locale)).IsChecked = true;
                 Settle(window);
                 menu = languageButton.ContextMenu;
@@ -96,7 +96,7 @@ internal static class RightToLeftScreenshotChecks
             {
                 languageButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
                 menu = languageButton.ContextMenu;
-                menu.Items.OfType<StackPanel>().Single().Children.OfType<StackPanel>().SelectMany(column => column.Children.OfType<RadioButton>())
+                menu.Items.OfType<Panel>().Single().Children.OfType<RadioButton>()
                     .Single(item => Equals(item.Tag, locale)).IsChecked = true;
                 menu.IsOpen = false;
                 navigation.SelectedItem = destinations["Overview"];
@@ -113,7 +113,7 @@ internal static class RightToLeftScreenshotChecks
             {
                 languageButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
                 menu = languageButton.ContextMenu;
-                menu.Items.OfType<StackPanel>().Single().Children.OfType<StackPanel>().SelectMany(column => column.Children.OfType<RadioButton>())
+                menu.Items.OfType<Panel>().Single().Children.OfType<RadioButton>()
                     .Single(item => Equals(item.Tag, locale)).IsChecked = true;
                 menu.IsOpen = false;
                 Settle(window);

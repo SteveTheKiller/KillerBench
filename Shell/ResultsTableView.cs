@@ -47,7 +47,7 @@ public partial class MainWindow
             startedUtc.ToLocalTime().ToString(dated ? "g" : "t", CultureInfo.CurrentCulture)), 12, new Thickness(0, 0, 0, 6), "MutedTextBrush"));
     }
 
-    // Every check the run made, one row each, in the family table look: a header strip and striped rows.
+    // Every check the run made, one row each, in the family table look: a cut piece for each heading, and every other row a strip with slanted ends.
     // The state word carries the tone. The last column appears only when a row has a next step to name or something to offer.
     // What it offers stands first there, and what a person can do by hand comes under it.
     private static Grid BuildResultsTable(IReadOnlyList<CheckResult> rows, Func<string, string> name, Func<string, string> detail, Func<CheckResult, string?>? nextHint = null, Func<CheckResult, FrameworkElement?>? offer = null)
@@ -61,19 +61,31 @@ public partial class MainWindow
         if (steps) table.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1.3, GridUnitType.Star) });
 
         table.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-        var header = RowFace(table, 0, "TableHeaderBrush");
-        header.BorderThickness = new Thickness(0, 0, 0, 1);
-        header.SetResourceReference(Border.BorderBrushProperty, "HeaderLineBrush");
         string[] titles = ["Str_Results_ColumnStatus", "Str_Results_ColumnCheck", "Str_Results_ColumnResult", "Str_Report_NextStep"];
         for (int column = 0; column < table.ColumnDefinitions.Count; column++)
-            Cell(table, 0, column, LocalizedText.Get(titles[column]), 11, "MutedTextBrush");
+        {
+            // Nothing happens on a click here, so the piece has the grain and doesn't rise. In 98SE and a contrast theme the faces
+            // side by side are one strip with a line under it.
+            var head = new HeadFace { IsEnabled = false, BorderThickness = new Thickness(0, 0, 0, 1) };
+            head.SetResourceReference(Border.BackgroundProperty, "TableHeaderBrush");
+            head.SetResourceReference(Border.BorderBrushProperty, "HeaderLineBrush");
+            head.SetResourceReference(MinHeightProperty, "TableHeadMinHeight");
+            Grid.SetColumn(head, column);
+            table.Children.Add(head);
+            Cell(table, 0, column, LocalizedText.Get(titles[column]), 11, "TableHeadTextBrush").VerticalAlignment = VerticalAlignment.Center;
+        }
 
         for (int index = 0; index < rows.Count; index++)
         {
             var result = rows[index];
             int row = index + 1;
             table.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-            RowFace(table, row, index % 2 == 0 ? "TableRowBrush" : "GridRowAltBrush");
+            // The place in the list picks the strip's ends.
+            var strip = new RowStrip { Row = index };
+            strip.SetResourceReference(Border.BackgroundProperty, index % 2 == 0 ? "TableRowBrush" : "GridRowAltBrush");
+            Grid.SetRow(strip, row);
+            Grid.SetColumnSpan(strip, table.ColumnDefinitions.Count);
+            table.Children.Add(strip);
             (string state, string brush) = result.Status switch
             {
                 CheckStatus.Problem when result.CanFix => ("Str_Results_StateFix", "StatusFixTextBrush"),
@@ -89,7 +101,8 @@ public partial class MainWindow
             Cell(table, row, 2, LocalizedText.Of(detail(result.Detail)), 12.5, "TextBrush");
             if (offers[index] is { } offered)
             {
-                var both = new StackPanel { Margin = new Thickness(8, 6, 8, 6) };
+                var both = new StackPanel();
+                both.SetResourceReference(MarginProperty, "ResultsCellMargin");
                 both.Children.Add(offered);
                 if (result.Next is { } byHand) both.Children.Add(Body(LocalizedText.Of(byHand), 12, new Thickness(0, 6, 0, 0), "MutedTextBrush"));
                 Grid.SetRow(both, row);
@@ -140,19 +153,10 @@ public partial class MainWindow
     [System.Text.RegularExpressions.GeneratedRegex(@"[^\s\-\p{IsCJKUnifiedIdeographs}\p{IsHiragana}\p{IsKatakana}]+-?")]
     private static partial System.Text.RegularExpressions.Regex Unbroken();
 
-    private static Border RowFace(Grid table, int row, string brush)
-    {
-        var face = new Border();
-        face.SetResourceReference(Border.BackgroundProperty, brush);
-        Grid.SetRow(face, row);
-        Grid.SetColumnSpan(face, table.ColumnDefinitions.Count);
-        table.Children.Add(face);
-        return face;
-    }
-
     private static TextBlock Cell(Grid table, int row, int column, string text, double size, string brush)
     {
-        var cell = Body(text, size, new Thickness(8, 6, 8, 6), brush);
+        var cell = Body(text, size, default, brush);
+        cell.SetResourceReference(MarginProperty, "ResultsCellMargin");
         Grid.SetRow(cell, row);
         Grid.SetColumn(cell, column);
         table.Children.Add(cell);

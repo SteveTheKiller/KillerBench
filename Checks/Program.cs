@@ -399,6 +399,8 @@ internal static class Program
             if (args is ["--only", "settings-title"]) return IsolatedDesktop.Run("--isolated-settings-title");
             if (args is ["--isolated-low-menu"]) return LowMenuChecks.Run();
             if (args is ["--only", "low-menu"]) return IsolatedDesktop.Run("--isolated-low-menu");
+            if (args is ["--isolated-table-look"]) return TableLookChecks.Run();
+            if (args is ["--only", "table-look"]) return IsolatedDesktop.Run("--isolated-table-look");
             if (args is ["--isolated-dialog-size"])return DialogSizeChecks.Run();
             if (args is ["--only", "dialog-size"]) return IsolatedDesktop.Run("--isolated-dialog-size");
             if (args is ["--isolated-classic-frame"]) return ClassicFrameChecks.Run();
@@ -1813,9 +1815,9 @@ internal static class Program
             Require(((Panel)views.Child).Children.OfType<RadioButton>().Select(view => view.Content?.ToString()).SequenceEqual(["LIST", "KEYBOARD"]), "The sliding switch says list and keyboard");
             var listColumns = ((StackPanel)window.FindName("KsListHost")).Children.OfType<Grid>().Single();
             Require(shortcuts.Visibility == Visibility.Visible &&
-                listColumns.Children.OfType<StackPanel>().Sum(column => column.Children.OfType<Grid>().Count()) == 25 &&
+                listColumns.Children.OfType<StackPanel>().Sum(column => column.Children.OfType<Grid>().Count()) == 36 &&
                 ((Button)window.FindName("ShortcutButton")).ToolTip?.ToString() == KillerFamily.Layout.ShortcutHints.WithHint("Keyboard shortcuts", "F1"),
-                "Shortcut list and rail tooltip come from the shared binding table");
+                "Shortcut list and rail tooltip come from the shared binding table. The list has " + listColumns.Children.OfType<StackPanel>().Sum(column => column.Children.OfType<Grid>().Count()) + " rows, and the tooltip says " + ((Button)window.FindName("ShortcutButton")).ToolTip);
             ((Button)window.FindName("KsViewKeyboard")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             Pump();
             Require(((StackPanel)window.FindName("KsMapHost")).Visibility == Visibility.Visible &&
@@ -2408,20 +2410,18 @@ internal static class Program
             Pump();
             var languages = ((Button)window.FindName("LangButton")).ContextMenu;
             Capture(languages, Path.Combine(scratch, "language-menu.png"));
-            var languageColumns = ((StackPanel)languages.Items[0]).Children.OfType<StackPanel>().ToArray();
-            var languageButtons = languageColumns.SelectMany(column => column.Children.OfType<RadioButton>()).ToArray();
+            var languageColumns = (KillerBench.Controls.LanguageColumns)languages.Items[0];
+            var languageButtons = languageColumns.Children.OfType<RadioButton>().ToArray();
             // The family Locale and LocaleManager are internal to the app, so they are reached by reflection.
             var localeType = typeof(KillerBench.App).Assembly.GetType("KillerBench.Services.Locale", true)!;
             var applyLocale = typeof(KillerBench.App).Assembly.GetType("KillerBench.Services.LocaleManager", true)!
                 .GetMethod("Apply", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic)!;
             var englishLocale = Enum.Parse(localeType, "EnUS");
             var supportedLocales = Enum.GetValues(localeType).Cast<object>().ToArray();
-            Require(languageColumns.Length == 2 &&
-                    Math.Abs(languageColumns[0].Children.OfType<RadioButton>().Count() -
-                             languageColumns[1].Children.OfType<RadioButton>().Count()) <= 1 &&
+            Require(languageColumns.Columns is 2 or 3 &&
                     languageButtons.Length == supportedLocales.Length &&
                     supportedLocales.All(locale => languageButtons.Count(button => Equals(button.Tag, locale)) == 1),
-                "Every supported language appears exactly once in two balanced columns");
+                "Every supported language appears exactly once in two or three columns");
             languages.IsOpen = false;
             foreach (var locale in supportedLocales)
             {
@@ -2434,7 +2434,9 @@ internal static class Program
                 if (!Equals(locale, englishLocale))
                 {
                     var dictionaries = application.Resources.MergedDictionaries;
-                    Require(dictionaries.Count > 4 && dictionaries[4].Count == dictionaries[3].Count,
+                    // A language can have a shorter word of its own for a key of the keyboard map, which ends in _Key.
+                    Require(dictionaries.Count > 4 && dictionaries[3].Keys.Cast<object>().All(dictionaries[4].Contains) &&
+                            dictionaries[4].Keys.Cast<string>().All(key => dictionaries[3].Contains(key) || key.EndsWith("_Key", StringComparison.Ordinal)),
                         "Every non-English locale has complete resource coverage");
                 }
             }

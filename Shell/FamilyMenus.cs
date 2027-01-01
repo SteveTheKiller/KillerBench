@@ -224,36 +224,8 @@ public partial class MainWindow
         if (languageMenu.IsOpen) { languageMenu.IsOpen = false; return; }
         languageMenu.Items.Clear();
         languageMenu.FlowDirection = LayoutDirection.Current;
-        // KillerUI's language menu: each hover row sits 8px from the card's outer edge, and the
-        // divider sits 8px from the hover boxes on both sides.
-        var panel = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(15, 7, 5, 7) };
-        // 226 = the old 200 plus the 18px flag and its 8px gap, so long names keep their room.
-        var left = new StackPanel { Width = 226 };
-        var right = new StackPanel { Width = 226 };
-        var divider = new Border
-        {
-            Width = 1,
-            Margin = new Thickness(6, 8, 16, 8),
-            Opacity = 0.18,
-            IsHitTestVisible = false,
-            OpacityMask = new LinearGradientBrush
-            {
-                StartPoint = GradientPoint.At(0, 0), EndPoint = GradientPoint.At(0, 1),
-                GradientStops =
-                {
-                    new GradientStop(Colors.Transparent, 0),
-                    new GradientStop(Colors.Black, 0.15),
-                    new GradientStop(Colors.Black, 0.85),
-                    new GradientStop(Colors.Transparent, 1),
-                },
-            },
-        };
-        divider.SetResourceReference(Border.BackgroundProperty, "TextBrush");
-        panel.Children.Add(left);
-        panel.Children.Add(divider);
-        panel.Children.Add(right);
-        int split = (Languages.Length + 1) / 2;
-        int index = 0;
+        // As many columns as the window has room for, each read from its top down (KillerUI).
+        var panel = new Controls.LanguageColumns();
         foreach (var (locale, name, code) in Languages)
         {
             var grid = new Grid();
@@ -298,12 +270,8 @@ public partial class MainWindow
                         languageMenu.HorizontalOffset = 0;
                     });
             };
-            (index++ < split ? left : right).Children.Add(radio);
+            panel.Children.Add(radio);
         }
-        // The rows' 8px gap is for between rows; under the last one it would double the bottom edge.
-        foreach (var column in new[] { left, right })
-            if (column.Children.Count > 0 && column.Children[^1] is FrameworkElement last)
-                last.Margin = new Thickness(last.Margin.Left, last.Margin.Top, last.Margin.Right, 0);
         languageMenu.Items.Add(panel);
         OpenFamilyMenu(languageMenu, LangButton);
     }

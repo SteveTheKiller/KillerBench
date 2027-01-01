@@ -121,6 +121,8 @@ namespace KillerBench.Services
             // on its ink, so they are lighter there.
             if (theme == Theme.TrashPolka && accent == Accent.Red) d["PageHeadingBrush"] = Frozen(Color.FromRgb(0xFF, 0x5A, 0x63));
             ThemeManager.Mirror(d, "PageHeadingBrush", "PrimaryBrush");
+            // The words in the results table keep clear of the slanted ends of its rows and headings, which 98SE doesn't have.
+            d["ResultsCellMargin"] = theme == Theme.SE98 ? new Thickness(8, 6, 8, 6) : new Thickness(10, 6, 6, 6);
             // The room for the search box's icon. A text box counts its padding twice, except on 98SE, which takes only what one side has over the other.
             d["TitleSearchPadding"] = theme == Theme.SE98 ? new Thickness(24, 0, 8, 0) : new Thickness(14, 0, 4, 0);
             d["TitleSearchHintMargin"] = theme == Theme.SE98 ? new Thickness(26, 0, 8, 3) : new Thickness(30, 0, 8, 0);

@@ -199,8 +199,7 @@ internal static class LocalizationDesktopChecks
     }
 
     private static IEnumerable<RadioButton> LanguageChoices(ContextMenu menu) =>
-        menu.Items.OfType<StackPanel>().Single().Children.OfType<StackPanel>()
-            .SelectMany(column => column.Children.OfType<RadioButton>());
+        menu.Items.OfType<Panel>().Single().Children.OfType<RadioButton>();
 
     private static IEnumerable<DependencyObject> Descendants(DependencyObject parent)
     {

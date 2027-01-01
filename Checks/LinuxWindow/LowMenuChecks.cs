@@ -54,9 +54,9 @@ internal static class LowMenuChecks
             string Where(Visual row) => $"It is at {On(row).Top:0} to {On(row).Bottom:0}, the menu at {On(card).Top:0} to {On(card).Bottom:0}.";
             var rows = menu.GetVisualDescendants().OfType<ToggleButton>().Where(row => row is RadioButton or CheckBox).ToArray();
             real.Shoot("low-" + name.Replace(' ', '-'), menu);
-            if (ThemeManager.Current == Theme.SE98 && rows.All(InSight))
+            if ((ThemeManager.Current == Theme.SE98 || button == "LangButton") && rows.All(InSight))
             {
-                // Its rows are lower, so the whole menu has room.
+                // 98SE's rows are lower and the languages stand in columns, so the whole menu can have room.
                 True(!menu.GetVisualDescendants().OfType<ScrollBar>().Any(one => one.IsEffectivelyVisible && one.Bounds.Height > one.Bounds.Width), name + ": no bar where everything has room");
                 return;
             }

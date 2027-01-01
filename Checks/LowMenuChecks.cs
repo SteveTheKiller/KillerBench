@@ -68,16 +68,16 @@ internal static class LowMenuChecks
         Rect On(FrameworkElement part) => part.TransformToAncestor(menu).TransformBounds(new Rect(part.RenderSize));
         bool InSight(FrameworkElement row) => On(row).Top >= On(card).Top - 1 && On(row).Bottom <= On(card).Bottom + 1;
         var rows = Find<ToggleButton>(menu).Where(row => row is RadioButton or CheckBox).Cast<FrameworkElement>().ToArray();
-        if (ThemeManager.Current == Theme.SE98 && rows.All(InSight))
+        if ((ThemeManager.Current == Theme.SE98 || button == "LangButton") && rows.All(InSight))
         {
-            // Its rows are lower, so the whole menu has room.
+            // 98SE's rows are lower and the languages stand in columns, so the whole menu can have room.
             var area = Find<ScrollViewer>(menu).First();
             Expect(!Bars(menu).Any(), $"{name}: no bar where everything has room. The menu needs {area.ExtentHeight:0.#} and has {area.ViewportHeight:0.#}.");
             menu.IsOpen = false;
             Pump(150);
             return;
         }
-        Expect(rows.Sum(row => row.ActualHeight) / (button == "LangButton" ? 2 : 1) > 200 && rows.Any(row => !InSight(row)), name + ": the window is low enough for the check.");
+        Expect(rows.Sum(row => row.ActualHeight) / (Find<KillerBench.Controls.LanguageColumns>(menu).FirstOrDefault()?.Columns ?? 1) > 200 && rows.Any(row => !InSight(row)), name + ": the window is low enough for the check.");
         if (Environment.GetEnvironmentVariable("LOW_MENU_OUT") is { Length: > 0 } folder) Save(menu, Path.Combine(folder, name.Replace(' ', '-') + ".png"));
 
         var used = rows.OfType<RadioButton>().Single(row => row.IsChecked == true);
@@ -89,8 +89,11 @@ internal static class LowMenuChecks
         FrameworkElement at = used;
         for (int i = 0; i < 40; i++)
         {
-            if (at.PredictFocus(i < 20 ? FocusNavigationDirection.Down : FocusNavigationDirection.Up) is not FrameworkElement next || !rows.Contains(next)) continue;
-            (at = next).BringIntoView();
+            // The languages go from the end of a column on into the next one (LanguageColumns).
+            if (button == "LangButton") at = rows[(Array.IndexOf(rows, at) + (i < 20 ? 1 : rows.Length - 1)) % rows.Length];
+            else if (at.PredictFocus(i < 20 ? FocusNavigationDirection.Down : FocusNavigationDirection.Up) is not FrameworkElement next || !rows.Contains(next)) continue;
+            else at = next;
+            at.BringIntoView();
             Pump(20);
             seen.Add(at);
             Expect(InSight(at), $"{name}: the row the arrow keys reach is in sight. It is at {On(at).Top:0} to {On(at).Bottom:0}.");

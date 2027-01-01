@@ -1,7 +1,6 @@
-using System;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Media;
+using KillerBench.Controls;
 
 namespace KillerBench.Shell
 {
@@ -14,42 +13,13 @@ namespace KillerBench.Shell
         internal const double ResizeGripWidth = 5;
 
         /// <summary>
-        /// Keeps both edge fades synchronized with a scrolling list. Opacity ramps over each
-        /// fade's height, so neither edge pops on after the first wheel tick. Call once after
-        /// InitializeComponent; the handler also covers extent and viewport changes.
+        /// Fades a sidebar's list out at the top and the bottom for as long as there is more behind that edge (ScrollFade).
+        /// The borders an app painted its own fades with are put away.
         /// </summary>
-        internal static void WireEdgeFades(ItemsControl list, Border top, Border bottom)
+        internal static void WireEdgeFades(ItemsControl list, params Border[] painted)
         {
-            void Sync()
-            {
-                var sv = FindDescendant<ScrollViewer>(list);
-                if (sv == null) return;
-                top.Opacity = Ramp(sv.VerticalOffset, top.Height, 28);
-                bottom.Opacity = Ramp(sv.ScrollableHeight - sv.VerticalOffset, bottom.Height, 28);
-            }
-
-            list.AddHandler(ScrollViewer.ScrollChangedEvent,
-                new ScrollChangedEventHandler((_, __) => Sync()));
-            list.Loaded += (_, __) => Sync();
-            list.SizeChanged += (_, __) => Sync();
-        }
-
-        private static double Ramp(double distance, double height, double fallback)
-        {
-            double h = double.IsNaN(height) || height <= 0 ? fallback : height;
-            return Math.Min(1, Math.Max(0, distance) / h);
-        }
-
-        private static T? FindDescendant<T>(DependencyObject root) where T : DependencyObject
-        {
-            for (int i = 0; i < VisualTreeHelper.GetChildrenCount(root); i++)
-            {
-                var child = VisualTreeHelper.GetChild(root, i);
-                if (child is T hit) return hit;
-                var deeper = FindDescendant<T>(child);
-                if (deeper != null) return deeper;
-            }
-            return null;
+            foreach (var border in painted) border.Visibility = Visibility.Collapsed;
+            ScrollFade.SetEdges(list, FadeEdges.Top | FadeEdges.Bottom);
         }
     }
 }

@@ -159,13 +159,10 @@ internal static class CheckTabLockChecks
         var current = ThemeManager.Current;
         try
         {
-            foreach (var (theme, strength) in new[] { (Theme.Dark, 1.0), (Theme.Light, 0.4), (Theme.SE98, 0.0) })
+            foreach (var (theme, strength) in new[] { (Theme.Dark, 1.0), (Theme.Light, 1.0), (Theme.SE98, 0.0) })
             {
                 ThemeManager.Apply(theme);
-                var cue = new Border { Style = (Style)Application.Current.FindResource("ScrollBottomCue") };
-                var host = new Grid { Children = { cue } };
-                host.Measure(new Size(50, 50));
-                Expect(cue.Opacity == strength, $"The scroll shadow's strength on {theme} is {strength}.");
+                Expect(Application.Current.TryFindResource("ScrollFadeOpacity") is double fade && fade == strength, $"What scrolls fades out by {strength} on {theme}.");
             }
         }
         finally { ThemeManager.Apply(current); }

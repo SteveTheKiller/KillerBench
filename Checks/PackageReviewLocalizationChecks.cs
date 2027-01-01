@@ -21,9 +21,7 @@ internal static class PackageReviewLocalizationChecks
         {
             ((Button)window.FindName("LangButton")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             var menu = ((Button)window.FindName("LangButton")).ContextMenu;
-            var panel = (StackPanel)menu.Items[0];
-            var radio = panel.Children.OfType<StackPanel>().SelectMany(column => column.Children.OfType<RadioButton>())
-                .Single(item => Equals(item.Tag, locale));
+            var radio = ((Panel)menu.Items[0]).Children.OfType<RadioButton>().Single(item => Equals(item.Tag, locale));
             radio.IsChecked = true;
             menu.IsOpen = false;
             if (checkedLocales == 0)
