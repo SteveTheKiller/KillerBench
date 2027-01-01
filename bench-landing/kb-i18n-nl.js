@@ -905,7 +905,7 @@ Object.assign(I18N["nl"] || (I18N["nl"] = {}), {
   "t1126": "Verpakking",
   "t1127": "Installatieprogramma: frameworkafhankelijk, vereist .NET Desktop Runtime 10 voor Windows x64. Draagbaar: op zichzelf staand, zonder runtime-installatie",
   "t1128": "Uiterlijk",
-  "t1129": "15 familiethema's en 30 talen",
+  "t1129": "13 familiethema's en 30 talen",
   "win_languages": "KillerBench heeft 30 talen, en een nieuwe keuze wordt meteen toegepast.",
   "t1155": "Ruwe gegevens behouden hun oorspronkelijke tekst en taal. Controles die vertaalde Windows-uitvoer niet kunnen duiden, melden een onbekend resultaat.",
   "t1172": "De dekking van reparaties wordt nog uitgebreid. Een geslaagde build of een gesimuleerde controle bewijst niet hoe een reparatie zich op een echt systeem gedraagt. Voor het valideren van systeemeigen wijzigingen worden wegwerpbare virtuele Windows-machines gebruikt. Zie <a href=\"help.html#safety\">Hoe wijzigingen veilig blijven</a> voor het veiligheidsmodel.",
