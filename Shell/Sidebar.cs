@@ -107,11 +107,16 @@ public partial class MainWindow
     private bool raisedSideTabs;
 
     // A Windows 98 side tab belongs to its page's left edge over its whole height. So where the tabs are raised, the first one starts just below the
-    // page's top corner, also when the page's own tabs have a row over it. Elsewhere it stands level with the top of the column.
+    // page's top corner, also when the page's own tabs have a row over it. Home and History have no such row, and there the tabs stay where they are,
+    // or all of them would move when one of the two opens. Elsewhere the first one stands level with the top of the column.
     private void PlaceSideTabs()
     {
         bool raised = TryFindResource("RetroTabJoinVisibility") is Visibility.Visible;
-        double under = raised ? ContentPane.RowDefinitions[0].ActualHeight + 4 : 0;
+        double row = ContentPane.RowDefinitions[0].ActualHeight;
+        // The layout puts the tab and the margin under it on whole pixels, each for itself.
+        if (row == 0 && !tabsInTitle && VisualTreeHelper.GetDpi(this).DpiScaleX is var pixels)
+            row = (Math.Round(ClassicTabHeight * pixels) + Math.Round(CheckTabRow.Margin.Bottom * pixels)) / pixels;
+        double under = raised ? row + 4 : 0;
         if (Math.Abs(SidebarHome.Margin.Top - under) > 0.01) SidebarHome.Margin = new Thickness(0, under, 0, 0);
         if (raisedSideTabs != raised)
         {

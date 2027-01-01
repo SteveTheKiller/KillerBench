@@ -9,7 +9,7 @@ using KillerBench.Shell;
 using static BenchWindow;
 
 /// <summary>98SE: the app's name stands in the middle of the title bar, and the first side tab belongs to the page's left edge over its whole
-/// height, wherever the page's own tabs are. Open, it runs into the page without a line. Closed, the page's edge goes on beside it. In the other
+/// height, wherever the page's own tabs are, and stays where it is when it opens, also where its page has no tabs over it. Open, it runs into the page without a line. Closed, the page's edge goes on beside it. In the other
 /// themes Home stays at the top of its column. With CLASSIC_SIDE_OUT set, a picture of each state goes there.</summary>
 internal static class ClassicSideChecks
 {
@@ -46,9 +46,9 @@ internal static class ClassicSideChecks
                                 string when = $"app size {size:P0}, display {display:P0}, tabs {(title ? "in the title bar" : "in their own row")}, Home {(open ? "open" : "closed")}";
                                 var picture = Draw(window, display);
                                 Title(window, picture, display, when);
-                                double top = Home(window, picture, size, display, open, when);
-                                // Home has no tabs over its page, so in the other arrangement its page starts higher than an area's, and the side tabs with it.
-                                if (title && stood is { } before) Expect(Math.Abs(top - before) < 0.6, $"{when}: Home stays where it was. It stood at {before:0.##} and stands at {top:0.##}.");
+                                // Home has no tabs over its page, so in the other arrangement its page starts a row higher than an area's. The side tabs stay.
+                                double top = Home(window, picture, size, display, open, !title && open ? 29 : 4, when);
+                                if (stood is { } before) Expect(Math.Abs(top - before) < 0.6, $"{when}: Home stays where it was. It stood at {before:0.##} and stands at {top:0.##}.");
                                 stood = top;
                                 Edge(window, picture, size * display, display, open, !title && !open, when);
                                 if (Environment.GetEnvironmentVariable("CLASSIC_SIDE_OUT") is { Length: > 0 } folder)
@@ -96,12 +96,12 @@ internal static class ClassicSideChecks
         Expect(Math.Abs(middle - center) <= 1, $"{when}: the capitals stand in the middle of the title bar. Their middle is at {middle:0.#}, the bar's at {center:0.#}.");
     }
 
-    private static double Home(MainWindow window, BitmapSource picture, double size, double display, bool open, string when)
+    private static double Home(MainWindow window, BitmapSource picture, double size, double display, bool open, int below, string when)
     {
         var page = Place(window, Named<FrameworkElement>(window, open ? "OverviewPage" : "ToolCard"), display);
         var home = Place(window, Named<Button>(window, "SidebarHome"), display);
         double unit = size * display, under = home.Top - page.Top;
-        Expect(Math.Abs(under - 4 * unit) <= 1.01, $"{when}: Home starts just below its page's top corner. It starts {under / unit:0.##} below it.");
+        Expect(Math.Abs(under - below * unit) <= 1.01, $"{when}: Home starts {below} below its page's top corner. It starts {under / unit:0.##} below it.");
         // Across the page's edge, from inside the tab to inside the page.
         int from = (int)(page.Left - 3 * unit), to = (int)(page.Left + 5 * unit), top = (int)(home.Top + 3 * unit), foot = (int)(home.Bottom - 4 * unit);
         if (open)
