@@ -291,6 +291,13 @@
 
   // Localized visible text, accessible names, metadata, and generated controls.
   var I18N = (typeof window !== 'undefined' && window.I18N) ? window.I18N : {};
+  // There are 11 themes since Malaise and Ectoplasm became colors of Delirium. The translations still say 13.
+  Object.keys(I18N).forEach(function (lang) {
+    var dict = I18N[lang];
+    ['e105', 't1129', 't1236', 'win_buttons'].forEach(function (key) {
+      if (dict[key]) dict[key] = dict[key].replace('i 13 temi di', 'gli 11 temi di').replace('الثلاث عشرة', 'الإحدى عشرة').replace(/13|১৩/, function (n) { return n === '13' ? '11' : '১১'; });
+    });
+  });
   var EN = {
     "ui_home": "KillerBench home",
     "ui_theme": "Theme",
