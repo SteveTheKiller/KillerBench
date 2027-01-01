@@ -394,7 +394,7 @@ Object.assign(I18N["ar"] || (I18N["ar"] = {}), {
   "shot_tp_repair": "إصلاح خدمات Windows الأساسية، ثيم Trash Polka",
   "shot_tp_scan": "فحص النظام الكامل، ثيم بولكا القمامة - النظرة العامة في الرئيسي",
   "shot_tp_shortcuts": "اختصارات لوحة المفاتيح، ثيم Trash Polka - طبقة F1",
-  "shot_storage": "التخزين، ثيم الإكتوبلازم - فحوص وحدات التخزين وصيانة المحركات بتكبير التطبيق 90%",
+  "shot_storage": "التخزين، ثيم التعريض - فحوص وحدات التخزين وصيانة المحركات بتكبير التطبيق 90%",
   "shot_update": "Windows Update، ثيم الهذيان - فحوص الخدمة والصيانة وسجل التحديثات",
   "t100": "إصلاح مشكلات الطباعة",
   "t1000": "<code>knowledge-activate PAYLOAD_JSON SIGNATURE_FILE PUBLIC_KEY_FILE PACK_ID MINIMUM_REVISION STORAGE_DIRECTORY</code>: تفعيل محلي موثّق؛ دون تنزيل.",

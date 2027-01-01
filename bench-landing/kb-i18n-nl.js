@@ -824,7 +824,7 @@ Object.assign(I18N["nl"] || (I18N["nl"] = {}), {
   "shot_log": "Ruwe uitvoer, thema Zwart met blauwgroen accent - het rechtsklikmenu van een tekstvak boven het logboek van de volledige systeemscan",
   "shot_cleanup": "Opruimen, thema Zwart met paars accent - de pagina van het hulpmiddel met het activiteitenlogboek open",
   "shot_newpc": "Pc inrichten, thema Delirium - groepen met toepassingen en configuratie voor een nieuwe computer",
-  "shot_storage": "Opslag, thema Ectoplasma - controles van volumes en stationsonderhoud op 90% app-zoom",
+  "shot_storage": "Opslag, thema Belichting - controles van volumes en stationsonderhoud op 90% app-zoom",
   "shot_encryption": "BitLocker, thema Donker met oranje accent - bescherming, sleutelbeveiligingen en back-up van de herstelsleutel",
   "shot_shortcuts": "Sneltoetsen, thema Donker met blauw accent - de F1-overlay",
   "shot_certs": "Verlopen van certificaten, thema Hebzucht - op 120% app-zoom",

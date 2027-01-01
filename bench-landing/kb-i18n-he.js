@@ -394,7 +394,7 @@ Object.assign(I18N["he"] || (I18N["he"] = {}), {
   "shot_tp_repair": "תיקון שירותי הליבה של Windows, ערכת נושא Trash Polka",
   "shot_tp_scan": "סריקת מערכת מלאה, ערכת נושא פולקת אשפה - סקירת הבית",
   "shot_tp_shortcuts": "קיצורי מקלדת, ערכת נושא Trash Polka - שכבת העל של F1",
-  "shot_storage": "אחסון, ערכת נושא אקטופלזמה - בדיקות כרכים ותחזוקת כוננים בהגדלת יישום של 90%",
+  "shot_storage": "אחסון, ערכת נושא חשיפה - בדיקות כרכים ותחזוקת כוננים בהגדלת יישום של 90%",
   "shot_update": "Windows Update, ערכת נושא הזיה - בדיקות שירות, שירות והיסטוריית עדכונים",
   "t100": "תיקון בעיות הדפסה",
   "t1000": "<code>knowledge-activate PAYLOAD_JSON SIGNATURE_FILE PUBLIC_KEY_FILE PACK_ID MINIMUM_REVISION STORAGE_DIRECTORY</code>: הפעלה מקומית מאומתת; ללא הורדה.",

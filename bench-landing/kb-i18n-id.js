@@ -394,7 +394,7 @@ Object.assign(I18N["id"] || (I18N["id"] = {}), {
   "shot_tp_repair": "Perbaikan layanan inti Windows, tema Trash Polka",
   "shot_tp_scan": "Pemindaian sistem penuh, tema Polka Sampah - ringkasan Beranda",
   "shot_tp_shortcuts": "Pintasan keyboard, tema Trash Polka - hamparan F1",
-  "shot_storage": "Penyimpanan, tema Ektoplasma - pemeriksaan volume dan pemeliharaan drive pada zoom aplikasi 90%",
+  "shot_storage": "Penyimpanan, tema Eksposur - pemeriksaan volume dan pemeliharaan drive pada zoom aplikasi 90%",
   "shot_update": "Windows Update, tema Delirium - pemeriksaan layanan, servis, dan riwayat pembaruan",
   "t100": "Perbaiki masalah pencetakan",
   "t1000": "<code>knowledge-activate PAYLOAD_JSON SIGNATURE_FILE PUBLIC_KEY_FILE PACK_ID MINIMUM_REVISION STORAGE_DIRECTORY</code>: Aktivasi lokal terverifikasi; tanpa unduhan.",

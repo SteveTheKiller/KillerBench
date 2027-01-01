@@ -394,7 +394,7 @@ Object.assign(I18N["hi"] || (I18N["hi"] = {}), {
   "shot_tp_repair": "मुख्य Windows सेवाओं की मरम्मत, Trash Polka थीम",
   "shot_tp_scan": "पूर्ण सिस्टम स्कैन, कचरा पोल्का थीम - होम अवलोकन",
   "shot_tp_shortcuts": "कीबोर्ड शॉर्टकट, Trash Polka थीम - F1 ओवरले",
-  "shot_storage": "संग्रहण, एक्टोप्लाज़्म थीम - 90% ऐप ज़ूम पर वॉल्यूम जाँचें और ड्राइव रखरखाव",
+  "shot_storage": "संग्रहण, एक्सपोज़र थीम - 90% ऐप ज़ूम पर वॉल्यूम जाँचें और ड्राइव रखरखाव",
   "shot_update": "Windows Update, Delirium थीम - सेवा, सर्विसिंग और अपडेट इतिहास जाँचें",
   "t100": "प्रिंटिंग समस्याएँ ठीक करें",
   "t1000": "<code>knowledge-activate PAYLOAD_JSON SIGNATURE_FILE PUBLIC_KEY_FILE PACK_ID MINIMUM_REVISION STORAGE_DIRECTORY</code>: सत्यापित स्थानीय सक्रियण; कोई डाउनलोड नहीं।",

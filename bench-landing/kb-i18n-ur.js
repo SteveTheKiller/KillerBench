@@ -394,7 +394,7 @@ Object.assign(I18N["ur"] || (I18N["ur"] = {}), {
   "shot_tp_repair": "Windows کی بنیادی سروسز کی مرمت، Trash Polka تھیم",
   "shot_tp_scan": "مکمل سسٹم اسکین، کچرا پولکا تھیم - ہوم کا جائزہ",
   "shot_tp_shortcuts": "کی بورڈ شارٹ کٹس، Trash Polka تھیم - F1 اوورلے",
-  "shot_storage": "اسٹوریج، ایکٹوپلازم تھیم - 90% ایپ زوم پر والیوم کی جانچیں اور ڈرائیو کی دیکھ بھال",
+  "shot_storage": "اسٹوریج، ایکسپوژر تھیم - 90% ایپ زوم پر والیوم کی جانچیں اور ڈرائیو کی دیکھ بھال",
   "shot_update": "Windows Update، ہذیان تھیم - سروس، سروسنگ اور اپ ڈیٹ ہسٹری کی جانچیں",
   "t100": "پرنٹنگ کے مسائل حل کریں",
   "t1000": "<code>knowledge-activate PAYLOAD_JSON SIGNATURE_FILE PUBLIC_KEY_FILE PACK_ID MINIMUM_REVISION STORAGE_DIRECTORY</code>: تصدیق شدہ مقامی فعالیت؛ کوئی ڈاؤن لوڈ نہیں۔",
