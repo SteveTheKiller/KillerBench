@@ -47,17 +47,17 @@
             <Border x:Name="GrainLayer" Grid.ColumnSpan="2" IsHitTestVisible="False" Opacity="0.24"/>
             <Grid Grid.Column="0" Margin="22,16,14,16">
                 <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-                <!-- The icon and the name as Branding draws them, one above the other (SetupMark.cs). The icon and the letters
-                     in them are what a Windows contrast theme shows. -->
-                <ctrl:AppMark Shows="Icon" Scale="3" Margin="6,0,0,0" MinHeight="96" HorizontalAlignment="Center">
-                <icons:AppIcon ctrl:AppMark.Plain="True" Source="Resources/AppIcon.ico" Width="96" Height="96" HorizontalAlignment="Center" RenderOptions.BitmapScalingMode="NearestNeighbor">
-                    <icons:AppIcon.Effect><DropShadowEffect Color="Black" BlurRadius="4" ShadowDepth="1" Opacity="0.9"/></icons:AppIcon.Effect>
-                </icons:AppIcon>
+                <!-- The icon and the name in one piece (SetupMark.cs), 136 wide: 12 from the window's edge and 12 from the page, on the
+                     middle of the text below. The icon and the letters in it are what a Windows contrast theme shows. -->
+                <ctrl:AppMark Scale="0.877" Margin="-10,0" HorizontalAlignment="Center">
+                <StackPanel ctrl:AppMark.Plain="True" Margin="10,0,10,-8">
+                    <icons:AppIcon Source="Resources/AppIcon.ico" Width="96" Height="96" Margin="6,0,0,8" HorizontalAlignment="Center" RenderOptions.BitmapScalingMode="NearestNeighbor">
+                        <icons:AppIcon.Effect><DropShadowEffect Color="Black" BlurRadius="4" ShadowDepth="1" Opacity="0.9"/></icons:AppIcon.Effect>
+                    </icons:AppIcon>
+                    <Viewbox Stretch="Uniform" StretchDirection="DownOnly" HorizontalAlignment="Left"><Grid HorizontalAlignment="Left"><TextBlock Foreground="#D8000000" Opacity="0.45" Margin="1,2,-1,-2" IsHitTestVisible="False"><TextBlock.Effect><BlurEffect Radius="3"/></TextBlock.Effect><Run Text="Killer" FontFamily="{StaticResource Wordmark}" FontSize="19.56"/><Run Text="Bench" FontFamily="{StaticResource WordmarkAccent}" FontSize="29.37" Foreground="Transparent"/></TextBlock><TextBlock look:SetupStroke.Ink="{StaticResource Accent}" look:SetupStroke.Letters="#101010"><Run Text="Killer" FontFamily="{StaticResource Wordmark}" FontSize="19.56"/><Run Text="Bench" FontFamily="{StaticResource WordmarkAccent}" FontSize="29.37" look:SetupStroke.Word="True"/></TextBlock></Grid></Viewbox>
+                </StackPanel>
                 </ctrl:AppMark>
                 <StackPanel Grid.Row="1" Margin="0,8,0,0">
-                    <ctrl:AppMark Shows="Words" Scale="0.9" MinHeight="30" Margin="0,0,0,5" HorizontalAlignment="Left">
-                    <Viewbox ctrl:AppMark.Plain="True" Stretch="Uniform" StretchDirection="DownOnly" HorizontalAlignment="Left"><Grid HorizontalAlignment="Left"><TextBlock Foreground="#D8000000" Opacity="0.45" Margin="1,2,-1,-2" IsHitTestVisible="False"><TextBlock.Effect><BlurEffect Radius="3"/></TextBlock.Effect><Run Text="Killer" FontFamily="{StaticResource Wordmark}" FontSize="19.56"/><Run Text="Bench" FontFamily="{StaticResource WordmarkAccent}" FontSize="29.37" Foreground="Transparent"/></TextBlock><TextBlock look:SetupStroke.Ink="{StaticResource Accent}" look:SetupStroke.Letters="#101010"><Run Text="Killer" FontFamily="{StaticResource Wordmark}" FontSize="19.56"/><Run Text="Bench" FontFamily="{StaticResource WordmarkAccent}" FontSize="29.37" look:SetupStroke.Word="True"/></TextBlock></Grid></Viewbox>
-                    </ctrl:AppMark>
                     <TextBlock x:Name="VersionLabel" FlowDirection="LeftToRight" FontFamily="{StaticResource UiFont}" FontSize="10.5" Foreground="#a0a0a0" Margin="1,2,0,0"/>
                 </StackPanel>
                 <TextBlock Grid.Row="3" Margin="0,12,0,0" FontFamily="{StaticResource BrandSans}" FontSize="14" TextOptions.TextFormattingMode="Ideal" Foreground="#a0a0a0" Text="&#x00A9; 2026 Steve the Killer"/>
