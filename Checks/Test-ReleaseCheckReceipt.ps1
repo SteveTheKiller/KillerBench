@@ -20,11 +20,20 @@ try {
         try { & $Action } catch { $refused = $true }
         if (-not $refused) { throw 'Invalid verification evidence was accepted.' }
     }
+    # An old record lets the release go on with a note. A current one gives no note.
+    function Notes([string]$Expected) {
+        $note = [string](Assert-ReleaseCheckReceipt $fixture $output $receipt)
+        if ($note -notlike "*$Expected*") { throw "An old record should say '$Expected', not '$note'." }
+    }
+    function Current {
+        $note = [string](Assert-ReleaseCheckReceipt $fixture $output $receipt)
+        if ($note) { throw "A current record gave a note: $note" }
+    }
     Refuses { Assert-ReleaseCheckReceipt $fixture $output $receipt }
     $before = Get-ReleaseCheckSnapshot $fixture $output
     Save-ReleaseCheckReceipt $fixture $output $receipt $before
-    Assert-ReleaseCheckReceipt $fixture $output $receipt
-    Assert-ReleaseCheckReceipt $fixture $output $receipt
+    Current
+    Current
     foreach ($shellName in @('powershell.exe', 'pwsh.exe')) {
         $shell = Get-Command $shellName -ErrorAction SilentlyContinue
         if (-not $shell) { continue }
@@ -34,12 +43,12 @@ try {
         if ($LASTEXITCODE -ne 0) { throw "Receipt cannot be shared with $shellName." }
     }
     [IO.File]::WriteAllText((Join-Path $fixture 'source.cs'), 'changed source')
-    Refuses { Assert-ReleaseCheckReceipt $fixture $output $receipt }
+    Notes 'the code changed since'
     Refuses { Save-ReleaseCheckReceipt $fixture $output $receipt $before }
     [IO.File]::WriteAllText((Join-Path $fixture 'source.cs'), 'original source')
-    Assert-ReleaseCheckReceipt $fixture $output $receipt
+    Current
     [IO.File]::WriteAllText((Join-Path $fixture 'new-source.cs'), 'new untracked source')
-    Refuses { Assert-ReleaseCheckReceipt $fixture $output $receipt }
+    Notes 'the code changed since'
     [IO.File]::Delete((Join-Path $fixture 'new-source.cs'))
     # Docs never need the tests again, whether they are added, changed or deleted.
     foreach ($path in @('README.md', 'CONTRIBUTING.md', 'docs/banner.png', 'bench-landing/index.html', 'bench-landing/screenshots/01.webp')) {
@@ -47,21 +56,23 @@ try {
         [void][IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($doc))
         foreach ($text in 'new docs', 'changed docs') {
             [IO.File]::WriteAllText($doc, $text)
-            try { Assert-ReleaseCheckReceipt $fixture $output $receipt } catch { throw "$path should not need the tests again." }
+            try { Current } catch { throw "$path should not need the tests again." }
         }
         & git -C $fixture add $path
         [IO.File]::Delete($doc)
-        try { Assert-ReleaseCheckReceipt $fixture $output $receipt } catch { throw "Deleting $path should not need the tests again." }
+        try { Current } catch { throw "Deleting $path should not need the tests again." }
     }
     # The app embeds the changelog, and the checks read the other files listed here.
     foreach ($path in @('CHANGELOG.md', 'SYMPTOM-MATRIX.md', 'bench-landing/help.html', 'bench-landing/engine/cli.html', 'docs/Sample.cs', 'bench-landing/Tool.ps1', 'Engine/README.md')) {
         $file = Join-Path $fixture $path
         [void][IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($file))
         [IO.File]::WriteAllText($file, 'changed')
-        Refuses { Assert-ReleaseCheckReceipt $fixture $output $receipt }
+        Notes 'the code changed since'
         [IO.File]::Delete($file)
     }
     [IO.File]::WriteAllText((Join-Path $output 'KillerBench.Checks.dll'), 'changed binary')
+    Notes 'the code changed since'
+    [IO.File]::Delete((Join-Path $output 'KillerBench.Checks.dll'))
     Refuses { Assert-ReleaseCheckReceipt $fixture $output $receipt }
     [IO.File]::WriteAllText((Join-Path $output 'KillerBench.Checks.dll'), 'original binary')
     $saved = Get-Content -LiteralPath $receipt -Raw | ConvertFrom-Json
@@ -72,8 +83,12 @@ try {
     $saved = Get-Content -LiteralPath $receipt -Raw | ConvertFrom-Json
     $saved.CompletedUtc = [DateTime]::UtcNow.AddDays(-2).ToString('o')
     $saved | ConvertTo-Json | Set-Content -LiteralPath $receipt -Encoding UTF8
+    Notes 'older than 24 hours'
+    # Failed stays failed, also when it is old.
+    $saved.Status = 'Failed'
+    $saved | ConvertTo-Json | Set-Content -LiteralPath $receipt -Encoding UTF8
     Refuses { Assert-ReleaseCheckReceipt $fixture $output $receipt }
-    Write-Host 'PASS: verification can be reused; missing, failed, expired, changed-source, new-source and changed-binary receipts are refused.'
+    Write-Host 'PASS: an expired record and changed code give a note; a missing or failed record and a missing test build are refused.'
 } finally {
     $resolved = [IO.Path]::GetFullPath($fixture)
     $boundary = Join-Path ([Environment]::GetFolderPath('UserProfile')) 'scratch/'

@@ -77,11 +77,13 @@ Write-Host "    KillerBench $Tag"
 # ---------------------------------------------------------------------------------------------------------------------
 Step 2    # Quick checks
 $repo = Assert-ReleaseRepository -Version $Version -FactFiles $factFiles
-# KillerBench keeps its own receipt. It also covers the test build, and it runs out after 24 hours.
+# KillerBench keeps its own receipt. It also covers the test build. One that is over 24 hours old, or from before the last
+# code change, only prints a note, as in the other apps. Without a passed run the release still stops.
 $checkReceipt = Join-Path ([Environment]::GetFolderPath('UserProfile')) "scratch\KillerBench-release-checks\$(Get-ReleaseCheckDigest @($PSScriptRoot)).json"
-try { Assert-ReleaseCheckReceipt $PSScriptRoot (Join-Path $PSScriptRoot 'Checks/bin/Release/net10.0-windows') $checkReceipt }
+try { $oldTests = Assert-ReleaseCheckReceipt $PSScriptRoot (Join-Path $PSScriptRoot 'Checks/bin/Release/net10.0-windows') $checkReceipt }
 catch { Fail $_.Exception.Message }
-Write-Host '    test.ps1 passed for this source'
+if ($oldTests) { Write-Host "    NOTE: $oldTests`n    The release goes on." -ForegroundColor Yellow }
+else { Write-Host '    test.ps1 passed for this source' }
 if (-not $SkipSign) { Assert-SimplySign }
 
 foreach ($field in 'AssemblyVersion', 'FileVersion') {

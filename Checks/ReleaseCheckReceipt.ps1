@@ -63,6 +63,8 @@ function Save-ReleaseCheckReceipt([string]$RepositoryRoot, [string]$BuildOutput,
     } finally { if ([IO.File]::Exists($temporary)) { [IO.File]::Delete($temporary) } }
 }
 
+# Throws when no run passed: test.ps1 deletes the record first, so a failed run leaves none. A passed run that is only old,
+# or from before the last code change, returns a sentence that says so. A current one returns nothing.
 function Assert-ReleaseCheckReceipt([string]$RepositoryRoot, [string]$BuildOutput, [string]$ReceiptPath) {
     if (-not [IO.File]::Exists($ReceiptPath)) { throw 'No passing test results. Run .\test.ps1 first.' }
     try {
@@ -71,8 +73,12 @@ function Assert-ReleaseCheckReceipt([string]$RepositoryRoot, [string]$BuildOutpu
         $completed = if ($receipt.CompletedUtc -is [DateTime]) { $receipt.CompletedUtc.ToUniversalTime() }
             else { [DateTime]::Parse($receipt.CompletedUtc, [Globalization.CultureInfo]::InvariantCulture, [Globalization.DateTimeStyles]::RoundtripKind).ToUniversalTime() }
         if ($receipt.SchemaVersion -ne 1 -or $receipt.Status -ne 'Passed' -or $current.BinaryCount -eq 0 -or
-            $receipt.RepositoryRoot -ne $current.RepositoryRoot -or $receipt.SourceHash -ne $current.SourceHash -or
-            $receipt.BinaryHash -ne $current.BinaryHash -or $completed -gt [DateTime]::UtcNow -or
-            $completed -lt [DateTime]::UtcNow.AddHours(-24)) { throw 'Verification receipt is stale or does not match.' }
-    } catch { throw 'The test results are older than 24 hours or the source changed since. Run .\test.ps1 again.' }
+            $receipt.RepositoryRoot -ne $current.RepositoryRoot -or $completed -gt [DateTime]::UtcNow) { throw 'Verification receipt does not match.' }
+    } catch { throw 'The saved test results can''t be used. Run .\test.ps1 again.' }
+    if ($receipt.SourceHash -ne $current.SourceHash -or $receipt.BinaryHash -ne $current.BinaryHash) {
+        return 'The tests passed, but the code changed since. Run .\test.ps1 again to test it.'
+    }
+    if ($completed -lt [DateTime]::UtcNow.AddHours(-24)) {
+        return 'The tests passed, but that is older than 24 hours. Run .\test.ps1 again to renew it.'
+    }
 }
