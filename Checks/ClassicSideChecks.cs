@@ -32,12 +32,8 @@ internal static class ClassicSideChecks
                     {
                         if (size != 1 && display != 1) continue;
                         VisualTreeHelper.SetRootDpi(window, new DpiScale(display, display));
-                        // The kit's icons ask for another layout after every one when the size changes in 98SE, and then the tabs don't hear where
-                        // their page is. In a theme that draws them they take the new size.
-                        ThemeManager.Apply(Theme.Dark);
                         Invoke(window, "SetAppScale", size);
                         Pump(200);
-                        ThemeManager.Apply(Theme.SE98);
                         foreach (bool title in new[] { true, false })
                         {
                             ThemeManager.GetSetting = key => key == "TabsInTitleBar" ? title ? "1" : "0" : setting(key);
