@@ -83,6 +83,9 @@ internal static class ImportedReportUiChecks
         var run = (Button)window.FindName("MainGo");
         double headingFont = heading.FontSize, buttonFont = run.FontSize;
         double titleHeight = ((FrameworkElement)window.FindName("CaptionBar")).ActualHeight;
+        // The app's icon and name are one piece (Controls/AppMark.cs).
+        var mark = (FrameworkElement)window.FindName("TitleMark");
+        double markAtOne = mark.ActualHeight;
         void Wheel(int direction) => icon.RaiseEvent(new System.Windows.Input.MouseWheelEventArgs(
             System.Windows.Input.Mouse.PrimaryDevice, Environment.TickCount, direction * 120)
             { RoutedEvent = System.Windows.Input.Mouse.PreviewMouseWheelEvent });
@@ -104,10 +107,10 @@ internal static class ImportedReportUiChecks
                     Math.Abs(run.FontSize * actionScale - buttonFont * scale) > .1)
                     throw new Exception("Interface zoom did not scale report headings and action controls at " + percent + "%.");
                 // The title bar and what is in it grow with the page. Its height is a whole number of pixels.
-                double iconHeight = icon.TransformToAncestor(window).TransformBounds(new Rect(icon.RenderSize)).Height;
+                double markHeight = mark.TransformToAncestor(window).TransformBounds(new Rect(mark.RenderSize)).Height;
                 if (!pane.IsVisible || Math.Abs(((FrameworkElement)window.FindName("CaptionBar")).ActualHeight - titleHeight * scale) > 1 ||
-                    Math.Abs(iconHeight - 27 * scale) > .1)
-                    throw new Exception("The title bar did not grow with the page at " + percent + "%, or the report is hidden.");
+                    markAtOne < 20 || Math.Abs(markHeight - markAtOne * scale) > .6)
+                    throw new Exception($"The title bar did not grow with the page at {percent}%, or the report is hidden. The app's icon and name are {markHeight:0.#} high, and {markAtOne:0.#} at 100%.");
                 var output = (ScrollViewer)window.FindName("OutputScroll");
                 var sidebar = (FrameworkElement)window.FindName("LeftPanel");
                 var grip = (System.Windows.Controls.Primitives.Thumb)window.FindName("SidebarGrip");

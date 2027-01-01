@@ -16,8 +16,9 @@ namespace KillerBench.Controls
             Title = Services.AppInfo.DisplayName + " - " + (TryFindResource("Str_Settings_Title") as string ?? "App Settings");
             // One column needs little room, and a long name needs more: "Paramètres de l'application" beside the app's name and the X.
             TitleBar.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
-            if (TitleBar.TitleIcon.Parent is FrameworkElement { Parent: FrameworkElement bar } names)
-                Width = System.Math.Max(Width, System.Math.Ceiling(names.DesiredSize.Width + TitleBar.CloseButton.DesiredSize.Width + 8
+            // The app's mark holds the title too, in one piece with the icon and the name or as 98SE's plain row.
+            if (TitleBar.TitleIcon.Parent is FrameworkElement { Parent: AppMark { Parent: FrameworkElement bar } mark })
+                Width = System.Math.Max(Width, System.Math.Ceiling(mark.DesiredSize.Width + TitleBar.CloseButton.DesiredSize.Width + 8
                     + Across(bar.Margin) + Across(RootBorder.Margin) + Across(RootBorder.BorderThickness)));
             AnimationsBox.IsChecked = AnimationSwitch.On;
             AnimationsBox.Click += (_, _) => AnimationSwitch.On = AnimationsBox.IsChecked == true;

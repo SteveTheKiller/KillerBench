@@ -201,6 +201,9 @@ internal static partial class WindowLanguageChecks
     private static void Ask(SortedDictionary<string, string> found, string? text, string where)
     {
         if (string.IsNullOrWhiteSpace(text)) return;
+        // A tooltip's keys, such as Alt+Shift+K, are the same in every language.
+        int keys = text.IndexOf(KillerFamily.Layout.ShortcutHints.HintMarker);
+        if (keys >= 0) text = text[..keys];
         string rest = Names.Aggregate(Exact().Replace(text, ""), (left, name) => left.Replace(name, "", StringComparison.Ordinal));
         if (Small().IsMatch(rest)) found.TryAdd(text, where);
     }
