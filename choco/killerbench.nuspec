@@ -23,6 +23,7 @@
 - Search for everyday problems, such as an offline printer or Wi-Fi that keeps dropping, and see what to check or repair
 - Repair Windows Update, services, networking, printing, and drives with errors. KillerBench checks afterward and tells you if a fix isn't confirmed or needs a restart first
 - Encrypt the Windows drive with BitLocker and back up its recovery key, scan with Defender and update its definitions, turn the firewall back on, and check certificates
+- Find out who made a device from its hardware ID or MAC address, without looking it up online
 - Preview what a cleanup would delete, then delete temporary files and caches for good. Find old user profiles and back them up
 - Change Windows privacy settings for your account, one at a time, with an Undo for the last change
 - Name a new computer, see which common apps are missing, and install Windows and app updates
@@ -31,7 +32,7 @@
 - Fifteen themes and thirty languages. What the checks find on Windows is written in English
 - Also runs on Linux, with its own checks and repairs for Linux systems
 - Installs on 64-bit (x64) Windows with the .NET 10 Desktop Runtime. Uninstalling keeps your reports, settings, and any files of your own in its folder
-- GPLv3, no account, no telemetry. The only time KillerBench goes online without being asked is an update check when it starts, which can be turned off</description>
+- Licensed under the GPLv3. The only time KillerBench goes online without being asked is an update check when it starts, which can be turned off</description>
     <releaseNotes>https://github.com/SteveTheKiller/KillerBench/releases/tag/v1.0.0</releaseNotes>
     <dependencies>
       <dependency id="dotnet-10.0-desktopruntime" version="[10.0.0,11.0.0)" />
