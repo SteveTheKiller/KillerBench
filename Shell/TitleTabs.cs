@@ -128,7 +128,7 @@ public partial class MainWindow
     private double TallAtOne => Classic ? Fit.ClassicBar(ClassicTabHeight) : TryFindResource("TitleBarHeight") is double height ? height : 29;
 
     // What the bar was last sized for, and its height.
-    private (double Tall, double App, bool Classic, double Pixels) barFor;
+    private (double Tall, double App, bool Classic, bool Contrast, double Pixels) barFor;
     private double barHeight;
 
     private void FitTitleTabs()
@@ -173,9 +173,11 @@ public partial class MainWindow
         double line = Math.Max(1, Math.Round(pixels, MidpointRounding.AwayFromZero) / pixels);
         double reach = ScaleHost.Margin.Top + (Classic ? Fit.ClassicFoot * Math.Max(line * appScale, classicLine * scale) : line * appScale);
         double tallest = TallAtOne;
-        if (barFor != (tallest, appScale, Classic, pixels))
+        // A contrast theme can go on or off while the app is open, and its bar has no room over and under the name.
+        bool contrast = SystemParameters.HighContrast;
+        if (barFor != (tallest, appScale, Classic, contrast, pixels))
         {
-            barFor = (tallest, appScale, Classic, pixels);
+            barFor = (tallest, appScale, Classic, contrast, pixels);
             barHeight = KillerFamily.Windowing.TitleBarSize.Grow(TitleBarParts, tallest, appScale, Classic);
         }
         double bar = barHeight;
@@ -190,6 +192,10 @@ public partial class MainWindow
         else if (CaptionButtons.Resources["CaptionButtonHeight"] is not double fills || fills != bar / scale) CaptionButtons.Resources["CaptionButtonHeight"] = bar / scale;
         double tab = Classic ? ClassicTabHeight : title ? (bar + reach) / scale - Fit.Clear : 37;
         if (Resources["CheckTabHeight"] is not double tall || Math.Abs(tall - tab) > 0.001) Resources["CheckTabHeight"] = tab;
+        // The bar has more room under the app's name than over it. This puts a tab's name on the app's line again. It is an even number of units more,
+        // because half a pixel rounds another way in a tab without an X, and its name would stand beside the others' line.
+        var room = new Thickness(10, 0, 6, title && !Classic && !contrast ? 3 : 1);
+        if (Resources["CheckTabRoom"] is not Thickness has || has != room) Resources["CheckTabRoom"] = room;
         double grown = title ? scale : 1;
         if (CheckTabHost.LayoutTransform is not ScaleTransform now || now.ScaleX != grown) CheckTabHost.LayoutTransform = new ScaleTransform(grown, grown);
         if (Resources["CheckTabRowEnds"] is not Thickness ends || ends.Bottom != RowFoot) SetRowEnds();

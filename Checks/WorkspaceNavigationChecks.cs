@@ -421,9 +421,12 @@ internal static class WorkspaceNavigationChecks
     {
         var sidebar = Find<FrameworkElement>(window, "LeftPanel");
         var homeText = Find<FrameworkElement>(window, "SidebarHomeText");
+        // At 100% the bar is the theme's height and the room over and under the app's name, which 98SE and contrast themes don't have.
+        double Bar() => (double)window.FindResource("TitleBarHeight") + (ThemeManager.Current == Theme.SE98 || SystemParameters.HighContrast ? 0
+            : KillerFamily.Windowing.TitleBarSize.Above + KillerFamily.Windowing.TitleBarSize.Below);
         Require(sidebar.ActualWidth >= 140 && homeText.IsVisible &&
-                Find<FrameworkElement>(window, "CaptionBar").ActualHeight == (double)window.FindResource("TitleBarHeight"),
-            $"The sidebar defaults to icons beside names, under a single caption row. Sidebar {sidebar.ActualWidth}, name shown {homeText.IsVisible}, caption {Find<FrameworkElement>(window, "CaptionBar").ActualHeight} of {window.FindResource("TitleBarHeight")}");
+                Find<FrameworkElement>(window, "CaptionBar").ActualHeight == Bar(),
+            $"The sidebar defaults to icons beside names, under a single caption row. Sidebar {sidebar.ActualWidth}, name shown {homeText.IsVisible}, caption {Find<FrameworkElement>(window, "CaptionBar").ActualHeight} of {Bar()}");
         // Home, the areas and History stand one under the other, so their names begin on one line.
         double Left(FrameworkElement name) => name.TranslatePoint(new Point(), sidebar).X;
         var area = BenchWindow.Find<TextBlock>(sidebar).First(text => text.Name == "CategoryText");
@@ -443,7 +446,7 @@ internal static class WorkspaceNavigationChecks
         {
             Option(name).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             Settle(window);
-            Require(Find<FrameworkElement>(window, "CaptionBar").ActualHeight == (double)window.FindResource("TitleBarHeight"),
+            Require(Find<FrameworkElement>(window, "CaptionBar").ActualHeight == Bar(),
                 "Every supported appearance mode preserves a single caption row.");
         }
         Select("Small icons");
