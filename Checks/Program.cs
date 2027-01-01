@@ -40,6 +40,14 @@ internal static class Program
             UpdateHistoryChecks.Run();
             return 0;
         }
+        if (args is ["--only", "swapped-program-folder"])
+        {
+            string folder = Path.Combine(Path.GetTempPath(), "KillerBench-swapped-" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(folder);
+            try { InstallPayloadOwnershipChecks.ASwappedFolderIsNeverFollowed(folder); }
+            finally { try { Directory.Delete(folder, recursive: true); } catch (Exception error) when (error is IOException or UnauthorizedAccessException) { } }
+            return 0;
+        }
         if (args is ["--only", "activity-export"])
         {
             ActivityExportChecks.Run();

@@ -10,6 +10,7 @@ internal static class InstallPayloadOwnershipChecks
         ForeignFoldersOwnNothing(scratch);
         OnlyListedFilesGo(scratch);
         LinksAreNeverFollowed(scratch);
+        ASwappedFolderIsNeverFollowed(scratch);
         OnlySetupsOwnLeftoversGo(scratch);
         TheScriptDoesTheSame(scratch);
     }
@@ -75,6 +76,43 @@ internal static class InstallPayloadOwnershipChecks
         Require(InstallPayloadOwnership.Read(whole) is null, "A program folder that is a link was accepted.");
         foreach (string link in new[] { Path.Combine(folder, "runtimes"), Path.Combine(late, "runtimes"), whole }) Directory.Delete(link);
         Console.WriteLine("PASS: a link is never followed out of the program folder.");
+    }
+
+    // Setup for everyone deletes the copy for one account with administrator rights, and that account can change the folder after its list was read.
+    // So the folder itself, or one above it, becomes a link to a folder with files of the same names.
+    internal static void ASwappedFolderIsNeverFollowed(string scratch)
+    {
+        foreach (string swapped in new[] { "the program folder", "the folder above it" })
+        {
+            string above = Folder(scratch, "account"), app = Path.Combine(above, "KillerBench");
+            string protectedAbove = Folder(scratch, "protected"), victim = Path.Combine(protectedAbove, "KillerBench");
+            Fill(app);
+            Fill(victim);
+            File.SetAttributes(Path.Combine(victim, "KillerBench.dll"), FileAttributes.ReadOnly);
+            string[] before = Directory.GetFileSystemEntries(victim, "*", SearchOption.AllDirectories);
+            var owned = InstallPayloadOwnership.Read(app)!;
+            bool whole = swapped == "the program folder";
+            string link = whole ? app : above;
+            Directory.Move(link, link + "-moved");
+            Link(link, whole ? victim : protectedAbove);
+
+            bool gone = InstallPayloadOwnership.Remove(owned);
+
+            Require(Directory.GetFileSystemEntries(victim, "*", SearchOption.AllDirectories).SequenceEqual(before),
+                "Files outside the program folder were deleted, because " + swapped + " had become a link.");
+            Require((File.GetAttributes(Path.Combine(victim, "KillerBench.dll")) & FileAttributes.ReadOnly) != 0, "A file outside the program folder lost its write protection.");
+            Require(!gone, "A folder that is still there was reported as gone.");
+            File.SetAttributes(Path.Combine(victim, "KillerBench.dll"), FileAttributes.Normal);
+            Directory.Delete(link);
+        }
+        // A folder that nobody swapped still goes whole, also with a file that is write-protected and one that is in use for a moment.
+        string plain = Install(scratch, "plain");
+        File.SetAttributes(Path.Combine(plain, "KillerBench.dll"), FileAttributes.ReadOnly);
+        var held = new FileStream(Path.Combine(plain, "KillerBench.exe"), FileMode.Open, FileAccess.Read, FileShare.Read);
+        var closing = Task.Run(() => { Thread.Sleep(300); held.Dispose(); });
+        Require(InstallPayloadOwnership.Remove(InstallPayloadOwnership.Read(plain)!) && !Directory.Exists(plain), "A program folder that nobody swapped stayed.");
+        closing.Wait();
+        Console.WriteLine("PASS: nothing is deleted through a program folder that became a link after its list was read.");
     }
 
     private static void OnlySetupsOwnLeftoversGo(string scratch)

@@ -2,9 +2,11 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using Microsoft.Win32.SafeHandles;
 
 namespace KillerBench.Services;
 
@@ -81,28 +83,96 @@ public static class InstallPayloadOwnership
     }
 
     /// <summary>Deletes the owned files and then the owned folders that are empty. A file that is still in use is tried again for
-    /// about two seconds. True when the folder itself is gone.</summary>
+    /// about two seconds. Setup for everyone does this with administrator rights to a folder that the account can still change,
+    /// so each one is opened first, and only what Windows then reports as being inside this very folder goes. True when the
+    /// folder itself is gone.</summary>
     public static bool Remove(OwnedPayload owned)
     {
         if (owned == null) throw new ArgumentNullException(nameof(owned));
-        for (int attempt = 0; attempt < 5; attempt++)
+        string? real = WithoutLinks(owned.Root);
+        for (int attempt = 0; real != null && attempt < 5; attempt++)
         {
             if (attempt > 0) Thread.Sleep(200 * attempt);
-            foreach (string file in owned.Files)
-                Try(() =>
-                {
-                    if (!File.Exists(file) || PassesLink(owned.Root, file)) return;
-                    if ((File.GetAttributes(file) & FileAttributes.ReadOnly) != 0) File.SetAttributes(file, FileAttributes.Normal);
-                    File.Delete(file);
-                });
+            foreach (string file in owned.Files) Delete(file, folder: false);
             if (owned.Files.Any(File.Exists)) continue;
-            foreach (string folder in owned.Directories)
-                Try(() => { if (Directory.Exists(folder) && !PassesLink(owned.Root, folder)) Directory.Delete(folder, false); });
-            Try(() => Directory.Delete(owned.Root, false));
+            foreach (string folder in owned.Directories) Delete(folder, folder: true);
+            Delete(owned.Root, folder: true);
             break;
         }
         return !Directory.Exists(owned.Root);
+
+        void Delete(string path, bool folder) => DeleteOpened(path, real + path.Substring(owned.Root.Length), folder);
     }
+
+    // Where the folder has to be when no link leads to it: the drive's own place and then the names as they are written out in full.
+    private static string? WithoutLinks(string folder)
+    {
+        string drive = Path.GetPathRoot(folder)!;
+        using var handle = CreateFileW(Extended(drive), ReadAttributes, ShareAll, IntPtr.Zero, OpenExisting, OpenFolder, IntPtr.Zero);
+        string? place = handle.IsInvalid ? null : PlaceOf(handle);
+        var names = new StringBuilder(LongestPath);
+        uint length = GetLongPathNameW(Extended(folder), names, LongestPath);
+        if (place == null || length == 0 || length >= LongestPath) return null;
+        return place.TrimEnd('\\') + "\\" + names.ToString().Substring(Extended(drive).Length).TrimStart('\\');
+    }
+
+    // Opens the thing itself and not what a link leads to, and deletes it through the same handle, so nothing can change in between.
+    private static void DeleteOpened(string path, string expected, bool folder)
+    {
+        using var handle = CreateFileW(Extended(path), DeleteAccess | ReadAttributes | WriteAttributes, ShareAll, IntPtr.Zero, OpenExisting, OpenLinkItself | (folder ? OpenFolder : 0), IntPtr.Zero);
+        if (handle.IsInvalid || !expected.Equals(PlaceOf(handle), StringComparison.OrdinalIgnoreCase)) return;
+        if (!GetFileInformationByHandleEx(handle, AttributeTagInfo, out AttributeTag found, 8)) return;
+        var attributes = (FileAttributes)found.Attributes;
+        if ((attributes & FileAttributes.ReparsePoint) != 0 || ((attributes & FileAttributes.Directory) != 0) != folder) return;
+        // The name goes at once, as with File.Delete, also while a virus scanner still looks at the file, and write protection doesn't matter.
+        int now = 0x1 | 0x2 | 0x10;
+        if (SetFileInformationByHandle(handle, DispositionInfoEx, ref now, sizeof(int))) return;
+        // File systems and versions of Windows that don't know this do it the older way.
+        if ((attributes & FileAttributes.ReadOnly) != 0)
+        {
+            var plain = new BasicInfo { Attributes = (uint)FileAttributes.Normal };
+            SetFileInformationByHandle(handle, BasicInfoClass, ref plain, 40);
+        }
+        int delete = 1;
+        SetFileInformationByHandle(handle, DispositionInfo, ref delete, 1);
+    }
+
+    private static string? PlaceOf(SafeFileHandle handle)
+    {
+        var place = new StringBuilder(LongestPath);
+        uint length = GetFinalPathNameByHandleW(handle, place, LongestPath, 0);
+        return length == 0 || length >= LongestPath ? null : place.ToString();
+    }
+
+    // The form that Windows reports places in, which also has no limit of 260 characters.
+    private static string Extended(string path) => path.StartsWith(@"\\?\", StringComparison.Ordinal) ? path
+        : path.StartsWith(@"\\", StringComparison.Ordinal) ? @"\\?\UNC\" + path.Substring(2) : @"\\?\" + path;
+
+    private const int LongestPath = 32768, BasicInfoClass = 0, DispositionInfo = 4, AttributeTagInfo = 9, DispositionInfoEx = 21;
+    private const uint DeleteAccess = 0x10000, ReadAttributes = 0x80, WriteAttributes = 0x100, ShareAll = 7, OpenExisting = 3, OpenLinkItself = 0x00200000, OpenFolder = 0x02000000;
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct AttributeTag { public uint Attributes, Tag; }
+
+    // A time of 0 stays as it is.
+    [StructLayout(LayoutKind.Sequential)]
+    private struct BasicInfo { public long Created, Accessed, Written, Changed; public uint Attributes, Unused; }
+
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, ExactSpelling = true, SetLastError = true)]
+    private static extern SafeFileHandle CreateFileW(string name, uint access, uint share, IntPtr security, uint creation, uint flags, IntPtr template);
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, ExactSpelling = true, SetLastError = true)]
+    private static extern uint GetFinalPathNameByHandleW(SafeFileHandle handle, StringBuilder path, uint size, uint flags);
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, ExactSpelling = true, SetLastError = true)]
+    private static extern uint GetLongPathNameW(string path, StringBuilder names, uint size);
+    [DllImport("kernel32.dll", ExactSpelling = true, SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool GetFileInformationByHandleEx(SafeFileHandle handle, int kind, out AttributeTag info, uint size);
+    [DllImport("kernel32.dll", ExactSpelling = true, SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool SetFileInformationByHandle(SafeFileHandle handle, int kind, ref int info, uint size);
+    [DllImport("kernel32.dll", ExactSpelling = true, SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool SetFileInformationByHandle(SafeFileHandle handle, int kind, ref BasicInfo info, uint size);
 
     /// <summary>The folders setup made beside <paramref name="destination"/> while it installed: its name, ".staging-" or
     /// ".previous-", and 32 hex digits. A folder with any other name isn't one of them, and neither is a link.</summary>

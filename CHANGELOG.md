@@ -4,6 +4,10 @@
 
 2.1.0 has a new look, names who made a device, and adds Dutch and Thai.
 
+### Security
+
+- When setup for everyone replaces a copy for one account, another program can no longer redirect it into deleting files elsewhere.
+
 ### Fixed
 
 - On Windows, KillerBench opens even when the graphics driver hangs as it starts.
