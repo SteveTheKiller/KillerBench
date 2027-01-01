@@ -1394,7 +1394,7 @@
   "91ff4d84": "Nejvytíženější program byl {0}. Využil {1} % procesoru. Doba sledování programem KillerBench: {2} s.",
   "5e65661e": "KillerBench běží jako správce a Průzkumník Windows by pak také dostal práva správce. Proto se nic nezavřelo ani nespustilo. Otevřete KillerBench bez práv správce a zkuste to znovu.",
   "9b522c84": "Služby Windows se připojují přímo, bez proxy serveru.",
-  "333813d4": "Služby Windows se připojují přes proxy server {0}. Počet adres, které ho obcházejí: {1}.",
+  "333813d4": "Služby Windows se připojují přes proxy server {0}. Adresy, které ho obcházejí: {1}.",
   "77e25c8d": "{0}: služba běží.",
   "d0823820": "{0}: služba neběží.",
   "61330bfb": "{0}: služba nezůstává spuštěná.",

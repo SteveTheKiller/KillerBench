@@ -1382,7 +1382,7 @@
   "91ff4d84": "Chương trình bận nhất là {0}. Nó dùng {1}% bộ xử lý. KillerBench đã theo dõi trong {2} giây.",
   "5e65661e": "KillerBench đang chạy với quyền quản trị viên, và khi đó Windows Explorer cũng sẽ có quyền quản trị viên. Vì vậy không có gì bị đóng hay được khởi động. Hãy mở KillerBench không có quyền quản trị viên rồi thử lại.",
   "9b522c84": "Các dịch vụ Windows kết nối trực tiếp, không qua máy chủ proxy.",
-  "333813d4": "Các dịch vụ Windows kết nối qua máy chủ proxy {0}. Số địa chỉ không đi qua nó: {1}.",
+  "333813d4": "Các dịch vụ Windows kết nối qua máy chủ proxy {0}. Các địa chỉ không đi qua nó: {1}.",
   "77e25c8d": "Dịch vụ {0} đang chạy.",
   "d0823820": "Dịch vụ {0} không chạy.",
   "61330bfb": "Dịch vụ {0} không tiếp tục chạy được.",

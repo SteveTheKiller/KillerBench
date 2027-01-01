@@ -29,7 +29,7 @@ namespace KillerBench.Services
 #if WINDOWS
             // Worked out below against the theme's pane, which Windows' high contrast replaces.
             KillerFamily.Accessibility.HighContrastResources.Add(KillerFamily.Accessibility.ContrastColor.WindowText,
-                "StatusFixTextBrush", "StatusLookTextBrush", "StatusClearTextBrush", "StatusQuietTextBrush");
+                "StatusFixTextBrush", "StatusLookTextBrush", "StatusClearTextBrush", "StatusQuietTextBrush", "CheckTabTextBrush");
             KillerFamily.Accessibility.HighContrastResources.Add(KillerFamily.Accessibility.ContrastColor.Window, "MapBadgeTextBrush");
 #endif
         }

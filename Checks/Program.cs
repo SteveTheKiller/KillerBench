@@ -53,6 +53,11 @@ internal static class Program
             ActivityExportChecks.Run();
             return 0;
         }
+        if (args is ["--only", "spool-and-proxy"])
+        {
+            SpoolAndProxyChecks.RunAsync().GetAwaiter().GetResult();
+            return 0;
+        }
         if (args is ["--only", "unfinished-requests"])
         {
             string folder = Path.Combine(Path.GetTempPath(), "KillerBench-unfinished-" + Guid.NewGuid().ToString("N"));
@@ -1298,6 +1303,8 @@ internal static class Program
             WindowsSettingsPackChecks.RunAsync().GetAwaiter().GetResult();
             WindowsSystemPackChecks.RunAsync().GetAwaiter().GetResult();
             WindowsMaintenancePackChecks.RunAsync().GetAwaiter().GetResult();
+            SpoolAndProxyChecks.RunAsync().GetAwaiter().GetResult();
+            FreshStartChecks.Run();
             SymptomTriageChecks.RunAsync().GetAwaiter().GetResult();
             SymptomMatrixChecks.Run();
             NativeScenarioRunnerChecks.RunAsync().GetAwaiter().GetResult();

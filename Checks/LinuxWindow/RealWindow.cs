@@ -26,8 +26,14 @@ internal sealed class RealApp : App
         AppDomain.CurrentDomain.ProcessExit += (_, _) => { try { Directory.Delete(Home, true); } catch (IOException) { } };
     }
 
+    /// <summary>The AppImage that the app finds itself in while it starts. The checks begin as a copy from a folder.</summary>
+    internal static readonly string StartImage = Path.Combine(Home, "KillerBench.AppImage");
+    internal static readonly Func<string?> NoImage = LinuxUpdate.AppImage;
+
     public static AppBuilder BuildAvaloniaApp()
     {
+        File.WriteAllText(StartImage, "the one that runs");
+        LinuxUpdate.AppImage = () => StartImage;
         Startup.Defaults();
         Args = ["--demo"];
         Desk.Current = new DemoDesk { Pace = TimeSpan.Zero };
@@ -58,6 +64,7 @@ internal sealed class RealWindow
             Control.LoadedEvent.AddClassHandler<TopLevel>((top, _) => { if (!Tops.Contains(top)) Tops.Add(top); });
             KillerBench.Controls.AnimationSwitch.On = false;   // what is looked at is at its end at once
             real = new RealWindow();
+            LinuxUpdate.AppImage = RealApp.NoImage;
             real.Window.Show();
             real.Settle();
             real.FirstHeight = real.Window.Height;

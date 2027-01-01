@@ -18,11 +18,14 @@ public partial class MainWindow
 
     // ---- The page ----
 
+    private static string WhatItDoes(LinuxRepair repair) =>
+        LocalizedText.Of(repair.Effects) + (repair.NoWayBack ? "\n" + LocalizedText.Of(Engine.Core.Texts.Wording.NoWayBack) : "");
+
     private void BuildRepairPage(LinuxRepair repair)
     {
         PageBody.Children.Clear();
         PageBody.Children.Add(Heading(LocalizedText.Get("Str_Results_ConfirmTitle"), 13));
-        PageBody.Children.Add(Body(LocalizedText.Of(repair.Effects), 13, new Thickness(0, 0, 0, 14)));
+        PageBody.Children.Add(Body(WhatItDoes(repair), 13, new Thickness(0, 0, 0, 14)));
         PageBody.Children.Add(Heading(LocalizedText.Get("Str_Repair_Steps"), 13));
         PageBody.Children.Add(Facts(RepairSteps(repair)));
         if (NoWay(repair) is not { } why) return;
@@ -262,7 +265,7 @@ public partial class MainWindow
         title.FontWeight = FontWeights.SemiBold;
         body.Children.Add(title);
         if (run.Target is { } target) body.Children.Add(Body("•  " + LocalizedText.Of(target), 13, new Thickness(0, 0, 0, 4)));
-        body.Children.Add(Body(LocalizedText.Of(run.Repair.Effects), 13, new Thickness(0, 0, 0, 4)));
+        body.Children.Add(Body(WhatItDoes(run.Repair), 13, new Thickness(0, 0, 0, 4)));
         // The confirmation covers every one of these, so every one is there, however many there are.
         if (run.Preview?.Changes is { Count: > 0 } changes)
         {

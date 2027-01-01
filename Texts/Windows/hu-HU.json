@@ -1388,7 +1388,7 @@
   "91ff4d84": "A processzort leginkább ez a program terhelte: {0}. A processzor {1}%-át használta. A KillerBench {2} másodpercig figyelt.",
   "5e65661e": "A KillerBench rendszergazdaként fut, és így a Windows Intéző is rendszergazdai jogokat kapna. Ezért semmi sem záródott be és semmi sem indult el. Nyissa meg a KillerBench programot rendszergazdai jogok nélkül, és próbálja újra.",
   "9b522c84": "A Windows szolgáltatásai közvetlenül, proxykiszolgáló nélkül kapcsolódnak.",
-  "333813d4": "A Windows szolgáltatásai ezen a proxykiszolgálón keresztül kapcsolódnak: {0}. A proxyt megkerülő címek száma: {1}.",
+  "333813d4": "A Windows szolgáltatásai ezen a proxykiszolgálón keresztül kapcsolódnak: {0}. A proxyt megkerülő címek: {1}.",
   "77e25c8d": "Ez a szolgáltatás fut: {0}.",
   "d0823820": "Ez a szolgáltatás nem fut: {0}.",
   "61330bfb": "Ez a szolgáltatás nem marad futva: {0}.",

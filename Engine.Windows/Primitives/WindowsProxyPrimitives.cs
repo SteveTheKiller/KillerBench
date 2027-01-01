@@ -26,9 +26,9 @@ public static class WindowsWinHttpProxy
         "if($null -eq $v){'Absent'}else{-join ($v|ForEach-Object{$_.ToString('x2')})}";
 
     /// <summary>Decodes the stored settings. Returns false when the bytes are not the documented layout.</summary>
-    public static bool TryDecode(string text, out bool direct, out string server, out int bypassEntries)
+    public static bool TryDecode(string text, out bool direct, out string server, out string goesAround)
     {
-        direct = false; server = ""; bypassEntries = 0;
+        direct = false; server = ""; goesAround = "";
         text = (text ?? "").Trim();
         if (text == "Absent") { direct = true; return true; }
         if (text.Length == 0 || text.Length % 2 != 0 || text.Length > MaxBytes * 2) return false;
@@ -42,7 +42,7 @@ public static class WindowsWinHttpProxy
         if ((flags & 2) == 0) { direct = true; return true; }
         if (proxy.Length == 0) return false;
         server = proxy;
-        bypassEntries = bypass.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Length;
+        goesAround = bypass.Trim();
         return true;
     }
 
@@ -59,7 +59,7 @@ public static class WindowsWinHttpProxy
     }
 }
 
-/// <summary>Reports the machine-wide WinHTTP proxy. Value is Direct or Proxy; Raw names the proxy server and the bypass entry count.</summary>
+/// <summary>Reports the machine-wide WinHTTP proxy. Value is Direct or Proxy; Raw names the proxy server and the list of addresses that go around it.</summary>
 public sealed class WindowsWinHttpProxyProbe : IProbePrimitive
 {
     private readonly Func<string, CancellationToken, Task<ToolResult>> runScript;
@@ -76,11 +76,14 @@ public sealed class WindowsWinHttpProxyProbe : IProbePrimitive
 
     public static PrimitiveResult Interpret(ToolResult result) => WindowsNetAdapterPrimitives.Lines(result, "WinHttpSettings", lines =>
     {
-        if (lines.Length != 1 || !WindowsWinHttpProxy.TryDecode(lines[0], out bool direct, out string server, out int bypass))
+        if (lines.Length != 1 || !WindowsWinHttpProxy.TryDecode(lines[0], out bool direct, out string server, out string goesAround))
             return PrimitiveResult.Unavailable("The stored WinHTTP proxy settings were not recognized.");
         if (direct) return new PrimitiveResult(true, "Direct", "Direct") { Detail = (Phrase)$"Windows services connect directly, without a proxy server." };
-        string raw = "Proxy|" + server + "|" + bypass.ToString(CultureInfo.InvariantCulture);
-        return new PrimitiveResult(true, "Proxy", raw) { Detail = (Phrase)$"Windows services connect through the proxy server {Exact(server)}. Addresses that go around it: {bypass}." };
+        // The reset removes the list too, so it is shown before it and kept in the record.
+        return new PrimitiveResult(true, "Proxy", "Proxy|" + server + "|" + goesAround)
+        {
+            Detail = (Phrase)$"Windows services connect through the proxy server {Exact(server)}. Addresses that go around it: {Exact(goesAround.Length == 0 ? "0" : goesAround)}."
+        };
     });
 }
 

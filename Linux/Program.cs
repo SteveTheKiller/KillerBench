@@ -40,6 +40,7 @@ public partial class App : Application
         KillerFamily.Controls.WheelNotch.Register();   // a notch of the wheel goes as far as on Windows
         // An AppImage copy updates itself from this release asset. build/package-linux.ps1 gives it that name.
         LinuxUpdate.AppImageAsset = "KillerBench-x86_64.AppImage";
+        LinuxUpdate.RememberImage();
         // What the desktop says about motion, its pointer and its icons, as Windows' settings do there.
         KillerFamily.Accessibility.DesktopMotion.Watch();
         // A tooltip sits inside a margin that holds its shadow, so it moves back by that margin.

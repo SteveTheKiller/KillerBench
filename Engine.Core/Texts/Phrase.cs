@@ -170,6 +170,9 @@ public static class Wording
         return new(many.Pattern, many.Values) { Counted = (number, one.English) };
     }
 
+    /// <summary>Said before something that neither KillerBench nor the system can bring back.</summary>
+    public const string NoWayBack = "This can't be undone.";
+
     /// <summary>Whole sentences, one after the other. What is null is left out.</summary>
     public static Phrase Sentences(Phrase? first, Phrase? second, Phrase? third = null)
     {

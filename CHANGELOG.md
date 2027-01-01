@@ -11,7 +11,9 @@
 ### Fixed
 
 - On Windows, KillerBench opens even when the graphics driver hangs as it starts.
-- On Windows, a restore point that failed no longer blocks every later one, and a computer can be renamed more than once.
+- On Windows, a restore point, drive optimization or BitLocker request that failed or was stopped no longer blocks every later one. A computer can be renamed more than once.
+- Repairing an installed program, removing an app and, on Linux, removing an old kernel say beforehand that they can't be undone. Resetting the proxy of Windows services shows the whole setting first.
+- A Microsoft Defender scan that takes longer than 45 seconds is reported as started, and the check for waiting print jobs notices when Windows keeps them in another folder.
 - Reliability history and the check of Windows Installer's cached packages work, and the checks of service triggers and of how services start finish.
 - The audio check works without default speakers or a default microphone, and says which one is missing.
 - The Windows Update history can be read in the Americas and other time zones behind UTC, and its times are right everywhere.

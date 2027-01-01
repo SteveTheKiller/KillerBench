@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
 using KillerBench.Engine.Core;
+using KillerBench.Engine.Printing;
 
 namespace KillerBench.Engine.Windows.Primitives;
 
@@ -33,8 +34,13 @@ public sealed class WindowsFileCountProbe : IProbePrimitive
 
     public WindowsFileCountProbe() : this(null) { }
 
-    public WindowsFileCountProbe(Func<string?, (string Path, string Filter)?>? resolveFolder, Func<string?, string>? sourceAnchor = null)
+    // Where Windows keeps waiting documents. An administrator can move that folder.
+    private readonly Func<PrintSpoolDirectorySnapshot>? readSpool;
+
+    public WindowsFileCountProbe(Func<string?, (string Path, string Filter)?>? resolveFolder, Func<string?, string>? sourceAnchor = null,
+        Func<PrintSpoolDirectorySnapshot>? readSpool = null)
     {
+        this.readSpool = readSpool ?? (resolveFolder is null ? PrintSpoolDirectoryDiagnostics.Read : null);
         this.resolveFolder = resolveFolder ?? WindowsMaintenanceFolders.Resolve;
         this.sourceAnchor = sourceAnchor is not null ? (token, _) => sourceAnchor(token)
             : resolveFolder is null ? (token, _) => WindowsMaintenanceFolders.Anchor(token)
@@ -50,6 +56,9 @@ public sealed class WindowsFileCountProbe : IProbePrimitive
         token.ThrowIfCancellationRequested();
         string? folder = parameters.GetValueOrDefault("folder");
         if (resolveFolder(folder) is not { } target) return Task.FromResult(PrimitiveResult.Unavailable("Unknown folder token."));
+        if (folder == "spool-printers" && readSpool?.Invoke() is { } spool &&
+            (!spool.Complete || spool.ResolvedPath is not { } used || !string.Equals(Path.TrimEndingDirectorySeparator(used), Path.TrimEndingDirectorySeparator(target.Path), StringComparison.OrdinalIgnoreCase)))
+            return Task.FromResult(PrimitiveResult.Unavailable(spool.Complete ? "Windows keeps waiting documents in another folder here, so they weren't counted." : "The folder for waiting documents could not be read."));
         try
         {
             using var source = MaintenanceDirectoryScope.Open(sourceAnchor(folder, target.Path), target.Path);

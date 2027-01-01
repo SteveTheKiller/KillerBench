@@ -31,6 +31,7 @@ internal static class UpdateChecks
             await PackagesAsync(real);
             await LooseAsync(real);
             await StartupAsync(real);
+            OtherWindowUpdated();
             await AppImageAsync(real, github, folder);
             await HeldRunsAsync(real);
         }
@@ -124,6 +125,15 @@ internal static class UpdateChecks
         }
     }
 
+    // With two windows open, the one that didn't install the update knows that it is there.
+    private static void OtherWindowUpdated()
+    {
+        LinuxUpdate.AppImage = () => RealApp.StartImage;
+        True(!LinuxUpdate.IsReplaced(), "the AppImage that the app was started from is still in place");
+        File.WriteAllText(RealApp.StartImage, "the new one, which another window put there");
+        True(LinuxUpdate.IsReplaced(), "the app knows that another window has updated its AppImage");
+    }
+
     // An AppImage replaces itself, but only with what the Killer Tools key signed. This list has no such signature.
     private static async Task AppImageAsync(RealWindow real, PlayedGitHub github, string folder)
     {
@@ -132,6 +142,7 @@ internal static class UpdateChecks
         string image = Path.Combine(folder, "KillerBench.AppImage");
         await File.WriteAllTextAsync(image, "the old one");
         LinuxUpdate.AppImage = () => image;
+        LinuxUpdate.RememberImage();
 
         // A repair that is running isn't cut off by an update.
         var running = typeof(MainWindow).GetField("repairRunning", Hidden) ?? throw new Exception("There is no repairRunning.");

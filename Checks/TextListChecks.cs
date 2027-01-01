@@ -72,6 +72,7 @@ internal static partial class TextListChecks
         new("1.5", null, "How a decimal number is written, always three characters"),
         new("{0}, {1}", null, "Two things in a list, with what stands between them"),
         new("{0} {1}", null, "Two sentences, one after the other, with what stands between them"),
+        new(Wording.NoWayBack, null, "Alone or as the last sentence of what a repair or a removal does"),
         .. Enum.GetValues<CheckStatus>().Select(status => Fixed(ScanText.Name(status), "One or two words for how a check ended, in front of the check's name" + (status == CheckStatus.NotPresent ?". This computer doesn't have what the check looks at, such as a battery" : ""))),
         .. Read(typeof(Phrase).Assembly)
     ];

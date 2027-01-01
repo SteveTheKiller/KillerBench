@@ -48,6 +48,9 @@ internal static class SideTabChecks
                     foreach (var tab in Tabs(window).Where(tab => !SideTabFace.GetIsOpen(tab) && !tab.IsKeyboardFocusWithin))
                         if (tab.Foreground is not SolidColorBrush title || ColorContrast.Contrast(title.Color, behind.Color) < 4.5)
                         { failures.Add($"{theme} under a {name} contrast theme draws a closed title in {tab.Foreground}"); break; }
+                    // The names of the checks' closed tabs take this one.
+                    if (window.FindResource("CheckTabTextBrush") is not SolidColorBrush check || ColorContrast.Contrast(check.Color, behind.Color) < 4.5)
+                        failures.Add($"{theme} under a {name} contrast theme draws the name of a closed check in {window.FindResource("CheckTabTextBrush")}");
                 }
                 finally { HighContrastResources.Refresh(false, behind, text, Brushes.Navy, Brushes.White); }
             }

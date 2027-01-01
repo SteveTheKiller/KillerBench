@@ -27,7 +27,7 @@ internal static class RepairEffects
         bool alone = all.EndsWith(NeverAlone, StringComparison.Ordinal);
         if (alone) all = all[..^NeverAlone.Length];
         string first = FirstSentence(all);
-        return [first, .. first.Length < all.Length ? [all[(first.Length + 1)..]] : Array.Empty<string>(), .. alone ? [NeverAlone[1..]] : Array.Empty<string>()];
+        return [first, .. first.Length < all.Length ? [all[(first.Length + 1)..]] : Array.Empty<string>(), .. kind == RepairKind.MsiProduct ? [NoWayBack] : Array.Empty<string>(), .. alone ? [NeverAlone[1..]] : Array.Empty<string>()];
     }
 
     /// <summary>A repair's name and what it is good for in a line or two, for a page that only lists it. Before anyone confirms it,

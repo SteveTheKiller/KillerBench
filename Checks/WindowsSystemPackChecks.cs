@@ -107,7 +107,7 @@ internal static class WindowsSystemPackChecks
         Verdict(winhttp, WindowsWinHttpProxyProbe.Interpret(new ToolResult(0, directBytes + "\r\n", "", false)), ProbeVerdict.Clear, "winhttp direct");
         var proxyResult = WindowsWinHttpProxyProbe.Interpret(new ToolResult(0, proxyBytes + "\r\n", "", false));
         Verdict(winhttp, proxyResult, ProbeVerdict.Repairable, "winhttp proxy set");
-        if (proxyResult.Raw != "Proxy|proxy:8080|1") throw new Exception("WinHTTP proxy evidence was not retained exactly: " + proxyResult.Raw);
+        if (proxyResult.Raw != "Proxy|proxy:8080|<local>") throw new Exception("WinHTTP proxy evidence was not retained exactly: " + proxyResult.Raw);
         Verdict(winhttp, WindowsWinHttpProxyProbe.Interpret(new ToolResult(0, "1800000005000000030000000000000000000000\r\n", "", false)), ProbeVerdict.Unknown, "winhttp proxy flag without server");
         Verdict(winhttp, WindowsWinHttpProxyProbe.Interpret(new ToolResult(0, "18000000050000000300000064000000\r\n", "", false)), ProbeVerdict.Unknown, "winhttp length overruns");
         Verdict(winhttp, WindowsWinHttpProxyProbe.Interpret(new ToolResult(0, "zz\r\n", "", false)), ProbeVerdict.Unknown, "winhttp not hex");

@@ -16,7 +16,7 @@ internal static partial class StartupRepairs
     internal static IReadOnlyList<LinuxRepair> All { get; } =
     [
         new("boot.remove-kernel", "storage.boot", "Remove an old kernel", "Removes the kernel that you pick, with its drivers. The one that is running and the newest one stay, and there are always two left.",
-            "the kernel is gone, and so is its line in the boot menu", Machines, new(OldKernelsAsync, PurgeAsync, KernelGoneAsync) { LookAt = OldKernelAsync }) { Choice = Kernel, Risk = RecipeRisk.Destructive, NeedsPower = true },
+            "the kernel is gone, and so is its line in the boot menu", Machines, new(OldKernelsAsync, PurgeAsync, KernelGoneAsync) { LookAt = OldKernelAsync }) { Choice = Kernel, Risk = RecipeRisk.Destructive, NoWayBack = true, NeedsPower = true },
         new("boot.write-startup-file", "boot.startup-files", "Create the startup file of a kernel", "Creates the file with the drivers that the kernel needs until it finds its disk. Other kernels stay as they are.",
             "the file holds the drivers of this kernel, and the boot menu uses it", Machines, new(WithoutFileAsync, (_, kernel) => new("update-initramfs", "-c", "-k", kernel), FileWorksAsync)) { Choice = Kernel, Risk = RecipeRisk.Persistent, NeedsPower = true, ByHand = (_, kernel) => "sudo update-initramfs -c -k " + kernel },
         new("boot.write-menu", "boot.menu", "Write the boot menu again", "Writes the list of kernels and systems that you can start. A copy of the old one stays beside it. If the new one doesn't start anything, press c in GRUB and type: configfile $prefix/grub.cfg.killerbench",

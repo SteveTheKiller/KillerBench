@@ -97,7 +97,7 @@ public partial class MainWindow
         }
         var confirmation = new ConfirmDialog(
             Controls.LocalizedText.Get("Str_Ui_RemovePackageConfirm"),
-            selected.Identity + "\n\n" + Controls.LocalizedText.Get("Str_Ui_RemovePackageDetail"),
+            selected.Identity + "\n\n" + Controls.LocalizedText.Get("Str_Ui_RemovePackageDetail") + "\n\n" + Controls.LocalizedText.Of(Engine.Core.Texts.Wording.NoWayBack),
             Controls.LocalizedText.Get("Str_Mace_RemovePackage")) { Owner = this };
         // KillerBench can't bring a removed package back.
         confirmation.DefaultToCancel();

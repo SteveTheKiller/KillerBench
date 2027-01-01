@@ -31,6 +31,8 @@ public sealed record LinuxRepair(string Id, string Check, string Title, string E
     /// <summary>What a person types to do the same, for what was picked. Null where the look names the command itself, and for what needs no password, because that works from every copy.</summary>
     public Func<ILinuxSystem, string, string>? ByHand { get; init; }
     public RecipeRisk Risk { get; init; } = RecipeRisk.Reversible;
+    /// <summary>True where the page says that it can't be undone, because the effects don't.</summary>
+    public bool NoWayBack { get; init; }
     /// <summary>True for a repair that needs nothing of the computer around a container.</summary>
     public bool InContainers { get; init; }
     /// <summary>True for what belongs to the person. It needs no password, and root can't do it for them.</summary>
