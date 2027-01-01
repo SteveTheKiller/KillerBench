@@ -104,7 +104,7 @@ public partial class MainWindow
 
     // The scrolled row reaches this far below its tabs in 98SE, or it cuts off what the open one covers of the page's lines at uneven app sizes.
     // In whole pixels, so that nothing else moves.
-    private double RowFoot => tabsInTitle && Classic && VisualTreeHelper.GetDpi(this).DpiScaleX is var pixels ? 2 * Math.Max(1, Math.Round(pixels)) / pixels : 0;
+    private double RowFoot => Classic && VisualTreeHelper.GetDpi(this).DpiScaleX is var pixels ? 2 * Math.Max(1, Math.Round(pixels)) / pixels : 0;
 
     // In a small window at a large app size the box covers the app's name while somebody types in it.
     private void CoverName(bool cover)
@@ -203,7 +203,7 @@ public partial class MainWindow
         double grown = title ? scale : 1;
         if (CheckTabHost.LayoutTransform is not ScaleTransform now || now.ScaleX != grown) CheckTabHost.LayoutTransform = new ScaleTransform(grown, grown);
         if (Resources["CheckTabRowEnds"] is not Thickness ends || ends.Bottom != RowFoot) SetRowEnds();
-        var margin = title ? new Thickness(0, 0, (beside + search) * scale, -reach - RowFoot * scale) : new Thickness(Classic ? 0 : -RowHang, 0, 0, 0);
+        var margin = title ? new Thickness(0, 0, (beside + search) * scale, -reach - RowFoot * scale) : new Thickness(Classic ? 0 : -RowHang, 0, 0, -RowFoot);
         if (Math.Abs(CheckTabHost.Margin.Bottom - margin.Bottom) > 0.1 || Math.Abs(CheckTabHost.Margin.Left - margin.Left) > 0.1 || Math.Abs(CheckTabHost.Margin.Right - margin.Right) > 0.1) CheckTabHost.Margin = margin;
         double width = title ? strip.TabWidth : double.NaN, whole = title ? strip.Width : double.NaN;
         // The row's width and not the host's: Windows scales an element's own size with its LayoutTransform, and Linux only what is inside.

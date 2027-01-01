@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using KillerBench.Controls;
@@ -112,9 +113,45 @@ public partial class MainWindow
         bool raised = TryFindResource("RetroTabJoinVisibility") is Visibility.Visible;
         double under = raised ? ContentPane.RowDefinitions[0].ActualHeight + 4 : 0;
         if (Math.Abs(SidebarHome.Margin.Top - under) > 0.01) SidebarHome.Margin = new Thickness(0, under, 0, 0);
-        if (raisedSideTabs == raised) return;
-        raisedSideTabs = raised;
-        RefreshSidebarSelection();
+        if (raisedSideTabs != raised)
+        {
+            raisedSideTabs = raised;
+            RefreshSidebarSelection();
+        }
+        PlacePageEdge();
+    }
+
+    // A line of 98SE's raised edge is one unit, which is one and a half pixels at 150%, and the page can start between two pixels there. Both blur the
+    // two lines into each other. So the edge is drawn from whole pixel to whole pixel, in lines as thick as those of the tabs that stand on it.
+    private void PlacePageEdge()
+    {
+        double pixels = VisualTreeHelper.GetDpi(this).DpiScaleX, unit = appScale * pixels;
+        if (!raisedSideTabs && CheckTabs.RenderTransform is TranslateTransform { X: not 0 }) CheckTabs.RenderTransform = new TranslateTransform();
+        if (!raisedSideTabs || !(PageEdge.ActualWidth > 0) || !(PageEdge.ActualHeight > 0)) return;
+        // The plain line in the same cell, which stays where the layout puts it.
+        var at = PageEdge.TranslatePoint(new Point(), this);
+        // In a row of its own the first tab's left edge is the page's. The room before it (SetRowEnds) is whole units, and the two lines that the open
+        // tab is wider there are whole pixels, so the row moves by what is between them.
+        double edge = Math.Round(at.X * pixels, 3), room = Math.Round(TabEnds / 2 * pixels) / pixels;
+        double aside = tabsInTitle ? 0 : (Math.Round(edge) + 2 * Math.Max(1, Math.Round(unit)) - edge) / unit - room;
+        if (Math.Abs(((CheckTabs.RenderTransform as TranslateTransform)?.X ?? 0) - aside) > 0.001) CheckTabs.RenderTransform = new TranslateTransform(aside, 0);
+        // How many pixels the edge has for one that the layout gives it.
+        double grown = Math.Max(1, Math.Round(unit)) / Math.Max(1, Math.Round(pixels));
+        var (left, wide, across) = Whole(at.X, PageEdge.ActualWidth);
+        var (top, high, down) = Whole(at.Y, PageEdge.ActualHeight);
+        if (!Same(PageRaisedEdge.Width, wide)) PageRaisedEdge.Width = wide;
+        if (!Same(PageRaisedEdge.Height, high)) PageRaisedEdge.Height = high;
+        var now = new Matrix(across, 0, 0, down, left, top);
+        if (PageRaisedEdge.RenderTransform is not MatrixTransform had || had.Matrix != now) PageRaisedEdge.RenderTransform = new MatrixTransform(now);
+
+        (double Shift, double Length, double Scale) Whole(double place, double length)
+        {
+            double start = Math.Round(place * pixels, 3), from = Math.Round(start), to = Math.Round(Math.Round(start + length * unit, 3));
+            double laid = Math.Max(1, Math.Round((to - from) / grown)) / pixels;
+            return ((from - start) / unit, laid, (to - from) / (laid * unit));
+        }
+
+        static bool Same(double a, double b) => Math.Abs(a - b) < 0.001;
     }
 
     // Exactly one sidebar tab is open: Home, the current area, or History.

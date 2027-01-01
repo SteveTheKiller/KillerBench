@@ -1531,7 +1531,8 @@
         <!-- The page's outside, whichever page is open: the tabs above measure their feet from it. In 98SE it is the raised frame of a Windows 98
              property sheet, white and light gray along the left and the top, gray and black along the right and the bottom. -->
         <Border x:Name="PageEdge" Grid.Column="2" Grid.ColumnSpan="3" Grid.Row="1" Panel.ZIndex="1" IsHitTestVisible="False" BorderThickness="1" SnapsToDevicePixels="True"/>
-        <icons:RaisedEdge Grid.Column="2" Grid.ColumnSpan="3" Grid.Row="1" Panel.ZIndex="1"/>
+        <!-- PlacePageEdge in Shell\Sidebar.cs gives it its size and place, on whole pixels. -->
+        <Canvas Grid.Column="2" Grid.ColumnSpan="3" Grid.Row="1" Panel.ZIndex="1" IsHitTestVisible="False"><icons:RaisedEdge x:Name="PageRaisedEdge" RenderTransformOrigin="0,0"/></Canvas>
         <!-- What is on the pane clips, not the pane: Avalonia cuts the shadow of anything that clips. -->
         <Border x:Name="TerminalPanel" Grid.Column="4" Grid.Row="1" Style="{StaticResource Panel}" Effect="{x:Null}" Background="{DynamicResource ContentPaneBrush}" Margin="0"
                 icons:ThemeMotif.Part="Window" icons:ThemeMotif.BaseBrush="ContentPaneBrush">

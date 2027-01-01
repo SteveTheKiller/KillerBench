@@ -27,12 +27,17 @@ internal static class ClassicSideChecks
             try
             {
                 ThemeManager.Apply(Theme.SE98);
-                foreach (double size in new[] { 1, 1.25, 1.5, 2 })
-                    foreach (double display in new[] { 1, 1.25, 1.5, 2 })
+                foreach (double size in new[] { 1, 1.25, 1.5, 1.75, 2 })
+                    foreach (double display in new[] { 1, 1.25, 1.5, 1.75, 2 })
                     {
                         if (size != 1 && display != 1) continue;
                         VisualTreeHelper.SetRootDpi(window, new DpiScale(display, display));
+                        // The kit's icons ask for another layout after every one when the size changes in 98SE, and then the tabs don't hear where
+                        // their page is. In a theme that draws them they take the new size.
+                        ThemeManager.Apply(Theme.Dark);
                         Invoke(window, "SetAppScale", size);
+                        Pump(200);
+                        ThemeManager.Apply(Theme.SE98);
                         foreach (bool title in new[] { true, false })
                         {
                             ThemeManager.GetSetting = key => key == "TabsInTitleBar" ? title ? "1" : "0" : setting(key);
@@ -49,6 +54,7 @@ internal static class ClassicSideChecks
                                 // Home has no tabs over its page, so in the other arrangement its page starts higher than an area's, and the side tabs with it.
                                 if (title && stood is { } before) Expect(Math.Abs(top - before) < 0.6, $"{when}: Home stays where it was. It stood at {before:0.##} and stands at {top:0.##}.");
                                 stood = top;
+                                Edge(window, picture, size * display, display, open, !title && !open, when);
                                 if (Environment.GetEnvironmentVariable("CLASSIC_SIDE_OUT") is { Length: > 0 } folder)
                                 {
                                     var png = new PngBitmapEncoder { Frames = { BitmapFrame.Create(picture) } };
@@ -117,6 +123,40 @@ internal static class ClassicSideChecks
             Expect(missing == 0, $"{when}: the page's light edge goes on beside the closed tab. {missing} rows have none.");
         }
         return home.Top;
+    }
+
+    // The page's edge is a white line and a light gray one, each in whole pixels, and there is none under the open tab. Half a pixel would mix them.
+    private static void Edge(MainWindow window, BitmapSource picture, double unit, double display, bool home, bool row, string when)
+    {
+        var page = Place(window, Named<FrameworkElement>(window, home ? "OverviewPage" : "ToolCard"), display);
+        int reach = (int)Math.Ceiling(3 * unit) + 1;
+        // Without a row of tabs the title bar ends where the page begins.
+        int thick = (int)Math.Max(1, Math.Round(unit)), over = (int)Math.Round(Math.Round(page.Top, 3)) - (row ? 1 : 0);
+        int[] Down(double x) => [.. Enumerable.Range(over, reach).Select(y => (int)Pixel(picture, (int)x, y).G)];
+        int[] Across(double y) => [.. Enumerable.Range((int)page.Left - 1, reach).Select(x => (int)Pixel(picture, x, (int)y).G)];
+        void Lines(string where, int[] seen)
+        {
+            int[] lines = [.. seen.Where(level => level is not (0xC0 or 0x9F))], wanted = [.. Enumerable.Repeat(0xFF, thick), .. Enumerable.Repeat(0xDF, thick)];
+            Expect(lines.SequenceEqual(wanted), $"{when}: {where} is a white line and a light gray one, each {thick} whole pixels. It is {string.Join(" ", seen)}.");
+        }
+        Lines("the page's left edge", Across(page.Top + page.Height * 0.9));
+        if (!row) { if (home) Lines("the page's top edge", Down(page.Left + page.Width / 2)); return; }
+        var tabs = Named<ListBox>(window, "CheckTabs");
+        for (int index = 0; index < tabs.Items.Count; index++)
+        {
+            var tab = Place(window, (FrameworkElement)tabs.ItemContainerGenerator.ContainerFromIndex(index), display);
+            int[] seen = Down(tab.Left + tab.Width / 2);
+            // The first tab stands on the page's left side, so its left edge and the page's are one line.
+            if (index == 0)
+            {
+                int White(double y) => Enumerable.Range((int)(page.Left - 3 * unit), reach * 2).FirstOrDefault(x => Pixel(picture, x, (int)y).G == 0xFF, -1);
+                int on = White(tab.Top + tab.Height / 2), under = White(page.Top + page.Height * 0.9);
+                Expect(on > 0 && on == under, $"{when}: the first tab's left edge is the page's. The tab's is at {on}, the page's at {under}.");
+            }
+            if (index == tabs.SelectedIndex) Expect(seen.All(level => level == 0xC0), $"{when}: there is no line under the open tab. There is {string.Join(" ", seen)}.");
+            else Lines($"the page's top edge under closed tab {index + 1}", seen);
+        }
+        Lines("the page's top edge beside the tabs", Down(page.Right - 60 * unit));
     }
 
     private static BitmapSource Draw(MainWindow window, double display)
