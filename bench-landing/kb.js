@@ -158,22 +158,25 @@
   }
   function updateLogos() {
     var theme = root.getAttribute('data-theme');
-    var src;
-    // Pages in a subfolder (engine/) reach brand/ through the path their own logo already uses.
-    var first = document.querySelector('img.wm-logo');
-    var base = first ? (first.getAttribute('src') || '').replace(/brand\/[^\/]*$/, '') : '';
+    var art;
     if (THEMED.indexOf(theme) >= 0) {
       // Fixed-color themes carry their own wordmark art, colored with the theme's in-app
       // PrimaryBrush (make-logo-svgs.py --themes).
-      src = base + 'brand/killerbench-logo-' + theme + '.svg';
+      art = theme;
     } else {
       // Trash Polka has no wordmark art of its own yet, so it uses the Black one in its accent.
       var variant = theme === 'light' ? 'light' : (theme === 'hc' || theme === 'trashpolka') ? 'black' : 'dark';
       var color = (NEUTRAL.indexOf(theme) >= 0) ? curAccent : 'yellow';
-      src = base + 'brand/killerbench-logo-' + variant + '-' + color + '.svg';
+      art = variant + '-' + color;
     }
+    // Each picture keeps its own path (pages in engine/ reach brand/ through ../) and its own kind:
+    // killerbench-whole- is the icon and the name in one piece, killerbench-logo- only the name.
     var imgs = document.querySelectorAll('img.wm-logo');
-    for (var i = 0; i < imgs.length; i++) imgs[i].src = src;
+    for (var i = 0; i < imgs.length; i++) {
+      var now = imgs[i].getAttribute('src') || '';
+      var next = now.replace(/(killerbench-(?:whole|logo)-)[^\/]*$/, '$1' + art + '.svg');
+      if (next !== now) imgs[i].src = next;
+    }
   }
 
   function setTheme(name) {

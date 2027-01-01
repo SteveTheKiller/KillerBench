@@ -56,6 +56,10 @@
 /*90*/@media(min-width:766px){.doc-error{padding:16px;border-radius:5px}}/*09*/
 @media(max-width:765px){.engine-shell{grid-template-columns:1fr}.engine-sidebar{display:block;position:static;max-height:none}.docs-nav{display:flex;gap:5px;overflow-x:auto;padding:8px}.docs-nav-group{display:contents}.docs-nav-label,.page-outline{display:none}.docs-nav a{white-space:nowrap;border-left:0;border-radius:4px;padding:7px 10px}.engine-doc-wrap{padding:18px 16px 38px}}
 @media(max-width:560px){.engine-doc{padding:22px 18px}.engine-doc h1{font-size:24px}.engine-doc table{display:block;overflow-x:auto}.doc-pager{grid-template-columns:1fr}.doc-pager a:last-child{text-align:left;align-items:flex-start}}
+/* These pages take landing-bar.css only from 766px up, so the top bar's icon and name have their sizes below that here. */
+@media(max-width:765px){.topbar>.tb-home{min-height:36px}.topbar>.tb-home>img.tb-wm{--tb-wm-h:47.2266px;width:auto;height:calc(var(--tb-wm-h)*1.295);margin:calc(var(--tb-wm-h)*-.1816) 0 calc(var(--tb-wm-h)*-.3643);filter:none}.topbar>.tb-home>img.wm-words{display:none}}
+@media(max-width:600px){.topbar>.tb-home>img.tb-wm{--tb-wm-h:38.1445px}}
+@media(max-width:560px){.topbar>.tb-home{min-height:0}.topbar>.tb-home>img.tb-wm{display:none}.topbar>.tb-home>img.wm-words{--tb-wm-h:min(28px,6.5vw);display:block;margin-left:calc(var(--tb-wm-h)*-.106)}}
 .engine-sidebar .sb-tabs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:stretch}
 html[lang]:not([lang="en-US"]) .engine-sidebar .sb-tabs{grid-template-columns:minmax(0,1fr)}
 .engine-sidebar .sb-tabs span,.engine-sidebar .sb-tabs a{min-width:0;white-space:normal;overflow-wrap:normal;hyphens:auto;align-content:center;text-align:center}
