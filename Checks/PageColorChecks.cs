@@ -39,7 +39,9 @@ internal static class PageColorChecks
             var tab = Tab(window) ?? throw new InvalidOperationException("The check has no tab.");
             tab.IsRunning = true;
             Look(window, "a check that runs", "", "tab Full system scan", "Full system scan", "glyph Diagnostics");
+            Named<ListBox>(window, "CheckTabs").IsEnabled = false;   // as during every run
             RunningIcon(window, true);
+            Named<ListBox>(window, "CheckTabs").IsEnabled = true;
             tab.IsRunning = false;
             RunningIcon(window, false);
             Named<Expander>(window, "RecipeSelectionPanel").IsExpanded = true;
