@@ -1320,7 +1320,7 @@
           </Grid>
         </Border></Grid>
 </Border>
-          <Border x:Name="DetailsPanel" Grid.Column="1" Grid.RowSpan="2" Width="270" Style="{StaticResource Panel}" Background="{DynamicResource ContentPaneBrush}" Margin="4,0,0,0" ClipToBounds="True" Visibility="Collapsed">
+          <Border theme:PaneColors.On="Pane" x:Name="DetailsPanel" Grid.Column="1" Grid.RowSpan="2" Width="270" Style="{StaticResource Panel}" Background="{DynamicResource ContentPaneBrush}" Margin="4,0,0,0" ClipToBounds="True" Visibility="Collapsed">
 <Grid><Border IsHitTestVisible="False" CornerRadius="{DynamicResource PanelCornerRadius}" Background="{DynamicResource GrainTileBrush}" Opacity="{DynamicResource GrainOpacity}"/>
 <Border Padding="0">
             <ScrollViewer Style="{StaticResource OverlayScrollViewer}" BorderThickness="0,1,0,0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
@@ -1600,7 +1600,7 @@
         <!-- Where the rail's flyouts take their corner (FamilyMenus.cs): the page or the output beside the sidebar, and
              the activity log's foot while it is open, so a picker stays beside the buttons that open it. -->
         <Border x:Name="FlyoutCorner" Grid.Column="2" Grid.ColumnSpan="3" Grid.Row="1" Grid.RowSpan="2" IsHitTestVisible="False" Focusable="False"/>
-        <Border x:Name="ActivityPanel" Grid.Column="2" Grid.ColumnSpan="3" Grid.Row="2" Style="{StaticResource Panel}" Background="{DynamicResource ContentPaneBrush}" Height="124" Margin="0,4,0,0">
+        <Border theme:PaneColors.On="Pane" x:Name="ActivityPanel" Grid.Column="2" Grid.ColumnSpan="3" Grid.Row="2" Style="{StaticResource Panel}" Background="{DynamicResource ContentPaneBrush}" Height="124" Margin="0,4,0,0">
 <Grid><Border IsHitTestVisible="False" CornerRadius="{DynamicResource PanelCornerRadius}" Background="{DynamicResource GrainTileBrush}" Opacity="{DynamicResource GrainOpacity}"/>
 <Border Padding="14,10">
           <DockPanel>
@@ -1668,7 +1668,7 @@
                   <TextBlock x:Name="AboutDescription" FontSize="12" Foreground="{DynamicResource MutedTextBrush}" TextWrapping="Wrap"><Run Text="{DynamicResource Str_About_DescriptionPrefix}"/><Run Text=" "/><Hyperlink NavigateUri="https://killertools.net" RequestNavigate="AboutLink_Navigate" Foreground="{DynamicResource PrimaryBrush}" TextDecorations="{DynamicResource LinkLine}">GPLv3 Killer Tools</Hyperlink><Run Text=" "/><Run Text="{DynamicResource Str_About_DescriptionSuffix}"/></TextBlock>
                 </StackPanel>
               </Grid>
-              <Grid x:Name="AboutInfoGrid">
+              <Grid theme:PaneColors.On="Pane" x:Name="AboutInfoGrid">
                 <Border Panel.ZIndex="20" IsHitTestVisible="False" BorderBrush="{DynamicResource PaneBevelDarkBrush}" BorderThickness="{DynamicResource PaneBevelLightThickness}"/>
                 <Border Panel.ZIndex="20" IsHitTestVisible="False" BorderBrush="{DynamicResource PaneBevelLightBrush}" BorderThickness="{DynamicResource PaneBevelDarkThickness}"/>
                 <Border Panel.ZIndex="20" IsHitTestVisible="False" Margin="{DynamicResource PaneBevelInnerMargin}" BorderBrush="{DynamicResource PaneBevelDark2Brush}" BorderThickness="{DynamicResource PaneBevel2LightThickness}"/>
@@ -1781,7 +1781,7 @@
             </Grid>
             <!-- The notes pane: 4px in from the card, with the About info panel's bevels, shadow and grain. Its top
                  margin (About.Extras.cs) leaves the gap above the header's icon below it too. -->
-            <Grid x:Name="WhatsNewNotes" Grid.Row="1" Margin="4,0,4,4">
+            <Grid theme:PaneColors.On="Pane" x:Name="WhatsNewNotes" Grid.Row="1" Margin="4,0,4,4">
               <Border Panel.ZIndex="20" IsHitTestVisible="False" BorderBrush="{DynamicResource PaneBevelDarkBrush}" BorderThickness="{DynamicResource PaneBevelLightThickness}"/>
               <Border Panel.ZIndex="20" IsHitTestVisible="False" BorderBrush="{DynamicResource PaneBevelLightBrush}" BorderThickness="{DynamicResource PaneBevelDarkThickness}"/>
               <Border Panel.ZIndex="20" IsHitTestVisible="False" Margin="{DynamicResource PaneBevelInnerMargin}" BorderBrush="{DynamicResource PaneBevelDark2Brush}" BorderThickness="{DynamicResource PaneBevel2LightThickness}"/>

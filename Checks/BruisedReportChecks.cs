@@ -31,6 +31,19 @@ internal static class BruisedReportChecks
         foreach (var (color, to, accent) in new[] { ("teal", "#2c5458", "#4faaa8"), ("red", "#713a39", "#ec7c7a"), ("yellow", "#5f4900", "#e2c200"), ("magenta", "#683c56", "#de7db7") })
             Require(Style(page, color, "sepulchre") == string.Format(CultureInfo.InvariantCulture, window + shared, to, accent), $"Sepulchre in {color} has the app's own colors");
 
+        // Mourning is lavender when nobody says a color. The other seven have a light window, and what lies on it has dark words.
+        Require(Look(report("Mourning", null)) == "theme-mourning mourning-purple", "Mourning is lavender when nobody says a color");
+        Require(Look(report("Mourning", "Red")) == "theme-mourning mourning-red", "A report in Mourning has the color the window has");
+        Require(Style(page, "purple", "mourning") == "--bg:#69607c;--surface:#46444c;--pane:#5f5c66;--accent:#ffddd2;--text:#ffffff;--muted:#f3f0f8;--border:#7e7494", "Mourning in lavender has one set of words");
+        foreach (string color in Colors.Where(one => one != "purple"))
+        {
+            string name = CultureInfo.InvariantCulture.TextInfo.ToTitleCase(color), around = Path.Combine("Accents", "Mourning", name + ".xaml"), pane =Path.Combine("Panes", "Mourning", name + ".xaml");
+            string In(string file, string key) => Value(file, "Mourning.xaml", key);
+            Require(Style(page, color, "mourning") == $"--bg:{In(around, "BackgroundBrush")};--surface:{In(pane, "SurfaceBrush")};--pane:{In(pane, "PaneBrush")};--accent:{In(pane, "PrimaryBrush")};--text:{In(pane, "TextBrush")};--muted:{In(pane, "MutedTextBrush")};--border:{In(pane, "CardBorderBrush")}" +
+                $";--on-text:{In(around, "TextBrush")};--on-muted:{In(around, "MutedTextBrush")};--on-accent:{In(around, "PrimaryBrush")}", $"Mourning in {color} has the app's own colors, and not {Style(page, color, "mourning")}");
+        }
+        Require(page.Contains("mourning:1", StringComparison.Ordinal), "A report offers Mourning's colors");
+
         string list = Regex.Match(page, @"var T=(\[.*?\]);var A=").Groups[1].Value;
         string order = string.Join(" ", Regex.Matches(list, @"\[['""]([a-z0-9]+)['""],").Select(one => one.Groups[1].Value));
         Require(order == "dark light black se98 trashpolka exposure bruised mourning sepulchre ectoplasm decay malaise delirium", "A report lists the themes in the order of the theme menu, and not as " + order);
@@ -41,15 +54,17 @@ internal static class BruisedReportChecks
 
     private static string InTheApp(string color)
     {
-        string themes = Path.Combine(Directory.GetCurrentDirectory(), "Themes"), name = CultureInfo.InvariantCulture.TextInfo.ToTitleCase(color);
-        string own = File.ReadAllText(color == "red" ? Path.Combine(themes, "Bruised.xaml") : Path.Combine(themes, "Accents", "Bruised", name + ".xaml")), shared = File.ReadAllText(Path.Combine(themes, "Bruised.xaml"));
-        string Of(string key)
-        {
-            string pattern = "x:Key=\"" + key + "\"[^>]*?Color=\"(#[0-9A-Fa-f]{6})\"";
-            var found = Regex.Match(own, pattern);
-            return (found.Success ? found : Regex.Match(shared, pattern)).Groups[1].Value.ToLowerInvariant();
-        }
+        string name = CultureInfo.InvariantCulture.TextInfo.ToTitleCase(color);
+        string Of(string key) => Value(color == "red" ? "Bruised.xaml" : Path.Combine("Accents", "Bruised", name + ".xaml"), "Bruised.xaml", key);
         return $"--bg:{Of("BackgroundBrush")};--surface:{Of("SurfaceBrush")};--pane:{Of("PaneBrush")};--accent:{Of("HeaderLineBrush")};--text:{Of("TextBrush")};--muted:{Of("MutedTextBrush")};--border:{Of("PaneBorderBrush")}";
+    }
+
+    /// <summary>A color out of one of the app's theme files, or out of the file under it when the first one doesn't say.</summary>
+    private static string Value(string file, string under, string key)
+    {
+        string themes = Path.Combine(Directory.GetCurrentDirectory(), "Themes"), pattern = "x:Key=\"" + key + "\"[^>]*?Color=\"(#[0-9A-Fa-f]{6})\"";
+        var found = Regex.Match(File.ReadAllText(Path.Combine(themes, file)), pattern);
+        return (found.Success ? found : Regex.Match(File.ReadAllText(Path.Combine(themes, under)), pattern)).Groups[1].Value.ToLowerInvariant();
     }
 
     private static void Require(bool so, string what) { if (!so) throw new Exception("Not so: " + what); }

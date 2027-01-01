@@ -36,7 +36,35 @@ internal static class BruisedThemeChecks
         ThemeManager.ApplyAccent(Theme.Sepulchre, Accent.Yellow);
         await Task.Delay(1000);
         real.Shoot("sepulchre-yellow-home");
+        // Seven of Mourning's colors have a light window with dark words and dark panes with white ones, and every pane has to know that it is one.
+        ThemeManager.Apply(Theme.Mourning);
+        foreach (var color in Enum.GetValues<Accent>())
+        {
+            ThemeManager.ApplyAccent(Theme.Mourning, color);
+            real.Settle();
+            True(Words(real.Named<Control>("CategoryList")) == (color == Accent.Purple ? "light" : "dark"), $"The sidebar's words in Mourning {color} are {Words(real.Named<Control>("CategoryList"))}");
+            foreach (string pane in new[] { "ReportContent", "ActivityLog", "AboutInfoGrid", "WhatsNewNotes", "HistoryPage", "OverviewPage" })
+            {
+                var on = real.Window.FindControl<Control>(pane)!;
+                True(Words(on) == "light", $"{pane} has white words in Mourning {color}");
+                string own = Hex(((ISolidColorBrush)on.FindResource("PaneBrush")!).Color);
+                True(own == Panes[color], $"{pane} in Mourning {color} is {Panes[color]}, and not {own}");
+            }
+        }
+        ThemeManager.ApplyAccent(Theme.Mourning, Accent.Teal);
+        await Task.Delay(1000);
+        real.Shoot("mourning-teal-home");
+        real.Click(real.Named<ListBox>("CategoryList").ContainerFromIndex(1)!);
+        await Task.Delay(1000);
+        real.Shoot("mourning-teal-area");
     }
+
+    private static readonly Dictionary<Accent, string> Panes = new()
+    {
+        [Accent.Purple] = "5F5C66", [Accent.Red] = "5E5455", [Accent.Orange] = "5D544F", [Accent.Yellow] = "58564E",
+        [Accent.Green] = "525851", [Accent.Teal] = "4E5856", [Accent.Blue] = "50575D", [Accent.Magenta] = "5C545B"
+    };
+    private static string Words(Control on) => on.FindResource("TextBrush") is ISolidColorBrush { Color: { R: > 200, G: > 200, B: > 200 } } ? "light" : "dark";
 
     private static string Hex(Color color) => $"{color.R:X2}{color.G:X2}{color.B:X2}";
 }

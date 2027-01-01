@@ -419,6 +419,8 @@ internal static class Program
             if (args is ["--only", "title-tabs"]) return IsolatedDesktop.Run("--isolated-title-tabs");
             if (args is ["--isolated-bruised"]) return BruisedThemeChecks.Run();
             if (args is ["--only", "bruised"]) return IsolatedDesktop.Run("--isolated-bruised");
+            if (args is ["--isolated-mourning-panes"]) return MourningPaneChecks.Run();
+            if (args is ["--only", "mourning-panes"]) return IsolatedDesktop.Run("--isolated-mourning-panes");
             if (args is ["--isolated-sidebar-dots"]) return SidebarDotChecks.Run();
             if (args is ["--only", "sidebar-dots"]) return IsolatedDesktop.Run("--isolated-sidebar-dots");
             if (args is ["--isolated-title-row"]) return TitleRowChecks.Run();
@@ -680,7 +682,7 @@ internal static class Program
             KillerBench.Services.Theme.Malaise => Color.FromRgb(0x4A, 0x51, 0x54),
             KillerBench.Services.Theme.Sepulchre => Color.FromRgb(0x83, 0x5A, 0x30),
             KillerBench.Services.Theme.Delirium => Color.FromRgb(0x66, 0x66, 0x66),
-            KillerBench.Services.Theme.Mourning => Color.FromRgb(0x75, 0x6B, 0x79),
+            KillerBench.Services.Theme.Mourning => Color.FromArgb(0x66, 0xFF, 0xB1, 0x99),
             KillerBench.Services.Theme.TrashPolka => Color.FromRgb(0x2E, 0x2E, 0x2E),
             KillerBench.Services.Theme.Exposure => Color.FromRgb(0x42, 0x29, 0x1F),
             _ => throw new ArgumentOutOfRangeException(nameof(theme))

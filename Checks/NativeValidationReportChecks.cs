@@ -20,8 +20,8 @@ internal static class NativeValidationReportChecks
             "Native validation HTML includes all report theme families");
         BruisedReportChecks.Run((theme, accent) => NativeValidationReport.BuildHtml(coverage, theme, accent));
         Require(html.Split("html.theme-malaise{")[1].Split('}')[0].Contains("--accent:#ffb199;", StringComparison.Ordinal) &&
-            html.Split("html.theme-mourning{")[1].Split('}')[0].Contains("--accent:#ff6f91;", StringComparison.Ordinal),
-            "Malaise is peach in the native validation HTML, as in the app, and Mourning is pink");
+            html.Split("html.theme-mourning{")[1].Split('}')[0].Contains("--accent:#ffddd2;", StringComparison.Ordinal),
+            "Malaise is peach in the native validation HTML, as in the app, and Mourning is light peach on lavender");
         Require(html.Split("border-radius:").Skip(1).All(rest => rest.StartsWith("50%", StringComparison.Ordinal)),
             "Native validation HTML has square panels, and only the round color buttons are round");
         Require(!html.Contains("<script>must not render</script>", StringComparison.Ordinal),

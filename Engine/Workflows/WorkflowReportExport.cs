@@ -14,8 +14,17 @@ public static class WorkflowReportExport
     internal sealed record Palette(string Key, string Label, string Background, string Surface, string Pane,
         string Accent, string Text, string Muted, string Border)
     {
-        internal string Css => "--bg:" + Background + ";--surface:" + Surface + ";--pane:" + Pane + ";--accent:" + Accent + ";--text:" + Text + ";--muted:" + Muted + ";--border:" + Border;
+        /// <summary>The words, the quiet words and the accent for what lies on the page itself, where it is light and the panels are dark.</summary>
+        internal (string Text, string Muted, string Accent)? OnPage { get; init; }
+        internal string Css => "--bg:" + Background + ";--surface:" + Surface + ";--pane:" + Pane + ";--accent:" + Accent + ";--text:" + Text + ";--muted:" + Muted + ";--border:" + Border +
+            (OnPage is { } on ? ";--on-text:" + on.Text + ";--on-muted:" + on.Muted + ";--on-accent:" + on.Accent : "");
     }
+
+    // The top and the foot of a report lie on the page, and everything else in a panel. Paper is white, so there the dark words are right in both.
+    private const string OnPageCss = "html body{color:var(--on-text,var(--text))}html .panel{color:var(--text)}html .brand b,html .footer a{color:var(--on-accent,var(--accent))}" +
+        "html .sub,html .top .muted,html .switchlabel,html .footer{color:var(--on-muted,var(--muted))}html .switch button.active{outline-color:var(--on-text,var(--text))}" +
+        "@media print{html body,html .panel{color:#111}html .metric,html .item,html table,html th{background:#fff}html .sub,html .muted,html .top .muted,html .footer{color:#555}" +
+        "html .brand b,html .panel h2,html .metric strong,html summary,html .footer a{color:var(--on-accent,#111)}}\n";
 
     internal static readonly Palette[] Palettes =
     [
@@ -26,7 +35,7 @@ public static class WorkflowReportExport
         new("trashpolka", "Trash Polka", "#000000", "#333333", "#3a3a3a", "#FF5A63", "#f2f2f2", "#bdbdbd", "#555555"),
         new("exposure", "Exposure", "#150d0a", "#261812", "#1d120e", "#f26727", "#f6ead8", "#c9b698", "#42291f"),
         new("bruised", "Bruised", "#240c0d", "#2c1012", "#4c2328", "#e8485a", "#fffde8", "#f8c99e", "#723838"),
-        new("mourning", "Mourning", "#3b3642", "#34373e", "#554c5d", "#ff6f91", "#f4f4f0", "#d7d7cf", "#756b79"),
+        new("mourning", "Mourning", "#69607c", "#46444c", "#5f5c66", "#ffddd2", "#ffffff", "#f3f0f8", "#7e7494"),
         new("sepulchre", "Sepulchre", "linear-gradient(90deg,#25282b,#2c5458)", "#454039", "#3a352f", "#4faaa8", "#f4f4f0", "#d7d7cf", "#4d3d2b"),
         new("ectoplasm", "Ectoplasm", "linear-gradient(90deg,#5e1764,#25232b)", "#314548", "#293c3f", "#ead900", "#f4f4f0", "#d7d7cf", "#096366"),
         new("decay", "Decay", "linear-gradient(90deg,#3b3f46,#50564b)", "#514e48", "#403f3b", "#8fa88d", "#f2f4f3", "#d8cfb5", "#5c554c"),
@@ -51,6 +60,17 @@ public static class WorkflowReportExport
             ("purple", new("bruised", "Bruised", "#200f31", "#2d1744", "#452566", "#b267f5", "#fffde8", "#e0d49a", "#66408f")),
             ("magenta", new("bruised", "Bruised", "#2d091f", "#3e0f2c", "#5e1844", "#ed58a9", "#fffde8", "#f8c99e", "#863265"))
         ]),
+        new("mourning", "purple",
+        [
+            Mourning("red", "#d197a1", "#463d3f", "#5e5455", "#b0f2f2", "#f8eff0", "#8c656c", "#2a181b", "#372427", "#003e3e"),
+            Mourning("orange", "#dba682", "#453e3a", "#5d544f", "#b2dffe", "#f7f0ec", "#886955", "#291a10", "#36261c", "#004365"),
+            Mourning("yellow", "#dbcd88", "#413f38", "#58564e", "#dec2fd", "#f3f2ea", "#77704f", "#221e0d", "#2e2a19", "#663f8b"),
+            Mourning("green", "#9cb999", "#3b413b", "#525851", "#f7bbf0", "#eef4ed", "#5e765b", "#162214", "#222e20", "#642560"),
+            Mourning("teal", "#99cec2", "#38413f", "#4e5856", "#ffbdb6", "#ebf4f2", "#4c776f", "#0c231f", "#182f2b", "#842f28"),
+            Mourning("blue", "#9ec5e1", "#3a4046", "#50575d", "#ffbad0", "#ecf3f8", "#54738a", "#10202b", "#1c2c38", "#802848"),
+            ("purple", Own("mourning")),
+            Mourning("magenta", "#c89ec3", "#443d43", "#5c545b", "#aef5c6", "#f6eff5", "#836780", "#261925", "#332531", "#004424")
+        ]),
         new("sepulchre", "teal",
         [
             Sepulchre("red", "#713a39", "#ec7c7a"), Sepulchre("orange", "#783900", "#f57b00"), Sepulchre("yellow", "#5f4900", "#e2c200"), Sepulchre("green", "#355538", "#62ad6c"),
@@ -58,6 +78,8 @@ public static class WorkflowReportExport
         ])
     ];
     private static Palette Own(string theme) => Palettes.Single(one => one.Key == theme);
+    private static (string, Palette) Mourning(string color, string page, string surface, string pane, string accent, string muted, string line, string onText, string onMuted, string onAccent) =>
+        (color, new("mourning", "Mourning", page, surface, pane, accent, "#ffffff", muted, line) { OnPage = (onText, onMuted, onAccent) });
     private static (string, Palette) Sepulchre(string color, string window, string accent) =>
         (color, Own("sepulchre") with { Background = "linear-gradient(90deg,#25282b," + window + ")", Accent = accent });
 
@@ -82,7 +104,7 @@ public static class WorkflowReportExport
     }
 
     internal static string ThemeCss => string.Concat(Palettes.Select(one => "html.theme-" + one.Key + "{" + one.Css + "}\n")) +
-        string.Concat(InColors.SelectMany(theme => theme.Looks.Select(one => "html.theme-" + theme.Theme + "." + theme.Theme + "-" + one.Color + "{" + one.Look.Css + "}\n")));
+        string.Concat(InColors.SelectMany(theme => theme.Looks.Select(one => "html.theme-" + theme.Theme + "." + theme.Theme + "-" + one.Color + "{" + one.Look.Css + "}\n"))) + OnPageCss;
 
     internal static readonly (string Name, string Color)[] Accents =
         [("Red", "#DD504B"), ("Orange", "#E8962C"), ("Green", "#1EA54C"), ("Teal", "#1FB8A8"), ("Blue", "#50AEE8"), ("Purple", "#B982E3"), ("Yellow", "#EAD900"), ("Magenta", "#FF6CD1")];
@@ -218,7 +240,7 @@ public static class WorkflowReportExport
             sb.Append("<p class='footer'>").Append(Say(Footer).Replace("KillerBench", "<a href='https://killerbench.net/'>KillerBench</a>", StringComparison.Ordinal)).AppendLine("</p></main><script>");
             string themes = JsonSerializer.Serialize(Palettes.Select(p => new[] { p.Key, ReportLanguage.Plain(words.Theme(p.Label)), DotColor(p) }));
             string accents = JsonSerializer.Serialize(Accents.Select(one => new[] { one.Name.ToLowerInvariant(), one.Color, ReportLanguage.Plain(words.Accent(one.Name)) }));
-            sb.Append("var T=").Append(themes).Append(";var A=").Append(accents).Append(";var host=document.getElementById('themes'),ahost=document.getElementById('accents'),custom={dark:1,light:1,black:1,se98:1,trashpolka:1,bruised:1,sepulchre:1},now='',own=").Append(look.FirstColors).Append(",")
+            sb.Append("var T=").Append(themes).Append(";var A=").Append(accents).Append(";var host=document.getElementById('themes'),ahost=document.getElementById('accents'),custom={dark:1,light:1,black:1,se98:1,trashpolka:1,bruised:1,mourning:1,sepulchre:1},now='',own=").Append(look.FirstColors).Append(",")
                 // The name of an older report's theme says a color of Bruised. It stays saved until something is picked here.
                 .Append("old=null;function read(k){try{return localStorage.getItem(k)}catch(e){return null}}function keep(k,v){if(!old)try{localStorage.setItem(k,v)}catch(e){}}function picked(){var c=old;old=null;if(c){keep('kbReportTheme','bruised');keep('kbReportBruised',c)}}")
                 .Append("function named(k){return A.filter(function(x){return x[0]===k})[0]}function slot(){return 'kbReport'+(own[now]?now.charAt(0).toUpperCase()+now.slice(1):'Accent')}")

@@ -88,8 +88,8 @@ namespace KillerBench.Services
             if (theme != Theme.SE98) d["ToolContentBrush"] = d["BackgroundBrush"];
             // The count on a badge of Home's picture. 98SE's gray is too close to its amber, so it has white there.
             ThemeManager.Mirror(d, "MapBadgeTextBrush", "BackgroundBrush");
-            // A closed tab's title. Windows 98 wrote every tab's title in black, and in Light gray is hard to read on the sidebar's gray.
-            ThemeManager.Mirror(d, "SideTabTextBrush", theme is Theme.SE98 or Theme.Light ? "TextBrush" : "MutedTextBrush");
+            // A closed tab's title. Windows 98 wrote every tab's title in black, and gray is hard to read on a light theme's sidebar.
+            ThemeManager.Mirror(d, "SideTabTextBrush", theme == Theme.SE98 || d["MarkerBrush"] is SolidColorBrush ? "TextBrush" : "MutedTextBrush");
             ThemeManager.Mirror(d, "CheckTabTextBrush", theme == Theme.SE98 ? "TextBrush" : "MutedTextBrush");
             d["CheckTabFaceVisibility"] = theme == Theme.SE98 ? Visibility.Collapsed : Visibility.Visible;
             // Every other theme shows the title bar behind a closed tab.

@@ -162,7 +162,7 @@ public partial class MainWindow
             // Each pill shows its accent the way a selection does (KillerNotes): the palette's own
             // SelectionBg gradient. 98SE keeps its flat Win98 swatches. Bruised selects in a cream that most of its
             // colors share, so there a pill shows the color itself, shaded as a selection is.
-            dots[i].Background = ThemeManager.Current == Services.Theme.Bruised && colors["SelectionAccent"] is SolidColorBrush { Color: var own }
+            dots[i].Background = (ThemeManager.Current == Services.Theme.Bruised ? colors["SelectionAccent"] : ThemeManager.Current == Services.Theme.Mourning ? colors["TableHeadPaperBrush"] : null) is SolidColorBrush { Color: var own }
                 ? new LinearGradientBrush
                 {
                     StartPoint = GradientPoint.At(0, 0), EndPoint = GradientPoint.At(0, 1),

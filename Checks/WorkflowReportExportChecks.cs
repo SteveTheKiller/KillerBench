@@ -67,7 +67,7 @@ internal static class WorkflowReportExportChecks
         foreach (string accent in new[] { "red", "orange", "green", "teal", "blue", "purple", "yellow", "magenta" })
             Require(full.Contains("[\"" + accent + "\","), "HTML includes report accent: " + accent);
         Require(full.Contains("html.theme-malaise{") && full.Split("html.theme-malaise{")[1].Split('}')[0].Contains("--accent:#ffb199;") &&
-            full.Split("html.theme-mourning{")[1].Split('}')[0].Contains("--accent:#ff6f91;"), "Malaise is peach in a report, as in the app, and Mourning is pink");
+            full.Split("html.theme-mourning{")[1].Split('}')[0].Contains("--accent:#ffddd2;"), "Malaise is peach in a report, as in the app, and Mourning is light peach on lavender");
         Require(full.Split("border-radius:").Skip(1).All(rest => rest.StartsWith("50%", StringComparison.Ordinal)), "A report's panels and boxes have square corners, and only the round color buttons are round");
         // Saving a report passes the theme and the accent that the window has at that moment.
         foreach (var theme in Enum.GetValues<KillerBench.Services.Theme>())
