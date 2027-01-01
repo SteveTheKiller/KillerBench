@@ -19,6 +19,10 @@ public partial class MainWindow
     // Counts what Fix will actually repair, the same list the confirm step shows.
     private static (string Headline, string Explain, string Tone) CheckVerdict(WorkflowResult result, string title) => VerdictWords(CheckTable(result), RunnableRepairs(result).Length, title);
 
+    /// <summary>The footer's light after a check. Demo mode shows the same one.</summary>
+    private static string WorkflowLight(WorkflowResult result) =>
+        result.GetExitCode() == 0 ? "ready" : result.Status == WorkflowStatus.NeedsAttention ? "attention" : "incomplete";
+
     private void BuildResultsVerdict(StackPanel host, WorkflowResult result, string reportTitle, bool demo)
     {
         var table = CheckTable(result);

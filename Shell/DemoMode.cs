@@ -39,7 +39,7 @@ public partial class MainWindow
             RegisterWorkflowResult(result, demo: true);
             CaptureInfo.Text = result.Status + " | " + result.Checks.Count + " checks | " + result.Repairs.Count + " repairs";
             Report(() => InWords(result.Status));
-            SetScanLight(simulateRepair ? "ready" : "attention", () => NextAction(result));
+            SetScanLight(WorkflowLight(result), () => NextAction(result));
         }
         catch (OperationCanceledException)
         {
