@@ -11,6 +11,7 @@
 ### Fixed
 
 - On Windows, KillerBench opens even when the graphics driver hangs as it starts.
+- On Linux, the tabs and the cards at the end of a page no longer get stuck in an endless loop at certain window sizes.
 - On Windows, a restore point, drive optimization or BitLocker request that failed or was stopped no longer blocks every later one. A computer can be renamed more than once.
 - Repairing an installed program, removing an app and, on Linux, removing an old kernel say beforehand that they can't be undone. Resetting the proxy of Windows services shows the whole setting first.
 - A Microsoft Defender scan that takes longer than 45 seconds is reported as started, and the check for waiting print jobs notices when Windows keeps them in another folder.

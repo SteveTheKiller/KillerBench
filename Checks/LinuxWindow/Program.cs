@@ -15,6 +15,8 @@ using System.Diagnostics;
     ("shell", ShellChecks.RunAsync),
     ("wheel", WheelChecks.RunAsync),
     ("frame", FrameChecks.RunAsync),
+    ("title-row", TitleRowChecks.RunAsync),
+    ("page-size", PageSizeChecks.RunAsync),
     ("place", PlaceChecks.RunAsync),
     ("dialog-size", DialogSizeChecks.RunAsync),
     ("settings-title", SettingsTitleChecks.RunAsync),

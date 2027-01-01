@@ -133,17 +133,19 @@ public partial class MainWindow
 
     private void FitTitleTabs()
     {
-        if (CheckTabHost is null || !titleSearchReady || CaptionBar.ActualWidth <= 0) return;
+        // What is around the bar says how wide it is. On Linux the bar itself can come out a pixel wider without the tabs than with them, and at one width
+        // of the window they would go back and forth without end.
+        if (CheckTabHost is null || !titleSearchReady || CaptionBar.Parent is not FrameworkElement { ActualWidth: > 0 and var wide }) return;
         // Every width in here is in the bar's own units, before it grows.
         double scale = Fit.BarScale(appScale, Classic), pixels = VisualTreeHelper.GetDpi(this).DpiScaleX;
         MeasureClassicLine(scale * pixels);
         double from = TitleMark.DesiredSize.Width + Fit.Grab;
         // The smallest window at the largest app size has room for the name, the folded box and the window's buttons, and for little between them.
         // When even that is too much, the gaps go first and then a little of the box, never the window's buttons.
-        double between = CaptionBar.ActualWidth / scale - TitleMark.DesiredSize.Width - CaptionButtons.DesiredSize.Width;
+        double between = wide / scale - TitleMark.DesiredSize.Width - CaptionButtons.DesiredSize.Width;
         double gap = between < SearchIconWidth + 4 ? 0 : between < SearchIconWidth + 20 ? 2 : 8, folded = Math.Clamp(between, SearchIconLeast, SearchIconWidth);
         if (TitleSearchHost.Margin.Left != gap) TitleSearchHost.Margin = new Thickness(gap, 0, gap, 0);
-        double beside = CaptionButtons.DesiredSize.Width + TitleSearchHost.Margin.Left + TitleSearchHost.Margin.Right, to = CaptionBar.ActualWidth / scale - beside;
+        double beside = CaptionButtons.DesiredSize.Width + TitleSearchHost.Margin.Left + TitleSearchHost.Margin.Right, to = wide / scale - beside;
         double more = CheckTabMore.Width;
         bool several = CheckTabs.Visibility == Visibility.Visible;
         double[] names = several ? NameWidths() : [Fit.Narrowest];

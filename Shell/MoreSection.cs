@@ -76,6 +76,8 @@ public partial class MainWindow
         private double? settled;
         // The outside of the pane for which the last row reaches over its edge. Null when everything shown fits.
         private (double Width, double Pane)? reaches;
+        // What the cards were fitted to since the window last came to rest.
+        private readonly List<(double Width, double Taken, double Pane)> tried = [];
 
         public MoreSection(StackPanel host, ScrollViewer scroll)
         {
@@ -90,6 +92,7 @@ public partial class MainWindow
             host.Children.Clear();
             parts.Clear();
             (fitted, settled, reaches) = (null, null, null);
+            tried.Clear();
             foreach (var group in groups)
             {
                 if (group.Items.Count == 0) continue;
@@ -115,11 +118,16 @@ public partial class MainWindow
             var outside = (Math.Round(scroll.ActualWidth), now.Item3);
             // The row that reaches over the edge has brought the scroll bar, and the page is narrower for it. Fitted again, the row could go,
             // the bar with it, and then both would come back, without end.
-            if (reaches == outside && now.Item1 < fitted?.Width)
+            // The pane's sizes don't always tell: at an uneven app size it can be one higher with the bar than without, and on Linux it can still be the
+            // one from before the window changed. So when the page gets as wide again as it was before in the same go, that is the bar leaving with a row,
+            // and the cards stay as they are.
+            if (reaches == outside && now.Item1 < fitted?.Width || now.Item1 > fitted?.Width && tried.Contains(now) || tried.Count >= 20)
             {
                 (fitted, settled, reaches) = (now, host.DesiredSize.Height, null);
                 return;
             }
+            if (tried.Count == 0) host.Dispatcher.BeginInvoke(new Action(tried.Clear), System.Windows.Threading.DispatcherPriority.Background);
+            tried.Add(now);
             (fitted, settled) = (now, null);
             double room = scroll.ViewportHeight - taken + CardGap, gap = scroll.ViewportHeight / 6;
             bool everything = true, first = true;
