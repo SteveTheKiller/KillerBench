@@ -541,7 +541,12 @@ internal static class ShellChecks
             foreach (var (presses, open) in new[] { (1, true), (2, true), (1, false) })
             {
                 steps.Clear();
-                for (int i = 0; i < presses; i++) real.Window.KeyPress(Key.F3, RawInputModifiers.None, PhysicalKey.None, null);
+                for (int i = 0; i < presses; i++)
+                {
+                    // A slide moves from its second frame on, and only then is there something to bring back.
+                    if (i > 0) await real.Until(() => steps.Any(height => height < 124), "the activity to be on its way");
+                    real.Window.KeyPress(Key.F3, RawInputModifiers.None, PhysicalKey.None, null);
+                }
                 await Task.Delay(600);
                 real.Settle();
                 True(steps.Any(height => height is > 0 and < 124), (open ? "the activity comes in" : "the activity goes") + " step by step: " + string.Join(", ", steps));
