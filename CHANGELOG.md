@@ -26,6 +26,7 @@
 - On Linux, About says when KillerBench was updated while it was open, and how to get to the new version.
 - A file name typed with a dot at its end is saved with one dot instead of two.
 - In a low window, the theme and language menus scroll instead of cutting off their last rows. On Windows, the toolbar and the footer are the right size in languages such as Chinese, Arabic and Hindi.
+- The address bar in the file window no longer reaches into the title bar.
 
 ### Changed
 
