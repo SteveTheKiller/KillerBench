@@ -10,14 +10,14 @@
 
 ### Fixed
 
+- Repairing an installed program, removing an app and, on Linux, removing an old kernel say beforehand that they can't be undone. Resetting the proxy of Windows services shows the whole setting first.
+- On Windows, a restore point, drive optimization or BitLocker request that failed or was stopped no longer blocks every later one. A computer can be renamed more than once.
 - On Windows, KillerBench opens even when the graphics driver hangs as it starts.
 - On Linux, the tabs and the cards at the end of a page no longer get stuck in an endless loop at certain window sizes.
-- On Windows, a restore point, drive optimization or BitLocker request that failed or was stopped no longer blocks every later one. A computer can be renamed more than once.
-- Repairing an installed program, removing an app and, on Linux, removing an old kernel say beforehand that they can't be undone. Resetting the proxy of Windows services shows the whole setting first.
-- A Microsoft Defender scan that takes longer than 45 seconds is reported as started, and the check for waiting print jobs notices when Windows keeps them in another folder.
 - Reliability history and the check of Windows Installer's cached packages work, and the checks of service triggers and of how services start finish.
-- The audio check works without default speakers or a default microphone, and says which one is missing.
 - The Windows Update history can be read in the Americas and other time zones behind UTC, and its times are right everywhere.
+- The audio check works without default speakers or a default microphone, and says which one is missing.
+- A Microsoft Defender scan that takes longer than 45 seconds is reported as started, and the check for waiting print jobs notices when Windows keeps them in another folder.
 - Recent application errors shows the newest records on a PC that has very many, and says which older ones it left out.
 - A check that needs administrator rights says so, and the one for unquoted service paths finishes without them.
 - Looking up an error code shows the answer right away, and on Windows an area gets its dot in the sidebar as soon as its check is done.
@@ -28,9 +28,9 @@
 
 ### Changed
 
-- JSON answers of the Windows command line are short and say what they leave out. Add `--full` to get everything.
 - Every theme but 98SE has new icons and a new look: tabs, buttons and fields cut from paper, square corners, and highlighter strokes behind headings and the open tab. The installer matches.
 - Blood, Greed and Cyanotic are one theme now, Bruised, and Malaise and Ectoplasm are colors of Delirium. If you use one of them, you keep its color. Bruised, Delirium, Sepulchre and Mourning each come in eight colors.
+- JSON answers of the Windows command line are short and say what they leave out. Add `--full` to get everything.
 - On Windows, a check that couldn't finish and found no problem has a yellow dot at the bottom of the window instead of a red one, and says "Nothing wrong found so far" there, in History and in saved reports.
 - The buttons at the foot of the sidebar are larger. A right click on them, or Alt+Shift+Plus, Minus and 0, changes their size.
 - Right-click menus grow with the app size, and a tab's tooltip shows its whole name.
