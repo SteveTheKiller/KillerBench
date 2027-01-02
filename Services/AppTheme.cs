@@ -172,6 +172,12 @@ namespace KillerBench.Services
             var borderColor = Mix(primary, smoke, 0.52);
             d["ConsoleSurfaceBrush"] = Frozen(Color.FromArgb(235, smoke.R, smoke.G, smoke.B));
             d["ConsoleTextBrush"] = Frozen(text);
+            // The theme's text selection. Dark words need more of it here than on a light page, because the smoke shows through.
+            var words = BrushColor(d, "TextSelectionTextBrush", Colors.White);
+            var selection = BrushColor(d, "TextSelectionBrush", primary);
+            double strength = d["TextSelectionOpacity"] is double own ? own : 0.3;
+            while (strength < 1 && ColorContrast.Luminance(words) < 0.5 && ColorContrast.Contrast(words, Mix(smoke, selection, strength)) < 4.6) strength += 0.05;
+            d["ConsoleSelectionBrush"] = Frozen(Color.FromArgb((byte)Math.Round(255 * Math.Min(strength, 1)), selection.R, selection.G, selection.B));
             d["ConsoleBorderBrush"] = Frozen(Color.FromArgb(170, borderColor.R, borderColor.G, borderColor.B));
             var shadow = new DropShadowEffect { Color = Colors.Black, BlurRadius = 18, ShadowDepth = 5, Direction = 270, Opacity = 0.42 };
             shadow.Freeze();

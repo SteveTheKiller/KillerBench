@@ -413,6 +413,8 @@ internal static class Program
             if (args is ["--only", "device-maker-box"]) return IsolatedDesktop.Run("--isolated-device-maker-box");
             if (args is ["--isolated-card-edges"]) return CardEdgeChecks.Run();
             if (args is ["--only", "card-edges"]) return IsolatedDesktop.Run("--isolated-card-edges");
+            if (args is ["--isolated-console-selection"]) return ConsoleSelectionChecks.Run();
+            if (args is ["--only", "console-selection"]) return IsolatedDesktop.Run("--isolated-console-selection");
             if (args is ["--isolated-page-colors"]) return PageColorChecks.Run();
             if (args is ["--only", "page-colors"]) return IsolatedDesktop.Run("--isolated-page-colors");
             if (args is ["--isolated-title-tabs"]) return TitleTabsChecks.Run();
