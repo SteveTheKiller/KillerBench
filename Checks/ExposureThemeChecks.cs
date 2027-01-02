@@ -1,7 +1,10 @@
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media;
+using KillerBench.Controls;
 using KillerBench.Services;
+using KillerBench.Shell;
 using static BenchWindow;
 
 /// <summary>A pick in the theme menu turns Exposure on. It draws its film behind the window and has eight accents, rust first. A language other than
@@ -49,11 +52,37 @@ internal static class ExposureThemeChecks
                 LocaleManager.Apply(Locale.EnUS);
                 Pump(1500);
                 Shoot(window, "windows-home");
+                FooterPrintIsBesideTheWords(window);
                 Named<ListBox>(window, "WorkspaceNavigation").SelectedIndex = 1;
                 Pump(2500);
                 Shoot(window, "windows-page");
             }
             finally { ThemeManager.Apply(Theme.Dark); LocaleManager.Apply(Locale.EnUS); }
-        }, "The theme menu turns Exposure on, with its film and its accents.");
+        }, "The theme menu turns Exposure on, with its film and its accents, and the footer's print is beside its words.");
+    }
+
+    // The film's print in the footer finds the words that are inside the bar it is drawn on.
+    private static void FooterPrintIsBesideTheWords(MainWindow window)
+    {
+        var bar = All<Border>(window).Single(one => ThemeMotif.GetBaseBrush(one) == "FooterBackgroundBrush");
+        var print = FilmCalm.In(bar, footer: true, null).Print(Colors.White);
+        Expect(print is { Children.Count: > 0 }, "The footer has the film's print.");
+        var corner = Named<KillerFamily.Controls.FooterCorner>(window, "FooterCell");
+        foreach (var words in All<TextBlock>(corner).Where(one => one.IsVisible && one.ActualWidth > 0).Prepend(Named<TextBlock>(window, "StatusLabel")))
+        {
+            var place = words.TransformToVisual(bar).TransformBounds(new Rect(0, 0, Math.Min(words.ActualWidth, words.DesiredSize.Width), words.ActualHeight));
+            foreach (var piece in print?.Children ?? [])
+                Expect(piece.Bounds.Right <= place.Left || piece.Bounds.Left >= place.Right, $"No print runs through \"{words.Text}\": {piece.Bounds} and {place}.");
+        }
+    }
+
+    private static IEnumerable<T> All<T>(DependencyObject under) where T : DependencyObject
+    {
+        for (int i = 0; i < VisualTreeHelper.GetChildrenCount(under); i++)
+        {
+            var child = VisualTreeHelper.GetChild(under, i);
+            if (child is T one) yield return one;
+            foreach (var deeper in All<T>(child)) yield return deeper;
+        }
     }
 }
