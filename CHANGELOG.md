@@ -1,6 +1,6 @@
 # KillerBench Changelog
 
-## [2.1.0] - 2027-01-01
+## [2.1.0] - 2027-01-02
 
 2.1.0 has a new look, names who made a device, and adds Dutch and Thai.
 
@@ -14,13 +14,13 @@
 - On Windows, a restore point, drive optimization or BitLocker request that failed or was stopped no longer blocks every later one. A computer can be renamed more than once.
 - On Windows, KillerBench opens even when the graphics driver hangs as it starts.
 - On Linux, the tabs and the cards at the end of a page no longer get stuck in an endless loop at certain window sizes.
-- On a PC without a graphics card, the Windows installer no longer keeps the processor busy with its progress bar.
 - Reliability history and the check of Windows Installer's cached packages work, and the checks of service triggers and of how services start finish.
 - The Windows Update history can be read in the Americas and other time zones behind UTC, and its times are right everywhere.
 - The audio check works without default speakers or a default microphone, and says which one is missing.
 - A Microsoft Defender scan that takes longer than 45 seconds is reported as started, and the check for waiting print jobs notices when Windows keeps them in another folder.
 - Recent application errors shows the newest records on a PC that has very many, and says which older ones it left out.
 - A check that needs administrator rights says so, and the one for unquoted service paths finishes without them.
+- On a PC without a graphics card, the Windows installer no longer keeps the processor busy with its progress bar.
 - Looking up an error code shows the answer right away, and on Windows an area gets its dot in the sidebar as soon as its check is done.
 - The report on an opened log file explains its findings in your language.
 - On Linux, About says when KillerBench was updated while it was open, and how to get to the new version.
