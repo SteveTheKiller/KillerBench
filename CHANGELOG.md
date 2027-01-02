@@ -14,6 +14,7 @@
 - On Windows, a restore point, drive optimization or BitLocker request that failed or was stopped no longer blocks every later one. A computer can be renamed more than once.
 - On Windows, KillerBench opens even when the graphics driver hangs as it starts.
 - On Linux, the tabs and the cards at the end of a page no longer get stuck in an endless loop at certain window sizes.
+- On a PC without a graphics card, the Windows installer no longer keeps the processor busy with its progress bar.
 - Reliability history and the check of Windows Installer's cached packages work, and the checks of service triggers and of how services start finish.
 - The Windows Update history can be read in the Americas and other time zones behind UTC, and its times are right everywhere.
 - The audio check works without default speakers or a default microphone, and says which one is missing.

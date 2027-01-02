@@ -96,9 +96,14 @@
         </Style>
     </Window.Resources>
 
-    <Border x:Name="WindowFrame" Margin="8" Background="#1c1c1c" BorderBrush="#3f3f3f" BorderThickness="1"
-            ClipToBounds="False" MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
+    <!-- The shadow is a piece of its own, as behind the page. Around the window it would be blurred again for every frame of
+         the progress bar. -->
+    <Grid Margin="8">
+    <Border Background="#1c1c1c">
         <Border.Effect><DropShadowEffect Color="Black" BlurRadius="18" ShadowDepth="4" Direction="270" Opacity="0.72" RenderingBias="Quality"/></Border.Effect>
+    </Border>
+    <Border x:Name="WindowFrame" Background="#1c1c1c" BorderBrush="#3f3f3f" BorderThickness="1"
+            ClipToBounds="False" MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
         <Grid ClipToBounds="True">
             <Grid.ColumnDefinitions><ColumnDefinition Width="152"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
             <Border x:Name="FrameGrain" Grid.ColumnSpan="2" IsHitTestVisible="False" Opacity="0.24"/>
@@ -181,16 +186,18 @@
                                                     </LinearGradientBrush>
                                                 </Rectangle.Fill>
                                                 <Rectangle.RenderTransform><TranslateTransform X="-86"/></Rectangle.RenderTransform>
-                                                <Rectangle.Triggers>
-                                                    <EventTrigger RoutedEvent="Loaded">
-                                                        <BeginStoryboard>
+                                                <!-- Only while it shows. A hidden one that keeps moving keeps the window drawing. -->
+                                                <Rectangle.Style><Style TargetType="Rectangle"><Style.Triggers>
+                                                    <Trigger Property="IsVisible" Value="True">
+                                                        <Trigger.EnterActions><BeginStoryboard x:Name="Runs">
                                                             <Storyboard RepeatBehavior="Forever">
                                                                 <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.X)"
                                                                                  From="-86" To="360" Duration="0:0:1.35"/>
                                                             </Storyboard>
-                                                        </BeginStoryboard>
-                                                    </EventTrigger>
-                                                </Rectangle.Triggers>
+                                                        </BeginStoryboard></Trigger.EnterActions>
+                                                        <Trigger.ExitActions><StopStoryboard BeginStoryboardName="Runs"/></Trigger.ExitActions>
+                                                    </Trigger>
+                                                </Style.Triggers></Style></Rectangle.Style>
                                             </Rectangle>
                                         </Canvas>
                                     </Border>
@@ -237,4 +244,5 @@
             </accessibility:ModalOverlayPanel>
         </Grid>
     </Border>
+    </Grid>
 </Window>

@@ -429,6 +429,7 @@ internal static class Program
             if (args is ["--only", "sidebar-dots"]) return IsolatedDesktop.Run("--isolated-sidebar-dots");
             if (args is ["--isolated-unfinished-check"]) return UnfinishedCheckChecks.Run();
             if (args is ["--only", "unfinished-check"]) return IsolatedDesktop.Run("--isolated-unfinished-check");
+            if (args is ["--only", "installer-bar"]) return InstallerBarChecks.Run();
             if (args is ["--isolated-title-row"]) return TitleRowChecks.Run();
             if (args is ["--only", "title-row"]) return IsolatedDesktop.Run("--isolated-title-row");
             if (args is ["--isolated-keyboard-words"]) return KeyboardWordsChecks.Run();
