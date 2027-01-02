@@ -674,10 +674,8 @@ namespace KillerBench.Services
             SetIfAbsent("DialogOuterBorderThickness", new Thickness(1));
             // Right 2: the card themes' close X has no visible face, so it reads against the card's
             // corner and sits as far in from the right edge as down from the top (16 px).
-            // Left 2: the caption icon sits as far in from the card's left edge as down from its top
-            // (the 27px icon centered in the 32px band), so it reads centered in the corner, as
-            // FileDialog's PickerTitleRow and KillerPDF 1.9.7's DialogFrame place it.
-            SetIfAbsent("DialogTitleBarPadding", new Thickness(2, 0, 2, 0));
+            // Left: the main window's own (TitleLogoMargin below, 4), so that the app's name is at one spot in every window.
+            SetIfAbsent("DialogTitleBarPadding", new Thickness(combined["TitleLogoMargin"] is Thickness logoAt ? logoAt.Left : 4, 0, 2, 0));
             SetIfAbsent("DialogFieldMargin", new Thickness(16, 12, 16, 0));
             // 10, the halo every dialog already reserved for its drop shadow. 98SE sets 0: it
             // casts no shadow, and an invisible 10px gutter would put the resize grab outside
@@ -856,6 +854,7 @@ namespace KillerBench.Services
             SetIfAbsent("PerformancePageFrameDarkThickness", new Thickness(0));
             SetIfAbsent("PerformancePageFrameLightThickness", new Thickness(0));
             SetIfAbsent("OverlayCardBorderThickness", new Thickness(1));
+            SetIfAbsent("OutsideDayTextBrush", combined["DimTextBrush"]);
             SetIfAbsent("CheckBoxCheckedBackgroundBrush", combined["PrimaryBrush"]);
             SetIfAbsent("CheckBoxBorderBrush", combined["InputBorderBrush"]);
             SetIfAbsent("CheckBoxCheckedBorderBrush", combined["PrimaryBrush"]);
@@ -1113,7 +1112,7 @@ namespace KillerBench.Services
             // Solid themes are unaffected - TextFieldBrush is BackgroundBrush there, the exact
             // value this key already had. 98SE states its own #ffffff and is untouched.
             Mirror("ComboFieldBrush", "TextFieldBrush");
-            // DarkComboBox, the other drop-down, is a pane-colored one. Light states its field color for it.
+            // DarkComboBox, the other drop-down. On cut paper both get the text field's color (CutButtons.Boxes).
             Mirror("DropDownFieldBrush", "PaneBrush");
 
             // A SOLID stand-in for the window background, for anything small that needs to read
@@ -1251,6 +1250,9 @@ namespace KillerBench.Services
             SetIfAbsent("FooterFont", flatTitle ? KillerSansFont : _footerStack);
             // Every language keeps these sizes: the stacks scale CJK characters themselves (#490).
             SetIfAbsent("FileNameFontSize", flatTitle ? 11.0 : 18.0);
+            // What a title bar names beside the app, such as the open database: as large as the names on the tabs, and 98SE keeps its caption's font.
+            SetIfAbsent("TitleNameFont", flatTitle ? combined["FileNameFont"] : combined["UiFont"]);
+            SetIfAbsent("TitleNameFontSize", flatTitle ? combined["FileNameFontSize"] : 12.0);
             SetIfAbsent("ToolbarCaptionFontSize", 16.0);
             SetIfAbsent("ToolbarCaptionUnderFontSize", 14.0);
             // The gap over a caption in ToolbarCaptionFont. An app that states ToolbarCaptionUnderMargin itself keeps its own.
@@ -1259,15 +1261,18 @@ namespace KillerBench.Services
             SetIfAbsent("ToolbarCaptionUnderMargin", new Thickness(0, UiFontStack.ToolbarCaptionUnderGap(UiLanguage), 0, 0));
             if (!combined.Contains("FileNameTransform"))
             {
-                // 1 puts the name's baseline on the wordmark's in the running app. Screenshots of the real title bar
-                // showed 3 leaving the name 2px low and 2 leaving it 1px low (#490).
-                var fileNameShift = new TranslateTransform(0, flatTitle ? 0 : 1);
+                // 3 puts the name on the line that "Killer" stands on in the one piece of icon and name (AppMark.cs).
+                var fileNameShift = new TranslateTransform(0, flatTitle ? 0 : 3);
                 fileNameShift.Freeze();
                 combined["FileNameTransform"] = fileNameShift;
             }
-            // The title bar lost 3px at the bottom. The file name takes a 3px top margin, so it stays centered
-            // where it was and only the toolbar moves up. The logo row's offset lives in TitleLogoTransform.
-            SetIfAbsent("FileNameMargin", new Thickness(16, flatTitle ? 0 : 3, 12, 0));
+            // 8 after that piece's border. The title bar lost 3px at the bottom, so the name has a top margin of 3.
+            SetIfAbsent("FileNameMargin", new Thickness(flatTitle ? 16 : 8, flatTitle ? 0 : 3, 12, 0));
+            // Beside the name in letters, which a Windows contrast theme has (HighContrastResources.cs), it's 2 higher and 8 farther away.
+            var plainShift = new TranslateTransform(0, flatTitle ? 0 : 1);
+            plainShift.Freeze();
+            combined["PlainFileNameTransform"] = plainShift;
+            combined["PlainFileNameMargin"] = new Thickness(16, flatTitle ? 0 : 3, 12, 0);
             // The open database's button (TitleNameButton): a face 21px tall in the 29px bar, or on a flat
             // theme a raised caption button as tall as the others.
             SetIfAbsent("TitleNameInset", flatTitle ? new Thickness(8, 0, 0, 0) : new Thickness(8, 4, 0, 4));
@@ -1646,9 +1651,9 @@ namespace KillerBench.Services
             if (combined.Contains("UseDialogCaption") && combined["UseDialogCaption"] is bool flatCheck && flatCheck)
                 combined["CheckBoxCheckBrush"] = combined["PrimaryBrush"];
 
-            // Selected DataGrid CELL text - see DarkDataGridCell: the PrimaryBrush its selected
-            // trigger always set, so nothing changes off 98SE, which states white. HERE, after
-            // the accent overlay, for the same reason as TabActiveRingBrush above.
+            // Selected DataGrid CELL text - see DarkDataGridCell. 98SE states white, and the cut themes
+            // take SelectionFg over it below (CutButtons.TableHeads). HERE, after the accent overlay,
+            // for the same reason as TabActiveRingBrush above.
             if (!combined.Contains("GridSelectedTextBrush"))
                 combined["GridSelectedTextBrush"] = combined["PrimaryBrush"];
 

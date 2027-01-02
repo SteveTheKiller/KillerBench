@@ -19,8 +19,8 @@ internal static class TitleBlockChecks
             "SetIfAbsent(\"TitleBarHeight\", 29.0);",
             "? combined[\"TitleBarPadding\"] : new Thickness(4, 0, 0, 0));",
             "new TranslateTransform(0, captionLogo ? 0 : 3);",
-            "new TranslateTransform(0, flatTitle ? 0 : 1);",
-            "SetIfAbsent(\"FileNameMargin\", new Thickness(16, flatTitle ? 0 : 3, 12, 0));",
+            "new TranslateTransform(0, flatTitle ? 0 : 3);",
+            "SetIfAbsent(\"FileNameMargin\", new Thickness(flatTitle ? 16 : 8, flatTitle ? 0 : 3, 12, 0));",
         })
             if (!manager.Contains(line)) throw new InvalidDataException("ThemeManager.cs is missing: " + line);
 
